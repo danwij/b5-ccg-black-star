@@ -353,7 +353,7 @@ impl Engine {
                 self.damage_participants_by_doom(actor, source_id, targets)?;
             }
             "printedAllAbilitiesPerTargetMarks" => {
-                self.printed_abilities_per_marks(source_id, op, targets)?;
+                self.abilities_per_marks(actor, source_id, op, targets)?;
             }
             "combatAftermath" => self.apply_combat_aftermath(actor, source_id, op, targets)?,
             "combatHistoryEvent" => {
@@ -794,8 +794,9 @@ impl Engine {
     }
 
     // ts: the printedAllAbilitiesPerTargetMarks op
-    fn printed_abilities_per_marks(
+    fn abilities_per_marks(
         &mut self,
+        actor: &str,
         source_id: &str,
         op: &Value,
         targets: &[String],
@@ -820,26 +821,11 @@ impl Engine {
             if actual == 0 {
                 continue;
             }
-            let delta = &mut self.instance_mut(&id)?.printed_delta;
-            let slot = match ability {
-                AbilityName::Diplomacy => &mut delta.diplomacy,
-                AbilityName::Intrigue => &mut delta.intrigue,
-                AbilityName::Military => &mut delta.military,
-                AbilityName::Psi => &mut delta.psi,
-                AbilityName::Leadership => &mut delta.leadership,
-            };
-            *slot = Some(slot.unwrap_or(0) + actual);
-            let card = self.instance(&id)?;
-            let record = json!({
-                "kind": "printedAbility",
-                "seatId": card.controller_seat,
-                "amount": actual,
-                "ability": ability,
-                "targetInstanceId": card.id,
-                "targetEntryGeneration": card.entry_generation,
-                "sourceInstanceId": source_id,
-            });
-            self.record_benefit_with(record, true)?;
+            let change = literal(json!({
+                "op": "continuousAbility", "ability": ability, "amount": actual,
+                "until": "whileSourceInPlay", "requiresExistingPsi": ability == AbilityName::Psi,
+            }))?;
+            self.apply_ops(actor, source_id, &[change], std::slice::from_ref(&id))?;
         }
         Ok(())
     }

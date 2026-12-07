@@ -15203,7 +15203,7 @@
         {
           "op": "expect",
           "path": "state.instances.${sample}.zone",
-          "equals": "discard"
+          "equals": "support"
         },
         {
           "op": "call",
@@ -42700,7 +42700,7 @@
         {
           "op": "expect",
           "path": "state.instances.${sample}.zone",
-          "equals": "discard"
+          "equals": "support"
         },
         {
           "op": "call",

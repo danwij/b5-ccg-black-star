@@ -545,6 +545,7 @@ impl Engine {
             option.starts_with("cancel-neutrality:"),
             "finishDiscard: cancel neutrality",
         )?;
+        // Rules bug 2: once this is ported, the case "after surrender by the first player" checks the fix.
         guard(
             option.starts_with("surrender:"),
             "applyUnconditionalSurrender",
@@ -841,6 +842,7 @@ impl Engine {
             .map(|card| Ok((card.id.clone(), self.def(card)?.name.clone())))
             .collect::<EngineResult<_>>()?;
         if sacrifices.is_empty() {
+            // Rules bug 2: once this is ported, the case "after exhaustion by the first player" checks the fix.
             return unsupported("requiredDraw: deck-exhaustion forfeit");
         }
         let options: Vec<Value> = sacrifices
@@ -1596,7 +1598,7 @@ impl Engine {
             && self.payment_spendable(faction(&self.state, actor)?)?
                 >= self.paid_draw_cost(actor)?;
         if !can_buy && services.is_empty() {
-            return self.next_draw_seat();
+            return self.next_draw_seat(actor);
         }
         let cost = js::number_to_string(self.paid_draw_cost(actor)?);
         let mut options = vec![json!({ "id": "decline", "label": "Decline" })];
@@ -1628,7 +1630,7 @@ impl Engine {
             return Ok(());
         }
         if option != "buy" {
-            return self.next_draw_seat();
+            return self.next_draw_seat(actor);
         }
         let cost = self.paid_draw_cost(actor)?;
         if let Some(error) = self.pay_influence_outside_actions(actor, cost)? {
@@ -1733,6 +1735,12 @@ impl Engine {
                 }
             }
             if options.is_empty() {
+                // The buyer moves up when a seat before them leaves `turn_order`.
+                let order = self.turn_order();
+                let place = |seat: &str| order.iter().position(|id| id == seat);
+                if place(actor) < place(&frame.return_seat) {
+                    self.state.cursor -= 1;
+                }
                 let seat = self.faction_mut(actor)?;
                 seat.eliminated = true;
                 seat.forfeit_cause = Some("deck-exhaustion".to_owned());
@@ -1855,11 +1863,14 @@ impl Engine {
     }
 
     // ts: Engine.nextDrawSeat
-    pub(crate) fn next_draw_seat(&mut self) -> EngineResult<()> {
+    pub(crate) fn next_draw_seat(&mut self, finished: &str) -> EngineResult<()> {
         if self.state.pending.is_some() {
             return Ok(());
         }
-        self.state.cursor += 1;
+        // An eliminated seat has left `turn_order`, so the cursor already points at the next one.
+        if self.turn_order().iter().any(|seat| seat == finished) {
+            self.state.cursor += 1;
+        }
         self.prompt_discard()
     }
 
@@ -1882,6 +1893,6 @@ impl Engine {
         self.move_zone(option, ZoneName::Discard)?;
         let message = format!("{} discards {name} for a failed draw.", self.name(actor));
         self.log("public", &message, None)?;
-        self.next_draw_seat()
+        self.next_draw_seat(actor)
     }
 }

@@ -19,7 +19,7 @@ describe("Unrest policies, sponsorship and conditional attached marks / R1 enhan
   const s=unrestSetup("owner:597");enterUnrest(s);const opponent=statPeer(s,"Narn",ability==="military"?"fleet":"character",10),c=conflictFor(s.engine,opponent.id,ability);s.seat.unrest=4;s.engine["scoreConflict"](c);expect(c.opposition).toBe(14);s.seat.unrest=2;s.engine["scoreConflict"](c);expect(c.opposition).toBe(12);c.initiatorSeat=NARN;s.engine["scoreConflict"](c);expect(c.opposition).toBe(10);
  });
  it("Government Hostility applies opposition without making an uncontested war contested / R2 31 Aug 1999",()=>{
-  const s=unrestSetup("owner:597");enterUnrest(s);const c=policyConflict(s);c.type="military";c.war=true;c.commitments=[];c.targetFactionSeat=null;s.engine["scoreConflict"](c);expect(c.opposition).toBe(3);expect(c.contested).toBe(false);expect(c.won).toBe(true);expect(c.commitments).toHaveLength(0);
+  const s=unrestSetup("owner:597");enterUnrest(s);const c=policyConflict(s);c.type="military";c.war=true;c.commitments=[];c.initiationAutomaticSupport=50;c.targetFactionSeat=null;s.engine["scoreConflict"](c);expect(c.opposition).toBe(3);expect(c.contested).toBe(false);expect(c.won).toBe(true);expect(c.commitments).toHaveLength(0);
  });
  it("Government Hostility does not override the non-opposable multisided result",()=>{
   const s=unrestSetup("owner:597");enterUnrest(s);const c=policyConflict(s);c.multiSide=true;c.initiationAutomaticSupport=5;c.commitments=[];s.engine["scoreConflict"](c);expect(c.opposition).toBe(3);expect(c.won).toBe(true);

@@ -5958,14 +5958,20 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
-          "as": "source"
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
         },
         {
           "op": "inject",
           "seat": "seat-human",
           "definition": "fixture.human.diplomat",
-          "zone": "support",
-          "as": "target"
+          "zone": "innerCircle",
+          "as": "target",
+          "set": {
+            "neutralized": true
+          }
         },
         {
           "op": "serial",
@@ -6033,10 +6039,15 @@
           "path": "$subjectMarks.${subject}"
         },
         {
-          "op": "bind",
-          "as": "startingMark",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
-          "default": 0
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "startingMark"
         },
         {
           "op": "save",
@@ -6128,8 +6139,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -6139,8 +6161,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -6256,8 +6281,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -6267,8 +6303,443 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "replayedRunState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "replayedRunHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "replayedRunOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "replayedRunViews",
+          "value": {
+            "state": "${replayedRunState}",
+            "human": "${replayedRunHuman}",
+            "other": "${replayedRunOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$replayedRunViews",
+          "equals": "${firstRunViews}"
+        },
+        {
+          "op": "restart",
+          "as": "mark-restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${firstRunHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${firstRunOther}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "38740523c8aab233-lost",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "subjectMarks",
+          "value": {
+            "owner:997": "doom",
+            "owner:1684": "destiny"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "aftermathMark",
+          "path": "$subjectMarks.${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "startingMark"
+        },
+        {
+          "op": "save",
+          "name": "mark-snap"
+        },
+        {
+          "op": "bind",
+          "as": "rp_mark_before",
+          "path": "state"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cs}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "am"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "audit-aftermath-${am}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${source}",
+                "label": "Play aftermath"
+              },
+              {
+                "id": "pass",
+                "label": "Pass"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "auditCommandVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "auditCommandSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "auditDecision",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}",
+          "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
+          "op": "expect",
+          "path": "$markCount",
+          "equals": {
+            "$add": [
+              "${startingMark}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "firstRunState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "firstRunHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "firstRunOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "firstRunViews",
+          "value": {
+            "state": "${firstRunState}",
+            "human": "${firstRunHuman}",
+            "other": "${firstRunOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "notEquals": "${rp_mark_before}"
+        },
+        {
+          "op": "restore",
+          "name": "mark-snap"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cs}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "am"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "audit-aftermath-${am}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${source}",
+                "label": "Play aftermath"
+              },
+              {
+                "id": "pass",
+                "label": "Pass"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "auditCommandVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "auditCommandSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "auditDecision",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}",
+          "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
+          "op": "expect",
+          "path": "$markCount",
+          "equals": {
+            "$add": [
+              "${startingMark}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -6355,14 +6826,20 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
-          "as": "source"
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
         },
         {
           "op": "inject",
           "seat": "seat-human",
           "definition": "${peer}",
-          "zone": "support",
-          "as": "target"
+          "zone": "innerCircle",
+          "as": "target",
+          "set": {
+            "neutralized": true
+          }
         },
         {
           "op": "serial",
@@ -6430,10 +6907,15 @@
           "path": "$subjectMarks.${subject}"
         },
         {
-          "op": "bind",
-          "as": "startingMark",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
-          "default": 0
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "startingMark"
         },
         {
           "op": "save",
@@ -6525,8 +7007,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -6536,8 +7029,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -6653,8 +7149,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -6664,8 +7171,444 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "replayedRunState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "replayedRunHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "replayedRunOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "replayedRunViews",
+          "value": {
+            "state": "${replayedRunState}",
+            "human": "${replayedRunHuman}",
+            "other": "${replayedRunOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$replayedRunViews",
+          "equals": "${firstRunViews}"
+        },
+        {
+          "op": "restart",
+          "as": "mark-restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${firstRunHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${firstRunOther}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "38740523c8aab233-character-lost",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "subjectMarks",
+          "value": {
+            "owner:997": "doom",
+            "owner:1684": "destiny"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "aftermathMark",
+          "path": "$subjectMarks.${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "startingMark"
+        },
+        {
+          "op": "save",
+          "name": "mark-snap"
+        },
+        {
+          "op": "bind",
+          "as": "rp_mark_before",
+          "path": "state"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cs}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "am"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "audit-aftermath-${am}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${source}",
+                "label": "Play aftermath"
+              },
+              {
+                "id": "pass",
+                "label": "Pass"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "auditCommandVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "auditCommandSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "auditDecision",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}",
+          "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
+          "op": "expect",
+          "path": "$markCount",
+          "equals": {
+            "$add": [
+              "${startingMark}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "firstRunState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "firstRunHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "firstRunOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "firstRunViews",
+          "value": {
+            "state": "${firstRunState}",
+            "human": "${firstRunHuman}",
+            "other": "${firstRunOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "notEquals": "${rp_mark_before}"
+        },
+        {
+          "op": "restore",
+          "name": "mark-snap"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cs}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "am"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "audit-aftermath-${am}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${source}",
+                "label": "Play aftermath"
+              },
+              {
+                "id": "pass",
+                "label": "Pass"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "auditCommandVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "auditCommandSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "auditDecision",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}",
+          "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
+          "op": "expect",
+          "path": "$markCount",
+          "equals": {
+            "$add": [
+              "${startingMark}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -9228,417 +10171,6 @@
           "op": "expect",
           "path": "state.factions[seatId=seat-human].appliedInfluence",
           "equals": 0
-        }
-      ]
-    },
-    {
-      "id": "f4547d0da9d8b956-fleet-rejection",
-      "params": [
-        "subject",
-        "peer"
-      ],
-      "steps": [
-        {
-          "op": "base",
-          "base": "action/human-narn"
-        },
-        {
-          "op": "set",
-          "path": "state.factions[seatId=seat-human].influenceRating",
-          "value": 40
-        },
-        {
-          "op": "set",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "value": 0
-        },
-        {
-          "op": "set",
-          "path": "state.factions[seatId=seat-narn].influenceRating",
-          "value": 40
-        },
-        {
-          "op": "set",
-          "path": "state.factions[seatId=seat-narn].appliedInfluence",
-          "value": 0
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "${subject}",
-          "zone": "hand",
-          "as": "source"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "${peer}",
-          "zone": "support",
-          "as": "target"
-        },
-        {
-          "op": "serial",
-          "as": "cs"
-        },
-        {
-          "op": "set",
-          "path": "state.conflicts",
-          "value": [
-            {
-              "id": "wave-conflict-${cs}",
-              "origin": "card",
-              "initiatorSeat": "seat-human",
-              "type": "diplomacy",
-              "cardInstanceId": null,
-              "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
-              "faceDown": false,
-              "status": "resolved",
-              "resolveFirst": false,
-              "rewardMargin": null,
-              "multiSide": false,
-              "war": false,
-              "automaticOpposition": 0,
-              "targetLocationId": null,
-              "targetFactionSeat": null,
-              "targetCardId": null,
-              "alternateParticipationAbilities": [],
-              "participantHalfDamageSeats": [],
-              "commitments": [
-                {
-                  "instanceId": "${target}",
-                  "seatId": "seat-human",
-                  "sideSeat": "seat-human",
-                  "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy"
-                }
-              ],
-              "won": true,
-              "rewardThresholdMet": null,
-              "contested": null,
-              "support": 0,
-              "opposition": 0,
-              "sides": {},
-              "declarationOrder": 0,
-              "immediateAftermaths": [],
-              "selectedFilter": null,
-              "locationsCapturedIds": [],
-              "locationsNeutralizedIds": []
-            }
-          ]
-        },
-        {
-          "op": "bind",
-          "as": "subjectMarks",
-          "value": {
-            "owner:997": "doom",
-            "owner:1684": "destiny"
-          }
-        },
-        {
-          "op": "bind",
-          "as": "aftermathMark",
-          "path": "$subjectMarks.${subject}"
-        },
-        {
-          "op": "bind",
-          "as": "startingMark",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
-          "default": 0
-        },
-        {
-          "op": "save",
-          "name": "mark-snap"
-        },
-        {
-          "op": "bind",
-          "as": "rp_mark_before",
-          "path": "state"
-        },
-        {
-          "op": "set",
-          "path": "state.phase",
-          "value": "resolution"
-        },
-        {
-          "op": "set",
-          "path": "state.substep",
-          "value": "aftermath"
-        },
-        {
-          "op": "set",
-          "path": "state.resolutionQueue",
-          "value": [
-            "wave-conflict-${cs}"
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.resolvingConflictId",
-          "value": "wave-conflict-${cs}"
-        },
-        {
-          "op": "set",
-          "path": "state.cursor",
-          "value": 0
-        },
-        {
-          "op": "serial",
-          "as": "am"
-        },
-        {
-          "op": "set",
-          "path": "state.pending",
-          "value": {
-            "decisionId": "audit-aftermath-${am}",
-            "chooserSeat": "seat-human",
-            "kind": "aftermath",
-            "optional": false,
-            "visibility": "public",
-            "prompt": "Aftermath",
-            "publicPrompt": "Aftermath",
-            "options": [
-              {
-                "id": "aftermath:${source}",
-                "label": "Play aftermath"
-              },
-              {
-                "id": "pass",
-                "label": "Pass"
-              }
-            ],
-            "min": 1,
-            "max": 1,
-            "resume": {
-              "flow": "aftermath"
-            }
-          }
-        },
-        {
-          "op": "bind",
-          "as": "auditCommandVersion",
-          "path": "state.version"
-        },
-        {
-          "op": "bind",
-          "as": "auditCommandSerial",
-          "path": "state.nextSerial"
-        },
-        {
-          "op": "bind",
-          "as": "auditDecision",
-          "path": "state.pending.decisionId"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "aftermath:${source}",
-          "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}",
-          "allowError": true
-        },
-        {
-          "op": "expect",
-          "path": "result.ok",
-          "equals": false
-        },
-        {
-          "op": "bind",
-          "as": "markAfterRejectedChoice",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
-          "default": 0
-        },
-        {
-          "op": "expect",
-          "path": "$markAfterRejectedChoice",
-          "equals": "${startingMark}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "hand"
-        },
-        {
-          "op": "bind",
-          "as": "firstRunState",
-          "path": "state"
-        },
-        {
-          "op": "bind",
-          "as": "firstRunHuman",
-          "path": "view.seat-human"
-        },
-        {
-          "op": "bind",
-          "as": "firstRunOther",
-          "path": "view.seat-narn"
-        },
-        {
-          "op": "bind",
-          "as": "firstRunViews",
-          "value": {
-            "state": "${firstRunState}",
-            "human": "${firstRunHuman}",
-            "other": "${firstRunOther}"
-          }
-        },
-        {
-          "op": "expect",
-          "path": "state",
-          "notEquals": "${rp_mark_before}"
-        },
-        {
-          "op": "restore",
-          "name": "mark-snap"
-        },
-        {
-          "op": "set",
-          "path": "state.phase",
-          "value": "resolution"
-        },
-        {
-          "op": "set",
-          "path": "state.substep",
-          "value": "aftermath"
-        },
-        {
-          "op": "set",
-          "path": "state.resolutionQueue",
-          "value": [
-            "wave-conflict-${cs}"
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.resolvingConflictId",
-          "value": "wave-conflict-${cs}"
-        },
-        {
-          "op": "set",
-          "path": "state.cursor",
-          "value": 0
-        },
-        {
-          "op": "serial",
-          "as": "am"
-        },
-        {
-          "op": "set",
-          "path": "state.pending",
-          "value": {
-            "decisionId": "audit-aftermath-${am}",
-            "chooserSeat": "seat-human",
-            "kind": "aftermath",
-            "optional": false,
-            "visibility": "public",
-            "prompt": "Aftermath",
-            "publicPrompt": "Aftermath",
-            "options": [
-              {
-                "id": "aftermath:${source}",
-                "label": "Play aftermath"
-              },
-              {
-                "id": "pass",
-                "label": "Pass"
-              }
-            ],
-            "min": 1,
-            "max": 1,
-            "resume": {
-              "flow": "aftermath"
-            }
-          }
-        },
-        {
-          "op": "bind",
-          "as": "auditCommandVersion",
-          "path": "state.version"
-        },
-        {
-          "op": "bind",
-          "as": "auditCommandSerial",
-          "path": "state.nextSerial"
-        },
-        {
-          "op": "bind",
-          "as": "auditDecision",
-          "path": "state.pending.decisionId"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "aftermath:${source}",
-          "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}",
-          "allowError": true
-        },
-        {
-          "op": "expect",
-          "path": "result.ok",
-          "equals": false
-        },
-        {
-          "op": "bind",
-          "as": "markAfterRejectedChoice",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
-          "default": 0
-        },
-        {
-          "op": "expect",
-          "path": "$markAfterRejectedChoice",
-          "equals": "${startingMark}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "hand"
-        },
-        {
-          "op": "bind",
-          "as": "replayedRunState",
-          "path": "state"
-        },
-        {
-          "op": "bind",
-          "as": "replayedRunHuman",
-          "path": "view.seat-human"
-        },
-        {
-          "op": "bind",
-          "as": "replayedRunOther",
-          "path": "view.seat-narn"
-        },
-        {
-          "op": "bind",
-          "as": "replayedRunViews",
-          "value": {
-            "state": "${replayedRunState}",
-            "human": "${replayedRunHuman}",
-            "other": "${replayedRunOther}"
-          }
-        },
-        {
-          "op": "expect",
-          "path": "$replayedRunViews",
-          "equals": "${firstRunViews}"
-        },
-        {
-          "op": "restart",
-          "as": "mark-restart"
-        },
-        {
-          "op": "expect",
-          "path": "view.seat-human",
-          "equals": "${firstRunHuman}"
-        },
-        {
-          "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${firstRunOther}"
-        },
-        {
-          "op": "use",
-          "engine": "main"
         }
       ]
     },
@@ -17021,21 +17553,21 @@
       }
     },
     {
-      "template": "38740523c8aab233",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer mechanism — behavior:aftermath.part-doom, op:addMark",
+      "template": "38740523c8aab233-lost",
+      "name": "enabled card: 'Nightmares' ('owner:997') > layer mechanism — behavior:aftermath.part-doom",
       "args": {
         "subject": "owner:997"
       }
     },
     {
       "template": "38740523c8aab233",
-      "name": "enabled card: 'When Duty Calls' ('owner:1684') > layer mechanism — behavior:aftermath.part-destiny, op:addMark",
+      "name": "enabled card: 'When Duty Calls' ('owner:1684') > layer mechanism — behavior:aftermath.part-destiny",
       "args": {
         "subject": "owner:1684"
       }
     },
     {
-      "template": "38740523c8aab233-character",
+      "template": "38740523c8aab233-character-lost",
       "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:997",
@@ -17043,7 +17575,7 @@
       }
     },
     {
-      "template": "38740523c8aab233-character",
+      "template": "38740523c8aab233-character-lost",
       "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:997",
@@ -17051,7 +17583,7 @@
       }
     },
     {
-      "template": "38740523c8aab233-character",
+      "template": "38740523c8aab233-character-lost",
       "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:997",
@@ -17059,7 +17591,7 @@
       }
     },
     {
-      "template": "38740523c8aab233-character",
+      "template": "38740523c8aab233-character-lost",
       "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:997",
@@ -17067,7 +17599,7 @@
       }
     },
     {
-      "template": "38740523c8aab233-character",
+      "template": "38740523c8aab233-character-lost",
       "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:997",
@@ -17512,86 +18044,6 @@
       "args": {
         "subject": "owner:1602",
         "peer": "owner:34"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
-      "args": {
-        "subject": "owner:997",
-        "peer": "owner:1021"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
-      "args": {
-        "subject": "owner:997",
-        "peer": "owner:1286"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
-      "args": {
-        "subject": "owner:997",
-        "peer": "owner:1307"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
-      "args": {
-        "subject": "owner:997",
-        "peer": "owner:1618"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
-      "args": {
-        "subject": "owner:997",
-        "peer": "owner:329"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'When Duty Calls' ('owner:1684') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
-      "args": {
-        "subject": "owner:1684",
-        "peer": "owner:1021"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'When Duty Calls' ('owner:1684') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
-      "args": {
-        "subject": "owner:1684",
-        "peer": "owner:1286"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'When Duty Calls' ('owner:1684') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
-      "args": {
-        "subject": "owner:1684",
-        "peer": "owner:1307"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'When Duty Calls' ('owner:1684') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
-      "args": {
-        "subject": "owner:1684",
-        "peer": "owner:1618"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'When Duty Calls' ('owner:1684') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
-      "args": {
-        "subject": "owner:1684",
-        "peer": "owner:329"
       }
     },
     {

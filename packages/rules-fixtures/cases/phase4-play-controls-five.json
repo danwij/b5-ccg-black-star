@@ -505,9 +505,9 @@
           "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${otherAmb}"
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${otherAmb}"
         },
         {
           "op": "invoke",
@@ -2229,9 +2229,9 @@
           "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${otherAmb}"
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${otherAmb}"
         },
         {
           "op": "invoke",
@@ -2462,9 +2462,9 @@
           "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${otherAmb}"
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${otherAmb}"
         },
         {
           "op": "invoke",
@@ -2865,9 +2865,9 @@
           "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${otherAmb}"
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${otherAmb}"
         },
         {
           "op": "invoke",
@@ -3018,9 +3018,9 @@
           "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${otherAmb}"
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${otherAmb}"
         },
         {
           "op": "invoke",

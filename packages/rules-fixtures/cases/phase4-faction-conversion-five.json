@@ -259,19 +259,7 @@
     {
      "op": "choose",
      "actor": "seat-narn",
-     "option": "aftermath:${af}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.options",
-     "none": {
-      "id": "${host}"
-     }
-    },
-    {
-     "op": "choose",
-     "actor": "seat-narn",
-     "option": "${host}",
+     "option": "aftermath:${af}",
      "allowError": true
     },
     {
@@ -318,18 +306,6 @@
      "op": "choose",
      "actor": "seat-narn",
      "option": "aftermath:${af}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.options",
-     "some": {
-      "id": "${host}"
-     }
-    },
-    {
-     "op": "choose",
-     "actor": "seat-narn",
-     "option": "${host}"
     },
     {
      "op": "expect",
@@ -3120,19 +3096,7 @@
     {
      "op": "choose",
      "actor": "seat-narn",
-     "option": "aftermath:${af}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.options",
-     "none": {
-      "id": "${host}"
-     }
-    },
-    {
-     "op": "choose",
-     "actor": "seat-narn",
-     "option": "${host}",
+     "option": "aftermath:${af}",
      "allowError": true
     },
     {
@@ -3179,18 +3143,6 @@
      "op": "choose",
      "actor": "seat-narn",
      "option": "aftermath:${af}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.options",
-     "some": {
-      "id": "${host}"
-     }
-    },
-    {
-     "op": "choose",
-     "actor": "seat-narn",
-     "option": "${host}"
     },
     {
      "op": "expect",

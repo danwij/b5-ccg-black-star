@@ -1656,7 +1656,8 @@ export class HeuristicAgent implements DecisionAgent {
       if(option && decision.options.some(o=>o.id===option))return decisionCommand(input.observation,[option]);
     }
     if(decision.replacement?.plans?.length){
-      const quote=decision.replacement,plan=[...quote.plans!].sort((a,b)=>this.complexReplacementScore(input,quote,b)-this.complexReplacementScore(input,quote,a))[0];
+      // On equal value keep fewer aftermaths: some drawbacks have no price.
+      const quote=decision.replacement,plan=[...quote.plans!].sort((a,b)=>this.complexReplacementScore(input,quote,b)-this.complexReplacementScore(input,quote,a)||(a.aftermaths?.length??0)-(b.aftermaths?.length??0))[0];
       const selected=(plan.selection??plan.aftermaths??[]).filter(id=>decision.options.some(o=>o.id===id));
       return decisionCommand(input.observation,selected.slice(0,decision.max));
     }

@@ -584,7 +584,11 @@ impl HeuristicAgent {
                 continue;
             }
             let mut plans: Vec<&Value> = quote.at("plans").arr().iter().collect();
-            js::sort_by(&mut plans, |a, b| js::ord(self.complex_replacement_score(input, quote, b) - self.complex_replacement_score(input, quote, a)));
+            js::sort_by(&mut plans, |a, b| {
+                let order = js::ord(self.complex_replacement_score(input, quote, b) - self.complex_replacement_score(input, quote, a));
+                // On equal value keep fewer aftermaths: some drawbacks have no price.
+                if key == "replacement" { order.then(a.at("aftermaths").arr().len().cmp(&b.at("aftermaths").arr().len())) } else { order }
+            });
             let Some(plan) = plans.first() else { continue };
             if key == "replacementFollowup" {
                 let option = plan.at("followups").nth(0).at("optionId").s();

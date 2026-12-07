@@ -1730,7 +1730,7 @@
    ]
   },
   {
-   "name": "R1 Debt targets a participant in the supporting row even when it opposed",
+   "name": "R1 Debt targets the initiator's own participant in the supporting row, even when it opposed (R2:p122:e11)",
    "steps": [
     {
      "op": "base",
@@ -1883,11 +1883,6 @@
     },
     {
      "op": "set",
-     "path": "state.conflicts[id=${cid}].initiatorSeat",
-     "value": "seat-narn"
-    },
-    {
-     "op": "set",
      "path": "state.conflicts[id=${cid}].commitments[0].role",
      "value": "oppose"
     },
@@ -1899,6 +1894,35 @@
      "op": "expect",
      "path": "view.seat-human.pending.decision.options.$map:id",
      "contains": "aftermath:${source}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "helper"
+    },
+    {
+     "op": "expect",
+     "path": "$helper",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].initiatorSeat",
+     "value": "seat-human"
     },
     {
      "op": "set",

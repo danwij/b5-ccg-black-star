@@ -24,6 +24,8 @@ const files = new Map();
 const templates = new Map();
 for (const name of (await readdir(matrix, { withFileTypes: true })).filter(entry => entry.isFile() && entry.name.endsWith(".json")).map(entry => entry.name).sort()) {
   const values = await readJson(join(matrix, name));
+  // Authored tables have hand-written rows and no recorded original: leave them as they are.
+  if (values.authored === true) continue;
   if (!Array.isArray(values.templates) || !values.templates.length) throw new Error(name + " needs templates");
   const file = { name, values, instances: [], entries: [] };
   files.set(name, file);

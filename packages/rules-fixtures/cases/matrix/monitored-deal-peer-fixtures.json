@@ -45357,7 +45357,7 @@
         {
           "op": "expect",
           "path": "state.instances.${sample}.zone",
-          "equals": "discard"
+          "equals": "support"
         },
         {
           "op": "bind",
@@ -48287,7 +48287,7 @@
         {
           "op": "expect",
           "path": "state.instances.${sample}.zone",
-          "equals": "discard"
+          "equals": "support"
         },
         {
           "op": "bind",

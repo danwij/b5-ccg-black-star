@@ -610,7 +610,7 @@ fn score_basic_conflict(
         },
     )?;
     let contested = !opposes.is_empty();
-    let won = (conflict["origin"] == "war" && !contested) || support > opposition;
+    let won = support > opposition;
     conflict["preScoreContingenciesDone"] = true.into();
     conflict["supportingParticipantCount"] = supporters.into();
     conflict["resolvedSupportBySeat"] = supports.into();

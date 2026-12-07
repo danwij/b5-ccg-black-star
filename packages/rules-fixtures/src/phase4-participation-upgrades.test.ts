@@ -251,7 +251,7 @@ describe("R1 participation / reviewed contextual fleet and character abilities",
     expect(chooseAction(s.engine, HUMAN, `attack:${s.subject.id}:${s.target.id}:${s.conflict.id}`).ok).toBe(false);
   });
   it("Supply Convoy: opposition strength does not make a war contested", () => {
-    const s = participationSetup("owner:1424"); enterParticipation(s); s.conflict.commitments = []; s.conflict.war = true; must(opposeParticipation(s)); s.engine["scoreConflict"](s.conflict);
+    const s = participationSetup("owner:1424"); enterParticipation(s); s.conflict.commitments = []; s.conflict.war = true; s.conflict.initiationAutomaticSupport = 50; must(opposeParticipation(s)); s.engine["scoreConflict"](s.conflict);
     expect(s.conflict.contested).toBe(false); expect(s.conflict.won).toBe(true); expect(s.conflict.opposition).toBeGreaterThan(0);
   });
   it("Supply Convoy: resistance stacks per source (R2:p116:e1)", () => {

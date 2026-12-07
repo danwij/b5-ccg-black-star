@@ -55,6 +55,23 @@
           "value": "seat-narn"
         },
         {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.faceDown",
+          "value": false
+        },
+        {
           "op": "choose",
           "actor": "seat-narn",
           "option": "pass"
@@ -85,13 +102,23 @@
           "option": "decline"
         },
         {
+          "op": "bind",
+          "path": "state.conflicts[war=true].id",
+          "as": "conflict"
+        },
+        {
           "op": "choose",
           "actor": "seat-human",
-          "option": "pass"
+          "option": "support:${fleet}:${conflict}"
         },
         {
           "op": "choose",
           "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
           "option": "pass"
         },
         {

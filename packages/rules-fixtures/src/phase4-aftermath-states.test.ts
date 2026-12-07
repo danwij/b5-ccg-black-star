@@ -22,8 +22,11 @@ describe("Aftermath ready locks, demotion, participant neutralization, promotion
  it("Crisis rotates a ready target and the Ready round applies twice printed cost once, then discards the aftermath", () => {
   const s = aftermathStateSetup("owner:296"); s.peer.rotated = false; must(playStateAftermath(s)); expect(s.peer.rotated).toBe(true); s.engine["finishReady"](new Set()); expect(s.peer.rotated).toBe(false); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(8); expect(s.subject.zone).toBe("discard"); s.engine["finishReady"](new Set()); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0);
  });
- it.each(["unaffordable", "undefined", "neutralized"])("Crisis does not ready, pay or discard when %s", condition => {
-  const s = probeAftermathState(stateCard("owner:296")); if (condition === "unaffordable") factionOf(s.engine, HUMAN).influenceRating = 7; if (condition === "undefined") s.peerDef.printedCost = null; if (condition === "neutralized") s.peer.neutralized = true; s.engine["finishReady"](new Set()); expect(s.peer.rotated).toBe(true); expect(s.subject.zone).toBe("support"); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0);
+ it.each(["unaffordable", "undefined"])("Crisis does not ready, pay or discard when %s", condition => {
+  const s = probeAftermathState(stateCard("owner:296")); if (condition === "unaffordable") factionOf(s.engine, HUMAN).influenceRating = 7; if (condition === "undefined") s.peerDef.printedCost = null; s.engine["finishReady"](new Set()); expect(s.peer.rotated).toBe(true); expect(s.subject.zone).toBe("support"); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0);
+ });
+ it("Crisis readies a neutralized target for the same cost (R1 p. 10)", () => {
+  const s = probeAftermathState(stateCard("owner:296")); s.peer.neutralized = true; s.engine["finishReady"](new Set()); expect(s.peer.rotated).toBe(false); expect(s.peer.neutralized).toBe(true); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(8); expect(s.subject.zone).toBe("discard");
  });
  it("Crisis source blanking or removal removes the ready surcharge without retrospectively charging", () => {
   for (const condition of ["blank", "gone"]) { const s = probeAftermathState(stateCard("owner:296")); if (condition === "blank") s.subject.suppressed = true; else s.engine["removeInstance"](s.subject, "discard"); s.engine["finishReady"](new Set()); expect(s.peer.rotated).toBe(false); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0); }

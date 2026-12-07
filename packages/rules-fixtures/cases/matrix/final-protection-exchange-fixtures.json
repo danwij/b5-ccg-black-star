@@ -3445,27 +3445,6 @@
           "equals": "${abandonAftermathPaid}"
         },
         {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "continuitySerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "continuityDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "continuityReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${abandonTarget}",
-          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${subjectId}.attachedTo",
           "equals": "${abandonTarget}"
@@ -4489,27 +4468,6 @@
           "equals": "${abandonAftermathPaid}"
         },
         {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "continuitySerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "continuityDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "continuityReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${abandonTarget}",
-          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${subjectId}.attachedTo",
           "equals": "${abandonTarget}"
@@ -5531,27 +5489,6 @@
           "op": "expect",
           "path": "state.factions[seatId=seat-human].appliedInfluence",
           "equals": "${abandonAftermathPaid}"
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "continuitySerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "continuityDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "continuityReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${abandonTarget}",
-          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
           "op": "expect",
@@ -7529,27 +7466,6 @@
               "op": "expect",
               "path": "state.factions[seatId=seat-human].appliedInfluence",
               "equals": "${abandonAftermathPaid}"
-            },
-            {
-              "op": "bind",
-              "path": "state.nextSerial",
-              "as": "continuitySerial"
-            },
-            {
-              "op": "bind",
-              "path": "state.pending.decisionId",
-              "as": "continuityDecision"
-            },
-            {
-              "op": "bind",
-              "path": "state.receipts.$size",
-              "as": "continuityReceipts"
-            },
-            {
-              "op": "choose",
-              "actor": "seat-human",
-              "option": "${abandonTarget}",
-              "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
             },
             {
               "op": "expect",

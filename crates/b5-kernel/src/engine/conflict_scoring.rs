@@ -942,10 +942,10 @@ impl Engine {
         let contested = self.conflict_is_contested(self.conflict(id)?, opposing)?;
         let conflict = self.conflict_mut(id)?;
         conflict.contested = Some(contested);
-        let uncontested_war = conflict.war && !contested;
-        let won = uncontested_war || support > opposition;
-        let threshold_met = uncontested_war
-            || won && conflict.reward_margin.is_none_or(|needed| support - opposition >= needed as f64);
+        // R1 p. 38 Won: a war conflict also needs more support than opposition (R2:p21:e3).
+        let won = support > opposition;
+        let threshold_met =
+            won && conflict.reward_margin.is_none_or(|needed| support - opposition >= needed as f64);
         conflict.won = Some(won);
         conflict.reward_threshold_met = Some(threshold_met);
         self.score_outcome_rules(id)?;

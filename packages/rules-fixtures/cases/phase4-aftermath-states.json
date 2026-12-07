@@ -2049,7 +2049,7 @@
       ]
     },
     {
-      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Crisis does not ready, pay or discard when neutralized",
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Crisis readies a neutralized target for the same cost (R1 p. 10)",
       "steps": [
         {
           "op": "base",
@@ -2138,17 +2138,22 @@
         {
           "op": "expect",
           "path": "state.instances.${peer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
           "equals": true
         },
         {
           "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "support"
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
         },
         {
           "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": 0
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
         }
       ]
     },
