@@ -518,7 +518,14 @@ impl Engine {
                     }
                 }
                 if flow == "conscript-entry" {
-                    return Err(EngineError::Unsupported("conscriptPlacementPreview"));
+                    match self.conscript_placement_preview(actor, pending, &option.id)? {
+                        Some(preview) => {
+                            fields.insert("eventOpportunity".into(), preview);
+                        }
+                        None => {
+                            fields.shift_remove("eventOpportunity");
+                        }
+                    }
                 }
                 options.push(value);
             }
