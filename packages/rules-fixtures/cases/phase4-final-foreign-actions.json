@@ -507,10 +507,6 @@
           "option": "aftermath:${c2}"
         },
         {
-          "op": "choose",
-          "option": "${hostId}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${c2}.attachedTo",
           "equals": "${hostId}"
@@ -4185,10 +4181,6 @@
         },
         {
           "op": "restart"
-        },
-        {
-          "op": "choose",
-          "option": "${hostId}"
         },
         {
           "op": "expect",
