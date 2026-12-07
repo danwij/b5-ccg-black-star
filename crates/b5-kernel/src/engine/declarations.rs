@@ -1860,6 +1860,7 @@ impl Engine {
                     | "activated-conflict-strength"
                     | "activate-own-tension-race"
                     | "signed-delta"
+                    | "free-draw-count"
                     | "flagship-transfer"
                     | "tension-destination"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
@@ -2289,6 +2290,9 @@ impl Engine {
         }
         if flow == Some("flagship-transfer") {
             return self.finish_flagship_transfer(actor, &option, pending);
+        }
+        if flow == Some("free-draw-count") {
+            return self.finish_free_draw_count(actor, &option);
         }
         if matches!(flow, Some("signed-delta" | "tension-destination")) {
             if self.signed_tension_pending(pending)? {
