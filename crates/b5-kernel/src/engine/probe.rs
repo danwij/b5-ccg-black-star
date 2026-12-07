@@ -36,6 +36,7 @@ pub const METHODS: &[&str] = &[
     "coordinatedFireMeasure",
     "drawServiceOptions",
     "reactionCardBudget",
+    "readyActionControlPreviews",
     "actionOpportunityOptions",
     "actionOpportunityPreview",
     "actionOptions",
@@ -4568,6 +4569,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "markCompatible" => {
             let seat = arguments.seat_value(0)?;
             json(engine.mark_compatible(&seat, arguments.parsed(1)?)?)
+        }
+        "readyActionControlPreviews" if (2..=3).contains(&args.len()) => {
+            match engine.ready_action_control_previews(arguments.text(0)?, arguments.card(1)?, arguments.optional_text(2)?)? {
+                Some(quotes) => json(quotes),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
         }
         "economyProtectionPreviews" if (2..=3).contains(&args.len()) => {
             match engine.economy_protection_previews(arguments.text(0)?, arguments.card(1)?, arguments.optional_text(2)?)? {
