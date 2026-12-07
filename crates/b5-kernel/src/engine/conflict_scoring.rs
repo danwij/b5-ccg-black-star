@@ -458,16 +458,102 @@ impl Engine {
         Ok(())
     }
 
-    pub(super) fn income_veto_guard(&self) -> EngineResult<()> {
-        guard(
-            self.any_in_play(|_, behavior| {
-                behavior
-                    .aftermath
-                    .as_ref()
-                    .is_some_and(|a| truthy(a.conflict_income_veto))
-            })?,
-            "promptIncomeVeto",
-        )
+    // ts: Engine.promptIncomeVeto
+    pub(super) fn prompt_income_veto(&mut self, id: &str) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        let Some(source) = self.income_veto_sources(conflict)?.first().map(|card| (card.id.clone(), card.entry_generation, card.controller_seat.clone())) else {
+            return Ok(false);
+        };
+        if !self.conflict_may_pay_winner(id)? {
+            return Ok(false);
+        }
+        let (source_id, generation, chooser) = source;
+        let conflict = self.conflict(id)?;
+        let name = match self.generated_conflict_card(conflict, None, false)?
+            .and_then(|card| card.get("name").and_then(Value::as_str).map(str::to_owned))
+        {
+            Some(name) => name,
+            // ts: conflictShortName(conflict, null): no seat is the initiator.
+            None => self.conflict_short_name(conflict, "")?,
+        };
+        let target = self.public_conflict_target_label_for_viewer(conflict, None)?;
+        let title = format!(
+            "{name} started by {}{}",
+            self.name(&conflict.initiator_seat),
+            target.filter(|label| !label.is_empty()).map(|label| format!(" against {label}")).unwrap_or_default(),
+        );
+        let card_name = self.def(self.instance(&source_id)?)?.name.clone();
+        let choice = self.choice(
+            json!({
+                "questionSourceId":source_id,"chooserSeat":chooser,"kind":"list","optional":true,"visibility":"public",
+                "prompt":format!("Discard {card_name} to prevent the winner's influence from {title}?"),
+                "publicPrompt":format!("{} may prevent the winner's influence from {title}.", self.name(&chooser)),
+                "options":[{"id":"use","label":"Discard and prevent influence"},{"id":"decline","label":"Allow influence"}],
+                "min":1,"max":1
+            }),
+            literal(json!({"flow":"income-veto","conflictId":id,"sourceId":source_id,"generation":generation}))?,
+        )?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.conflictMayPayWinner
+    fn conflict_may_pay_winner(&self, id: &str) -> EngineResult<bool> {
+        let mut preview = self.clone();
+        let first = preview.state.operations.len();
+        preview.state.pending = None;
+        preview.score_conflict(id)?;
+        let scored = preview.conflict(id)?;
+        if !truthy(scored.won) {
+            return Ok(false);
+        }
+        // The deck inspection only changes deck order; its private choice cannot change the winner's influence.
+        let after = preview.state.pending.as_ref()
+            .and_then(|pending| pending.resume.get("inspectionNext"))
+            .and_then(|next| next.get("afterConflictId"))
+            .and_then(Value::as_str) == Some(id);
+        if scored.deck_inspection_reward.is_some() && after {
+            preview.state.pending = None;
+        }
+        if preview.state.pending.is_none() && preview.state.status != crate::model::Status::Finished {
+            let turn = preview.state.turn;
+            let scored = preview.conflict_mut(id)?;
+            scored.status = ConflictStateStatus::Resolved;
+            scored.resolved_turn = Some(turn);
+            preview.continue_resolved_conflict_rewards(id)?;
+        }
+        let initiator = preview.conflict(id)?.initiator_seat.clone();
+        // Leave the response available when a reward decision is still unresolved.
+        Ok(preview.state.pending.is_some() || preview.state.operations.iter().skip(first).any(|operation| {
+            operation.kind == OperationKind::GainInfluence
+                && operation.conflict_id.as_deref() == Some(id)
+                && operation.seat_id == initiator && operation.amount > 0 && !operation.reversed
+        }))
+    }
+
+    // ts: Engine.resolveOptionNative, flow "income-veto"
+    pub(super) fn answer_income_veto(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let id = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let generation = pending.resume.get("generation").and_then(Value::as_i64);
+        let changed = || EngineError::Rejected("That conflict-income response changed.".to_owned());
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == id).ok_or_else(changed)?;
+        let source = self.state.instances.get(&source_id).ok_or_else(changed)?;
+        if Some(source.entry_generation) != generation || source.controller_seat != actor
+            || !self.income_veto_sources(conflict)?.iter().any(|card| card.id == source_id)
+        {
+            return Err(changed());
+        }
+        if option == "use" {
+            if !self.conflict_may_pay_winner(&id)? {
+                return Err(EngineError::Rejected("The winner has no conflict influence to prevent.".to_owned()));
+            }
+            self.remove_instance(&source_id, ZoneName::Discard)?;
+            self.conflict_mut(&id)?.income_veto = Some(true);
+        }
+        self.conflict_mut(&id)?.income_veto_declined.get_or_insert_with(Vec::new)
+            .push(format!("{source_id}:{}", generation.unwrap_or_default()));
+        self.resolve_next_conflict()
     }
 
     // ts: Engine.offerFleetResolutionSupport
@@ -843,7 +929,6 @@ impl Engine {
             }),
             "postponeProlongedConflict",
         )?;
-        self.income_veto_guard()?;
         if self.prompt_galen_boost(Some(id))? {
             return Ok(true);
         }
@@ -853,7 +938,7 @@ impl Engine {
             })?,
             "politicsSubtleBeforeScore",
         )?;
-        Ok(false)
+        self.prompt_income_veto(id)
     }
 
     // ts: Engine.scoreConflict
@@ -2124,14 +2209,20 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.continueResolvedConflict
-    pub(crate) fn continue_resolved_conflict(&mut self, id: &str) -> EngineResult<()> {
+    // ts: Engine.continueResolvedConflict, rewardsOnly: the steps through promptConflictVerdict.
+    /// True when a prompt stopped it.
+    fn continue_resolved_conflict_rewards(&mut self, id: &str) -> EngineResult<bool> {
         if self.post_score_prompt_guards(id)? {
-            return Ok(());
+            return Ok(true);
         }
         self.capture_timing_offers(id)?;
         self.post_score_outcome_guards(id)?;
-        if self.pending_flow() == Some("conflict-verdict") {
+        Ok(false)
+    }
+
+    // ts: Engine.continueResolvedConflict
+    pub(crate) fn continue_resolved_conflict(&mut self, id: &str) -> EngineResult<()> {
+        if self.continue_resolved_conflict_rewards(id)? || self.pending_flow() == Some("conflict-verdict") {
             return Ok(());
         }
         if self.prompt_participant_tensions(id, None)? {
