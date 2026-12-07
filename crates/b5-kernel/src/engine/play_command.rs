@@ -2662,7 +2662,7 @@ impl Engine {
             options.retain(|option| !half || option["id"].as_str().and_then(|id| id.parse::<i64>().ok()).is_some_and(|n| n % 2 == 0));
             for option in &mut options {
                 let amount = option["id"].as_str().and_then(|id| id.parse::<i64>().ok()).unwrap_or(0);
-                let cards = if half { amount / 2 } else { amount };
+                let cards = if half { amount.div_euclid(2) } else { amount };
                 option["label"] = json!(format!("Apply {amount} influence: {cards} card(s)"));
             }
         }
