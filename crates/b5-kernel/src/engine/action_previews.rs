@@ -34,7 +34,7 @@ impl Engine {
     /// The previews of a sponsored card: each is absent unless the card is its mechanism.
     pub(crate) fn sponsor_previews_guard(
         &self,
-        actor: &str,
+        _actor: &str,
         source: &CardInstance,
     ) -> EngineResult<()> {
         if self.context.offers_only {
@@ -43,8 +43,6 @@ impl Engine {
         let Some(behavior) = self.behavior(source)? else {
             return Ok(());
         };
-        // The ready-action control preview does not ask whether the board is public.
-        self.contextual_control_previews_guard(actor, source)?;
         if !self.public_development_quote_safe() {
             return Ok(());
         }
@@ -60,22 +58,6 @@ impl Engine {
             .is_some_and(|activated| activated.blank_participant_weapons.is_some())
         {
             return unsupported("weaponSuppressionPreviews");
-        }
-        Ok(())
-    }
-
-    // ts: Engine.contextualControlPreviews, without its filter
-    /// The ready-action quote is attached by the play option; a sponsored Shal Mayan is in hand,
-    /// where TypeScript has none.
-    fn contextual_control_previews_guard(&self, _actor: &str, source: &CardInstance) -> EngineResult<()> {
-        let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
-        let id = id.as_deref().unwrap_or("");
-        // Pain and Gestalt are quoted by the play option (event_control_previews).
-        if id == "group.drakh-entire"
-            && self.context.planning_actor.is_none()
-            && self.public_development_quote_safe()
-        {
-            return unsupported("contextualControlPreviews");
         }
         Ok(())
     }
@@ -304,7 +286,6 @@ impl Engine {
             return unsupported("coordinatedFirePreviews");
         }
         // ambassadorOfferPreviews: action_options.rs adds it.
-        self.contextual_control_previews_guard(actor, source)?;
         // nextConflictPreview: action_options.rs adds it.
         // Emergency Repairs has its own read-only quote.
         if id != "event.emergency-repairs" && source.controller_seat == actor
