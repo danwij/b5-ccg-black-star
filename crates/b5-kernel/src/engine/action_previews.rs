@@ -88,9 +88,6 @@ impl Engine {
         {
             return Ok(None);
         }
-        if group.is_some_and(|group| group.ready_damage_other_race_with_base_psi.is_some()) {
-            return unsupported("boardDevelopmentPreview: groupReadyDamage");
-        }
         let mut state = self.state.clone();
         if permanent && let Some(card) = state.instances.get_mut(&source.id) {
             card.zone = ZoneName::Support;
@@ -185,14 +182,44 @@ impl Engine {
             (true, None) => return Err(EngineError::Invariant("a permanent's sponsor price")),
             (false, _) => self.event_influence_cost(actor, source, None)?,
         };
-        Ok(Some(json!({
+        let mut out = json!({
             "permanent": permanent,
             "influenceCost": JsNumber(cost),
             "unrest": if behavior.id == "group.warrior-caste" { 1 } else { 0 },
             "neutralizationRisk": neutralization_risk,
             "abilityChanges": ability_changes,
             "conflicts": conflicts,
-        })))
+        });
+        if group.is_some_and(|group| group.ready_damage_other_race_with_base_psi.is_some())
+            && let Some(fields) = out.as_object_mut()
+        {
+            fields.insert("readyDamage".to_owned(), Value::Array(probe.group_ready_damage(&source.id)?));
+        }
+        Ok(Some(out))
+    }
+
+    // ts: Engine.groupReadyDamage, filtered to one source as boardDevelopmentPreview reads it
+    fn group_ready_damage(&self, source_id: &str) -> EngineResult<Vec<Value>> {
+        let mut out = Vec::new();
+        let Some(source) = self.state.instances.get(source_id) else { return Ok(out) };
+        if self.reaction_card_ready_skip(source) || !self.in_play(source) || self.host_text_blanked(source)? {
+            return Ok(out);
+        }
+        let Some(behavior) = self.behavior(source)? else { return Ok(out) };
+        let Some(effect) = behavior.group.as_ref().and_then(|group| group.ready_damage_other_race_with_base_psi.as_ref())
+        else {
+            return Ok(out);
+        };
+        for target in controlled(&self.state.instances, &source.controller_seat) {
+            if self.in_play(target)
+                && self.def(target)?.primary_type == CardType::Character
+                && !self.loyal_to(target, Some(effect.except_race.as_str()))?
+                && self.resting_ability(target, AbilityName::Psi)? > 0.0
+            {
+                out.push(json!({"targetRef": target.id, "amount": effect.amount}));
+            }
+        }
+        Ok(out)
     }
 
     // ts: Engine.markDevelopmentPreviews
