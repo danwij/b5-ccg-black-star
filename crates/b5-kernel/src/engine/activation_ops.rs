@@ -751,6 +751,238 @@ impl Engine {
         }
     }
 
+    // ts: Engine.applyContinuityCard, stops
+    fn continuity_stops(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let card_id = self.current_resolving()?
+            .and_then(|conflict| conflict.card_instance_id.clone())
+            .filter(|id| self.state.instances.contains_key(id))
+            .ok_or_else(|| EngineError::Rejected("It Stops Here needs a physical conflict.".to_owned()))?;
+        let host_generation = self.instance(source_id)?.entry_generation;
+        let card = self.instance(&card_id)?;
+        let converted_here = card.converted_card_type.is_none();
+        let generation = card.entry_generation;
+        self.instance_mut(&card_id)?.continuity_stops = Some(Box::new(crate::model::CardInstanceContinuityStops {
+            host_id: source_id.to_owned(), host_generation, generation, converted_here,
+        }));
+        if converted_here {
+            self.move_zone(&card_id, ZoneName::Support)?;
+            let card = self.instance_mut(&card_id)?;
+            card.converted_card_type = Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement);
+            card.attached_to = Some(source_id.to_owned());
+            card.face_down = false;
+        }
+        let source = self.instance_mut(source_id)?;
+        if !source.stored_instance_ids.contains(&card_id) {
+            source.stored_instance_ids.push(card_id);
+        }
+        self.state.continuity_stops_played.get_or_insert_default().push(actor.to_owned());
+        Ok(())
+    }
+
+    // ts: Engine.fastTransportFleets
+    fn fast_transport_fleets(&self, source: &CardInstance) -> EngineResult<Vec<String>> {
+        let candidates: Vec<&CardInstance> = match source.valarius_faction.as_ref() {
+            Some(valarius) if valarius.generation == source.entry_generation =>
+                super::helpers::controlled(&self.state.instances, &valarius.seat_id).collect(),
+            _ => source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)).into_iter().collect(),
+        };
+        let mut fleets = Vec::new();
+        for fleet in candidates {
+            if self.in_play(fleet)
+                && self.def(fleet)?.primary_type == CardType::Fleet
+                && !fleet.neutralized
+                && !super::blanking::unstuck_placeholder(Some(fleet))
+                && super::stat_reads::leaders_for_fleet(&self.state, &fleet.id).is_empty()
+                && self.effect_source_applies(source, fleet, None, &[])?
+            {
+                fleets.push(fleet.id.clone());
+            }
+        }
+        Ok(fleets)
+    }
+
+    // ts: Engine.fastTransportTargets
+    fn fast_transport_targets(&self, source: &CardInstance, fleet_id: Option<&str>) -> EngineResult<Vec<String>> {
+        let mut fleets = Vec::new();
+        for id in self.fast_transport_fleets(source)? {
+            if fleet_id.is_none_or(|wanted| wanted == id) {
+                fleets.push(self.instance(&id)?);
+            }
+        }
+        let mut targets = Vec::new();
+        for character in super::helpers::controlled(&self.state.instances, &source.controller_seat) {
+            if self.def(character)?.primary_type != CardType::Character
+                || !self.in_play(character)
+                || !character.rotated
+                || character.neutralized
+                || character.neutralized_at_turn == Some(self.state.turn)
+                || !super::stat_reads::led_fleet_ids(&self.state, character).is_empty()
+                || self.host_cannot_lead_fleets(character)?
+                || self.action_banned(character, "lead")?
+            {
+                continue;
+            }
+            let mut any = false;
+            for fleet in &fleets {
+                if self.fleet_leader_allowed(character, fleet)? && self.fleet_leader_admission_allowed(character, fleet)? {
+                    any = true;
+                    break;
+                }
+            }
+            if any {
+                targets.push(character.id.clone());
+            }
+        }
+        Ok(targets)
+    }
+
+    fn labelled(&self, ids: &[String]) -> EngineResult<Vec<(String, String)>> {
+        ids.iter().map(|id| Ok((id.clone(), self.def(self.instance(id)?)?.name.clone()))).collect()
+    }
+
+    /// `continuityPrompt(..., "fast-leader", ...)`: the leader choice, with the fleet before the entries.
+    fn prompt_fast_leader(&mut self, actor: &str, source_id: &str, fleet_id: &str) -> EngineResult<()> {
+        let targets = self.fast_transport_targets(self.instance(source_id)?, Some(fleet_id))?;
+        let cards = self.labelled(&targets)?;
+        self.card_effect_prompt(actor, source_id, "continuity-card", "fast-leader", &cards, false)?;
+        let fleet_generation = self.instance(fleet_id)?.entry_generation;
+        if let Some(pending) = self.state.pending.as_mut() {
+            let entries = pending.resume.remove("entries");
+            pending.resume.insert("fleetId".to_owned(), json!(fleet_id))?;
+            pending.resume.insert("fleetGeneration".to_owned(), json!(fleet_generation))?;
+            if let Some(entries) = entries {
+                pending.resume.insert("entries".to_owned(), entries)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyContinuityCard, fast-transport
+    fn continuity_fast_transport(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let mut fleets = Vec::new();
+        for fleet in self.fast_transport_fleets(source)? {
+            if !self.fast_transport_targets(source, Some(&fleet))?.is_empty() {
+                fleets.push(fleet);
+            }
+        }
+        let Some(first) = fleets.first().cloned() else {
+            return rejected("Fast Transport needs a rotated eligible leader and leaderless fleet.");
+        };
+        if source.valarius_faction.as_ref().is_some_and(|valarius| valarius.generation == source.entry_generation) {
+            let cards = self.labelled(&fleets)?;
+            return self.card_effect_prompt(actor, source_id, "continuity-card", "fast-fleet", &cards, false);
+        }
+        self.prompt_fast_leader(actor, source_id, &first)
+    }
+
+    // ts: Engine.finishContinuityCard, fast-fleet and fast-leader
+    fn answer_fast_transport(
+        &mut self, actor: &str, kind: &str, option: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source = self.state.instances.get(&source_id)
+            .filter(|source| resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+                && resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn))
+            .ok_or_else(|| EngineError::Rejected("That effect entry expired.".to_owned()))?;
+        let selected = self.state.instances.get(option)
+            .filter(|card| resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64)
+                == Some(card.entry_generation))
+            .ok_or_else(|| EngineError::Rejected("That selected entry changed.".to_owned()))?;
+        let source_live = source.rotated && self.in_play(source) && !self.host_text_blanked(source)?;
+        if kind == "fast-fleet" {
+            if !self.fast_transport_fleets(source)?.iter().any(|id| id == option) || !source_live {
+                return rejected("That transport fleet changed.");
+            }
+            if self.fast_transport_targets(source, Some(option))?.is_empty() {
+                return rejected("That fleet has no eligible rotated leader.");
+            }
+            return self.prompt_fast_leader(actor, &source_id, option);
+        }
+        let fleet_id = resume.get("fleetId").and_then(Value::as_str).map(str::to_owned)
+            .or_else(|| source.attached_to.clone()).unwrap_or_default();
+        let fleet = self.state.instances.get(&fleet_id);
+        let fleet_generation = resume.get("fleetGeneration").and_then(Value::as_i64);
+        let legal = match fleet {
+            Some(fleet) => fleet_generation.is_none_or(|generation| generation == fleet.entry_generation)
+                && self.fast_transport_targets(source, Some(&fleet.id))?.iter().any(|id| id == &selected.id)
+                && source_live,
+            None => false,
+        };
+        let Some(fleet) = fleet.filter(|_| legal) else {
+            return rejected("That transport entry changed.");
+        };
+        let action_id = self.latest_card_action(&source.id, source.entry_generation)
+            .map(|action| action.id.clone())
+            .ok_or_else(|| EngineError::Rejected("Missing transport action.".to_owned()))?;
+        let grant = crate::model::CardInstanceFastTransport {
+            fleet_id: fleet.id.clone(), fleet_generation: fleet.entry_generation,
+            source_id: source.id.clone(), source_generation: source.entry_generation,
+            turn: self.state.turn, action_id, used: None,
+        };
+        self.instance_mut(option)?.fast_transport = Some(Box::new(grant));
+        self.state.pending = None;
+        Ok(())
+    }
+
+    // ts: Engine.reactionOperation, nexus
+    fn continuity_nexus(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target = targets.first().and_then(|id| self.state.instances.get(id));
+        let ambassador = self.ambassador_card(faction(&self.state, actor)?);
+        let legal = match (target, ambassador) {
+            (Some(target), Some(ambassador)) => self.in_play(target)
+                && self.mark_total(target, crate::model::MarkName::Destiny)? >= 1.0
+                && self.mark_gain_allowed(ambassador, crate::model::MarkName::Destiny)?,
+            _ => false,
+        };
+        let Some(target) = target.filter(|_| legal) else {
+            return rejected("A Destiny-marked character and an eligible ambassador are required.");
+        };
+        let (target_id, target_generation) = (target.id.clone(), target.entry_generation);
+        let generated = self.conflict_source(self.instance(source_id)?)?;
+        let partial: Map<String, Value> = literal(json!({
+            "generatedSource": generated, "origin": "agenda", "initiatorSeat": actor, "type": "intrigue",
+            "cardInstanceId": null, "behaviorId": "conflict.subvert-nexus", "faceDown": false, "status": "initiated",
+            "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false, "automaticOpposition": 0,
+        }))?;
+        let id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&id)?;
+        conflict.target_card_id = Some(target_id);
+        conflict.target_card_generation = Some(target_generation);
+        Ok(())
+    }
+
+    // ts: Engine.reactionOperation, under-protection
+    fn continuity_under_protection(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let host = targets.first().and_then(|id| self.state.instances.get(id));
+        let Some(context) = self.state.attack_context.as_ref() else {
+            return rejected("That fleet protection opportunity changed.");
+        };
+        let legal = match host {
+            Some(host) => self.reaction_protection_host(host, actor)?,
+            None => false,
+        };
+        let Some(host) = host.filter(|_| legal) else {
+            return rejected("That fleet protection opportunity changed.");
+        };
+        let attacker = self.instance(&context.attacker_id)?.controller_seat.clone();
+        let defender = self.instance(&context.target_id)?.controller_seat.clone();
+        let definition = self.def(host)?;
+        let amount = self.reader().current_ability(host, &definition, crate::model::AbilityName::Military)?;
+        let host_id = host.id.clone();
+        self.rotate_for_cost(&host_id, actor)?;
+        self.begin_card_action(&host_id, "under-protection")?;
+        let context = self.state.attack_context.as_mut()
+            .ok_or(EngineError::Invariant("an attack context for Under Our Protection"))?;
+        context.reaction_protection = Some(context.reaction_protection.unwrap_or(0)
+            + super::helpers::safe_integer(amount, "reactionProtection")?);
+        let raise = literal(json!({"op": "adjustTension", "amount": 1, "mutual": true}))?;
+        self.apply_ops(actor, source_id, &[raise], &[format!("seat:{attacker}")])?;
+        let lower = literal(json!({"op": "adjustTension", "amount": -1, "mutual": true}))?;
+        self.apply_ops(actor, source_id, &[lower], &[format!("seat:{defender}")])
+    }
+
     // ts: Engine.agendaConflictBlocked
     fn agenda_conflict_blocked(&self, source_id: &str) -> EngineResult<bool> {
         for aftermath in self.state.instances.values() {
@@ -808,6 +1040,26 @@ impl Engine {
         targets: &[String],
     ) -> EngineResult<()> {
         let kind = op.get("kind").and_then(Value::as_str);
+        if kind == Some("nexus") {
+            return self.continuity_nexus(actor, source_id, targets);
+        }
+        if kind == Some("under-protection") {
+            return self.continuity_under_protection(actor, source_id, targets);
+        }
+        if kind == Some("fast-transport") {
+            return self.continuity_fast_transport(actor, source_id);
+        }
+        if kind == Some("stops") {
+            return self.continuity_stops(actor, source_id);
+        }
+        if kind == Some("incarnate-entry") {
+            let rating = self.reader().effective_influence_rating(faction(&self.state, actor)?)?;
+            if rating < 10.0 {
+                let gain = literal(json!({"op": "gainInfluence", "amount": 1}))?;
+                self.apply_ops(actor, source_id, &[gain], &[])?;
+            }
+            return Ok(());
+        }
         if kind == Some("maintain-create") {
             return self.maintain_peace_create(actor, source_id, targets);
         }
@@ -837,7 +1089,7 @@ impl Engine {
             return self.refresh_continuity_applications();
         }
         if kind != Some("legend") {
-            return unsupported("applyContinuityCard: another kind");
+            return Err(EngineError::unsupported_named("applyContinuityCard: another kind", kind.unwrap_or("none")));
         }
         let mut cards = Vec::new();
         for card in self.state.instances.values() {
@@ -975,6 +1227,9 @@ impl Engine {
         let kind = text("kind");
         if matches!(kind, "observer-target" | "observer-agree") {
             return self.answer_observer_consent(actor, kind, option, pending);
+        }
+        if matches!(kind, "fast-fleet" | "fast-leader") {
+            return self.answer_fast_transport(actor, kind, option, pending);
         }
         if kind == "meddle-type" {
             return self.finish_meddle_type(actor, option, pending);
