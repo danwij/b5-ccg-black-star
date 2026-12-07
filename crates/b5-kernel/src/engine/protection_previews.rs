@@ -149,7 +149,7 @@ impl Engine {
 }
 
 /// `planningControlDelta` over two `controlMeasure` readings, threats included.
-fn measured_control_delta(before: &Value, after: &Value, target: &str) -> Vec<(String, Value)> {
+pub(super) fn measured_control_delta(before: &Value, after: &Value, target: &str) -> Vec<(String, Value)> {
     let list = |value: &Value, key: &str| value.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
     let text = |value: &Value, key: &str| value.get(key).and_then(Value::as_str).map(str::to_owned);
     let after_margins = list(after, "margins");
@@ -199,10 +199,24 @@ fn measured_control_delta(before: &Value, after: &Value, target: &str) -> Vec<(S
         }
     }
     vec![
-        ("conflicts".to_owned(), Value::Array(conflicts)),
-        ("threats".to_owned(), Value::Array(threats)),
-        ("losses".to_owned(), Value::Array(losses)),
+        ("conflicts".to_owned(), integral(Value::Array(conflicts))),
+        ("threats".to_owned(), integral(Value::Array(threats))),
+        ("losses".to_owned(), integral(Value::Array(losses))),
     ]
+}
+
+/// JavaScript has one number type: a whole `f64` reading is written as an integer, as the typed
+/// option fields expect.
+pub(super) fn integral(value: Value) -> Value {
+    match value {
+        Value::Number(number) if number.is_f64() => match number.as_f64() {
+            Some(float) if float.fract() == 0.0 && float.abs() < 9_007_199_254_740_992.0 => json!(float as i64),
+            _ => Value::Number(number),
+        },
+        Value::Array(items) => Value::Array(items.into_iter().map(integral).collect()),
+        Value::Object(fields) => Value::Object(fields.into_iter().map(|(key, value)| (key, integral(value))).collect()),
+        other => other,
+    }
 }
 
 impl Engine {

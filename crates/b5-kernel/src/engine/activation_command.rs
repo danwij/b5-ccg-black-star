@@ -937,6 +937,21 @@ fields
             {
                 fields.insert("conflictId".to_owned(), json!(id));
             }
+            if let Some(quotes) = self.economy_protection_previews(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("economyProtection".to_owned(), json!(quotes));
+            }
+            if let Some(quotes) = self.asset_opportunity_previews(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("assetOpportunity".to_owned(), json!(quotes));
+            }
+            if let Some(quotes) = self.ready_action_control_previews(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("contextualControl".to_owned(), json!(quotes));
+            }
             if let Some(development) = self.ability_development_preview(actor, card, Some(id))?
                 && let Some(fields) = option.as_object_mut()
             {
