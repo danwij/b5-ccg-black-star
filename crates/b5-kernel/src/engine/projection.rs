@@ -630,10 +630,16 @@ impl Engine {
                 for option in &pending.options {
                     let Some(card) = self.state.instances.get(&option.id) else { continue };
                     if zone_of(card) == "deck" && Some(self.zone_seat(card)) == you {
-                        if !corps_agenda {
-                            return Err(EngineError::Unsupported("searchSponsorshipPreview"));
+                        let mut candidate = Map::new();
+                        candidate.insert("optionId".into(), json!(option.id));
+                        candidate.insert("definitionId".into(), json!(card.definition_id));
+                        if !corps_agenda
+                            && let Some(viewer) = you
+                            && let Some(preview) = self.search_sponsorship_preview(viewer, card)?
+                        {
+                            candidate.insert("sponsorship".into(), preview);
                         }
-                        candidates.push(json!({"optionId": option.id, "definitionId": card.definition_id}));
+                        candidates.push(Value::Object(candidate));
                     }
                 }
             }

@@ -360,6 +360,7 @@ pub const METHODS: &[&str] = &[
     "hostToolPlans",
     "hostToolTargets",
     "identityAllows",
+    "immediateDeclarationOptions",
     "inPlay",
     "incomeVetoSources",
     "instancePsiCorps",
@@ -4149,6 +4150,22 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.intervention_discard_characters(arguments.text(0)?)?)
         }
         "limitedStrikeSeatAllowed" => json(engine.limited_strike_seat_allowed(arguments.text(0)?, arguments.conflict(1)?)),
+        "immediateDeclarationOptions" if (1..=5).contains(&args.len()) => {
+            let reserve = args.get(1).and_then(Value::as_f64).unwrap_or(0.0);
+            if reserve != 0.0 || arguments.optional_text(2)?.is_some() {
+                return Err(EngineError::Unsupported("immediateDeclarationOptions: a reserve or rotating card").into());
+            }
+            let card_only = match args.get(3).and_then(Value::as_bool) {
+                Some(value) => value,
+                None => engine.state.immediate_declaration.as_ref().and_then(|frame| frame.card_only).unwrap_or(false),
+            };
+            let candidates: Option<std::collections::BTreeSet<String>> = args.get(4).map(|value| {
+                value.get("$set").unwrap_or(value).as_array().map(|items| {
+                    items.iter().filter_map(Value::as_str).map(str::to_owned).collect()
+                }).unwrap_or_default()
+            });
+            json(engine.immediate_declaration_options(arguments.text(0)?, card_only, candidates.as_ref())?)
+        }
         "eventSelectionCards" => {
             json(engine.event_selection_cards(arguments.text(0)?, arguments.card(1)?)?)
         }

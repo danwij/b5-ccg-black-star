@@ -994,13 +994,20 @@ impl Engine {
         if self.state.phase == PhaseName::Action && self.state.substep == "mercenary" {
             return self.after_mercenary();
         }
-        guard(
-            self.state
-                .immediate_action_burst
-                .as_ref()
-                .is_some_and(|burst| burst.actor == actor),
-            "afterAction: an immediate action burst",
-        )?;
+        if let Some(burst) = self.state.immediate_action_burst.as_mut().filter(|burst| burst.actor == actor) {
+            if burst.fresh == Some(true) {
+                burst.fresh = None;
+            } else {
+                burst.remaining -= 1;
+            }
+            if burst.remaining > 0 {
+                let cursor = self.turn_order().iter().position(|seat| seat == actor).map_or(Ok(-1), i64::try_from)
+                    .map_err(|_| EngineError::Invariant("afterAction: the burst seat"))?;
+                self.state.cursor = cursor;
+                return self.prompt_action(false);
+            }
+            self.state.immediate_action_burst = None;
+        }
         let seats = self.turn_order();
         if seats.iter().all(|seat| self.state.pass_marks.contains(seat)) {
             return self.end_action();
