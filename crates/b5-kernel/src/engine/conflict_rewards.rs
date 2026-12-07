@@ -2032,6 +2032,10 @@ impl Engine {
                 self.begin_hand_entry_inspection(actor, source_id, &seat, entry)?;
                 continue;
             }
+            if let EffectOp::Object27(cycle) = op {
+                self.apply_paid_deck_cycle(actor, source_id, cycle)?;
+                continue;
+            }
             if op.op() == "refreshShadowHands" {
                 let queue: Vec<String> = self.turn_order().into_iter().filter(|seat| seat != actor).collect();
                 self.refresh_shadow_hand(actor, source_id, &queue)?;
