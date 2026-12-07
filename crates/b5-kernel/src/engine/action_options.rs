@@ -18,7 +18,7 @@ use super::{
 use crate::model::{BehaviorCopyEntryKind, 
     ActivatedBehavior, Behavior, CardInstance, CardType, IdentityClass,
     ConflictBehaviorLateConflictKind,
-    ConflictEntryPoliciesKind, ConflictState, ConflictStateOrigin,
+    ConflictEntryPoliciesKind, ConflictState,
     ConflictStateStatus, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EventBehavior,
     EventBehaviorSelection, EventBehaviorTarget, FactionState, ForeignCharacterActionKind,
     JsNumber, NativeCharacterActionKind,
