@@ -512,6 +512,26 @@ pub(super) fn promotion_buyout(ability: &ActivatedBehavior) -> bool {
         && ability.ops.is_empty()
 }
 
+/// Rule By the Masses: rotate to promote a Non-Aligned species ambassador for free.
+pub(super) fn species_promotion(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::ControlledCharacter
+        && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_none()
+        && ability.deck_service == Some(crate::model::ActivatedBehaviorDeckService::SpeciesPromotion)
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "promoteTargetToInnerCircle")
+}
+
+/// Rule By the Masses: rotate and remove the agenda to draw one card per species in play.
+pub(super) fn species_draw(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_none()
+        && ability.deck_service == Some(crate::model::ActivatedBehaviorDeckService::SpeciesDraw)
+        && ability.ops.is_empty()
+}
+
 /// United We Stand: oppose a conflict that targets the actor with the unity counters.
 pub(super) fn unity_opposition(ability: &ActivatedBehavior) -> bool {
     ability.rotate
@@ -839,6 +859,25 @@ pub(super) fn dagool_transfer(ability: &ActivatedBehavior) -> bool {
         && ability.specialist_action == Some(crate::model::ActivatedBehaviorSpecialistAction::Dagool)
 }
 
+// Rathenn and Mary Ann Cramer: rotate to raise or lower a faction's tension by one, toward
+// your faction (adjustTension) or toward a chosen faction (adjustTensionBetweenFactions).
+pub(super) fn signed_tension(ability: &ActivatedBehavior) -> bool {
+    let [op] = ability.ops.as_slice() else { return false };
+    let Ok(op) = serde_json::to_value(op) else { return false };
+    let name = op.get("op").and_then(Value::as_str);
+    let amount = op.get("amount").and_then(Value::as_f64) == Some(1.0);
+    let toward_actor = name == Some("adjustTension")
+        && op.get("mutual").and_then(Value::as_bool) == Some(false)
+        && !flag(ability.pick_tension_destination_faction)
+        && !flag(ability.allow_self_faction_target);
+    let between = name == Some("adjustTensionBetweenFactions")
+        && flag(ability.pick_tension_destination_faction)
+        && flag(ability.allow_self_faction_target);
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Faction
+        && ability.signed_delta == Some(true) && ability.choice_id.is_none()
+        && ability.influence_cost.is_none() && amount && (toward_actor || between)
+}
+
 // Master of Darkness: rotate to move one Shadow mark from a character to himself.
 pub(super) fn darkness_shadow_transfer(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::AnyInPlay
@@ -1116,6 +1155,7 @@ fields.keys().find(|&key| {
                 || matches!(key.as_str(), "beneficiaryOnly" | "attachedHostBeneficiary" | "corpsFatherSearch")
                     && corps_father_search(ability)
                 || key == "deckService" && promotion_buyout(ability)
+                || key == "deckService" && (species_promotion(ability) || species_draw(ability))
                 || key == "requireCanParticipate" && aide_support(ability)
                 || matches!(key.as_str(), "specialistAction" | "requireSourceTrait" | "rotateNamedCost" | "targetPrintedRace")
                     && jacob_version_search(ability)
@@ -1206,6 +1246,8 @@ fields.keys().find(|&key| {
                 && !(matches!(name, "grantTrait" | "addMark") && ranger_training(ability))
                 && !(name == "restoreAppliedInfluence" && yellow_journalism_restore(ability))
                 && !(matches!(name, "adjustTensionFromTargetRace" | "adjustUnrest") && nightwatch_tension(ability))
+                && !(name == "adjustTension" && signed_tension(ability))
+                && !(name == "promoteTargetToInnerCircle" && species_promotion(ability))
                 && !(name == "suppressTextUntilEot" && government_opposition(ability))
                 && !(name == "damageAttackingParticipantCharactersBeforeExchange" && biased_reporting(ability))
                 && !(name == "ignoreNormalDamageUntilEot" && katz_protection(ability))
@@ -2732,6 +2774,29 @@ impl Engine {
             if !source.ongoing_promotion.as_ref().is_some_and(|promotion| promotion.active)
                 || self.payment_spendable(seat)? < self.promotion_cost(seat, host, None)?
             {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, species-promotion
+        if species_promotion(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if target.zone != ZoneName::Support
+                || !self.loyal_to(target, Some("Non-Aligned"))?
+                || !self.species_ambassador(target)?
+                || (self.promotion_restriction(target)? && !self.promotion_permission(target)?)
+            {
+                return Ok(false);
+            }
+            let mut promoted = 0.0;
+            for card in controlled(&self.state.instances, actor) {
+                if card.zone == ZoneName::InnerCircle
+                    && self.loyal_to(card, Some("Non-Aligned"))?
+                    && self.species_ambassador(card)?
+                {
+                    promoted += 1.0;
+                }
+            }
+            if promoted > self.effective_babylon_influence()?.0 {
                 return Ok(false);
             }
         }

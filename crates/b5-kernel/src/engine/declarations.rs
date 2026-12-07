@@ -1882,6 +1882,8 @@ impl Engine {
                     | "activated-restoration"
                     | "activated-conflict-strength"
                     | "activate-own-tension-race"
+                    | "signed-delta"
+                    | "tension-destination"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "activated-service-restore"
                     | "activate-purge-mark"
@@ -2291,6 +2293,12 @@ impl Engine {
             && self.nightwatch_tension_pending(pending)?
         {
             return self.answer_nightwatch_tension(actor, &option, pending);
+        }
+        if matches!(flow, Some("signed-delta" | "tension-destination")) {
+            if self.signed_tension_pending(pending)? {
+                return self.answer_signed_tension(actor, &option, pending);
+            }
+            return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", flow.unwrap_or("none")));
         }
         if flow == Some("activated-conflict-strength") {
             return self.finish_conflict_strength(actor, &option, pending);

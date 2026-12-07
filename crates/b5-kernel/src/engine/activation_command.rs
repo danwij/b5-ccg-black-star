@@ -233,6 +233,9 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "restoreAppliedInfluence" && super::activation_options::yellow_journalism_restore(ability))
                 && !(matches!(name, "adjustTensionFromTargetRace" | "adjustUnrest")
                     && super::activation_options::nightwatch_tension(ability))
+                && !(matches!(name, "adjustTension" | "adjustTensionBetweenFactions")
+                    && super::activation_options::signed_tension(ability))
+                && !(name == "promoteTargetToInnerCircle" && super::activation_options::species_promotion(ability))
                 && !(name == "suppressTextUntilEot" && super::activation_options::government_opposition(ability))
                 && !(name == "damageAttackingParticipantCharactersBeforeExchange" && super::activation_options::biased_reporting(ability))
                 && !(name == "ignoreNormalDamageUntilEot" && super::activation_options::katz_protection(ability))
@@ -742,6 +745,8 @@ fields
                         && super::activation_options::watch_your_back(ability))
                     || (key == "specialistAction" && super::activation_options::justin_mark_doubling(ability))
                     || (key == "specialistAction" && super::activation_options::darkness_shadow_transfer(ability))
+                    || (matches!(key.as_str(), "signedDelta" | "pickTensionDestinationFaction" | "allowSelfFactionTarget")
+                        && super::activation_options::signed_tension(ability))
                     || (key == "specialistAction" && super::activation_options::dagool_transfer(ability))
                     || (matches!(key.as_str(), "specialistAction" | "fleetTargetAnyFaction")
                         && super::activation_options::alwyn_fleet_damage(ability))
@@ -780,6 +785,8 @@ fields
                     || (matches!(key.as_str(), "beneficiaryOnly" | "attachedHostBeneficiary" | "corpsFatherSearch")
                         && super::activation_options::corps_father_search(ability))
                     || (key == "deckService" && super::activation_options::promotion_buyout(ability))
+                    || (key == "deckService" && (super::activation_options::species_promotion(ability)
+                        || super::activation_options::species_draw(ability)))
                     || (key == "requireCanParticipate" && super::activation_options::aide_support(ability))
                     || (matches!(key.as_str(), "specialistAction" | "requireSourceTrait" | "rotateNamedCost" | "targetPrintedRace")
                         && super::activation_options::jacob_version_search(ability))
@@ -1447,6 +1454,15 @@ fields
         tension_destination: Option<&str>,
     ) -> EngineResult<()> {
         let supported = self.command_ability(activated)?;
+        // The destination and sign prompts come after the source checks that reject first.
+        if super::activation_options::signed_tension(activated)
+            && let Some(card) = self.state.instances.get(instance_id)
+            && !self.host_text_blanked(card)?
+            && (!activated.rotate || self.can_rotate_for_activation(card, actor)?)
+            && !self.signed_tension_chosen(actor, instance_id, target_id, activated, tension_destination)?
+        {
+            return Ok(());
+        }
         let Some(card) = self.state.instances.get(instance_id) else {
             return rejected("That ability is not available.");
         };
@@ -2440,6 +2456,112 @@ fields
         Ok(races)
     }
 
+    // ts: Engine.finishActivate, pickTensionDestinationFaction and signedDelta
+    /// `false` while a destination or the sign is still to be chosen and its prompt is raised.
+    fn signed_tension_chosen(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        target_id: Option<&str>,
+        activated: &ActivatedBehavior,
+        destination: Option<&str>,
+    ) -> EngineResult<bool> {
+        let card = self.instance(instance_id)?;
+        let generation = card.entry_generation;
+        {
+            let behavior = self.behavior(card)?.ok_or(EngineError::Invariant("a tension source behavior"))?;
+            // actionOpportunityChoices previews these prompts on a public board.
+            self.action_opportunity_guard(&behavior)?;
+        }
+        if flag(activated.pick_tension_destination_faction) && destination.is_none()
+            && let Some(target) = target_id
+        {
+            let from = self.target_seat(&[target], actor);
+            let destinations: Vec<String> = self.turn_order().into_iter().filter(|seat| *seat != from).collect();
+            match destinations.as_slice() {
+                [] => return rejected("There is no legal destination faction."),
+                [only] => {
+                    let only = only.clone();
+                    self.finish_activate_with_destination(
+                        actor, instance_id, target_id, activated, None, None, None, Some(&only),
+                    )?;
+                    return Ok(false);
+                }
+                _ => {}
+            }
+            let options: Vec<Value> = destinations.iter()
+                .map(|seat| json!({"id": format!("seat:{seat}"), "label": self.name(seat)}))
+                .collect();
+            let choice = self.choice(json!({
+                "chooserSeat":actor,"kind":"tension-destination","optional":false,"visibility":"public",
+                "prompt":"Choose the faction that tension is directed toward.",
+                "publicPrompt":format!("{} is choosing a tension destination.", self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }), super::helpers::literal(json!({
+                "flow":"tension-destination","mode":"activate","instanceId":instance_id,"targetId":target,
+            }))?)?;
+            self.prompt(choice);
+            return Ok(false);
+        }
+        if self.context.signed_amount.is_some() {
+            return Ok(true);
+        }
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"signed-delta","optional":false,"visibility":"public",
+            "prompt":"Choose +1 or −1.",
+            "publicPrompt":format!("{} is choosing a signed amount.", self.name(actor)),
+            "options":[{"id":"delta:+1","label":"+1"},{"id":"delta:-1","label":"−1"}],
+            "min":1,"max":1,
+        }), super::helpers::literal(json!({
+            "flow":"signed-delta","instanceId":instance_id,"targetId":target_id.unwrap_or(""),"mode":"activate",
+            "sourceGeneration":generation,"destinationFactionSeat":destination.unwrap_or(""),
+        }))?)?;
+        self.prompt(choice);
+        Ok(false)
+    }
+
+    // ts: Engine.resolveOptionNative, the tension-destination and signed-delta answers of an activation
+    pub(super) fn answer_signed_tension(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let instance_id = text("instanceId");
+        let target = text("targetId");
+        let target_id = (!target.is_empty()).then_some(target.as_str());
+        let card = self.instance(&instance_id)?;
+        let behavior = self.behavior(card)?.ok_or(EngineError::Invariant("a tension source behavior"))?;
+        let activated = super::action_options::activated_of(&behavior).cloned()
+            .ok_or(EngineError::Invariant("a tension source ability"))?;
+        if pending.flow() == Some("tension-destination") {
+            let seat = option.strip_prefix("seat:").unwrap_or(option).to_owned();
+            return self.finish_activate_with_destination(actor, &instance_id, target_id, &activated, None, None, None, Some(&seat));
+        }
+        if resume.get("sourceGeneration").is_some_and(|generation| generation.as_i64() != Some(card.entry_generation)) {
+            return rejected("That ability source changed.");
+        }
+        let amount = option.strip_prefix("delta:").and_then(|amount| amount.parse::<i64>().ok()).unwrap_or(0);
+        let destination = text("destinationFactionSeat");
+        self.context.signed_amount = Some(amount);
+        let result = self.finish_activate_with_destination(
+            actor, &instance_id, target_id, &activated, None, None, None,
+            (!destination.is_empty()).then_some(destination.as_str()),
+        );
+        self.context.signed_amount = None;
+        result
+    }
+
+    pub(super) fn signed_tension_pending(&self, pending: &PendingChoice) -> EngineResult<bool> {
+        if !matches!(pending.flow(), Some("signed-delta" | "tension-destination"))
+            || pending.resume.get("mode").and_then(Value::as_str) != Some("activate")
+        {
+            return Ok(false);
+        }
+        let Some(source) = pending.resume.get("instanceId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id)) else { return Ok(false); };
+        Ok(self.behavior(source)?.as_deref()
+            .and_then(|behavior| super::action_options::activated_of(behavior))
+            .is_some_and(super::activation_options::signed_tension))
+    }
+
     fn prompt_nightwatch_tension_race(&mut self, actor: &str, source: &str) -> EngineResult<()> {
         let generation = self.instance(source)?.entry_generation;
         let options: Vec<_> = self.nightwatch_tension_races(actor)?.iter()
@@ -2784,6 +2906,19 @@ fields
             self.apply_ops(actor,instance_id,&[op],&targets)?;
         } else if super::activation_options::alwyn_fleet_damage(activated) {
             self.apply_alwyn_damage(actor, instance_id, target_id)?;
+        } else if super::activation_options::species_draw(activated) {
+            // ts: Engine.finishActivate, species-draw
+            let mut species = 0;
+            for name in self.non_aligned_species() {
+                let mut member = false;
+                for card in controlled(&self.state.instances, actor) {
+                    member |= self.in_play(card) && self.is_species_member(card, name)?;
+                }
+                species += i64::from(member);
+            }
+            self.remove_instance(instance_id, ZoneName::Removed)?;
+            let op = super::helpers::literal(json!({"op":"drawCards","amount":species}))?;
+            self.apply_ops(actor, instance_id, &[op], &[])?;
         } else if super::activation_options::dagool_transfer(activated) {
             let target = target_id.ok_or(EngineError::Invariant("Dagool: a target"))?.to_owned();
             self.begin_dagool_transfer(actor, instance_id, &target)?;
@@ -2858,6 +2993,23 @@ fields
             self.state.next_serial += 1;
             self.state.participation_effects.get_or_insert_default().push(effect);
             self.record_benefit(json!({"kind":"participationEffect","seatId":actor,"amount":1,"ruleEffectId":id}))?;
+        } else if super::activation_options::signed_tension(activated) {
+            let amount = self.context.signed_amount.take()
+                .ok_or(EngineError::Invariant("a signed tension amount"))?;
+            let mut ops = Vec::new();
+            for op in &activated.ops {
+                let mut value = serde_json::to_value(op)
+                    .map_err(|error| EngineError::Unrepresentable(format!("a tension op: {error}")))?;
+                if let Some(fields) = value.as_object_mut() {
+                    fields.insert("amount".to_owned(), json!(amount));
+                }
+                ops.push(super::helpers::literal::<crate::model::EffectOp>(value)?);
+            }
+            let mut targets = targets;
+            if let Some(seat) = tension_destination {
+                targets.push(if seat.starts_with("race:") { seat.to_owned() } else { format!("seat:{seat}") });
+            }
+            self.apply_ops(actor, instance_id, &ops, &targets)?;
         } else if !activated.ops.is_empty() || self.def(source)?.primary_type == CardType::Group {
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
         }

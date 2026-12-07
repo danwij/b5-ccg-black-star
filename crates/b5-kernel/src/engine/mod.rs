@@ -311,6 +311,8 @@ pub(crate) struct CommandContext {
     pub(crate) chrysalis_replacement: Cell<bool>,
     /// ts: finishReplace's `costDiscards`, while an answered replacement resumes.
     pub(crate) replacement_cost_discards: Option<Vec<(String, i64)>>,
+    /// ts: finishActivate's `signedAmount`, while an answered signed-delta choice resumes.
+    pub(crate) signed_amount: Option<i64>,
     /// ts: Engine.loyaltySponsorTarget: the card a loyalty sponsorship is replacing.
     pub(crate) loyalty_sponsor_target: RefCell<Option<IdGeneration>>,
     /// ts: Engine.entryPromotionHeartIdentity: the identity a Heart promotion is entering.
