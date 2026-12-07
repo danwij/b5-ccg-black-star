@@ -527,7 +527,7 @@ impl Engine {
         let spent = prepared.paid_influence(actor)?;
         let old: Vec<String> = prepared.state.granted_ability_actions.iter().flatten().map(|grant| grant.id.clone()).collect();
         if matches!(mode, ControlMode::PainEvent) {
-            prepared.finish_play(actor, source, None)?;
+            prepared.planned(|prepared| prepared.finish_play(actor, source, None))?;
         }
         if prepared.state.pending.is_some() {
             return Ok(Vec::new());
@@ -638,9 +638,9 @@ impl Engine {
                         continue;
                     };
                     rotations.push(payer_id.clone());
-                    q.finish_ability_action(actor, &native, &target)
+                    q.planned(|q| q.finish_ability_action(actor, &native, &target))
                 }
-                _ => q.finish_play(actor, source, Some(&target)),
+                _ => q.planned(|q| q.finish_play(actor, source, Some(&target))),
             };
             let walked = started.and_then(|()| {
                 q.replacement_followup_branches(actor, 3, &mut |settled, followups| {

@@ -381,7 +381,7 @@ impl Engine {
     // ts: Engine.opportunityNextTurn
     pub(crate) fn opportunity_next_turn(&self, actor: &str) -> EngineResult<Engine> {
         let mut next = self.what_if_world(actor);
-        next.expire_end_of_turn()?;
+        next.planned(|next| next.expire_end_of_turn())?;
         if next.state.pending.is_some() {
             return Err(EngineError::Rejected("Unknown end-turn continuation".to_owned()));
         }
@@ -530,7 +530,7 @@ impl Engine {
             let choice = pending.clone();
             let before = child.paid_influence(actor)?;
             child.state.pending = None;
-            let walked = child.resolve_option(actor, choice, std::slice::from_ref(&option.id)).and_then(|()| {
+            let walked = child.planned(|child| child.resolve_option(actor, choice, std::slice::from_ref(&option.id))).and_then(|()| {
                 let cost = (child.paid_influence(actor)? - before).max(0);
                 let mut next = steps.clone();
                 next.push(json!({"flow": flow, "optionId": option.id, "influenceCost": cost}));
@@ -638,7 +638,7 @@ impl Engine {
                     let id = format!("babylon-transfer:{source}");
                     let row = caught_row((|| {
                         let mut q = self.what_if_world(&seat.seat_id);
-                        q.resolve_action(&seat.seat_id, &id)?;
+                        q.planned(|q| q.resolve_action(&seat.seat_id, &id))?;
                         if q.state.pending.is_some() {
                             return Ok(None);
                         }
@@ -675,7 +675,7 @@ impl Engine {
                                 .position(|id| *id == seat.seat_id)
                                 .map_or(-1, |index| i64::try_from(index).unwrap_or(-1));
                             let spent = q.paid_influence(&seat.seat_id)?;
-                            q.finish_play(&seat.seat_id, &source, Some(&target.seat_id))?;
+                            q.planned(|q| q.finish_play(&seat.seat_id, &source, Some(&target.seat_id)))?;
                             q.replacement_followup_branches(&seat.seat_id, 1, &mut |done, _| {
                                 out.push(json!({"id": format!("{source}|{}", target.seat_id), "seatId": seat.seat_id,
                                     "influenceCost": (done.paid_influence(&seat.seat_id)? - spent).max(0),
@@ -767,7 +767,7 @@ impl Engine {
                 {
                     continue;
                 }
-                q.finish_activate(initiator, &agenda_id, Some(&conflict.id), activation, None)?;
+                q.planned(|q| q.finish_activate(initiator, &agenda_id, Some(&conflict.id), activation, None))?;
                 let mut settled: Option<Engine> = None;
                 q.replacement_followup_branches(initiator, 1, &mut |done, _| {
                     settled = Some(done.clone());
@@ -832,7 +832,7 @@ impl Engine {
         if let Some((seat, option)) = &opposing {
             let mut branch = q.what_if_world(observer);
             let id = option.get("id").and_then(Value::as_str).unwrap_or("").to_owned();
-            branch.participate(seat, &id)?;
+            branch.planned(|branch| branch.participate(seat, &id))?;
             branch.replacement_followup_branches(seat, 1, &mut |done, _| {
                 let rows = done.known_transfer_opportunities_with(observer, TransferQuery {
                     transfers_only: false,
@@ -857,7 +857,7 @@ impl Engine {
                 .clone()
                 .or_else(|| conflict.target_faction_seat.clone())
                 .unwrap_or_else(|| observer.to_owned());
-            q.apply_ops(initiator, source, &ops, &[target])?;
+            q.planned(|q| q.apply_ops(initiator, source, &ops, &[target]))?;
         }
         if q.state.pending.is_some() {
             return Ok(None);
@@ -1017,7 +1017,7 @@ impl Engine {
                 .iter()
                 .position(|id| id == actor)
                 .map_or(-1, |index| i64::try_from(index).unwrap_or(-1));
-            initial.prompt_conflict()?;
+            initial.planned(|initial| initial.prompt_conflict())?;
             let options: Vec<String> = match initial.state.pending.as_ref() {
                 Some(offered) if offered.chooser_seat == *actor => offered
                     .options
@@ -1049,7 +1049,7 @@ impl Engine {
             args.insert(key.to_owned(), value)
                 .map_err(|_| EngineError::Invariant("a choice argument key"))?;
         }
-        Ok(q.submit_choice(actor, &args)?.is_some())
+        Ok(q.planned(|q| q.submit_choice(actor, &args))?.is_some())
     }
 
     fn declared_conflict_row(initial: &Engine, actor: &str, option: &str, war_agenda: bool) -> EngineResult<Option<Value>> {
@@ -1152,7 +1152,7 @@ impl Engine {
             .clone()
             .or_else(|| live.target_faction_seat.clone())
             .unwrap_or_else(|| actor.to_owned());
-        q.apply_ops(actor, &source_id, &ops, &[target])?;
+        q.planned(|q| q.apply_ops(actor, &source_id, &ops, &[target]))?;
         if q.state.pending.is_some() {
             return Ok(None);
         }
@@ -1245,7 +1245,7 @@ impl Engine {
             let mut child = query.what_if_world(actor);
             child.context.public_conscription_deck.clone_from(&query.context.public_conscription_deck);
             child.state.pending = None;
-            let resolved = child.resolve_option(&pending.chooser_seat, pending.clone(), std::slice::from_ref(&option.id));
+            let resolved = child.planned(|child| child.resolve_option(&pending.chooser_seat, pending.clone(), std::slice::from_ref(&option.id)));
             match resolved {
                 Err(EngineError::Rejected(_)) => return Ok(None),
                 other => other?,
@@ -1309,7 +1309,7 @@ impl Engine {
             prepared.context.public_conscription_deck = Some(actor.to_owned());
         }
         let previous_plays: BTreeSet<String> = initial.state.event_plays.iter().map(|play| play.id.clone()).collect();
-        prepared.finish_play(actor, &source.id, None)?;
+        prepared.planned(|prepared| prepared.finish_play(actor, &source.id, None))?;
         let mut measure = |query: &mut Engine| -> EngineResult<Option<Value>> {
             let mut settled: Option<Engine> = None;
             query.replacement_followup_branches(actor, 1, &mut |q, _| {
@@ -1582,7 +1582,7 @@ impl Engine {
                 )),
                 None => None,
             };
-            if query.pay_influence(actor, cost)?.is_some() {
+            if query.planned(|query| query.pay_influence(actor, cost))?.is_some() {
                 continue;
             }
             if let Some(id) = rotation.as_deref() {
@@ -1592,8 +1592,8 @@ impl Engine {
             if obey {
                 targets.push(conflict_id.clone());
             }
-            query.apply_ops(actor, &source.id, &event.ops, &targets)?;
-            query.move_zone(&source.id, ZoneName::Discard)?;
+            query.planned(|query| query.apply_ops(actor, &source.id, &event.ops, &targets))?;
+            query.planned(|query| query.move_zone(&source.id, ZoneName::Discard))?;
             let margin_before = strength_of(&before, "support") - strength_of(&before, "opposition");
             let attempt = query.replacement_followup_branches(actor, 1, &mut |settled, _| {
                 let live = settled.conflict(&conflict_id)?.clone();
