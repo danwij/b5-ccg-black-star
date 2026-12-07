@@ -114,7 +114,11 @@ const SUPPORTED_KEYS: [&str; 82] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 57] = [
+const SUPPORTED_OPS: [&str; 61] = [
+    "dealSevereDamage",
+    "neutralizeTarget",
+    "gainShadowInfluence",
+    "restoreAppliedInfluence",
     "adjustUnrest",
     "gainVorlonInfluence",
     "schedulePowerBonus",
@@ -553,6 +557,18 @@ pub(super) fn corps_father_search(ability: &ActivatedBehavior) -> bool {
         && ability.corps_father_search == Some(true)
         && ability.target == ActivatedBehaviorTarget::NoneValue
         && ability.ops.is_empty()
+}
+
+/// G'Kar the Prophet: rotate so that no faction may attack your characters of the race while he
+/// stays rotated.
+pub(super) fn faction_attack_ward(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.validate_targets == Some(true)
+        && ability.faction_attack_ward_race.as_deref().is_some_and(|race| !race.is_empty())
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
 }
 
 /// Emperor Refa: rotate to return a face-down contingency of another faction to the top of its
@@ -1197,6 +1213,7 @@ fields.keys().find(|&key| {
                 || key == "targetParticipatingConflictType" && lurkers_activation(ability)
                 || key == "hiddenCardAction" && lethke_retains_top(ability)
                 || key == "hiddenCardAction" && refa_return_contingency(ability)
+                || key == "factionAttackWardRace" && faction_attack_ward(ability)
                 || key == "deckService" && tech_mage_recovery(ability)
                 || matches!(key.as_str(), "policyAction" | "rotateTargetCost") && ranger_strike(ability)
                 || key == "specialistAction" && suarez_group_blank(ability)
