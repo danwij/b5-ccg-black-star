@@ -394,7 +394,7 @@ impl Engine {
                 .and_then(|c| c.cost_discount_from_highest_race_psi)
                 .unwrap_or(false)
         }) {
-            return Err(EngineError::Unsupported("currentAbility"));
+            delta -= self.highest_psi_race_tension(seat)?;
         }
         if !promotion {
             for rule in self.active_turn_rules(TurnRuleKind::GoodPress) {

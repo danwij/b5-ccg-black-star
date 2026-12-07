@@ -42,7 +42,7 @@ impl Engine {
         option: &str,
     ) -> EngineResult<()> {
         self.next_action_duties_guard(actor)?;
-        self.participation_bans_guard(actor)?;
+        self.activate_participation_bans(actor)?;
         if self.action_option_banned(option)? {
             return rejected("That canceled action cannot be repeated this turn.");
         }

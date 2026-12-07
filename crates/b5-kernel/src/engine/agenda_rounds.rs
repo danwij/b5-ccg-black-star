@@ -229,7 +229,7 @@ impl Engine {
             next_serial,
             turn,
             ..
-        } = &mut self.state;
+        } = &mut *self.state;
         let turn = *turn;
         for seat in factions.iter_mut() {
             for grant in seat.scheduled_influence.iter_mut().flatten() {

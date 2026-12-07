@@ -258,6 +258,7 @@ pub const METHODS: &[&str] = &[
     "applyFleetSevereToLeaders",
     "sameRoleProtection",
     "factionEnhancementTargets",
+    "fatherAgendas",
     "assemblyReturnLegal",
     "declarationSourceAvailable",
     "matchesDeckSearch",
@@ -2265,6 +2266,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let damage = arguments.parsed(1)?;
             mutate(engine, |copy| copy.probe_harmed_repair(&id, damage))
         }
+        "fatherAgendas" => {
+            let ids = engine.father_agendas(arguments.text(0)?, Some(arguments.card(1)?))?;
+            json(ids.iter().map(|id| engine.instance(id)).collect::<Result<Vec<_>, _>>()?)
+        }
         "abilityDevelopmentPreview" => json(engine.leader_development_preview(
             arguments.text(0)?,
             arguments.card(1)?,
@@ -2854,10 +2859,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             if let Some(id) = args.first().and_then(Value::as_str) {
                 let play = engine.state.event_plays.iter().find(|play| play.id == id)
                     .ok_or_else(|| arguments.error(0, format!("no event play {id}")))?;
-                json(engine.event_irreversible_reason(play)?)
+                match engine.event_irreversible_reason(play)? {
+                    Some(reason) => json(reason),
+                    None => json(serde_json::json!({"$undefined": true})),
+                }
             } else {
                 let play: crate::model::EventPlayRecord = arguments.parsed(0)?;
-                json(engine.event_irreversible_reason(&play)?)
+                match engine.event_irreversible_reason(&play)? {
+                    Some(reason) => json(reason),
+                    None => json(serde_json::json!({"$undefined": true})),
+                }
             }
         }
         "reverseBenefit" if args.len() == 1 => {

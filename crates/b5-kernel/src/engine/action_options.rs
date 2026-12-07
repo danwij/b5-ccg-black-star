@@ -18,7 +18,7 @@ use super::{
 use crate::model::{BehaviorCopyEntryKind, 
     ActivatedBehavior, Behavior, CardInstance, CardType, IdentityClass,
     ConflictBehaviorLateConflictKind,
-    ConflictEntryPoliciesKind, ConflictState, ConflictStateOrigin,
+    ConflictEntryPoliciesKind, ConflictState,
     ConflictStateStatus, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EventBehavior,
     EventBehaviorSelection, EventBehaviorTarget, FactionState, ForeignCharacterActionKind,
     JsNumber, NativeCharacterActionKind,
@@ -162,7 +162,7 @@ impl Engine {
         self.any_behavior(|card, behavior| self.in_play(card) && test(card, behavior))
     }
 
-    fn behaves(&self, card: &CardInstance, test: impl Fn(&Behavior) -> bool) -> EngineResult<bool> {
+    pub(super) fn behaves(&self, card: &CardInstance, test: impl Fn(&Behavior) -> bool) -> EngineResult<bool> {
         Ok(self.behavior(card)?.is_some_and(|behavior| test(&behavior)))
     }
 
@@ -774,9 +774,7 @@ impl Engine {
                 .any(|grant| grant.actor == actor && !grant.canceled.unwrap_or(false)),
             "drakhBatchActions: a pawn",
         )?;
-        if self.action_chance_ordinal(actor) == 0 {
-            self.first_action_conflict_guard(actor)?;
-        }
+        collected.options.extend(self.drakh_first_conflict_options(actor)?);
         self.foreign_fleet_actions_guard(actor)?;
         self.copy_entry_net_actions(actor, collected)?;
         self.copy_entry_shadow_actions(actor, collected)?;
@@ -932,57 +930,6 @@ impl Engine {
         )?;
         self.late_conflict_machine_guard()?;
         self.leaders_world_options_guard(actor)
-    }
-
-    /// The two first-action conflicts of `drakhBatchActions`: Defuse the Situation needs an
-    /// opposing Military conflict, and Taking Credit an initiated conflict and no card conflict
-    /// of the seat's own this turn.
-    fn first_action_conflict_guard(&self, actor: &str) -> EngineResult<()> {
-        if !self.has_initiated_conflict() {
-            return Ok(());
-        }
-        let defusable = self.state.conflicts.iter().any(|conflict| {
-            conflict.status == ConflictStateStatus::Initiated
-                && conflict.r#type == "military"
-                && !conflict.multi_side
-                && conflict.initiator_seat != actor
-        });
-        let turn = self.state.turn;
-        let declared = self.state.conflicts.iter().any(|conflict| {
-            conflict.initiator_seat == actor
-                && conflict.origin == ConflictStateOrigin::Card
-                && conflict.additional_declaration != Some(true)
-                && conflict.declared_turn == Some(turn)
-        });
-        // ts: Engine.takingCreditTargets
-        let mut credit_target = false;
-        for conflict in &self.state.conflicts {
-            if conflict.status != ConflictStateStatus::Initiated {
-                continue;
-            }
-            let great_machine = match conflict.card_instance_id.as_deref().filter(|id| !id.is_empty()) {
-                Some(id) => self.def(self.instance(id)?)?.name == "The Great Machine",
-                None => false,
-            };
-            credit_target |= !great_machine;
-        }
-        for card in self.hand(actor)? {
-            if !self.identity_allows(self.def(card)?.as_ref(), None)? {
-                continue;
-            }
-            guard(
-                defusable && self.continuity_kind(card)? == Some(ContinuityCardPolicy::Defuse)
-                    || !declared
-                        && credit_target
-                        && self.behaves(card, |b| {
-                            b.conflict
-                                .as_ref()
-                                .is_some_and(|c| c.target_conflict_income.is_some())
-                        })?,
-                "drakhBatchActions: a first-action conflict",
-            )?;
-        }
-        Ok(())
     }
 
     /// `lateConflictMachineActions`: only an initiated, unsacrificed Great Machine Diplomacy
@@ -1733,6 +1680,12 @@ impl Engine {
         {
             fields.insert("assetOpportunity".to_owned(), json!(assets));
         }
+        if !self.context.offers_only
+            && let Some(eye) = self.eye_development_previews(actor, card, None, false)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("eyeDevelopment".to_owned(), json!(eye));
+        }
         if let Some(sponsor) = discounted
             && let Some(fields) = option.as_object_mut()
         {
@@ -1827,6 +1780,11 @@ impl Engine {
         let mut option = Map::new();
         option.insert("id".to_owned(), Value::from(format!("play:{}", card.id)));
         if !self.context.offers_only
+            && let Some(offer) = self.ambassador_offer_previews(actor, card, None, None)?
+        {
+            option.insert("ambassadorOffer".to_owned(), offer);
+        }
+        if !self.context.offers_only
             && let Some(plan) = self.next_conflict_preview(actor, card)?
         {
             option.insert("nextConflictPlan".to_owned(), plan);
@@ -1854,6 +1812,11 @@ impl Engine {
             && let Some(quotes) = self.event_development_previews(actor, card, None)?
         {
             option.insert("developmentChoices".to_owned(), Value::Array(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.shadow_strike_previews(actor, card, None)?
+        {
+            option.insert("shadowStrike".to_owned(), Value::Array(quotes));
         }
         if !self.context.offers_only
             && let Some(quotes) = self.discard_retrieval_previews(actor, card)?
@@ -2624,14 +2587,12 @@ impl Engine {
                     guard(!self.honored_position_replacement(target, replacement, true),
                         "canFreeReplace: an action option")?;
                     if self.can_free_replace(target, replacement)? {
-                        guard_named(
-(!self.context.offers_only).then_some(definition.name.as_str()),
-"replacementPreview: a public quote",
-)?;
-                        collected.push(
-                            format!("replace-free:{}:{}", target.id, replacement.id),
-                            format!("Replace {} with {} for free.", self.def(target)?.name, definition.name),
-                        );
+                        let id = format!("replace-free:{}:{}", target.id, replacement.id);
+                        let label = format!("Replace {} with {} for free.", self.def(target)?.name, definition.name);
+                        match self.menu_replacement_preview(actor, target, replacement, true)? {
+                            Some(preview) => collected.options.push(json!({ "id": id, "replacement": preview, "label": label })),
+                            None => collected.push(id, label),
+                        }
                     }
                     continue;
                 }
@@ -2639,18 +2600,6 @@ impl Engine {
                 if !self.can_named_replace(target, replacement)? {
                     continue;
                 }
-                let preview_behavior = if !self.context.offers_only
-                    && self.public_development_quote_safe()
-                {
-                    let Some(behavior) = behavior.as_ref().filter(|behavior| {
-                        matches!(behavior.id.as_str(), "character.alyt-neroon" | "character.prime-minister-refa")
-                    }) else {
-                        return Err(EngineError::unsupported_named("replacementPreview: a public quote", &definition.name));
-                    };
-                    Some(behavior)
-                } else {
-                    None
-                };
                 let cost = self.replacement_influence_cost(target, replacement)?;
                 let price = if js::truthy_number(cost) {
                     format!(" (apply {} influence)", number_to_string(cost))
@@ -2663,9 +2612,7 @@ impl Engine {
                     self.def(target)?.name,
                     definition.name
                 );
-                if let Some(behavior) = preview_behavior {
-                    let preview =
-                        self.automatic_replacement_preview(actor, target, replacement, behavior, cost)?;
+                if let Some(preview) = self.menu_replacement_preview(actor, target, replacement, false)? {
                     collected
                         .options
                         .push(json!({ "id": id, "replacement": preview, "label": label }));

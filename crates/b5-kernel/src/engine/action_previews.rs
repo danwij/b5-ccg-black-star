@@ -54,10 +54,7 @@ impl Engine {
         if id == "group.influential-lords" {
             return unsupported("fixedSupportPreviews");
         }
-        // eyeDevelopmentPreviews
-        if id == "enhancement.the-eye" {
-            return unsupported("eyeDevelopmentPreviews");
-        }
+        // eyeDevelopmentPreviews is attached by the callers (asset_previews.rs).
         // weaponSuppressionPreviews: only an ability that blanks participant weapons.
         if activated_of(&behavior)
             .is_some_and(|activated| activated.blank_participant_weapons.is_some())
@@ -305,18 +302,11 @@ impl Engine {
         };
         let id = behavior.id.as_str();
         let safe = self.public_development_quote_safe();
-        let hand = source.zone == ZoneName::Hand && self.zone_seat(source) == actor;
         // coordinatedFirePreviews
         if event.selection == Some(EventBehaviorSelection::CoordinatedFire) && safe {
             return unsupported("coordinatedFirePreviews");
         }
-        // ambassadorOfferPreviews
-        if event.ambassador_mark_offer.is_some()
-            && matches!(id, "event.what-do-you-want" | "event.who-are-you")
-            && safe
-        {
-            return unsupported("ambassadorOfferPreviews");
-        }
+        // ambassadorOfferPreviews: action_options.rs adds it.
         self.contextual_control_previews_guard(source)?;
         // nextConflictPreview: action_options.rs adds it.
         // Emergency Repairs has its own read-only quote.
@@ -332,10 +322,7 @@ impl Engine {
         {
             return unsupported("eventRecoveryChoices");
         }
-        // shadowStrikePreviews
-        if id == "event.shadow-strike" && hand && safe {
-            return unsupported("shadowStrikePreviews");
-        }
+        // shadowStrikePreviews is attached by event_action_option (asset_previews.rs).
         Ok(())
     }
 

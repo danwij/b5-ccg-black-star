@@ -1,0 +1,266 @@
+//! The public replacement quote: what a replacement would change, measured on a what-if copy.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::{active_factions, controlled, length_i64, safe_integer},
+    participation::ABILITIES,
+    replacement::ReplaceOptions,
+    stat_reads::led_fleet_ids,
+};
+use crate::model::{
+    CardInstance, ChoiceOptionContextualControlOutcomeFollowups, ChoiceOptionReplacement, ConflictStateStatus,
+    JsNumber, MarkName, PublicCardMarks, PublicOpportunityPlanPower, ReplacementPlanPreview,
+    ReplacementPlanPreviewMarks, ReplacementPlanPreviewReturnedCards, SeatIdBeforeAfter, ZoneName,
+};
+use serde_json::Value;
+
+/// One seat's `replacementFeatures` row.
+pub(crate) struct Features {
+    seat_id: String,
+    power: i64,
+    blocked: bool,
+    abilities: i64,
+    marks: PublicCardMarks,
+}
+
+/// A card's place before the replacement, as `replacementOutcome` compares it.
+pub(crate) struct AssetPlace {
+    id: String,
+    zone: ZoneName,
+    owner_seat: String,
+    controller_seat: String,
+    definition_id: String,
+}
+
+impl Engine {
+    // ts: Engine.replacementFeatures
+    pub(crate) fn replacement_features(&self) -> EngineResult<Vec<Features>> {
+        let mut rows = Vec::new();
+        for seat in active_factions(&self.state) {
+            let mut abilities = 0.0;
+            for card in controlled(&self.state.instances, &seat.seat_id).filter(|card| self.in_play(card)) {
+                let definition = self.def(card)?;
+                for ability in ABILITIES {
+                    abilities += self.reader().current_ability(card, &definition, ability)?;
+                }
+            }
+            let total = |mark| -> EngineResult<Option<i64>> { Ok(Some(safe_integer(self.faction_mark_total(seat, mark)?, "replacementFeatures: marks")?)) };
+            let marks = PublicCardMarks {
+                destiny: total(MarkName::Destiny)?,
+                doom: total(MarkName::Doom)?,
+                strife: total(MarkName::Strife)?,
+                conspiracy: total(MarkName::Conspiracy)?,
+                shadow: total(MarkName::Shadow)?,
+                vorlon: total(MarkName::Vorlon)?,
+            };
+            rows.push(Features {
+                seat_id: seat.seat_id.clone(),
+                power: safe_integer(self.power_of(seat)?, "replacementFeatures: power")?,
+                blocked: self.standard_victory_blocked(seat)?,
+                abilities: safe_integer(abilities, "replacementFeatures: abilities")?,
+                marks,
+            });
+        }
+        Ok(rows)
+    }
+
+    // ts: Engine.replacementOutcome
+    pub(crate) fn replacement_outcome(
+        &self,
+        before: &[Features],
+        assets: &[AssetPlace],
+        controller_seat: &str,
+        excluded: Option<&str>,
+    ) -> EngineResult<ReplacementPlanPreview> {
+        let after = self.replacement_features()?;
+        let now = |seat: &str| {
+            after.iter().find(|row| row.seat_id == seat)
+                .ok_or(EngineError::Invariant("replacementOutcome: a seat left the match"))
+        };
+        let zone_now = |id: &str| self.state.instances.get(id).map(|card| card.zone);
+        let returned: Vec<_> = assets.iter()
+            .filter(|card| card.zone != ZoneName::Hand && zone_now(&card.id) == Some(ZoneName::Hand))
+            .map(|card| ReplacementPlanPreviewReturnedCards {
+                r#ref: card.id.clone(), seat_id: card.owner_seat.clone(), definition_id: card.definition_id.clone(),
+            })
+            .collect();
+        let removed: Vec<_> = assets.iter()
+            .filter(|card| Some(card.id.as_str()) != excluded
+                && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda)
+                && zone_now(&card.id) == Some(ZoneName::Removed))
+            .map(|card| ReplacementPlanPreviewReturnedCards {
+                r#ref: card.id.clone(), seat_id: card.controller_seat.clone(), definition_id: card.definition_id.clone(),
+            })
+            .collect();
+        let mut power = Vec::new();
+        let mut abilities = Vec::new();
+        let mut marks = Vec::new();
+        for row in before {
+            let next = now(&row.seat_id)?;
+            power.push(PublicOpportunityPlanPower {
+                seat_id: row.seat_id.clone(), before: row.power, after: next.power,
+                blocked_before: row.blocked, blocked_after: next.blocked,
+            });
+            abilities.push(SeatIdBeforeAfter { seat_id: row.seat_id.clone(), before: row.abilities, after: next.abilities });
+            marks.push(ReplacementPlanPreviewMarks {
+                seat_id: row.seat_id.clone(), before: row.marks.clone(), after: next.marks.clone(),
+            });
+        }
+        Ok(ReplacementPlanPreview {
+            followups: None,
+            additional_influence_cost: None,
+            returned_cards: (!returned.is_empty()).then_some(returned),
+            removed_cards: (!removed.is_empty()).then_some(removed),
+            selection: None,
+            aftermaths: None,
+            controller_seat: controller_seat.to_owned(),
+            power,
+            abilities,
+            marks,
+            discarded_refs: Vec::new(),
+        })
+    }
+
+    // ts: Engine.complexReplacementPreview
+    /// A replacement with chosen transfers or aftermaths keeps a named stop: `finishReplace` does
+    /// not translate those answers.
+    pub(crate) fn complex_replacement_preview(
+        &self,
+        actor: &str,
+        target: &CardInstance,
+        incoming: &CardInstance,
+        free: bool,
+    ) -> EngineResult<ChoiceOptionReplacement> {
+        let cost = if free { 0.0 } else { self.replacement_influence_cost(target, incoming)? };
+        let lost_commitments = self.state.conflicts.iter().filter(|conflict| {
+            conflict.status == ConflictStateStatus::Initiated
+                && conflict.commitments.iter().any(|entry| entry.instance_id == target.id)
+        }).count();
+        let mut common = ChoiceOptionReplacement {
+            plans: None,
+            controller_seat: Some(target.controller_seat.clone()),
+            target_ref: target.id.clone(),
+            incoming_ref: incoming.id.clone(),
+            influence_cost: JsNumber(cost).to_safe_integer()
+                .ok_or(EngineError::Unsupported("replacementPreview: an unrepresentable influence cost"))?,
+            fully_modeled: false,
+            lost_leadership: length_i64(led_fleet_ids(&self.state, target).len(), "replacementPreview: lost leadership")?,
+            lost_commitments: length_i64(lost_commitments, "replacementPreview: lost commitments")?,
+            discounted_definition_ids: Vec::new(),
+        };
+        if !self.public_development_quote_safe() {
+            return Ok(common);
+        }
+        let behavior = self.behavior(incoming)?;
+        let rule = behavior.as_ref().and_then(|behavior| behavior.character.as_ref());
+        if rule.is_some_and(|rule| {
+            rule.choose_replacement_transfers == Some(true) || rule.choose_replacement_aftermaths == Some(true)
+        }) {
+            return Err(EngineError::unsupported_named("complexReplacementPreview: a transfer stage", &self.def(incoming)?.name));
+        }
+        let followup_entry = rule.is_some_and(|rule| {
+            rule.purge_mark_on_entry.is_some()
+                || rule.entry_purge_faction_mark.is_some()
+                || rule.zathras_replacement == Some(true)
+                || rule.entry_destiny_transfer == Some(true)
+        });
+        let mut plans = Vec::new();
+        let measured = (|| -> EngineResult<()> {
+            let mut simulation = self.planning_world(actor)?;
+            let before = simulation.replacement_features()?;
+            let assets: Vec<AssetPlace> = simulation.state.instances.values().map(|card| AssetPlace {
+                id: card.id.clone(), zone: card.zone, owner_seat: card.owner_seat.clone(),
+                controller_seat: card.controller_seat.clone(), definition_id: card.definition_id.clone(),
+            }).collect();
+            // A plain engine over the public base; only a follow-up entry plans for the actor.
+            simulation.context.planning_actor = None;
+            simulation.state.pending = None;
+            if !simulation.state.instances.contains_key(&target.id) || !simulation.state.instances.contains_key(&incoming.id) {
+                return Ok(());
+            }
+            let attached: Vec<String> = self.reader().attached_cards(&target.id).iter().map(|card| card.id.clone()).collect();
+            let mut collect = |settled: &mut Engine, followups: &[Value]| -> EngineResult<()> {
+                if plans.len() >= 16 {
+                    return Ok(());
+                }
+                settled.reconcile_direct_rating()?;
+                let controller = settled.instance(&incoming.id)?.controller_seat.clone();
+                let mut plan = settled.replacement_outcome(&before, &assets, &controller, Some(&target.id))?;
+                if !followups.is_empty() {
+                    let steps: Vec<ChoiceOptionContextualControlOutcomeFollowups> = followups.iter()
+                        .map(|step| serde_json::from_value(step.clone()))
+                        .collect::<Result<_, _>>()
+                        .map_err(|error| EngineError::Unrepresentable(format!("a replacement follow-up: {error}")))?;
+                    plan.additional_influence_cost = Some(steps.iter().map(|step| step.influence_cost).sum());
+                    plan.followups = Some(steps);
+                }
+                plan.discarded_refs = attached.iter()
+                    .filter(|id| settled.state.instances.get(*id).is_some_and(|card| card.zone == ZoneName::Discard))
+                    .cloned()
+                    .collect();
+                plans.push(plan);
+                Ok(())
+            };
+            let walked = (|| -> EngineResult<()> {
+                if followup_entry {
+                    simulation.context.planning_actor = Some(actor.to_owned());
+                }
+                simulation.finish_replace(actor, &target.id, &incoming.id, &ReplaceOptions::menu(free))?;
+                if simulation.state.character_searches.as_ref().is_some_and(|searches| !searches.is_empty())
+                    || simulation.state.damage_command_continuation.is_some()
+                    || simulation.state.discard_command_continuation.is_some()
+                {
+                    return Ok(());
+                }
+                if followup_entry {
+                    simulation.replacement_followup_branches(actor, 16, &mut collect)
+                } else if simulation.state.pending.is_none()
+                    && simulation.state.zathras_replacement_returns.as_ref().is_none_or(Vec::is_empty)
+                    && simulation.state.zathras_entry_transfers.as_ref().is_none_or(Vec::is_empty)
+                    && simulation.state.entry_mark_purges.as_ref().is_none_or(Vec::is_empty)
+                {
+                    collect(&mut simulation, &[])
+                } else {
+                    Ok(())
+                }
+            })();
+            match walked {
+                Err(EngineError::Rejected(_)) => Ok(()),
+                other => other,
+            }
+        })();
+        match measured {
+            Ok(()) => {}
+            Err(EngineError::Rejected(_)) => return Ok(common),
+            Err(other) => return Err(other),
+        }
+        common.fully_modeled = !plans.is_empty();
+        common.plans = Some(plans);
+        Ok(common)
+    }
+}
+
+impl Engine {
+    // ts: Engine.replacementPreview
+    /// `None` is TypeScript's `undefined`; the action menu of `offers_only` carries no preview.
+    pub(crate) fn menu_replacement_preview(
+        &self,
+        actor: &str,
+        target: &CardInstance,
+        incoming: &CardInstance,
+        free: bool,
+    ) -> EngineResult<Option<ChoiceOptionReplacement>> {
+        if self.context.offers_only || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        let behavior = self.behavior(incoming)?;
+        if let Some(behavior) = behavior.as_deref().filter(|behavior| {
+            matches!(behavior.id.as_str(), "character.alyt-neroon" | "character.prime-minister-refa")
+        }) {
+            let cost = if free { 0.0 } else { self.replacement_influence_cost(target, incoming)? };
+            return self.automatic_replacement_preview(actor, target, incoming, behavior, cost).map(Some);
+        }
+        self.complex_replacement_preview(actor, target, incoming, free).map(Some)
+    }
+}

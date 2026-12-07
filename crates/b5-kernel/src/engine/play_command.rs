@@ -67,6 +67,8 @@ pub(crate) struct PlayChoices {
     pub(crate) strength: Option<StrengthChoice>,
     pub(crate) mark_source_id: Option<String>,
     pub(crate) selected_conflict_id: Option<String>,
+    /// ts: `selection`, the `EventSelectionPlan` a selection event collected.
+    pub(crate) selection: Option<Value>,
 }
 
 /// What `finishPlay` settled before the payment.
@@ -437,7 +439,10 @@ impl Engine {
             let card_id = card.id.clone();
             return self.begin_sponsor_action_event(actor, &card_id, action);
         }
-        guard(event.selection.is_some(), "promptEventSelection")?;
+        if event.selection.is_some() {
+            let card_id = card.id.clone();
+            return self.prompt_event_selection(actor, &card_id, None);
+        }
         guard(set(event.choose_species), "beginPlay: a species choice")?;
         let card_id = card.id.clone();
         match event.target {
@@ -1117,7 +1122,17 @@ impl Engine {
                 return rejected("The event and rotation costs are unaffordable.");
             }
         }
-        guard(event.selection.is_some(), "finishPlay: an event selection")?;
+        if event.selection.is_some() && choices.selection.is_none() {
+            return rejected("Complete the event's selections first.");
+        }
+        let selection_cost = match &choices.selection {
+            Some(plan) => self.validate_event_selection(actor, self.must_control_hand(actor, card_id)?, plan)?,
+            None => 0.0,
+        };
+        guard(
+            event.selection == Some(crate::model::EventBehaviorSelection::CoordinatedFire),
+            "finishPlay: a coordinated-fire target",
+        )?;
         // ts: Engine.damageEventTargetLegal
         if event.damage_event.is_some() && !self.damage_event_target_legal(actor, event, target_id)?
         {
@@ -1282,13 +1297,15 @@ impl Engine {
         {
             return rejected("Choose a conflict card in play.");
         }
-        guard(
-            event
-                .ops
-                .iter()
-                .any(|op| op.op() == "banParticipationAbilityNextAction"),
-            "finishPlay: an ability ban",
-        )?;
+        if event.ops.iter().any(|op| op.op() == "banParticipationAbilityNextAction")
+            && !self.state.conflicts.iter().any(|c| {
+                Some(c.id.as_str()) == target_id
+                    && c.status == ConflictStateStatus::Initiated
+                    && event.conflict_type.as_deref() == Some(c.r#type.as_str())
+            })
+        {
+            return rejected("That ability-ban conflict is no longer legal.");
+        }
         guard(set(event.choose_participant_role), "finishPlay: a participant role")?;
         guard(event.participation_event.is_some(), "finishPlay: a participation event")?;
         if let Some(mark) = event.purge_mark_cost {
@@ -1471,6 +1488,8 @@ impl Engine {
         };
         let printed = influence - effect_text;
         let mut influence = influence;
+        effect_text += selection_cost;
+        influence += selection_cost;
         if event.choose_influence.is_some()
             && event.choose_influence != Some(EventBehaviorChooseInfluence::RestoreServices)
         {
@@ -2978,7 +2997,7 @@ impl Engine {
                 *reached = Some(target_id.map(str::to_owned));
                 return Err(EngineError::Settled);
             }
-            engine.participation_bans_guard(actor)?;
+            engine.activate_participation_bans(actor)?;
             match engine.finish_play_checks(actor, instance_id, target_id, choices)? {
                 Some(price) => engine.resolve_play(actor, instance_id, target_id, choices, price),
                 None => Ok(()),
@@ -3859,6 +3878,9 @@ impl Engine {
                 "applicationPayments": refunds,
                 "effectTurn": self.state.turn,
             }))?;
+        }
+        if let Some(plan) = &choices.selection {
+            self.apply_event_selection(actor, card_id, plan)?;
         }
         if let Some(spec) = &event.ability_trade {
             let ability = wire(spec.ability)?;

@@ -12,7 +12,7 @@ use super::{
     sponsor_sources::is_zathras_family_card,
 };
 use crate::model::{
-    CardDefinition, CardInstance, CardInstanceAlternatePrice,
+    AbilityName, CardDefinition, CardInstance, CardInstanceAlternatePrice,
     CardInstanceAlternatePriceFixedPromotion, CardInstancePremonitionStored,
     CardInstanceSponsorActionMode, CardType, CasualtyAftermathKind,
     CharacterBehaviorLeadersWorldCharacter, CharacterBehaviorRecoveryService,
@@ -377,14 +377,16 @@ impl Engine {
 
     // ts: Engine.oqmSources
     pub(crate) fn oqm_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
-        let candidates = self
-            .continuity_sources(ContinuityCardPolicy::Oqm, false)?
-            .into_iter()
-            .any(|card| card.controller_seat == actor && !card.neutralized);
-        if candidates {
-            return Err(EngineError::Unsupported("currentAbility"));
+        let mut sources = Vec::new();
+        for card in self.continuity_sources(ContinuityCardPolicy::Oqm, false)? {
+            if card.controller_seat == actor
+                && !card.neutralized
+                && self.reader().current_ability(card, &*self.def(card)?, AbilityName::Military)? > 0.0
+            {
+                sources.push(card);
+            }
         }
-        Ok(Vec::new())
+        Ok(sources)
     }
 
     // ts: Engine.oqmPotential
@@ -394,8 +396,9 @@ impl Engine {
         {
             return Ok(0.0);
         }
-        // With any source, `currentAbility` is needed; `oqm_sources` reports it.
-        self.oqm_sources(actor)?;
+        if !self.oqm_sources(actor)?.is_empty() {
+            return Err(EngineError::Unsupported("oqmPotential: a source"));
+        }
         Ok(0.0)
     }
 
@@ -1305,7 +1308,7 @@ impl Engine {
     }
 
     // ts: Engine.selectedLegacyInfluence
-    pub(super) fn selected_legacy_influence(
+    pub(crate) fn selected_legacy_influence(
         &self,
         actor: &str,
         card: &CardInstance,
@@ -1749,23 +1752,19 @@ impl Engine {
         let continuity = self.continuity_kind(card)?;
         let continuity_name = continuity.as_ref().and_then(js_name);
         if continuity_name.as_deref() == Some("maintain") {
-            // The fleets' military needs `currentAbility`; none at all totals zero, below 20.
-            let mut any = false;
+            let mut military = 0.0;
             for fleet_card in controlled(&state.instances, &seat.seat_id) {
                 if self.in_play(fleet_card)
                     && self.def(fleet_card)?.primary_type == CardType::Fleet
                     && !fleet_card.rotated
                     && !fleet_card.neutralized
                 {
-                    any = true;
-                    break;
+                    military += self.reader().current_ability(fleet_card, &*self.def(fleet_card)?, AbilityName::Military)?;
                 }
             }
-            return if any {
-                Err(EngineError::Unsupported("currentAbility"))
-            } else {
-                Ok(false)
-            };
+            if military < 20.0 {
+                return Ok(false);
+            }
         }
         if continuity_name.as_deref() == Some("syria") && !seat.psi_corps {
             return Ok(false);

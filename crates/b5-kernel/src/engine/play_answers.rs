@@ -212,6 +212,7 @@ impl Engine {
             strength: None,
             mark_source_id: None,
             selected_conflict_id: None,
+            selection: None,
         };
         let target = (!target.is_empty()).then_some(target);
         self.finish_play_with(actor, instance, target, &choices)
@@ -262,6 +263,7 @@ impl Engine {
             strength,
             mark_source_id: None,
             selected_conflict_id: None,
+            selection: None,
         };
         let target = (!target.is_empty()).then_some(target);
         self.finish_play_with(actor, instance, target, &choices)

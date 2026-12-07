@@ -701,19 +701,27 @@ impl Engine {
     ) -> EngineResult<()> {
         let source = js_string(pending.resume.get("instanceId"))?;
         let target = js_string(pending.resume.get("targetId"))?;
+        // A missing target is the source itself, as TypeScript's `?? source`.
+        let held = if self.state.instances.contains_key(&target) { target.as_str() } else { source.as_str() };
         if !self.entry_is(&source, pending.resume.get("sourceGeneration"))
-            || !self.entry_is(&target, pending.resume.get("targetGeneration"))
+            || !self.entry_is(held, pending.resume.get("targetGeneration"))
         {
             return rejected("That payment's source or target has left play.");
         }
         let behavior = self.behavior(self.instance(&source)?)?;
+        let amount = option.parse::<i64>()
+            .map_err(|_| EngineError::Rejected("Choose an influence amount.".to_owned()))?;
+        if target.is_empty()
+            && let Some(ability) = behavior.as_deref().and_then(|behavior| activated_of(behavior))
+                .filter(|ability| super::activation_options::variable_ability_gain(ability).is_some()).cloned()
+        {
+            return self.finish_activate(actor, &source, None, &ability, Some(amount as f64));
+        }
         let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "character.lilian-hobbs")
             .and_then(|behavior| activated_of(behavior)).filter(|ability| super::activation_options::hobbs_variable_healing(ability)).cloned()
         else {
             return Err(EngineError::Unsupported("variable-influence: a different activation"));
         };
-        let amount = option.parse::<i64>()
-            .map_err(|_| EngineError::Rejected("Choose an influence amount.".to_owned()))?;
         self.finish_activate(actor, &source, Some(&target), &ability, Some(amount as f64))
     }
 
@@ -763,10 +771,10 @@ impl Engine {
                 .filter(|ability| super::activation_options::master_lost_rotation(ability))
                 .ok_or(EngineError::Unsupported("activated-mark-payment: changed source"))?;
             let checkpoint = self.context.command_checkpoint.as_deref().cloned()
-                .unwrap_or_else(|| self.state.clone());
+                .unwrap_or_else(|| (*self.state).clone());
             let result = self.finish_activate_with(actor,&source,Some(target),ability,None,None,Some(holder));
             if matches!(&result,Err(EngineError::Unsupported(_))) {
-                self.state = checkpoint;
+                *self.state = checkpoint;
             }
             return result;
         }
