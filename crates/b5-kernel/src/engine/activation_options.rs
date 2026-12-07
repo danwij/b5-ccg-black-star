@@ -821,6 +821,14 @@ pub(super) fn power_brokers(ability: &ActivatedBehavior) -> bool {
                 && op.one_conflict == Some(true) && op.require_initiated.is_none())
 }
 
+// Master of Darkness: rotate to move one Shadow mark from a character to himself.
+pub(super) fn darkness_shadow_transfer(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::AnyInPlay
+        && ability.validate_targets == Some(true) && ability.choice_id.is_none()
+        && ability.influence_cost.is_none() && ability.ops.is_empty()
+        && ability.specialist_action == Some(crate::model::ActivatedBehaviorSpecialistAction::Darkness)
+}
+
 pub(super) fn master_lost_rotation(ability: &ActivatedBehavior) -> bool {
     !ability.rotate && ability.allow_rotated == Some(true)
         && ability.target == ActivatedBehaviorTarget::Character && ability.validate_targets == Some(true)
@@ -1056,6 +1064,7 @@ fields.keys().find(|&key| {
                 || matches!(key.as_str(), "requireFactionEnhancement" | "requireConvertedType" | "requireTargetControlled" | "restoreCharacter")
                     && watch_your_back(ability)
                 || key == "specialistAction" && justin_mark_doubling(ability)
+                || key == "specialistAction" && darkness_shadow_transfer(ability)
                 || matches!(key.as_str(), "policyAction" | "rotateTargetCost") && ranger_training(ability)
                 || key == "powerBroker" && power_brokers(ability)
                 || key == "rotateNamedCost" && heralds_boost(ability)
@@ -2183,6 +2192,33 @@ impl Engine {
                 || !self.mark_gain_allowed(target,MarkName::Shadow)?
                 || self.payment_spendable(seat)?
                     < 5.0 * self.mark_total(target,MarkName::Shadow)? + self.host_rotate_influence_cost(source)?
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.specialistTargetLegal, darkness
+        if darkness_shadow_transfer(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "character.master-darkness")
+                || !self.in_play(target)
+            {
+                return Ok(false);
+            }
+            let definition = self.def(target)?;
+            if definition.primary_type != CardType::Character
+                || definition.printed_race.as_deref() == Some("Drakh")
+                || definition.subtypes.iter().any(|subtype| subtype == "Drakh")
+            {
+                return Ok(false);
+            }
+            // requiredPurgeAmount(seat, "shadow", 1): Fate Awaits doubling stops.
+            self.fate_awaits_guard()?;
+            if self.simple_purgeable_total(target, MarkName::Shadow)? < 1.0
+                || self.purge_mark_blocked(MarkName::Shadow)?
+                || !self.mark_gain_allowed(source, MarkName::Shadow)?
+                || !self.mark_compatible(faction(&self.state, actor)?, MarkName::Shadow)?
+                || (target.controller_seat != source.controller_seat
+                    && self.faction_mark_total(faction(&self.state, &target.controller_seat)?, MarkName::Shadow)? <= 1.0)
             {
                 return Ok(false);
             }

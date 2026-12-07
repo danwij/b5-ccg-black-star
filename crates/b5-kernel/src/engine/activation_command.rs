@@ -741,6 +741,7 @@ fields
                     || (matches!(key.as_str(), "requireFactionEnhancement" | "requireConvertedType" | "requireTargetControlled" | "restoreCharacter")
                         && super::activation_options::watch_your_back(ability))
                     || (key == "specialistAction" && super::activation_options::justin_mark_doubling(ability))
+                    || (key == "specialistAction" && super::activation_options::darkness_shadow_transfer(ability))
                     || (matches!(key.as_str(), "policyAction" | "rotateTargetCost") && super::activation_options::ranger_training(ability))
                     || (key == "powerBroker" && super::activation_options::power_brokers(ability))
                     || (key == "rotateNamedCost" && super::activation_options::heralds_boost(ability))
@@ -817,6 +818,7 @@ fields
                     || (matches!(key.as_str(), "healing" | "chooseNormalHealing")
                         && super::activation_options::matheson_healing(ability))
                     || (key == "healing" && super::activation_options::doctor_standard_healing(ability))
+                    || (key == "healing" && super::activation_options::chambers_healing(ability))
                     || (key == "requireLeadingFleet" && super::activation_options::lennan_repair(ability))
                     || (key == "requireFactionEnhancement"
                         && super::activation_options::looking_ahead_inspection(ability))
@@ -2610,6 +2612,12 @@ fields
             let marks = variable_amount.ok_or(EngineError::Invariant("Justin: a mark snapshot"))?;
             let op = super::helpers::literal(json!({"op":"addMark","mark":"shadow","amount":marks}))?;
             self.apply_ops(actor,instance_id,&[op],&targets)?;
+        } else if super::activation_options::darkness_shadow_transfer(activated) {
+            // ts: Engine.applySpecialistAction, darkness
+            let purge = super::helpers::literal(json!({"op":"purgeMark","mark":"shadow","amount":1}))?;
+            self.apply_ops(actor, instance_id, &[purge], &targets)?;
+            let gain = super::helpers::literal(json!({"op":"addMark","mark":"shadow","amount":1}))?;
+            self.apply_ops(actor, instance_id, &[gain], &[instance_id.to_owned()])?;
         } else if super::activation_options::master_lost_rotation(activated) {
             let target = self.instance(target_id.ok_or(EngineError::Invariant("Master Manipulation: target"))?)?;
             if !self.master_lost_host(target)? || !self.can_rotate_card_for_cost(target)? {
