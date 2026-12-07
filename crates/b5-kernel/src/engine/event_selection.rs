@@ -1140,10 +1140,10 @@ impl Engine {
                 "actor": event_actor, "sourceGeneration": card_generation, "ids": ids,
                 "offeredSeats": seats, "generations": generations,
             });
-            q.finish_play_with(&event_actor, &announced, None, &super::play_command::PlayChoices {
+            q.planned(|q| q.finish_play_with(&event_actor, &announced, None, &super::play_command::PlayChoices {
                 selection: Some(plan),
                 ..Default::default()
-            })?;
+            }))?;
             let accepted: Vec<String> = fixed.iter().cloned().chain(selected.iter().map(|(_, seat)| seat.clone())).collect();
             let rotation = selected.iter().find(|(_, seat)| seat == actor).map(|(id, _)| id.clone());
             let mut measure = |query: &mut Engine| -> EngineResult<Option<Value>> {

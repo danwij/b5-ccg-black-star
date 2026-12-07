@@ -497,7 +497,7 @@ impl Engine {
         let mut results = Vec::new();
         for (sponsor, rotations) in payments.into_iter().take(8) {
             let mut world = initial.clone();
-            world.finish_sponsor_phased(actor, &source.id, &sponsor, actor, true)?;
+            world.planned(|world| world.finish_sponsor_phased(actor, &source.id, &sponsor, actor, true))?;
             guard(world.state.pending.is_some() || !world.state.resume_stack.is_empty()
                 || !world.state.response_queue.is_empty(), "handFilteringPreviews: a sponsorship follow-up branch")?;
             if let Some(quote) = self.measure_imperial_filter(
@@ -524,7 +524,7 @@ impl Engine {
             return Ok(None);
         }
         world.context.imperial_filtering_source = Some(source.to_owned());
-        world.finish_activate(actor, source, None, &ability, None)?;
+        world.planned(|world| world.finish_activate(actor, source, None, &ability, None))?;
         if world.context.imperial_filtering_amounts != Some((2.0, 3.0)) {
             return Ok(None);
         }
@@ -597,7 +597,7 @@ impl Engine {
         let mut future = Engine::new(self.state.clone(), self.content.clone());
         future.context.planning_actor = Some(actor.to_owned());
         future.state.pending = None;
-        future.expire_end_of_turn()?;
+        future.planned(|future| future.expire_end_of_turn())?;
         if future.state.pending.is_some() {
             return rejected("Unknown end-turn continuation");
         }
@@ -953,7 +953,7 @@ impl Engine {
         else {
             return Ok(None);
         };
-        world.resolve_lead(actor, &character, &fleet)?;
+        world.planned(|world| world.resolve_lead(actor, &character, &fleet))?;
         if let Some(pending) = world.state.pending.as_ref() {
             // The preview walks only a lead's own prompts; any other flow ends it.
             let flow = pending.flow().unwrap_or("");
@@ -1022,7 +1022,7 @@ impl Engine {
         for fleet in targets {
             let before = initial.planning_card_view(initial.instance(&fleet)?)?;
             let mut world = initial.clone();
-            world.finish_activate(actor, &source.id, Some(&fleet), ability, None)?;
+            world.planned(|world| world.finish_activate(actor, &source.id, Some(&fleet), ability, None))?;
             guard(world.state.pending.is_some() || !world.state.response_queue.is_empty()
                 || !world.state.resume_stack.is_empty(), "actionOpportunityPreview: a led-fleet repair continuation")?;
             if world.state.random_state != initial.state.random_state || !world.state.random_log.is_empty() {
@@ -1155,14 +1155,14 @@ impl Engine {
                 Some(amount) => Some(super::helpers::safe_integer(amount, "actionOpportunityPreview: a signed amount")?),
                 None => None,
             };
-            let finished = q.finish_activate_with_destination(
+            let finished = q.planned(|q| q.finish_activate_with_destination(
                 actor, &source.id, Some(target), &ability, None, None, selection.mark.as_deref(),
                 selection.destination.as_deref(),
-            );
+            ));
             q.context.signed_amount = None;
             finished?;
         } else {
-            q.resolve_action(actor, &format!("activate:{}", source.id))?;
+            q.planned(|q| q.resolve_action(actor, &format!("activate:{}", source.id)))?;
         }
         let mut walk = ActivationWalk {
             actor,
@@ -1309,7 +1309,7 @@ impl Engine {
         if !q.shared_activation_available(actor, &card, ability)? {
             return Ok(None);
         }
-        q.finish_activate(actor, &source.id, None, ability, None)?;
+        q.planned(|q| q.finish_activate(actor, &source.id, None, ability, None))?;
         let mut settled: Option<Engine> = None;
         q.replacement_followup_branches(actor, 1, &mut |done, _| {
             settled = Some(done.clone());
@@ -1430,7 +1430,7 @@ impl Engine {
         let mut plans = Vec::new();
         for (sponsor, _, _) in payments {
             let mut native = world.what_if_world(actor);
-            match native.finish_sponsor_phased(actor, reference, &sponsor, actor, true) {
+            match native.planned(|native| native.finish_sponsor_phased(actor, reference, &sponsor, actor, true)) {
                 Err(EngineError::Rejected(_)) => continue,
                 other => other?,
             }
@@ -2505,7 +2505,7 @@ impl ActivationWalk<'_> {
                         pick.insert("mark".to_owned(), json!(option.id));
                     }
                 }
-                q.resolve_option(self.actor, pending.clone(), std::slice::from_ref(&option.id))?;
+                q.planned(|q| q.resolve_option(self.actor, pending.clone(), std::slice::from_ref(&option.id)))?;
                 if !self.step(q, pick, depth + 1)? {
                     return Ok(false);
                 }
