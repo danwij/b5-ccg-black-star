@@ -19955,8 +19955,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${peerUnit}.zone",
-          "equals": "discard"
+          "path": "state.instances.${peerUnit}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${mobilizedAftermathMember}"
+          }
         },
         {
           "op": "expect",
@@ -19969,7 +19972,7 @@
         {
           "op": "expect",
           "path": "state.instances.${peerUnit}.attachedTo",
-          "equals": null
+          "equals": "${mobilizedAftermathMember}"
         },
         {
           "op": "call",

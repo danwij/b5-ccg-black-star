@@ -2488,6 +2488,11 @@
      ]
     },
     {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${c1}].initiationAutomaticSupport",
+     "value": 50
+    },
+    {
      "op": "invoke",
      "method": "scoreConflict",
      "args": [

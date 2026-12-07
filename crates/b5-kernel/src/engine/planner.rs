@@ -1412,8 +1412,7 @@ impl Engine {
         {
             return Ok(true);
         }
-        self.income_veto_guard()?;
-        Ok(false)
+        self.prompt_income_veto(id)
     }
 
     fn forecast_resolved(&mut self, id: &str) -> Result<(), EngineError> {

@@ -3136,9 +3136,6 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       resume: { flow: "aftermath" },
     };
     must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
-    // Multiple seats → target prompt
-    expect(engine.state.pending?.kind).toBe("aftermath-target");
-    must(play(engine, HUMAN, `seat:${NARN}`));
     expect(narnSeat.influenceRating).toBe(before - 2);
     expect(narnAmb.marks.doom ?? 0).toBe(0);
   });
@@ -3159,7 +3156,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       revealedCardId: null,
       id: "retrib-conflict",
       origin: "card" as const,
-      initiatorSeat: HUMAN,
+      initiatorSeat: NARN,
       type: "military" as const,
       cardInstanceId: null,
       behaviorId: "conflict.military",
@@ -3975,7 +3972,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       revealedCardId: null,
       id: "pariah-setup",
       origin: "card" as const,
-      initiatorSeat: HUMAN,
+      initiatorSeat: NARN,
       type: "diplomacy" as const,
       cardInstanceId: null,
       behaviorId: "conflict.diplomacy",
@@ -4502,7 +4499,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       revealedCardId: null,
       id: "acclaim-setup",
       origin: "card" as const,
-      initiatorSeat: HUMAN,
+      initiatorSeat: NARN,
       type: "diplomacy" as const,
       cardInstanceId: null,
       behaviorId: "conflict.diplomacy",
@@ -5752,7 +5749,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(currentAbility(engine.state, host, def, "intrigue", catalog)).toBe(
       (def.printedAbilities.intrigue ?? 0) + 1 + 2,
     );
-    expect(aftermath.zone).toBe("discard");
+    expect(aftermath).toMatchObject({ zone: "support", attachedTo: host.id });
   });
 
   it("Guilt blocks attacks by fleets the host leads", () => {
@@ -7940,7 +7937,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       revealedCardId: null,
       id: "fg-conflict",
       origin: "card" as const,
-      initiatorSeat: HUMAN,
+      initiatorSeat: NARN,
       type: "diplomacy",
       cardInstanceId: null,
       behaviorId: "conflict.diplomacy",

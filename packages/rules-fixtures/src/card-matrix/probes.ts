@@ -1897,8 +1897,9 @@ export function probeMechanism(plan: CardTestPlan): void {
     conflict.status = "resolved";
     conflict.won = true;
     conflict.initiatorSeat = HUMAN;
+    if (behavior.aftermath?.needsWon === false) conflict.won = false;
     if (behavior.aftermath?.wonMarginAtLeast !== undefined) conflict.support = conflict.opposition + behavior.aftermath.wonMarginAtLeast;
-    if (behavior.aftermath?.needsParticipant || behavior.aftermath?.target === "participant") {
+    if (behavior.aftermath?.needsParticipant || behavior.aftermath?.target === "participant" || behavior.aftermath?.target === "own-supporting-with-mark") {
       conflict.commitments = [
         {
           instanceId: ambassador.id,
@@ -1914,6 +1915,14 @@ export function probeMechanism(plan: CardTestPlan): void {
     engine.state.phase = "resolution";
     engine.state.substep = "aftermath";
     engine.state.cursor = 0;
+    if (behavior.aftermath?.requireTargetMark) ambassador.marks[behavior.aftermath.requireTargetMark] = 1;
+    if (behavior.aftermath?.requireLocationCapturedThisConflict) conflict.locationsCapturedIds = [putInPlay(engine, HUMAN, catalogMap().get("fixture.human.outpost")!).id];
+    if (behavior.aftermath?.target === "damaged-fleet" || behavior.aftermath?.requireTargetLostFleetInConflict) {
+      const lost = Boolean(behavior.aftermath.requireTargetLostFleetInConflict), seat = lost ? NARN : HUMAN;
+      const fleet = putInPlay(engine, seat, catalogMap().get(lost ? "fixture.narn.cruiser" : "fixture.human.cruiser")!);
+      fleet.normalDamage = 1; fleet.neutralized = lost;
+      conflict.commitments.push({ instanceId: fleet.id, entryGeneration: fleet.entryGeneration, seatId: seat, sideSeat: HUMAN, role: lost ? "oppose" : "support", sourceAbility: "military", asAbility: "military" });
+    }
     // Retained aftermaths retain their printed conflict-type gate (R1 p.13).
     conflict.type=behavior.aftermath?.conflictTypes[0]??conflict.type;
     const aftermath = injectCard(engine, HUMAN, plan.card, "hand");
@@ -1931,8 +1940,10 @@ export function probeMechanism(plan: CardTestPlan): void {
       resume: { flow: "aftermath" },
     };
     must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "news-of-defeat-ability") must(play(engine, HUMAN, "ability:diplomacy"));
     expect(aftermath.zone).toBe("support");
-    expect(aftermath.attachedTo).toBeTruthy();
+    if (behavior.aftermath?.factionAftermath) expect(aftermath.enhancedFactionSeat).toBe(HUMAN);
+    else expect(aftermath.attachedTo).toBeTruthy();
     if (behavior.aftermath?.optionalFreeDrawCount) expect(engine["freeDrawCounts"](HUMAN).maximum).toBe(behavior.aftermath.optionalFreeDrawCount);
     if (behavior.aftermath?.boostAbilityUsedInConflict) {
       const host = engine.state.instances[aftermath.attachedTo!];
@@ -2324,6 +2335,7 @@ export function probeMechanism(plan: CardTestPlan): void {
           Boolean(behavior.aftermath.hostLedFleetsBlockedInControllerInitiated) ||
           Boolean(behavior.aftermath.hostReadyInfluenceCost) ||
           Boolean(behavior.aftermath.requireTargetMarksAmong) ||
+          Boolean(behavior.aftermath.requireAbilityUsedNotHighest) ||
           Boolean(behavior.aftermath.requireActorPsiCorps) ||
           Boolean(behavior.aftermath.requireBoldTrait) ||
           behavior.aftermath.ops.some(

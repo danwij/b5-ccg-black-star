@@ -159,10 +159,7 @@ impl Engine {
         {
             return Ok(None);
         }
-        // extraConflictQuoteSafe is not translated; the quote decides whether previews exist.
-        Err(EngineError::Unsupported(
-            "extraConflictChoicePreviews: extraConflictQuoteSafe",
-        ))
+        self.extra_conflict_choice_quotes(actor, source, pending)
     }
 
     // ts: Engine.deckPriorityChoices

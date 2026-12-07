@@ -5253,7 +5253,7 @@
             {
               "id": "wave-conflict-${cs}",
               "origin": "card",
-              "initiatorSeat": "seat-narn",
+              "initiatorSeat": "seat-human",
               "type": "diplomacy",
               "cardInstanceId": null,
               "revealedCardId": null,
@@ -5344,11 +5344,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${a}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}"
         },
         {
           "op": "expect",

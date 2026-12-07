@@ -1289,6 +1289,11 @@
         },
         {
           "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
           "path": "state.conflicts[id=${conflict.id}].status",
           "value": "resolved"
         },
@@ -1502,6 +1507,11 @@
             "owner:334",
             true
           ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-human"
         },
         {
           "op": "set",
@@ -1726,6 +1736,11 @@
             "owner:334",
             true
           ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-human"
         },
         {
           "op": "set",

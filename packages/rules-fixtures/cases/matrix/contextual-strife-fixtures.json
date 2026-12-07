@@ -2276,11 +2276,6 @@
           "option": "aftermath:${strifeSource}"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${strifeSource}.attachedTo",
           "equals": "${host}"
@@ -2758,11 +2753,6 @@
           "op": "choose",
           "actor": "seat-human",
           "option": "aftermath:${strifeSource}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
         },
         {
           "op": "expect",
@@ -3909,11 +3899,6 @@
           "op": "choose",
           "actor": "seat-human",
           "option": "aftermath:${strifeSource}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
         },
         {
           "op": "expect",

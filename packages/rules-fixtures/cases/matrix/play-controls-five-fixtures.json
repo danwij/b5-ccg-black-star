@@ -1247,11 +1247,6 @@
           "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${disarrayRecipient}"
-        },
-        {
           "op": "invoke",
           "method": "hostTextBlanked",
           "args": [
@@ -1469,11 +1464,6 @@
           "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${disarrayRecipient}"
-        },
-        {
           "op": "invoke",
           "method": "hostTextBlanked",
           "args": [
@@ -1665,11 +1655,6 @@
           "op": "bind",
           "as": "disarrayRecipient",
           "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${disarrayRecipient}"
         },
         {
           "op": "invoke",
@@ -2506,11 +2491,6 @@
           "op": "bind",
           "as": "disarrayRecipient",
           "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${disarrayRecipient}"
         },
         {
           "op": "invoke",
@@ -4475,11 +4455,6 @@
           "op": "bind",
           "as": "disarrayRecipient",
           "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${disarrayRecipient}"
         },
         {
           "op": "invoke",

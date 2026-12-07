@@ -932,21 +932,20 @@ impl Engine {
                 && rule.as_ref().is_some_and(|rule| {
                     rule.participation_chaos == Some(true)
                         || (fleet
-                            && (rule
+                            && rule
                                 .conflict_policy
                                 .as_ref()
                                 .and_then(super::sponsor_costs::js_name)
                                 .as_deref()
-                                == Some("open-aggression")
-                                || rule
-                                    .targeted_resolution
-                                    .as_ref()
-                                    .and_then(super::sponsor_costs::js_name)
-                                    .as_deref()
-                                    == Some("dogfight")))
+                                == Some("open-aggression"))
                 }),
             "applyParticipationEntry: a conflict participation rule",
         )?;
+        let dogfight = fleet
+            && conflict.declaration_blanked_at_reveal != Some(true)
+            && rule.as_ref().is_some_and(|rule| {
+                rule.targeted_resolution == Some(crate::model::ConflictBehaviorTargetedResolution::Dogfight)
+            });
         let behavior = self.behavior(card)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let mut participation_damage = None;
@@ -1061,6 +1060,13 @@ impl Engine {
                 .get_or_insert_default()
                 .push(action);
         }
+        if dogfight {
+            self.add_attack_mark(id, json!({
+                "id": format!("dogfight:{conflict_id}:{generation}"),
+                "mark": "strife", "amount": 1, "participatingIn": conflict_id, "maxPrintedMilitary": 4,
+            }))?;
+        }
+        let conflict = self.conflict_at_mut(index)?;
         let seats = conflict
             .historical_participant_seats
             .get_or_insert_default();

@@ -232,7 +232,7 @@ describe("whole-turn computer planning", () => {
     s.catalog.set(s.recruit.definitionId,{...s.catalog.get(s.recruit.definitionId)!,printedAbilities:{diplomacy:0,intrigue:40}});
     if(restriction==="tie")factionOf(s.e,NARN).influenceRating=20;
     if(restriction==="ineligible")factionOf(s.e,HUMAN).standardVictoryEligible=false;
-    if(restriction==="shadow-war")s.e.state.shadowWar=true;
+    if(restriction==="shadow-war"){s.e.state.shadowWar=true;factionOf(s.e,NARN).influenceRating=15;/* A lead of ten would be a Major Victory (R1 p. 5). */}
     const agent=new TurnPlanningAgent(s.catalog.values()), answer=await agent.decide(s.input());
     expect(answer.command.args.optionIds).toEqual(["decline"]);
     expect(agent.inspectPlan().plan?.winning).toBe(false);

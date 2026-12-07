@@ -171,6 +171,8 @@ impl Engine {
         }
         let card = self.instance_ref(id)?;
         let leaving_play = self.in_play(card) && !in_play_zone(zone);
+        let departing_marks = leaving_play
+            && (card.provided_host_marks_state.is_some() || card.provided_ambassador_marks.is_some());
         if leaving_play {
             self.leaving_play_guards(id, zone)?;
             self.release_lethke_top(id, zone == ZoneName::Outside)?;
@@ -266,6 +268,9 @@ impl Engine {
         card.zone = zone;
         if card.ongoing_promotion.is_some() && !in_play_zone(zone) {
             self.reconcile_ongoing_promotions()?;
+        }
+        if departing_marks {
+            self.reconcile_provided_host_marks()?;
         }
         let card = self.instance_ref(id)?;
         let rating = card.aftermath_influence_amount.is_some();
@@ -370,10 +375,6 @@ impl Engine {
                 )?;
             }
         }
-        refuse(
-            card.provided_host_marks_state.is_some() || card.provided_ambassador_marks.is_some(),
-            "reconcileProvidedHostMarks",
-        )?;
         refuse(
             card.retained_deck_entry.is_some() && card.definition_id != "owner:796",
             "releaseRetainedDeckEntry",

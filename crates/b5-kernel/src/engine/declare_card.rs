@@ -948,6 +948,8 @@ impl Engine {
         if spec.require_free_trade_between_isa_members == Some(true) {
             return unsupported("resolveDeclare: an ISA free trade requirement");
         }
+        // Read while the card is still in hand, as the duty requires.
+        let feint_duty_id = self.feint_duty(actor).filter(|duty| duty.card_id == card_id).map(|duty| duty.id.clone());
         let card = self.instance(&card_id)?;
         let sleeper_generation = match spec.dual_conflict_type.as_deref().filter(|kind| !kind.is_empty()) {
             Some("psi") if behavior.id == "conflict.sleeper-personality"
@@ -987,6 +989,9 @@ impl Engine {
             .extra_card_conflicts_used
             .is_some_and(|used| used != 0);
         let mut partial = Map::new();
+        if let Some(id) = feint_duty_id {
+            partial.insert("feintDutyId".to_owned(), json!(id));
+        }
         partial.insert("agendaRoundSeparateReveal".to_owned(), json!(immediate.is_none()));
         partial.insert("additionalDeclaration".to_owned(), json!(immediate_extra || extra_used));
         partial.insert("origin".to_owned(), json!("card"));

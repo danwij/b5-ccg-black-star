@@ -317,6 +317,8 @@ impl Engine {
         };
         let safe = self.public_development_quote_safe();
         let id = behavior.id.as_str();
+        // Rules bugs 6 and 7: once this is ported, ten rows of matrix/rules-aftermath-conditions.json
+        // and four of matrix/rules-aftermath-lasting.json check the fixes.
         guard(
             safe && self.context.planning_actor.is_none() && selected.is_none()
                 && matches!(id, "aftermath.part-lead-1" | "aftermath.part-int-1" | "aftermath.part-dip-1"
@@ -742,12 +744,19 @@ impl Engine {
                 .as_deref()
                 != Some("hatred")
         {
+            let aimed = if truthy(behavior.require_target_initiator_faction)
+                || behavior.target.as_ref().and_then(spelled).as_deref() == Some("initiator-faction")
+            {
+                conflict.initiator_seat.as_str()
+            } else {
+                seat_id
+            };
             for other in self.state.instances.values() {
                 if self.in_play(other)
                     && self
                         .faction_enhancement_targets(other)?
                         .iter()
-                        .any(|seat| seat == seat_id)
+                        .any(|seat| seat == aimed)
                     && self.def(other)?.identity_key == definition.identity_key
                 {
                     return Ok(false);
@@ -1132,8 +1141,13 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if truthy(behavior.require_own_non_neutralized_participant_fleet) {
-            guard(true, "participantFleets")?;
+        if truthy(behavior.require_own_non_neutralized_participant_fleet)
+            && !self
+                .participant_fleet_cards(conflict)?
+                .iter()
+                .any(|fleet| fleet.controller_seat == seat_id && !fleet.neutralized)
+        {
+            return Ok(false);
         }
         if truthy(behavior.require_location_captured_this_conflict)
             && conflict.locations_captured_ids.is_empty()

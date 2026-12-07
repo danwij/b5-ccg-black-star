@@ -5535,12 +5535,12 @@
         {
           "op": "set",
           "path": "state.conflicts[id=${cId}].initiatorSeat",
-          "value": "seat-human"
+          "value": "seat-narn"
         },
         {
           "op": "set",
           "path": "state.conflicts[id=${cId}].targetFactionSeat",
-          "value": "seat-narn"
+          "value": "seat-human"
         },
         {
           "op": "bind",
@@ -5554,7 +5554,7 @@
             "instanceId": "${hostId}",
             "entryGeneration": "${gen_hostId}",
             "seatId": "seat-human",
-            "sideSeat": "seat-human",
+            "sideSeat": "seat-narn",
             "role": "support",
             "sourceAbility": "${chosenUniversalAbility}",
             "asAbility": "${chosenUniversalAbility}"
@@ -5578,7 +5578,7 @@
             "entryGeneration": "${gen_target}",
             "seatId": "seat-narn",
             "sideSeat": "seat-narn",
-            "role": "oppose",
+            "role": "support",
             "sourceAbility": "${chosenUniversalAbility}",
             "asAbility": "${chosenUniversalAbility}"
           }
@@ -5603,7 +5603,7 @@
           "op": "invoke",
           "method": "applyOps",
           "args": [
-            "seat-human",
+            "seat-narn",
             {
               "$ref": "state.instances.${host}"
             },
@@ -5676,27 +5676,6 @@
         {
           "op": "choose",
           "option": "aftermath:${subjectId}",
-          "actor": "seat-human",
-          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
-        },
-        {
-          "op": "bind",
-          "as": "serviceChoiceSerial",
-          "path": "state.nextSerial"
-        },
-        {
-          "op": "bind",
-          "as": "serviceChoiceDecision",
-          "path": "state.pending.decisionId"
-        },
-        {
-          "op": "bind",
-          "as": "serviceChoiceReceipts",
-          "path": "state.receipts.$size"
-        },
-        {
-          "op": "choose",
-          "option": "${target}",
           "actor": "seat-human",
           "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
         },
@@ -5942,12 +5921,12 @@
         {
           "op": "set",
           "path": "state.conflicts[id=${cId}].initiatorSeat",
-          "value": "seat-human"
+          "value": "seat-narn"
         },
         {
           "op": "set",
           "path": "state.conflicts[id=${cId}].targetFactionSeat",
-          "value": "seat-narn"
+          "value": "seat-human"
         },
         {
           "op": "bind",
@@ -5961,7 +5940,7 @@
             "instanceId": "${hostId}",
             "entryGeneration": "${gen_hostId}",
             "seatId": "seat-human",
-            "sideSeat": "seat-human",
+            "sideSeat": "seat-narn",
             "role": "support",
             "sourceAbility": "${chosenUniversalAbility}",
             "asAbility": "${chosenUniversalAbility}"
@@ -5985,7 +5964,7 @@
             "entryGeneration": "${gen_target}",
             "seatId": "seat-narn",
             "sideSeat": "seat-narn",
-            "role": "oppose",
+            "role": "support",
             "sourceAbility": "${chosenUniversalAbility}",
             "asAbility": "${chosenUniversalAbility}"
           }
@@ -6010,7 +5989,7 @@
           "op": "invoke",
           "method": "applyOps",
           "args": [
-            "seat-human",
+            "seat-narn",
             {
               "$ref": "state.instances.${host}"
             },
@@ -6083,27 +6062,6 @@
         {
           "op": "choose",
           "option": "aftermath:${subjectId}",
-          "actor": "seat-human",
-          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
-        },
-        {
-          "op": "bind",
-          "as": "serviceChoiceSerial",
-          "path": "state.nextSerial"
-        },
-        {
-          "op": "bind",
-          "as": "serviceChoiceDecision",
-          "path": "state.pending.decisionId"
-        },
-        {
-          "op": "bind",
-          "as": "serviceChoiceReceipts",
-          "path": "state.receipts.$size"
-        },
-        {
-          "op": "choose",
-          "option": "${target}",
           "actor": "seat-human",
           "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
         },
@@ -21954,12 +21912,12 @@
             {
               "op": "set",
               "path": "state.conflicts[id=${cId}].initiatorSeat",
-              "value": "seat-human"
+              "value": "seat-narn"
             },
             {
               "op": "set",
               "path": "state.conflicts[id=${cId}].targetFactionSeat",
-              "value": "seat-narn"
+              "value": "seat-human"
             },
             {
               "op": "bind",
@@ -21973,7 +21931,7 @@
                 "instanceId": "${hostId}",
                 "entryGeneration": "${gen_hostId}",
                 "seatId": "seat-human",
-                "sideSeat": "seat-human",
+                "sideSeat": "seat-narn",
                 "role": "support",
                 "sourceAbility": "${chosenUniversalAbility}",
                 "asAbility": "${chosenUniversalAbility}"
@@ -21997,7 +21955,7 @@
                 "entryGeneration": "${gen_target}",
                 "seatId": "seat-narn",
                 "sideSeat": "seat-narn",
-                "role": "oppose",
+                "role": "support",
                 "sourceAbility": "${chosenUniversalAbility}",
                 "asAbility": "${chosenUniversalAbility}"
               }
@@ -22022,7 +21980,7 @@
               "op": "invoke",
               "method": "applyOps",
               "args": [
-                "seat-human",
+                "seat-narn",
                 {
                   "$ref": "state.instances.${host}"
                 },
@@ -22095,27 +22053,6 @@
             {
               "op": "choose",
               "option": "aftermath:${subjectId}",
-              "actor": "seat-human",
-              "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
-            },
-            {
-              "op": "bind",
-              "as": "serviceChoiceSerial",
-              "path": "state.nextSerial"
-            },
-            {
-              "op": "bind",
-              "as": "serviceChoiceDecision",
-              "path": "state.pending.decisionId"
-            },
-            {
-              "op": "bind",
-              "as": "serviceChoiceReceipts",
-              "path": "state.receipts.$size"
-            },
-            {
-              "op": "choose",
-              "option": "${target}",
               "actor": "seat-human",
               "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
             },

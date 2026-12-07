@@ -388,11 +388,6 @@
      "equals": "${before3}"
     },
     {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${target}"
-    },
-    {
      "op": "expect",
      "path": "state.instances.${subjectId}.attachedTo",
      "equals": "${target}"
@@ -1319,11 +1314,6 @@
      "equals": "${before13}"
     },
     {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${target}"
-    },
-    {
      "op": "call",
      "function": "stats.currentAbility",
      "args": [
@@ -1655,18 +1645,6 @@
      "op": "choose",
      "actor": "seat-human",
      "option": "aftermath:${subjectId}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.options",
-     "some": {
-      "id": "${hostId}"
-     }
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${hostId}"
     },
     {
      "op": "expect",
@@ -5126,14 +5104,6 @@
      "equals": "${before45}"
     },
     {
-     "op": "restart"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${target}"
-    },
-    {
      "op": "expect",
      "path": "state.instances.${subjectId}.attachedTo",
      "equals": "${target}"
@@ -6072,14 +6042,6 @@
      "equals": "${before55}"
     },
     {
-     "op": "restart"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${target}"
-    },
-    {
      "op": "call",
      "function": "stats.currentAbility",
      "args": [
@@ -6414,21 +6376,6 @@
      "op": "choose",
      "actor": "seat-human",
      "option": "aftermath:${subjectId}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.options",
-     "some": {
-      "id": "${hostId}"
-     }
-    },
-    {
-     "op": "restart"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${hostId}"
     },
     {
      "op": "expect",

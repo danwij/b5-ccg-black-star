@@ -1209,6 +1209,166 @@
       ]
     },
     {
+      "id": "4700d7bca85f491b-aftermath-ineligible",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "attachedTo": "${locationPeer}"
+          },
+          "as": "locationAftermath"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathRef",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${aftermathRef}"
+          ],
+          "as": "aftermathRules"
+        },
+        {
+          "op": "bind",
+          "as": "blockedIncrease",
+          "path": "$aftermathRules.aftermath.hostCannotIncreaseAbilitiesExceptHealing",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "bonuses",
+          "value": {
+            "true": 0,
+            "false": 3
+          }
+        },
+        {
+          "op": "bind",
+          "as": "locationBonus",
+          "path": "$bonuses.${blockedIncrease}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "leaderOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$leaderOptions.$map:id",
+          "notContains": "activate:${locationSource}"
+        }
+      ]
+    },
+    {
       "id": "4700d7bca85f491b-pricing-peer",
       "params": [
         "subject",
@@ -2599,7 +2759,7 @@
       }
     },
     {
-      "template": "b21f75ff2945342b-beta-aftermath",
+      "template": "4700d7bca85f491b-aftermath-ineligible",
       "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
       "args": {
         "subject": "owner:214",

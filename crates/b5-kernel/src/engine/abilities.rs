@@ -2376,9 +2376,14 @@ impl<'a> Reader<'a> {
                 .and_then(|behavior| behavior.agenda.as_ref());
             let attached_here = other.attached_to.as_deref() == Some(card.id.as_str());
             if active(other)
-                && self.host_effect_applies(other, card)?
-                && let Some(bonus) =
-                    aftermath.and_then(|aftermath| aftermath.host_ability_while.as_ref())
+                && let Some(aftermath) = aftermath
+                && let Some(bonus) = aftermath.host_ability_while.as_ref()
+                && (self.host_effect_applies(other, card)?
+                    || aftermath.faction_aftermath.unwrap_or(false)
+                        && self.is_controller_ambassador(card)
+                        && self
+                            .strict_faction_enhancement_seats(other)?
+                            .contains(&card.controller_seat.as_str()))
                 && !self.card_text_blanked(other)?
             {
                 let amount = self.ability_while_bonus(card, bonus, ability)?;

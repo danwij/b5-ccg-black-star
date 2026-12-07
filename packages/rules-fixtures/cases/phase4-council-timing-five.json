@@ -1941,7 +1941,7 @@
    ]
   },
   {
-   "name": "Council timing five: full native entries and vote lifetimes (R1 Votes,VOT01-03) > Political Pull's explicit own-faction target works after another player's Won Diplomacy",
+   "name": "Council timing five: full native entries and vote lifetimes (R1 Votes,VOT01-03) > Political Pull targets your faction, so only the initiator of the won Diplomacy conflict may play it (R2:p122:e11)",
    "steps": [
     {
      "op": "base",
@@ -2019,6 +2019,30 @@
     {
      "op": "expect",
      "path": "$legal1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].initiatorSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "legal3"
+    },
+    {
+     "op": "expect",
+     "path": "$legal3",
      "equals": true
     },
     {

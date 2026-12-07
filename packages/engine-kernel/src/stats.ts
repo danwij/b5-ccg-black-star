@@ -1078,8 +1078,8 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
     const otherBehavior = getBehavior(otherBehaviorId);
     if (
       (other.zone === "support" || other.zone === "innerCircle") &&
-      hostEffectApplies(state,other,card,catalog) &&
-      otherBehavior?.aftermath?.hostAbilityWhile && !cardTextBlanked(state, other, catalog)
+      otherBehavior?.aftermath?.hostAbilityWhile &&
+      (hostEffectApplies(state,other,card,catalog) || otherBehavior.aftermath.factionAftermath && state.factions.some(f=>f.seatId===card.controllerSeat && f.ambassadorInstanceId===card.id) && factionEnhancementSeats(state,other,{textActive:source=>!cardTextBlanked(state,source,catalog),identity:source=>effectiveCatalogDefinition(catalog, source, state)!.identityKey}).includes(card.controllerSeat)) && !cardTextBlanked(state, other, catalog)
     ) {
       total += attachedAbilityAmount(state,card,other.id,ability,abilityWhileBonus(state, card, otherBehavior.aftermath.hostAbilityWhile, ability, catalog),catalog);
     }

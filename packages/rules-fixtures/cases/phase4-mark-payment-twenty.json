@@ -1222,7 +1222,7 @@
           "op": "bind",
           "as": "ctype",
           "path": "$beh.conflict.conflictType",
-          "default": "intrigue"
+          "default": "diplomacy"
         },
         {
           "op": "bind",
@@ -1713,7 +1713,7 @@
           "op": "bind",
           "as": "ctype",
           "path": "$beh.conflict.conflictType",
-          "default": "intrigue"
+          "default": "diplomacy"
         },
         {
           "op": "bind",

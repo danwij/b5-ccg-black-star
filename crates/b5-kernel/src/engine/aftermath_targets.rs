@@ -364,6 +364,9 @@ impl Engine {
         }
         let host = self.state.instances.get(id);
         if let Some(effect) = effect {
+            if truthy(effect.require_target_initiator_faction) && seat != conflict.initiator_seat {
+                return Ok(false);
+            }
             if truthy(effect.collar_gun)
                 && !match host {
                     Some(card) => self.collar_gun_target(actor, card, conflict)?,
@@ -437,10 +440,14 @@ impl Engine {
             }
         }
         if let Some(settlement) = &effect.settlement {
-            guard(
-                matches!(text(settlement)?.as_str(), "front-page" | "rivalry"),
-                "aftermathTargets: a settlement",
-            )?;
+            let settlement = text(settlement)?;
+            guard(settlement == "front-page", "aftermathTargets: a settlement")?;
+            if settlement == "rivalry" {
+                let cards = self.settlement_entries(actor, &settlement, conflict, &[id.to_owned()])?;
+                if cards.len() < 2 || !cards.iter().any(|card| self.settlement_participant(card, conflict)) {
+                    return Ok(false);
+                }
+            }
         }
         if let Some(settlement) = &effect.casualty_settlement {
             match text(settlement)?.as_str() {
@@ -464,6 +471,12 @@ impl Engine {
             }
         }
         let Some(host) = host else {
+            if truthy(effect.unique_per_host)
+                && let Some(ambassador) = self.ambassador_card(faction(&self.state, &seat)?)
+                && self.holds_same_aftermath(&ambassador.id, effect)?
+            {
+                return Ok(false);
+            }
             return Ok(true);
         };
         self.aftermath_host_allowed(actor, conflict, host, effect)
@@ -1115,15 +1128,24 @@ impl Engine {
             }
             "participant-fleet" => self.participant_fleet_targets(actor, conflict, effect),
             "participant" => {
-                self.participant_aftermath_targets(actor, conflict, require_bold_trait, effect)
+                self.participant_aftermath_targets(actor, conflict, require_bold_trait)
             }
             _ => {
-                guard(
-                    target == "character"
-                        && effect
-                            .is_some_and(|e| truthy(e.require_target_in_location_victim_faction)),
-                    "locationVictimSeats",
-                )?;
+                if target == "character"
+                    && effect.is_some_and(|e| truthy(e.require_target_in_location_victim_faction))
+                {
+                    let victims = self.location_victim_seats(conflict);
+                    let mut found = Vec::new();
+                    for card in self.state.instances.values() {
+                        if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                            && self.def(card)?.primary_type == CardType::Character
+                            && victims.contains(card.controller_seat.as_str())
+                        {
+                            found.push(card.id.clone());
+                        }
+                    }
+                    return Ok(found);
+                }
                 if let Some(ambassador) = self.ambassador_card(faction(&self.state, actor)?) {
                     return Ok(vec![ambassador.id.clone()]);
                 }
@@ -1135,6 +1157,20 @@ impl Engine {
                     .collect())
             }
         }
+    }
+
+    // ts: Engine.locationVictimSeats
+    fn location_victim_seats(&self, conflict: &ConflictState) -> std::collections::BTreeSet<&str> {
+        let captured = conflict
+            .locations_captured_ids
+            .iter()
+            .filter_map(|id| self.state.instances.get(id)?.captured_from_seat.as_deref())
+            .filter(|seat| !seat.is_empty());
+        let neutralized = conflict
+            .locations_neutralized_ids
+            .iter()
+            .filter_map(|id| Some(self.state.instances.get(id)?.controller_seat.as_str()));
+        captured.chain(neutralized).collect()
     }
 
     // ts: Engine.friendlessAgendaTarget
@@ -1436,7 +1472,6 @@ impl Engine {
         actor: &str,
         conflict: &ConflictState,
         require_bold_trait: Option<&str>,
-        effect: Option<&AftermathBehavior>,
     ) -> EngineResult<Vec<String>> {
         for commitment in &conflict.commitments {
             if commitment.seat_id != actor || commitment.role == CommitmentRole::Leader {
@@ -1456,22 +1491,21 @@ impl Engine {
             if !self.has_bold_trait_text(card, require_bold_trait)? {
                 continue;
             }
-            if effect.is_some_and(|e| truthy(e.require_ability_used_not_highest)) {
-                let used = self.used_ability(commitment)?;
-                let definition = self.def(card)?;
-                let reader = self.reader();
-                let value = reader.current_ability(card, &definition, used)?;
-                let mut highest = f64::NEG_INFINITY;
-                for ability in ABILITIES {
-                    highest = highest.max(reader.current_ability(card, &definition, ability)?);
-                }
-                if value >= highest {
-                    continue;
-                }
-            }
             return Ok(vec![commitment.instance_id.clone()]);
         }
         Ok(Vec::new())
+    }
+
+    // ts: Engine.usedHighestAbility
+    fn used_highest_ability(&self, card: &CardInstance, commitment: &crate::model::Commitment) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        let reader = self.reader();
+        let value = reader.current_ability(card, &definition, self.used_ability(commitment)?)?;
+        let mut highest = f64::NEG_INFINITY;
+        for ability in ABILITIES {
+            highest = highest.max(reader.current_ability(card, &definition, ability)?);
+        }
+        Ok(value >= highest)
     }
 
     fn has_bold_trait_text(
@@ -1666,6 +1700,9 @@ impl Engine {
             }
         }
         if truthy(effect.require_target_printed_psi) && psi <= 0 {
+            return Ok(false);
+        }
+        if truthy(effect.require_ability_used_not_highest) && self.used_highest_ability(card, commitment)? {
             return Ok(false);
         }
         guard(truthy(effect.unauthorized_scan), "participatedUsingPsi")?;

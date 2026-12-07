@@ -184,6 +184,26 @@
           "args": []
         },
         {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
           "op": "expect",
           "path": "view.seat-human.legalActions",
           "some": {
@@ -196,9 +216,34 @@
           "option": "aftermath:${source}"
         },
         {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "leadership"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${host}.printedDelta.leadership",
-          "equals": 1
+          "path": "$leadership",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
         },
         {
           "op": "expect",
@@ -403,7 +448,7 @@
             {
               "$ref": "state.conflicts[id=${conflictId}]"
             },
-            "participant",
+            "any-participant",
             {
               "$path": "state.noAftermathFilter"
             },
@@ -641,7 +686,7 @@
             {
               "$ref": "state.conflicts[id=${conflictId}]"
             },
-            "participant",
+            "any-participant",
             {
               "$path": "state.noAftermathFilter"
             },
@@ -879,7 +924,7 @@
             {
               "$ref": "state.conflicts[id=${conflictId}]"
             },
-            "participant",
+            "any-participant",
             {
               "$path": "state.noAftermathFilter"
             },
@@ -1117,7 +1162,7 @@
             {
               "$ref": "state.conflicts[id=${conflictId}]"
             },
-            "participant",
+            "any-participant",
             {
               "$path": "state.noAftermathFilter"
             },

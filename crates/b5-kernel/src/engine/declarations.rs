@@ -1734,11 +1734,14 @@ impl Engine {
                     | "event-chosen-influence"
                     | "event-conflict-retarget"
                     | "hand-inspection"
+                    | "conflict-verdict-choice"
+                    | "income-veto"
                     | "retain-top-entry"
                     | "typed-hand-discard"
                     | "inspected-hand-entry"
                     | "shadow-refresh-offer"
                     | "shadow-refresh-exhaustion"
+                    | "cycle-hand-return"
                     | "inspection-order"
                     | "third-age-order"
                     | "revealed-prefix-restore"
@@ -1927,6 +1930,9 @@ impl Engine {
                     other.unwrap_or("none"),
                 ),
             });
+        }
+        if flow == Some("cycle-hand-return") {
+            return self.answer_cycle_hand_return(actor, pending, option_ids);
         }
         if matches!(flow, Some("character-search-offer" | "character-search-select")) {
             return self.finish_character_search(actor, pending, option_ids);
@@ -2379,6 +2385,12 @@ impl Engine {
             }
             Some("typed-hand-discard") => {
                 return self.finish_typed_hand_discard(actor, &option, pending);
+            }
+            Some("income-veto") => {
+                return self.answer_income_veto(actor, pending, &option);
+            }
+            Some("conflict-verdict-choice") => {
+                return self.answer_deep_scan_verdict(actor, pending, &option);
             }
             Some("follow-hand-player") => {
                 return self.answer_precision_strike_hand(actor, pending, &option);
