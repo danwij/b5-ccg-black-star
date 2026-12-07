@@ -4,9 +4,10 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
+    helpers::controlled,
     payments::apply_influence,
 };
-use crate::model::{ImmediateDeclaration, PendingChoice, PremonitionReplaysResumeStackType};
+use crate::model::{ImmediateDeclaration, PendingChoice, PhaseName, PremonitionReplaysResumeStackType};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 
@@ -91,8 +92,12 @@ impl Engine {
         {
             return rejected("That additional conflict ability is unavailable.");
         }
-        self.feint_sheridans_guard(actor)?;
-        let required: Option<String> = None;
+        let required = match self.feint_duty(actor) {
+            Some(duty) if self.feint_sheridans(actor)?.contains(&format!("activate:{instance_id}")) => {
+                Some(duty.card_id.clone())
+            }
+            _ => None,
+        };
         let candidates = required.as_ref().map(|id| BTreeSet::from([format!("declare:{id}")]));
         let (cost, reserve) = self.extra_hand_conflict_reserve(actor, card)?;
         if self
@@ -109,6 +114,48 @@ impl Engine {
         self.begin_immediate_declaration(actor, instance_id, true, required)?;
         self.note_chance(actor, true)?;
         self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)
+    }
+
+    // ts: Engine.feintSheridans
+    /// The Sheridan activations that can initiate the conflict a Feint duty requires.
+    pub(crate) fn feint_sheridans(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let Some(duty) = self.feint_duty(actor) else { return Ok(Vec::new()) };
+        if self.state.phase != PhaseName::Action || self.state.substep == "mercenary" {
+            return Ok(Vec::new());
+        }
+        let required = BTreeSet::from([format!("declare:{}", duty.card_id)]);
+        let mut out = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card)
+                || self.host_text_blanked(card)?
+                || card.neutralized
+                || card.neutralized_at_turn == Some(self.state.turn)
+                || self.action_banned(card, "activate")?
+                || !self.behavior(card)?.is_some_and(|b| {
+                    b.character.as_ref().is_some_and(|c| c.initiate_hand_conflict_extra == Some(true))
+                })
+                || !self.can_rotate_for_activation(card, actor)?
+            {
+                continue;
+            }
+            let (_, reserve) = self.extra_hand_conflict_reserve(actor, card)?;
+            if !self
+                .immediate_declaration_entries_reserved(actor, reserve, Some(&card.id), true, Some(&required))?
+                .is_empty()
+            {
+                out.push(format!("activate:{}", card.id));
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.resolveActionNative, its Feint duty
+    pub(crate) fn feint_option_allowed(&self, actor: &str, option: &str) -> EngineResult<()> {
+        let feint = self.feint_sheridans(actor)?;
+        if !feint.is_empty() && !feint.iter().any(|id| id == option) {
+            return rejected("Feint requires the revealed conflict at your next legal opportunity.");
+        }
+        Ok(())
     }
 
     // ts: Engine.beginImmediateDeclaration
