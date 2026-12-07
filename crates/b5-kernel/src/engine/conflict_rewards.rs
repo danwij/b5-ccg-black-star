@@ -1045,7 +1045,9 @@ impl Engine {
             && let Some(card) = self.state.instances.get(target)
             && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
         {
+            let discarded = self.def(card)?.name.clone();
             self.remove_instance(target, ZoneName::Discard)?;
+            self.log("public", &format!("{discarded} is discarded ({name})."), None)?;
         }
         if is_won && let Some(per) = positive(rule.reduce_unrest_per_win_margin) {
             let steps = (margin / per).floor();
