@@ -639,10 +639,30 @@ impl Engine {
             return rejected("That enhancement attaches to characters.");
         }
         // `enhancementAttachmentLegal` has already judged the host itself.
-        guard(
-            effect.personal_protection.is_some() && card.protected_character.is_none(),
-            "applyAttachEnhancement: a protected character",
-        )?;
+        if effect.personal_protection.is_some() && card.protected_character.is_none() {
+            let mut options = Vec::new();
+            let mut generations = Map::new();
+            for choice in self.state.instances.values() {
+                if self.in_play(choice) && self.def(choice)?.primary_type == CardType::Character {
+                    let label = if choice.face_down { "Face-down character".to_owned() } else { self.def(choice)?.name.clone() };
+                    options.push(json!({"id": choice.id, "label": label}));
+                    generations.insert(choice.id.clone(), json!(choice.entry_generation));
+                }
+            }
+            let resume = literal(json!({
+                "flow": "personal-protection", "instanceId": instance_id, "hostId": host_id,
+                "sourceGeneration": card.entry_generation, "hostGeneration": host.entry_generation,
+                "openResponses": open_responses, "generations": generations,
+            }))?;
+            let choice = self.choice(json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Choose the character to protect.",
+                "publicPrompt": format!("{} is choosing a protected character.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(());
+        }
         if effect.ambassador_race_sponsorship.is_some() {
             let races = self.working_race_choices(card, host)?;
             if let Some(race) = chosen_race {
@@ -922,5 +942,40 @@ impl Engine {
         }
         self.apply_ops(actor, source_id, &[literal(json!({"op": name, "amount": 1}))?], &[])?;
         self.open_character_sponsored_responses()
+    }
+}
+
+impl Engine {
+    // ts: the personal-protection branch of Engine.resolveOptionNative
+    pub(super) fn finish_personal_protection(
+        &mut self, actor: &str, pending: &PendingChoice, option: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source_id, host_id) = (text("instanceId"), text("hostId"));
+        let generation = |id: &str| self.state.instances.get(id).map(|card| card.entry_generation);
+        let unchanged = generation(&source_id).is_some()
+            && generation(&source_id) == resume.get("sourceGeneration").and_then(Value::as_i64)
+            && generation(&host_id).is_some()
+            && generation(&host_id) == resume.get("hostGeneration").and_then(Value::as_i64)
+            && self.state.instances.get(option).is_some_and(|target| self.in_play(target))
+            && generation(option) == resume.get("generations").and_then(|entries| entries.get(option)).and_then(Value::as_i64)
+            && self.state.instances.get(option).map(|target| self.def(target).map(|d| d.primary_type))
+                .transpose()? == Some(CardType::Character);
+        if !unchanged {
+            return rejected("That protection target changed.");
+        }
+        let host = self.instance(&host_id)?;
+        let target = self.instance(option)?;
+        let protected = crate::model::CardInstanceProtectedCharacter {
+            id: target.id.clone(), generation: target.entry_generation, host_generation: host.entry_generation,
+        };
+        let host_name = if host.face_down { "A face-down character".to_owned() } else { self.def(host)?.name.clone() };
+        let target_name = if target.face_down { "a face-down character".to_owned() } else { self.def(target)?.name.clone() };
+        let source_name = self.def(self.instance(&source_id)?)?.name.clone();
+        self.instance_mut(&source_id)?.protected_character = Some(Box::new(protected));
+        self.log("public", &format!("{host_name} protects {target_name} with {source_name}."), None)?;
+        let open = resume.get("openResponses").and_then(Value::as_bool) == Some(true);
+        self.apply_attach_enhancement(actor, &source_id, &host_id, open)
     }
 }

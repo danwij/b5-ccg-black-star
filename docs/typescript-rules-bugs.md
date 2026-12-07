@@ -1,0 +1,302 @@
+# TypeScript rules bugs
+
+Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expect each one there too. Mistakes that were only in Rust do not belong here.
+
+**Nothing has been fixed.** A fix must go into TypeScript and Rust together, with a test.
+
+**Result so far:** 26 bugs, 4 questions that need a ruling or a source check, and 1 observation from games.
+
+- Bugs 1-24 and questions A-D come from a review against the rulebook on 7 December 2026, at commit `be20ab42`. The code for 1, 3, 4, 5, 9 and 16 was read again separately and matches the description.
+- Bugs 25-26 and the observation come from the Rust port and its self-play games.
+
+## How to read this
+
+- **R1** is `rule_books/1. B5r13.md` (Psi Corps v1.3b). **R2** is `packages/card-catalog/data/rulings-r2.json`, cited by entry id.
+- Engine line numbers refer to `packages/engine-kernel/src/engine.ts` unless another file is named. Card bindings are in `packages/card-behaviors/src/card-rules.v1.json`.
+- **Reproduced** means a temporary test ran the engine and showed the wrong result. Several of those tests set up the board directly instead of playing a full game. The tests were removed afterwards.
+- **From code** means the conclusion comes from reading the code only.
+- The Rust port is checked for parity with TypeScript, so expect the same bugs there. I confirmed two copies by search: the unsupported-war win (`crates/b5-kernel/src/engine/conflict_scoring.rs:945`) and the single highest mercenary bid (`crates/b5-kernel/src/engine/action_end.rs:153`). Fixes need to land in both engines.
+
+## Summary
+
+| # | Bug | Impact | Evidence |
+| --- | --- | --- | --- |
+| 1 | A card neutralized while rotated never readies, so it can never heal | High | Reproduced |
+| 2 | The next player loses their Draw Round when someone surrenders or runs out of cards | High | Reproduced |
+| 3 | The Shadow War blocks Major Victory by power margin | High | Reproduced |
+| 4 | A war conflict with no support is won | High | Reproduced |
+| 5 | Short Term Goals gives influence with no Destiny Mark, or by purging an opponent's | High | Reproduced |
+| 6 | 23 aftermaths ignore or reverse their printed play conditions | High | Reproduced for 10, rest from bindings |
+| 7 | 16 lasting aftermaths are discarded and can stack | High | Reproduced for 3, rest from bindings |
+| 8 | 24 aftermaths can hit factions that did not initiate the conflict | High | Reproduced |
+| 9 | A hidden agenda can be revealed without meeting its requirements | High | Reproduced |
+| 10 | The winning mercenary bidder does not control the mercenary | High | Reproduced |
+| 11 | Draw Round steps run per player instead of per step | Medium | Reproduced |
+| 12 | Conflict targets are chosen and announced too early | Medium | Reproduced |
+| 13 | Six Military conflicts with no printed target are forced to target a faction | Medium | Reproduced |
+| 14 | Some Influence Rating bonuses count for power only | Medium | Reproduced |
+| 15 | War against a race played by two factions affects only one of them | Medium | Reproduced |
+| 16 | Ipsha Battleglobe pays its controller 2 influence instead of costing 2 | Medium | Reproduced |
+| 17 | Bread and Circuses influence piles up every turn | Medium | Reproduced |
+| 18 | Drakh players never get their Chaos Token move | Medium | Reproduced |
+| 19 | Seeds of Anarchy does nothing on a tie | Medium | Reproduced |
+| 20 | "Lose 1 influence" costs are free at rating 3 | Medium | Reproduced for 1 of 2 |
+| 21 | A war is not contested when only the initiator attacked | Low | Reproduced |
+| 22 | Non-Aligned cannot open with two ambassadors of the same species | Low | From code |
+| 23 | Pak'ma'ra Spacelanes works while its text is blanked | Low | Reproduced |
+| 24 | Ten enhancements can only be placed on your own cards | Low | From code |
+| 25 | Eight conflict cards are offered without a legal target, then refused | Medium | Reproduced |
+| 26 | Death of a Planet is offered without a Techno-mage, then refused | Low | Reproduced |
+
+## Turn structure and victory
+
+### 1. A card neutralized while rotated never readies
+
+- **Rule:** In the Ready Round, any rotated cards are made ready (R1 p. 10). A neutralized Inner Circle card may then rotate to heal (R1 pp. 11, 22).
+- **Where:** `finishReady`, line 11199, skips every card where `card.neutralized` is true. `canHeal`, line 27820, then refuses because the card is still rotated.
+- **Result:** An ambassador attacked, was neutralized by the return damage, and was still rotated and unable to heal on turns 2, 3 and 4. Only an outside effect or collective healing can save it.
+- **Fix:** Ready neutralized cards too. The existing neutralized checks already stop them from doing anything but heal.
+
+### 2. An elimination skips the next player's Draw Round
+
+- **Rule:** All players discard, draw a free card and may buy more (R1 p. 14).
+- **Where:** `nextDrawSeat`, line 10696, adds 1 to the cursor. `turnOrder`, line 33232, has already dropped the eliminated player, so the cursor jumps over the next one.
+- **Result:** In a three-player game the first player surrendered. The second player got no discard, free draw or purchase and stayed at 3 cards. Running out of cards gives the same skip.
+- **Fix:** Do not advance the cursor when the current player was just removed, or track the seat instead of an index.
+
+### 3. The Shadow War blocks Major Victory by margin
+
+- **Rule:** During the Shadow War only Standard Victory is barred. At least 20 power and at least 10 more than each other player is a Major Victory (R1 p. 5; specification section 10).
+- **Where:** `currentVictoryCandidates`, line 10749, skips the player when `shadowWar` is true, before the margin is checked.
+- **Result:** 35 power against 4 wins in normal play. With the Shadow War on, there is no winner and the game continues.
+- **Fix:** Check the Major margin first and apply the Shadow War bar only to the Standard result. Drakh factions must stay excluded.
+
+### 11. Draw Round steps run per player
+
+- **Rule:** All players must finish a step before play moves to the next step (R1 p. 10). The steps are discard, free draw, then purchases (R1 p. 14).
+- **Where:** `finishDiscard` → `requiredDraw` → `offerBuy` → `nextDrawSeat`, lines 10468–10700.
+- **Result:** The first player discarded, drew and bought three cards before the second player was asked to discard. Later players see more than they should. Influence gained from a later surrender also arrives after the recipient may have finished buying.
+- **Fix:** Loop over all players once per step.
+
+## Conflicts and war
+
+### 4. A war conflict with no support is won
+
+- **Rule:** A conflict is won only when support exceeds opposition (R1 pp. 13, 38). The war reward requires winning *and* being uncontested (R1 p. 24). "A lost conflict is not uncontested" (R2:p21:e3).
+- **Where:** `scoreConflict`, line 8662, sets `won = true` for any uncontested war.
+- **Result:** A war conflict with 0 support, 0 opposition and no participants was won. The initiator went from 4 to 5 influence and the target from 8 to 7. Locations can be captured the same way. Automatic opposition is also ignored.
+- **Fix:** Use `support > opposition` for war as well, and keep `contested` only for the reward.
+- **Test to change:** `packages/rules-fixtures/src/phase3-politics.test.ts:29` expects a location to be captured with no support. It misreads POL03, which starts from a war conflict that was already won.
+
+### 12. Conflict targets are chosen and announced too early
+
+- **Rule:** Targets are named in step 2, after everyone has declared (R1 p. 12). R2:p135:e10 says the same for war: the source is announced at declaration, the exact target at reveal.
+- **Where:** `resolveDeclareWithBudgetQuote`, from line 5250, asks for the target during declaration. Public log lines are written at 6459 and 32633.
+- **Result:** The second player's declaration prompt appeared with the first player's target already fixed. For face-down cards such as Border Raid, the public log said "Human targets Narn." before the card was revealed.
+- **Fix:** Move target selection to `revealConflicts`, line 6535. As a smaller first step, stop logging the target publicly before the reveal.
+
+### 13. Untargeted Military conflicts are forced to target a faction
+
+- **Rule:** A conflict without target text has no target (clarification C49; specification section 5.2).
+- **Where:** The fallback at the end of `resolveDeclareWithBudgetQuote` sends every Military conflict without `targetlessMilitary` to `promptWarTarget`.
+- **Cards:** Crusade (`owner:297`), Destroy Babylon 5 (355), Dogfight (393), Reign of Terror (1222), Show the Colors (1358), With an Iron Fist (1699).
+- **Result:** Each one received a faction target and logged "declares war conflict against Narn". This wrongly turns on "conflict targeting you" effects and home-defence fleets. The conflict also cannot be declared when no faction is a legal Military target.
+- **Fix:** Set `targetlessMilitary` on these six bindings.
+
+### 15. War against a shared race affects only one faction
+
+- **Rule:** States apply to all factions of the races involved (R1 p. 29). Outside civil war, a Military conflict that costs the target influence costs every faction of that race (R1 p. 29). Targeting a race with a war conflict targets all its factions (R2:p12:e3).
+- **Where:** `declareWar`, line 32349, creates a war between two seats only. `applyWarFactionReward`, line 32800, takes influence from one seat.
+- **Result:** With two Narn factions, Declaration of War put the Human player at war with only one of them. An uncontested war win took 1 influence from the targeted Narn faction and nothing from the other.
+- **Fix:** Apply both to every faction of the race unless it is in civil war. `civicWar`, line 6717, already loops this way.
+
+### 21. Initiator-only attacks do not contest a war
+
+- **Rule:** A war conflict is contested if any participant opposed or attacked (R1 p. 24). R2:p136:e7 says "any faction".
+- **Where:** `conflictIsContested`, line 16980, ignores attackers from the initiator's own faction.
+- **Result:** A war whose only participant was the initiator's attacker was treated as uncontested. This matters when the attacked card is no longer counted at resolution.
+
+## Influence and costs
+
+### 5. Short Term Goals does not need a Destiny Mark of yours
+
+- **Card:** "Purge a Destiny Mark. Gain +1 influence."
+- **Rule:** Purging a mark from a card you control is a requirement to play (R1 p. 38, Requirements).
+- **Where:** Binding `event.purge-destiny-gain-1` targets any character and treats the purge as an effect.
+- **Result:** With no marks in play, the player still went from 4 to 5 influence. In another run, the purge removed an opponent's mark and the player still gained influence. The card has no influence cost, so this is free influence.
+- **Fix:** Use a mark cost, as Light Shines and Shadows Fall do with `purgeMarkCost`.
+
+### 14. Some Influence Rating bonuses count for power only
+
+- **Rule:** An ongoing change alters the Influence Rating itself and is available immediately (R1 p. 8). Initiative and the limit on building influence both use that rating (R1 pp. 11, 20).
+- **Where:** `effectiveInfluenceRating` in `packages/engine-kernel/src/stats.ts:696` adds these bonuses, but initiative (line 11408), `canBuild` (line 27551) and `spendable` (`stats.ts:538`) use the raw rating.
+- **Affected:** Interstellar Alliance membership, the Free Trade aftermath for ISA members, and Pak'ma'ra Spacelanes.
+- **Result:** With real ISA membership, a player with an effective rating of 10 could apply only 9 influence and could still build. With Spacelanes, a player at 10 acted before a player at 9.
+- **Fix:** Fold these bonuses into the stored rating, as `reconcileDiplomaticRatings` does for other treaty bonuses.
+
+### 17. Bread and Circuses piles up
+
+- **Card:** "Target a Home Faction Ambassador. The target's controller may apply +1 additional influence each turn for every location he controls that is loyal to his race."
+- **Where:** Line 11293 adds to `temporaryInfluence` every Ready Round, and nothing removes it. Line 11275 has the same flaw, but no enabled card was found using it.
+- **Result:** With one location, the extra influence was 1, 2, 3 and 4 on turns 2 to 5.
+- **Also wrong:** The "Home Faction Ambassador" check only tests that the ambassador is loyal to their own race, so it accepts ordinary ambassadors. The effect also ignores blanked text.
+- **Fix:** Use a one-turn influence grant that expires, and check `homeFaction`.
+
+### 20. "Lose 1 influence" is free at rating 3
+
+- **Rule:** Losing influence is a requirement to play (R1 p. 38), and a rating cannot drop below 3 (R1 p. 8).
+- **Cards:** Long Term Investment (`owner:822`) and For the Common Good (`owner:533`).
+- **Result:** At rating 3, Long Term Investment lost nothing and still gave +1 power. For the Common Good uses the same operation and was not run.
+- **Fix:** Refuse the play when the loss cannot be paid.
+
+## Agendas, mercenaries and factions
+
+### 9. Hidden agendas skip their requirements when revealed
+
+- **Rule:** If you could not sponsor the agenda at the time you reveal it, it is discarded (R1 p. 22; R2:p50:e3; clarification C27).
+- **Where:** `revealAgenda`, line 23539, checks only `requireMark`, which is used by one test fixture.
+- **Result:** Forced Evolution, which requires 5 Shadow Marks, was revealed and stayed in play with none.
+- **Affected:** Every agenda with a sponsorship condition, including Order Above All, Force Majeure, Transcendence and Defend the Races.
+- **Fix:** Call the existing `agendaSponsorQualified`, line 11301. Check that its "one agenda in play" logic does not count the agenda being revealed.
+
+### 10. The winning bidder does not control the mercenary
+
+- **Rule:** The mercenary's action is dictated by whoever bid most on it (R1 p. 22). With several mercenaries, each acts in initiative order (R2:p72:e7).
+- **Where:** `endAction` (line 8210), `highestBid` (line 32839), `mercenaryOptions` (line 7802) and `bid` (line 23504).
+- **Result:**
+  - The Narn player won the bid on a Human-controlled Telepath for Hire. They were offered sponsoring, events and building with their own cards, and nothing that used the mercenary.
+  - Equal bids on two *different* mercenaries counted as a tie, so neither acted.
+  - Only one mercenary window is opened per turn.
+  - Each bid action is fixed at 1 influence, although a bid may be any amount.
+- **Not affected:** N'Grath and Lobbyists have their own code.
+- **Fix:** Work out the winner per mercenary, then offer only that mercenary's actions to its winner.
+
+### 18. Drakh players never get their Chaos Token move
+
+- **Rule:** After each action, including a pass, a Drakh player *may* move *any number* of Chaos Tokens from one card to one Drakh card (R1 p. 34).
+- **Where:** `queueChaos` and `finishChaos`, lines 25452–25481.
+- **Result:** Destinations are found by a "Drakh" subtype or trait, but the Drakh fleets tested have neither; they carry Drakh as their printed race. With two real Drakh fleets and three tokens, no choice appeared. When a test card did match, the move was mandatory and moved exactly one token.
+- **Fix:** Match on race, add a decline option and let the player choose the number.
+
+### 22. Non-Aligned opening refuses matching species
+
+- **Rule:** The second starting ambassador may share the first one's species (R2:p81:e4; specification section 4.2).
+- **Where:** `selectOpening`, line 1669, rejects it with "must be a different species".
+
+## Aftermaths
+
+### 6. Printed play conditions are ignored or reversed
+
+- **Rule:** An aftermath may be played only when its printed conditions (Won, Lost, conflict type, Participant) are met (R1 pp. 18–19; R2:p5:e2).
+- **Where:** `aftermathLegalWithBudgetQuote`, line 29128, reads `needsWon` and `conflictTypes` from the binding and does not compare them with the printed conditions.
+- **Rows marked \*** were confirmed by running the legality check.
+
+| Card | Printed | Engine |
+| --- | --- | --- |
+| Assigning Blame (96) \* | Lost | Won only |
+| Nightmares (997) \* | Lost | Won only |
+| Hidden Agent (633) \* | Won Intrigue | Lost only, any type (see question D) |
+| Combat Experience (247) \* | Military Participant | Must be won |
+| Older but Wiser (1035) \* | Diplomacy Participant | Must be won, any type |
+| Learning Experience (785) \* | Intrigue Participant | Must be won, any type |
+| Heavy Losses (626) \* | Military Participant | Must be won, any type |
+| Wear and Tear (1676) \* | Military Participant | Must be won, any type |
+| Battle Hardened (122) | Military Participant | Must be won, any type |
+| Exercises of the Mind (468) | Psi Participant | Must be won, any type |
+| Into Their Own (709) | Diplomacy Participant | Must be won, any type |
+| Glory (591) \* | Won Diplomacy or Military | Any type |
+| United Front (1593) \* | Won Diplomacy | Won or lost, any type |
+| Rivalry (1256) | Diplomacy Participant | Lost only, any type, initiator's faction only |
+| Racial Hatred (1187) | Lost | Won or lost |
+| Flashback (523) | Won | Won or lost |
+| Shadow Retribution (1332) | Won | Won or lost |
+| The Vorlons Respond (1515) | Won | Won or lost |
+| In the Spotlight (686), Stolen Spoils (1404), To the Victor (1544) | Won Participant | Won or lost |
+| Captured Fleet (201) | Military Participant | Any type |
+| Wrong Place and Time (1707) | Military Participant | Any type |
+
+Public Outcry (1165) also requires a win, but the catalog has no printed conditions for it. See question D.
+
+United Front is also attached to the ambassador, while R2:p130:e3 says it targets the faction.
+
+**Fix:** Correct the bindings and add a test that compares every binding with the catalog's printed conditions. That test would have caught all of these.
+
+### 7. Lasting aftermaths are discarded and can stack
+
+- **Rule:** Aftermaths stay with their target unless they say to discard them, and only one copy may affect a target (R1 p. 13). R2 says this directly for Glory (R2:p47:e8) and Nightmares (R2:p79:e9).
+- **Where:** Bindings without `remainsInPlay`. The card goes to the discard pile after a permanent change is applied.
+- **Result:** Two copies of Glory gave one ambassador 2 Destiny Marks. Two Nightmares gave 2 Doom Marks. Two Combat Experiences gave +2 Leadership. All copies went to the discard pile. Effects that remove aftermaths cannot undo them either.
+- **Cards:** Assigning Blame, Battle Hardened, Combat Experience, Focus Your Efforts, Glory, Into Their Own, Learning Experience, News of Defeat, Nightmares, Older but Wiser, Secondary Experience, Skeletons in the Closet, The Long Night, Vorlons Ascendent, War Hero, When Duty Calls.
+- **Fix:** Follow Exploit Opportunities, which already uses `remainsInPlay`, `uniquePerHost` and a host bonus.
+
+### 8. Aftermaths reach factions that did not initiate the conflict
+
+- **Rule:** Unless it says "Participant" in its conditions, an aftermath can target only the initiator's faction (R1 pp. 13, 19). This holds even when the effect text mentions a participant (R2:p5:e1).
+- **Where:** `unprotectedAftermathTargets`, line 28713. The `any-ambassador`, `any-faction` and `any-participant` targets are not limited to the initiator.
+- **Result:** In a conflict started by the Human player, each card below listed a Narn card or faction as a target:
+  - **Lost:** Abandoned, At a Standstill, Blood Oath, Burnt Out, Chain of Command, Enrage, It Will Be His Undoing, Lamentations, Nowhere But Down, Pariah, Personal Enemies, Public Resentment, Stim Addiction, Under Pressure, Walkabout, Wounded.
+  - **Won:** Acclaim, Bread and Circuses, Pushing Limits, Refugees, Retribution, Universal Enemy.
+  - **Other:** Disarray, Ostracized.
+- **Check individually:** "Target player" on Refugees and Ostracized may be meant to reach others. Intolerable Interference also listed a Narn target, but its own text allows it, so it is not counted.
+- **Fix:** Limit targets to the initiator's faction when the printed conditions lack "Participant", with an explicit exception flag for cards like Intolerable Interference.
+
+## Single cards
+
+### 16. Ipsha Battleglobe pays instead of costing
+
+- **Card:** "Apply 2 influence when you rotate Ipsha Battleglobe."
+- **Where:** Binding `gainInfluenceWhenRotated: 2`, applied at line 21111.
+- **Result:** Rotating it raised the controller's Influence Rating permanently from 6 to 8, with nothing applied.
+- **Test to change:** `packages/rules-fixtures/src/phase4-primitives.test.ts:829` expects the gain. `docs/card-mechanics.md:347` describes it too.
+
+### 19. Seeds of Anarchy does nothing on a tie
+
+- **Rule:** If no player has the single highest support, all players lose 2 influence (R2:p105:e5).
+- **Where:** `scoreConflict`, line 8628, applies the loss only when there is one leader.
+- **Result:** With support tied 5–5, both players stayed at 9 influence.
+
+### 23. Pak'ma'ra Spacelanes works while blanked
+
+- **Where:** `stats.ts:711` does not check whether the location's text is blanked.
+- **Result:** The +1 rating stayed after the location was suppressed.
+
+### 24. Ten enhancements only go on your own cards
+
+- **Rule:** An enhancement may target any valid card unless its text or race says otherwise. R1 p. 38 (You or Your) covers enhancements on another faction's card.
+- **Where:** `enhancementAttachmentLegal`, line 12187, requires your own card unless the binding has `hostControl: "any"`.
+- **Cards with no such limit in their text:** Body Armor, Changeling Net, Concealed Weapon, Credit Chip, Fast Transport, Latent Telepath, Luxuries of Homeworld, Modern Refit, Telekinesis, Veteran Fleet.
+- **Impact:** Mostly matters when helping an ally.
+
+## Moves that are offered, then refused
+
+### 25. Conflict cards are offered without a legal target
+
+- **Where:** `cardConflictOfferLegalWithBudgetQuote`, line 4334, looks for a legal target only when the binding sets `validateTargetEntries`, and that check has no branch for locations or agendas.
+- **Result:** The declaration menu offers the card, but choosing it is refused with "There is no legal ... target for that conflict." The game state does not change, so a player can pick something else. A computer player that keeps choosing the card can get stuck.
+- **Cards:** Attacking Pawns, Hate Crime and Shadow Symbiont (character), Mutiny (fleet), Sponsor Rebels and Terrorist Strike (location), Forget Something and Diplomatic Intrusion (agenda).
+- **Not tested:** Kidnapping also lacks the flag, but can target any character. Telepath Colony lacks it too; the test did not find that card by name. Shadow Assault and We Think Alike lack it, but were not offered on the test board.
+- **Evidence:** Each card was put in a hand on a board without supporting cards or agendas, then declared. Rust self-play met the same refusal in `drakh-pawns` v `minbari-home-warriors` (seed 12) and v `psi-corps-control` (seed 11).
+- **Fix:** Offer a targeted conflict only when its target prompt would have at least one option.
+
+### 26. Death of a Planet is offered without a Techno-mage
+
+- **Result:** The menu offers the card, but choosing it is refused with "Requires a controlled Techno-mage." Same test as bug 25. The line that should check this has not been looked up.
+
+## Seen in games
+
+- **Very long games.** Seven of 188 self-play games pass turn 30 without a winner; other finished games end around turn 17. The TypeScript player does the same with the same decks and seeds, so it is not a port error. Played on in TypeScript, all seven end between turns 46 and 67. The two that were examined ended with both players out of cards and no winner. **Bug 3 is not the cause:** the Shadow War never began in any of the seven, and no player ever had a Major Victory margin. Weak play or decks are the likely reason. Whether bug 1 (neutralized cards stay rotated) plays a part has not been checked.
+
+## Questions that need a ruling or source check
+
+- **A. Collective healing.** R1 p. 22 heals the ambassador when *all* Inner Circle characters rotate to heal, and the ambassador belongs to the Inner Circle. `collectiveHeal`, line 32822, requires only the others. An ambassador with no other Inner Circle characters never qualifies. The specification says "all relevant" characters, which does not settle it.
+- **B. Resolve-first conflicts.** Disruption (`owner:384`), Removed from Power (1227) and Seeds of Anarchy (1312) are set to resolve first, but their catalog text does not say so. Check the physical cards.
+- **C. War reward at the minimum.** When the target is already at 3 influence, the winner of an uncontested war gains nothing (line 32804). R1 p. 24 lists the loss and the gain separately and does not call it a transfer.
+- **D. Catalog data.** `docs/remaining-tactics-seven.md:21` calls Hidden Agent a Lost aftermath, while the catalog says Won Intrigue. Public Outcry has no printed conditions in the catalog. Check both cards before changing their bindings.
+
+## What the review covered
+
+- **Read against R1:** Ready, Draw and victory code, conflict scoring, war, capture, damage and neutralization, healing, promotion, sponsorship checks, voting, mercenaries, setup and aftermath legality. Conflict declaration was read in part.
+- **Scanned by script, all 1,729 enabled cards:** aftermath conditions and persistence, conflict types, and Unique, Limited and Multiple status. The status scan found no bugs.
+- **Read by eye:** a sample of the cards with short bindings, compared with their text.
+- **Not covered:** most complex card effects, contingencies, event reversal, treaty and civil-war merging, Crusade piles, and the computer players. `engine.ts` is about 34,000 lines and was not read in full, so more card-level bugs are likely.
+- **Not run:** the full test suite. No engine, binding or test file was changed.

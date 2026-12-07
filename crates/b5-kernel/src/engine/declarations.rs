@@ -1889,6 +1889,8 @@ impl Engine {
                     | "filtered-deck-search"
                     | "corps-father-deck"
                     | "tualakh-ability"
+                    | "jacob-version"
+                    | "personal-protection"
                     | "medical-service"
                     | "peace-tension-pair"
                     | "activated-healing-amount"
@@ -2227,6 +2229,12 @@ impl Engine {
         }
         if flow == Some("medical-service") {
             return self.finish_medical_service(actor, pending, option_ids);
+        }
+        if flow == Some("personal-protection") {
+            return self.finish_personal_protection(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("jacob-version") {
+            return self.finish_jacob_search(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("tualakh-ability") {
             return self.finish_tualakh_ability(pending, option_ids.first().map_or("", String::as_str));

@@ -9,7 +9,9 @@
 //!   insertion order is always JavaScript's enumeration order.
 //! - Hashes: `canonicalString` and the FNV-1a `contentHash` of `@b5/rules-api`.
 //!
-//! Rust's `sort_by` is stable, as `Array.prototype.sort` is, so comparator sorts need no helper.
+//! Rust's `sort_by` is stable, as `Array.prototype.sort` is, so a consistent comparator needs no
+//! helper. An inconsistent one (a non-associative sum such as `b.x + w(b) - a.x - w(a)`) orders by
+//! V8's exact comparisons: [`sort_by_js_comparator`].
 
 use indexmap::IndexMap;
 use serde::de::{Error as _, MapAccess, Visitor};
@@ -448,6 +450,48 @@ pub fn compare_utf16(a: &str, b: &str) -> Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
 }
 
+/// `Array.prototype.sort(compare)` as V8 runs it below 64 elements (TimSort's single run: the
+/// first ascending or strictly descending run, then binary insertion), so an inconsistent
+/// comparator gives V8's order. `false` (and no change) at 64 or more elements, where V8 merges runs.
+pub fn sort_by_js_comparator<T>(items: &mut [T], mut compare: impl FnMut(&T, &T) -> f64) -> bool {
+    let n = items.len();
+    if n >= 64 {
+        return false;
+    }
+    // A NaN comparison counts as equal, as in V8.
+    let mut less = |items: &[T], a: usize, b: usize| match (items.get(a), items.get(b)) {
+        (Some(a), Some(b)) => compare(a, b) < 0.0,
+        _ => false,
+    };
+    if n < 2 {
+        return true;
+    }
+    // An ascending run ends at `order < 0`, a descending one at `order >= 0`.
+    let descending = less(items, 1, 0);
+    let mut run = 2;
+    while run < n && less(items, run, run - 1) == descending {
+        run += 1;
+    }
+    if descending && let Some(prefix) = items.get_mut(..run) {
+        prefix.reverse();
+    }
+    for start in run..n {
+        let (mut left, mut right) = (0, start);
+        while left < right {
+            let mid = left + ((right - left) >> 1);
+            if less(items, start, mid) {
+                right = mid;
+            } else {
+                left = mid + 1;
+            }
+        }
+        if let Some(window) = items.get_mut(left..=start) {
+            window.rotate_right(1);
+        }
+    }
+    true
+}
+
 /// Printable ASCII in ICU root collation order (Node's `localeCompare` with no locale), each
 /// letter's lowercase and uppercase sharing a primary weight. Punctuation is not ignorable.
 const ASCII_COLLATION: &str = r#" _-,;:!?.'"()[]{}@*/\&#%`^+<=>|~$0123456789aAbBcCdDeEfFgGhHiIjJkKlLmMnNoOpPqQrRsStTuUvVwWxXyYzZ"#;
@@ -825,6 +869,16 @@ mod tests {
             let expected: Vec<String> = serde_json::from_value(field(entry, "sorted")?.clone())?;
             input.sort_by(|a, b| compare_utf16(a, b));
             assert_eq!(input, expected);
+        }
+        for entry in list(&root, "comparatorSorts")? {
+            let numbers = |name: &str| -> Result<Vec<f64>, Box<dyn Error>> {
+                field(entry, name)?.as_array().ok_or("an array")?.iter().map(bits).collect()
+            };
+            let (scores, weights) = (numbers("scores")?, numbers("weights")?);
+            let expected: Vec<usize> = serde_json::from_value(field(entry, "order")?.clone())?;
+            let mut order: Vec<usize> = (0..scores.len()).collect();
+            assert!(sort_by_js_comparator(&mut order, |&a, &b| scores[b] + weights[b] - scores[a] - weights[a]));
+            assert_eq!(order, expected);
         }
         let collations = list(&root, "collations")?;
         assert!(collations.len() > 500);

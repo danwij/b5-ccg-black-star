@@ -1635,6 +1635,44 @@ impl Engine {
             .filter(|card| card.zone == ZoneName::Agenda)
             .map(|card| card.id.clone())
             .collect();
+        // ts: Engine.applyWarAgendaRewards, Total War
+        if contested {
+            let mut total_war = None;
+            for agenda_id in &agenda_ids {
+                let agenda = self.instance(agenda_id)?;
+                if !agenda.face_down && !self.host_text_blanked(agenda)?
+                    && self.behavior(agenda)?.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| truthy(a.total_war)))
+                {
+                    total_war = Some(agenda_id.clone());
+                    break;
+                }
+            }
+            if let Some(agenda) = total_war {
+                let target = conflict.target_faction_seat.clone().or_else(|| {
+                    conflict.target_location_id.as_ref().or(conflict.target_card_id.as_ref())
+                        .and_then(|id| self.state.instances.get(id)).map(|card| card.controller_seat.clone())
+                });
+                let targets: Vec<String> = match target {
+                    Some(target) => vec![target],
+                    None => active_factions(&self.state)
+                        .filter(|seat| conflict.target_race.as_deref() == Some(seat.race.as_str()))
+                        .map(|seat| seat.seat_id.clone())
+                        .collect(),
+                };
+                let context = self.context.conflict_reward_context_id.take();
+                let result = (|| -> EngineResult<()> {
+                    let gain = literal(json!({"op":"gainInfluence","amount":1}))?;
+                    self.apply_ops(&actor, &agenda, &[gain], &[])?;
+                    for seat in &targets {
+                        let loss = literal(json!({"op":"loseInfluence","amount":1}))?;
+                        self.apply_ops(seat, &agenda, &[loss], &[])?;
+                    }
+                    Ok(())
+                })();
+                self.context.conflict_reward_context_id = context;
+                result?;
+            }
+        }
         for agenda_id in agenda_ids {
             let amount = {
                 let Some(agenda) = self.state.instances.get(&agenda_id) else {
@@ -1647,9 +1685,6 @@ impl Engine {
                 let Some(policy) = behavior.as_ref().and_then(|behavior| behavior.agenda.as_ref()) else {
                     continue;
                 };
-                if contested && truthy(policy.total_war) {
-                    return unsupported("applyWarAgendaRewards: Total War");
-                }
                 let Some(reward) = policy.war_win_margin_influence.as_ref()
                     .filter(|reward| margin as f64 >= reward.minimum.0)
                 else {
