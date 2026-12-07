@@ -32,7 +32,7 @@ it("compares the games", async () => {
         const same = got.command.kind === expected.kind && seat === expected.seat && JSON.stringify(got.command.args) === JSON.stringify(expected.args);
         if (!same) {
           row.firstDiff = { index, seat, rust: { kind: expected.kind, args: expected.args }, ts: { kind: got.command.kind, args: got.command.args },
-            rustPrunedAtUnsupported: !!expected.pruned };
+            rustPrunedAtUnsupported: !!expected.pruned, rustPath: expected.path, tsPath: (agent.inspectPlan() as any).lastDecision?.path };
           break;
         }
         row.compared++;

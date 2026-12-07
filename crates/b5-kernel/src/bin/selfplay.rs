@@ -236,7 +236,8 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
         }
         if played.first.len() < options.trace {
             let pruned = diagnostics.as_ref().is_some_and(|d| field(d, "unsupported").as_object().is_some_and(|u| !u.is_empty()));
-            played.first.push(json!({"seat": seat, "kind": field(&command, "kind"), "args": field(&command, "args"), "pruned": pruned}));
+            let path = diagnostics.as_ref().map_or(Value::Null, |d| field(d, "path").clone());
+            played.first.push(json!({"seat": seat, "kind": field(&command, "kind"), "args": field(&command, "args"), "pruned": pruned, "path": path}));
         }
         let shown = command.to_string();
         let command: MatchCommand = serde_json::from_value(command)?;
