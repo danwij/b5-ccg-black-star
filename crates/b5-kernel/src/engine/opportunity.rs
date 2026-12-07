@@ -2161,8 +2161,5 @@ impl ActivationWalk<'_> {
 
 /// `String(value)` for a resume field.
 fn js_text(value: &Value) -> String {
-    match value {
-        Value::String(text) => text.clone(),
-        other => other.to_string(),
-    }
+    value.as_str().map_or_else(|| value.to_string(), str::to_owned)
 }
