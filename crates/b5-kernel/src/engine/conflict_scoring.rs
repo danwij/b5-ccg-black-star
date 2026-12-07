@@ -2192,13 +2192,16 @@ impl Engine {
                 return Ok(true);
             }
         }
+        if self.prompt_civic_counterpart(id)? {
+            return Ok(true);
+        }
         let conflict = self.conflict(id)?;
         guard(
             !truthy(conflict.civic_reward_done)
                 && !blanked
-                && self.printed_conflict_is(id, |c| c.civic_outcome
-                    .is_some_and(|kind| kind != crate::model::ConflictBehaviorCivicOutcome::Agitation))?,
-            "promptCivicCounterpart",
+                && self.printed_conflict_is(id, |c| c.civic_outcome.is_some_and(|kind| !matches!(kind,
+                    crate::model::ConflictBehaviorCivicOutcome::Agitation | crate::model::ConflictBehaviorCivicOutcome::Euphrates)))?,
+            "applyCivicOutcome",
         )?;
         if won && !blanked && !truthy(conflict.settlement_done)
             && conflict.status == ConflictStateStatus::Resolved
