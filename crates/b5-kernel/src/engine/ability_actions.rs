@@ -4,7 +4,8 @@ use super::{
     Engine,
     action_options::Collected,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, faction, literal},
+    helpers::{active_factions, controlled, faction, literal},
+    protection_previews::{integral, measured_control_delta},
 };
 use crate::model::{
     ABILITIES, AbilityActionSpec, AbilityActionSpecCompareTarget as Compared, AbilityActionSpecEffect,
@@ -225,24 +226,17 @@ impl Engine {
             && value < reader.current_ability(payer, &*self.def(payer)?, compare.source)?)
     }
 
-    // The Pain follow-up previews are not translated.
-    fn ability_preview_guard(&self, plan: &AbilityPlan) -> EngineResult<()> {
-        if plan.spec.effect == AbilityActionSpecEffect::Rotate
-            && plan.spec.compare.as_ref().is_some_and(|c| c.target == Compared::Highest)
-            && self.public_development_quote_safe()
-        {
-            return Err(EngineError::Unsupported("contextualControlPreviews: pain action"));
-        }
-        Ok(())
-    }
-
     // ts: Engine.collectActionOptions, the granted ability actions
     pub(super) fn ability_action_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
         for plan in self.ability_action_plans(actor)? {
             if self.ability_action_targets(actor, &plan)?.is_empty() {
                 continue;
             }
-            self.ability_preview_guard(&plan)?;
+            let contextual = if self.context.offers_only {
+                None
+            } else {
+                self.pain_action_control_previews(actor, &plan.payer, &plan.id, None)?
+            };
             let payer = self.instance(&plan.payer)?;
             let effect = match plan.spec.effect {
                 AbilityActionSpecEffect::Damage => "deal 1 damage".to_owned(),
@@ -265,10 +259,13 @@ impl Engine {
             } else {
                 String::new()
             };
-            let option = json!({
-                "id": format!("ability-permission:{}:{}", plan.id, plan.payer),
-                "label": format!("Rotate {}: {effect}{target}{tail}.", self.def(payer)?.name),
-            });
+            let mut option = Map::new();
+            option.insert("id".to_owned(), json!(format!("ability-permission:{}:{}", plan.id, plan.payer)));
+            if let Some(quotes) = contextual {
+                option.insert("contextualControl".to_owned(), json!(quotes));
+            }
+            option.insert("label".to_owned(), json!(format!("Rotate {}: {effect}{target}{tail}.", self.def(payer)?.name)));
+            let option = Value::Object(option);
             self.character_action_offer(collected, payer, option, NativeCharacterActionKind::Effect, None)?;
         }
         Ok(())
@@ -288,7 +285,7 @@ impl Engine {
         if targets.is_empty() {
             return rejected("No legal target for that action.");
         }
-        self.ability_preview_guard(&plan)?;
+        let contextual = self.pain_action_control_previews(actor, payer_id, id, Some(targets.len()))?;
         let mut options = Vec::new();
         let mut entries = Map::new();
         for target_id in &targets {
@@ -302,7 +299,16 @@ impl Engine {
             } else {
                 self.def(target)?.name.clone()
             };
-            options.push(json!({"id": target_id, "label": label}));
+            let mut option = Map::new();
+            option.insert("id".to_owned(), json!(target_id));
+            if let Some(quotes) = &contextual {
+                let mine: Vec<&Value> = quotes.iter()
+                    .filter(|quote| quote.get("targetRef").and_then(Value::as_str) == Some(target_id.as_str()))
+                    .collect();
+                option.insert("contextualControl".to_owned(), json!(mine));
+            }
+            option.insert("label".to_owned(), json!(label));
+            options.push(Value::Object(option));
             entries.insert(target_id.clone(), json!(target.entry_generation));
         }
         let question = plan.question_source.clone().or_else(|| plan.source.clone())
@@ -398,5 +404,227 @@ impl Engine {
         result?;
         self.note_chance(actor, true)?;
         self.after_action(actor, true)
+    }
+}
+
+impl Engine {
+    // ts: Engine.controlMeasure's recruitments: the cheapest sponsorship of each hand character
+    fn control_recruits(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        use super::sponsor_costs::Price;
+        let seat = faction(&self.state, actor)?;
+        let mut out = Vec::new();
+        let mut characters = Vec::new();
+        for card in self.hand(actor)? {
+            if self.def(card)?.primary_type == CardType::Character {
+                characters.push(card);
+            }
+        }
+        for card in characters.into_iter().take(8) {
+            let definition = self.def(card)?;
+            let mut costs = Vec::new();
+            for sponsor in self.sponsorship_sponsors(seat, card)? {
+                let quote = self.sponsor_instance_cost(seat, card, None, Some(&sponsor.id), 0.0)?;
+                if let Price::Cost(price) = quote
+                    && self.sponsor_affordable(seat, card, sponsor, Some(quote))?
+                {
+                    costs.push(self.sponsor_payable(seat, &definition, price)? + self.host_rotate_influence_cost(sponsor)?);
+                }
+            }
+            if let Price::Cost(price) = self.sponsor_instance_cost(seat, card, None, Some("faction"), 0.0)?
+                && self.faction_may_sponsor(seat, card)?
+                && self.sponsor_payable(seat, &definition, price)? <= self.payment_spendable(seat)?
+            {
+                costs.push(self.sponsor_payable(seat, &definition, price)?);
+            }
+            let mut row = Map::new();
+            row.insert("cardRef".to_owned(), json!(card.id));
+            if let Some(cost) = costs.into_iter().reduce(f64::min) {
+                row.insert("cost".to_owned(), json!(cost));
+            }
+            out.push(Value::Object(row));
+        }
+        Ok(out)
+    }
+
+    /// `controlMeasure(actor, true)` with its recruitments.
+    fn pain_control_measure(&mut self, actor: &str) -> EngineResult<Value> {
+        let mut measured = self.control_measure(actor, true)?;
+        let recruits = self.control_recruits(actor)?;
+        if let Some(fields) = measured.as_object_mut() {
+            fields.insert("recruits".to_owned(), Value::Array(recruits));
+        }
+        Ok(measured)
+    }
+
+    // ts: Engine.contextualControlPreviews, its pain-action mode
+    /// `None` is `undefined`; a measured read may be an empty list, as in TypeScript.
+    pub(super) fn pain_action_control_previews(
+        &self,
+        actor: &str,
+        payer: &str,
+        grant: &str,
+        plan_limit: Option<usize>,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        let painful = |plan: &AbilityPlan| plan.spec.effect == AbilityActionSpecEffect::Rotate
+            && plan.spec.compare.as_ref().is_some_and(|c| c.target == Compared::Highest);
+        if !self.ability_action_plans(actor)?.iter().any(|plan| plan.id == grant && plan.payer == payer && painful(plan)) {
+            return Ok(None);
+        }
+        match self.measure_pain_action(actor, payer, grant, plan_limit, &painful) {
+            Err(EngineError::Rejected(_)) => Ok(None),
+            other => other.map(Some),
+        }
+    }
+
+    fn measure_pain_action(
+        &self,
+        actor: &str,
+        payer: &str,
+        grant: &str,
+        plan_limit: Option<usize>,
+        painful: &dyn Fn(&AbilityPlan) -> bool,
+    ) -> EngineResult<Vec<Value>> {
+        let mut initial = self.planning_world(actor)?;
+        initial.context.planning_actor = None;
+        let before = initial.pain_control_measure(actor)?;
+        let prepared = initial.what_if_world(actor);
+        let spent = prepared.paid_influence(actor)?;
+        // (targetRef, payerRef, grantId)
+        let mut plans: Vec<(String, String, String)> = Vec::new();
+        for plan in prepared.ability_action_plans(actor)? {
+            if !painful(&plan) || plan.id != grant || plan.payer != payer {
+                continue;
+            }
+            let mut targets = Vec::new();
+            for id in prepared.ability_action_targets(actor, &plan)? {
+                let own = prepared.instance(&id)?.controller_seat == actor;
+                targets.push((own, id));
+            }
+            targets.sort_by_key(|(own, _)| *own);
+            plans.extend(targets.into_iter().map(|(_, id)| (id, plan.payer.clone(), plan.id.clone())));
+        }
+        let list = |value: &Value, key: &str| value.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
+        let text = |value: &Value, key: &str| value.get(key).and_then(Value::as_str).map(str::to_owned);
+        let float = |value: &Value, key: &str| value.get(key).and_then(Value::as_f64).unwrap_or(0.0);
+        if plan_limit.is_none() {
+            let victory = self.state.manifest.victory_power as f64;
+            let mut best: Vec<(String, (String, String, String), f64)> = Vec::new();
+            for plan in &plans {
+                let (target, payer_ref, _) = plan;
+                let (mut gain, mut lost) = (0.0_f64, 0.0_f64);
+                for margin in list(&before, "margins") {
+                    let id = text(&margin, "conflictId");
+                    let Some(conflict) = initial.state.conflicts.iter().find(|c| Some(&c.id) == id.as_ref()) else {
+                        return Err(EngineError::Invariant("contextualControlPreviews: a measured conflict"));
+                    };
+                    let own = conflict.initiator_seat == actor;
+                    let near = list(&before, "features").iter().any(|f| {
+                        text(f, "seatId").as_deref() == Some(conflict.initiator_seat.as_str()) && float(f, "power") >= victory - 2.0
+                    });
+                    if !own && !near {
+                        continue;
+                    }
+                    for person in list(&margin, "people") {
+                        let seat = text(&person, "seatId");
+                        let role = text(&person, "role");
+                        let beneficial = if own {
+                            seat.as_deref() != Some(actor) && role.as_deref() == Some("oppose")
+                        } else {
+                            seat.as_deref() == Some(conflict.initiator_seat.as_str()) && role.as_deref() == Some("support")
+                        };
+                        let strength = float(&person, "strength");
+                        if text(&person, "ref").as_deref() == Some(target.as_str()) {
+                            gain = gain.max(if beneficial { strength } else { -strength });
+                        }
+                        if text(&person, "ref").as_deref() == Some(payer_ref.as_str()) && seat.as_deref() == Some(actor) {
+                            lost = lost.max(strength);
+                        }
+                    }
+                }
+                let saved = list(&before, "threats").iter()
+                    .filter(|t| text(t, "attackerRef").as_deref() == Some(target.as_str()) && text(t, "seatId").as_deref() == Some(actor))
+                    .map(|t| float(t, "damage") + if t.get("neutralized") == Some(&json!(true)) { 20.0 } else { 0.0 })
+                    .fold(0.0_f64, f64::max);
+                let impact = gain + saved - lost - prepared.host_rotate_influence_cost(prepared.instance(payer_ref)?)? * 5.0;
+                match best.iter_mut().find(|(key, _, _)| key == payer_ref) {
+                    Some(entry) if impact > entry.2 => { entry.1 = plan.clone(); entry.2 = impact; }
+                    Some(_) => {}
+                    None => best.push((payer_ref.clone(), plan.clone(), impact)),
+                }
+            }
+            best.sort_by(|a, b| b.2.total_cmp(&a.2));
+            plans = best.into_iter().take(3).map(|(_, plan, _)| plan).collect();
+        }
+        let mut out = Vec::new();
+        let mut visited = 0;
+        for (target, payer_ref, grant_id) in plans {
+            visited += 1;
+            if visited > plan_limit.unwrap_or(12) {
+                break;
+            }
+            let mut q = prepared.what_if_world(actor);
+            let chaos = |world: &Engine| -> i64 {
+                controlled(&world.state.instances, actor).filter(|c| world.in_play(c)).map(|c| c.chaos).sum()
+            };
+            let chaos_before = chaos(&q);
+            let Some(native) = q.ability_action_plans(actor)?.into_iter().find(|p| p.id == grant_id && p.payer == payer_ref) else {
+                continue;
+            };
+            let walked = q.finish_ability_action(actor, &native, &target).and_then(|()| {
+                q.replacement_followup_branches(actor, 3, &mut |settled, followups| {
+                    let after = settled.pain_control_measure(actor)?;
+                    let seat = faction(&settled.state, actor)?;
+                    let mut entry = Map::new();
+                    entry.insert("kind".to_owned(), json!("pain"));
+                    entry.insert("targetRef".to_owned(), json!(target));
+                    entry.insert("payerRef".to_owned(), json!(payer_ref));
+                    entry.insert("grantId".to_owned(), json!(grant_id));
+                    entry.insert("sourceRef".to_owned(), json!(payer));
+                    entry.insert("paymentIds".to_owned(), json!([]));
+                    entry.insert("influenceCost".to_owned(), json!((seat.applied_influence - seat.temporary_influence - spent).max(0)));
+                    entry.insert("chaosCost".to_owned(), json!((chaos_before - chaos(settled)).max(0)));
+                    entry.insert("rotationRefs".to_owned(), json!([payer_ref]));
+                    entry.insert("recurring".to_owned(), json!(false));
+                    let next = list(&after, "features");
+                    let power: Vec<Value> = list(&before, "features").iter().map(|row| {
+                        let now = next.iter().find(|entry| entry.get("seatId") == row.get("seatId"));
+                        json!({"seatId": row.get("seatId"), "before": row.get("power"), "after": now.and_then(|n| n.get("power")),
+                            "blockedBefore": row.get("blocked"), "blockedAfter": now.and_then(|n| n.get("blocked"))})
+                    }).collect();
+                    let mut outcome = Map::new();
+                    outcome.insert("power".to_owned(), json!(power));
+                    if !followups.is_empty() {
+                        outcome.insert("followups".to_owned(), json!(followups));
+                    }
+                    entry.insert("outcome".to_owned(), Value::Object(outcome));
+                    for (key, value) in measured_control_delta(&before, &after, &target) {
+                        entry.insert(key, value);
+                    }
+                    let next_recruits = list(&after, "recruits");
+                    let recruits: Vec<Value> = list(&before, "recruits").iter().map(|row| {
+                        let mut quote = Map::new();
+                        quote.insert("cardRef".to_owned(), row.get("cardRef").cloned().unwrap_or(Value::Null));
+                        if let Some(cost) = row.get("cost") {
+                            quote.insert("beforeCost".to_owned(), cost.clone());
+                        }
+                        if let Some(cost) = next_recruits.iter().find(|n| n.get("cardRef") == row.get("cardRef")).and_then(|n| n.get("cost")) {
+                            quote.insert("afterCost".to_owned(), cost.clone());
+                        }
+                        Value::Object(quote)
+                    }).collect();
+                    entry.insert("recruits".to_owned(), json!(recruits));
+                    out.push(integral(Value::Object(entry)));
+                    Ok(())
+                })
+            });
+            match walked {
+                Ok(()) | Err(EngineError::Rejected(_)) => {}
+                Err(other) => return Err(other),
+            }
+        }
+        Ok(out)
     }
 }
