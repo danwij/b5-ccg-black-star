@@ -1290,6 +1290,72 @@ impl Engine {
         Ok(after)
     }
 
+    // ts: conscriptPlacementPreview (packages/engine-kernel/src/engine.ts:17029)
+    /// The known follow-ups of placing the disclosed conscript on `target_id`.
+    pub(crate) fn conscript_placement_preview(
+        &self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        target_id: &str,
+    ) -> EngineResult<Option<Value>> {
+        if pending.flow() != Some("conscript-entry")
+            || pending.chooser_seat != actor
+            || self.context.planning_actor.is_some()
+            || !self.public_development_quote_safe()
+        {
+            return Ok(None);
+        }
+        let Some(revealed) = pending.resume.get("cardId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id)) else {
+            return Ok(None);
+        };
+        caught_row(self.measure_conscript_placement(actor, pending, &revealed.definition_id, target_id))
+    }
+
+    fn measure_conscript_placement(
+        &self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        definition_id: &str,
+        target_id: &str,
+    ) -> EngineResult<Option<Value>> {
+        let mut q = self.planning_world(actor)?;
+        q.context.public_conscription_deck = Some(actor.to_owned());
+        let power = q.opportunity_power()?;
+        let unrest = faction(&q.state, actor)?.unrest;
+        let before = q.conscription_after(actor)?;
+        // The chooser has seen this identity in the entry prompt; no other card or deck order enters.
+        let card = q.make_instance(actor, definition_id, ZoneName::Deck)?;
+        q.state
+            .deck_order
+            .insert(actor.to_owned(), vec![card.clone()])
+            .map_err(|_| EngineError::Invariant("a deck order key"))?;
+        let made = q.instance(&card)?;
+        let mut choice = pending.clone();
+        choice.resume.insert("cardId".to_owned(), json!(card))
+            .map_err(|_| EngineError::Invariant("a resume key"))?;
+        choice.resume.insert("generation".to_owned(), json!(made.entry_generation))
+            .map_err(|_| EngineError::Invariant("a resume key"))?;
+        choice.resume.insert("key".to_owned(), json!(made.secret_key))
+            .map_err(|_| EngineError::Invariant("a resume key"))?;
+        q.finish_conscript_entry(actor, &choice, target_id)?;
+        let mut cases = Vec::new();
+        q.replacement_followup_branches(actor, 1, &mut |done, _| {
+            cases.push(json!({
+                "definitionId": definition_id, "weight": 1, "entered": true, "unrestBefore": unrest,
+                "unrestAfter": faction(&done.state, actor)?.unrest,
+                "power": done.opportunity_power_delta(&power)?,
+                "rating": done.opportunity_rating_delta(&power)?,
+                "after": done.conscription_after(actor)?,
+            }));
+            Ok(())
+        })?;
+        if cases.is_empty() {
+            return Ok(None);
+        }
+        Ok(Some(json!({"kind": "conscription", "influenceCost": 0, "before": before, "cases": cases})))
+    }
+
     fn measure_event_opportunity(&self, actor: &str, source: &CardInstance, kind: &str) -> EngineResult<Option<Value>> {
         let conscription = kind == "conscription";
         let initial = self.planning_world(actor)?;

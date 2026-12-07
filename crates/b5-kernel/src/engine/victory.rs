@@ -1459,6 +1459,33 @@ impl Engine {
         Ok(winners)
     }
 
+    // ts: secretMastersVictory (packages/engine-kernel/src/engine.ts:4023)
+    pub(crate) fn secret_masters_victory(&self, actor: &str) -> EngineResult<bool> {
+        let state = &self.state;
+        if self.power_of(faction(state, actor)?)? < 15.0 {
+            return Ok(false);
+        }
+        for f in active_factions(state).filter(|f| f.seat_id != actor) {
+            let mut total = 0usize;
+            let mut live = 0usize;
+            for c in controlled(&state.instances, &f.seat_id) {
+                if self.in_play(c)
+                    && self.def(c)?.primary_type == CardType::Character
+                    && f.ambassador_instance_id.as_deref() != Some(c.id.as_str())
+                {
+                    total += 1;
+                    if self.pawn_live(actor, c) {
+                        live += 1;
+                    }
+                }
+            }
+            if live < total.div_ceil(2) {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     /// The per-seat agenda victories of `currentVictoryCandidates`.
     fn agenda_major_victories(
         &self,
@@ -1486,8 +1513,9 @@ impl Engine {
             if agenda
                 .as_ref()
                 .is_some_and(|a| a.secret_masters == Some(true))
+                && self.secret_masters_victory(id)?
             {
-                return unsupported("secretMastersVictory");
+                set_method(winners, id, "major-secret-masters");
             }
             if agenda
                 .as_ref()
