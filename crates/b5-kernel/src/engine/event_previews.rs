@@ -880,21 +880,14 @@ impl Engine {
             {
                 let forecast = q.conflict_mut(&conflict.id)?;
                 forecast.contested = Some(contested_now);
-                forecast.won = Some(forecast.war && !contested_now || forecast_support > forecast_opposition);
+                forecast.won = Some(forecast_support > forecast_opposition);
             }
             q.apply_war_agenda_rewards(&conflict.id)?;
             if q.state.pending.is_some() {
                 return Ok(None);
             }
         }
-        let margin = if query.committed_only
-            && conflict.war
-            && !self.conflict_is_contested(conflict, self.conflict_opposing_participants(conflict)?)?
-        {
-            required.max(support - opposition_now)
-        } else {
-            support - opposition_now + capacity - (opposition * 0.5).ceil()
-        };
+        let margin = support - opposition_now + capacity - (opposition * 0.5).ceil();
         let mut row = Map::new();
         row.insert("id".to_owned(), json!(conflict.id));
         row.insert("seatId".to_owned(), json!(conflict.initiator_seat));
