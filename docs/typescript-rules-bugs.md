@@ -2,12 +2,24 @@
 
 Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expect each one there too. Mistakes that were only in Rust do not belong here.
 
-**Nothing has been fixed.** A fix must go into TypeScript and Rust together, with a test.
+**Fixed: 1, 2, 3, 4, 5 and 9**, on branch `rules-fixes`. Every other bug is still open. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
 
-**Result so far:** 26 bugs, 4 questions that need a ruling or a source check, and 1 observation from games.
+| # | Fixed in | Rust |
+| --- | --- | --- |
+| 1 | `e783f736` | Fixed |
+| 2 | `ad9668be` | Same change made, but no case proves it: Rust cannot yet play a surrender (`applyUnconditionalSurrender`) or a deck running out (`requiredDraw: deck-exhaustion forfeit`) |
+| 3 | `279c0fa8` | Fixed |
+| 4 | `9b6c0191`, `eebad877` (Rust war forecast) | Fixed |
+| 5 | `6795d2c6` | Fixed |
+| 9 | `718feff2` | Fixed |
+
+The sections below describe the engine before the fixes.
+
+**Result so far:** 27 bugs, 4 questions that need a ruling or a source check, and 1 observation from games.
 
 - Bugs 1-24 and questions A-D come from a review against the rulebook on 7 December 2026, at commit `be20ab42`. The code for 1, 3, 4, 5, 9 and 16 was read again separately and matches the description.
 - Bugs 25-26 and the observation come from the Rust port and its self-play games.
+- Bug 27 was found while writing the cases for bug 6.
 
 ## How to read this
 
@@ -47,6 +59,7 @@ Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expec
 | 24 | Ten enhancements can only be placed on your own cards | Low | From code |
 | 25 | Eight conflict cards are offered without a legal target, then refused | Medium | Reproduced |
 | 26 | Death of a Planet is offered without a Techno-mage, then refused | Low | Reproduced |
+| 27 | When Duty Calls accepts characters that are not neutralized | Medium | Reproduced |
 
 ## Turn structure and victory
 
@@ -239,6 +252,12 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
   - **Other:** Disarray, Ostracized.
 - **Check individually:** "Target player" on Refugees and Ostracized may be meant to reach others. Intolerable Interference also listed a Narn target, but its own text allows it, so it is not counted.
 - **Fix:** Limit targets to the initiator's faction when the printed conditions lack "Participant", with an explicit exception flag for cards like Intolerable Interference.
+
+### 27. When Duty Calls accepts healthy characters and ambassadors
+
+- **Card:** When Duty Calls (`owner:1684`): "Target a neutralized non-Ambassador participant character. The character gains a Destiny Mark."
+- **Where:** Binding `aftermath.part-destiny` allows any participant and checks neither condition.
+- **Result:** A participant that was not neutralized, and the ambassador, could both be chosen and gained the mark.
 
 ## Single cards
 
