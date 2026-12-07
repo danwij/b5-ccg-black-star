@@ -1267,7 +1267,7 @@ impl Engine {
             .as_ref()
             .is_some_and(|frame| !frame.choosing)
         {
-            return unsupported("completeImmediateDeclaration");
+            return self.complete_immediate_declaration();
         }
         let unchecked: Vec<String> = self
             .state

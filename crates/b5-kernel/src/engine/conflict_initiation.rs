@@ -247,28 +247,18 @@ impl Engine {
             }
         }
         let status = text(partial, "status").unwrap_or("declared").to_owned();
-        if status != "declared" && sibling_parent.is_none()
-            && !(status == "initiated"
-                && (generated_by_effect || matches!((text(partial, "origin"), text(partial, "behaviorId")),
-                    (Some("agenda"), Some("conflict.secret-masters-pawn")))
-                    || partial.get("printedSource").is_some_and(Value::is_object)
-                    || (self.state.phase == PhaseName::Action
-                        && self.state.substep != "mercenary"
-                        && text(partial, "origin") == Some("group")
-                        && text(partial, "behaviorId") == Some("conflict.psi-corps-inspection")
-                        && text(partial, "type") == Some("psi")
-                        && text(partial, "inspectionSourceId").is_some()
-                        && partial.get("deckInspectionReward").is_some_and(Value::is_object)))
-                && !war
-                && partial.get("generatedSource").is_some_and(Value::is_object))
-        {
-            return unsupported("addConflict: an initiated conflict");
+        // TypeScript builds an initiated conflict the same way; only an initiated war keeps a stop.
+        if status == "initiated" && sibling_parent.is_none() && war {
+            return Err(EngineError::unsupported_named("addConflict: an initiated war", text(partial, "behaviorId").unwrap_or("none")));
+        }
+        if status != "declared" && status != "initiated" && sibling_parent.is_none() {
+            return Err(EngineError::unsupported_named("addConflict: another status", &status));
         }
         if self.state.unexpected_declaration.is_some() {
             return unsupported("addConflict: Unexpected Activity");
         }
         let behavior_id = text(partial, "behaviorId")
-            .ok_or(EngineError::Invariant("a conflict without a behavior"))?
+            .ok_or(EngineError::Unsupported("addConflict: a conflict without a behavior"))?
             .to_owned();
         let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
         let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
