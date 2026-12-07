@@ -1443,17 +1443,18 @@ impl Engine {
                 None,
             )?;
         }
+        for plan in self.fleet_recovery_plans(actor)? {
+            let name = self.def(self.instance(&plan.target)?)?.name.clone();
+            collected.options.push(json!({"id": plan.id,
+                "label": format!("Rotate a General and discard a card to return {name} to hand")}));
+        }
         for plan in self.alternate_pricing_plans(actor)? {
             collected.options.push(json!({"id": plan.id, "label": plan.label}));
         }
         // fleetRecoveryPlans, hostBoostPlans, hostToolPlans
         let host_plan = std::cell::OnceCell::new();
         self.any_live_behavior(|card, behavior| {
-            let hit = behavior
-                    .fleet
-                    .as_ref()
-                    .is_some_and(|f| f.neutralized_fleet_recovery.is_some())
-                    || (js::truthy_str(card.attached_to.as_deref())
+            let hit = js::truthy_str(card.attached_to.as_deref())
                         && (behavior.enhancement.as_ref().is_some_and(|e| {
                             (e.host_boost.is_some() && behavior.id != "enhancement.pulling-strings")
                                 || e.host_tool.is_some_and(|kind| {
@@ -1462,7 +1463,7 @@ impl Engine {
                         }) || behavior
                             .aftermath
                             .as_ref()
-                            .is_some_and(|a| a.host_boost.is_some() && behavior.id != "aftermath.pushing-limits")));
+                            .is_some_and(|a| a.host_boost.is_some() && behavior.id != "aftermath.pushing-limits"));
             if hit {
                 // The first match names the guard.
                 host_plan.get_or_init(|| behavior.id.clone());
