@@ -26,18 +26,6 @@ struct Asset {
 }
 
 impl Engine {
-    // ts: Engine.planningWinners
-    pub(crate) fn planning_winners(&self, actor: &str, world: &Engine) -> EngineResult<Vec<String>> {
-        let mut probe = world.clone();
-        probe.context.planning_actor = Some(actor.to_owned());
-        probe.state.pending = None;
-        if probe.offer_paid_recovery_returns()? {
-            return Err(EngineError::Rejected("Unsupported victory return choice".to_owned()));
-        }
-        probe.check_shadow_war_threshold()?;
-        Ok(probe.current_victory_candidates()?.into_iter().map(|winner| winner.seat_id).collect())
-    }
-
     fn preview_assets(&self, actor: &str) -> Vec<Asset> {
         controlled(&self.state.instances, actor)
             .filter(|card| self.in_play(card))

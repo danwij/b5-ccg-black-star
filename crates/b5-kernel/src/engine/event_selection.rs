@@ -1010,7 +1010,7 @@ impl Engine {
     }
 
     // ts: Engine.planningWinners
-    fn planning_winners(&self, actor: &str, world: &Engine) -> EngineResult<Vec<String>> {
+    pub(crate) fn planning_winners(&self, actor: &str, world: &Engine) -> EngineResult<Vec<String>> {
         let mut probe = world.what_if_world(actor);
         if probe.offer_paid_recovery_returns()? {
             return rejected("Unsupported victory return choice");
