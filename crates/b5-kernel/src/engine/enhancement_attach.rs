@@ -10,7 +10,7 @@ use super::{
     sponsor_costs::{Price, js_name},
 };
 use crate::model::{
-    AbilityName, CardInstance, CardInstanceSeasonsExclusions, ConflictStateStatus, IdGeneration,
+    AbilityName, CardInstanceSeasonsExclusions, ConflictStateStatus, IdGeneration,
     ImmediateActionBurst, JsNumber, ZoneName, CardInstanceHostAbilitySelection, CardType, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy,
     OngoingCardPolicy, PendingChoice, js,
     js::contains_word_ignore_ascii_case,
