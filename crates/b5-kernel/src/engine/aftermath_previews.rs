@@ -5,6 +5,8 @@ use super::{
     casualty_aftermath::CasualtyChoice,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, safe_integer},
+    event_previews::TransferQuery,
+    participation::ABILITIES,
     protection_previews::integral,
 };
 use crate::model::{CardInstance, ConflictState, MarkName, ShadowOrVorlon};
@@ -79,6 +81,80 @@ impl Engine {
             }
         }
         Ok(Some(done))
+    }
+
+    // ts: Engine.abilityAftermathPreview
+    pub(crate) fn ability_aftermath_preview(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<Option<Value>> {
+        let behavior = self.behavior(source)?;
+        if !behavior.as_ref().is_some_and(|behavior| matches!(behavior.id.as_str(),
+                "aftermath.part-lead-1" | "aftermath.part-int-1" | "aftermath.part-dip-1"
+                | "aftermath.part-psi-2" | "aftermath.part-assistant-dip-2"))
+            || self.context.planning_actor.is_some()
+            || !self.public_development_quote_safe()
+            || !self.aftermath_legal(actor, &source.id, &conflict.id)?
+        {
+            return Ok(None);
+        }
+        let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_ref()) else {
+            return Ok(None);
+        };
+        caught((|| {
+            let target_kind = super::sponsor_costs::js_name(&effect.target).unwrap_or_else(|| "none".to_owned());
+            let targets = self.aftermath_targets(actor, conflict, &target_kind, effect.require_bold_trait.as_deref(), Some(effect))?;
+            let [target_ref] = targets.as_slice() else { return Ok(None) };
+            if !self.state.instances.get(target_ref)
+                .is_some_and(|target| self.in_play(target) && target.controller_seat == actor)
+            {
+                return Ok(None);
+            }
+            let initial = self.planning_world(actor)?;
+            let power = initial.opportunity_power()?;
+            let query = TransferQuery {
+                transfers_only: false, public_actions: false, war_agenda: true, potential_contest: false, committed_only: true,
+            };
+            let before = initial.known_transfer_opportunities_with(actor, query)?;
+            let before_winners = self.planning_winners(actor, &initial)?;
+            let paid = initial.paid_influence(actor)?;
+            let assets = initial.preview_assets(actor);
+            let Some(settled) = self.settled_aftermath(actor, &initial, &source.id, &conflict.id, &targets)? else {
+                return Ok(None);
+            };
+            let base_target = initial.instance(target_ref)?;
+            let settled_target = settled.state.instances.get(target_ref);
+            let mut gained_host_bonus = false;
+            if (effect.host_ability_bonus.is_some() || effect.host_ability_bonuses.is_some())
+                && let Some(after) = settled_target
+            {
+                for ability in ABILITIES {
+                    if settled.resting_ability(after, ability)? > initial.resting_ability(base_target, ability)? {
+                        gained_host_bonus = true;
+                    }
+                }
+            }
+            let printed_changed = ABILITIES.iter().any(|ability| {
+                base_target.printed_delta.get(*ability).unwrap_or(0)
+                    != settled_target.and_then(|after| after.printed_delta.get(*ability)).unwrap_or(0)
+            });
+            if gained_host_bonus || printed_changed {
+                return Err(EngineError::Unsupported("abilityAftermathPreview: the next-turn plans"));
+            }
+            let mut out = Map::new();
+            out.insert("targetRef".to_owned(), json!(target_ref));
+            out.insert("influenceCost".to_owned(), json!((settled.paid_influence(actor)? - paid).max(0)));
+            out.insert("power".to_owned(), json!(settled.opportunity_power_delta(&power)?));
+            out.insert("rating".to_owned(), json!(settled.opportunity_rating_delta(&power)?));
+            out.insert("before".to_owned(), json!(before));
+            out.insert("after".to_owned(), json!(settled.known_transfer_opportunities_with(actor, query)?));
+            out.insert("beforeWinners".to_owned(), json!(before_winners));
+            out.insert("winners".to_owned(), json!(self.planning_winners(actor, &settled)?));
+            out.insert("losses".to_owned(), json!(settled.preview_losses(&assets)));
+            Ok(Some(Value::Object(out)))
+        })())
     }
 
     // ts: Engine.currencyAftermathPreview
@@ -312,7 +388,7 @@ impl Engine {
                 let old_promotion = q.development_promotion(host)?;
                 let definition = q.def(host)?;
                 let mut abilities = Vec::new();
-                for ability in super::participation::ABILITIES {
+                for ability in ABILITIES {
                     abilities.push((ability, q.reader().pre_damage_ability(host, &definition, ability, &[])?));
                 }
                 let spent = q.paid_influence(actor)?;
