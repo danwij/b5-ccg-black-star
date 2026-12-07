@@ -582,7 +582,6 @@ impl Engine {
         if !mercenary {
             self.batch_and_foreign_actions(actor, &mut collected)?;
         }
-        collected.options.extend(self.drakh_pawn_conflict_options(actor)?);
         collected.options.extend(foreign);
         // messiahRemoval
         guard(
@@ -754,27 +753,7 @@ impl Engine {
         actor: &str,
         collected: &mut Collected,
     ) -> EngineResult<()> {
-        // drakhBatchActions: its sources, its pawns, and the two first-action conflicts.
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                card.controller_seat == actor
-                    && behavior
-                        .group
-                        .as_ref()
-                        .is_some_and(|g| g.drakh_entire.is_some())
-            })?,
-            "drakhBatchActions",
-        )?;
-        // pawnRotationLegal needs a live pawn permission.
-        guard(
-            self.state
-                .pawn_permissions
-                .iter()
-                .flatten()
-                .any(|grant| grant.actor == actor && !grant.canceled.unwrap_or(false)),
-            "drakhBatchActions: a pawn",
-        )?;
-        collected.options.extend(self.drakh_first_conflict_options(actor)?);
+        collected.options.extend(self.drakh_batch_actions(actor, true)?);
         self.foreign_fleet_actions_guard(actor)?;
         self.copy_entry_net_actions(actor, collected)?;
         self.copy_entry_shadow_actions(actor, collected)?;
@@ -1688,6 +1667,12 @@ impl Engine {
             fields.insert("assetOpportunity".to_owned(), json!(assets));
         }
         if !self.context.offers_only
+            && let Some(quotes) = self.contextual_control_previews(actor, card, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("contextualControl".to_owned(), json!(quotes));
+        }
+        if !self.context.offers_only
             && let Some(eye) = self.eye_development_previews(actor, card, None, false)?
             && let Some(fields) = option.as_object_mut()
         {
@@ -1797,10 +1782,7 @@ impl Engine {
             option.insert("nextConflictPlan".to_owned(), plan);
         }
         if !self.context.offers_only {
-            let quotes = match self.ready_action_control_previews(actor, card, None)? {
-                Some(quotes) => Some(quotes),
-                None => self.event_control_previews(actor, card, None)?,
-            };
+            let quotes = self.contextual_control_previews(actor, card, None)?;
             if let Some(quotes) = quotes {
                 option.insert("contextualControl".to_owned(), json!(quotes));
             }

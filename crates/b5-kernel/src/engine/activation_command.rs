@@ -956,7 +956,7 @@ fields
             {
                 fields.insert("assetOpportunity".to_owned(), json!(quotes));
             }
-            if let Some(quotes) = self.ready_action_control_previews(actor, card, Some(id))?
+            if let Some(quotes) = self.contextual_control_previews(actor, card, Some(id))?
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("contextualControl".to_owned(), json!(quotes));

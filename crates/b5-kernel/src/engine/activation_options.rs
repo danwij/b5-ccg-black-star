@@ -3727,7 +3727,6 @@ impl Engine {
                 && matches!(
                     id,
                     "event.pain"
-                        | "group.drakh-entire"
                         | "event.gestalt"
                 ),
             "activation preview: a planned quote",
@@ -4205,7 +4204,7 @@ impl Engine {
             fields.insert("assetOpportunity".to_owned(), json!(quotes));
         }
         if !self.context.offers_only
-            && let Some(quotes) = self.ready_action_control_previews(actor, card, None)?
+            && let Some(quotes) = self.contextual_control_previews(actor, card, None)?
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("contextualControl".to_owned(), json!(quotes));

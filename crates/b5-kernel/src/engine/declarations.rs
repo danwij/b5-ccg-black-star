@@ -1736,6 +1736,8 @@ impl Engine {
                     | "aftermath-target"
                     | "aftermath-recovery"
                     | "drakh-pawn-target"
+                    | "drakh-exchange"
+                    | "chaos"
                     | "repair-amount"
                     | "isa-ambassador-repair"
                     | "ready-action-cost"
@@ -1815,6 +1817,7 @@ impl Engine {
                     | "build-pick"
                     | "conversion-initiation-rotation"
                     | "replacement-discard-cost"
+                    | "replacement-transfer"
                     | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
@@ -1935,7 +1938,6 @@ impl Engine {
         ) {
             return Err(match flow {
                 Some("mercenary-action") => EngineError::Unsupported("resolveOptionNative: mercenary-action"),
-                Some("chaos") => EngineError::Unsupported("resolveOptionNative: chaos"),
                 other => EngineError::unsupported_named(
                     "resolveOptionNative: an untranslated flow",
                     other.unwrap_or("none"),
@@ -2518,6 +2520,9 @@ impl Engine {
         if flow == Some("replacement-discard-cost") {
             return self.finish_replacement_discard(actor, pending, option_ids);
         }
+        if flow == Some("replacement-transfer") {
+            return self.finish_replacement_transfer(actor, pending, option_ids);
+        }
         if flow == Some("conversion-initiation-rotation") {
             return self.finish_initiation_rotation(actor, pending, &option);
         }
@@ -2645,8 +2650,14 @@ impl Engine {
         if flow == Some("aftermath") {
             return self.resolve_aftermath(actor, &option);
         }
+        if flow == Some("drakh-exchange") {
+            return self.finish_drakh_exchange(actor, &option, pending);
+        }
         if flow == Some("drakh-pawn-target") {
             return self.finish_drakh_pawn_target(actor, &option, pending);
+        }
+        if flow == Some("chaos") {
+            return self.finish_chaos(&option);
         }
         if let Some(
             flow @ ("faction-conflict-target"

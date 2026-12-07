@@ -13,7 +13,7 @@ use super::{
 use crate::model::{
     AbilityName, Behavior, CardInstance, CardType, CharacterBehaviorNamedSuccessor, ChoiceOptionReplacement,
     ConflictStateStatus, IdGeneration, JsNumber, MarkName, PremonitionReplaysResumeStackType,
-    PendingChoice, ZathrasReplacementReturns, ZoneName, js,
+    PendingChoice, PublicCardMarks, ZathrasReplacementReturns, ZoneName, js,
 };
 use serde_json::{Value, json};
 
@@ -54,6 +54,9 @@ fn opts_record(opts: &ReplaceOptions) -> Value {
     if let Some(source) = &opts.expendable_source {
         record.insert("expendableSource".to_owned(), json!({"id": source.id, "generation": source.generation}));
     }
+    if let Some(selection) = &opts.selection {
+        record.insert("selection".to_owned(), json!(selection));
+    }
     Value::Object(record)
 }
 
@@ -69,11 +72,17 @@ fn opts_from_record(record: Option<&Value>) -> EngineResult<ReplaceOptions> {
         .map(|source| serde_json::from_value(source.clone()))
         .transpose()
         .map_err(|error| EngineError::Unrepresentable(format!("an expendable source: {error}")))?;
+    let selection = record
+        .and_then(|r| r.get("selection"))
+        .map(|ids| serde_json::from_value::<Vec<String>>(ids.clone()))
+        .transpose()
+        .map_err(|error| EngineError::Unrepresentable(format!("a replacement transfer selection: {error}")))?;
     Ok(ReplaceOptions {
         free: flag("free"),
         transfer_marks: flag("transferMarks"),
         permission,
         expendable_source,
+        selection,
         ..ReplaceOptions::default()
     })
 }
@@ -92,6 +101,30 @@ fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
 
 fn yes(value: Option<bool>) -> bool {
     value == Some(true)
+}
+
+/// A mark's JSON key, as TypeScript names it.
+fn mark_key(mark: MarkName) -> &'static str {
+    match mark {
+        MarkName::Conspiracy => "conspiracy",
+        MarkName::Destiny => "destiny",
+        MarkName::Doom => "doom",
+        MarkName::Strife => "strife",
+        MarkName::Shadow => "shadow",
+        MarkName::Vorlon => "vorlon",
+    }
+}
+
+fn set_mark(marks: &mut PublicCardMarks, mark: MarkName, amount: i64) {
+    let slot = match mark {
+        MarkName::Conspiracy => &mut marks.conspiracy,
+        MarkName::Destiny => &mut marks.destiny,
+        MarkName::Doom => &mut marks.doom,
+        MarkName::Strife => &mut marks.strife,
+        MarkName::Shadow => &mut marks.shadow,
+        MarkName::Vorlon => &mut marks.vorlon,
+    };
+    *slot = Some(amount);
 }
 
 const MARKS: [MarkName; 6] = [
@@ -828,6 +861,176 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.replacementMarkPools
+    /// The target's own marks, less what each attached provider placed there.
+    pub(crate) fn replacement_mark_pools(
+        &self,
+        target: &CardInstance,
+    ) -> EngineResult<(PublicCardMarks, Vec<(String, PublicCardMarks)>)> {
+        let mut native = target.marks.clone();
+        let mut provided: Vec<(String, PublicCardMarks)> = Vec::new();
+        for source in self.state.instances.values() {
+            if source.attached_to.as_deref() != Some(target.id.as_str()) || !self.in_play(source) {
+                continue;
+            }
+            let Some(grant) = source.provided_host_marks_state.as_deref() else { continue };
+            if !grant.active
+                || grant.host_id != target.id
+                || grant.host_generation != target.entry_generation
+                || grant.source_generation != source.entry_generation
+            {
+                continue;
+            }
+            for mark in MARKS {
+                let Some(value) = grant.marks.get(mark) else { continue };
+                let amount = native.get(mark).unwrap_or(0).min(value);
+                if amount == 0 {
+                    continue;
+                }
+                let index = match provided.iter().position(|(id, _)| *id == source.id) {
+                    Some(index) => index,
+                    None => {
+                        provided.push((source.id.clone(), literal(json!({}))?));
+                        provided.len() - 1
+                    }
+                };
+                if let Some((_, marks)) = provided.get_mut(index) {
+                    set_mark(marks, mark, amount);
+                }
+                let left = native.get(mark).unwrap_or(0) - amount;
+                set_mark(&mut native, mark, left);
+            }
+        }
+        Ok((native, provided))
+    }
+
+    // ts: Engine.replacementTransferOptions
+    /// (id, label) of each attached card and each single mark the replacement may take.
+    pub(crate) fn replacement_transfer_options(&self, target: &CardInstance) -> EngineResult<Vec<(String, String)>> {
+        let mut options = Vec::new();
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() == Some(target.id.as_str()) && self.in_play(card) {
+                let label = if card.face_down {
+                    "Transfer face-down attached card".to_owned()
+                } else {
+                    format!("Transfer {}", self.def(card)?.name)
+                };
+                options.push((format!("attachment:{}", card.id), label));
+            }
+        }
+        let add = |options: &mut Vec<(String, String)>, prefix: String, mark: &str, amount: i64| {
+            for index in 0..amount.max(0) {
+                options.push((format!("{prefix}:{index}"), format!("Transfer {mark} mark ({}/{amount})", index + 1)));
+            }
+        };
+        let (native, _) = self.replacement_mark_pools(target)?;
+        let printed = self.def(target)?.printed_marks.clone();
+        for mark in MARKS {
+            let key = mark_key(mark);
+            add(&mut options, format!("mark:{key}"), key, native.get(mark).unwrap_or(0));
+            let purged = target.purged_printed_marks.as_ref().and_then(|marks| marks.get(mark)).unwrap_or(0);
+            add(&mut options, format!("printed:{key}"), key, (printed.get(mark).unwrap_or(0) - purged).max(0));
+        }
+        for (index, grant) in target.temporary_mark_grants.iter().flatten().enumerate() {
+            if grant.turn >= self.state.turn {
+                add(&mut options, format!("temporary:{index}"), mark_key(grant.mark), grant.amount);
+            }
+        }
+        for (index, grant) in target.contextual_mark_grants.iter().flatten().enumerate() {
+            let attached_source = grant.source.as_ref().is_some_and(|source| {
+                self.state.instances.get(&source.id).is_some_and(|card| card.attached_to.as_deref() == Some(target.id.as_str()))
+            });
+            if self.reader().contextual_mark_active(target, grant)? && !attached_source {
+                add(&mut options, format!("context:{index}"), mark_key(grant.mark), (grant.amount - grant.purged).max(0));
+            }
+        }
+        Ok(options)
+    }
+
+    // ts: Engine.replacementTransferSignature
+    /// What the transfer prompt offered: a later answer must find the target unchanged.
+    fn replacement_transfer_signature(&self, target: &CardInstance) -> EngineResult<String> {
+        let mut context = Vec::new();
+        for grant in target.contextual_mark_grants.iter().flatten() {
+            let mut value = serde_json::to_value(grant)
+                .map_err(|error| EngineError::Unrepresentable(format!("a contextual mark grant: {error}")))?;
+            if let Some(fields) = value.as_object_mut() {
+                fields.remove("gainPending");
+                fields.remove("gainWasActive");
+            }
+            context.push(value);
+        }
+        let attachments: Vec<Value> = self.state.instances.values()
+            .filter(|card| card.attached_to.as_deref() == Some(target.id.as_str()) && self.in_play(card))
+            .map(|card| json!([card.id, card.entry_generation]))
+            .collect();
+        let signature = json!({
+            "generation": target.entry_generation, "marks": target.marks,
+            "printed": self.def(target)?.printed_marks, "purged": target.purged_printed_marks,
+            "temporary": target.temporary_mark_grants,
+            "context": target.contextual_mark_grants.as_ref().map(|_| context),
+            "attachments": attachments,
+        });
+        Ok(signature.to_string())
+    }
+
+    fn prompt_replacement_transfers(
+        &mut self,
+        actor: &str,
+        target_id: &str,
+        replacement_id: &str,
+        opts: &ReplaceOptions,
+    ) -> EngineResult<()> {
+        let target = self.instance(target_id)?;
+        let options: Vec<Value> = self.replacement_transfer_options(target)?.into_iter()
+            .map(|(id, label)| json!({"id": id, "label": label}))
+            .collect();
+        let resume = literal(json!({
+            "flow": "replacement-transfer", "targetId": target_id, "replacementId": replacement_id,
+            "targetGeneration": target.entry_generation,
+            "replacementGeneration": self.instance(replacement_id)?.entry_generation,
+            "signature": self.replacement_transfer_signature(target)?,
+            "opts": opts_record(opts),
+        }))?;
+        let count = options.len();
+        let choice = self.choice(json!({
+            "questionSourceId": replacement_id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "chooser", "prompt": "Choose any attached cards and marks to transfer (or none).",
+            "publicPrompt": format!("{} is choosing replacement transfers.", self.name(actor)),
+            "options": options, "min": 0, "max": count,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the replacement-transfer flow
+    pub(crate) fn finish_replacement_transfer(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        ids: &[String],
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("A replacement transfer entry changed.".to_owned());
+        let resume = |key: &str| pending.resume.get(key);
+        let target = resume("targetId").and_then(Value::as_str).ok_or_else(changed)?;
+        let replacement = resume("replacementId").and_then(Value::as_str).ok_or_else(changed)?;
+        for (id, key) in [(target, "targetGeneration"), (replacement, "replacementGeneration")] {
+            if self.state.instances.get(id).map(|card| card.entry_generation)
+                != resume(key).and_then(Value::as_i64)
+            {
+                return Err(changed());
+            }
+        }
+        if resume("signature").and_then(Value::as_str)
+            != Some(self.replacement_transfer_signature(self.instance(target)?)?.as_str())
+        {
+            return Err(changed());
+        }
+        let mut opts = opts_from_record(resume("opts"))?;
+        opts.selection = Some(ids.to_vec());
+        self.finish_replace(actor, target, replacement, &opts)
+    }
+
     // ts: Engine.finishReplacementDiscard
     pub(crate) fn finish_replacement_discard(
         &mut self,
@@ -872,10 +1075,7 @@ impl Engine {
         opts: &ReplaceOptions,
     ) -> EngineResult<()> {
         let free = opts.free;
-        guard(
-            opts.selection.is_some() || opts.aftermaths.is_some(),
-            "finishReplace: chosen transfer answers",
-        )?;
+        guard(opts.aftermaths.is_some(), "finishReplace: chosen aftermath answers")?;
         let expendable = opts.permission == Some(ReplacePermission::Expendable);
         if let Some(card) = self.state.instances.get(replacement_id) {
             guard(
@@ -978,15 +1178,22 @@ impl Engine {
     ) -> EngineResult<()> {
         let free = opts.free;
         let expendable = opts.permission == Some(ReplacePermission::Expendable);
+        let choose = self.behavior(self.instance(replacement_id)?)?
+            .is_some_and(|b| b.character.as_ref().is_some_and(|c| yes(c.choose_replacement_transfers)));
+        if choose && opts.selection.is_none() {
+            return self.prompt_replacement_transfers(actor, target_id, replacement_id, opts);
+        }
+        if let Some(selection) = &opts.selection {
+            let offered = self.replacement_transfer_options(self.instance(target_id)?)?;
+            if selection.iter().any(|id| !offered.iter().any(|(option, _)| option == id)) {
+                return rejected("A selected replacement transfer changed.");
+            }
+        }
         let target = self.instance(target_id)?;
         let replacement = self.instance(replacement_id)?;
         let behavior = self.behavior(replacement)?;
         let b = behavior.as_deref();
         let character = b.and_then(|b| b.character.as_ref());
-        guard(
-            character.is_some_and(|c| yes(c.choose_replacement_transfers)),
-            "finishReplace: chosen transfers",
-        )?;
         if character.is_some_and(|c| yes(c.choose_replacement_aftermaths)) {
             for card in self.state.instances.values() {
                 guard(
@@ -1135,6 +1342,19 @@ impl Engine {
                 }
             }
         }
+        let selected = opts.selection.as_ref();
+        if let Some(selection) = selected {
+            attachments.retain(|id| selection.contains(&format!("attachment:{id}")));
+        }
+        let selected_count = |prefix: &str, maximum: i64| -> i64 {
+            match selected {
+                Some(selection) => (0..maximum.max(0))
+                    .filter(|index| selection.contains(&format!("{prefix}:{index}")))
+                    .count() as i64,
+                None => maximum,
+            }
+        };
+        let (native_pool, provided_pool) = self.replacement_mark_pools(target)?;
         guard(
             (transfer_marks || moving)
                 && target
@@ -1146,17 +1366,29 @@ impl Engine {
         let mut marks: Vec<(MarkName, i64)> = Vec::new();
         if transfer_marks {
             for mark in MARKS {
-                let printed = if native_marks {
+                let native = if selected.is_some() {
+                    native_pool.get(mark).unwrap_or(0)
+                } else {
+                    target.marks.get(mark).unwrap_or(0)
+                };
+                let mut amount = selected_count(&format!("mark:{}", mark_key(mark)), native);
+                if selected.is_some() {
+                    for (id, provided) in &provided_pool {
+                        if attachments.contains(id) {
+                            amount += provided.get(mark).unwrap_or(0);
+                        }
+                    }
+                }
+                if native_marks {
                     let purged = target
                         .purged_printed_marks
                         .as_ref()
                         .and_then(|purged| purged.get(mark))
                         .unwrap_or(0);
-                    (outgoing.printed_marks.get(mark).unwrap_or(0) - purged).max(0)
-                } else {
-                    0
-                };
-                marks.push((mark, target.marks.get(mark).unwrap_or(0) + printed));
+                    let printed = (outgoing.printed_marks.get(mark).unwrap_or(0) - purged).max(0);
+                    amount += selected_count(&format!("printed:{}", mark_key(mark)), printed);
+                }
+                marks.push((mark, amount));
             }
         }
         let temporary = native_marks.then(|| {
@@ -1164,8 +1396,13 @@ impl Engine {
                 .temporary_mark_grants
                 .iter()
                 .flatten()
+                .enumerate()
+                .map(|(index, grant)| {
+                    let mut grant = grant.clone();
+                    grant.amount = selected_count(&format!("temporary:{index}"), grant.amount);
+                    grant
+                })
                 .filter(|grant| grant.amount > 0)
-                .cloned()
                 .collect::<Vec<_>>()
         });
         let purged = match (native_marks, target.purged_attached_marks.clone()) {

@@ -1123,6 +1123,26 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             json(engine.supporting_sponsors_active(arguments.text(0)?)?)
         }
+        "drakhBatchActions" if args.len() == 1 => json(engine.drakh_batch_actions(arguments.text(0)?, true)?),
+        "drakhExchangePairs" if args.len() == 1 => {
+            let mut pairs = Vec::new();
+            for pair in engine.drakh_exchange_pairs(arguments.text(0)?)? {
+                pairs.push(serde_json::json!({
+                    "down": engine.instance(&pair.down)?,
+                    "up": engine.instance(&pair.up)?,
+                    "cost": pair.cost,
+                }));
+            }
+            json(pairs)
+        }
+        "pawnLive" if args.len() == 2 => json(engine.pawn_live(arguments.text(0)?, arguments.card(1)?)),
+        "pawnConflictTargets" if args.len() == 1 => json(engine.pawn_conflict_targets(arguments.text(0)?)?),
+        "contextualControlPreviews" if args.len() == 2 => {
+            match engine.contextual_control_previews(arguments.text(0)?, arguments.card(1)?, None)? {
+                Some(quotes) => json(quotes),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
+        }
         "timeJumpCandidates" if args.len() == 1 => {
             let candidates = engine.time_jump_candidates(arguments.text(0)?)?;
             let mut cards = Vec::with_capacity(candidates.len());

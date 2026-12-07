@@ -448,7 +448,12 @@ impl Engine {
 
     /// `controlMeasure(actor, true)` with its recruitments.
     fn pain_control_measure(&mut self, actor: &str) -> EngineResult<Value> {
-        let mut measured = self.control_measure(actor, true)?;
+        self.measured_with_recruits(actor, true)
+    }
+
+    /// `controlMeasure(actor, attacks)` with its recruitments.
+    pub(crate) fn measured_with_recruits(&mut self, actor: &str, attacks: bool) -> EngineResult<Value> {
+        let mut measured = self.control_measure(actor, attacks)?;
         let recruits = self.control_recruits(actor)?;
         if let Some(fields) = measured.as_object_mut() {
             fields.insert("recruits".to_owned(), Value::Array(recruits));
