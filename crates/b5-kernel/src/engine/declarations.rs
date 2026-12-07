@@ -1734,6 +1734,8 @@ impl Engine {
                     | "event-chosen-influence"
                     | "event-conflict-retarget"
                     | "hand-inspection"
+                    | "conflict-verdict-choice"
+                    | "income-veto"
                     | "retain-top-entry"
                     | "typed-hand-discard"
                     | "inspected-hand-entry"
@@ -1861,6 +1863,7 @@ impl Engine {
                     | "activated-conflict-strength"
                     | "activate-own-tension-race"
                     | "signed-delta"
+                    | "free-draw-count"
                     | "flagship-transfer"
                     | "tension-destination"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
@@ -2297,6 +2300,9 @@ impl Engine {
         if flow == Some("flagship-transfer") {
             return self.finish_flagship_transfer(actor, &option, pending);
         }
+        if flow == Some("free-draw-count") {
+            return self.finish_free_draw_count(actor, &option);
+        }
         if matches!(flow, Some("signed-delta" | "tension-destination")) {
             if self.signed_tension_pending(pending)? {
                 return self.answer_signed_tension(actor, &option, pending);
@@ -2386,6 +2392,12 @@ impl Engine {
             }
             Some("typed-hand-discard") => {
                 return self.finish_typed_hand_discard(actor, &option, pending);
+            }
+            Some("income-veto") => {
+                return self.answer_income_veto(actor, pending, &option);
+            }
+            Some("conflict-verdict-choice") => {
+                return self.answer_deep_scan_verdict(actor, pending, &option);
             }
             Some("follow-hand-player") => {
                 return self.answer_precision_strike_hand(actor, pending, &option);

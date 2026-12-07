@@ -8249,16 +8249,6 @@
         },
         {
           "op": "expect",
-          "path": "state.pending.kind",
-          "equals": "aftermath-target"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "seat:seat-narn"
-        },
-        {
-          "op": "expect",
           "path": "state.factions[seatId=seat-narn].influenceRating",
           "equals": {
             "$add": [
@@ -8340,7 +8330,7 @@
             {
               "revealedCardId": null,
               "origin": "card",
-              "initiatorSeat": "seat-human",
+              "initiatorSeat": "seat-narn",
               "type": "military",
               "cardInstanceId": null,
               "behaviorId": "conflict.military",
@@ -10227,7 +10217,7 @@
             {
               "revealedCardId": null,
               "origin": "card",
-              "initiatorSeat": "seat-human",
+              "initiatorSeat": "seat-narn",
               "type": "diplomacy",
               "cardInstanceId": null,
               "behaviorId": "conflict.diplomacy",
@@ -11614,7 +11604,7 @@
             {
               "revealedCardId": null,
               "origin": "card",
-              "initiatorSeat": "seat-human",
+              "initiatorSeat": "seat-narn",
               "type": "diplomacy",
               "cardInstanceId": null,
               "behaviorId": "conflict.diplomacy",
@@ -12233,11 +12223,6 @@
           "op": "choose",
           "actor": "seat-human",
           "option": "aftermath:${aftermath}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${amb}"
         },
         {
           "op": "expect",
@@ -13842,11 +13827,6 @@
           "option": "aftermath:${aftermath}"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${amb}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${aftermath}.attachedTo",
           "equals": "${amb}"
@@ -14628,8 +14608,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${aftermath}.zone",
-          "equals": "discard"
+          "path": "state.instances.${aftermath}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${host}"
+          }
         }
       ]
     },
@@ -17877,11 +17860,6 @@
           "option": "aftermath:${aftermath}"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${amb}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${aftermath}.attachedTo",
           "equals": "${amb}"
@@ -18959,11 +18937,6 @@
           "option": "aftermath:${aftermath}"
         },
         {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${amb}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${aftermath}.attachedTo",
           "equals": "${amb}"
@@ -19962,7 +19935,7 @@
             {
               "revealedCardId": null,
               "origin": "card",
-              "initiatorSeat": "seat-human",
+              "initiatorSeat": "seat-narn",
               "type": "diplomacy",
               "cardInstanceId": null,
               "behaviorId": "conflict.diplomacy",

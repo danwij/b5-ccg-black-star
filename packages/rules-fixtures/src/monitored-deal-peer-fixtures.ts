@@ -157,7 +157,7 @@ function aftermathPeer(subject:CardDefinition,peer:CardDefinition){
  const host=owned(s,target),before={leadership:currentAbility(s.engine.state,host,s.catalog.get(host.definitionId)!,"leadership",s.catalog),diplomacy:currentAbility(s.engine.state,host,s.catalog.get(host.definitionId)!,"diplomacy",s.catalog),destiny:s.engine["markTotal"](host,"destiny"),vorlon:s.engine["markTotal"](host,"vorlon"),strife:s.engine["markTotal"](host,"strife"),rotated:host.rotated},paid=s.seat.appliedInfluence;
  pick(s,`aftermath:${sample.id}`);drive(s,[target,`seat:${NARN}`,NARN]);
  expect(s.seat.appliedInfluence-paid).toBe(0);expect(s.engine.state.aftermathPlays.some(play=>play.definitionId===peer.id&&play.conflictId===conflict.id)).toBe(true);
- expect(owned(s,sample.id).zone).toBe(["owner:1003","owner:247"].includes(peer.id)?"discard":"support");
+ expect(owned(s,sample.id).zone).toBe(peer.id==="owner:1003"?"discard":"support");
  if(peer.id==="owner:1003")expect(owned(s,fleet.id).zone).toBe("discard");
  if(peer.id==="owner:247")expect(currentAbility(s.engine.state,owned(s,target),s.catalog.get(host.definitionId)!,"leadership",s.catalog)).toBe(before.leadership+1);
  if(peer.id==="owner:1229"){

@@ -112,7 +112,11 @@ const COMMAND_KEYS: [&str; 73] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 55] = [
+const COMMAND_OPS: [&str; 59] = [
+    "dealSevereDamage",
+    "neutralizeTarget",
+    "gainShadowInfluence",
+    "restoreAppliedInfluence",
     "adjustUnrest",
     "gainVorlonInfluence",
     "schedulePowerBonus",
@@ -748,6 +752,7 @@ fields
                     || (key == "specialistAction" && super::activation_options::justin_mark_doubling(ability))
                     || (key == "specialistAction" && super::activation_options::darkness_shadow_transfer(ability))
                     || (key == "hiddenCardAction" && super::activation_options::refa_return_contingency(ability))
+                    || (key == "factionAttackWardRace" && super::activation_options::faction_attack_ward(ability))
                     || (key == "deckService" && super::activation_options::tech_mage_recovery(ability))
                     || (matches!(key.as_str(), "policyAction" | "rotateTargetCost")
                         && super::activation_options::ranger_strike(ability))
@@ -2502,6 +2507,12 @@ fields
             return rejected("That canceled ability cannot be repeated this turn.");
         }
         let action_id = self.begin_card_action(instance_id, &key)?;
+        // ts: Engine.finishActivate, `action.factionAttackWardRace`
+        if let Some(race) = activated.faction_attack_ward_race.as_ref().filter(|race| !race.is_empty())
+            && let Some(record) = self.state.source_actions.iter_mut().flatten().find(|record| record.id == action_id)
+        {
+            record.faction_attack_ward_race = Some(race.clone());
+        }
         let previous = self.context.current_source_action_id.replace(action_id);
         let applied = self.activation_effects(
             actor,

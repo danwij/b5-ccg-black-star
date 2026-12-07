@@ -1542,11 +1542,6 @@
           "option": "aftermath:${aftermathInstance}"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${aftermathInstance}.zone",
           "equals": "support"
@@ -1657,11 +1652,6 @@
           "op": "choose",
           "actor": "seat-human",
           "option": "aftermath:${aftermathInstance}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
         },
         {
           "op": "expect",
@@ -3574,11 +3564,6 @@
           "op": "choose",
           "actor": "seat-human",
           "option": "aftermath:${aftermathInstance}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
         },
         {
           "op": "expect",

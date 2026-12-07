@@ -3866,7 +3866,7 @@
     {
      "op": "inject",
      "seat": "seat-human",
-     "definition": "owner:1593",
+     "definition": "owner:478",
      "zone": "hand",
      "as": "united"
     },
@@ -3879,6 +3879,11 @@
       },
       "discard"
      ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].type",
+     "value": "intrigue"
     },
     {
      "op": "set",
@@ -3904,7 +3909,7 @@
       "options": [
        {
         "id": "aftermath:${united}",
-        "label": "United Front"
+        "label": "Exploit Opportunities"
        }
       ],
       "min": 1,

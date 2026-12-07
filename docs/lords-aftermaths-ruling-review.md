@@ -1,5 +1,9 @@
 # Lords and development aftermath review — 2026-11-04
 
+**Corrected 2026-12-07** (rules bugs 8 and 28 in `docs/typescript-rules-bugs.md`): Exploit Opportunities and Successful Manipulation
+may be played by any player on the initiator's ambassador. Debt of Gratitude is printed "Won" in the owner's collection, without
+Participant, so only the initiator may play it on their own character (R1 p. 19; R2:p122:e11). No source was cited for "Won Participant".
+
 Scope: original rules; computer policy 0.41.0. Printed catalog text is preserved.
 
 ## Source trail and decisions

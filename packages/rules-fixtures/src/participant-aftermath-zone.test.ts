@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { catalogMap } from "@b5/card-catalog";
+import { currentAbility } from "@b5/engine-kernel";
 import { HUMAN, startAction, must, play } from "./helpers";
 import { injectCard } from "./card-matrix/inject";
 import { conflictFor } from "./passive-wave-fixtures";
@@ -22,9 +23,11 @@ function setup() {
 
 it("Combat Experience improves a current participant after a won Military conflict", () => {
   const s = setup(); s.engine["promptAftermath"]();
+  const leadership = () => currentAbility(s.engine.state, s.engine.state.instances[s.host.id]!, s.engine["def"](s.host), "leadership", catalogMap());
+  const before = leadership();
   expect(s.engine.project(HUMAN).legalActions.some(action => action.id === `aftermath:${s.source.id}`)).toBe(true);
   must(play(s.engine, HUMAN, `aftermath:${s.source.id}`));
-  expect(s.engine.state.instances[s.host.id]!.printedDelta.leadership).toBe(1);
+  expect(leadership()).toBe(before + 1);
   expect(s.engine.state.aftermathPlays.find(play => play.definitionId === s.source.definitionId)?.targets).toEqual([s.host.id]);
 });
 
@@ -32,7 +35,7 @@ it.each(["discard", "hand", "removed", "new-entry"])("does not offer Combat Expe
   const s = setup();
   if (zone === "new-entry") s.host.entryGeneration++;
   else s.engine["moveZone"](s.host, zone as "discard" | "hand" | "removed");
-  expect(s.engine["aftermathTargets"](HUMAN, s.conflict, "participant", undefined, s.engine["behavior"](s.source)!.aftermath)).not.toContain(s.host.id);
+  expect(s.engine["aftermathTargets"](HUMAN, s.conflict, "any-participant", undefined, s.engine["behavior"](s.source)!.aftermath)).not.toContain(s.host.id);
   expect(s.engine["aftermathLegal"](HUMAN, s.source, s.conflict)).toBe(false);
 });
 

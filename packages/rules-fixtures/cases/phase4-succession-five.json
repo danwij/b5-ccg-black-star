@@ -2726,6 +2726,11 @@
           "option": "activate:${subject}"
         },
         {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].initiationAutomaticSupport",
+          "value": 50
+        },
+        {
           "op": "invoke",
           "method": "scoreConflict",
           "args": [
@@ -2848,6 +2853,11 @@
           "op": "bind",
           "path": "state.factions[seatId=seat-human].influenceRating",
           "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].initiationAutomaticSupport",
+          "value": 50
         },
         {
           "op": "invoke",

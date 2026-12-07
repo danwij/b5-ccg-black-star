@@ -1795,6 +1795,29 @@ impl Engine {
         }
     }
 
+    // ts: Engine.agendaRevealQualified
+    /// R1 p. 22 / R2:p50:e3: could this agenda be sponsored now? Its own entry is not a copy that blocks it.
+    fn agenda_reveal_qualified(&mut self, instance_id: &str) -> EngineResult<bool> {
+        let card = self.instance(instance_id)?;
+        let (zone, identity) = (card.zone, self.def(card)?.identity_key.clone());
+        let used_unique = self.state.used_unique.clone();
+        self.instance_mut(instance_id)?.zone = ZoneName::Hand;
+        self.state.used_unique.retain(|key| *key != identity);
+        let qualified = self.agenda_sponsor_qualified(instance_id);
+        self.instance_mut(instance_id)?.zone = zone;
+        self.state.used_unique = used_unique;
+        qualified
+    }
+
+    // ts: Engine.agendaSponsorQualified
+    fn agenda_sponsor_qualified(&self, instance_id: &str) -> EngineResult<bool> {
+        let mut card = self.instance(instance_id)?.clone();
+        let seat = faction(&self.state, &card.controller_seat)?;
+        card.zone = ZoneName::Hand;
+        card.owner_seat.clone_from(&seat.seat_id);
+        self.can_sponsor(seat, &card, false, true)
+    }
+
     // ts: Engine.revealAgenda
     pub(crate) fn reveal_agenda(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
         let Some(card) = self.state.instances.get(instance_id) else {
@@ -1809,22 +1832,25 @@ impl Engine {
             return rejected("That agenda cannot be revealed.");
         };
         self.agenda_round_reveal(instance_id, actor)?;
-        if let Some(mark) = agenda.require_mark {
-            let held = self
-                .ambassador_card(faction(&self.state, actor)?)
-                .and_then(|ambassador| ambassador.marks.get(mark))
-                .unwrap_or(0);
-            if held < 1 {
-                self.move_zone(instance_id, ZoneName::Discard)?;
-                self.instance_mut(instance_id)?.face_down = false;
-                let summary = format!(
-                    "{} is discarded because its reveal requirement failed.",
-                    self.def(self.instance(instance_id)?)?.name
-                );
-                self.log("public", &summary, None)?;
-                self.note_chance(actor, true)?;
-                return self.after_action(actor, true);
+        let unmet = match agenda.require_mark {
+            Some(mark) => {
+                self.ambassador_card(faction(&self.state, actor)?)
+                    .and_then(|ambassador| ambassador.marks.get(mark))
+                    .unwrap_or(0)
+                    < 1
             }
+            None => false,
+        };
+        if unmet || !self.agenda_reveal_qualified(instance_id)? {
+            self.move_zone(instance_id, ZoneName::Discard)?;
+            self.instance_mut(instance_id)?.face_down = false;
+            let summary = format!(
+                "{} is discarded because its reveal requirement failed.",
+                self.def(self.instance(instance_id)?)?.name
+            );
+            self.log("public", &summary, None)?;
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
         }
         self.instance_mut(instance_id)?.face_down = false;
         self.agenda_round_enter(instance_id)?;

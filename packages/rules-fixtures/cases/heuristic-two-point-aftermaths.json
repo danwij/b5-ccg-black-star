@@ -110,10 +110,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -132,8 +132,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -575,10 +575,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -597,8 +597,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -837,10 +837,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -859,8 +859,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -1275,10 +1275,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -1297,8 +1297,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -1658,10 +1658,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -1680,8 +1680,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -2003,7 +2003,7 @@
       ]
     },
     {
-      "name": "owner:468 contextual two-point participant improvement > requires a winning own non-leader participant still on the table",
+      "name": "owner:468 contextual two-point participant improvement > follows the printed conflict type, won or lost, and needs an own non-leader participant on the table (R1 p. 19)",
       "steps": [
         {
           "op": "base",
@@ -2110,10 +2110,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -2132,8 +2132,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -2215,7 +2215,36 @@
         {
           "op": "expect",
           "path": "$q1",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityAftermathPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q1"
+        },
+        {
+          "op": "expect",
+          "path": "$q1",
           "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].type",
+          "value": "psi"
         },
         {
           "op": "set",
@@ -2390,10 +2419,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -2412,8 +2441,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -2836,10 +2865,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -2858,8 +2887,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -3325,18 +3354,59 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "inst-1"
+          }
         },
         {
-          "op": "invoke",
-          "method": "moveZone",
+          "op": "expect",
+          "path": "state.instances.inst-1.printedDelta.diplomacy",
+          "absent": true
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
           "args": [
             {
-              "$ref": "state.instances.${source}"
+              "$ref": "state"
             },
-            "removed"
-          ]
+            {
+              "$ref": "state.instances.inst-1"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rv"
+        },
+        {
+          "op": "expect",
+          "path": "$rv",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
         },
         {
           "op": "call",
@@ -3361,12 +3431,77 @@
         {
           "op": "expect",
           "path": "$v2",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.inst-1"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v3"
+        },
+        {
+          "op": "expect",
+          "path": "$v3",
           "equals": {
             "$add": [
               "${before}",
               2
             ]
           }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.inst-1"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v4"
+        },
+        {
+          "op": "expect",
+          "path": "$v4",
+          "equals": "${before}"
         }
       ]
     },
@@ -4861,7 +4996,7 @@
       ]
     },
     {
-      "name": "owner:709 contextual two-point participant improvement > requires a winning own non-leader participant still on the table",
+      "name": "owner:709 contextual two-point participant improvement > follows the printed conflict type, won or lost, and needs an own non-leader participant on the table (R1 p. 19)",
       "steps": [
         {
           "op": "base",
@@ -5073,7 +5208,36 @@
         {
           "op": "expect",
           "path": "$q1",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityAftermathPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q1"
+        },
+        {
+          "op": "expect",
+          "path": "$q1",
           "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].type",
+          "value": "diplomacy"
         },
         {
           "op": "set",
@@ -6830,10 +6994,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -6852,8 +7016,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -7211,10 +7375,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -7233,8 +7397,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -7479,10 +7643,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -7501,8 +7665,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],
@@ -7833,10 +7997,10 @@
               "id": "wave-conflict-${cs}",
               "origin": "card",
               "initiatorSeat": "seat-human",
-              "type": "diplomacy",
+              "type": "psi",
               "cardInstanceId": null,
               "revealedCardId": null,
-              "behaviorId": "conflict.diplomacy",
+              "behaviorId": "conflict.psi",
               "faceDown": false,
               "status": "resolved",
               "resolveFirst": false,
@@ -7855,8 +8019,8 @@
                   "seatId": "seat-human",
                   "sideSeat": "seat-human",
                   "role": "support",
-                  "sourceAbility": "diplomacy",
-                  "asAbility": "diplomacy",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi",
                   "entryGeneration": 1
                 }
               ],

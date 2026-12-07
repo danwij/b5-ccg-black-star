@@ -1722,6 +1722,11 @@
           "value": 0
         },
         {
+          "op": "set",
+          "path": "state.conflicts[war=true&initiatorSeat=seat-human].initiationAutomaticSupport",
+          "value": 1
+        },
+        {
           "op": "invoke",
           "method": "resolveNextConflict",
           "args": []
@@ -2054,6 +2059,11 @@
           "op": "set",
           "path": "state.cursor",
           "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[war=true&initiatorSeat=seat-human].initiationAutomaticSupport",
+          "value": 1
         },
         {
           "op": "invoke",
@@ -2529,6 +2539,11 @@
           "op": "set",
           "path": "state.cursor",
           "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[war=true&initiatorSeat=seat-human].initiationAutomaticSupport",
+          "value": 1
         },
         {
           "op": "invoke",
@@ -15971,6 +15986,11 @@
           "value": 0
         },
         {
+          "op": "set",
+          "path": "state.conflicts[war=true&initiatorSeat=seat-human].initiationAutomaticSupport",
+          "value": 1
+        },
+        {
           "op": "invoke",
           "method": "resolveNextConflict",
           "args": []
@@ -16321,6 +16341,11 @@
           "op": "set",
           "path": "state.cursor",
           "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[war=true&initiatorSeat=seat-human].initiationAutomaticSupport",
+          "value": 1
         },
         {
           "op": "invoke",

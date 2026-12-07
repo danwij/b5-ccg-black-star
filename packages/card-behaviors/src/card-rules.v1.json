@@ -2556,7 +2556,8 @@
         "ops": [],
         "target": "initiator-faction",
         "remainsInPlay": true,
-        "factionAftermath": true
+        "factionAftermath": true,
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -2668,7 +2669,8 @@
             "allowRotated": true,
             "discardSelf": true
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -2795,7 +2797,8 @@
           }
         ],
         "target": "any-ambassador",
-        "remainsInPlay": true
+        "remainsInPlay": true,
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -3127,7 +3130,8 @@
             "op": "protectionExchange",
             "kind": "abandoned"
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -4053,7 +4057,9 @@
         ],
         "validateTargetEntries": true,
         "remainsInPlay": true,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true,
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -5551,7 +5557,8 @@
         "validateTargetEntries": true,
         "remainsInPlay": true,
         "disruptHostFactionAgenda": true,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -8893,7 +8900,6 @@
       "aftermath": {
         "needsWon": true,
         "needsParticipant": true,
-        "anyPlayerMayPlay": true,
         "needsSupported": false,
         "conflictTypes": [
           "psi"
@@ -8910,7 +8916,8 @@
         "requireTargetOwnController": true,
         "remainsInPlay": true,
         "uniquePerHost": true,
-        "roseKiller": true
+        "roseKiller": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -10163,13 +10170,14 @@
         "allowParticipantLeaders": true,
         "participantTypes": [
           "character"
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
       "id": "aftermath.racial-hatred",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
@@ -11976,7 +11984,8 @@
         "requireNotAmbassador": true,
         "allowParticipantLeaders": true,
         "walkabout": true,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -11995,7 +12004,8 @@
         "requireTargetConflictInfluenceLoss": true,
         "hostFactionDiscardsFreeDraws": true,
         "discardWhenHostFactionWinsConflictType": "any",
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -12088,7 +12098,8 @@
           "amount": 1
         },
         "nextTurnCharacterPenaltyOnLoss": 1,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -12110,7 +12121,8 @@
           "cost": 1,
           "otherwiseZero": "diplomacy"
         },
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -12434,11 +12446,13 @@
       "id": "aftermath.rivalry",
       "aftermath": {
         "settlement": "rivalry",
-        "target": "initiator-faction",
-        "needsWon": false,
+        "target": "any-faction",
+        "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "diplomacy"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "validateTargetEntries": true,
@@ -13029,7 +13043,9 @@
           "hostActs": true,
           "oncePerTurn": true,
           "endDamage": 2
-        }
+        },
+        "requireTargetInitiatorFaction": true,
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -13701,7 +13717,6 @@
         "immediate": false,
         "useSelectedFilter": false,
         "target": "none",
-        "anyPlayerMayPlay": true,
         "factionAftermath": true,
         "remainsInPlay": true,
         "cancelCouncilVoteOnBallot": true,
@@ -14702,7 +14717,8 @@
             "op": "loseShadowInfluence",
             "amount": 1
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -14746,7 +14762,8 @@
         "remainsInPlay": true,
         "hostCannotAct": true,
         "discardWithoutHostMark": "doom",
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -18030,7 +18047,8 @@
               }
             ]
           }
-        ]
+        ],
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -18368,14 +18386,15 @@
         "immediate": false,
         "useSelectedFilter": false,
         "validateTargetEntries": true,
-        "needsWon": null,
+        "needsWon": true,
         "target": "none",
         "requireBabylon4Conflict": true,
         "ops": [
           {
             "op": "offerDiscardedConflict"
           }
-        ]
+        ],
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -22524,7 +22543,8 @@
         "anyPlayerMayPlay": true,
         "validateTargetEntries": true,
         "remainsInPlay": true,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -22543,7 +22563,8 @@
         "anyPlayerMayPlay": true,
         "validateTargetEntries": true,
         "remainsInPlay": true,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -23247,7 +23268,9 @@
         "assistantAmount": 2,
         "remainsInPlay": true,
         "uniquePerHost": true,
-        "ops": []
+        "ops": [],
+        "anyPlayerMayPlay": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -23435,7 +23458,8 @@
         "validateTargetEntries": true,
         "requireTargetOwnController": true,
         "ops": [],
-        "conflictIncomeVeto": true
+        "conflictIncomeVeto": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -26683,7 +26707,8 @@
           "validateTargets": true,
           "deckService": "promotion-buyout",
           "ops": []
-        }
+        },
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -27289,7 +27314,7 @@
         ],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "own-ambassador",
+        "target": "any-ambassador",
         "remainsInPlay": true,
         "uniquePerHost": true,
         "hostAbilityBonus": {
@@ -27297,7 +27322,9 @@
           "amount": 2
         },
         "ops": [],
-        "simpleAmbassadorTarget": true
+        "simpleAmbassadorTarget": true,
+        "anyPlayerMayPlay": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -27346,62 +27373,71 @@
         "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "diplomacy",
+          "military"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "own-ambassador",
-        "ops": [
-          {
-            "op": "addMark",
-            "mark": "destiny",
-            "amount": 1
-          }
-        ],
-        "simpleAmbassadorTarget": true
+        "target": "any-ambassador",
+        "ops": [],
+        "simpleAmbassadorTarget": true,
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "hostGrantsPrintedMarks": true,
+        "anyPlayerMayPlay": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
       "id": "aftermath.part-dip-1",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "diplomacy"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "participant",
-        "ops": [
-          {
-            "op": "printedAbility",
-            "ability": "diplomacy",
-            "amount": 1
-          }
-        ]
+        "target": "any-participant",
+        "ops": [],
+        "requireTargetOwnController": true,
+        "validateTargetEntries": true,
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "hostAbilityBonuses": {
+          "diplomacy": 1
+        }
       }
     },
     {
       "id": "aftermath.part-int-1",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "intrigue"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "participant",
-        "ops": [
-          {
-            "op": "printedAbility",
-            "ability": "intrigue",
-            "amount": 1
-          }
-        ]
+        "target": "any-participant",
+        "ops": [],
+        "requireTargetOwnController": true,
+        "validateTargetEntries": true,
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "hostAbilityBonus": {
+          "ability": "intrigue",
+          "amount": 1
+        }
       }
     },
     {
       "id": "aftermath.part-lead-1",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
         "conflictTypes": [
@@ -27409,53 +27445,58 @@
         ],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "participant",
-        "ops": [
-          {
-            "op": "printedAbility",
-            "ability": "leadership",
-            "amount": 1
-          }
-        ]
+        "target": "any-participant",
+        "ops": [],
+        "requireTargetOwnController": true,
+        "validateTargetEntries": true,
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "hostAbilityBonus": {
+          "ability": "leadership",
+          "amount": 1
+        }
       }
     },
     {
       "id": "aftermath.part-doom",
       "aftermath": {
-        "needsWon": true,
-        "needsParticipant": true,
-        "needsSupported": false,
-        "conflictTypes": [],
-        "immediate": false,
-        "useSelectedFilter": false,
-        "target": "participant",
-        "ops": [
-          {
-            "op": "addMark",
-            "mark": "doom",
-            "amount": 1
-          }
-        ]
-      }
-    },
-    {
-      "id": "aftermath.amb-lose-dip-2",
-      "aftermath": {
-        "needsWon": true,
+        "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "character",
+        "target": "any-participant",
+        "ops": [],
+        "requireTargetInitiatorFaction": true,
+        "validateTargetEntries": true,
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "hostGrantsPrintedMarks": true
+      }
+    },
+    {
+      "id": "aftermath.amb-lose-dip-2",
+      "aftermath": {
+        "needsWon": false,
+        "needsParticipant": false,
+        "needsSupported": false,
+        "conflictTypes": [],
+        "immediate": false,
+        "useSelectedFilter": false,
+        "target": "any-ambassador",
         "ops": [
           {
-            "op": "printedAbility",
+            "op": "continuousAbility",
             "ability": "diplomacy",
-            "amount": -2
+            "amount": -2,
+            "until": "whileSourceInPlay"
           }
         ],
-        "simpleAmbassadorTarget": true
+        "simpleAmbassadorTarget": true,
+        "requireTargetInitiatorFaction": true,
+        "remainsInPlay": true,
+        "uniquePerHost": true
       }
     },
     {
@@ -27469,7 +27510,7 @@
         ],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "own-ambassador",
+        "target": "any-ambassador",
         "remainsInPlay": true,
         "uniquePerHost": true,
         "hostAbilityBonuses": {
@@ -27477,16 +27518,20 @@
           "diplomacy": 1
         },
         "ops": [],
-        "simpleAmbassadorTarget": true
+        "simpleAmbassadorTarget": true,
+        "anyPlayerMayPlay": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
       "id": "aftermath.part-psi-2",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "psi"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "any-participant",
@@ -27509,19 +27554,21 @@
       "id": "aftermath.part-destiny",
       "aftermath": {
         "needsWon": true,
-        "needsParticipant": true,
+        "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "participant",
-        "ops": [
-          {
-            "op": "addMark",
-            "mark": "destiny",
-            "amount": 1
-          }
-        ]
+        "target": "any-participant",
+        "ops": [],
+        "requireTargetInitiatorFaction": true,
+        "validateTargetEntries": true,
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "hostGrantsPrintedMarks": true,
+        "requireTargetNeutralized": true,
+        "requireNotAmbassador": true,
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -27670,13 +27717,9 @@
       "id": "event.purge-destiny-gain-1",
       "event": {
         "influenceCost": 0,
-        "target": "character",
+        "target": "none",
+        "purgeMarkCost": "destiny",
         "ops": [
-          {
-            "op": "purgeMark",
-            "mark": "destiny",
-            "amount": 1
-          },
           {
             "op": "gainInfluence",
             "amount": 1
@@ -27797,20 +27840,22 @@
     {
       "id": "aftermath.fleet-mil-2",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "damaged-fleet",
-        "ops": [
-          {
-            "op": "printedAbility",
-            "ability": "military",
-            "amount": 2
-          }
-        ]
+        "ops": [],
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "hostAbilityBonus": {
+          "ability": "military",
+          "amount": 2
+        }
       }
     },
     {
@@ -27835,21 +27880,24 @@
     {
       "id": "aftermath.part-assistant-dip-2",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "diplomacy"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "participant",
+        "target": "any-participant",
         "requireBoldTrait": "Ambassador's Assistant",
-        "ops": [
-          {
-            "op": "printedAbility",
-            "ability": "diplomacy",
-            "amount": 2
-          }
-        ]
+        "ops": [],
+        "requireTargetOwnController": true,
+        "validateTargetEntries": true,
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "hostAbilityBonuses": {
+          "diplomacy": 2
+        }
       }
     },
     {
@@ -28270,10 +28318,12 @@
     {
       "id": "aftermath.wear-and-tear",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": true,
         "useSelectedFilter": false,
         "target": "none",
@@ -28288,10 +28338,12 @@
     {
       "id": "aftermath.heavy-losses",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": true,
         "useSelectedFilter": false,
         "target": "none",
@@ -28309,7 +28361,9 @@
         "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "participant-fleet",
@@ -28970,13 +29024,15 @@
     {
       "id": "aftermath.united-front",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "diplomacy"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "own-ambassador",
+        "target": "none",
         "remainsInPlay": true,
         "hostAbilityWhile": {
           "ability": "diplomacy",
@@ -28985,7 +29041,7 @@
           "whileInitiatorIsController": true
         },
         "ops": [],
-        "simpleAmbassadorTarget": true
+        "factionAftermath": true
       }
     },
     {
@@ -29258,27 +29314,26 @@
     {
       "id": "aftermath.war-hero",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "own-ambassador",
+        "target": "any-ambassador",
         "requireLocationCapturedThisConflict": true,
-        "ops": [
-          {
-            "op": "printedAbility",
-            "ability": "diplomacy",
-            "amount": 2
-          },
-          {
-            "op": "printedAbility",
-            "ability": "leadership",
-            "amount": 2
-          }
-        ],
-        "simpleAmbassadorTarget": true
+        "ops": [],
+        "simpleAmbassadorTarget": true,
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "hostAbilityBonuses": {
+          "diplomacy": 2,
+          "leadership": 2
+        },
+        "anyPlayerMayPlay": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -29347,7 +29402,9 @@
         "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "character",
@@ -29381,7 +29438,7 @@
     {
       "id": "aftermath.stolen-spoils",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": true,
         "needsSupported": true,
         "conflictTypes": [],
@@ -29918,13 +29975,13 @@
           {
             "op": "gainShadowInfluence",
             "amount": 1
-          },
-          {
-            "op": "addMark",
-            "mark": "shadow",
-            "amount": 1
           }
-        ]
+        ],
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "ongoingHostMarks": {
+          "shadow": 1
+        }
       }
     },
     {
@@ -29942,19 +29999,19 @@
           {
             "op": "gainVorlonInfluence",
             "amount": 1
-          },
-          {
-            "op": "addMark",
-            "mark": "vorlon",
-            "amount": 1
           }
-        ]
+        ],
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "ongoingHostMarks": {
+          "vorlon": 1
+        }
       }
     },
     {
       "id": "aftermath.shadow-retribution",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
@@ -29971,13 +30028,14 @@
             "op": "loseVorlonInfluence",
             "amount": 2
           }
-        ]
+        ],
+        "anyPlayerMayPlay": true
       }
     },
     {
       "id": "aftermath.the-vorlons-respond",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
@@ -29994,7 +30052,8 @@
             "op": "loseShadowInfluence",
             "amount": 2
           }
-        ]
+        ],
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -30102,15 +30161,20 @@
       "id": "aftermath.secondary-experience",
       "aftermath": {
         "needsWon": true,
-        "needsParticipant": true,
+        "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "participant",
+        "target": "any-participant",
         "requireAbilityUsedNotHighest": true,
         "boostAbilityUsedInConflict": 2,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true,
+        "validateTargetEntries": true,
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -30171,7 +30235,8 @@
           {
             "op": "discardTarget"
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30194,7 +30259,8 @@
           {
             "op": "dealSevereDamagePerTargetDoomMarks"
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30247,7 +30313,9 @@
             "until": "whileSourceInPlay",
             "createsPsi": true
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true,
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -30270,7 +30338,8 @@
             "mark": "doom",
             "who": "target"
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30287,7 +30356,9 @@
           {
             "op": "dealDamagePerOwnNonNeutralizedInnerCircle"
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true,
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -30345,7 +30416,8 @@
         "uniquePerHost": true,
         "remainsInPlay": true,
         "hostPromoteDiscount": 4,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30385,7 +30457,8 @@
         "requireTargetDamaged": true,
         "remainsInPlay": true,
         "hostCannotPromote": true,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30420,7 +30493,8 @@
           {
             "op": "purgeChosenMarkFromTarget"
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30460,7 +30534,8 @@
         "target": "any-participant",
         "remainsInPlay": true,
         "hostDamageWhenRotated": 1,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30476,7 +30551,8 @@
         "requireNotAmbassador": true,
         "remainsInPlay": true,
         "hostCannotParticipateInControllerInitiated": true,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30500,7 +30576,8 @@
             "amount": -3,
             "floor": 1
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30602,7 +30679,9 @@
             "op": "purgeAllMarksFromTarget",
             "mark": "doom"
           }
-        ]
+        ],
+        "remainsInPlay": true,
+        "uniquePerHost": true
       }
     },
     {
@@ -30619,7 +30698,9 @@
         "target": "any-participant",
         "remainsInPlay": true,
         "hostAutomaticOppositionWhenTargeted": 5,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true,
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -30652,7 +30733,8 @@
         "remainsInPlay": true,
         "hostRotateInfluenceCost": 1,
         "ops": [],
-        "simpleAmbassadorTarget": true
+        "simpleAmbassadorTarget": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30667,7 +30749,8 @@
         "target": "any-participant",
         "remainsInPlay": true,
         "hostCannotIncreaseAbilitiesExceptHealing": true,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30801,7 +30884,8 @@
         "hostCannotParticipate": true,
         "discardAtStartOfNextAftermathRound": true,
         "ops": [],
-        "simpleAmbassadorTarget": true
+        "simpleAmbassadorTarget": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30840,7 +30924,8 @@
           {
             "op": "discardTarget"
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30858,7 +30943,9 @@
           {
             "op": "swapAbilitiesFocusEfforts"
           }
-        ]
+        ],
+        "remainsInPlay": true,
+        "uniquePerHost": true
       }
     },
     {
@@ -30974,7 +31061,8 @@
           {
             "op": "demoteTargetToSupport"
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -30992,7 +31080,8 @@
         "requireTargetSupporting": true,
         "remainsInPlay": true,
         "hostLedFleetsBlockedInControllerInitiated": true,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -31157,7 +31246,8 @@
         "remainsInPlay": true,
         "hostZeroHighestAbility": true,
         "discardWhenHostFactionUnrestBelow": 4,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -31173,7 +31263,9 @@
         "requireTargetHomeFactionAmbassador": true,
         "remainsInPlay": true,
         "hostExtraApplyPerLoyalLocation": 1,
-        "ops": []
+        "ops": [],
+        "requireTargetInitiatorFaction": true,
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -31282,7 +31374,8 @@
         "remainsInPlay": true,
         "hostFactionMustRotateIcToInitiate": true,
         "ops": [],
-        "simpleAmbassadorTarget": true
+        "simpleAmbassadorTarget": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -31424,7 +31517,8 @@
             "amount": -1,
             "who": "target"
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -31792,7 +31886,8 @@
         "remainsInPlay": true,
         "hostFactionLeadRequiresHighestReadyLeadership": true,
         "ops": [],
-        "simpleAmbassadorTarget": true
+        "simpleAmbassadorTarget": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -31912,13 +32007,15 @@
             "op": "reduceAmbassadorPrintedAbilityChosen",
             "amount": 1
           }
-        ]
+        ],
+        "remainsInPlay": true,
+        "uniquePerHost": true
       }
     },
     {
       "id": "aftermath.in-the-spotlight",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": true,
         "needsSupported": true,
         "conflictTypes": [],
@@ -31940,7 +32037,7 @@
     {
       "id": "aftermath.to-the-victor",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": true,
         "needsSupported": true,
         "conflictTypes": [],

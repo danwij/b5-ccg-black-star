@@ -545,6 +545,7 @@ impl Engine {
             option.starts_with("cancel-neutrality:"),
             "finishDiscard: cancel neutrality",
         )?;
+        // Rules bug 2: once this is ported, the case "after surrender by the first player" checks the fix.
         guard(
             option.starts_with("surrender:"),
             "applyUnconditionalSurrender",
@@ -714,8 +715,60 @@ impl Engine {
         }
         let (minimum, maximum) = self.free_draw_counts(actor)?;
         if remaining.is_none() && maximum > minimum {
-            // The question source of this prompt and its answer are not translated.
-            return unsupported("requiredDraw: choose the number of free draws");
+            let mut question = None;
+            for card in controlled(&self.state.instances, actor) {
+                let hosted = card
+                    .attached_to
+                    .as_deref()
+                    .filter(|id| !id.is_empty())
+                    .and_then(|id| self.state.instances.get(id))
+                    .is_some_and(|host| self.in_play(host) && host.controller_seat == actor);
+                if self.in_play(card)
+                    && !self.host_text_blanked(card)?
+                    && hosted
+                    && self.behavior(card)?.is_some_and(|behavior| {
+                        behavior
+                            .aftermath
+                            .as_ref()
+                            .and_then(|aftermath| aftermath.optional_free_draw_count)
+                            .is_some_and(|count| count.0 == maximum)
+                    })
+                {
+                    question = Some(card.id.clone());
+                    break;
+                }
+            }
+            let options: Vec<Value> = [minimum, maximum]
+                .iter()
+                .map(|&n| {
+                    let plural = if n == 1.0 { "" } else { "s" };
+                    json!({"id": format!("free-draw:{}", super::projection::num(n)), "label": format!("Draw {} free card{plural}", super::projection::num(n))})
+                })
+                .collect();
+            let mut partial = Map::new();
+            if let Some(question) = question {
+                partial.insert("questionSourceId".to_owned(), Value::from(question));
+            }
+            for (key, value) in [
+                ("chooserSeat", Value::from(actor)),
+                ("kind", Value::from("list")),
+                ("optional", Value::from(false)),
+                ("visibility", Value::from("public")),
+                ("prompt", Value::from("Choose the number of free cards to draw.")),
+                ("publicPrompt", Value::from(format!("{} is choosing free draws.", self.name(actor)))),
+                ("options", Value::from(options)),
+                ("min", Value::from(1)),
+                ("max", Value::from(1)),
+            ] {
+                partial.insert(key.to_owned(), value);
+            }
+            let mut resume = Map::new();
+            resume.insert("flow".to_owned(), Value::from("free-draw-count"));
+            resume.insert("minimum".to_owned(), super::projection::num(minimum));
+            resume.insert("maximum".to_owned(), super::projection::num(maximum));
+            let choice = self.choice(Value::Object(partial), resume)?;
+            self.prompt(choice);
+            return Ok(());
         }
         let count = remaining.unwrap_or(minimum);
         if count <= 0.0 {
@@ -830,6 +883,16 @@ impl Engine {
         self.required_draw(actor, Some(count - 1.0 + bonus))
     }
 
+    // ts: Engine.resolveOptionNative, flow "free-draw-count"
+    pub(super) fn finish_free_draw_count(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let count = option.strip_prefix("free-draw:").unwrap_or(option).parse::<f64>().unwrap_or(f64::NAN);
+        let (minimum, maximum) = self.free_draw_counts(actor)?;
+        if count != minimum && count != maximum {
+            return Err(EngineError::Rejected("That free draw count changed.".to_owned()));
+        }
+        self.required_draw(actor, Some(count))
+    }
+
     /// `requiredDraw` with an empty deck: forfeit with no Inner Circle character to give up, or
     /// choose the character to discard.
     fn fail_draw(&mut self, actor: &str, remaining: f64) -> EngineResult<()> {
@@ -841,6 +904,7 @@ impl Engine {
             .map(|card| Ok((card.id.clone(), self.def(card)?.name.clone())))
             .collect::<EngineResult<_>>()?;
         if sacrifices.is_empty() {
+            // Rules bug 2: once this is ported, the case "after exhaustion by the first player" checks the fix.
             return unsupported("requiredDraw: deck-exhaustion forfeit");
         }
         let options: Vec<Value> = sacrifices
@@ -1596,7 +1660,7 @@ impl Engine {
             && self.payment_spendable(faction(&self.state, actor)?)?
                 >= self.paid_draw_cost(actor)?;
         if !can_buy && services.is_empty() {
-            return self.next_draw_seat();
+            return self.next_draw_seat(actor);
         }
         let cost = js::number_to_string(self.paid_draw_cost(actor)?);
         let mut options = vec![json!({ "id": "decline", "label": "Decline" })];
@@ -1628,7 +1692,7 @@ impl Engine {
             return Ok(());
         }
         if option != "buy" {
-            return self.next_draw_seat();
+            return self.next_draw_seat(actor);
         }
         let cost = self.paid_draw_cost(actor)?;
         if let Some(error) = self.pay_influence_outside_actions(actor, cost)? {
@@ -1733,6 +1797,12 @@ impl Engine {
                 }
             }
             if options.is_empty() {
+                // The buyer moves up when a seat before them leaves `turn_order`.
+                let order = self.turn_order();
+                let place = |seat: &str| order.iter().position(|id| id == seat);
+                if place(actor) < place(&frame.return_seat) {
+                    self.state.cursor -= 1;
+                }
                 let seat = self.faction_mut(actor)?;
                 seat.eliminated = true;
                 seat.forfeit_cause = Some("deck-exhaustion".to_owned());
@@ -1855,11 +1925,14 @@ impl Engine {
     }
 
     // ts: Engine.nextDrawSeat
-    pub(crate) fn next_draw_seat(&mut self) -> EngineResult<()> {
+    pub(crate) fn next_draw_seat(&mut self, finished: &str) -> EngineResult<()> {
         if self.state.pending.is_some() {
             return Ok(());
         }
-        self.state.cursor += 1;
+        // An eliminated seat has left `turn_order`, so the cursor already points at the next one.
+        if self.turn_order().iter().any(|seat| seat == finished) {
+            self.state.cursor += 1;
+        }
         self.prompt_discard()
     }
 
@@ -1882,6 +1955,6 @@ impl Engine {
         self.move_zone(option, ZoneName::Discard)?;
         let message = format!("{} discards {name} for a failed draw.", self.name(actor));
         self.log("public", &message, None)?;
-        self.next_draw_seat()
+        self.next_draw_seat(actor)
     }
 }

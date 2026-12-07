@@ -8241,6 +8241,11 @@
           "value": true
         },
         {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiationAutomaticSupport",
+          "value": 50
+        },
+        {
           "op": "action",
           "actor": "seat-human",
           "option": "oppose:${subject}:${conflict}"

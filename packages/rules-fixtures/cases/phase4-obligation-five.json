@@ -159,11 +159,6 @@
           "option": "aftermath:${subject}"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${subject}.zone",
           "equals": "support"

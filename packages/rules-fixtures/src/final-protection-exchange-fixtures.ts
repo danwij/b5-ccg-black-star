@@ -38,7 +38,7 @@ function playAftermath(s:ProtectionSetup,targetId:string,restart=false,forbidden
   expect(p.options.some(option=>option.id===s.hostId)).toBe(false);
   expect(serviceChoice(s,s.hostId,restart).ok).toBe(false);
   expect(s.seat.appliedInfluence).toBe(before);
-  pick(s,targetId,restart);drive(s,restart);
+  if(s.engine.state.pending?.resume.flow==="aftermath-target")pick(s,targetId,restart);drive(s,restart);
 }
 export function runAbandoned(s:ProtectionSetup,restart=false,peer?:CardDefinition){
   const target=put(s,HUMAN,peer?.primaryType==="character"?peer:s.make("abandoned-participant","character",{diplomacy:5,intrigue:4}));
@@ -268,8 +268,7 @@ export function abandonedAmbassadorMarks(restart=false){
   action(s,`oppose:${opposition.id}:${conflict.id}`,NARN);settle(s,restart);serviceResolve(s,conflict);
   for(let n=0;n<20&&!s.engine.snapshot().pending?.options.some(option=>option.id===`aftermath:${s.subjectId}`);n++)pick(s,"decline",restart);
   pick(s,`aftermath:${s.subjectId}`,restart);
-  expect(s.engine.snapshot().pending?.options.some(option=>option.id===s.hostId)).toBe(true);
-  pick(s,s.hostId,restart);drive(s,restart);
+  drive(s,restart);
   expect(owned(s,s.subjectId).attachedTo).toBe(s.hostId);
   expect(s.engine["markTotal"](owned(s,s.hostId),"doom")).toBe(0);
   expect(s.engine["factionMarkTotal"](s.seat,"doom")).toBe(0);

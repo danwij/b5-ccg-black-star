@@ -249,8 +249,12 @@ impl Engine {
             && let Some(need) = character.and_then(|c| c.entry_faction_marks_required.as_ref())
         {
             let met = if method.sponsored() {
-                guard(need.mark == MarkName::Conspiracy, "sponsorshipConspiracy")?;
-                self.entry_mark_requirement_met(controller, need, None)?
+                let actual = if need.mark == MarkName::Conspiracy {
+                    Some(self.sponsorship_conspiracy(faction(&self.state, controller)?, &*self.def(card)?)?)
+                } else {
+                    None
+                };
+                self.entry_mark_requirement_met(controller, need, actual)?
             } else {
                 self.faction_mark_total(faction(&self.state, controller)?, need.mark)?
                     >= self.required_play_marks(need, 0.0)?
