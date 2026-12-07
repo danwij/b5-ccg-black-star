@@ -840,6 +840,8 @@ fields
                     || (key == "requireFactionEnhancement"
                         && super::activation_options::looking_ahead_inspection(ability))
                     || key == "suppliedParticipation"
+                    || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
+                        && super::drakh_activations::shivkala_unrest(ability)
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
                         && super::activation_options::abbut_conversion(ability)
                     || key == "allowSelfFactionTarget" && (super::activation_options::abbut_inspection(ability)

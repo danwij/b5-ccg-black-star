@@ -1245,6 +1245,8 @@ fields.keys().find(|&key| {
                 || (key == "requireLeadingFleet" && lennan_repair(ability))
                 || (key == "requireFactionEnhancement" && looking_ahead_inspection(ability))
                 || key == "suppliedParticipation"
+                || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
+                    && super::drakh_activations::shivkala_unrest(ability)
                 || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf") && abbut_conversion(ability)
                 || key == "endReadyInfluenceCost"
                     && ability.ordered_discard == Some(ActivatedBehaviorOrderedDiscard::TopToDeck)
@@ -1472,6 +1474,9 @@ impl Engine {
         source: &CardInstance,
         ability: &ActivatedBehavior,
     ) -> EngineResult<bool> {
+        if !self.activation_actor_conditions(actor, ability)? {
+            return Ok(false);
+        }
         if shadow_medallion_search(ability)
             && (!self.behavior(source)?.is_some_and(|behavior| behavior.id == "enhancement.shadow-medallion")
                 || !self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor))
