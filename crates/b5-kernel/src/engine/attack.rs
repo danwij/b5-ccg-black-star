@@ -18,7 +18,7 @@ use crate::model::{
     CharacterBehaviorRecoveryService, CombatRestriction, CommitmentRole,
     ConflictBehaviorConditionConflict, ConflictState, ConflictStateStatus,
     EnhancementBehaviorAttachmentPolicy, EnhancementBehaviorFleetPolicy, NativeCharacterActionKind,
-    ResponseCardPolicy, ZoneName,
+    ResponseCardPolicy, SupportOrOppose, ZoneName,
 };
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
@@ -95,7 +95,15 @@ impl Engine {
             if candidate_ids.is_some_and(|ids| !ids.contains(&commitment.instance_id)) {
                 continue;
             }
-            guard(skirmish, "attackTargets: a racial fleet skirmish")?;
+            if skirmish {
+                let opposes = commitment.role == CommitmentRole::Support
+                    || (commitment.role == CommitmentRole::Attack
+                        && commitment.side_seat == conflict.initiator_seat);
+                let role = if opposes { SupportOrOppose::Oppose } else { SupportOrOppose::Support };
+                if !self.skirmish_role_allowed(attacker, conflict, role)? {
+                    continue;
+                }
+            }
             let instance = self.state.instances.get(&commitment.instance_id);
             if commitment.role == CommitmentRole::Leader
                 || (commitment.seat_id == acting
