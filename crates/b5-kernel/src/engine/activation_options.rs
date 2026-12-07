@@ -3615,25 +3615,17 @@ impl Engine {
         let planning = self.context.planning_actor.is_some();
         let safe = self.public_development_quote_safe();
         let id = behavior.id.as_str();
-        // economyProtection, handFiltering, assetOpportunity (only Saboteurs outside the hand)
-        // and contextualControl
+        // contextualControl (economyProtection and assetOpportunity are attached by the callers)
         guard(
             !planning
                 && safe
                 && matches!(
                     id,
-                    "group.half-damage-chars-in-int-conflict"
-                        | "location.quadrant-14"
-                        | "group.saboteurs"
-                        | "event.pain"
+                    "event.pain"
                         | "group.drakh-entire"
                         | "event.gestalt"
                 ),
             "activation preview: a planned quote",
-        )?;
-        guard(
-            !planning && matches!(id, "character.shal-mayan" | "event.hour-of-the-wolf"),
-            "readyActionControlPreviews",
         )?;
         // fixedSupport and markSearch
         guard(
@@ -4122,6 +4114,24 @@ impl Engine {
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("markSearch".to_owned(), quote);
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.economy_protection_previews(actor, card, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("economyProtection".to_owned(), json!(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.asset_opportunity_previews(actor, card, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("assetOpportunity".to_owned(), json!(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.ready_action_control_previews(actor, card, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("contextualControl".to_owned(), json!(quotes));
         }
         if !self.context.offers_only
             && let Some(quotes) = self.paid_ability_development_previews(actor, card)?

@@ -34,7 +34,7 @@ impl Engine {
     /// The previews of a sponsored card: each is absent unless the card is its mechanism.
     pub(crate) fn sponsor_previews_guard(
         &self,
-        _actor: &str,
+        actor: &str,
         source: &CardInstance,
     ) -> EngineResult<()> {
         if self.context.offers_only {
@@ -44,7 +44,7 @@ impl Engine {
             return Ok(());
         };
         // The ready-action control preview does not ask whether the board is public.
-        self.contextual_control_previews_guard(source)?;
+        self.contextual_control_previews_guard(actor, source)?;
         if !self.public_development_quote_safe() {
             return Ok(());
         }
@@ -69,11 +69,12 @@ impl Engine {
     }
 
     // ts: Engine.contextualControlPreviews, without its filter
-    fn contextual_control_previews_guard(&self, source: &CardInstance) -> EngineResult<()> {
+    fn contextual_control_previews_guard(&self, actor: &str, source: &CardInstance) -> EngineResult<()> {
         let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
         let id = id.as_deref().unwrap_or("");
-        if matches!(id, "character.shal-mayan" | "event.hour-of-the-wolf") {
-            return unsupported("readyActionControlPreviews");
+        // The sponsor and play options do not attach the ready-action quote yet.
+        if self.ready_action_control_previews(actor, source, None)?.is_some() {
+            return unsupported("readyActionControlPreviews: a sponsor or play option");
         }
         if matches!(id, "event.pain" | "group.drakh-entire" | "event.gestalt")
             && self.public_development_quote_safe()
@@ -307,7 +308,7 @@ impl Engine {
             return unsupported("coordinatedFirePreviews");
         }
         // ambassadorOfferPreviews: action_options.rs adds it.
-        self.contextual_control_previews_guard(source)?;
+        self.contextual_control_previews_guard(actor, source)?;
         // nextConflictPreview: action_options.rs adds it.
         // Emergency Repairs has its own read-only quote.
         if id != "event.emergency-repairs" && source.controller_seat == actor

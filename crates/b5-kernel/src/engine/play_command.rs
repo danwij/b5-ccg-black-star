@@ -898,6 +898,50 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.healingPointBudget
+    /// How many points the card's controller can pay to heal; infinite when healing is free.
+    pub(crate) fn healing_point_budget(&self, card: &CardInstance, actor: &str, reserve: f64) -> EngineResult<f64> {
+        let per = self.healing_influence_cost(card, 1.0)?;
+        if per == 0.0 {
+            return Ok(f64::INFINITY);
+        }
+        let spendable = self.payment_spendable(faction(&self.state, &card.controller_seat)?)?;
+        let held = if actor == card.controller_seat { reserve } else { 0.0 };
+        Ok(((spendable - held) / per).floor().max(0.0))
+    }
+
+    // ts: Engine.healingPointsInOps
+    fn healing_points_in_ops(&self, card: &CardInstance, ops: &[EffectOp]) -> EngineResult<f64> {
+        let mut normal = (card.normal_damage as f64 - self.normal_damage_floor(card)?).max(0.0);
+        let mut severe = card.severe_damage as f64;
+        let mut total = 0.0;
+        for op in ops {
+            let value = serde_json::to_value(op)
+                .map_err(|error| EngineError::Unrepresentable(format!("an effect op: {error}")))?;
+            let set = |key: &str| value.get(key).is_some_and(|v| !v.is_null() && v != &Value::Bool(false));
+            match op.op() {
+                "removeDamage" if !set("repair") && !set("withoutHealing") => {
+                    let amount = value.get("amount").and_then(Value::as_f64).unwrap_or(0.0);
+                    let is_normal = value.get("kind").and_then(Value::as_str) == Some("normal");
+                    let n = amount.min(if is_normal { normal } else { severe });
+                    total += n;
+                    if is_normal { normal -= n } else { severe -= n }
+                }
+                "fullyHealCharacter" => {
+                    total += normal + severe;
+                    normal = 0.0;
+                    severe = 0.0;
+                }
+                "clearSevereDamage" => {
+                    total += severe;
+                    severe = 0.0;
+                }
+                _ => {}
+            }
+        }
+        Ok(total)
+    }
+
     // ts: Engine.ongoingProtected, for an event
     fn ongoing_event_protected(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         Ok(card.controller_seat != actor
@@ -2191,14 +2235,12 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            self.behavior(target)?.is_some_and(|b| {
-                b.character
-                    .as_ref()
-                    .is_some_and(|c| c.healing_influence_per_damage.is_some())
-            }),
-            "healingPointBudget",
-        )?;
+        if self.healing_influence_cost(target, 1.0)? != 0.0
+            && self.healing_points_in_ops(target, &event.ops)?
+                > self.healing_point_budget(target, actor, event.influence_cost.0)?
+        {
+            return Ok(false);
+        }
         guard(set(event.medical_assistance), "eventAdditionalTargetLegal: medical aid")?;
         {
             use crate::model::EventBehaviorEffectTextCost as Cost;
