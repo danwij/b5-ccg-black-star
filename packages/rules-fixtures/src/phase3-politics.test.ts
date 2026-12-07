@@ -36,6 +36,9 @@ describe("Phase 3 war and capture", () => {
     outpost.zone = "support";
     outpost.faceDown = false;
     outpost.controllerSeat = NARN;
+    const fleet = cards(engine.state, HUMAN, "fixture.human.cruiser", "hand")[0];
+    fleet.zone = "support";
+    fleet.faceDown = false;
 
     answerUntil(engine, () => engine.state.phase === "conflict" && Boolean(engine.state.pending?.options.some((option) => option.id === "declare-war")));
     must(play(engine, engine.state.pending!.chooserSeat, "declare-war"));
@@ -43,6 +46,9 @@ describe("Phase 3 war and capture", () => {
     expect(loc).toBeTruthy();
     must(play(engine, engine.state.pending!.chooserSeat, loc!.id));
 
+    answerUntil(engine, () => engine.state.phase === "action" && engine.state.pending?.chooserSeat === HUMAN);
+    // R1 p. 38 Won: the conflict needs support, even when nobody opposes it.
+    must(play(engine, HUMAN, engine.state.pending!.options.find((option) => option.id.startsWith(`support:${fleet.id}:`))!.id));
     answerUntil(engine, () => outpost.controllerSeat === HUMAN || engine.state.turn > 8);
     expect(outpost.controllerSeat).toBe(HUMAN);
     expect(outpost.capturedFromSeat).toBe(NARN);

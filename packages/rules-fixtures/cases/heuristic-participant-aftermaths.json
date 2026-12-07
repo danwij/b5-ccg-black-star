@@ -19845,7 +19845,12 @@
         {
           "op": "set",
           "path": "state.conflicts[id=later-ability-income].automaticOpposition",
-          "value": "${ps.support}"
+          "value": {
+            "$add": [
+              "${ps.support}",
+              -1
+            ]
+          }
         },
         {
           "op": "set",
@@ -19880,7 +19885,12 @@
         {
           "op": "set",
           "path": "state.conflicts[id=later-ability-income].automaticOpposition",
-          "value": "${ps3.support}"
+          "value": {
+            "$add": [
+              "${ps3.support}",
+              -1
+            ]
+          }
         },
         {
           "op": "invoke",

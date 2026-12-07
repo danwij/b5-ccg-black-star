@@ -8658,15 +8658,9 @@ export class Engine {
     // Preserve the measured contributions, including the initiator, for comparisons.
     conflict.resolvedSupportBySeat=this.supportProviders(conflict);
     conflict.contested = this.conflictIsContested(conflict,opposingParticipants);
-    // Uncontested war: initiator succeeds without requiring committed force (POL03/POL04).
-    if (conflict.war && !conflict.contested) {
-      conflict.won = true;
-      conflict.rewardThresholdMet = true;
-    } else {
-      conflict.won = support > opposition;
-      const margin = support - opposition;
-      conflict.rewardThresholdMet = conflict.won && (conflict.rewardMargin === null || margin >= conflict.rewardMargin);
-    }
+    // R1 p. 38 Won: a war conflict also needs more support than opposition (R2:p21:e3).
+    conflict.won = support > opposition;
+    conflict.rewardThresholdMet = conflict.won && (conflict.rewardMargin === null || support - opposition >= conflict.rewardMargin);
     if(!conflict.declarationBlankedAtReveal&&getBehavior(conflict.behaviorId)?.conflict?.councilPolicy==="expelled"&&!conflict.commitments.some(e=>e.role==="support"&&e.seatId!==conflict.initiatorSeat&&this.activeIsaMembers().includes(e.seatId)&&!!e.cardActionId&&conflict.actionRoundSupportActions?.includes(e.cardActionId)&&actionActive(this.state,e.cardActionId)&&this.state.instances[e.instanceId]?.entryGeneration===e.entryGeneration)){conflict.won=false;conflict.rewardThresholdMet=false;}
     if(this.forcedCommitmentLoss(conflict)){conflict.won=false;conflict.rewardThresholdMet=false;}
     if (conflictBehavior?.failUnlessInitiatorSupportedWithPsi) {
@@ -17014,8 +17008,8 @@ export class Engine {
       if(opposing){const branch=new Engine(q.state.matchId,q.state.manifest,[],1,q.deps,cloneMatchData(q.state));branch.replacementPlanningActor=observer;branch.state.pending=null;branch.participate(opposing.seat,opposing.option.id);
         branch.replacementFollowupBranches(opposing.seat,1,done=>{const p=done.knownTransferOpportunities(observer,false,false,true,false).find(p=>p.id===c.id);if(p)contested={probability:.5,margin:p.margin,requiredMargin:p.requiredMargin,power:p.power,rating:p.rating};});}
       const before=baselinePower;q.conflictRewardContextId=c.id;if(source&&ops.length)q.applyOps(c.initiatorSeat,source,ops,[c.targetCardId??c.targetFactionSeat??observer]);if(q.state.pending)continue;
-      if(warAgenda){const forecast=q.state.conflicts.find(v=>v.id===c.id)!;forecast.support=strength.support+capacity;forecast.opposition=strength.opposition+Math.ceil(opposition*0.5);forecast.contested=q.conflictIsContested(forecast);forecast.won=forecast.war&&!forecast.contested||forecast.support>forecast.opposition;q.applyWarAgendaRewards(forecast);if(q.state.pending)continue;}
-      out.push({id:c.id,seatId:c.initiatorSeat,influenceCost:0,margin:committedOnly&&c.war&&!q.conflictIsContested(c)?Math.max(strength.requiredMargin,strength.support-strength.opposition):strength.support-strength.opposition+capacity-Math.ceil(opposition*0.5),requiredMargin:strength.requiredMargin,power:q.opportunityPowerDelta(before),rating:q.opportunityRatingDelta(before),contested,currentMargin});
+      if(warAgenda){const forecast=q.state.conflicts.find(v=>v.id===c.id)!;forecast.support=strength.support+capacity;forecast.opposition=strength.opposition+Math.ceil(opposition*0.5);forecast.contested=q.conflictIsContested(forecast);forecast.won=forecast.support>forecast.opposition;q.applyWarAgendaRewards(forecast);if(q.state.pending)continue;}
+      out.push({id:c.id,seatId:c.initiatorSeat,influenceCost:0,margin:strength.support-strength.opposition+capacity-Math.ceil(opposition*0.5),requiredMargin:strength.requiredMargin,power:q.opportunityPowerDelta(before),rating:q.opportunityRatingDelta(before),contested,currentMargin});
     }catch{/* Unsupported transfer reward. */}
     if(publicActions)for(const seat of activeFactions(this.state))for(const source of controlled(this.state,seat.seatId).filter(c=>this.canTransferToBabylon(seat.seatId,c)).slice(0,4))try{
       const q=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state));q.replacementPlanningActor=seat.seatId;q.state.pending=null;const before=baselinePower;q.resolveAction(seat.seatId,`babylon-transfer:${source.id}`,false);if(q.state.pending)continue;
