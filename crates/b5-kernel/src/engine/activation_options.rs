@@ -4178,10 +4178,6 @@ impl Engine {
                 "paidAbilityDevelopmentPreviews",
             )?;
             guard(
-                safe && flag(activated.blank_participant_weapons),
-                "weaponSuppressionPreviews",
-            )?;
-            guard(
                 activated.rotate_ability_cost.is_some(),
                 "abilityPaymentPreview",
             )?;
@@ -4635,6 +4631,12 @@ impl Engine {
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("developmentChoices".to_owned(), Value::Array(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.weapon_suppression_previews(actor, card, 0.0, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("weaponSuppression".to_owned(), json!(quotes));
         }
         if !self.context.offers_only
             && let Some(development) = self.ability_development_preview(actor, card, None)?

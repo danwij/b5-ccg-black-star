@@ -1151,11 +1151,6 @@ fields
             .clone()
             .unwrap_or_else(|| "default".to_owned());
         let generation = card.entry_generation;
-        // `weaponSuppressionPreviews`
-        guard(
-            flag(activated.blank_participant_weapons) && self.public_development_quote_safe(),
-            "weaponSuppressionPreviews",
-        )?;
         let mut listed = Vec::with_capacity(options.len());
         for (id, label) in &options {
             let label = if super::activation_options::sniper_activation(&activated) {
@@ -1208,6 +1203,11 @@ fields
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("recoveryChoices".to_owned(), recovery);
+            }
+            if let Some(quotes) = self.weapon_suppression_previews(actor, card, 0.0, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("weaponSuppression".to_owned(), json!(quotes));
             }
             listed.push(option);
         }
