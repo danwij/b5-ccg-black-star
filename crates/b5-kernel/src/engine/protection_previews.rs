@@ -221,8 +221,35 @@ pub(super) fn integral(value: Value) -> Value {
     }
 }
 
+/// Each recruit before beside the same card after (a future card by definition).
+fn recruit_changes(before: &[Value], after: &[Value]) -> Vec<Value> {
+    let future = |v: &Value| v.get("future").and_then(Value::as_bool) == Some(true);
+    let card_key = |v: &Value, key: &str| v.get("card").and_then(|c| c.get(key)).cloned();
+    before
+        .iter()
+        .map(|b| {
+            let key = if future(b) { "definitionId" } else { "viewRef" };
+            let a = after.iter().find(|a| future(a) == future(b) && card_key(a, key) == card_key(b, key));
+            let mut row = Map::new();
+            row.insert("card".to_owned(), b.get("card").cloned().unwrap_or(Value::Null));
+            for (name, source, value) in [
+                ("beforeCost", "cost", Some(b)),
+                ("afterCost", "cost", a),
+                ("beforePrice", "price", Some(b)),
+                ("afterPrice", "price", a),
+            ] {
+                if let Some(v) = value.and_then(|v| v.get(source)) {
+                    row.insert(name.to_owned(), v.clone());
+                }
+            }
+            row.insert("future".to_owned(), json!(future(b)));
+            Value::Object(row)
+        })
+        .collect()
+}
+
 impl Engine {
-    // ts: Engine.economyProtectionPreviews, Counterintelligence (Quadrant 14's construction is a stop)
+    // ts: Engine.economyProtectionPreviews
     /// `None` is `undefined`.
     pub(crate) fn economy_protection_previews(
         &self,
@@ -238,10 +265,6 @@ impl Engine {
         };
         if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
             return Ok(None);
-        }
-        if kind == "construction" {
-            // planningRecruitments with fleet types and future definitions is not translated.
-            return Err(EngineError::Unsupported("economyProtectionPreviews: construction"));
         }
         match self.measure_economy_protection(actor, source, target_id, kind) {
             Err(EngineError::Rejected(_)) => Ok(None),
@@ -260,6 +283,29 @@ impl Engine {
         let hand = source.zone == ZoneName::Hand;
         let power = initial.opportunity_power()?;
         let before = initial.control_measure(actor, true)?;
+        let construction = kind == "construction";
+        let knowledge = if construction { Some(self.imperial_quote_deck_knowledge(actor, &initial)?) } else { None };
+        let mut definitions: Vec<String> = Vec::new();
+        if let Some(remaining) = knowledge.as_ref().filter(|k| k.composition_exact).and_then(|k| k.remaining.as_ref()) {
+            for entry in remaining {
+                if self.content.definition(&entry.definition_id).is_some_and(|d| d.primary_type == CardType::Fleet) {
+                    definitions.push(entry.definition_id.clone());
+                }
+            }
+        }
+        if definitions.len() > 24 {
+            definitions.clear();
+        }
+        let recruits = if construction {
+            initial.planning_recruitment_quotes(actor, &[CardType::Fleet], &definitions)?
+        } else {
+            Vec::new()
+        };
+        let knowledge_value = match &knowledge {
+            Some(knowledge) => Some(serde_json::to_value(knowledge)
+                .map_err(|error| EngineError::Unrepresentable(format!("deck knowledge: {error}")))?),
+            None => None,
+        };
         let card = initial.instance(&source.id)?.clone();
         let payer = faction(&initial.state, actor)?;
         let spent = payer.applied_influence - payer.temporary_influence;
@@ -305,21 +351,25 @@ impl Engine {
                 if !settled.shared_activation_available(actor, &active, choice)? {
                     return Ok(());
                 }
-                let mut targets = Vec::new();
-                for conflict in &settled.state.conflicts {
-                    if targets.len() >= 8 {
-                        break;
-                    }
-                    if !conflict.face_down
-                        && target_id.is_none_or(|id| conflict.id == id)
-                        && settled.activation_target_legal(actor, &active, supported(choice)?, None, Some(&conflict.id))?
-                    {
-                        targets.push(conflict.id.clone());
+                let mut targets: Vec<Option<String>> = Vec::new();
+                if construction {
+                    targets.push(None);
+                } else {
+                    for conflict in &settled.state.conflicts {
+                        if targets.len() >= 8 {
+                            break;
+                        }
+                        if !conflict.face_down
+                            && target_id.is_none_or(|id| conflict.id == id)
+                            && settled.activation_target_legal(actor, &active, supported(choice)?, None, Some(&conflict.id))?
+                        {
+                            targets.push(Some(conflict.id.clone()));
+                        }
                     }
                 }
                 for target in targets {
                     let mut native = settled.what_if_world(actor);
-                    native.finish_activate(actor, &source.id, Some(&target), choice, None)?;
+                    native.finish_activate(actor, &source.id, target.as_deref(), choice, None)?;
                     let mut completed = false;
                     native.replacement_followup_branches(actor, 1, &mut |done, _| {
                         completed = true;
@@ -351,16 +401,26 @@ impl Engine {
                             entry.insert("sponsorRef".to_owned(), json!(sponsor));
                         }
                         entry.insert("rotationRefs".to_owned(), json!(rotations));
-                        entry.insert("targetRef".to_owned(), json!(target));
+                        if let Some(target) = &target {
+                            entry.insert("targetRef".to_owned(), json!(target));
+                        }
                         entry.insert("influenceCost".to_owned(),
                             json!((seat.applied_influence - seat.temporary_influence - spent).max(0)));
                         entry.insert("recurring".to_owned(), json!(hand));
                         entry.insert("power".to_owned(), json!(done.opportunity_power_delta(&power)?));
                         entry.insert("rating".to_owned(), json!(done.opportunity_rating_delta(&power)?));
-                        for (key, value) in measured_control_delta(&before, &after, &target) {
+                        for (key, value) in measured_control_delta(&before, &after, target.as_deref().unwrap_or(&source.id)) {
                             entry.insert(key, value);
                         }
-                        entry.insert("recruits".to_owned(), json!([]));
+                        let next = if construction {
+                            done.planning_recruitment_quotes(actor, &[CardType::Fleet], &definitions)?
+                        } else {
+                            Vec::new()
+                        };
+                        entry.insert("recruits".to_owned(), json!(recruit_changes(&recruits, &next)));
+                        if let Some(knowledge) = &knowledge_value {
+                            entry.insert("knowledge".to_owned(), knowledge.clone());
+                        }
                         out.push(Value::Object(entry));
                         Ok(())
                     })?;
