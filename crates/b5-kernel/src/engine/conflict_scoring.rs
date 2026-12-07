@@ -2049,6 +2049,9 @@ impl Engine {
         if self.pending_flow() == Some("conflict-verdict") {
             return Ok(());
         }
+        if self.prompt_participant_tensions(id, None)? {
+            return Ok(());
+        }
         self.apply_scheduled_conflict_marks(id)?;
         if !truthy(self.conflict(id)?.contingency_responses_done) {
             let card = self.conflict(id)?.card_instance_id.clone();
@@ -2885,13 +2888,90 @@ impl Engine {
                 }
             }
         }
-        let conflict = self.conflict(id)?;
-        guard(
-            !blanked
-                && !truthy(conflict.participant_tension_offered)
-                && self.printed_conflict_is(id, |c| truthy(c.participant_tension_offer))?,
-            "promptParticipantTensions",
-        )
+        let _ = blanked;
+        Ok(())
+    }
+
+    // ts: Engine.promptParticipantTensions
+    fn prompt_participant_tensions(&mut self, id: &str, remaining: Option<Vec<String>>) -> EngineResult<bool> {
+        let remaining = match remaining {
+            Some(remaining) => remaining,
+            None => {
+                let conflict = self.conflict(id)?;
+                if truthy(conflict.participant_tension_offered) || conflict.won.is_none()
+                    || conflict.status == ConflictStateStatus::Canceled
+                    || truthy(conflict.declaration_blanked_at_reveal)
+                    || !self.printed_conflict_is(id, |c| truthy(c.participant_tension_offer))?
+                {
+                    return Ok(false);
+                }
+                let initiator = self.political_race(faction(&self.state, &conflict.initiator_seat)?);
+                let mut seats = Vec::new();
+                for seat in self.turn_order() {
+                    if self.resolution_participant_entries(conflict).iter().any(|entry| entry.seat_id == seat)
+                        && self.political_race(faction(&self.state, &seat)?) != initiator
+                    {
+                        seats.push(seat);
+                    }
+                }
+                self.conflict_mut(id)?.participant_tension_offered = Some(true);
+                seats
+            }
+        };
+        let Some((actor, queue)) = remaining.split_first() else { return Ok(false) };
+        let source = self.conflict(id)?.card_instance_id.clone();
+        let mut data = json!({
+            "chooserSeat": actor, "kind": "list", "optional": true, "visibility": "public",
+            "prompt": "Increase your tension toward the initiator by one?",
+            "publicPrompt": format!("{} may increase tension toward the initiator.", self.name(actor)),
+            "options": [{"id": "decline", "label": "Keep current tension"}, {"id": "raise", "label": "Increase tension by one"}],
+            "min": 1, "max": 1,
+        });
+        if let (Some(source), Some(fields)) = (source, data.as_object_mut()) {
+            fields.insert("questionSourceId".to_owned(), json!(source));
+        }
+        let choice = self.choice(data, literal(json!({"flow": "participant-tension-benefit", "conflictId": id, "queue": queue}))?)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.resolveOption, the participant-tension-benefit flow
+    pub(crate) fn finish_participant_tension(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let id = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let live = self.state.conflicts.iter().find(|c| c.id == id).is_some_and(|conflict| {
+            conflict.won.is_some() && self.resolution_participant_entries(conflict).iter().any(|entry| entry.seat_id == actor)
+        });
+        if !live {
+            return Err(EngineError::Rejected("That participant tension opportunity changed.".to_owned()));
+        }
+        match option {
+            "raise" => {
+                let initiator = self.conflict(&id)?.initiator_seat.clone();
+                let key = tension_key(
+                    &self.political_race(faction(&self.state, actor)?),
+                    &self.political_race(faction(&self.state, &initiator)?),
+                );
+                let before = self.tension_toward_seat(actor, &initiator)?;
+                self.with_conflict_benefit(&id, |engine| {
+                    let start = engine.state.change_log.len();
+                    let after = engine.set_tension(&key, before + 1.0, Some(&initiator))?;
+                    engine.record_tension_change(&key, after as f64 - before)?;
+                    let changes: Vec<_> = engine.state.change_log.iter().skip(start).map(|c| (c.id.clone(), c.amount)).collect();
+                    for (change, amount) in changes {
+                        engine.record_benefit(json!({"kind":"directedChange","seatId":actor,"amount":amount,"ruleEffectId":change}))?;
+                    }
+                    Ok(())
+                })?;
+            }
+            "decline" => {}
+            _ => return Err(EngineError::Rejected("Choose an offered tension option.".to_owned())),
+        }
+        let queue: Vec<String> = pending.resume.get("queue").and_then(Value::as_array)
+            .map(|q| q.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default();
+        if !self.prompt_participant_tensions(&id, Some(queue))? {
+            self.continue_resolved_conflict(&id)?;
+        }
+        Ok(())
     }
 
     fn blackmail_options(&self, conflict: &ConflictState) -> EngineResult<Vec<Value>> {
