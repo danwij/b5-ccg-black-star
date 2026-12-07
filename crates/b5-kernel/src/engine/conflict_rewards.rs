@@ -2014,6 +2014,7 @@ impl Engine {
                             || kind == "scheduleEconomy"
                             || kind == "reduceAllFromSelectedPsi"
                             || kind == "enhancementUltimatum"
+                            || kind == "rotateAmbassador"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
@@ -3922,6 +3923,13 @@ impl Engine {
                 }
                 self.draw_for_effect(&seat, source_id, amount()?)?;
                 Ok(())
+            }
+            "rotateAmbassador" => {
+                let ambassador = self.ambassador_card(faction(&self.state, actor)?)
+                    .filter(|card| !card.rotated && !card.neutralized)
+                    .map(|card| card.id.clone())
+                    .ok_or_else(|| EngineError::Rejected("Your ambassador must be ready to rotate.".to_owned()))?;
+                self.mark_rotated_for_cost(&ambassador)
             }
             "joinIsa" => {
                 if !self.state.isa.exists {

@@ -54,7 +54,7 @@ fn strength(options: &[(Value, String)], prefix: &str) -> f64 {
 
 impl Engine {
     // ts: Engine.agendaDeclarationCost
-    fn agenda_declaration_cost(&self, source: &CardInstance) -> EngineResult<f64> {
+    pub(super) fn agenda_declaration_cost(&self, source: &CardInstance) -> EngineResult<f64> {
         let base = self
             .behavior(source)?
             .and_then(|b| b.agenda.as_ref().and_then(|a| a.declaration_conflict.as_ref()).map(|d| d.cost.0))
