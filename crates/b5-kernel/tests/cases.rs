@@ -649,6 +649,8 @@ struct Run<'s> {
     live_conflicts: HashMap<String, (String, String)>,
     /// Live beginCardAction results reference the creating slot's source-action record by ID.
     live_source_actions: HashMap<String, (String, String)>,
+    /// Bindings of a live `getBehavior`: TypeScript shares the catalog object, a copy here cannot.
+    live_behaviors: HashSet<String>,
     saved: HashMap<String, Value>,
     result: Value,
     serial: u64,
@@ -1481,7 +1483,12 @@ impl Run<'_> {
                 self.command(&actor, "submitChoice", json!({"decisionId": decision, "optionIds": options}), field("allowError") == Value::Bool(true), id)?;
             }
             "set" | "delete" => {
-                let mut parts = self.segments(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
+                let path = step.get("path").and_then(Value::as_str).unwrap_or_default();
+                let root = path.strip_prefix('$').map(|rest| rest.split(['.', '[']).next().unwrap_or(rest));
+                if root.is_some_and(|name| self.live_behaviors.contains(name)) {
+                    return unsupported("`set` on a live behavior");
+                }
+                let mut parts = self.segments(path)?;
                 let Some(last) = parts.pop() else { return failed("empty path") };
                 let value = if op == "set" { Some(self.substitute(&field("value"))?) } else { None };
                 let parent = self.target(&parts)?;
@@ -2190,6 +2197,9 @@ impl Run<'_> {
             } else {
                 None
             };
+            if function == "card-behaviors.getBehavior" && step.get("live") == Some(&Value::Bool(true)) {
+                self.live_behaviors.insert(name.to_owned());
+            }
             self.bind_value(name.to_owned(), result);
             if let Some(id) = live_action_id {
                 self.live_source_actions.insert(name.to_owned(), (self.current.clone(), id));
@@ -3009,7 +3019,7 @@ fn run_file(shared: &mut Shared, name: &str, case: &Value, mut targets: Option<&
             continue;
         }
         let mut run = Run {
-            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(),
+            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_behaviors: HashSet::new(),
             saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
         };
         let mut stop = None;
