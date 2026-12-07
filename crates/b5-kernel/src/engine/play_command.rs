@@ -610,11 +610,22 @@ impl Engine {
                 .iter()
                 .find(|conflict| conflict.id == *id)
                 .ok_or(EngineError::Invariant("a conflict is missing"))?;
-            options.push(json!({
+            let mut option = json!({
                 "id": id,
                 "conflictId": id,
                 "label": self.conflict_title(conflict, actor)?,
-            }));
+            });
+            let source = self.instance(card_id)?;
+            let quotes = match self.ready_action_control_previews(actor, source, Some(id))? {
+                Some(quotes) => Some(quotes),
+                None => self.event_control_previews(actor, source, Some(id))?,
+            };
+            if let Some(quotes) = quotes
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("contextualControl".to_owned(), json!(quotes));
+            }
+            options.push(option);
         }
         let name = self.name(actor);
         self.prompt_event_target(
@@ -777,6 +788,11 @@ impl Engine {
                     js::number_to_string(cost)
                 ),
             });
+            if let Some(quotes) = self.ready_action_control_previews(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("contextualControl".to_owned(), json!(quotes));
+            }
             if self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.emergency-repairs")
                 && let Some(quotes) = self.emergency_repair_quotes(actor, card, event, Some(id))?
                 && let Some(fields) = option.as_object_mut() {
@@ -892,14 +908,8 @@ impl Engine {
         let Some(behavior) = self.behavior(card)? else {
             return Ok(());
         };
-        // ts: the target options' contextualControl is readyActionControlPreviews, which only
-        // these two cards fill; Pain, Gestalt and the Drakh Entire leave it undefined here.
-        guard(
-            matches!(behavior.id.as_str(), "event.hour-of-the-wolf" | "character.shal-mayan")
-                && self.context.planning_actor.is_none()
-                && self.public_development_quote_safe(),
-            "readyActionControlPreviews",
-        )?;
+        // The target options' contextualControl is readyActionControlPreviews, attached by the
+        // prompts; Pain, Gestalt and the Drakh Entire leave it undefined here.
         let Some(event) = behavior.event.as_ref() else {
             return Ok(());
         };

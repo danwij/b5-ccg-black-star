@@ -5,6 +5,7 @@ use super::{
     casualty_aftermath::CasualtyChoice,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, safe_integer},
+    protection_previews::integral,
 };
 use crate::model::{CardInstance, ConflictState, MarkName, ShadowOrVorlon};
 use serde_json::{Map, Value, json};
@@ -257,5 +258,103 @@ impl Engine {
             }));
         }
         Ok(Some(Value::Array(out)))
+    }
+}
+
+impl Engine {
+    /// `promotion` of `aftermathDevelopmentPreviews`: a support character's promotion price, if any.
+    fn development_promotion(&self, card: &CardInstance) -> EngineResult<Option<i64>> {
+        let definition = self.def(card)?;
+        if card.zone != crate::model::ZoneName::Support
+            || definition.printed_cost.is_none()
+            || definition.undefined_influence_cost == Some(true)
+            || self.promotion_restriction(card)? && !self.promotion_permission(card)?
+        {
+            return Ok(None);
+        }
+        let seat = faction(&self.state, &card.controller_seat)?;
+        let price = (self.promotion_cost(seat, card, None)?
+            - self.optional_sponsor_savings(seat, card, crate::model::SponsorOrPromote::Promote)?).max(0.0);
+        Ok(Some(safe_integer(price, "aftermathDevelopment: a promotion price")?))
+    }
+
+    // ts: Engine.aftermathDevelopmentPreviews
+    pub(crate) fn aftermath_development_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        conflict: &ConflictState,
+        selected: Option<&str>,
+    ) -> EngineResult<Option<Value>> {
+        let behavior = self.behavior(source)?;
+        if !behavior.as_ref().is_some_and(|behavior| matches!(behavior.id.as_str(),
+            "aftermath.amb-int-dip-1" | "aftermath.amb-int-2" | "aftermath.debt-of-gratitude" | "aftermath.approval-of-the-grey"))
+            || !self.public_development_quote_safe()
+            || !self.aftermath_legal(actor, &source.id, &conflict.id)?
+        {
+            return Ok(None);
+        }
+        let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_ref()) else {
+            return Ok(None);
+        };
+        let target_kind = super::sponsor_costs::js_name(&effect.target).unwrap_or_else(|| "none".to_owned());
+        let targets: Vec<String> = self.aftermath_targets(actor, conflict, &target_kind, effect.require_bold_trait.as_deref(), Some(effect))?
+            .into_iter().filter(|id| selected.is_none_or(|chosen| chosen == id)).collect();
+        let mut out = Vec::new();
+        let measured = (|| -> EngineResult<()> {
+            let mut initial = self.planning_world(actor)?;
+            initial.context.planning_actor = None;
+            let before = initial.replacement_features()?;
+            for id in targets {
+                let mut q = initial.what_if_world(actor);
+                let Some(host) = q.state.instances.get(&id).filter(|host| !host.face_down) else { continue };
+                let old_zone = host.zone;
+                let old_promotion = q.development_promotion(host)?;
+                let definition = q.def(host)?;
+                let mut abilities = Vec::new();
+                for ability in super::participation::ABILITIES {
+                    abilities.push((ability, q.reader().pre_damage_ability(host, &definition, ability, &[])?));
+                }
+                let spent = q.paid_influence(actor)?;
+                let walked = q.finish_aftermath_play(actor, &source.id, &conflict.id, std::slice::from_ref(&id), CasualtyChoice::default())
+                    .and_then(|()| q.replacement_followup_branches(actor, 1, &mut |settled, _| {
+                        let Some(target) = settled.state.instances.get(&id).filter(|card| settled.in_play(card)) else {
+                            return Ok(());
+                        };
+                        let definition = settled.def(target)?;
+                        let mut changes = Vec::new();
+                        for (ability, value) in &abilities {
+                            let after = settled.reader().pre_damage_ability(target, &definition, *ability, &[])?;
+                            changes.push(json!({"ability": ability, "amount": after - value}));
+                        }
+                        let mut row = Map::new();
+                        row.insert("targetRef".to_owned(), json!(id));
+                        row.insert("recipientSeat".to_owned(), json!(target.controller_seat));
+                        row.insert("influenceCost".to_owned(), json!((settled.paid_influence(actor)? - spent).max(0)));
+                        row.insert("abilityChanges".to_owned(), json!(changes));
+                        if let Some(price) = old_promotion {
+                            row.insert("promotionBefore".to_owned(), json!(price));
+                        }
+                        if let Some(price) = settled.development_promotion(target)? {
+                            row.insert("promotionAfter".to_owned(), json!(price));
+                        }
+                        row.insert("promoted".to_owned(), json!(old_zone == crate::model::ZoneName::Support
+                            && target.zone == crate::model::ZoneName::InnerCircle));
+                        row.insert("outcome".to_owned(), json!(settled.replacement_outcome(&before, &[], actor, None)?));
+                        out.push(integral(Value::Object(row)));
+                        Ok(())
+                    }));
+                match walked {
+                    Ok(()) | Err(EngineError::Rejected(_)) => {}
+                    Err(other) => return Err(other),
+                }
+            }
+            Ok(())
+        })();
+        match measured {
+            Ok(()) => Ok(Some(Value::Array(out))),
+            Err(EngineError::Rejected(_)) => Ok(None),
+            Err(other) => Err(other),
+        }
     }
 }

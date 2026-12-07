@@ -366,6 +366,7 @@ impl Engine {
         self.apply_character_outcome_rewards(id)?;
         self.settle_location_rebellion(id)?;
         self.settle_agitation(id)?;
+        self.settle_euphrates(id)?;
         match inspection {
             Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard) => self.begin_telepathic_scan(id)?,
             Some(ConflictBehaviorInspectionReward::MatchingInplayHandDiscard) => self.begin_underutilized_review(id)?,
@@ -444,6 +445,150 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.civicMembers
+    fn civic_members(&self, endpoint: &str) -> Vec<String> {
+        active_factions(&self.state).filter(|seat| self.political_race(seat) == endpoint).map(|seat| seat.seat_id.clone()).collect()
+    }
+
+    // ts: Engine.civicEndpoints
+    fn civic_endpoints(&self) -> Vec<String> {
+        let mut endpoints: Vec<String> = active_factions(&self.state).map(|seat| self.political_race(seat)).collect();
+        endpoints.sort();
+        endpoints.dedup();
+        endpoints
+    }
+
+    // ts: Engine.euphratesCounterparts
+    pub(crate) fn euphrates_counterparts(&self, id: &str) -> EngineResult<Vec<String>> {
+        let conflict = self.conflict(id)?;
+        let target = conflict.target_faction_seat.as_deref().ok_or(EngineError::Invariant("Euphrates without a target faction"))?;
+        let other = if faction(&self.state, target)?.race == "Narn" { "Centauri" } else { "Narn" };
+        let mut endpoints = Vec::new();
+        for endpoint in self.civic_endpoints() {
+            let first = self.civic_members(&endpoint).into_iter().next();
+            if let Some(first) = first && faction(&self.state, &first)?.race == other {
+                endpoints.push(endpoint);
+            }
+        }
+        Ok(endpoints)
+    }
+
+    // ts: Engine.civicTension
+    fn civic_tension(&mut self, from: &str, to: &str, amount: i64, actor: &str) -> EngineResult<()> {
+        if from == to {
+            return Ok(());
+        }
+        let key = super::sponsor_costs::tension_key(from, to);
+        let before = self.state.tensions.get(&key).copied().unwrap_or(2);
+        let start = self.state.change_log.len();
+        let after = self.set_tension(&key, (before + amount) as f64, Some(actor))?;
+        self.record_tension_change(&key, (after - before) as f64)?;
+        let changes: Vec<_> = self.state.change_log.iter().skip(start).map(|change| (change.id.clone(), change.amount)).collect();
+        for (id, amount) in changes {
+            self.record_benefit(json!({"kind":"directedChange","seatId":actor,"amount":amount,"ruleEffectId":id}))?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyCivicOutcome, Euphrates Treaty
+    pub(crate) fn settle_euphrates(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if truthy(conflict.civic_reward_done) || truthy(conflict.declaration_blanked_at_reveal)
+            || conflict.status == ConflictStateStatus::Canceled || conflict.won.is_none()
+            || !conflict.card_instance_id.as_deref().is_some_and(|id| self.state.instances.contains_key(id))
+            || !self.printed_conflict_is(id, |rule| {
+                rule.civic_outcome == Some(crate::model::ConflictBehaviorCivicOutcome::Euphrates)
+            })?
+        {
+            return Ok(());
+        }
+        if conflict.civic_counterpart.is_none() {
+            let options = self.euphrates_counterparts(id)?;
+            if options.len() > 1 {
+                return Ok(());
+            }
+            let fallback = || -> EngineResult<String> {
+                let target = conflict.target_faction_seat.as_deref().unwrap_or_default();
+                Ok(if faction(&self.state, target)?.race == "Narn" { "Centauri" } else { "Narn" }.to_owned())
+            };
+            let chosen = match options.into_iter().next() {
+                Some(option) => option,
+                None => fallback()?,
+            };
+            self.conflict_mut(id)?.civic_counterpart = Some(chosen);
+        }
+        self.conflict_mut(id)?.civic_reward_done = Some(true);
+        let conflict = self.conflict(id)?;
+        let source = conflict.card_instance_id.clone().unwrap_or_default();
+        let margin = conflict.support - conflict.opposition;
+        let won = conflict.won == Some(true);
+        let target = conflict.civic_targets.as_ref().and_then(|targets| targets.first().cloned());
+        let other = conflict.civic_counterpart.clone();
+        let actor = conflict.initiator_seat.clone();
+        self.with_conflict_benefit(id, |engine| {
+            let (Some(target), Some(other)) = (target, other) else { return Ok(()) };
+            engine.civic_tension(&target, &other, -1, &actor)?;
+            engine.civic_tension(&other, &target, -1, &actor)?;
+            let amount = 1 + margin.abs().div_euclid(10);
+            for recipient in engine.civic_members(if won { &target } else { &other }) {
+                let gain = literal(json!({"op":"gainInfluence","amount":amount}))?;
+                engine.apply_ops(&recipient, &source, &[gain], &[])?;
+            }
+            Ok(())
+        })
+    }
+
+    // ts: Engine.promptCivicCounterpart
+    pub(crate) fn prompt_civic_counterpart(&mut self, id: &str) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        if !self.printed_conflict_is(id, |rule| rule.civic_outcome == Some(crate::model::ConflictBehaviorCivicOutcome::Euphrates))?
+            || truthy(conflict.civic_reward_done) || truthy(conflict.declaration_blanked_at_reveal)
+            || conflict.status != ConflictStateStatus::Resolved
+        {
+            return Ok(false);
+        }
+        let options = self.euphrates_counterparts(id)?;
+        let conflict = self.conflict(id)?;
+        if conflict.civic_counterpart.is_none() && options.len() > 1 {
+            let initiator = conflict.initiator_seat.clone();
+            let source = conflict.card_instance_id.clone();
+            let mut listed = Vec::new();
+            for option in &options {
+                let first = self.civic_members(option).into_iter().next().unwrap_or_default();
+                listed.push(json!({"id": option, "label": self.name(&first)}));
+            }
+            let mut data = json!({
+                "chooserSeat": initiator, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Choose the other civil-war faction for Euphrates Treaty.",
+                "publicPrompt": format!("{} is choosing the treaty counterpart.", self.name(&initiator)),
+                "options": listed, "min": 1, "max": 1,
+            });
+            if let (Some(source), Some(fields)) = (source, data.as_object_mut()) {
+                fields.insert("questionSourceId".to_owned(), json!(source));
+            }
+            let choice = self.choice(data, literal(json!({"flow": "civic-counterpart", "conflictId": id, "turn": self.state.turn}))?)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        self.settle_euphrates(id)?;
+        Ok(false)
+    }
+
+    // ts: Engine.resolveOption, the civic-counterpart flow
+    pub(crate) fn finish_civic_counterpart(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let id = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let live = self.current_resolving()?.is_some_and(|c| {
+            c.id == id && c.status == ConflictStateStatus::Resolved && c.initiator_seat == actor
+        }) && pending.resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
+            && self.euphrates_counterparts(&id)?.iter().any(|endpoint| endpoint == option);
+        if !live {
+            return Err(EngineError::Rejected("That counterpart changed.".to_owned()));
+        }
+        self.conflict_mut(&id)?.civic_counterpart = Some(option.to_owned());
+        self.settle_euphrates(&id)?;
+        self.continue_resolved_conflict(&id)
+    }
+
     // ts: Engine.applyConflictCardRewards, Sponsor Rebels
     fn settle_location_rebellion(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
@@ -519,7 +664,8 @@ impl Engine {
                 rule.continuity_policy.is_some(),
                 "applyConflictCardRewards: an agenda victory conflict",
             )?;
-            guard(rule.civic_outcome.is_some_and(|kind| kind != crate::model::ConflictBehaviorCivicOutcome::Agitation),
+            guard(rule.civic_outcome.is_some_and(|kind| !matches!(kind,
+                    crate::model::ConflictBehaviorCivicOutcome::Agitation | crate::model::ConflictBehaviorCivicOutcome::Euphrates)),
                 "applyCivicOutcome")?;
             guard(
                 rule.resolution_policy.is_some() && won,
@@ -1045,7 +1191,9 @@ impl Engine {
             && let Some(card) = self.state.instances.get(target)
             && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
         {
+            let discarded = self.def(card)?.name.clone();
             self.remove_instance(target, ZoneName::Discard)?;
+            self.log("public", &format!("{discarded} is discarded ({name})."), None)?;
         }
         if is_won && let Some(per) = positive(rule.reduce_unrest_per_win_margin) {
             let steps = (margin / per).floor();

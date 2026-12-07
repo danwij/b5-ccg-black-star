@@ -179,8 +179,8 @@ impl Engine {
                 }
                 capacities.push(json!({
                     "seatId": seat.seat_id,
-                    "support": support_total,
-                    "oppose": oppose_total,
+                    "support": number(support_total)?,
+                    "oppose": number(oppose_total)?,
                 }));
             }
             margins.push(json!({
@@ -191,11 +191,11 @@ impl Engine {
             }));
         }
         let threats = if attacks { self.attack_threats(&conflicts, false)? } else { Vec::new() };
-        let features = self.opportunity_power()?.into_iter().map(|row| json!({
+        let features = self.opportunity_power()?.into_iter().map(|row| Ok(json!({
             "seatId": row.seat_id,
-            "power": row.power,
+            "power": number(row.power)?,
             "blocked": row.blocked,
-        })).collect::<Vec<_>>();
+        }))).collect::<EngineResult<Vec<_>>>()?;
         let assets = controlled(&self.state.instances, actor)
             .filter(|card| card_in_play(card))
             .map(|card| json!({
@@ -208,14 +208,14 @@ impl Engine {
             .map_err(|_| EngineError::Invariant("controlMeasure attack packet count"))?;
         self.state.next_serial = self.state.next_serial.checked_add(packet_count)
             .ok_or(EngineError::Invariant("controlMeasure attack packet serial"))?;
-        let threats = threats.into_iter().map(|threat| json!({
+        let threats = threats.into_iter().map(|threat| Ok(json!({
             "key": threat.key,
             "attackerRef": threat.attacker,
             "targetRef": threat.target,
             "seatId": threat.seat_id,
-            "damage": threat.damage,
+            "damage": number(threat.damage)?,
             "neutralized": threat.neutralized,
-        })).collect::<Vec<_>>();
+        }))).collect::<EngineResult<Vec<_>>>()?;
         Ok(json!({
             "features": features,
             "margins": margins,

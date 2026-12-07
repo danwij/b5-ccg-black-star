@@ -135,6 +135,16 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                     }
                 }
             }
+            // `B5_SELFPLAY_OPTIONS_AT=n` prints the option IDs offered at decision n, for parity triage.
+            if std::env::var("B5_SELFPLAY_OPTIONS_AT").ok().and_then(|n| n.parse::<usize>().ok()) == Some(played.decisions) {
+                let ids: Vec<&str> = observation.pointer("/pending/decision/options").and_then(Value::as_array).into_iter().flatten()
+                    .filter_map(|option| option.get("id").and_then(Value::as_str)).collect();
+                eprintln!("options at {}: {ids:?}", played.decisions);
+                if let Ok(path) = std::env::var("B5_SELFPLAY_OPTIONS_OUT") {
+                    fs::write(path, observation.pointer("/pending/decision/options").map(Value::to_string).unwrap_or_default())
+                        .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+                }
+            }
             let packet = engine.capture_public_state_from(&seat, &observation)?;
             let mut input = AgentInput::new(observation);
             input.remembered_events = input.observation.get("log").cloned().unwrap_or_else(|| json!([]));
@@ -232,8 +242,17 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
         let command: MatchCommand = serde_json::from_value(command)?;
         let snapshot = options.discover.then(|| engine.clone());
         engine.discovery_reset();
+        let events_before = engine.state.events.len();
         match engine.apply(&seat, &command) {
-            Ok(result) if result.ok => played.decisions += 1,
+            Ok(result) if result.ok => {
+                // `B5_SELFPLAY_EVENTS_AT=n` prints the public events decision n added, for parity triage.
+                if std::env::var("B5_SELFPLAY_EVENTS_AT").ok().and_then(|n| n.parse::<usize>().ok()) == Some(played.decisions) {
+                    for event in engine.state.events.iter().skip(events_before) {
+                        eprintln!("  {} {} {}", event.sequence, event.r#type, event.summary);
+                    }
+                }
+                played.decisions += 1;
+            }
             Ok(result) => {
                 let message = result.error.map(|error| error.message).unwrap_or_default();
                 eprintln!("rejected at decision {}: {shown}", played.decisions);

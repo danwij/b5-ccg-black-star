@@ -1796,6 +1796,15 @@ impl Engine {
         {
             option.insert("nextConflictPlan".to_owned(), plan);
         }
+        if !self.context.offers_only {
+            let quotes = match self.ready_action_control_previews(actor, card, None)? {
+                Some(quotes) => Some(quotes),
+                None => self.event_control_previews(actor, card, None)?,
+            };
+            if let Some(quotes) = quotes {
+                option.insert("contextualControl".to_owned(), json!(quotes));
+            }
+        }
         option.insert("influenceCost".to_owned(), json!(JsNumber::from(low)));
         if !self.context.offers_only && behavior.id == "event.emergency-repairs"
             && let Some(quotes) = self.emergency_repair_quotes(actor, card, event, None)?
