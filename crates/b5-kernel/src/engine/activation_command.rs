@@ -1197,10 +1197,10 @@ fields
             return self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None, None);
         }
         let checkpoint = self.context.command_checkpoint.as_deref().cloned()
-            .unwrap_or_else(|| self.state.clone());
+            .unwrap_or_else(|| (*self.state).clone());
         let result = self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None, None);
         if matches!(&result, Err(EngineError::Unsupported(_))) {
-            self.state = checkpoint;
+            *self.state = checkpoint;
         }
         result
     }
@@ -2611,12 +2611,12 @@ fields
             EngineError::Rejected("That racial tension destination changed.".to_owned())
         })?;
         let checkpoint = self.context.command_checkpoint.as_deref().cloned()
-            .unwrap_or_else(|| self.state.clone());
+            .unwrap_or_else(|| (*self.state).clone());
         let result = self.finish_activate_with_destination(
             actor, source, None, &activated, None, None, None, Some(destination),
         );
         if matches!(&result, Err(EngineError::Unsupported(_))) {
-            self.state = checkpoint;
+            *self.state = checkpoint;
         }
         result
     }

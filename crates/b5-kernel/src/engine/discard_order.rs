@@ -514,7 +514,7 @@ impl Engine {
         }
         let version = self.state.version;
         let receipts = std::mem::take(&mut self.state.receipts);
-        self.state = (*frame.checkpoint).clone();
+        *self.state = (*frame.checkpoint).clone();
         // A new state object has no performer records.
         self.offers = NativeOffers::default();
         let actor = frame.actor.clone();

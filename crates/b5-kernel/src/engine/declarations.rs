@@ -2008,7 +2008,7 @@ impl Engine {
             let result = candidate.finish_host_tool(actor, pending, option);
             if matches!(&result, Err(EngineError::Unsupported(_))) {
                 if let Some(checkpoint) = self.context.command_checkpoint.as_deref() {
-                    self.state = checkpoint.clone();
+                    *self.state = checkpoint.clone();
                 }
             } else {
                 *self = candidate;

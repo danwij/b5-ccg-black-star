@@ -763,10 +763,10 @@ impl Engine {
                 .filter(|ability| super::activation_options::master_lost_rotation(ability))
                 .ok_or(EngineError::Unsupported("activated-mark-payment: changed source"))?;
             let checkpoint = self.context.command_checkpoint.as_deref().cloned()
-                .unwrap_or_else(|| self.state.clone());
+                .unwrap_or_else(|| (*self.state).clone());
             let result = self.finish_activate_with(actor,&source,Some(target),ability,None,None,Some(holder));
             if matches!(&result,Err(EngineError::Unsupported(_))) {
-                self.state = checkpoint;
+                *self.state = checkpoint;
             }
             return result;
         }

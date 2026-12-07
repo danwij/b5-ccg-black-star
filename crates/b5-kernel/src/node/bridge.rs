@@ -129,7 +129,7 @@ pub(super) fn apply(handle: u32, actor: &str, command: &str) -> String {
                     ("state".to_owned(), next),
                     ("views".to_owned(), Value::Object(views)),
                 ]));
-                *state = engine.state;
+                *state = *engine.state;
                 *offers = engine.offers;
                 answer
             }
