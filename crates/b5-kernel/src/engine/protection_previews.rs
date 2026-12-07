@@ -209,14 +209,17 @@ pub(super) fn measured_control_delta(before: &Value, after: &Value, target: &str
 /// option fields expect.
 pub(super) fn integral(value: Value) -> Value {
     match value {
-        Value::Number(number) if number.is_f64() => match number.as_f64() {
-            Some(float) if float.fract() == 0.0 && float.abs() < 9_007_199_254_740_992.0 => json!(float as i64),
-            _ => Value::Number(number),
+        Value::Number(number) => match number.as_f64().filter(|_| number.is_f64())
+            .and_then(|float| crate::model::JsNumber(float).to_safe_integer())
+        {
+            Some(whole) => json!(whole),
+            None => Value::Number(number),
         },
         Value::Array(items) => Value::Array(items.into_iter().map(integral).collect()),
         Value::Object(fields) => Value::Object(fields.into_iter().map(|(key, value)| (key, integral(value))).collect()),
-        other => other,
+        other @ (Value::Null | Value::Bool(_) | Value::String(_)) => other,
     }
+}
 }
 
 impl Engine {
