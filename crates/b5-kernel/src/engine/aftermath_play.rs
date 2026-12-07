@@ -416,7 +416,6 @@ impl Engine {
         guard(
             truthy(effect.walkabout)
                 || truthy(effect.led_astray)
-                || truthy(effect.unity_tokens)
                 || truthy(effect.sanctuary)
                 || truthy(effect.unauthorized_scan)
                 || truthy(effect.red_tape),
@@ -1254,13 +1253,54 @@ impl Engine {
                 })?,
             }))?;
             self.instance_mut(card_id)?.aftermath_origin = Some(Box::new(origin));
-            if let Some(host) = targets
+        }
+        if truthy(effect.unity_tokens) {
+            self.count_unity_tokens(card_id, conflict_id)?;
+        }
+        if remains
+            && let Some(host) = targets
                 .first()
                 .filter(|id| self.state.instances.contains_key(*id))
+        {
+            self.check_neutralization(host)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.finishAftermathPlay, unityTokens: one per supporting race and Non-Aligned species
+    fn count_unity_tokens(&mut self, card_id: &str, conflict_id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(conflict_id)?;
+        let mut supporters = Vec::new();
+        for entry in &conflict.commitments {
+            if entry.role != crate::model::CommitmentRole::Support
+                || !super::helpers::action_active(&self.state, entry.card_action_id.as_deref())
             {
-                self.check_neutralization(host)?;
+                continue;
+            }
+            if let Some(card) = self.state.instances.get(&entry.instance_id)
+                && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+            {
+                supporters.push(card);
             }
         }
+        let mut races: Vec<String> = Vec::new();
+        for card in &supporters {
+            for race in self.reader().effective_loyalties(card, &*self.def(card)?)?.into_iter().flatten() {
+                if !race.is_empty() && race != "Neutral" && !races.contains(&race) {
+                    races.push(race);
+                }
+            }
+        }
+        let mut species = 0;
+        for name in self.non_aligned_species() {
+            let mut member = false;
+            for card in &supporters {
+                member |= self.is_species_member(card, name)?;
+            }
+            species += i64::from(member);
+        }
+        let count = super::helpers::length_i64(races.len(), "unity tokens")? + species;
+        self.instance_mut(card_id)?.effect_counters.get_or_insert_default().insert("unity".to_owned(), count)?;
         Ok(())
     }
 
