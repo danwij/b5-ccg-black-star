@@ -1735,6 +1735,7 @@ impl Engine {
                     | "event-conflict-retarget"
                     | "hand-inspection"
                     | "conflict-verdict-choice"
+                    | "income-veto"
                     | "retain-top-entry"
                     | "typed-hand-discard"
                     | "inspected-hand-entry"
@@ -2383,6 +2384,9 @@ impl Engine {
             }
             Some("typed-hand-discard") => {
                 return self.finish_typed_hand_discard(actor, &option, pending);
+            }
+            Some("income-veto") => {
+                return self.answer_income_veto(actor, pending, &option);
             }
             Some("conflict-verdict-choice") => {
                 return self.answer_deep_scan_verdict(actor, pending, &option);

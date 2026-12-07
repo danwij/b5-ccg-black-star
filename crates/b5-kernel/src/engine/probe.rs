@@ -5226,7 +5226,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
 
 impl Engine {
     // ts: Engine.incomeVetoSources
-    fn income_veto_sources(
+    pub(crate) fn income_veto_sources(
         &self,
         conflict: &ConflictState,
     ) -> Result<Vec<&CardInstance>, EngineError> {
