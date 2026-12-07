@@ -1326,8 +1326,7 @@ impl Engine {
         let power = |seat: &FactionState| self.power_of(seat);
         let majority_margin = state.manifest.major_margin as f64;
         for &seat in &active {
-            if state.shadow_war
-                || !seat.standard_victory_eligible
+            if !seat.standard_victory_eligible
                 || self.victory_check_blocked(seat)?
                 || ignored(&seat.seat_id, &seat.seat_id)
             {
@@ -1384,7 +1383,8 @@ impl Engine {
                         }
                     }
                 }
-                if major || !self.standard_victory_blocked(seat)? {
+                // R1 p. 5: the Shadow War bars Standard Victory only.
+                if major || !state.shadow_war && !self.standard_victory_blocked(seat)? {
                     winners.push(winner(
                         &seat.seat_id,
                         if major { "major-margin" } else { "standard" },

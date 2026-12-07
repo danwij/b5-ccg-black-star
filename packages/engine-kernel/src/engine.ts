@@ -10746,14 +10746,15 @@ export class Engine {
     const ignored=(actor:string,target:string)=>this.activeTurnRules("ignore-player-power").some(effect=>effect.actorSeat===actor && effect.targetSeat===target)||actor!==target&&this.responseSources("power-supreme").some(c=>c.controllerSeat===target);
     const rivals=(seat:FactionState)=>active.filter(other=>other.seatId!==seat.seatId && !ignored(seat.seatId,other.seatId));
     for (const seat of active) {
-      if (this.state.shadowWar || !seat.standardVictoryEligible || this.victoryCheckBlocked(seat) || ignored(seat.seatId,seat.seatId)) continue;
+      if (!seat.standardVictoryEligible || this.victoryCheckBlocked(seat) || ignored(seat.seatId,seat.seatId)) continue;
       const seatPower = ignored(seat.seatId,seat.seatId)?0:power(seat);
       const thresholds=controlled(this.state,seat.seatId).filter(card=>this.inPlay(card) && !this.hostTextBlanked(card)).map(card=>this.behavior(card)?.character?.victoryThresholds).filter((value):value is {standard:number;major:number;margin:number}=>Boolean(value));
       const minimum = thresholds.length?Math.min(...thresholds.map(value=>value.standard)):this.state.manifest.victoryPower - seat.thresholdReduction;
       const ahead = rivals(seat).every((other) => seatPower > power(other) - seat.thresholdReduction);
       if (seatPower >= minimum && ahead) {
         const major = thresholds.length?thresholds.some(value=>seatPower>=value.major && rivals(seat).every(other=>seatPower>=power(other)+value.margin)):rivals(seat).every((other) => seatPower >= power(other) + this.state.manifest.majorMargin);
-        if (major || !this.standardVictoryBlocked(seat)) winners.push({ seatId: seat.seatId, method: major ? "major-margin" : "standard" });
+        // R1 p. 5: the Shadow War bars Standard Victory only.
+        if (major || !this.state.shadowWar && !this.standardVictoryBlocked(seat)) winners.push({ seatId: seat.seatId, method: major ? "major-margin" : "standard" });
       }
     }
     if (this.effectiveBabylonInfluence() >= 20 && !this.state.shadowWar) {
