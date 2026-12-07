@@ -43,6 +43,41 @@ impl ReplaceOptions {
     }
 }
 
+/// The `opts` a replacement prompt's resume keeps, as TypeScript stores them.
+fn opts_record(opts: &ReplaceOptions) -> Value {
+    let mut record = serde_json::Map::new();
+    record.insert("free".to_owned(), json!(opts.free));
+    record.insert("transferMarks".to_owned(), json!(opts.transfer_marks));
+    if opts.permission == Some(ReplacePermission::Expendable) {
+        record.insert("permission".to_owned(), json!("expendable"));
+    }
+    if let Some(source) = &opts.expendable_source {
+        record.insert("expendableSource".to_owned(), json!({"id": source.id, "generation": source.generation}));
+    }
+    Value::Object(record)
+}
+
+fn opts_from_record(record: Option<&Value>) -> EngineResult<ReplaceOptions> {
+    let flag = |key: &str| record.and_then(|r| r.get(key)).and_then(Value::as_bool) == Some(true);
+    let permission = match record.and_then(|r| r.get("permission")).and_then(Value::as_str) {
+        None => None,
+        Some("expendable") => Some(ReplacePermission::Expendable),
+        Some(_) => return unsupported("finishReplacementDiscard: another permission"),
+    };
+    let expendable_source = record
+        .and_then(|r| r.get("expendableSource"))
+        .map(|source| serde_json::from_value(source.clone()))
+        .transpose()
+        .map_err(|error| EngineError::Unrepresentable(format!("an expendable source: {error}")))?;
+    Ok(ReplaceOptions {
+        free: flag("free"),
+        transfer_marks: flag("transferMarks"),
+        permission,
+        expendable_source,
+        ..ReplaceOptions::default()
+    })
+}
+
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
 }
@@ -763,7 +798,7 @@ impl Engine {
         actor: &str,
         target_id: &str,
         replacement_id: &str,
-        free: bool,
+        opts: &ReplaceOptions,
         cost: f64,
         candidates: &[(String, i64, String)],
     ) -> EngineResult<()> {
@@ -780,7 +815,7 @@ impl Engine {
             "flow":"replacement-discard-cost","targetId":target_id,"replacementId":replacement_id,
             "targetGeneration":self.instance(target_id)?.entry_generation,
             "replacementGeneration":self.instance(replacement_id)?.entry_generation,
-            "opts":{"free":free},"entries":entries,
+            "opts":opts_record(opts),"entries":entries,
         }))?;
         let choice = self.choice(serde_json::json!({
             "questionSourceId":replacement_id,"chooserSeat":actor,"kind":"list","optional":false,
@@ -821,9 +856,9 @@ impl Engine {
                     .ok_or_else(|| EngineError::Rejected("Choose offered discard costs.".to_owned()))
             })
             .collect::<EngineResult<Vec<_>>>()?;
-        let free = resume("opts").and_then(|opts| opts.get("free")).and_then(Value::as_bool) == Some(true);
+        let opts = opts_from_record(resume("opts"))?;
         self.context.replacement_cost_discards = Some(discards);
-        let result = self.finish_replace(actor, target, replacement, &ReplaceOptions::menu(free));
+        let result = self.finish_replace(actor, target, replacement, &opts);
         self.context.replacement_cost_discards = None;
         result
     }
@@ -911,7 +946,7 @@ impl Engine {
             if !self.can_free_replace(target, replacement)? {
                 return rejected("That free replace is not available.");
             }
-        } else if !self.can_named_replace(target, replacement)? {
+        } else if !free && !self.can_named_replace(target, replacement)? {
             return rejected("That replace is not legal.");
         }
         if !self.in_play(target)
@@ -973,7 +1008,7 @@ impl Engine {
             }
             let Some(chosen) = &discards else {
                 return self.prompt_replacement_discard(
-                    actor, target_id, replacement_id, free, discard_cost, &candidates,
+                    actor, target_id, replacement_id, opts, discard_cost, &candidates,
                 );
             };
             let distinct: std::collections::BTreeSet<&str> =
