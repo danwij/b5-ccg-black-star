@@ -13,12 +13,13 @@ use crate::model::{
     PendingChoice, ShadowOrVorlon, ZoneName,
 };
 use EventBehaviorSelection::{
-    AmbassadorOffers, NewlySponsored, SameConflictFleets, SevereDamage, ThreeAreOne, Weapons,
+    AboveItAll, AmbassadorOffers, CheatFate, CoordinatedFire, DiplomaticAdjustments, NewlySponsored,
+    SameConflictFleets, SevereDamage, ThreeAreOne, Weapons,
 };
 
-/// The modes translated here; the rest keep named stops.
+/// The modes translated here; coordinated fire keeps named stops.
 fn translated(mode: EventBehaviorSelection) -> bool {
-    matches!(mode, AmbassadorOffers | NewlySponsored | SameConflictFleets | SevereDamage | ThreeAreOne | Weapons)
+    mode != CoordinatedFire
 }
 
 /// `token.slice(0, token.lastIndexOf("#"))` and the index after it.
@@ -40,6 +41,13 @@ fn mode_name(mode: EventBehaviorSelection) -> String {
 
 fn whole(value: f64) -> EngineResult<i64> {
     super::helpers::safe_integer(value, "an event selection amount")
+}
+
+fn selection_resume(source_id: &str, plan: &Value, stage: &str) -> EngineResult<Map<String, Value>> {
+    literal(json!({
+        "flow": "event-selection", "instanceId": source_id, "plan": plan,
+        "questionSourceAnnounced": false, "stage": stage,
+    }))
 }
 
 fn mark_of(offer: ShadowOrVorlon) -> MarkName {
@@ -149,8 +157,39 @@ impl Engine {
             .entry("actor")
             .or_insert_with(|| json!(actor));
         let announced = mode == AmbassadorOffers;
-        if !announced {
-            return self.prompt_selection_targets(actor, source_id, mode, plan, available);
+        match mode {
+            CheatFate => return self.prompt_cheat_fate(actor, source_id, plan),
+            DiplomaticAdjustments => return self.prompt_diplomatic_adjustments(actor, source_id, plan),
+            AboveItAll if plan.get("conflictId").is_none() => {
+                let options: Vec<Value> = self
+                    .above_conflicts()
+                    .into_iter()
+                    .map(|conflict| Ok(json!({"id": conflict.id, "label": self.conflict_title(conflict, actor)?})))
+                    .collect::<EngineResult<_>>()?;
+                let resume = selection_resume(source_id, &plan, "above-conflict")?;
+                let choice = self.choice(
+                    json!({
+                        "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                        "prompt": "Choose a conflict you may support.",
+                        "publicPrompt": format!("{} is choosing a conflict.", self.name(actor)),
+                        "options": options, "min": 1, "max": 1,
+                    }),
+                    resume,
+                )?;
+                self.prompt(choice);
+                return Ok(());
+            }
+            AboveItAll => {
+                let id = plan.get("conflictId").and_then(Value::as_str).unwrap_or_default();
+                if !self.above_conflicts().iter().any(|conflict| conflict.id == id) {
+                    return rejected("That conflict is no longer eligible.");
+                }
+                return self.prompt_selection_targets(actor, source_id, mode, plan, available);
+            }
+            AmbassadorOffers => {}
+            CoordinatedFire | NewlySponsored | SameConflictFleets | SevereDamage | ThreeAreOne | Weapons => {
+                return self.prompt_selection_targets(actor, source_id, mode, plan, available);
+            }
         }
         let offered = strings(plan.get("offeredSeats"));
         let next = active_factions(&self.state)
@@ -225,12 +264,7 @@ impl Engine {
         plan: Value,
         available: f64,
     ) -> EngineResult<()> {
-        let resume = |stage: &str| -> EngineResult<Map<String, Value>> {
-            literal(json!({
-                "flow": "event-selection", "instanceId": source_id, "plan": plan,
-                "questionSourceAnnounced": false, "stage": stage,
-            }))
-        };
+        let resume = |stage: &str| selection_resume(source_id, &plan, stage);
         if mode == SevereDamage && plan.get("amount").is_none() {
             let options: Vec<Value> = (0..=whole(available)?)
                 .map(|amount| json!({"id": amount.to_string(), "label": format!("Apply {amount} influence")}))
@@ -250,7 +284,12 @@ impl Engine {
         let source = self.instance(source_id)?;
         let source_name = self.def(source)?.name.clone();
         let mut options = Vec::new();
+        let above = plan.get("conflictId").and_then(Value::as_str)
+            .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id));
         for card in self.event_selection_cards(actor, source)? {
+            if mode == AboveItAll && !above.is_some_and(|conflict| self.supports_side(card, conflict, actor)) {
+                continue;
+            }
             let label = if card.face_down { "Face-down card".to_owned() } else { self.def(card)?.name.clone() };
             if mode == SevereDamage {
                 for index in 1..=card.severe_damage {
@@ -258,7 +297,9 @@ impl Engine {
                 }
                 continue;
             }
-            let suffix = if mode == NewlySponsored {
+            let suffix = if mode == AboveItAll {
+                ": apply 1 influence".to_owned()
+            } else if mode == NewlySponsored {
                 ": apply 4 influence".to_owned()
             } else if mode == Weapons {
                 format!(
@@ -279,7 +320,9 @@ impl Engine {
             None
         };
         let min = count.unwrap_or(if mode == SameConflictFleets { 2 } else { 0 });
-        let max = count.unwrap_or(if mode == NewlySponsored {
+        let max = count.unwrap_or(if mode == AboveItAll {
+            options.len().min(usize::try_from(whole(available)?).unwrap_or(0))
+        } else if mode == NewlySponsored {
             options.len().min(usize::try_from(whole((available / 4.0).floor())?).unwrap_or(0))
         } else {
             options.len()
@@ -352,6 +395,35 @@ impl Engine {
                 push_offered(&mut plan, actor)?;
                 self.prompt_event_selection(&event_actor, &instance_id, Some(plan))
             }
+            Some("above-conflict") => {
+                let id = option_ids.first().cloned().unwrap_or_default();
+                plan_fields(&mut plan)?.insert("conflictId".to_owned(), json!(id));
+                self.prompt_event_selection(&event_actor, &instance_id, Some(plan))
+            }
+            Some("destiny-source") => {
+                let id = option_ids.first().cloned().unwrap_or_default();
+                plan_fields(&mut plan)?.insert("destinyId".to_owned(), json!(id));
+                self.prompt_event_selection(&event_actor, &instance_id, Some(plan))
+            }
+            Some("destiny-amount") => {
+                let amount: f64 = option_ids.first().and_then(|id| id.parse().ok()).unwrap_or(f64::NAN);
+                plan_fields(&mut plan)?.insert("destinyAmount".to_owned(), number(amount)?);
+                self.prompt_event_selection(&event_actor, &instance_id, Some(plan))
+            }
+            Some("diplomacy") => {
+                let key = resume.get("field").and_then(Value::as_str).unwrap_or("undefined").to_owned();
+                if !self.event_diplomatic_fields(actor)?.contains(&key) {
+                    return rejected("That tension rating changed.");
+                }
+                let amount: f64 = option_ids.first().and_then(|id| id.parse().ok()).unwrap_or(f64::NAN);
+                let fields = plan_fields(&mut plan)?;
+                let deltas = fields.entry("deltas").or_insert_with(|| json!({}));
+                deltas
+                    .as_object_mut()
+                    .ok_or(EngineError::Invariant("event selection: deltas"))?
+                    .insert(key, number(amount)?);
+                self.prompt_event_selection(actor, &instance_id, Some(plan))
+            }
             Some("payment") => {
                 let amount: f64 = option_ids
                     .first()
@@ -397,6 +469,21 @@ impl Engine {
                 &mode.map(mode_name).unwrap_or_default(),
             ));
         };
+        if mode == DiplomaticAdjustments {
+            let fields = self.event_diplomatic_fields(actor)?;
+            let deltas = plan.get("deltas").and_then(Value::as_object);
+            if deltas.map_or(0, Map::len) != fields.len()
+                || fields.iter().any(|key| {
+                    !deltas.and_then(|d| d.get(key)).and_then(Value::as_f64).is_some_and(|v| v == -1.0 || v == 0.0 || v == 1.0)
+                })
+            {
+                return rejected("Complete each diplomatic adjustment.");
+            }
+            return Ok(0.0);
+        }
+        if mode == CheatFate {
+            return self.validate_cheat_fate(actor, plan, &ids);
+        }
         if mode != AmbassadorOffers {
             return self.validate_selection_targets(actor, source, plan, mode, &ids);
         }
@@ -446,6 +533,19 @@ impl Engine {
             }
         }
         match mode {
+            AboveItAll => {
+                let conflict = plan.get("conflictId").and_then(Value::as_str)
+                    .and_then(|id| self.above_conflicts().into_iter().find(|conflict| conflict.id == id));
+                let Some(conflict) = conflict else {
+                    return rejected("Choose your supporters in the selected conflict.");
+                };
+                for id in &ids {
+                    if !self.supports_side(self.instance(id)?, conflict, actor) {
+                        return rejected("Choose your supporters in the selected conflict.");
+                    }
+                }
+                Ok(ids.len() as f64)
+            }
             ThreeAreOne => {
                 if ids.len() != 3 {
                     return rejected("Choose exactly three of your characters.");
@@ -477,8 +577,7 @@ impl Engine {
                 }
                 Ok(total)
             }
-            AmbassadorOffers | SevereDamage | EventBehaviorSelection::AboveItAll | EventBehaviorSelection::CoordinatedFire
-            | EventBehaviorSelection::DiplomaticAdjustments | EventBehaviorSelection::CheatFate => {
+            AmbassadorOffers | SevereDamage | CoordinatedFire | DiplomaticAdjustments | CheatFate => {
                 let amount = plan.get("amount").and_then(Value::as_f64).unwrap_or(f64::NAN);
                 let available: i64 = cards.iter().map(|card| card.severe_damage).sum();
                 if amount.fract() != 0.0 || amount < 0.0
@@ -547,9 +646,8 @@ impl Engine {
                     let op = literal(json!({"op": "discardEnhancementReversibly"}))?;
                     self.apply_ops(actor, source_id, &[op], &[id])?;
                 }
-                AmbassadorOffers | NewlySponsored | SevereDamage | ThreeAreOne | EventBehaviorSelection::AboveItAll
-                | EventBehaviorSelection::CoordinatedFire | EventBehaviorSelection::DiplomaticAdjustments
-                | EventBehaviorSelection::CheatFate => {
+                AmbassadorOffers | NewlySponsored | SevereDamage | ThreeAreOne | AboveItAll | CoordinatedFire
+                | DiplomaticAdjustments | CheatFate => {
                     let target = self.instance(&id)?;
                     if target.rotated || target.neutralized {
                         continue;
@@ -588,8 +686,20 @@ impl Engine {
                 &mode.map(mode_name).unwrap_or_default(),
             ));
         };
-        if mode != AmbassadorOffers {
-            return self.apply_selection_targets(actor, source_id, mode, strings(plan.get("ids")));
+        match mode {
+            AboveItAll => {
+                let conflict = plan.get("conflictId").and_then(Value::as_str).map(str::to_owned);
+                for id in strings(plan.get("ids")) {
+                    self.add_above_policy(actor, source_id, &id, conflict.as_deref())?;
+                }
+                return Ok(());
+            }
+            CheatFate => return self.apply_cheat_fate(actor, source_id, plan),
+            DiplomaticAdjustments => return self.apply_diplomatic_adjustments(actor, source_id, plan),
+            AmbassadorOffers => {}
+            CoordinatedFire | NewlySponsored | SameConflictFleets | SevereDamage | ThreeAreOne | Weapons => {
+                return self.apply_selection_targets(actor, source_id, mode, strings(plan.get("ids")));
+            }
         }
         let offer = self.ambassador_offer_mark(&source)?;
         let mark = mark_of(offer);
@@ -623,6 +733,277 @@ impl Engine {
                 let op = if offer == ShadowOrVorlon::Shadow { "gainShadowInfluence" } else { "gainVorlonInfluence" };
                 let gain = literal(json!({"op": op, "amount": number(gained)?}))?;
                 self.apply_ops(actor, source_id, &[gain], &[])?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.aboveConflicts
+    fn above_conflicts(&self) -> Vec<&crate::model::ConflictState> {
+        self.state.conflicts.iter()
+            .filter(|conflict| conflict.status == ConflictStateStatus::Initiated && conflict.multi_side)
+            .collect()
+    }
+
+    // ts: Engine.supportsSide
+    fn supports_side(&self, card: &CardInstance, conflict: &crate::model::ConflictState, seat: &str) -> bool {
+        self.resolution_participant_entries(conflict).iter().any(|entry| {
+            entry.instance_id == card.id
+                && entry.role == CommitmentRole::Support
+                && (if entry.side_seat.is_empty() { conflict.initiator_seat.as_str() } else { entry.side_seat.as_str() }) == seat
+        })
+    }
+
+    // ts: Engine.addParticipationEventPolicy, for Above It All
+    fn add_above_policy(&mut self, actor: &str, source_id: &str, target_id: &str, conflict_id: Option<&str>) -> EngineResult<()> {
+        let id = format!("participation-policy-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let generation = self.state.instances.get(target_id).map(|card| card.entry_generation);
+        let mut policy = json!({"id": id, "kind": "above-it-all", "actorSeat": actor, "turn": self.state.turn,
+            "sourceId": source_id, "targetId": target_id});
+        if let Some(fields) = policy.as_object_mut() {
+            if let Some(generation) = generation {
+                fields.insert("generation".to_owned(), json!(generation));
+            }
+            if let Some(conflict) = conflict_id {
+                fields.insert("conflictId".to_owned(), json!(conflict));
+            }
+        }
+        self.state.participation_policies.get_or_insert_default().push(literal(policy)?);
+        self.record_benefit(json!({"kind": "participationEffect", "seatId": actor, "amount": 1, "ruleEffectId": id}))
+    }
+
+    // ts: Engine.requiredPurgeAmount
+    fn required_purge(&self, base: f64) -> EngineResult<f64> {
+        self.fate_awaits_guard()?;
+        Ok(base.max(0.0))
+    }
+
+    // ts: Engine.eventDiplomaticFields
+    fn event_diplomatic_fields(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let seat = faction(&self.state, actor)?;
+        let (race, id) = (format!("{}->", seat.race), format!("{}->", seat.faction_id));
+        let mut keys: Vec<String> = self.state.tensions.keys()
+            .filter(|key| key.starts_with(&race) || key.starts_with(&id))
+            .cloned()
+            .collect();
+        keys.sort();
+        Ok(std::iter::once("unrest".to_owned()).chain(keys).collect())
+    }
+
+    fn own_characters(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let mut ids = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card) && self.def(card)?.primary_type == CardType::Character {
+                ids.push(card.id.clone());
+            }
+        }
+        Ok(ids)
+    }
+
+    /// ts: the cheat-fate branch of `promptEventSelection`.
+    fn prompt_cheat_fate(&mut self, actor: &str, source_id: &str, mut plan: Value) -> EngineResult<()> {
+        let characters = self.own_characters(actor)?;
+        let required = self.required_purge(1.0)?;
+        let Some(destiny) = plan.get("destinyId").and_then(Value::as_str).map(str::to_owned) else {
+            let mut options = vec![json!({"id": "none", "label": "Purge no marks"})];
+            for id in &characters {
+                let card = self.instance(id)?;
+                if let Some(generations) = plan_fields(&mut plan)?.get_mut("generations").and_then(Value::as_object_mut) {
+                    generations.insert(id.clone(), json!(card.entry_generation));
+                }
+                if self.simple_purgeable_total(card, MarkName::Destiny)? >= required && !self.purge_mark_blocked(MarkName::Destiny)? {
+                    options.push(json!({"id": id, "label": self.def(card)?.name}));
+                }
+            }
+            let choice = self.choice(
+                json!({
+                    "chooserSeat": actor, "kind": "target", "optional": false, "visibility": "public",
+                    "prompt": "Choose your character whose Destiny marks may be purged, or purge none.",
+                    "publicPrompt": format!("{} is choosing a Destiny source.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                selection_resume(source_id, &plan, "destiny-source")?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
+        };
+        let Some(amount) = plan.get("destinyAmount").and_then(Value::as_f64) else {
+            let host = self.state.instances.get(&destiny).filter(|host| {
+                characters.contains(&host.id)
+                    && plan.get("generations").and_then(|g| g.get(&host.id)).and_then(Value::as_i64) == Some(host.entry_generation)
+            });
+            let maximum = match host {
+                Some(host) if !self.purge_mark_blocked(MarkName::Destiny)? => self.mark_total(host, MarkName::Destiny)?,
+                _ => 0.0,
+            };
+            let steps = whole((maximum / required).floor())?;
+            let options: Vec<Value> = (0..=steps)
+                .map(|n| {
+                    let amount = n as f64 * required;
+                    Ok(json!({"id": crate::model::js::number_to_string(amount),
+                        "label": format!("Purge {} Destiny marks; up to {} Doom marks",
+                            crate::model::js::number_to_string(amount), crate::model::js::number_to_string(2.0 * amount))}))
+                })
+                .collect::<EngineResult<_>>()?;
+            let choice = self.choice(
+                json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "How many Destiny marks will you purge?",
+                    "publicPrompt": format!("{} is choosing a purge quantity.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                selection_resume(source_id, &plan, "destiny-amount")?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
+        };
+        let mut options = Vec::new();
+        if !self.purge_mark_blocked(MarkName::Doom)? {
+            for id in &characters {
+                let card = self.instance(id)?;
+                let name = self.def(card)?.name.clone();
+                for index in 1..=whole(self.mark_total(card, MarkName::Doom)?)? {
+                    options.push(json!({"id": format!("{id}#{index}"), "label": format!("{name}: Doom mark {index}")}));
+                }
+            }
+        }
+        let max = options.len().min(usize::try_from(whole(2.0 * amount)?).unwrap_or(0));
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "target", "optional": false, "visibility": "public",
+                "prompt": format!("Choose up to {} Doom marks to purge.", crate::model::js::number_to_string(2.0 * amount)),
+                "publicPrompt": format!("{} is allocating Doom purges.", self.name(actor)),
+                "options": options, "min": 0, "max": max,
+            }),
+            selection_resume(source_id, &plan, "targets")?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    /// ts: the cheat-fate branch of `validateEventSelection`.
+    fn validate_cheat_fate(&self, actor: &str, plan: &Value, ids: &[String]) -> EngineResult<f64> {
+        let own = |id: &str| -> EngineResult<Option<&CardInstance>> {
+            let Some(card) = self.state.instances.get(id) else { return Ok(None) };
+            Ok((card.controller_seat == actor && self.in_play(card)
+                && self.def(card)?.primary_type == CardType::Character
+                && plan.get("generations").and_then(|g| g.get(id)).and_then(Value::as_i64) == Some(card.entry_generation))
+                .then_some(card))
+        };
+        let count = plan.get("destinyAmount").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        let host = own(plan.get("destinyId").and_then(Value::as_str).unwrap_or_default())?;
+        let destiny_short = match host {
+            Some(host) => self.purge_mark_blocked(MarkName::Destiny)? || self.mark_total(host, MarkName::Destiny)? < count,
+            None => true,
+        };
+        let destiny_required = self.required_purge(1.0)?;
+        let doom_required = self.required_purge(1.0)?;
+        if count.fract() != 0.0 || count < 0.0
+            || (count > 0.0 && destiny_short)
+            || count % destiny_required != 0.0
+            || ids.len() as f64 % doom_required != 0.0
+            || ids.len() as f64 > 2.0 * count
+        {
+            return rejected("That Destiny payment changed.");
+        }
+        if !ids.is_empty() && self.purge_mark_blocked(MarkName::Doom)? {
+            return rejected("Doom marks cannot be purged.");
+        }
+        for token in ids {
+            let (id, index) = split_token(token);
+            let Some(card) = own(id)? else { return rejected("That Doom mark changed.") };
+            let doom = self.mark_total(card, MarkName::Doom)?;
+            if !index.parse::<i64>().is_ok_and(|n| n >= 1 && n as f64 <= doom) {
+                return rejected("That Doom mark changed.");
+            }
+        }
+        Ok(0.0)
+    }
+
+    /// ts: the cheat-fate branch of `applyEventSelection`.
+    fn apply_cheat_fate(&mut self, actor: &str, source_id: &str, plan: &Value) -> EngineResult<()> {
+        let amount = plan.get("destinyAmount").and_then(Value::as_f64).unwrap_or(0.0);
+        if amount != 0.0 {
+            let destiny = plan.get("destinyId").and_then(Value::as_str).unwrap_or_default().to_owned();
+            let op = literal(json!({"op": "purgeMark", "mark": "destiny", "amount": number(amount)?, "exactQuantity": true}))?;
+            self.apply_ops(actor, source_id, &[op], &[destiny])?;
+        }
+        let mut amounts: Vec<(String, i64)> = Vec::new();
+        for token in strings(plan.get("ids")) {
+            let id = split_token(&token).0.to_owned();
+            match amounts.iter_mut().find(|(seen, _)| *seen == id) {
+                Some((_, amount)) => *amount += 1,
+                None => amounts.push((id, 1)),
+            }
+        }
+        for (id, amount) in amounts {
+            let op = literal(json!({"op": "purgeMark", "mark": "doom", "amount": amount, "exactQuantity": true}))?;
+            self.apply_ops(actor, source_id, &[op], &[id])?;
+        }
+        Ok(())
+    }
+
+    /// ts: the diplomatic-adjustments branch of `promptEventSelection`.
+    fn prompt_diplomatic_adjustments(&mut self, actor: &str, source_id: &str, plan: Value) -> EngineResult<()> {
+        let field = self.event_diplomatic_fields(actor)?.into_iter()
+            .find(|key| plan.get("deltas").and_then(|d| d.get(key)).is_none());
+        let Some(field) = field else {
+            return self.finish_play_with(actor, source_id, None, &super::play_command::PlayChoices {
+                selection: Some(plan),
+                ..Default::default()
+            });
+        };
+        let current = if field == "unrest" {
+            faction(&self.state, actor)?.unrest.to_string()
+        } else {
+            self.state.tensions.get(&field).map_or_else(|| "undefined".to_owned(), ToString::to_string)
+        };
+        let options: Vec<Value> = [-1, 0, 1].iter().map(|amount: &i64| {
+            let label = match amount {
+                0 => "Leave unchanged".to_owned(),
+                1 => "+1".to_owned(),
+                other => other.to_string(),
+            };
+            json!({"id": amount.to_string(), "label": label})
+        }).collect();
+        let mut resume = selection_resume(source_id, &plan, "diplomacy")?;
+        resume.insert("field".to_owned(), json!(field));
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": format!("Adjust {field} (currently {current})."),
+                "publicPrompt": format!("{} is choosing diplomatic adjustments.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            resume,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    /// ts: the diplomatic-adjustments branch of `applyEventSelection`.
+    fn apply_diplomatic_adjustments(&mut self, actor: &str, source_id: &str, plan: &Value) -> EngineResult<()> {
+        let deltas: Vec<(String, f64)> = plan.get("deltas").and_then(Value::as_object)
+            .map(|d| d.iter().map(|(k, v)| (k.clone(), v.as_f64().unwrap_or(0.0))).collect())
+            .unwrap_or_default();
+        let controller = self.instance(source_id)?.controller_seat.clone();
+        for (key, amount) in deltas {
+            let start = self.state.change_log.len();
+            if key == "unrest" {
+                let op = literal(json!({"op": "adjustUnrest", "amount": number(amount)?, "who": "actor"}))?;
+                self.apply_ops(actor, source_id, &[op], &[])?;
+            } else {
+                let before = self.state.tensions.get(&key).copied().unwrap_or(0);
+                self.set_tension(&key, before as f64 + amount, Some(&controller))?;
+                let after = self.state.tensions.get(&key).copied().unwrap_or(0);
+                self.record_tension_change(&key, (after - before) as f64)?;
+            }
+            let changes: Vec<(String, i64)> = self.state.change_log.iter().skip(start)
+                .map(|change| (change.id.clone(), change.amount))
+                .collect();
+            for (id, amount) in changes {
+                self.record_benefit(json!({"kind": "directedChange", "seatId": actor, "amount": amount, "ruleEffectId": id}))?;
             }
         }
         Ok(())
