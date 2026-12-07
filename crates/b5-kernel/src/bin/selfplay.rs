@@ -350,11 +350,11 @@ fn run() -> Result<(), Box<dyn Error>> {
 }
 
 fn main() -> std::process::ExitCode {
-    // `B5_SELFPLAY_STACK_MB` runs the games on a thread with that stack, to tell deep from endless recursion.
-    let stack = std::env::var("B5_SELFPLAY_STACK_MB").ok().and_then(|mb| mb.parse::<usize>().ok());
+    // `B5_SELFPLAY_STACK_KB` runs the games on a thread with that stack, to measure how deep they go.
+    let stack = std::env::var("B5_SELFPLAY_STACK_KB").ok().and_then(|kb| kb.parse::<usize>().ok());
     let outcome = match stack {
-        Some(mb) => std::thread::Builder::new()
-            .stack_size(mb << 20)
+        Some(kb) => std::thread::Builder::new()
+            .stack_size(kb << 10)
             .spawn(|| run().map_err(|error| error.to_string()))
             .map_err(|error| error.to_string())
             .and_then(|games| games.join().unwrap_or_else(|_| Err("the game thread panicked".to_owned()))),
