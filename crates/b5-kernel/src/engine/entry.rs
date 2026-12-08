@@ -1397,10 +1397,6 @@ impl Engine {
         let card = self.instance(id)?;
         let generation = card.entry_generation;
         let turn = self.state.turn;
-        let mut amounts = crate::model::PublicCardAbilities {
-            diplomacy: None, intrigue: None, military: None, psi: None, leadership: None,
-        };
-        let mut computed = false;
         let rules: Vec<usize> = self.state.turn_rules.iter().flatten().enumerate()
             .filter(|(_, effect)| effect.kind == TurnRuleKind::HalveSponsoredAbilities
                 && super::helpers::action_active(&self.state, effect.card_action_id.as_deref())
@@ -1415,20 +1411,21 @@ impl Engine {
             if recorded {
                 continue;
             }
-            if !computed {
-                let card = self.instance(id)?;
-                for ability in super::participation::ABILITIES {
-                    let current = self.reader().current_ability(card, definition, ability)?;
-                    let halved = safe_integer(-js::floor(current / 2.0), "a halved sponsored ability")?;
-                    match ability {
-                        crate::model::AbilityName::Diplomacy => amounts.diplomacy = Some(halved),
-                        crate::model::AbilityName::Intrigue => amounts.intrigue = Some(halved),
-                        crate::model::AbilityName::Military => amounts.military = Some(halved),
-                        crate::model::AbilityName::Psi => amounts.psi = Some(halved),
-                        crate::model::AbilityName::Leadership => amounts.leadership = Some(halved),
-                    }
+            // Read again for each rule: the next rule halves what the previous one left.
+            let mut amounts = crate::model::PublicCardAbilities {
+                diplomacy: None, intrigue: None, military: None, psi: None, leadership: None,
+            };
+            let card = self.instance(id)?;
+            for ability in super::participation::ABILITIES {
+                let current = self.reader().current_ability(card, definition, ability)?;
+                let halved = safe_integer(-js::floor(current / 2.0), "a halved sponsored ability")?;
+                match ability {
+                    crate::model::AbilityName::Diplomacy => amounts.diplomacy = Some(halved),
+                    crate::model::AbilityName::Intrigue => amounts.intrigue = Some(halved),
+                    crate::model::AbilityName::Military => amounts.military = Some(halved),
+                    crate::model::AbilityName::Psi => amounts.psi = Some(halved),
+                    crate::model::AbilityName::Leadership => amounts.leadership = Some(halved),
                 }
-                computed = true;
             }
             let rule = self.state.turn_rules.iter_mut().flatten().nth(index)
                 .ok_or(EngineError::Invariant("a halve-sponsored-abilities rule"))?;
@@ -1436,7 +1433,7 @@ impl Engine {
                 crate::model::TurnRuleEffectSponsoredAbilityReductions {
                     id: id.to_owned(),
                     generation,
-                    amounts: amounts.clone(),
+                    amounts,
                 },
             );
         }
