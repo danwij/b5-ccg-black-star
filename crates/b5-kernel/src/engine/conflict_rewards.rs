@@ -7665,9 +7665,20 @@ impl Engine {
         };
         let primary = |wanted: CardType| definition.primary_type == wanted;
         let enhances = |kind: &str| {
-            primary(CardType::Enhancement) && definition.subtypes.iter().any(|name| name.to_lowercase().contains(kind))
+            primary(CardType::Enhancement) && definition.subtypes.iter().any(|name| name.to_lowercase() == kind)
         };
         Ok(match filter {
+            // ts: directMilitaryLeadershipEvent (card-behaviors ability-search)
+            "military-leadership-event" => {
+                use crate::card_rules::CardRulePack;
+                use std::sync::OnceLock;
+                static RULE_PACK: OnceLock<Result<CardRulePack, String>> = OnceLock::new();
+                let pack = RULE_PACK.get_or_init(|| CardRulePack::builtin().map_err(|error| error.to_string()))
+                    .as_ref().map_err(|error| EngineError::Unrepresentable(error.clone()))?;
+                let normalized = text.unwrap_or(&definition.printed_text).split(super::traits::js_whitespace)
+                    .filter(|chunk| !chunk.is_empty()).collect::<Vec<_>>().join(" ");
+                primary(CardType::Event) && pack.search_lists().direct_military_leadership.contains(&normalized)
+            }
             "wife-text" => {
                 let text = text.unwrap_or(&definition.printed_text).to_ascii_lowercase();
                 format!("{text} {traits}").contains("wife of londo")
@@ -7693,8 +7704,8 @@ impl Engine {
             }
             "conspiracy-requirement" => requires_marks(text.map_or("", String::as_str), "conspiracy", true),
             "brakiri-ambassador" => primary(CardType::Character) && traits.contains("brakiri ambassador"),
-            "brakiri-card" => (primary(CardType::Character) || primary(CardType::Fleet)) && has_word(&traits, "brakiri"),
-            _ => return Err(EngineError::Unsupported("filteredDeckSearch: another filter")),
+            // brakiri-character-or-fleet, TypeScript's fallthrough
+            _ => (primary(CardType::Character) || primary(CardType::Fleet)) && has_word(&traits, "brakiri"),
         })
     }
 
