@@ -268,20 +268,45 @@ impl Engine {
         Ok(possible)
     }
 
+    // ts: Engine.mobilizationStartResolution
+    /// Defuse cancels its target conflict, and Maintain cancels both, when its support beats
+    /// the target's.
+    pub(crate) fn mobilization_start_resolution(&mut self) -> EngineResult<()> {
+        let mut canceled: Vec<String> = Vec::new();
+        for conflict in &self.state.conflicts {
+            let kind = get_behavior(Some(&conflict.behavior_id))?
+                .as_ref().and_then(|b| b.conflict.as_ref()).and_then(|c| c.continuity_policy);
+            let Some(target) = conflict.target_conflict_id.as_deref()
+                .and_then(|id| self.state.conflicts.iter().find(|t| t.id == id)) else { continue };
+            if conflict.status != ConflictStateStatus::Initiated || target.status != ConflictStateStatus::Initiated
+                || truthy(conflict.declaration_blanked_at_reveal)
+            {
+                continue;
+            }
+            let (support, opposition) = self.conflict_strength(conflict)?;
+            let other = if target.multi_side {
+                self.live_multi_side_totals(target)?.into_iter().fold(0.0, |best, (_, total)| crate::model::js::max(best, total))
+            } else {
+                self.conflict_strength(target)?.0
+            };
+            let mut cancel = |id: &str| if !canceled.iter().any(|c| c == id) { canceled.push(id.to_owned()); };
+            if kind == Some(ContinuityCardPolicy::Defuse) && support > opposition && support > other {
+                cancel(&target.id);
+            }
+            if kind == Some(ContinuityCardPolicy::Maintain) && support > other {
+                cancel(&conflict.id);
+                cancel(&target.id);
+            }
+        }
+        for id in canceled {
+            self.cancel_chosen_conflict(&id)?;
+        }
+        Ok(())
+    }
+
     // ts: Engine.beginResolution, from the resolution order on
     /// Queue the initiated conflicts in resolution order and resolve the first.
     pub(crate) fn queue_conflicts(&mut self) -> EngineResult<()> {
-        for conflict in &self.state.conflicts {
-            guard(
-                conflict.status == ConflictStateStatus::Initiated
-                    && conflict.target_conflict_id.is_some()
-                    && get_behavior(Some(&conflict.behavior_id))?
-                        .as_ref()
-                        .and_then(|b| b.conflict.as_ref())
-                        .is_some_and(|c| c.continuity_policy.is_some()),
-                "mobilizationStartResolution",
-            )?;
-        }
         let canceled: Vec<String> = self
             .state
             .conflicts
@@ -1848,12 +1873,6 @@ impl Engine {
         let loser = faction(&self.state, &target)?;
         let lost = (loser.influence_rating - 3).clamp(0, 1);
         if lost > 0 {
-            guard(
-                loser.influence_rating - lost <= 4 && !loser.eliminated
-                    && self.politics_sources(ContinuityCardPolicy::PathConquest)?
-                        .iter().any(|source| source.controller_seat == actor),
-                "politicsForcedSurrender",
-            )?;
             self.lose_rating_from(&target, lost as f64, 3.0, Some(Some(id.to_owned())))?;
             self.gain_under_policies(&actor, lost as f64, Some(id), None)?;
             self.log(
@@ -2874,7 +2893,7 @@ impl Engine {
     }
 
     // ts: Engine.markConflictIrreversible
-    fn conference_irreversible(&mut self, reason: &str) {
+    pub(super) fn conference_irreversible(&mut self, reason: &str) {
         if self.context.aftermath_play_context_id.is_none()
             && let Some(id) = self.context.conflict_reward_context_id.clone()
         {
@@ -3354,6 +3373,11 @@ impl Engine {
         if self.prompt_duel_return(id)? {
             return Ok(());
         }
+        self.begin_aftermath_round()
+    }
+
+    /// The end of `openAftermath`, once no reward prompt is open.
+    fn begin_aftermath_round(&mut self) -> EngineResult<()> {
         // ts: Engine.discardAftermathsFlaggedForNextRound; a flagged card is not translated.
         self.with_discard_batch(|engine| {
             guard(
@@ -3483,17 +3507,21 @@ impl Engine {
         self.open_aftermath(conflict_id)
     }
 
-    pub(super) fn probe_accommodation_aftermath(&mut self) -> EngineResult<()> {
-        let id = self.state.resolving_conflict_id.as_deref()
-            .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id))
-            .filter(|conflict| {
-            conflict.modifiers.iter().flatten().any(|modifier| {
-                modifier.kind == ConflictModifierKind::Accommodations
-                    && modifier.canceled != Some(true) && modifier.turn == self.state.turn
-            })
-        }).map(|conflict| conflict.id.clone())
-            .ok_or(EngineError::Unsupported("openAftermath: no active Accommodations"))?;
-        self.open_aftermath(&id)
+    // ts: Engine.openAftermath, called by the harness for the current resolving conflict
+    pub(super) fn probe_open_aftermath(&mut self) -> EngineResult<()> {
+        if let Some(id) = self.current_resolving()?.map(|conflict| conflict.id.clone()) {
+            return self.open_aftermath(&id);
+        }
+        // With no conflict every reward prompt declines.
+        guard(
+            !self.continuity_sources(ContinuityCardPolicy::RangerLennier, false)?.is_empty(),
+            "continuityResolutionOpportunity",
+        )?;
+        guard(
+            self.state.holo_payment_queue.as_ref().is_some_and(|queue| !queue.is_empty()),
+            "promptQueuedHolo",
+        )?;
+        self.begin_aftermath_round()
     }
 
     // ts: Engine.promptAccommodationReward

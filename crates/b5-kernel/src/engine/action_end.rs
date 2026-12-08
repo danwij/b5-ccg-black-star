@@ -219,6 +219,7 @@ impl Engine {
             }),
             "bindFavorObligations",
         )?;
+        self.mobilization_start_resolution()?;
         self.settle_liquidation_gains()?;
         self.apply_intervention_policies()?;
         self.refuse_in_play("reconcileResolutionPsiDeparture", |_, behavior| {

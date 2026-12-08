@@ -1817,15 +1817,7 @@ impl Engine {
         let turn = self.state.turn;
         self.reconcile_source_allowances()?;
         self.agenda_victory_home_allowances()?;
-        if self
-            .state
-            .action_controls
-            .iter()
-            .flatten()
-            .any(|control| control.turn == turn)
-        {
-            return unsupported("action controls");
-        }
+        self.reconcile_action_controls()?;
         self.pump_live_board_discards()?;
         self.end_sustained_abilities()?;
         self.pump_neutralized_location_removals()?;
@@ -1975,22 +1967,13 @@ impl Engine {
             .is_some_and(|q| !q.is_empty())
             && self.pending_flow() != Some("trait-benefit")
         {
-            return unsupported("promptTraitBenefit");
+            self.prompt_trait_benefit()?;
         }
         if self.state.pending.is_none() && self.state.inspection_queue.is_some() {
             self.prompt_paid_deck_offer()?;
         }
-        if self.pending_flow() != Some("entry-retaliation")
-            && !self
-                .entry_policies(crate::model::ConflictEntryPoliciesKind::Retaliation)
-                .is_empty()
-            && self
-                .state
-                .attack_history
-                .as_ref()
-                .is_some_and(|h| !h.is_empty())
-        {
-            return unsupported("promptEntryRetaliation");
+        if self.prompt_entry_retaliation()? {
+            return Ok(true);
         }
         // ts: Engine.promptDrawRotationOffer
         let draw_offer = self.state.phase == PhaseName::Draw

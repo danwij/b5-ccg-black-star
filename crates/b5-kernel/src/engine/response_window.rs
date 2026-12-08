@@ -810,6 +810,7 @@ impl Engine {
                 return self.prompt_post_attack_response();
             }
             Some("preAttack") => None,
+            Some(super::response_participation::TRIGGER) => return self.resolve_participation_response(option),
             Some("characterSponsored") => Some(ContingencyTrigger::CharacterSponsored),
             Some("buildInfluence") => Some(ContingencyTrigger::BuildInfluence),
             Some("hostConflictResolving") => Some(ContingencyTrigger::HostConflictResolving),

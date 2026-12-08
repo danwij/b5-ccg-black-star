@@ -35,7 +35,7 @@ const FIXED_FIELDS: &str = r#"{
 }"#;
 
 // ts: initialTension (model.ts)
-fn initial_tension(a: &str, b: &str) -> i64 {
+pub(super) fn initial_tension(a: &str, b: &str) -> i64 {
     let (low, high) = if js::compare_utf16(a, b) == Ordering::Greater { (b, a) } else { (a, b) };
     match (low, high) {
         ("Centauri", "Human") => 1,

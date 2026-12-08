@@ -92,6 +92,9 @@ impl Engine {
         if self.effective_bold_traits(target)?.iter().any(|text| text.to_lowercase().contains(&wanted)) {
             return Ok(());
         }
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let target = self.instance(&target_id)?;
         if wanted.contains("psi corps")
             && (!self.host_text_blanked(target)?
                 && self.behavior(target)?.is_some_and(|behavior| {
@@ -102,15 +105,12 @@ impl Engine {
         {
             return Ok(());
         }
-        // Only a character earns a group's acquired-trait benefit.
-        if kind == "character" {
-            self.acquired_trait_benefit_guard(target, acquired)?;
-        }
+        // Only a character without the printed trait earns a group's acquired-trait benefit.
+        let benefit = kind == "character"
+            && !self.def(target)?.bold_traits.iter().any(|text| text.to_lowercase().contains(&wanted));
         let generation = target.entry_generation;
         let seat = target.controller_seat.clone();
         let source_generation = self.instance(source_id)?.entry_generation;
-        let serial = self.state.next_serial;
-        self.state.next_serial += 1;
         let id = format!("trait-{serial}");
         self.instance_mut(&target_id)?.acquired_traits.get_or_insert_default().push(
             crate::model::CardInstanceAcquiredTraits {
@@ -121,7 +121,30 @@ impl Engine {
         self.record_benefit(json!({
             "kind": "traitGrant", "seatId": seat, "amount": 1, "targetInstanceId": target_id,
             "targetEntryGeneration": generation, "sourceInstanceId": source_id, "ruleEffectId": id,
-        }))
+        }))?;
+        if !benefit {
+            return Ok(());
+        }
+        let mut groups = Vec::new();
+        for group in controlled(&self.state.instances, &seat) {
+            if self.in_play(group) && !self.host_text_blanked(group)?
+                && self.behavior(group)?.is_some_and(|behavior| {
+                    behavior.group.as_ref().and_then(|group| group.acquired_trait_benefit.as_deref())
+                        .is_some_and(|text| text.to_lowercase() == wanted)
+                })
+            {
+                groups.push((group.id.clone(), group.entry_generation));
+            }
+        }
+        for (group_id, group_generation) in groups {
+            let id = format!("trait-benefit-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            self.state.trait_benefits.get_or_insert_with(Vec::new).push(crate::model::TraitBenefits {
+                id, source_id: group_id, source_generation: group_generation,
+                target_id: target_id.clone(), generation, seat_id: seat.clone(),
+            });
+        }
+        Ok(())
     }
 
     // ts: Engine.applyApplicableOps temporaryMark, one Strife mark.
@@ -1331,5 +1354,596 @@ impl Engine {
                 self.apply_ops(&seat, source_id, &[gain], &[])
             }
         }
+    }
+}
+
+impl Engine {
+    // ts: Engine.loyaltyCandidates
+    /// Each pair as the copy's and the target's ID and generation, in TypeScript's order.
+    fn loyalty_candidates(&self, actor: &str) -> EngineResult<Vec<[(String, i64); 2]>> {
+        let seat = faction(&self.state, actor)?;
+        let mut pairs = Vec::new();
+        for copy in self.hand(actor)? {
+            let copy_definition = self.def(copy)?;
+            if copy_definition.primary_type != CardType::Character
+                || copy_definition.identity_class != crate::model::IdentityClass::Limited
+            {
+                continue;
+            }
+            for target in self.state.instances.values() {
+                if !self.in_play(target)
+                    || target.controller_seat == actor
+                    || self.def(target)?.primary_type != CardType::Character
+                    || faction(&self.state, &target.controller_seat)?.ambassador_instance_id.as_deref()
+                        == Some(target.id.as_str())
+                    || self.def(target)?.identity_key != copy_definition.identity_key
+                {
+                    continue;
+                }
+                let prior = self.context.loyalty_sponsor_target.replace(Some(super::IdGeneration {
+                    id: target.id.clone(),
+                    generation: target.entry_generation,
+                }));
+                let sponsor = self.can_sponsor(seat, copy, false, true);
+                self.context.loyalty_sponsor_target.replace(prior);
+                if sponsor? {
+                    pairs.push([
+                        (copy.id.clone(), copy.entry_generation),
+                        (target.id.clone(), target.entry_generation),
+                    ]);
+                }
+            }
+        }
+        Ok(pairs)
+    }
+
+    // ts: Engine.playLoyaltyContest
+    pub(super) fn play_loyalty_contest(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let pairs = self.loyalty_candidates(actor)?;
+        let key = |[(copy, copy_generation), (target, target_generation)]: &[(String, i64); 2]| {
+            format!("{copy}|{copy_generation}|{target}|{target_generation}")
+        };
+        let mut options = Vec::new();
+        for pair in &pairs {
+            let [(copy, _), (target, _)] = pair;
+            let label = format!(
+                "Sponsor {}; contest {}'s copy",
+                self.def(self.instance(copy)?)?.name,
+                self.name(&self.instance(target)?.controller_seat)
+            );
+            options.push(json!({"id": key(pair), "label": label}));
+        }
+        let parts = vec![json!(self.state.turn)];
+        let selected = self.continuity_rule_decision(actor, source_id, "loyalty-copies", parts, options, true)?;
+        let Some([(copy, _), (target, target_generation)]) =
+            pairs.into_iter().find(|pair| selected.as_deref() == Some(key(pair).as_str()))
+        else {
+            return rejected("Choose a sponsor-eligible Limited character and the opponent's copy.");
+        };
+        let prior = self.context.loyalty_sponsor_target.replace(Some(super::IdGeneration {
+            id: target.clone(),
+            generation: target_generation,
+        }));
+        let entered = self.enter_play_sponsored(&copy, ZoneName::Support, actor, actor, None);
+        self.context.loyalty_sponsor_target.replace(prior);
+        entered?;
+        self.record_benefit(json!({
+            "kind": "eventEntry", "entryOrigin": "hand", "seatId": actor, "amount": 1,
+            "targetInstanceId": copy, "targetEntryGeneration": self.instance(&copy)?.entry_generation,
+            "sourceInstanceId": source_id,
+        }))?;
+        let demote: EffectOp = literal(json!({"op": "demoteReversibly"}))?;
+        let rotate: EffectOp = literal(json!({"op": "rotateTargetIfReady", "record": true}))?;
+        self.apply_ops(actor, source_id, &[demote.clone(), rotate.clone()], std::slice::from_ref(&target))?;
+        if self.instance(&copy)?.zone == ZoneName::InnerCircle {
+            self.apply_ops(actor, source_id, &[demote], std::slice::from_ref(&copy))?;
+        }
+        self.apply_ops(actor, source_id, &[rotate], std::slice::from_ref(&copy))?;
+        let id = format!("loyalty-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let source = self.instance(source_id)?;
+        let source_generation = source.entry_generation;
+        let mut entries = Vec::new();
+        for card_id in [&copy, &target] {
+            let card = self.instance(card_id)?;
+            entries.push(crate::model::LoyaltyContestsEntries {
+                id: card.id.clone(),
+                generation: card.entry_generation,
+                seat: card.controller_seat.clone(),
+            });
+        }
+        self.state.loyalty_contests.get_or_insert_with(Vec::new).push(crate::model::LoyaltyContests {
+            id: id.clone(),
+            source_id: source_id.to_owned(),
+            source_generation,
+            due_turn: self.state.turn + 1,
+            entries,
+            bids: js::JsRecord::new(),
+            settled: None,
+        });
+        self.record_benefit(json!({"kind": "loyaltyContest", "seatId": actor, "amount": 1, "ruleEffectId": id}))
+    }
+}
+
+impl Engine {
+    // ts: Engine.applyOps, the foreignCharacterAction op (Puppeteer)
+    pub(super) fn begin_puppeteer_action(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        target_id: Option<&String>,
+    ) -> EngineResult<()> {
+        const ILLEGAL: &str = "That Puppeteer target is no longer legal.";
+        let target = match target_id.map(|id| self.state.instances.get(id)) {
+            Some(Some(target)) => target,
+            _ => return rejected(ILLEGAL),
+        };
+        let source = self.instance(source_id)?;
+        let behavior = self.behavior(source)?;
+        let Some(event) = behavior.as_ref().and_then(|behavior| behavior.event.as_ref()) else {
+            return rejected(ILLEGAL);
+        };
+        if !self.event_additional_target_legal(actor, event, target, None)? {
+            return rejected(ILLEGAL);
+        }
+        let mut frame = self.foreign_action_frame(actor, source, target, crate::model::ForeignCharacterActionKind::Puppeteer);
+        let target_id = target.id.clone();
+        frame.event_sequence = Some(self.state.sequence);
+        self.state.foreign_character_action = Some(frame.clone());
+        if self.foreign_native_options(&frame, true)?.is_empty() {
+            return rejected("That character has no legal action for Puppeteer.");
+        }
+        self.rotate_by_controller(&target_id, actor, super::sponsor_sources::RotationPurpose::Effect)?;
+        let target = self.instance(&target_id)?;
+        let (sequence, generation) = (target.rotation_sequence, target.entry_generation);
+        if let Some(held) = self.state.foreign_character_action.as_mut() {
+            held.rotation_prepaid = true;
+            held.rotation_sequence = sequence;
+        }
+        self.record_benefit(json!({
+            "kind": "forcedRotation", "seatId": actor, "amount": 1, "targetInstanceId": target_id,
+            "targetEntryGeneration": generation, "effectSequence": sequence, "effectTurn": self.state.turn,
+        }))
+    }
+}
+
+impl Engine {
+    // ts: Engine.combatSearchFirstOneOptions
+    /// Each option as its ID, generation, kind and label.
+    fn combat_search_first_one_options(
+        &self,
+        actor: &str,
+        source_id: &str,
+    ) -> EngineResult<Vec<(String, i64, crate::model::CardInstanceCombatSearchPlanAllocationsKind, String)>> {
+        use crate::model::CardInstanceCombatSearchPlanAllocationsKind as Kind;
+        let mut out = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated {
+                continue;
+            }
+            let Some(card) = conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id)) else {
+                continue;
+            };
+            let printed = self.content.definition(&card.definition_id);
+            let required = self.definition_played_mark(printed, MarkName::Shadow)?
+                || self.definition_played_mark(printed, MarkName::Vorlon)?;
+            let name = self.def(card)?.name.clone();
+            if matches!(name.as_str(), "Shadow Cloud" | "Vorlon Planet Killer") {
+                out.push((conflict.id.clone(), card.entry_generation, Kind::Conflict7, format!("7 opposition to {name}")));
+            }
+            if required {
+                out.push((conflict.id.clone(), card.entry_generation, Kind::Conflict3, format!("3 opposition to {name}")));
+            }
+        }
+        let source_name = self.def(self.instance(source_id)?)?.name.clone();
+        for fleet in self.state.instances.values() {
+            if !self.in_play(fleet) {
+                continue;
+            }
+            let definition = self.def(fleet)?;
+            if definition.primary_type != CardType::Fleet
+                || !self.reader().effective_loyalties(fleet, &definition)?.iter()
+                    .any(|race| matches!(race.as_deref(), Some("Shadow" | "Vorlon")))
+                || self.event_host_protected(actor, Some(&fleet.id), Some("fleet"), Some(&source_name))?
+            {
+                continue;
+            }
+            out.push((fleet.id.clone(), fleet.entry_generation, Kind::Fleet, format!("1 damage to {}", definition.name)));
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.combatSearchApply
+    pub(super) fn combat_search_apply(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: crate::model::CombatSearchPolicy,
+    ) -> EngineResult<()> {
+        use crate::model::CardInstanceCombatSearchPlanAllocationsKind as Kind;
+        if kind == crate::model::CombatSearchPolicy::FirstOne {
+            let source = self.instance(source_id)?;
+            let seat = faction(&self.state, actor)?;
+            // ts: Engine.combatSearchFirstOneReady
+            let ready = self.state.shadow_war
+                && self.faction_mark_total(seat, MarkName::Shadow)? == 0.0
+                && self.faction_mark_total(seat, MarkName::Vorlon)? == 0.0;
+            let plan = match source.combat_search_plan.as_deref() {
+                Some(plan) if plan.generation == source.entry_generation && ready => plan.clone(),
+                _ => return rejected("The allocation changed."),
+            };
+            let options = self.combat_search_first_one_options(actor, source_id)?;
+            for row in plan.allocations.unwrap_or_default() {
+                if !options.iter().any(|(id, generation, kind, _)| {
+                    *id == row.id && *kind == row.kind && *generation as f64 == row.generation.0
+                }) {
+                    return rejected("An allocation target changed.");
+                }
+                let op: EffectOp = if row.kind == Kind::Fleet {
+                    literal(json!({"op": "dealDamage", "amount": row.amount, "attack": false}))?
+                } else {
+                    let per = if row.kind == Kind::Conflict7 { 7.0 } else { 3.0 };
+                    literal(json!({"op": "conflictStrength", "role": "oppose", "amount": row.amount.0 * per}))?
+                };
+                self.apply_ops(actor, source_id, &[op], std::slice::from_ref(&row.id))?;
+            }
+            return Ok(());
+        }
+        if kind != crate::model::CombatSearchPolicy::Valen {
+            return rejected("That combat/search operation requires its native trigger.");
+        }
+        const NO_RANGER: &str = "Valen requires your non-ambassador Ranger One to have supported Babylon 4.";
+        let Some(conflict) = self.current_resolving()? else {
+            return rejected(NO_RANGER);
+        };
+        let ranger = self.combat_search_ranger(actor, conflict)?.map(|card| card.id.clone());
+        let (Some(ranger), true) = (ranger, self.conflict_is_babylon4(conflict)?) else {
+            return rejected(NO_RANGER);
+        };
+        let conflict_id = conflict.id.clone();
+        // ts: Engine.markConflictIrreversible
+        if self.context.aftermath_play_context_id.is_none()
+            && let Some(context) = self.context.conflict_reward_context_id.clone()
+        {
+            self.mark_conflict_irreversible(&context, "Valen removes Ranger One and searches a private deck.");
+        }
+        let loss = (self.state.shadow_influence as f64 / 3.0).ceil();
+        let ops: [EffectOp; 2] = [
+            literal(json!({"op": "loseShadowInfluence", "amount": loss}))?,
+            literal(json!({"op": "removeFromGame"}))?,
+        ];
+        self.apply_ops(actor, source_id, &ops, std::slice::from_ref(&ranger))?;
+        self.with_discard_batch(|engine| {
+            let ids: Vec<String> = engine.state.instances.keys().cloned().collect();
+            for id in ids {
+                let Some(fleet) = engine.state.instances.get(&id) else { continue };
+                if engine.in_play(fleet)
+                    && engine.def(fleet)?.primary_type == CardType::Fleet
+                    && engine.loyal_to(fleet, Some("Shadow"))?
+                {
+                    engine.remove_instance(&id, ZoneName::Discard)?;
+                }
+            }
+            Ok(())
+        })?;
+        for (from, to) in [("Human", "Minbari"), ("Minbari", "Human")] {
+            let key = super::sponsor_costs::tension_key(from, to);
+            let before = self.state.tensions.get(&key).copied()
+                .unwrap_or_else(|| super::fresh_state::initial_tension(from, to));
+            self.set_tension(&key, (before - 1) as f64, Some(actor))?;
+            let after = self.state.tensions.get(&key).copied().unwrap_or(before);
+            self.record_tension_change(&key, (after - before) as f64)?;
+        }
+        let seat = faction(&self.state, actor)?;
+        let fee = self.agenda_round_fee(actor)? + self.unrest_play_surcharge(actor)?;
+        let mut eligible = Vec::new();
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character || !self.loyal_to(card, Some("Vorlon"))? {
+                continue;
+            }
+            let mut in_hand = card.clone();
+            in_hand.zone = ZoneName::Hand;
+            if !self.can_sponsor(seat, &in_hand, false, true)? {
+                continue;
+            }
+            let amount = fee + self.shadow_card_surcharge(seat, &definition)? + self.sponsor_text_application(&definition)?;
+            if self.incoming_entry_affordable(actor, card, amount)? {
+                eligible.push((id.clone(), definition.name.clone()));
+            }
+        }
+        if eligible.is_empty() {
+            return self.finish_search(actor, &[]);
+        }
+        let options = eligible.iter().map(|(id, name)| json!({"id": id, "label": name})).collect();
+        let parts = vec![json!(conflict_id), json!(self.state.turn)];
+        let selected = self.continuity_rule_decision(actor, source_id, "combat-valen-search", parts, options, true)?;
+        let Some((card_id, _)) = eligible.into_iter().find(|(id, _)| selected.as_deref() == Some(id.as_str())) else {
+            return rejected("Choose a Vorlon character meeting all free-entry requirements.");
+        };
+        self.finish_search(actor, &[card_id.as_str()])?;
+        let generation = self.instance(&card_id)?.entry_generation;
+        self.state.combat_search_valen = Some(crate::model::CombatSearchValen {
+            actor: actor.to_owned(),
+            source_id: source_id.to_owned(),
+            conflict_id,
+            card_id,
+            generation,
+            stage: crate::model::WaitingOrPlaying::Waiting,
+        });
+        Ok(())
+    }
+}
+
+impl Engine {
+    // ts: Engine.applyOps, the dustBoost op
+    pub(super) fn dust_boost(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target_id = targets.first().map_or("", String::as_str);
+        let Some(target) = self.state.instances.get(target_id).filter(|target| target.controller_seat == actor) else {
+            return rejected("Dust must target a character you control.");
+        };
+        let printed_psi = self.def(target)?.printed_abilities.psi.unwrap_or(0);
+        let target_id = target.id.clone();
+        let mut modifier = serde_json::Map::new();
+        if let Some(action) = self.ongoing_action_id(source_id)? {
+            modifier.insert("cardActionId".to_owned(), json!(action));
+        }
+        modifier.insert("ability".to_owned(), json!("psi"));
+        modifier.insert("amount".to_owned(), json!(6));
+        modifier.insert("until".to_owned(), json!("endOfTurn"));
+        modifier.insert("sourceId".to_owned(), json!(source_id));
+        modifier.insert("createsPsi".to_owned(), json!(true));
+        let modifier = literal(Value::Object(modifier))?;
+        let target = self.instance_mut(&target_id)?;
+        target.dust_started_zero_psi = printed_psi <= 0;
+        target.dust_neutralize_at_eot = true;
+        target.continuous.push(modifier);
+        Ok(())
+    }
+}
+
+impl Engine {
+    // ts: Engine.applyOps, the clearSevereDamage op, with Engine.payHealingInfluence
+    pub(super) fn clear_severe_damage(&mut self, targets: &[String]) -> EngineResult<()> {
+        let target_id = targets.first().map_or("", String::as_str);
+        let Some(target) = self.state.instances.get(target_id) else {
+            return rejected("Choose a character.");
+        };
+        let cost = self.healing_influence_cost(target, target.severe_damage as f64)?;
+        if cost != 0.0 {
+            let payer = self.character_action_seat(target)?.to_owned();
+            if let Some(error) = self.pay_influence(&payer, cost)? {
+                return Err(EngineError::Rejected(error));
+            }
+        }
+        self.instance_mut(target_id)?.severe_damage = 0;
+        Ok(())
+    }
+}
+
+impl Engine {
+    // ts: Engine.promptTraitBenefit
+    pub(crate) fn prompt_trait_benefit(&mut self) -> EngineResult<()> {
+        while let Some(item) = self.state.trait_benefits.as_ref().and_then(|queue| queue.first()).cloned() {
+            let live = match self.state.instances.get(&item.target_id) {
+                Some(target) => self.in_play(target) && target.entry_generation == item.generation
+                    && !faction(&self.state, &item.seat_id)?.eliminated,
+                None => false,
+            };
+            if !live {
+                if let Some(queue) = self.state.trait_benefits.as_mut() {
+                    queue.remove(0);
+                }
+                continue;
+            }
+            if self.state.trait_benefit_resume.is_none() {
+                self.state.trait_benefit_resume = Some(crate::model::Pending { pending: self.state.pending.clone() });
+            }
+            let name = self.def(self.instance(&item.target_id)?)?.name.clone();
+            let choice = self.choice(
+                json!({
+                    "questionSourceId": item.source_id, "chooserSeat": item.seat_id, "kind": "list",
+                    "optional": false, "visibility": "public",
+                    "prompt": format!("Choose a Nightwatch Collaborators benefit for {name}."),
+                    "publicPrompt": format!("{} is choosing a Nightwatch benefit.", self.name(&item.seat_id)),
+                    "options": [
+                        {"id": "diplomacy", "label": "Gain +2 Diplomacy"},
+                        {"id": "intrigue", "label": "Gain +1 Intrigue"},
+                        {"id": "conspiracy", "label": "Gain one Conspiracy mark"},
+                    ],
+                    "min": 1, "max": 1,
+                }),
+                literal(json!({"flow": "trait-benefit", "benefitId": item.id}))?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        if let Some(resume) = self.state.trait_benefit_resume.take() {
+            self.state.pending = resume.pending;
+        }
+        Ok(())
+    }
+
+    // ts: the trait-benefit flow of Engine.resolveOptionNative
+    pub(crate) fn finish_trait_benefit(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let item = self.state.trait_benefits.as_ref().and_then(|queue| queue.first()).cloned();
+        let Some(item) = item.filter(|item| {
+            pending.resume.get("benefitId").and_then(Value::as_str) == Some(item.id.as_str()) && actor == item.seat_id
+        }) else {
+            return rejected("That trait benefit changed.");
+        };
+        let live = self.state.instances.contains_key(&item.source_id)
+            && self.state.instances.get(&item.target_id)
+                .is_some_and(|target| self.in_play(target) && target.entry_generation == item.generation);
+        if live {
+            let op: EffectOp = if option == "conspiracy" {
+                literal(json!({"op": "addMark", "mark": "conspiracy", "amount": 1}))?
+            } else {
+                let amount = if option == "diplomacy" { 2 } else { 1 };
+                literal(json!({"op": "continuousAbility", "ability": option, "amount": amount, "until": "permanent"}))?
+            };
+            self.apply_ops(actor, &item.source_id, &[op], std::slice::from_ref(&item.target_id))?;
+        }
+        if let Some(queue) = self.state.trait_benefits.as_mut() {
+            queue.remove(0);
+        }
+        self.prompt_trait_benefit()
+    }
+}
+
+impl Engine {
+    // ts: Engine.retaliationTargets
+    fn retaliation_targets(&self, entry: &crate::model::EntryRetaliations) -> EngineResult<Vec<&crate::model::CardInstance>> {
+        let mut out = Vec::new();
+        for card in self.state.instances.values() {
+            if card.zone == ZoneName::InnerCircle
+                && self.def(card)?.primary_type == CardType::Character
+                && self.loyal_to(card, entry.race.as_deref())?
+                && !self.event_host_protected(&entry.actor, Some(&card.id), Some("character"), None)?
+            {
+                out.push(card);
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.promptEntryRetaliation
+    pub(crate) fn prompt_entry_retaliation(&mut self) -> EngineResult<bool> {
+        if self.pending_flow() == Some("entry-retaliation") {
+            return Ok(false);
+        }
+        let turn = self.state.turn;
+        let mut queued = Vec::new();
+        for policy in self.state.conflict_entry_policies.iter_mut().flatten() {
+            if policy.kind != crate::model::ConflictEntryPoliciesKind::Retaliation
+                || policy.turn != turn
+                || policy.canceled.unwrap_or(false)
+            {
+                continue;
+            }
+            for attack in self.state.attack_history.iter().flatten() {
+                if !attack.completed || attack.turn != policy.turn || attack.sequence <= policy.start_sequence {
+                    continue;
+                }
+                let victims = match &attack.neutralized_targets {
+                    Some(victims) => victims.iter()
+                        .map(|victim| (victim.id.clone(), victim.generation, victim.seat_id.clone(), victim.r#type.clone()))
+                        .collect(),
+                    None if attack.neutralized == Some(true) => vec![(
+                        attack.target_id.clone(), attack.target_generation, attack.target_seat.clone(),
+                        attack.target_type.clone().unwrap_or_default(),
+                    )],
+                    None => Vec::new(),
+                };
+                for (id, generation, seat, kind) in victims {
+                    if seat != policy.actor || !matches!(kind.as_str(), "character" | "fleet") {
+                        continue;
+                    }
+                    let key = format!("{}:{id}:{generation}", attack.id);
+                    if policy.seen.contains(&key) {
+                        continue;
+                    }
+                    policy.seen.push(key.clone());
+                    queued.push(crate::model::EntryRetaliations {
+                        policy_id: policy.id.clone(),
+                        key,
+                        race: attack.attacker_race.clone().flatten(),
+                        actor: policy.actor.clone(),
+                    });
+                }
+            }
+        }
+        if !queued.is_empty() {
+            self.state.entry_retaliations.get_or_insert_with(Vec::new).extend(queued);
+        }
+        while let Some(entry) = self.state.entry_retaliations.as_ref().and_then(|queue| queue.first()).cloned() {
+            let source = self.entry_policies(crate::model::ConflictEntryPoliciesKind::Retaliation)
+                .into_iter().find(|policy| policy.id == entry.policy_id).map(|policy| policy.source.id.clone());
+            let mut options = Vec::new();
+            let mut generations = serde_json::Map::new();
+            if source.is_some() {
+                for card in self.retaliation_targets(&entry)? {
+                    options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+                    generations.insert(card.id.clone(), json!(card.entry_generation));
+                }
+            }
+            if options.is_empty() {
+                if let Some(queue) = self.state.entry_retaliations.as_mut() {
+                    queue.remove(0);
+                }
+                continue;
+            }
+            let prior = serde_json::to_value(&self.state.pending).map_err(|error| {
+                EngineError::Unrepresentable(format!("a pending choice did not serialize: {error}"))
+            })?;
+            let choice = self.choice(
+                json!({
+                    "questionSourceId": source, "chooserSeat": entry.actor, "kind": "target", "optional": false,
+                    "visibility": "public",
+                    "prompt": "Choose an Inner Circle character loyal to the attacker's race to suffer 2 damage.",
+                    "publicPrompt": format!("{} chooses a retaliation target.", self.name(&entry.actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                literal(json!({
+                    "flow": "entry-retaliation", "policyId": entry.policy_id, "key": entry.key,
+                    "priorPending": prior, "generations": generations,
+                }))?,
+            )?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: the entry-retaliation flow of Engine.resolveOptionNative
+    pub(crate) fn finish_entry_retaliation(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let entry = self.state.entry_retaliations.as_ref().and_then(|queue| queue.first()).cloned();
+        let policy = self.state.conflict_entry_policies.iter().flatten()
+            .find(|policy| resume.get("policyId").and_then(Value::as_str) == Some(policy.id.as_str()))
+            .cloned();
+        let legal = match (&entry, &policy, self.state.instances.get(option)) {
+            (Some(entry), Some(policy), Some(target)) => {
+                resume.get("key").and_then(Value::as_str) == Some(entry.key.as_str())
+                    && !policy.canceled.unwrap_or(false)
+                    && policy.turn == self.state.turn
+                    && resume.get("generations").and_then(|entries| entries.get(&target.id))
+                        .and_then(Value::as_i64) == Some(target.entry_generation)
+                    && self.retaliation_targets(entry)?.iter().any(|card| card.id == target.id)
+            }
+            _ => false,
+        };
+        let (true, Some(policy)) = (legal, policy) else {
+            return rejected("That retaliation choice changed.");
+        };
+        if let Some(queue) = self.state.entry_retaliations.as_mut() {
+            queue.remove(0);
+        }
+        self.state.pending = match resume.get("priorPending") {
+            Some(Value::Null) | None => None,
+            Some(prior) => Some(literal(prior.clone())?),
+        };
+        // shortcut: TypeScript falls back to the stored source copy once the source left the
+        // instances; that case stays guarded until a test reaches it.
+        if !self.state.instances.contains_key(&policy.source.id) {
+            return Err(EngineError::Unsupported("entry-retaliation: a removed policy source"));
+        }
+        let target = option.to_owned();
+        let op: EffectOp = literal(json!({"op": "dealDamage", "amount": 2, "attack": false}))?;
+        self.record_conflict_entry_policy_effects(&policy.id, |engine| {
+            engine.apply_ops(actor, &policy.source.id, &[op], std::slice::from_ref(&target))
+        })?;
+        self.pump()
     }
 }

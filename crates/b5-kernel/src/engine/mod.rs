@@ -214,6 +214,7 @@ mod recovery_quotes;
 mod repair;
 mod replacement;
 mod replacement_previews;
+mod response_participation;
 mod response_window;
 mod reversal;
 mod reward_conversion;

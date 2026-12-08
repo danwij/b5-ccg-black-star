@@ -201,9 +201,10 @@ impl Engine {
         let state = &self.state;
         let mut effect_kind = None;
         for effect in state.participation_effects.iter().flatten() {
-            if effect.turn == state.turn && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect)
+            if effect.turn == state.turn && !sourceless_entry_ban(effect)
                 && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry
-                    | ParticipationEffectKind::SupplyOnly)
+                    | ParticipationEffectKind::SupplyOnly | ParticipationEffectKind::SuppressSupport
+                    | ParticipationEffectKind::SuppressOpposition)
             {
                 effect_kind = Some(super::sponsor_costs::js_name(&effect.kind).unwrap_or_default());
                 break;
@@ -393,14 +394,19 @@ impl Engine {
         if self.response_participation_blocked(card, conflict, role)? {
             return Ok(false);
         }
-        guard(
-            self.behavior(card)?.is_some_and(|b| {
-                b.character
-                    .as_ref()
-                    .is_some_and(|c| c.recovery_service.is_some())
-            }),
-            "participation: N'Grath",
-        )?;
+        // N'Grath, a Mercenary, joins only through the mercenary substep's grant of its controller.
+        if self.behavior(card)?.is_some_and(|b| {
+            b.character.as_ref().is_some_and(|c| {
+                c.recovery_service == Some(crate::model::CharacterBehaviorRecoveryService::NGrath)
+            })
+        }) && !self.host_text_blanked(card)?
+            && self.effective_bold_traits(card)?.iter()
+                .any(|name| name.eq_ignore_ascii_case("Mercenary") || name.eq_ignore_ascii_case("Mercenary."))
+            && (self.state.substep != "mercenary"
+                || self.participation_grant().is_none_or(|grant| grant.owner_seat != card.controller_seat))
+        {
+            return Ok(false);
+        }
         // `favorRestricted(participationAdmissionSeat(card), conflict)`
         let admission = self.participation_admission_seat(card)?;
         if role == SupportOrOppose::Oppose
@@ -1849,11 +1855,12 @@ impl Engine {
                 .participation_effects
                 .iter()
                 .flatten()
-                .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)
+                .any(|effect| effect.turn == turn
                     && !sourceless_entry_ban(effect)
                     && effect.kind != ParticipationEffectKind::ResolutionPsi
                     && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry
-                    | ParticipationEffectKind::SupplyOnly)),
+                    | ParticipationEffectKind::SupplyOnly | ParticipationEffectKind::SuppressSupport
+                    | ParticipationEffectKind::SuppressOpposition)),
             "participation: participation effects",
         )
     }

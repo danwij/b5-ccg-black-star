@@ -2645,7 +2645,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "beginDraw" => mutate(engine, Engine::begin_draw),
         "resolveNextConflict" => mutate(engine, Engine::resolve_next_conflict),
-        "openAftermath" if args.is_empty() => mutate(engine, Engine::probe_accommodation_aftermath),
+        "openAftermath" if args.is_empty() => mutate(engine, Engine::probe_open_aftermath),
         "openConflictDeclarations" if args.is_empty() => json(engine.open_conflict_declarations()),
         "bumpWarTension" if args.len() == 1 => {
             let conflict = arguments.conflict(0)?;

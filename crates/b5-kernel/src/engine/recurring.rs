@@ -1,18 +1,13 @@
 //! Recurring conflict rewards (gameplay spine, milestone 6): `recurringRewards` and
-//! `recurringSchedule`. A Nanotech Plague victory and an elimination are guarded: they stop
-//! by name.
+//! `recurringSchedule`.
 
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, literal},
+    helpers::{active_factions, controlled, literal},
 };
-use crate::model::{ConflictStateRecurringKind, ConflictStateStatus, ZoneName};
+use crate::model::{CardType, ConflictStateRecurringKind, ConflictStateStatus, ZoneName};
 use serde_json::json;
-
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
 
 impl Engine {
     // ts: Engine.recurringRewards
@@ -109,14 +104,65 @@ impl Engine {
                 }
             }
             ConflictStateRecurringKind::Plague => {
-                if won {
-                    return unsupported("recurringRewards: a Nanotech Plague victory");
+                let target = self.conflict(id)?.target_faction_seat.clone().filter(|seat| !seat.is_empty());
+                match target {
+                    Some(target) if won => {
+                        if !self.nanotech_plague_victory(id, &source_id, &initiator, &target)? {
+                            return Ok(());
+                        }
+                    }
+                    _ => self.remove_instance(&source_id, ZoneName::Removed)?,
                 }
-                self.remove_instance(&source_id, ZoneName::Removed)?;
             }
         }
         self.conflict_mut(id)?.recurring_reward_done = Some(true);
         Ok(())
+    }
+
+    // ts: Engine.recurringRewards, a won Nanotech Plague with a target faction
+    /// False when the target's neutralization choice is still open.
+    fn nanotech_plague_victory(&mut self, id: &str, source_id: &str, initiator: &str, target: &str) -> EngineResult<bool> {
+        for kind in [CardType::Character, CardType::Fleet] {
+            let mut options = Vec::new();
+            for card in controlled(&self.state.instances, target) {
+                if self.in_play(card) && self.def(card)?.primary_type == kind && !card.neutralized {
+                    options.push((card.id.clone(), card.entry_generation, self.def(card)?.name.clone()));
+                }
+            }
+            if options.is_empty() {
+                continue;
+            }
+            let name = if kind == CardType::Character { "character" } else { "fleet" };
+            let pairs: Vec<_> = options.iter().map(|(card, generation, _)| json!([card, generation])).collect();
+            let labels = options.iter().map(|(card, _, label)| json!({"id": card, "label": label})).collect();
+            let chosen = self.continuity_rule_decision(
+                target, source_id, &format!("nanotech-neutralize-{name}"), vec![json!(id), json!(pairs)], labels, false,
+            )?;
+            let Some(chosen) = chosen else {
+                return Ok(false);
+            };
+            if !options.iter().any(|(card, _, _)| *card == chosen) {
+                return Err(EngineError::Rejected("The required Nanotech victim changed.".to_owned()));
+            }
+            let op: crate::model::EffectOp = literal(json!({"op": "neutralizeTarget"}))?;
+            self.with_conflict_benefit(id, |engine| engine.apply_ops(initiator, source_id, &[op], &[chosen]))?;
+        }
+        self.with_conflict_benefit(id, |engine| engine.gain_from_source(source_id, initiator, 2.0))?;
+        let index = self.seat_index(initiator)?;
+        let seat = self.state.factions.get_mut(index).ok_or(EngineError::Invariant("a Nanotech Plague initiator"))?;
+        let wins = seat.plague_wins.get_or_insert_with(Default::default);
+        let count = wins.get(target).copied().unwrap_or(0) + 1;
+        wins.insert(target.to_owned(), count)?;
+        self.move_zone(source_id, ZoneName::Hand)?;
+        let turn = self.state.turn + 1;
+        let source = self.instance_mut(source_id)?;
+        source.plague_return = Some(Box::new(crate::model::CardInstancePlagueReturn {
+            turn, target: target.to_owned(), generation: source.entry_generation, used_conflict_id: None,
+        }));
+        if count >= 5 {
+            self.recurring_eliminate(target, "Nanotech Plague")?;
+        }
+        Ok(true)
     }
 
     // ts: Engine.recurringSchedule

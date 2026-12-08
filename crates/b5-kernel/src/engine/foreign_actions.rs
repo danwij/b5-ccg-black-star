@@ -89,7 +89,7 @@ impl Engine {
     }
 
     // ts: Engine.foreignActionFrame
-    fn foreign_action_frame(
+    pub(super) fn foreign_action_frame(
         &self,
         actor: &str,
         source: &CardInstance,
@@ -177,7 +177,7 @@ impl Engine {
 
     // ts: Engine.foreignNativeOptions
     /// `offers_only` skips the option previews, for callers that only test or match the IDs.
-    fn foreign_native_options(
+    pub(super) fn foreign_native_options(
         &mut self,
         frame: &ForeignCharacterAction,
         offers_only: bool,

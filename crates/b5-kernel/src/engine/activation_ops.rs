@@ -1448,7 +1448,7 @@ impl Engine {
             }
             let from = pair.get("from").and_then(Value::as_str).unwrap_or_default().to_owned();
             let to = pair.get("to").and_then(Value::as_str).unwrap_or_default().to_owned();
-            return self.declare_forced_war(&from, &to, source_id, actor);
+            return self.declare_semantic_war(&from, &to, source_id, actor);
         }
         if kind == "onslaught" {
             return rejected("Onslaught initiates its ordinary conflict during the Conflict round.");
@@ -1493,7 +1493,7 @@ impl Engine {
     }
 
     // ts: Engine.declareWar with the cause "forced" and the semantic {actor, origin: "voluntary"}
-    fn declare_forced_war(&mut self, from: &str, to: &str, source_id: &str, actor: &str) -> EngineResult<()> {
+    fn declare_semantic_war(&mut self, from: &str, to: &str, source_id: &str, actor: &str) -> EngineResult<()> {
         let ended: Vec<String> = self.state.relations.iter().filter(|relation| {
             relation.kind == "free-trade" && self.reader().diplomatic_state_active(relation)
                 && relation.parties.iter().any(|seat| seat == from) && relation.parties.iter().any(|seat| seat == to)

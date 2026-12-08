@@ -24,7 +24,7 @@ use crate::model::{
     CardInstance, CardType, Commitment,
     CommitmentRole, ConflictBehaviorInspectionReward, ConflictModifierKind, ConflictState, ConflictStateModifiers, HoloPaymentQueue,
     ConflictStateFirstRotatedSupporter,
-    ContingencyBehaviorRecoveryService, ContinuityCardPolicy, IdGeneration,
+    ContingencyBehaviorRecoveryService, IdGeneration,
     MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PendingChoice, PhaseName,
     SupportOrOppose,
 };
@@ -1031,7 +1031,6 @@ impl Engine {
             .get(index)
             .ok_or(EngineError::Invariant("participate: the conflict is gone"))?;
         let initiator = conflict.initiator_seat.clone();
-        let source_card = conflict.card_instance_id.clone();
         let conflict_id = conflict.id.clone();
         if !supplying && role == SupportOrOppose::Oppose {
             self.combat_search_trauma(id, &conflict_id, ability.source)?;
@@ -1043,19 +1042,10 @@ impl Engine {
         if role == SupportOrOppose::Oppose {
             self.check_relationship(id, &initiator)?;
         }
-        // `promptResponseParticipation`: only a fleet, and only with a card that could answer.
-        if self.def(self.joiner(id)?)?.primary_type == CardType::Fleet {
-            for source in self.state.instances.values() {
-                guard(
-                    source.face_down
-                        && self.in_play(source)
-                        && (role == SupportOrOppose::Oppose && source.attached_to == source_card
-                            || self.continuity_kind(source)?
-                                == Some(ContinuityCardPolicy::NoReturn)),
-                    "promptResponseParticipation",
-                )?;
-            }
-            self.state.response_participation = None;
+        let conflict_id = self.state.conflicts.get(index)
+            .ok_or(EngineError::Invariant("participate: the conflict is gone"))?.id.clone();
+        if self.prompt_response_participation(actor, id, &conflict_id, role)? {
+            return Ok(());
         }
         // `promptHomunculus`
         if role == SupportOrOppose::Support {

@@ -1179,82 +1179,28 @@ impl Engine {
         Ok(total)
     }
 
-    // ts: Engine.supportAffinityResistance, with Engine.supportAffinitySources
+    // ts: Engine.supportAffinityResistance
     fn support_affinity_resistance(
         &self,
         card: &CardInstance,
         mut trace: Option<&mut ResistanceTrace<'_>>,
     ) -> EngineResult<f64> {
-        let mut sources = vec![card];
-        if self.def(card)?.primary_type == CardType::Fleet {
-            sources.extend(
-                self.state.instances.values().filter(|leader| {
-                    led_fleet_ids(&self.state, leader).contains(&card.id.as_str())
-                }),
-            );
-        }
         let mut total = 0.0;
-        for source in sources {
-            if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
-                continue;
-            }
-            let behavior = self.behavior(source)?;
-            let Some(affinity) = behavior
-                .as_ref()
-                .and_then(|b| b.character.as_ref())
-                .and_then(|c| c.support_affinity.as_ref())
-            else {
-                continue;
-            };
+        for (source_id, spec) in self.support_affinity_sources(card)? {
+            let mut applies = false;
             for conflict in &self.state.conflicts {
-                if self.support_affinity_applies(card, affinity, conflict)? {
-                    emit(
-                        trace.as_deref_mut(),
-                        Some(source),
-                        affinity.resistance.0,
-                        Some("While supporting the specified conflict"),
-                        "resistance",
-                    )?;
-                    total += affinity.resistance.0;
+                if self.support_affinity_applies(card, &spec, conflict)? {
+                    applies = true;
                     break;
                 }
             }
+            if applies {
+                total += spec.resistance.0;
+                emit(trace.as_deref_mut(), self.state.instances.get(&source_id), spec.resistance.0,
+                    Some("While supporting the specified conflict"), "resistance")?;
+            }
         }
         Ok(total)
-    }
-
-    // ts: Engine.supportAffinityApplies, with Engine.conflictTraits
-    fn support_affinity_applies(
-        &self,
-        card: &CardInstance,
-        affinity: &crate::model::CharacterBehaviorSupportAffinity,
-        conflict: &ConflictState,
-    ) -> EngineResult<bool> {
-        if !matches!(conflict.status, ConflictStateStatus::Initiated | ConflictStateStatus::Resolved)
-            || !conflict.commitments.iter().any(|entry| {
-                entry.instance_id == card.id
-                    && entry.role == CommitmentRole::Support
-                    && entry.entry_generation.is_none_or(|at| at == card.entry_generation)
-                    && action_active(&self.state, entry.card_action_id.as_deref())
-            })
-        {
-            return Ok(false);
-        }
-        if affinity.isa_initiator
-            && self.state.isa.exists
-            && self.state.isa.members.contains(&conflict.initiator_seat)
-        {
-            return Ok(true);
-        }
-        let wanted = affinity.r#trait.to_lowercase();
-        let matches = |traits: &[String]| traits.iter().any(|name| name.to_lowercase().contains(&wanted));
-        if let Some(traits) = &conflict.initiating_card_traits {
-            return Ok(matches(traits));
-        }
-        Ok(match conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id)) {
-            Some(source) => matches(&self.def(source)?.bold_traits),
-            None => false,
-        })
     }
 
     // ts: Engine.monkAttackDamageResist

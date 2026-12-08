@@ -3,7 +3,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::faction,
+    helpers::{action_active, faction},
 };
 use crate::model::{
     CardType, ConquestResponsesKind, WarOrEffect, ZoneName,
@@ -218,6 +218,50 @@ impl Engine {
                 && let Some(amount) = agenda.on_lose_capture_lose_influence.map(|amount| amount.0).filter(|amount| *amount != 0.0)
             {
                 self.lose_rating(prior, amount, 3.0)?;
+            }
+        }
+        Ok(())
+    }
+    /// The pump's end-of-turn action controls: each target follows the last control whose
+    /// action is still active, or returns to the first prior seat.
+    // ts: Engine.pump (actionControls)
+    pub(crate) fn reconcile_action_controls(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let mut targets: Vec<String> = Vec::new();
+        for control in self.state.action_controls.iter().flatten() {
+            if control.turn == turn && !targets.contains(&control.target_id) {
+                targets.push(control.target_id.clone());
+            }
+        }
+        for target_id in targets {
+            let Some(target) = self.state.instances.get(&target_id) else { continue };
+            if !self.in_play(target) {
+                continue;
+            }
+            let generation = target.entry_generation;
+            let current = target.controller_seat.clone();
+            let indices: Vec<usize> = self.state.action_controls.iter().flatten().enumerate()
+                .filter(|(_, c)| c.target_id == target_id && c.generation == generation && c.turn == turn)
+                .map(|(index, _)| index)
+                .collect();
+            let controls = self.state.action_controls.as_deref().unwrap_or_default();
+            let (Some(&first), Some(&last)) = (indices.first(), indices.last()) else { continue };
+            let (Some(first), Some(last_control)) = (controls.get(first), controls.get(last)) else { continue };
+            if current != last_control.applied_seat {
+                continue;
+            }
+            let prior = first.prior_seat.clone();
+            let desired = indices.iter().rev()
+                .filter_map(|&index| controls.get(index))
+                .find(|c| action_active(&self.state, Some(&c.action_id)))
+                .map_or_else(|| prior.clone(), |c| c.seat.clone());
+            if desired != current {
+                self.transfer_control(&target_id, &desired, &ControlTransfer::default())?;
+            }
+            self.instance_mut(&target_id)?.control_until_eot_prior_seat =
+                if desired == prior { None } else { Some(prior) };
+            if let Some(control) = self.state.action_controls.as_mut().and_then(|all| all.get_mut(last)) {
+                control.applied_seat = desired;
             }
         }
         Ok(())

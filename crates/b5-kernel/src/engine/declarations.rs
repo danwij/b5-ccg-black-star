@@ -2067,6 +2067,8 @@ impl Engine {
                     | "discard-command-order"
                     | "damage-command-protection"
                     | "guarded-discard"
+                    | "trait-benefit"
+                    | "entry-retaliation"
                     | "continuity-rule-choice"
                     | "ordered-discard-ready"
                     | "ordered-discard-target"
@@ -2563,6 +2565,12 @@ impl Engine {
         }
         if flow == Some("corps-sponsor-income") {
             return self.finish_corps_sponsor_income(actor, pending, &option);
+        }
+        if flow == Some("entry-retaliation") {
+            return self.finish_entry_retaliation(actor, pending, &option);
+        }
+        if flow == Some("trait-benefit") {
+            return self.finish_trait_benefit(actor, pending, &option);
         }
         if flow == Some("activated-healing-amount") {
             return self.finish_stephen_healing(actor, &option, pending);

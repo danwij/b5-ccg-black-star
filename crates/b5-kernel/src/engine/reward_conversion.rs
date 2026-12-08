@@ -184,11 +184,6 @@ impl Engine {
             return Ok(());
         }
         let conversion = rule.and_then(|r| r.target_conversion);
-        // Its converted upkeep prompt is not translated.
-        guard(
-            conversion == Some(ConflictBehaviorTargetConversion::Temptations),
-            "convertConflict: the Temptations upkeep",
-        )?;
         if conversion == Some(ConflictBehaviorTargetConversion::Suppressors) {
             let beaten = match host {
                 Some(host) => {
@@ -254,14 +249,11 @@ impl Engine {
             );
         }
         let empathy = rule.is_some_and(|r| r.empathy_counters == Some(true));
-        guard(
-            behavior.as_ref().is_some_and(|b| {
-                b.aftermath
-                    .as_ref()
-                    .is_some_and(|a| a.expulsion_immunity == Some(true))
-            }),
-            "convertConflict: expulsion immunity",
-        )?;
+        let immunity = behavior.as_ref().is_some_and(|b| {
+            b.aftermath
+                .as_ref()
+                .is_some_and(|a| a.expulsion_immunity == Some(true))
+        });
         let subtypes: Vec<String> = literal(op.get("subtypes").cloned().unwrap_or(json!([])))?;
         let whole_margin = safe_integer(margin, "conversionMargin")?;
         self.move_zone(source_id, ZoneName::Support)?;
@@ -327,6 +319,22 @@ impl Engine {
                     "kind":"conflictConversion","seatId":actor,"amount":1,
                     "targetInstanceId":id,"targetEntryGeneration":generation,
                 }))?;
+            }
+        }
+        if immunity {
+            let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+            for id in ids {
+                let Some(other) = self.state.instances.get(&id) else { continue };
+                if other.id != source_id
+                    && self.in_play(other)
+                    && self.def(other)?.name == "Expelled"
+                    && (other.enhanced_faction_seat.as_deref() == Some(actor)
+                        || other.attached_to.as_deref().filter(|host| !host.is_empty())
+                            .and_then(|host| self.state.instances.get(host))
+                            .is_some_and(|host| host.controller_seat == actor))
+                {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                }
             }
         }
         if let Some(host) = host_id {

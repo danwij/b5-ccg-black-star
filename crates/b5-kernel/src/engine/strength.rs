@@ -31,15 +31,6 @@ fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
 }
 
-fn treachery_support_effect(effect: &crate::model::ParticipationEffect) -> bool {
-    effect.kind == crate::model::ParticipationEffectKind::SuppressSupport
-        && effect.source_id.is_some() && effect.source_generation.is_some()
-        && effect.target_id.is_none() && effect.generation.is_none()
-        && effect.conflict_id.is_some() && effect.action_id.is_none()
-        && effect.immediate.is_none() && effect.active.is_none()
-        && effect.ability.is_none() && effect.trigger_action_id.is_none() && effect.consumed.is_none()
-}
-
 fn filled<T>(list: &Option<Vec<T>>) -> bool {
     list.as_ref().is_some_and(|entries| !entries.is_empty())
 }
@@ -117,12 +108,12 @@ impl Engine {
                 .flatten()
                 .any(|effect| effect.turn == state.turn
                     && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi
-                    && !self.milashi_participation_effect(effect)
                     && !super::participation::sourceless_entry_ban(effect)
-                    && !treachery_support_effect(effect)
                     && !matches!(effect.kind, crate::model::ParticipationEffectKind::BanAbility
                         | crate::model::ParticipationEffectKind::BlockEntry
-                        | crate::model::ParticipationEffectKind::SupplyOnly)),
+                        | crate::model::ParticipationEffectKind::SupplyOnly
+                        | crate::model::ParticipationEffectKind::SuppressSupport
+                        | crate::model::ParticipationEffectKind::SuppressOpposition)),
             "conflictStrength: participation effects",
         )?;
         guard(
@@ -157,13 +148,6 @@ impl Engine {
             )?;
             guard(
                 behavior
-                    .character
-                    .as_ref()
-                    .is_some_and(|c| c.support_affinity.is_some()),
-                "supportAffinity",
-            )?;
-            guard(
-                behavior
                     .fleet
                     .as_ref()
                     .is_some_and(|f| f.elder_conflict_opposition.is_some()),
@@ -189,19 +173,8 @@ impl Engine {
         )?;
         // Only these policies change what a participant contributes.
         guard(
-            self.active_participant_policies().iter().any(|policy| {
-                matches!(
-                    policy.kind,
-                    ParticipationPolicyKind::FullAbility
-                        | ParticipationPolicyKind::AboveItAll
-                        | ParticipationPolicyKind::Vip
-                )
-            }),
-            "conflictStrength: participant policies",
-        )?;
-        guard(
-            conflict.agenda_victory_war_vote.is_some(),
-            "conflictStrength: a war vote",
+            self.active_participant_policies().iter().any(|policy| policy.kind == ParticipationPolicyKind::FullAbility),
+            "conflictStrength: a full-ability participant policy",
         )?;
         for card in self.state.instances.values() {
             if !self.in_play(card) {
@@ -213,6 +186,101 @@ impl Engine {
             )?;
         }
         Ok(())
+    }
+
+    /// The suppress-support and suppress-opposition effects that take a commitment's
+    /// contribution to 0: TypeScript's resolutionParticipantSuppressed, the Resolution
+    /// suppress-support and the immediate suppressions of `contribution`.
+    // ts: Engine.resolutionParticipantSuppressed, its suppress-opposition effect
+    fn participation_effect_suppresses(&self, commitment: &Commitment, conflict: &ConflictState) -> EngineResult<bool> {
+        let resolution = self.state.phase == PhaseName::Resolution;
+        let generation = self.state.instances.get(&commitment.instance_id).map(|card| card.entry_generation);
+        let targets = |effect: &crate::model::ParticipationEffect| {
+            effect.target_id.as_deref() == Some(commitment.instance_id.as_str()) && effect.generation == generation
+        };
+        let in_conflict = |effect: &crate::model::ParticipationEffect| effect.conflict_id.as_deref() == Some(conflict.id.as_str());
+        let listed = conflict.commitments.iter().any(|entry| std::ptr::eq(entry, commitment));
+        let suppressed = self.active_participation_effects().any(|effect| {
+            use crate::model::ParticipationEffectKind::{SuppressOpposition, SuppressSupport};
+            let opposition = resolution && commitment.role == CommitmentRole::Oppose && effect.kind == SuppressOpposition
+                && effect.conflict_id.as_deref().is_none_or(|id| id.is_empty() || id == conflict.id)
+                && targets(effect);
+            let support = resolution && commitment.role == CommitmentRole::Support && effect.kind == SuppressSupport
+                && in_conflict(effect)
+                && match effect.target_id.as_deref().filter(|id| !id.is_empty()) {
+                    Some(_) => targets(effect),
+                    None => listed && effect.source_seat == commitment.seat_id,
+                };
+            let immediate = effect.immediate == Some(true) && in_conflict(effect) && targets(effect)
+                && effect.kind == if commitment.role == CommitmentRole::Oppose { SuppressOpposition } else { SuppressSupport };
+            opposition || support || immediate
+        });
+        if suppressed {
+            guard(self.state.abandoned_sources.iter().flatten().next().is_some(),
+                "conflictStrength: a scoped participation effect")?;
+        }
+        Ok(suppressed)
+    }
+
+    // ts: Engine.vipCharacter
+    fn vip_character(&self, card: &CardInstance, definition: &crate::model::CardDefinition) -> EngineResult<bool> {
+        for name in ["Grey Council Member", "Senator", "General", "Lord", "Minister", "Kha'Ri", "Species Ambassador"] {
+            if self.has_character_trait(Some(card), definition, name)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.conflictTraits
+    pub(crate) fn conflict_traits(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        if let Some(traits) = &conflict.initiating_card_traits {
+            return Ok(traits.clone());
+        }
+        Ok(match self.conflict_card(conflict) {
+            Some(source) => self.def(source)?.bold_traits.clone(),
+            None => Vec::new(),
+        })
+    }
+
+    // ts: Engine.supportAffinitySources
+    /// The card, and for a fleet its leaders, with a live support affinity, with that affinity.
+    pub(crate) fn support_affinity_sources(
+        &self, card: &CardInstance,
+    ) -> EngineResult<Vec<(String, crate::model::CharacterBehaviorSupportAffinity)>> {
+        let mut candidates = vec![card];
+        if self.def(card)?.primary_type == CardType::Fleet {
+            candidates.extend(self.state.instances.values()
+                .filter(|leader| super::stat_reads::led_fleet_ids(&self.state, leader).contains(&card.id.as_str())));
+        }
+        let mut sources = Vec::new();
+        for source in candidates {
+            if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
+                continue;
+            }
+            if let Some(spec) = self.behavior(source)?.and_then(|b| b.character.as_ref().and_then(|c| c.support_affinity.clone())) {
+                sources.push((source.id.clone(), spec));
+            }
+        }
+        Ok(sources)
+    }
+
+    // ts: Engine.supportAffinityApplies
+    pub(crate) fn support_affinity_applies(
+        &self, card: &CardInstance, spec: &crate::model::CharacterBehaviorSupportAffinity, conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if !matches!(conflict.status, ConflictStateStatus::Initiated | ConflictStateStatus::Resolved)
+            || !conflict.commitments.iter().any(|c| {
+                c.instance_id == card.id && c.role == CommitmentRole::Support
+                    && c.entry_generation.is_none_or(|at| at == card.entry_generation)
+                    && action_active(&self.state, c.card_action_id.as_deref())
+            })
+        {
+            return Ok(false);
+        }
+        let wanted = spec.r#trait.to_lowercase();
+        Ok(self.conflict_traits(conflict)?.iter().any(|t| t.to_lowercase().contains(&wanted))
+            || spec.isa_initiator && self.state.isa.exists && self.state.isa.members.contains(&conflict.initiator_seat))
     }
 
     fn momentum_suppresses(&self, conflict: &ConflictState, commitment: &Commitment) -> bool {
@@ -603,6 +671,12 @@ impl Engine {
         if text_active && rule.is_some_and(|rule| rule.continuity_policy == Some(ContinuityCardPolicy::Maintain)) {
             opposition = 0.0;
         }
+        if self.state.phase == PhaseName::Resolution
+            && conflict.agenda_victory_war_vote.as_ref().is_some_and(|vote| vote.passed)
+            && !truthy(conflict.declaration_blanked_at_reveal)
+        {
+            support *= 2.0;
+        }
         if !truthy(conflict.declaration_blanked_at_reveal) {
             match conflict.recurring_kind {
                 Some(ConflictStateRecurringKind::Cloud) => {
@@ -670,16 +744,7 @@ impl Engine {
         {
             return Ok(0.0);
         }
-        if self.state.phase == PhaseName::Resolution && commitment.role == CommitmentRole::Support
-            && conflict.commitments.iter().any(|entry| std::ptr::eq(entry, commitment))
-            && self.state.participation_effects.iter().flatten().any(|effect| {
-                treachery_support_effect(effect) && effect.turn == self.state.turn
-                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
-                    && effect.source_seat == commitment.seat_id
-            })
-        {
-            guard(self.state.abandoned_sources.iter().flatten().next().is_some(),
-                "conflictStrength: a scoped Treachery effect")?;
+        if self.participation_effect_suppresses(commitment, conflict)? {
             return Ok(0.0);
         }
         let Some(card) = self.state.instances.get(&commitment.instance_id) else {
@@ -691,18 +756,6 @@ impl Engine {
                 .entry_generation
                 .is_some_and(|generation| generation != card.entry_generation)
         {
-            return Ok(0.0);
-        }
-        if self.state.phase == PhaseName::Resolution && commitment.role == CommitmentRole::Oppose
-            && self.state.participation_effects.iter().flatten().any(|effect| {
-                effect.turn == self.state.turn && self.milashi_participation_effect(effect)
-                    && effect.target_id.as_deref() == Some(card.id.as_str())
-                    && effect.generation == Some(card.entry_generation)
-                    && action_active(&self.state, effect.action_id.as_deref())
-            })
-        {
-            guard(self.state.abandoned_sources.iter().flatten().next().is_some(),
-                "conflictStrength: a scoped Milashi effect")?;
             return Ok(0.0);
         }
         let definition = self.def(card)?;
@@ -841,6 +894,23 @@ impl Engine {
                 }
             }
         }
+        if resolution && commitment.role == CommitmentRole::Support {
+            for policy in self.active_participant_policies() {
+                if policy.conflict_id.as_deref() != Some(conflict.id.as_str()) {
+                    continue;
+                }
+                if policy.kind == ParticipationPolicyKind::AboveItAll
+                    && policy.target_id.as_deref() == Some(card.id.as_str())
+                    && policy.generation == Some(card.entry_generation)
+                    && commitment.side_seat == policy.actor_seat
+                {
+                    value += 3.0;
+                }
+                if policy.kind == ParticipationPolicyKind::Vip && !card.neutralized && self.vip_character(card, &definition)? {
+                    value += 5.0;
+                }
+            }
+        }
         let character = definition.primary_type == CardType::Character;
         if character {
             let turn = self.state.turn as f64;
@@ -863,6 +933,13 @@ impl Engine {
                 .and_then(|a| a.foreign_character_support)
         {
             value += bonus.0;
+        }
+        if commitment.role == CommitmentRole::Support {
+            for (_, spec) in self.support_affinity_sources(card)? {
+                if self.support_affinity_applies(card, &spec, conflict)? {
+                    value += spec.support.0;
+                }
+            }
         }
         if text_resolution
             && rule.is_some_and(|rule| rule.ranked_resolution == Some(ConflictBehaviorRankedResolution::Wheel))
