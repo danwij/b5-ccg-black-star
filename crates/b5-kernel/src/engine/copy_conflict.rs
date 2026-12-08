@@ -24,7 +24,7 @@ fn yes(value: Option<bool>) -> bool {
 }
 
 /// ts: composeCopiedDefinition, for the scope "all"
-fn compose_full_copy(raw: &CardDefinition, donor: &CardDefinition) -> CardDefinition {
+pub(crate) fn compose_full_copy(raw: &CardDefinition, donor: &CardDefinition) -> CardDefinition {
     CardDefinition {
         id: raw.id.clone(),
         printing_ids: raw.printing_ids.clone(),

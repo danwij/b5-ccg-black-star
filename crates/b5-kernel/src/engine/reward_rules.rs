@@ -750,7 +750,6 @@ impl Engine {
     }
 
     // ts: the protectionExchange op of Engine.applyApplicableOps
-    /// The Unstuck in Time kind is not translated.
     pub(super) fn apply_protection_exchange(
         &mut self,
         source_id: &str,
@@ -767,7 +766,7 @@ impl Engine {
             ));
         }
         if op.get("kind").and_then(Value::as_str) != Some("abandoned") {
-            return Err(EngineError::Unsupported("applyUnstuckInTime"));
+            return self.apply_unstuck_in_time(source_id, targets.first().map_or("", String::as_str));
         }
         let source = self.instance(source_id)?;
         let entry = crate::model::IdGeneration {

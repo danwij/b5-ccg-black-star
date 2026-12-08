@@ -758,6 +758,118 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.applyUnstuckInTime
+    pub(crate) fn apply_unstuck_in_time(&mut self, source_id: &str, target_id: &str) -> EngineResult<()> {
+        let target = self.instance(target_id)?;
+        let definition = self.def(target)?.into_owned();
+        let legal = match self.current_resolving()? {
+            Some(conflict) => self.conflict_is_babylon4(conflict)?
+                && matches!(definition.primary_type, CardType::Character | CardType::Fleet)
+                && !self.state.factions.iter().any(|f| f.ambassador_instance_id.as_deref() == Some(target_id))
+                && conflict.commitments.iter().any(|c| {
+                    c.instance_id == target_id && c.entry_generation.is_none_or(|g| g == target.entry_generation)
+                }),
+            None => false,
+        };
+        if !legal {
+            return rejected("Unstuck in Time needs a non-ambassador participant in a Babylon 4 conflict.");
+        }
+        let controller = target.controller_seat.clone();
+        let zone = target.zone;
+        let owner = target.owner_seat.clone();
+        let old_generation = target.entry_generation;
+        let attachments: Vec<String> = self.reader().attached_cards(target_id).into_iter()
+            .filter(|card| self.in_play(card)).map(|card| card.id.clone()).collect();
+        let source_definition = self.instance(source_id)?.definition_id.clone();
+        let raw = self.content.definition(&source_definition)
+            .ok_or(EngineError::Invariant("Unstuck in Time: the printing"))?;
+        let mut copy = super::copy_conflict::compose_full_copy(raw, &definition);
+        copy.printed_abilities = literal(json!({}))?;
+        copy.printed_text = String::new();
+        let mut texts = crate::model::JsRecord::default();
+        texts.insert(self.state.manifest.ruleset_id.clone(), String::new())?;
+        copy.effective_text_by_ruleset = texts;
+        copy.behavior_refs_by_ruleset = crate::model::JsRecord::default();
+        self.move_zone(source_id, zone)?;
+        let source = self.instance_mut(source_id)?;
+        source.entry_generation += 1;
+        let generation = source.entry_generation;
+        source.copied_card = Some(literal::<crate::model::CardInstanceCopiedCard>(json!({
+            "generation": generation, "scope": "all", "definition": copy,
+        }))?.into());
+        source.unstuck_in_time = Some(literal::<crate::model::CardInstanceUnstuckInTime>(json!({
+            "generation": generation, "definitionId": definition.id, "zone": zone,
+        }))?.into());
+        source.controller_seat = controller.clone();
+        source.face_down = false;
+        source.attached_to = None;
+        source.marks = literal(json!({}))?;
+        source.continuous = Vec::new();
+        source.printed_delta = literal(json!({}))?;
+        for id in attachments {
+            let contingency = self.def(self.instance(&id)?)?.primary_type == CardType::Contingency;
+            let attachment = self.instance_mut(&id)?;
+            attachment.attached_to = Some(source_id.to_owned());
+            if contingency {
+                attachment.contingency_host_generation = Some(generation);
+            }
+        }
+        for leader in self.state.instances.values_mut() {
+            if leader.leader_of.as_deref() == Some(target_id) {
+                leader.leader_of = None;
+            }
+            if let Some(led) = leader.additional_leader_of.as_mut()
+                && led.iter().any(|id| id == target_id)
+            {
+                led.retain(|id| id != target_id);
+            }
+        }
+        let fresh_id = self.make_instance(&owner, &definition.id, ZoneName::Deck)?;
+        let mut fresh = self.state.instances.remove(&fresh_id)
+            .ok_or(EngineError::Invariant("Unstuck in Time: the fresh instance"))?;
+        let custody = |generation| crate::model::GenerationSeatId { generation, seat_id: controller.clone() };
+        if owner != controller {
+            self.state.private_zone_custody.get_or_insert_default().insert(target_id.to_owned(), custody(old_generation))?;
+        }
+        self.move_zone(target_id, ZoneName::Deck)?;
+        fresh.id = target_id.to_owned();
+        fresh.entry_generation = old_generation + 1;
+        fresh.face_down = true;
+        *self.instance_mut(target_id)? = fresh;
+        if owner != controller {
+            self.state.private_zone_custody.get_or_insert_default().insert(target_id.to_owned(), custody(old_generation + 1))?;
+        }
+        let mut order: Vec<String> = self.state.deck_order.get(&controller).cloned().unwrap_or_default()
+            .into_iter().filter(|key| key != target_id).collect();
+        order.push(target_id.to_owned());
+        self.set_deck_order(&controller, order)?;
+        self.shuffle_owned_deck(&controller, "unstuck-in-time")?;
+        let message = format!("{} shuffles the participant into their deck and keeps an Unstuck in Time placeholder.", self.name(&controller));
+        self.log("public", &message, None)
+    }
+
+    // ts: Engine.reconcileSanctuaries
+    pub(super) fn reconcile_sanctuaries(&mut self) -> EngineResult<()> {
+        let mut spent = Vec::new();
+        for source in self.state.instances.values() {
+            let Some(host) = source.attached_to.as_deref().filter(|host| !host.is_empty()) else { continue };
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|b| b.aftermath.as_ref().is_some_and(|a| a.sanctuary == Some(true)))
+                && !self.host_text_blanked(source)?
+                && self.state.instances.get(host)
+                    .and_then(|host| host.effect_counters.as_ref())
+                    .and_then(|counters| counters.get("sanctuary").copied())
+                    .unwrap_or(0) <= 0
+            {
+                spent.push(source.id.clone());
+            }
+        }
+        for id in spent {
+            self.remove_instance(&id, ZoneName::Discard)?;
+        }
+        Ok(())
+    }
+
     /// The clauses of `finishAftermathPlay` that need a further choice or a special effect.
     fn aftermath_play_guards(effect: &AftermathBehavior) -> EngineResult<()> {
         guard(truthy(effect.cultural_connections), "culturalConnectionRaces")?;
@@ -779,8 +891,6 @@ impl Engine {
             effect.boost_ability_used_in_conflict.is_some(),
             "finishAftermathPlay: a used ability boost",
         )?;
-        guard(truthy(effect.unstuck_in_time), "applyUnstuckInTime")?;
-        guard(truthy(effect.sanctuary), "finishAftermathPlay: a sanctuary (absorbSanctuary)")?;
         guard(truthy(effect.red_tape), "finishAftermathPlay: Red Tape (promptRedTape)")
     }
 
@@ -1269,6 +1379,16 @@ impl Engine {
             &format!("{} plays {name}.", self.name(actor)),
             None,
         )?;
+        if truthy(effect.sanctuary) {
+            let host = effect_targets.first().ok_or(EngineError::Invariant("a sanctuary without its host"))?;
+            let influence = self.state.babylon5_influence;
+            let counters = self.instance_mut(host)?.effect_counters.get_or_insert_default();
+            let stored = counters.get("sanctuary").copied().unwrap_or(0) + influence;
+            counters.insert("sanctuary".to_owned(), stored)?;
+            if stored <= 0 {
+                self.remove_instance(card_id, ZoneName::Discard)?;
+            }
+        }
         if truthy(effect.unauthorized_scan)
             && let Some(target) = effect_targets.first()
         {
@@ -1738,7 +1858,9 @@ impl Engine {
         effect: &AftermathBehavior,
     ) -> EngineResult<()> {
         let remains = truthy(effect.remains_in_play);
-        if remains {
+        if truthy(effect.unstuck_in_time) {
+            // applyUnstuckInTime already installed the standalone protected body.
+        } else if remains {
             self.attach_played_aftermath(actor, card_id, conflict_id, targets, effect)?;
         } else {
             self.move_zone(card_id, ZoneName::Discard)?;
