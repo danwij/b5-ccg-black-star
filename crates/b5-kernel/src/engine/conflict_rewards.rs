@@ -6691,10 +6691,24 @@ impl Engine {
         conflict_id: Option<&str>,
         printed_reward: bool,
     ) -> EngineResult<()> {
+        self.gain_influence_with(seat, amount, conflict_id, printed_reward, true)
+    }
+
+    /// `gainInfluence` with or without `opts.catalog`: without it the table policies, Heavy and the
+    /// continuity refresh are skipped, as in TypeScript.
+    pub(crate) fn gain_influence_with(
+        &mut self,
+        seat: &str,
+        amount: f64,
+        conflict_id: Option<&str>,
+        printed_reward: bool,
+        catalog: bool,
+    ) -> EngineResult<()> {
         let turn = self.state.turn;
         let gaining = amount > 0.0;
         guard(
             gaining
+                && catalog
                 && conflict_id.is_none()
                 && !self.ongoing_sources(OngoingCardPolicy::Worth)?.is_empty(),
             "gainInfluence: a table policy",
@@ -6796,6 +6810,7 @@ impl Engine {
         )?;
         guard(
             gaining
+                && catalog
                 && conflict_id.is_some()
                 && !self
                     .reader()
@@ -6812,7 +6827,9 @@ impl Engine {
             .find(|entry| entry.seat_id == seat)
             .ok_or(EngineError::Invariant("a seat is missing"))?;
         entry.influence_rating += whole;
-        self.refresh_continuity_applications()?;
+        if catalog {
+            self.refresh_continuity_applications()?;
+        }
         self.state.next_serial += 1;
         let mut record = json!({
             "id": format!("op-{serial}"),

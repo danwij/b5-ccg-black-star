@@ -2164,6 +2164,9 @@ impl Run<'_> {
                 })?;
                 Self::read_helper_probe(&self.engine()?, function, &[seat])?
             }
+            ("stats.gainInfluence", [state, faction, amount, opts @ ..]) if is_state(state) && opts.len() <= 1 => {
+                self.call_fixture_gain(faction, amount, opts.first())?
+            }
             ("stats.applyInfluence" | "stats.applyDevelopmentInfluence", [faction, amount]) => {
                 self.call_fixture_payment(function, faction, amount, None)?
             }
@@ -2239,6 +2242,42 @@ impl Run<'_> {
             }
         }
         Ok(())
+    }
+
+    /// `stats.gainInfluence(state, faction, amount, opts?)` on the current state; it returns undefined.
+    fn call_fixture_gain(&mut self, faction: &Value, amount: &Value, opts: Option<&Value>) -> Step<Value> {
+        let Some(path) = faction.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
+            return unsupported("gainInfluence: faction outside the current state");
+        };
+        let seat = self.value(path)?.get("seatId").and_then(Value::as_str).map(str::to_owned)
+            .ok_or_else(|| Stop::Failed(format!("gainInfluence: no faction at {path}")))?;
+        let Some(amount) = self.argument(amount)?.as_f64() else {
+            return unsupported("gainInfluence: expected a numeric amount");
+        };
+        let (mut conflict, mut printed, mut catalog) = (None, false, false);
+        if let Some(opts) = opts {
+            let Some(fields) = opts.as_object() else {
+                return unsupported("gainInfluence: expected an options object");
+            };
+            for (key, value) in fields {
+                match key.as_str() {
+                    "catalog" if value.get("$catalog") == Some(&Value::Bool(true)) => catalog = true,
+                    "conflictId" => match self.argument(value)? {
+                        Value::String(id) => conflict = Some(id),
+                        Value::Null => {}
+                        value if value.get("$undefined") == Some(&Value::Bool(true)) => {}
+                        _ => return unsupported("gainInfluence: expected a conflict ID"),
+                    },
+                    "printedReward" => printed = self.argument(value)? == Value::Bool(true),
+                    _ => return unsupported(format!("gainInfluence: the option {key}")),
+                }
+            }
+        }
+        let mut engine = self.engine()?;
+        probe::gain_influence_fixture(&mut engine, &seat, amount, conflict.as_deref(), printed, catalog)
+            .or_else(|error| engine_failure("stats.gainInfluence", error))?;
+        self.store(&engine)?;
+        Ok(json!({"$undefined": true}))
     }
 
     fn call_fixture_action_disposition(&mut self, function: &str, args: &[Value]) -> Step<Value> {

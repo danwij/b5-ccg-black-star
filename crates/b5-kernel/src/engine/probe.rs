@@ -947,6 +947,18 @@ pub fn apply_fixture_payment(
 
 /// Settle one new discard during raw case setup, without admitting a gameplay command.
 #[doc(hidden)]
+/// The case harness's `stats.gainInfluence(state, faction, amount, opts)` on the live state.
+pub fn gain_influence_fixture(
+    engine: &mut Engine,
+    seat: &str,
+    amount: f64,
+    conflict_id: Option<&str>,
+    printed_reward: bool,
+    catalog: bool,
+) -> Result<(), EngineError> {
+    engine.gain_influence_with(seat, amount, conflict_id, printed_reward, catalog)
+}
+
 pub fn inject_discard_fixture(engine: &mut Engine, card: CardInstance) -> Result<(), EngineError> {
     if card.zone != ZoneName::Discard
         || card.entry_generation != 1
