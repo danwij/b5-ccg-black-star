@@ -2322,6 +2322,68 @@ fields
         )
     }
 
+    // ts: Engine.finishActivate, Stephen Franklin's severe healing once the target became neutralized
+    fn prompt_paid_healing(&mut self, actor: &str, source_id: &str, target_id: &str) -> EngineResult<()> {
+        let target = self.instance(target_id)?;
+        let blocked = self.fleet_damage_removal_blocked(target)?;
+        let mut options = Vec::new();
+        for amount in 0..=target.severe_damage.min(2) {
+            options.push(json!({
+                "id": amount.to_string(),
+                "recoveryChoices": [{
+                    "sourceRef": source_id, "targetRef": target.id, "rotatesSource": false, "normalRemoved": 0,
+                    "severeRemoved": if blocked { 0 } else { amount.min(target.severe_damage) },
+                    "unneutralizes": false,
+                    "influenceCost": super::participation::number(self.healing_influence_cost(target, amount as f64)?)?,
+                }],
+                "label": format!("Remove {amount} severe damage"),
+            }));
+        }
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("activated-paid-healing"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("targetId".to_owned(), json!(target.id));
+        resume.insert("targetGeneration".to_owned(), json!(target.entry_generation));
+        resume.insert("actionId".to_owned(), json!(self.context.current_source_action_id));
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose up to two severe damage tokens to remove.",
+            "publicPrompt": format!("{} is choosing how much to heal.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the activated-paid-healing branch of Engine.resolveOptionNative
+    pub(crate) fn finish_paid_healing(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let text = |key: &str| match pending.resume.get(key) {
+            Some(Value::String(id)) => id.clone(),
+            Some(other) => other.to_string(),
+            None => "undefined".to_owned(),
+        };
+        let (source_id, target_id) = (text("sourceId"), text("targetId"));
+        let target = self.state.instances.get(&target_id);
+        if !self.state.instances.contains_key(&source_id) || !target.is_some_and(|target| {
+            pending.resume.get("targetGeneration").and_then(Value::as_i64) == Some(target.entry_generation)
+                && matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && target.neutralized
+        }) {
+            return rejected("That paid healing target changed.");
+        }
+        let severe = target.map_or(0, |target| target.severe_damage);
+        // `Number(option)`
+        let amount = if option.trim().is_empty() { 0.0 } else { option.trim().parse::<f64>().unwrap_or(f64::NAN) };
+        if amount.fract() != 0.0 || amount < 0.0 || amount > severe.min(2) as f64 {
+            return rejected("That healing amount is no longer legal.");
+        }
+        let previous = self.context.current_source_action_id.replace(text("actionId"));
+        let op = super::helpers::literal(json!({"op": "removeDamage", "kind": "severe", "amount": amount}));
+        let result = op.and_then(|op| self.apply_ops(actor, &source_id, &[op], &[target_id]));
+        self.context.current_source_action_id = previous;
+        result
+    }
+
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     pub(super) fn finish_activate_with_destination(
         &mut self,
@@ -3422,15 +3484,19 @@ fields
                     target.entry_generation == generation && self.in_play(target)
                 })
             {
-                // The target's neutralization is read again after the rotation cost.
-                guard(
-                    self.state.instances.get(&id).is_some_and(|target| target.neutralized != severe),
-                    "activated healing: the target changed while rotating",
-                )?;
-                let op = super::helpers::literal(json!({
-                    "op":"removeDamage","kind":if severe {"severe"} else {"normal"},"amount":amount,
-                }))?;
-                self.apply_ops(actor, instance_id, &[op], &[id])?;
+                // The target's neutralization is read again after the rotation cost: `healingAmount`
+                // is only given when it was neutralized before.
+                let target = self.instance(&id)?;
+                if target.neutralized && !severe {
+                    self.prompt_paid_healing(actor, instance_id, &id)?;
+                } else {
+                    let now = target.neutralized;
+                    let op = super::helpers::literal(json!({
+                        "op":"removeDamage","kind":if now {"severe"} else {"normal"},
+                        "amount":if now { amount } else { js::MAX_SAFE_INTEGER },
+                    }))?;
+                    self.apply_ops(actor, instance_id, &[op], &[id])?;
+                }
             }
             if let Some((id, generation, severe)) = med_lab_target
                 && self.state.instances.get(&id).is_some_and(|target| {
