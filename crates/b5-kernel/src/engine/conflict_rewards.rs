@@ -2417,7 +2417,7 @@ impl Engine {
                 if self.effect_application_allows(source_id)? {
                     let source = self.instance_mut(source_id)?;
                     source.chaos = source.chaos.checked_add(1)
-                        .ok_or(EngineError::Unsupported("grantChaos: a Chaos total outside native range"))?;
+                        .ok_or_else(|| EngineError::Unrepresentable("grantChaos: a Chaos total outside native range".to_owned()))?;
                 }
                 continue;
             }
@@ -5200,9 +5200,8 @@ impl Engine {
                 self.apply_contextual_attack_mark(source_id, &attacking, targets)
             }
             "conflictParticipationMark" => {
-                if op.get("mark").and_then(Value::as_str) != Some("strife") {
-                    return Err(EngineError::Unsupported("conflictParticipationMark: another mark"));
-                }
+                let mark: MarkName = literal(op.get("mark").cloned()
+                    .ok_or(EngineError::Invariant("conflictParticipationMark: a mark"))?)?;
                 let conflict_id = targets.first().filter(|id| {
                     self.state.conflicts.iter().any(|conflict| &conflict.id == *id
                         && conflict.status == ConflictStateStatus::Initiated)
@@ -5214,7 +5213,7 @@ impl Engine {
                 let mut recipients = Vec::new();
                 for card in self.state.instances.values() {
                     if self.in_play(card) && self.def(card)?.primary_type == CardType::Character
-                        && self.mark_gain_allowed(card, MarkName::Strife)?
+                        && self.mark_gain_allowed(card, mark)?
                     {
                         recipients.push((card.id.clone(), card.entry_generation));
                     }
@@ -5222,10 +5221,10 @@ impl Engine {
                 let id = format!("conflict-mark-{}", self.state.next_serial);
                 self.state.next_serial += 1;
                 self.conflict_mut(conflict_id)?.participation_mark_grants.get_or_insert_default()
-                    .push(literal(json!({ "id": id, "mark": "strife", "amount": amount }))?);
+                    .push(literal(json!({ "id": id, "mark": mark, "amount": amount }))?);
                 for (host, generation) in recipients {
                     let grant = literal(json!({
-                        "id": id, "mark": "strife", "amount": amount, "purged": 0, "gainPending": true,
+                        "id": id, "mark": mark, "amount": amount, "purged": 0, "gainPending": true,
                         "recipientGeneration": generation, "participatingIn": conflict_id,
                     }))?;
                     let entries = self.instance_mut(&host)?.contextual_mark_grants.get_or_insert_default();
@@ -5234,7 +5233,7 @@ impl Engine {
                     self.observe_contextual_mark_gain(&host, index)?;
                 }
                 self.record_benefit(json!({
-                    "kind": "conflictParticipationMark", "seatId": actor, "amount": amount, "mark": "strife",
+                    "kind": "conflictParticipationMark", "seatId": actor, "amount": amount, "mark": mark,
                     "targetConflictId": conflict_id, "combatRestrictionId": id,
                 }))
             }
@@ -5400,8 +5399,8 @@ impl Engine {
                     let requested = match op.get("basis").and_then(Value::as_str) {
                         Some("fixed") => op.get("amount").and_then(Value::as_f64).ok_or(EngineError::Invariant("a forced amount is missing"))?,
                         Some("twiceUnrest") => 2.0 * seat.unrest as f64,
-                        Some("handThirds") => (self.hand(&recipient)?.iter().filter(|card| card.id != source_id).count() as f64 / 3.0).floor(),
-                        _ => return Err(EngineError::Unsupported("forceApplyInfluence: another basis")),
+                        // TypeScript's last branch: handThirds or any other basis.
+                        _ => (self.hand(&recipient)?.iter().filter(|card| card.id != source_id).count() as f64 / 3.0).floor(),
                     };
                     let amount = self.payment_spendable(seat)?.max(0.0).min(requested);
                     let (ordinary, temporary) = (seat.applied_influence, seat.temporary_influence);
@@ -5481,7 +5480,7 @@ impl Engine {
                 let id = target.id.clone();
                 let seat = self.faction_mut(actor)?;
                 let bid = seat.mercenary_bids.get(&id).copied().unwrap_or(0).checked_add(bonus)
-                    .ok_or(EngineError::Unsupported("mercenaryBidBonus: a bid outside native range"))?;
+                    .ok_or_else(|| EngineError::Unrepresentable("mercenaryBidBonus: a bid outside native range".to_owned()))?;
                 seat.mercenary_bids.insert(id, bid)?;
                 Ok(())
             }
@@ -5582,7 +5581,11 @@ impl Engine {
                     Some("retaliation") => self.install_conflict_entry_policy(
                         actor, source_id, targets, crate::model::ConflictEntryPoliciesKind::Retaliation,
                     ),
-                    _ => Err(EngineError::Unsupported("conflictEntryPolicy: another entry policy")),
+                    _ => {
+                        let kind = serde_json::from_value(op.get("kind").cloned().unwrap_or(Value::Null))
+                            .map_err(|error| EngineError::Unrepresentable(format!("conflictEntryPolicy: {error}")))?;
+                        self.install_conflict_entry_policy(actor, source_id, targets, kind)
+                    }
                 }
             }
             "retrieveDiscardToHand" => {
