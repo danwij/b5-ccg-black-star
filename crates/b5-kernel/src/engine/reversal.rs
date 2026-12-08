@@ -596,6 +596,15 @@ impl Engine {
                     host.chaos = (host.chaos - op.amount).max(0);
                 }
             }
+            OperationKind::AttackResistance if target.is_some() => {
+                if let Some(card) = live.filter(|card| same_entry(card) && self.in_play(card))
+                    && op.effect_turn == Some(turn)
+                {
+                    let id = card.id.clone();
+                    let host = self.instance_mut(&id)?;
+                    host.attack_damage_resist_until_eot = Some((host.attack_damage_resist_until_eot.unwrap_or(0) - op.amount).max(0));
+                }
+            }
             OperationKind::ForcedRotation => {
                 let restore = live.is_some_and(|card| {
                     self.in_play(card)
@@ -1620,12 +1629,101 @@ impl Engine {
             OperationKind::ReadyPayment => {
                 self.state.ready_payments.get_or_insert_default().retain(|payment| Some(payment.id.as_str()) != rule);
             }
+            OperationKind::CombatRestriction => {
+                let restriction = op.combat_restriction_id.as_deref();
+                if let Some(card) = self.state.instances.get_mut(target).filter(|card| same_entry(card)) {
+                    card.combat_restrictions.get_or_insert_default()
+                        .retain(|effect| Some(effect.id.as_str()) != restriction);
+                }
+            }
+            OperationKind::TemporaryMarkGrant => {
+                let grant = op.combat_restriction_id.as_deref();
+                if let Some(card) = self.state.instances.get_mut(target).filter(|card| same_entry(card)) {
+                    card.temporary_mark_grants.get_or_insert_default()
+                        .retain(|entry| Some(entry.id.as_str()) != grant);
+                }
+            }
+            OperationKind::AbilityActionGrant => {
+                if let Some(grants) = self.state.granted_ability_actions.as_mut() {
+                    grants.retain(|grant| Some(grant.id.as_str()) != rule);
+                }
+            }
+            // ts: without a new beneficiary (grantToSeat)
+            OperationKind::ContextualMarkGrant if !target.is_empty() => {
+                let grant = op.combat_restriction_id.as_deref();
+                for card in self.state.instances.values_mut() {
+                    if let Some(grants) = card.contextual_mark_grants.as_mut() {
+                        grants.retain(|entry| Some(entry.id.as_str()) != grant && entry.origin_id.as_deref() != grant);
+                    }
+                }
+            }
+            OperationKind::AttachedMarkPurge if !target.is_empty() && op.mark.is_some() => {
+                let mark = op.mark.ok_or(EngineError::Invariant("an attached mark purge"))?;
+                let live = self.state.instances.get(target).is_some_and(|card| same_entry(card) && self.in_play(card));
+                if live {
+                    let card = self.instance_mut(target)?;
+                    let purged = card.purged_attached_marks.get_or_insert_with(|| Box::new(crate::model::PublicCardMarks {
+                        conspiracy: None, destiny: None, doom: None, strife: None, shadow: None, vorlon: None,
+                    }));
+                    let held = purged.get(mark).unwrap_or(0);
+                    set_mark(purged, mark, (held - op.amount).max(0));
+                }
+            }
+            OperationKind::GarrisonDuty if !target.is_empty() => {
+                let before = faction(&self.state, &op.seat_id)?.unrest;
+                self.set_unrest(&op.seat_id, (before - op.amount) as f64, "", &op.seat_id)?;
+                let after = faction(&self.state, &op.seat_id)?.unrest;
+                self.record_unrest_change(&op.seat_id, after - before)?;
+                let restore = self.state.instances.get(target).is_some_and(|card| {
+                    self.in_play(card) && same_entry(card) && card.neutralized_at_sequence == op.effect_sequence
+                });
+                if restore {
+                    self.instance_mut(target)?.neutralized = false;
+                }
+            }
+            OperationKind::LeadershipClear if !target.is_empty() && op.cleared_leadership.is_some() => {
+                let prior = op.cleared_leadership.as_ref().ok_or(EngineError::Invariant("a cleared leadership"))?;
+                let (Some(card), Some(fleet)) = (self.state.instances.get(target), self.state.instances.get(&prior.fleet_id)) else {
+                    return Ok(true);
+                };
+                let led = self.state.instances.values()
+                    .any(|other| super::stat_reads::led_fleet_ids(&self.state, other).contains(&fleet.id.as_str()));
+                if same_entry(card) && fleet.entry_generation == prior.fleet_generation
+                    && self.in_play(card) && self.in_play(fleet) && !card.neutralized && !fleet.neutralized
+                    && card.controller_seat == fleet.controller_seat && !led
+                {
+                    let fleet_id = fleet.id.clone();
+                    let card = self.instance_mut(target)?;
+                    if card.leader_of.is_none() {
+                        card.leader_of = Some(fleet_id);
+                    } else {
+                        card.additional_leader_of.get_or_insert_default().push(fleet_id);
+                    }
+                    card.sustain_leadership = prior.sustained;
+                    for saved in &prior.commitments {
+                        if let Some(conflict) = self.state.conflicts.iter_mut().find(|c| c.id == saved.conflict_id)
+                            && conflict.status == ConflictStateStatus::Initiated
+                            && !conflict.commitments.iter().any(|entry| entry.instance_id == target)
+                        {
+                            conflict.commitments.push(saved.commitment.clone());
+                        }
+                    }
+                }
+            }
+            OperationKind::ConflictOrder => {
+                if let Some(effects) = self.state.conflict_order_effects.as_mut() {
+                    effects.retain(|effect| Some(effect.id.as_str()) != rule);
+                }
+            }
+            // ts: these records without their target fall through every branch.
+            OperationKind::ContextualMarkGrant | OperationKind::AttachedMarkPurge | OperationKind::LeadershipClear
+            | OperationKind::GarrisonDuty | OperationKind::AttackResistance => {}
             OperationKind::ReactionPurse => self.refund_entry_purse(op)?,
             OperationKind::InfluenceRestoration => {
                 let seat = self.faction_mut(&op.seat_id)?;
                 seat.applied_influence = seat.influence_rating.min(seat.applied_influence + op.amount);
             }
-            OperationKind::Chaos | OperationKind::Damage | OperationKind::MonitoredSource | OperationKind::MonitoredPenalty | OperationKind::AgendaConspiracy | OperationKind::CopyAgendaEntry | OperationKind::ControlConversion | OperationKind::ControlAlienTransfer | OperationKind::ControlAmbassador | OperationKind::Feint | OperationKind::LateConflictPresident | OperationKind::ConflictModifier | OperationKind::EventRotation | OperationKind::EventEntry | OperationKind::CardReturn | OperationKind::RestrictedRestoration | OperationKind::LocationHealing | OperationKind::CouncilSuccessPenalty | OperationKind::SupportingControl | OperationKind::NeutralizationState | OperationKind::PoliticsUnrest | OperationKind::PoliticsRefuge | OperationKind::ReactionNuclearBlank | OperationKind::RacePsiWard | OperationKind::ReactionRestriction | OperationKind::ReactionChange | OperationKind::ConflictCardTarget | OperationKind::ConflictControl | OperationKind::ConflictOrder | OperationKind::TraitGrant | OperationKind::ParticipationEffect | OperationKind::DirectedChange | OperationKind::ReadyAction | OperationKind::ForcedRotation | OperationKind::ScheduledInfluence | OperationKind::CouncilAbstention | OperationKind::DrawObligation | OperationKind::EventZoneChange | OperationKind::ConflictStrength | OperationKind::PairRule | OperationKind::RelationRemoval | OperationKind::CivilWarEnd | OperationKind::PoliticalSchedule | OperationKind::CouncilVoteControl | OperationKind::RelationCreation | OperationKind::ConflictPolicy | OperationKind::ReadySkip | OperationKind::TurnRule | OperationKind::HandDiscard | OperationKind::HandReductionReversal | OperationKind::EffectTextApplication | OperationKind::DamageRemoval | OperationKind::GarrisonDuty | OperationKind::TemporaryMarkGrant | OperationKind::ContextualMarkPurge | OperationKind::ContextualMarkGrant | OperationKind::AbilityActionGrant | OperationKind::ConflictParticipationMark | OperationKind::MajorVictory | OperationKind::ConflictDiscard | OperationKind::OppositionPermission | OperationKind::LeadershipClear | OperationKind::AttachedMarkPurge | OperationKind::ForcedApplication | OperationKind::TextSuppression | OperationKind::GainInfluence | OperationKind::LoseInfluence | OperationKind::BuildInfluence | OperationKind::UniqueUse | OperationKind::Other | OperationKind::PowerBonus | OperationKind::MarkGrant | OperationKind::DiscardRetrieval | OperationKind::BabylonInfluence | OperationKind::EntryPolicy | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence | OperationKind::PrintedAbility | OperationKind::ContinuousAbility | OperationKind::CombatRestriction | OperationKind::AttackResistance | OperationKind::SponsorAction => return Ok(false),
+            OperationKind::Chaos | OperationKind::Damage | OperationKind::MonitoredSource | OperationKind::MonitoredPenalty | OperationKind::AgendaConspiracy | OperationKind::CopyAgendaEntry | OperationKind::ControlConversion | OperationKind::ControlAlienTransfer | OperationKind::ControlAmbassador | OperationKind::Feint | OperationKind::LateConflictPresident | OperationKind::ConflictModifier | OperationKind::EventRotation | OperationKind::EventEntry | OperationKind::CardReturn | OperationKind::RestrictedRestoration | OperationKind::LocationHealing | OperationKind::CouncilSuccessPenalty | OperationKind::SupportingControl | OperationKind::NeutralizationState | OperationKind::PoliticsUnrest | OperationKind::PoliticsRefuge | OperationKind::ReactionNuclearBlank | OperationKind::RacePsiWard | OperationKind::ReactionRestriction | OperationKind::ReactionChange | OperationKind::ConflictCardTarget | OperationKind::ConflictControl | OperationKind::TraitGrant | OperationKind::ParticipationEffect | OperationKind::DirectedChange | OperationKind::ReadyAction | OperationKind::ForcedRotation | OperationKind::ScheduledInfluence | OperationKind::CouncilAbstention | OperationKind::DrawObligation | OperationKind::EventZoneChange | OperationKind::ConflictStrength | OperationKind::PairRule | OperationKind::RelationRemoval | OperationKind::CivilWarEnd | OperationKind::PoliticalSchedule | OperationKind::CouncilVoteControl | OperationKind::RelationCreation | OperationKind::ConflictPolicy | OperationKind::ReadySkip | OperationKind::TurnRule | OperationKind::HandDiscard | OperationKind::HandReductionReversal | OperationKind::EffectTextApplication | OperationKind::DamageRemoval | OperationKind::ContextualMarkPurge | OperationKind::ConflictParticipationMark | OperationKind::MajorVictory | OperationKind::ConflictDiscard | OperationKind::OppositionPermission | OperationKind::ForcedApplication | OperationKind::TextSuppression | OperationKind::GainInfluence | OperationKind::LoseInfluence | OperationKind::BuildInfluence | OperationKind::UniqueUse | OperationKind::Other | OperationKind::PowerBonus | OperationKind::MarkGrant | OperationKind::DiscardRetrieval | OperationKind::BabylonInfluence | OperationKind::EntryPolicy | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence | OperationKind::PrintedAbility | OperationKind::ContinuousAbility | OperationKind::SponsorAction => return Ok(false),
         }
         Ok(true)
     }
