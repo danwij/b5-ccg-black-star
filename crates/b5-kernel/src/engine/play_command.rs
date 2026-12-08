@@ -13,7 +13,7 @@ use super::{
     error::{EngineError, EngineResult},
     events::target_name,
     helpers::{active_factions, controlled, faction, literal},
-    stat_reads::leaders_for_fleet,
+    stat_reads::{leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
     EventBehaviorParticipationEvent,
@@ -2223,16 +2223,44 @@ impl Engine {
             .factions
             .iter()
             .any(|seat| seat.ambassador_instance_id.as_deref() == Some(target.id.as_str()));
-        guard(event.foreign_action.is_some(), "eventAdditionalTargetLegal: a puppeteer")?;
-        guard(
-            event.ops.iter().any(|op| {
-                matches!(
-                    op.op(),
-                    "purgeFactionMark" | "purgeMark" | "purgeChosenMarkFromTarget"
-                )
-            }),
-            "eventAdditionalTargetLegal: a mark purge",
-        )?;
+        let uncosted = definition.printed_cost.is_none() || set(definition.undefined_influence_cost);
+        if event.foreign_action.is_some() {
+            if own
+                || target.rotated
+                || target.neutralized
+                || ambassador
+                || uncosted
+                || super::blanking::unstuck_placeholder(Some(target))
+            {
+                return Ok(false);
+            }
+            // canRotateCard(target, actor, "effect"): another seat's effect rotation of a
+            // character takes its controller's cost checks; only fleets and locations differ.
+            if !character {
+                return Err(EngineError::Unsupported("canRotateCard: a foreign rotation"));
+            }
+            if !self.can_rotate_card_for_cost(target)? {
+                return Ok(false);
+            }
+        }
+        // requiredPurgeAmount(seat, mark, 1) is 1 without Fate Awaits (which stops), so the
+        // purgeFactionMark payment and purgeTargetEffectsLegal clauses always pass.
+        for op in &event.ops {
+            match op {
+                EffectOp::Object49(op)
+                    if !set(op.up_to) && op.who == Some(crate::model::ActorOrTarget::Target) =>
+                {
+                    self.fate_awaits_guard()?;
+                }
+                EffectOp::Object45(op) if !set(op.up_to) => self.fate_awaits_guard()?,
+                _ => {}
+            }
+        }
+        if event.ops.iter().any(|op| op.op() == "purgeChosenMarkFromTarget")
+            && self.removable_marks(target)?.is_empty()
+        {
+            return Ok(false);
+        }
         // ts: Engine.worldGoneMadRaces, as "is there one"
         if event.remaining_tactics == Some(crate::model::IsaOrWorldOrExpendable::World) {
             if !self.in_play(target)
@@ -2260,13 +2288,44 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(event.round_event.is_some(), "roundSneakTarget")?;
+        guard(
+            event.round_event == Some(crate::model::EventBehaviorRoundEvent::Sneak),
+            "roundSneakTarget",
+        )?;
         if event.ongoing_policy == Some(OngoingCardPolicy::Taunts)
             && self.ongoing_taunts_record(actor, Some(target)).is_none()
         {
             return Ok(false);
         }
-        guard(event.condition_event.is_some(), "eventAdditionalTargetLegal: a condition")?;
+        {
+            use crate::model::EventBehaviorConditionEvent as Condition;
+            match event.condition_event {
+                Some(Condition::Allegiance) => {
+                    if own || !character {
+                        return Ok(false);
+                    }
+                    let race = faction(&self.state, actor)?.race.clone();
+                    let loyal = self
+                        .reader()
+                        .effective_loyalties(target, &definition)?
+                        .iter()
+                        .any(|loyalty| {
+                            let loyalty = loyalty.as_deref().unwrap_or("");
+                            loyalty == race || loyalty == "Neutral"
+                        });
+                    if !loyal || uncosted {
+                        return Ok(false);
+                    }
+                }
+                Some(Condition::Price) if !self.price_target(target)? => return Ok(false),
+                Some(Condition::NightwatchPurge)
+                    if !self.nightwatch_majority(&target.controller_seat)? =>
+                {
+                    return Ok(false);
+                }
+                _ => {}
+            }
+        }
         if event.faction_event == Some(crate::model::FactionEventKind::Resigned)
             && (own
                 || !self.state.factions.iter().any(|seat| {
@@ -2285,7 +2344,23 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(event.participation_event.is_some(), "eventAdditionalTargetLegal: participation")?;
+        match event.participation_event {
+            Some(EventBehaviorParticipationEvent::SacrificePlay)
+                if definition.identity_class != IdentityClass::Limited
+                    || ambassador
+                    || !self.has_sacrifice_conflict(target) =>
+            {
+                return Ok(false);
+            }
+            Some(EventBehaviorParticipationEvent::FightLegends)
+                if !own
+                    || self.mark_total(target, MarkName::Destiny)? < 1.0
+                    || self.purge_mark_blocked(MarkName::Destiny)? =>
+            {
+                return Ok(false);
+            }
+            _ => {}
+        }
         if event.damage_event.is_some()
             && !self.damage_event_target_legal(actor, event, Some(&target.id))?
         {
@@ -2312,13 +2387,18 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(set(event.medical_assistance), "eventAdditionalTargetLegal: medical aid")?;
+        if set(event.medical_assistance)
+            && (!character || target.zone != ZoneName::Support || !target.neutralized)
         {
-            use crate::model::EventBehaviorEffectTextCost as Cost;
-            guard(
-                !matches!(event.effect_text_cost, None | Some(Cost::Delegate | Cost::Resigned | Cost::Destiny)),
-                "eventAdditionalTargetLegal: an effect cost",
-            )?;
+            return Ok(false);
+        }
+        if event.effect_text_cost == Some(crate::model::EventBehaviorEffectTextCost::FleetRecovery)
+            && (kind != CardType::Fleet
+                || !target.neutralized
+                || self.payment_spendable(faction(&self.state, actor)?)?
+                    < self.repair_base_military(&target.id)? + target.severe_damage as f64)
+        {
+            return Ok(false);
         }
         if let Some(treatment) = event.casualty_treatment
             && !self.casualty_target_legal(actor, treatment, target)?
@@ -2391,10 +2471,21 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            set(event.require_opposing_own_conflict),
-            "eventAdditionalTargetLegal: opposition",
-        )?;
+        let entry_current = |generation: Option<i64>| generation.is_none_or(|g| g == target.entry_generation);
+        if set(event.require_opposing_own_conflict)
+            && !self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.initiator_seat == actor
+                    && conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == target.id
+                            && entry.role == CommitmentRole::Oppose
+                            && action_active(&self.state, entry.card_action_id.as_deref())
+                            && entry_current(entry.entry_generation)
+                    })
+            })
+        {
+            return Ok(false);
+        }
         if event
             .min_target_unrest
             .is_some_and(|minimum| {
@@ -2404,10 +2495,37 @@ impl Engine {
             return Ok(false);
         }
         guard(set(event.after_attack_participation), "afterAttackChoices")?;
-        guard(
-            set(event.target_own_participant_fleet) || set(event.target_leaderless_opposing_fleet),
-            "eventAdditionalTargetLegal: a participant fleet",
-        )?;
+        if set(event.target_own_participant_fleet)
+            && (!own
+                || kind != CardType::Fleet
+                || !self.state.conflicts.iter().any(|conflict| {
+                    conflict.status == ConflictStateStatus::Initiated
+                        && conflict.commitments.iter().any(|entry| {
+                            entry.instance_id == target.id && entry_current(entry.entry_generation)
+                        })
+                }))
+        {
+            return Ok(false);
+        }
+        if set(event.target_leaderless_opposing_fleet)
+            && (kind != CardType::Fleet
+                || self
+                    .state
+                    .instances
+                    .values()
+                    .any(|card| led_fleet_ids(&self.state, card).contains(&target.id.as_str()))
+                || !self.state.conflicts.iter().any(|conflict| {
+                    conflict.status == ConflictStateStatus::Initiated
+                        && conflict.initiator_seat == actor
+                        && conflict.commitments.iter().any(|entry| {
+                            entry.instance_id == target.id
+                                && entry.role == CommitmentRole::Oppose
+                                && entry_current(entry.entry_generation)
+                        })
+                }))
+        {
+            return Ok(false);
+        }
         if let Some(kind) = event.combat_history
             && self
                 .combat_event_attacks(actor, kind, Some(&target.id))?
@@ -2560,7 +2678,21 @@ impl Engine {
         if event_removes_repair_damage(&event.ops) && self.fleet_repair_blocked(target)? {
             return Ok(false);
         }
-        guard(set(event.target_foreign_race), "effectiveLoyalties")?;
+        if set(event.target_foreign_race) {
+            let race = faction(&self.state, actor)?.race.clone();
+            let foreign = self
+                .reader()
+                .effective_loyalties(target, &definition)?
+                .iter()
+                .any(|loyalty| {
+                    loyalty
+                        .as_deref()
+                        .is_some_and(|loyalty| !loyalty.is_empty() && loyalty != "Neutral" && loyalty != race)
+                });
+            if !foreign {
+                return Ok(false);
+            }
+        }
         if let Some(race) = event
             .target_printed_race
             .as_deref()
@@ -2615,12 +2747,54 @@ impl Engine {
                 return Ok(false);
             }
         }
-        guard(
-            event.target_mark_required.is_some()
-                || event.controlled_fleet_military_per_unrest.is_some(),
-            "eventAdditionalTargetLegal: a marked or unrest target",
-        )?;
+        if let Some(mark) = event.target_mark_required
+            && self.mark_total(target, mark)? < 1.0
+        {
+            return Ok(false);
+        }
+        if let Some(per_unrest) = event.controlled_fleet_military_per_unrest
+            && (kind != CardType::Fleet
+                || !own
+                || target.neutralized
+                || self.reader().current_ability(target, &definition, AbilityName::Military)?
+                    < per_unrest.0 * faction(&self.state, actor)?.unrest as f64)
+        {
+            return Ok(false);
+        }
         Ok(true)
+    }
+
+    // ts: Engine.priceTarget
+    fn price_target(&self, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        if !self.in_play(card)
+            || card.zone != ZoneName::Support
+            || !matches!(definition.primary_type, CardType::Character | CardType::Fleet)
+            || !self.loyal_to(card, Some("Neutral"))?
+            || definition.name == "Lorien"
+            || self.effective_bold_traits(card)?.iter().any(|t| {
+                ["Legacy", "Techno-mage", "Ranger"]
+                    .iter()
+                    .any(|word| super::sponsor_legality::contains_word_ci(t, word))
+            })
+        {
+            return Ok(false);
+        }
+        Ok(definition.primary_type != CardType::Character
+            || (self.mark_total(card, MarkName::Shadow)? < 2.0
+                && self.mark_total(card, MarkName::Vorlon)? < 2.0))
+    }
+
+    // ts: Engine.sacrificeConflicts, as "is there one"
+    fn has_sacrifice_conflict(&self, card: &CardInstance) -> bool {
+        !led_fleet_ids(&self.state, card).is_empty()
+            && self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && self
+                        .resolution_participant_entries(conflict)
+                        .iter()
+                        .any(|entry| entry.instance_id == card.id)
+            })
     }
 
     // ts: Engine.finishPlayWithBudgetQuote, its chosen-influence prompt

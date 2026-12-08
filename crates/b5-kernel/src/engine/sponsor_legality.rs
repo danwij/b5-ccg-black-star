@@ -40,7 +40,7 @@ fn flag(value: Option<bool>) -> bool {
 }
 
 /// ts: `/\bTechno-mage\b/i` and `/ranger/i` style word tests.
-fn contains_word_ci(text: &str, word: &str) -> bool {
+pub(super) fn contains_word_ci(text: &str, word: &str) -> bool {
     let text = text.to_ascii_lowercase();
     let word = word.to_ascii_lowercase();
     let is_word = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
