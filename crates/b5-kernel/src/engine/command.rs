@@ -104,7 +104,16 @@ impl Engine {
                 return Ok(None);
             }
             "discardPowerRestriction" => {
-                return Err(EngineError::Unsupported("discardPowerRestriction"));
+                // A non-integer or missing generation matches no listed id, so it is rejected as illegal.
+                let source = command.args.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+                let generation = command.args.get("generation").and_then(|g| {
+                    g.as_f64().or_else(|| g.as_str().and_then(|s| s.trim().parse().ok()))
+                });
+                let Some(generation) = generation.filter(|g| g.fract() == 0.0 && g.abs() < 9.0e15) else {
+                    return Err(EngineError::Rejected("That removal is not currently legal.".to_owned()));
+                };
+                self.discard_power_restriction(actor, &source, generation as i64)?;
+                return Ok(None);
             }
             "submitChoice" => return self.submit_choice(actor, &command.args),
             _ => {}
