@@ -1881,11 +1881,9 @@ impl Engine {
         let mut before = Map::new();
         before.insert("zone".to_owned(), json!(president.zone));
         before.insert("controller".to_owned(), json!(president.controller_seat));
-        if let Some(old) = president.attached_to.as_deref() {
-            before.insert("host".to_owned(), json!(old));
-            if let Some(old) = self.state.instances.get(old) {
-                before.insert("hostGeneration".to_owned(), json!(old.entry_generation));
-            }
+        before.insert("host".to_owned(), json!(president.attached_to));
+        if let Some(old) = president.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) {
+            before.insert("hostGeneration".to_owned(), json!(old.entry_generation));
         }
         if president.zone == ZoneName::Discard {
             self.enter_play_by(&president_id, ZoneName::Support, &host_controller, actor, super::entry::EntryMethod::PutIntoPlay)?;
