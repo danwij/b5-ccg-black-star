@@ -3354,6 +3354,11 @@ impl Engine {
         if self.prompt_duel_return(id)? {
             return Ok(());
         }
+        self.begin_aftermath_round()
+    }
+
+    /// The end of `openAftermath`, once no reward prompt is open.
+    fn begin_aftermath_round(&mut self) -> EngineResult<()> {
         // ts: Engine.discardAftermathsFlaggedForNextRound; a flagged card is not translated.
         self.with_discard_batch(|engine| {
             guard(
@@ -3483,17 +3488,21 @@ impl Engine {
         self.open_aftermath(conflict_id)
     }
 
-    pub(super) fn probe_accommodation_aftermath(&mut self) -> EngineResult<()> {
-        let id = self.state.resolving_conflict_id.as_deref()
-            .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id))
-            .filter(|conflict| {
-            conflict.modifiers.iter().flatten().any(|modifier| {
-                modifier.kind == ConflictModifierKind::Accommodations
-                    && modifier.canceled != Some(true) && modifier.turn == self.state.turn
-            })
-        }).map(|conflict| conflict.id.clone())
-            .ok_or(EngineError::Unsupported("openAftermath: no active Accommodations"))?;
-        self.open_aftermath(&id)
+    // ts: Engine.openAftermath, called by the harness for the current resolving conflict
+    pub(super) fn probe_open_aftermath(&mut self) -> EngineResult<()> {
+        if let Some(id) = self.current_resolving()?.map(|conflict| conflict.id.clone()) {
+            return self.open_aftermath(&id);
+        }
+        // With no conflict every reward prompt declines.
+        guard(
+            !self.continuity_sources(ContinuityCardPolicy::RangerLennier, false)?.is_empty(),
+            "continuityResolutionOpportunity",
+        )?;
+        guard(
+            self.state.holo_payment_queue.as_ref().is_some_and(|queue| !queue.is_empty()),
+            "promptQueuedHolo",
+        )?;
+        self.begin_aftermath_round()
     }
 
     // ts: Engine.promptAccommodationReward
