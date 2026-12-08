@@ -13,7 +13,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, BehaviorIsaAftermathPolicy, CardInstance, ConflictBehaviorCivicOutcome, ConflictBehaviorCosmicOutcome, ConflictBehaviorLateConflictKind,
-    ConflictBehaviorRankedResolution, ConflictStatePrintedSourceKind, EnhancementBehaviorAttachmentPolicy, CardType, Commitment, CommitmentRole,
+    ConflictBehaviorRankedResolution, ConflictPolicyKind, ConflictStatePrintedSourceKind, EnhancementBehaviorAttachmentPolicy, CardType, Commitment, CommitmentRole,
     ConflictModifierKind, ConflictState, ConflictStateRecurringKind, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementOrContingencyOrAftermath, MarkName, ConflictBehaviorMultilateralOutcome, OngoingCardPolicy, PhaseName, ShadowOrVorlon,
     ParticipationPolicyKind, SupportOrOppose, TurnRuleKind, ZoneName,
@@ -128,7 +128,8 @@ impl Engine {
         )?;
         guard(
             state.conflict_policies.iter().flatten().any(|policy| {
-                !matches!(policy.kind, crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
+                !matches!(policy.kind, ConflictPolicyKind::StakesMarks | ConflictPolicyKind::DangerousGame
+                    | ConflictPolicyKind::NoConflictGains | ConflictPolicyKind::ProtectAftermath | ConflictPolicyKind::NeutralSponsorCost | ConflictPolicyKind::InsufficientSupport | ConflictPolicyKind::IntrigueOpposition)
             }),
             "conflictStrength: conflict policies",
         )?;
@@ -366,10 +367,34 @@ impl Engine {
 
     pub(super) fn intrigue_policy_opposition(&self, conflict: &ConflictState) -> f64 {
         if conflict.r#type == "intrigue" {
-            5.0 * self.active_conflict_policies(crate::model::ConflictPolicyKind::IntrigueOpposition) as f64
+            5.0 * self.active_conflict_policies(ConflictPolicyKind::IntrigueOpposition) as f64
         } else {
             0.0
         }
+    }
+
+    // ts: Engine.dangerousGameBonus
+    fn dangerous_game_bonus(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<f64> {
+        if !self.in_play(card) || card.neutralized || conflict.status == ConflictStateStatus::Canceled {
+            return Ok(0.0);
+        }
+        let opposing = conflict.commitments.iter().any(|entry| {
+            entry.instance_id == card.id
+                && entry.role == CommitmentRole::Oppose
+                && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                && action_active(&self.state, entry.card_action_id.as_deref())
+        });
+        if !opposing {
+            return Ok(0.0);
+        }
+        let turn = self.state.turn;
+        let policies = self.state.conflict_policies.iter().flatten().filter(|effect| {
+            effect.kind == ConflictPolicyKind::DangerousGame
+                && effect.start_turn <= turn && effect.end_turn >= turn
+                && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+        }).count();
+        let unrest = faction(&self.state, &conflict.initiator_seat)?.unrest;
+        Ok(policies as f64 * (unrest - 1).max(0) as f64)
     }
 
     // ts: Engine.seasonsOpposition
@@ -801,6 +826,7 @@ impl Engine {
                 .sum::<f64>();
         }
         if commitment.role == CommitmentRole::Oppose {
+            value += self.dangerous_game_bonus(card, conflict)?;
             let initiator = faction(&self.state, &conflict.initiator_seat)?;
             for seat in active_factions(&self.state) {
                 if seat.seat_id != initiator.seat_id

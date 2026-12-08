@@ -210,7 +210,8 @@ impl Engine {
         guard_named(effect_kind.as_deref(), "participation: participation effects")?;
         guard_named(
             state.conflict_policies.iter().flatten().find(|policy| {
-                !matches!(policy.kind, crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
+                !matches!(policy.kind, crate::model::ConflictPolicyKind::StakesMarks
+                    | crate::model::ConflictPolicyKind::DangerousGame | crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
             }).and_then(|policy| super::sponsor_costs::js_name(&policy.kind)).as_deref(),
             "participation: conflict policies",
         )?;
