@@ -828,7 +828,10 @@ impl Engine {
         id: &str,
         amount: f64,
     ) -> EngineResult<()> {
-        let source = self.instance(source_id)?;
+        // ts: damage without a source, or whose source is gone, never reaches the leaders.
+        let Some(source) = self.state.instances.get(source_id) else {
+            return Ok(());
+        };
         let fleet = self.instance(id)?;
         if !fleet.neutralized
             || self.def(source)?.primary_type != CardType::Fleet

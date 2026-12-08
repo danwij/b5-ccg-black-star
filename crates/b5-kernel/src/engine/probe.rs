@@ -562,6 +562,7 @@ pub const METHODS: &[&str] = &[
     "personalQuestExposed",
     "placeAnswer",
     "plagueSpecies",
+    "planningAssetChanges",
     "planningCardView",
     "planningCardViewHarmed",
     "planningCardViews",
@@ -5819,6 +5820,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             )?)
         }
         "legalIsaEnhancementHosts" => json(engine.legal_isa_enhancement_hosts(arguments.card(0)?)?),
+        "planningAssetChanges" => json(engine.planning_asset_changes(&arguments.parsed::<Vec<Value>>(0)?)?),
         "planningCardViews" => {
             let mut chosen = Vec::new();
             for entry in arguments.parsed::<Vec<Value>>(0)? {

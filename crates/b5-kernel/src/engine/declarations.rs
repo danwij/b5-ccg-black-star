@@ -2296,6 +2296,8 @@ impl Engine {
                     | "event-mode"
                     | "event-participant-role"
                     | "sortie-conflict"
+                    | "event-ambassador-conversion"
+                    | "event-mark-conversion"
                     | "rebuke-attack"
                     | "tactical-plan"
                     | "dragon-rotations"

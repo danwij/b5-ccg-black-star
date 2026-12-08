@@ -69,13 +69,6 @@ impl Engine {
             && self.father_host(actor, source)?.is_some())
     }
 
-    /// The `beneficiaryOnly` clause of `activationActorAllowed` with `attachedHostBeneficiary`.
-    pub(super) fn father_beneficiary(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
-        Ok(self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor)
-            || source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
-                .is_some_and(|host| host.controller_seat == actor))
-    }
-
     // ts: Engine.beginFatherSearch
     pub(super) fn begin_father_search(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
         let source = self.instance(source_id)?;

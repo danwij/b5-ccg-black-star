@@ -1312,8 +1312,8 @@ impl Engine {
         }
         if limited {
             for member in &restricted {
-                let seat = if member.id == card.id { self.character_action_seat(member)? } else { member.controller_seat.as_str() };
-                if !self.limited_strike_seat_allowed(seat, conflict) {
+                let seat = if member.id == card.id { self.participation_admission_seat(member)? } else { member.controller_seat.clone() };
+                if !self.limited_strike_seat_allowed(&seat, conflict) {
                     return Ok(false);
                 }
             }

@@ -2586,6 +2586,9 @@ impl Run<'_> {
                     return self.value(path);
                 }
             }
+            if method == "planningCardViews" && index == 0 && let Some(cards) = arg.as_array() {
+                return Ok(Value::Array(cards.iter().map(|card| self.argument(card)).collect::<Step<_>>()?));
+            }
             if method == "entryMarkGainProhibited" && index == 0 {
                 let Some(id) = arg.get("$card") else {
                     return unsupported("entryMarkGainProhibited: expected a catalog printing");

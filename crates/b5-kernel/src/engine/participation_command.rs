@@ -253,25 +253,13 @@ impl Engine {
                 modifier.kind == ConflictModifierKind::Demons && modifier.turn == self.state.turn
                     && modifier.canceled != Some(true)
             }).collect();
-            if !demons.is_empty() {
-                for source in self.state.instances.values() {
-                    guard(
-                        source.attached_to.as_deref() == Some(card.id.as_str())
-                            && self.in_play(source) && !source.neutralized
-                            && !self.host_text_blanked(source)?
-                            && self.behavior(source)?.and_then(|b| {
-                                b.aftermath.as_ref().and_then(|a| a.recovery_constraint)
-                            })
-                                == Some(crate::model::AftermathBehaviorRecoveryConstraint::Futility),
-                        "Holo-Demons: Futility participation cost",
-                    )?;
-                }
-            }
             for modifier in &demons {
                 if !holo_payments.contains_key(&modifier.id) {
                     let reserved = 2.0 * holo_payments.values().filter(|answer| answer.as_bool() == Some(true)).count() as f64;
                     let mut options = vec![json!({"id":"decline", "label":"Do not apply opposition at resolution"})];
-                    if self.actor_spendable(actor)? >= 2.0 + reserved + self.host_rotate_influence_cost(&card)? {
+                    if self.actor_spendable(actor)? >= 2.0 + reserved + self.host_rotate_influence_cost(&card)?
+                        + self.futility_participation_cost(&card, ability.source)?
+                    {
                         options.push(json!({"id":"pay", "label":"Apply 2 influence"}));
                     }
                     let mut permission = Map::from_iter([("source".into(), json!(ability_text(ability.source))), ("as".into(), json!(ability_text(ability.counts_as)))]);
@@ -303,7 +291,8 @@ impl Engine {
                 }
             }
         }
-        let fee = self.ongoing_participation_fee(&card, &conflict)?;
+        let fee = self.futility_participation_cost(&card, ability.source)?
+            + self.ongoing_participation_fee(&card, &conflict)?;
         if fee != 0.0
             && let Some(error) = self.pay_influence(&card.controller_seat, fee)?
         {

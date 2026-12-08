@@ -1815,7 +1815,7 @@ impl Engine {
             && !self.isa_membership_blocked(actor)?)
     }
 
-    // ts: Engine.activationActorAllowed, without beneficiary and actor conditions
+    // ts: Engine.activationActorAllowed
     pub(super) fn activation_actor_allowed(
         &self,
         actor: &str,
@@ -1827,19 +1827,12 @@ impl Engine {
         {
             return Ok(false);
         }
-        if shadow_medallion_search(ability)
-            && (!self.behavior(source)?.is_some_and(|behavior| behavior.id == "enhancement.shadow-medallion")
-                || !self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor))
+        if flag(ability.beneficiary_only)
+            && !self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor)
+            && !(flag(ability.attached_host_beneficiary)
+                && source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+                    .is_some_and(|host| host.controller_seat == actor))
         {
-            return Ok(false);
-        }
-        if assault_troops_paid_strength(ability)
-            && (!self.behavior(source)?.is_some_and(|behavior| behavior.id == "enhancement.assault-troops")
-                || !self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor))
-        {
-            return Ok(false);
-        }
-        if corps_father_search(ability) && !self.father_beneficiary(actor, source)? {
             return Ok(false);
         }
         let own = !unstuck_placeholder(Some(source)) && source.controller_seat == actor;

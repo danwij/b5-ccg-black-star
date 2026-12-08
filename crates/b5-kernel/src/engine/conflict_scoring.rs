@@ -2615,16 +2615,8 @@ impl Engine {
             .card_instance_id
             .as_deref()
             .is_some_and(|card| self.state.instances.contains_key(card));
-        if has_card && !blanked && !truthy(conflict.conference_done)
-            && conflict.status == ConflictStateStatus::Resolved
-            && self.printed_conflict_is(id, |rule| rule.conference.is_some())?
-        {
-            if !self.printed_conflict_is(id, |rule| {
-                rule.conference == Some(crate::model::ConflictBehaviorConference::Bluff)
-            })? {
-                return self.begin_conference_outcome(id);
-            }
-            self.settle_bluff_conference(id)?;
+        if self.begin_conference_outcome(id)? {
+            return Ok(true);
         }
         let conflict = self.conflict(id)?;
         if has_card
@@ -2890,9 +2882,24 @@ impl Engine {
         self.continue_resolved_conflict(&id)
     }
 
-    // ts: Engine.beginConferenceOutcome, Grassroots and Mars
+    // ts: Engine.beginConferenceOutcome
     pub(super) fn begin_conference_outcome(&mut self, id: &str) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        if !conflict.card_instance_id.as_deref().is_some_and(|card| self.state.instances.contains_key(card))
+            || truthy(conflict.conference_done)
+            || truthy(conflict.declaration_blanked_at_reveal)
+            || conflict.status != ConflictStateStatus::Resolved
+            || !self.printed_conflict_is(id, |rule| rule.conference.is_some())?
+        {
+            return Ok(false);
+        }
         self.conflict_mut(id)?.conference_done = Some(true);
+        if self.printed_conflict_is(id, |rule| {
+            rule.conference == Some(crate::model::ConflictBehaviorConference::Bluff)
+        })? {
+            self.settle_bluff_conference(id)?;
+            return Ok(false);
+        }
         let conflict = self.conflict(id)?;
         if conflict.won != Some(true) {
             return Ok(false);
@@ -3173,7 +3180,6 @@ impl Engine {
         let opposing = target_seat.as_ref().and_then(|seat| {
             conflict.resolved_opposition_by_seat.as_ref().and_then(|totals| totals.get(seat))
         }).copied().unwrap_or_default();
-        self.conflict_mut(id)?.conference_done = Some(true);
         self.with_conflict_benefit(id, |engine| {
             if let Some(target) = target {
                 let discard = literal(json!({"op":"discardEnhancementReversibly"}))?;
