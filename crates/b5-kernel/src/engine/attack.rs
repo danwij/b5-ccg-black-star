@@ -1,12 +1,12 @@
 //! Which participants a card may attack: `attackTargets` and the legality predicates under it.
 //! Damage is not translated; this decides the Action round's attack options and whether a
-//! preview has a threat to measure. Racial fleet skirmishes, Starfire services, foreign actors,
-//! media circuses, mass drivers, faction attack wards, protected Neutral psis and the
-//! mark-reading protections are reported as untranslated.
+//! preview has a threat to measure. Mass drivers are reported as untranslated.
 
 use super::{
     Engine,
     blanking::unstuck_placeholder,
+    sponsor_legality::contains_word_ci,
+    participation::ABILITIES,
     error::{EngineError, EngineResult},
     helpers::{action_active, faction},
     sponsor_sources::AftermathFlag,
@@ -17,7 +17,7 @@ use crate::model::{
     CharacterBehaviorConditionCharacter, CharacterBehaviorForeignAction,
     CharacterBehaviorRecoveryService, CombatRestriction, CommitmentRole,
     ConflictBehaviorConditionConflict, ConflictState, ConflictStateStatus,
-    EnhancementBehaviorAttachmentPolicy, EnhancementBehaviorFleetPolicy, NativeCharacterActionKind,
+    EnhancementBehaviorAttachmentPolicy, MarkName, ParticipationEffectKind, EnhancementBehaviorFleetPolicy, NativeCharacterActionKind,
     ResponseCardPolicy, SupportOrOppose, ZoneName,
 };
 
@@ -156,13 +156,20 @@ impl Engine {
         if self.highest_trait_participant(target, conflict)? {
             return Ok(false);
         }
-        guard(
-            conflict.printed_source.as_ref().is_some_and(|source| {
-                serde_json::to_value(source.kind).is_ok_and(|kind| kind == "media-circus")
-            }),
-            "attackTargets: a media circus",
-        )?;
         let definition = self.def(target)?;
+        if conflict.printed_source.as_ref().is_some_and(|source| {
+            serde_json::to_value(source.kind).is_ok_and(|kind| kind == "media-circus")
+        }) && definition.primary_type == CardType::Character
+            && self.effective_bold_traits(target)?.iter().any(|name| contains_word_ci(name, "Media"))
+        {
+            let mut highest = f64::NEG_INFINITY;
+            for ability in ABILITIES {
+                highest = highest.max(self.resting_ability(target, ability)?);
+            }
+            if highest < 3.0 {
+                return Ok(false);
+            }
+        }
         if definition.primary_type == CardType::Character
             && self
                 .active_host_enhancements(attacker)?
@@ -195,17 +202,17 @@ impl Engine {
     ) -> EngineResult<bool> {
         let definition = self.def(target)?;
         let attacker_definition = self.def(attacker)?;
-        // The attacker's Doom marks are not read here.
-        guard(
-            !self.host_text_blanked(target)?
-                && self.behavior(target)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.cannot_be_attacked_by_doom_characters == Some(true))
-                })
-                && attacker_definition.primary_type == CardType::Character,
-            "attackTargets: a protection from Doom",
-        )?;
+        if !self.host_text_blanked(target)?
+            && self.behavior(target)?.is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| c.cannot_be_attacked_by_doom_characters == Some(true))
+            })
+            && attacker_definition.primary_type == CardType::Character
+            && self.mark_total(attacker, MarkName::Doom)? > 0.0
+        {
+            return Ok(false);
+        }
         let tactical = match conflict {
             Some(conflict) => self.response_tactical_target(target, conflict)?,
             None => false,
@@ -393,17 +400,13 @@ impl Engine {
         )?;
         let turn = self.state.turn;
         if let Some(conflict) = conflict {
-            if self.council_entry_banned() {
+            // Engine reads run without an effect recipient, so every source applies to the scope.
+            if self
+                .active_participation_effects()
+                .any(|effect| effect.kind == ParticipationEffectKind::GlobalEntryBan)
+            {
                 return Ok(true);
             }
-            guard(
-                self.state
-                    .participation_effects
-                    .iter()
-                    .flatten()
-                    .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)),
-                "attackTargets: participation effects",
-            )?;
             if !self.participation_text_allows(card, conflict, false)? {
                 return Ok(true);
             }
@@ -495,12 +498,15 @@ impl Engine {
         let attacker_character = attacker_definition
             .as_ref()
             .is_some_and(|definition| definition.primary_type == CardType::Character);
-        guard(
-            attacker_character
-                && !blanked
-                && character.is_some_and(|c| c.entry_promotion_president == Some(true)),
-            "attackTargets: a protection from Shadow and Vorlon marks",
-        )?;
+        if let Some(attacker) = attacker
+            && attacker_character
+            && !blanked
+            && character.is_some_and(|c| c.entry_promotion_president == Some(true))
+            && (self.mark_total(attacker, MarkName::Shadow)? > 0.0
+                || self.mark_total(attacker, MarkName::Vorlon)? > 0.0)
+        {
+            return Ok(true);
+        }
         if let (Some(attacker), Some(attacker_definition)) = (attacker, attacker_definition.as_ref())
             && attacker_character
                 && self.response_kind(Some(card))? == Some(ResponseCardPolicy::Ivanova)
@@ -542,21 +548,40 @@ impl Engine {
                 }
             }
         }
-        // A Neutral psi supporting a psi conflict may be protected by another supporter.
-        guard(
-            definition.primary_type == CardType::Character
-                && self.loyal_to(card, Some("Neutral"))?
-                && self.state.conflicts.iter().any(|other| {
-                    matches!(
-                        other.status,
-                        ConflictStateStatus::Initiated | ConflictStateStatus::Resolved
-                    ) && other.r#type == "psi"
-                        && other.commitments.iter().any(|entry| {
-                            entry.instance_id == card.id && entry.role == CommitmentRole::Support
+        // A Neutral teep supporting a psi conflict is protected by another live supporter.
+        if definition.primary_type == CardType::Character
+            && self.loyal_to(card, Some("Neutral"))?
+            && self.is_teep(card)?
+        {
+            for other in &self.state.conflicts {
+                if !matches!(other.status, ConflictStateStatus::Initiated | ConflictStateStatus::Resolved)
+                    || other.r#type != "psi"
+                    || !other.commitments.iter().any(|entry| {
+                        entry.instance_id == card.id
+                            && entry.role == CommitmentRole::Support
+                            && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                            && action_active(&self.state, entry.card_action_id.as_deref())
+                    })
+                {
+                    continue;
+                }
+                for entry in &other.commitments {
+                    let Some(source) = self.state.instances.get(&entry.instance_id) else { continue };
+                    if source.id != card.id
+                        && self.in_play(source)
+                        && !self.host_text_blanked(source)?
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.character.as_ref().is_some_and(|c| c.protect_neutral_psi_supporters == Some(true))
                         })
-                }),
-            "attackTargets: a protected Neutral psi",
-        )?;
+                        && entry.role == CommitmentRole::Support
+                        && entry.entry_generation.is_none_or(|generation| generation == source.entry_generation)
+                        && action_active(&self.state, entry.card_action_id.as_deref())
+                    {
+                        return Ok(true);
+                    }
+                }
+            }
+        }
         if definition.primary_type == CardType::Character {
             let wards = self.faction_attack_ward_races(&card.controller_seat)?;
             if !wards.is_empty()
