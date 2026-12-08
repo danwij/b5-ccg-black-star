@@ -81,7 +81,7 @@ fn declared_args(declared: &Declaration<'_>) -> Vec<Value> {
         }
         value
     });
-    // [4], [9] and [10] are arguments no translated play passes.
+    // [4] is an argument no translated play passes.
     vec![
         json!(declared.actor),
         json!(declared.card_id),
@@ -92,8 +92,8 @@ fn declared_args(declared: &Declaration<'_>) -> Vec<Value> {
         json!(choices.rotation_cost_id),
         json!(choices.participant_role),
         json!(choices.variable_amount.map(JsNumber)),
-        Value::Null,
-        Value::Null,
+        json!(choices.conversion_to),
+        json!(choices.conversion_amount.map(JsNumber)),
         json!(strength),
         json!(choices.selection),
         json!(choices.selected_conflict_id),
@@ -1210,6 +1210,8 @@ impl Engine {
                 Some("oppose") => Some(SupportOrOppose::Oppose),
                 _ => None,
             },
+            conversion_to: frame.args.get(9).filter(|value| !value.is_null()).map(|value| literal(value.clone())).transpose()?,
+            conversion_amount: frame.args.get(10).and_then(Value::as_f64),
         };
         let (Some(actor), Some(card_id)) = (text(0), text(1)) else {
             return Err(EngineError::Invariant("a declared play without its card"));

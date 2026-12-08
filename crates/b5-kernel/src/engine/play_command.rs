@@ -81,6 +81,10 @@ pub(crate) struct PlayChoices {
     pub(crate) signed_amount: Option<i64>,
     /// ts: `participantRole`, the side a `chooseParticipantRole` event boosts.
     pub(crate) participant_role: Option<SupportOrOppose>,
+    /// ts: `conversionTo`, the mark a conversion event converts to.
+    pub(crate) conversion_to: Option<MarkName>,
+    /// ts: `conversionAmount`, how many Destiny an ambassador conversion converts.
+    pub(crate) conversion_amount: Option<f64>,
 }
 
 /// What `finishPlay` settled before the payment.
@@ -1311,8 +1315,94 @@ impl Engine {
                 return rejected("Choose a legal target.");
             }
         }
-        guard(set(event.ambassador_destiny_conversion), "finishPlay: a conversion")?;
-        guard(set(event.choose_doom_destiny_conversion), "finishPlay: a conversion")?;
+        if set(event.ambassador_destiny_conversion) {
+            let seat = faction(&self.state, actor)?;
+            let Some(target) = self.ambassador_card(seat).filter(|target| self.in_play(target)) else {
+                return rejected("There is no ambassador.");
+            };
+            // ts: `targetId = target.id`; every caller with an amount already names the ambassador.
+            if choices.conversion_amount.is_some() && target_id != Some(target.id.as_str()) {
+                return Err(EngineError::Invariant("an ambassador conversion for another target"));
+            }
+            let cap = self.mark_total(target, MarkName::Destiny)?.min(2.0);
+            match (choices.conversion_amount, choices.conversion_to) {
+                (None, _) => {
+                    let mut options = vec![json!({"id": "0:shadow", "label": "Convert no marks"})];
+                    for to in [MarkName::Shadow, MarkName::Vorlon] {
+                        if self.mark_compatible(seat, to)? && self.mark_gain_allowed(target, to)? {
+                            let name = wire(to)?;
+                            let mut amount = 1.0;
+                            while amount <= cap {
+                                options.push(json!({
+                                    "id": format!("{amount}:{name}"),
+                                    "label": format!("Convert {amount} Destiny to {name}"),
+                                }));
+                                amount += 1.0;
+                            }
+                        }
+                    }
+                    let resume = json!({
+                        "flow": "event-ambassador-conversion", "instanceId": card_id, "targetId": target.id,
+                        "sourceGeneration": self.instance(card_id)?.entry_generation, "targetGeneration": target.entry_generation,
+                    });
+                    let choice = self.choice(
+                        json!({
+                            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                            "prompt": "Choose how many marks to convert and their type.",
+                            "publicPrompt": format!("{} is choosing an ambassador conversion.", self.name(actor)),
+                            "options": options, "min": 1, "max": 1,
+                        }),
+                        literal(resume)?,
+                    )?;
+                    self.prompt(choice);
+                    return Ok(None);
+                }
+                (Some(amount), to) => {
+                    let legal = match to {
+                        Some(to @ (MarkName::Shadow | MarkName::Vorlon)) => {
+                            amount.fract() == 0.0
+                                && (0.0..=cap).contains(&amount)
+                                && (amount <= 0.0
+                                    || self.mark_compatible(seat, to)? && self.mark_gain_allowed(target, to)?)
+                        }
+                        _ => false,
+                    };
+                    if !legal {
+                        return rejected("That conversion is not legal.");
+                    }
+                }
+            }
+        }
+        if set(event.choose_doom_destiny_conversion) {
+            match choices.conversion_to {
+                None => {
+                    let target = target_id
+                        .and_then(|id| self.state.instances.get(id))
+                        .ok_or(EngineError::Invariant("a mark conversion without its target"))?;
+                    let resume = json!({
+                        "flow": "event-mark-conversion", "instanceId": card_id, "targetId": target.id,
+                        "sourceGeneration": self.instance(card_id)?.entry_generation, "targetGeneration": target.entry_generation,
+                    });
+                    let choice = self.choice(
+                        json!({
+                            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                            "prompt": "Choose one mark to convert.",
+                            "publicPrompt": format!("{} is choosing a mark conversion.", self.name(actor)),
+                            "options": [
+                                {"id": "destiny", "label": "Convert one Doom to Destiny"},
+                                {"id": "doom", "label": "Convert one Destiny to Doom"},
+                            ],
+                            "min": 1, "max": 1,
+                        }),
+                        literal(resume)?,
+                    )?;
+                    self.prompt(choice);
+                    return Ok(None);
+                }
+                Some(MarkName::Doom | MarkName::Destiny) => {}
+                Some(_) => return rejected("Choose Doom or Destiny."),
+            }
+        }
         if set(event.require_conflict_card)
             && !conflict.is_some_and(|c| {
                 matches!(
@@ -4724,6 +4814,19 @@ impl Engine {
             let rotation = choices.rotation_cost_id.as_deref();
             self.apply_chosen_influence(actor, card_id, mode, paid, targets, rotation)?;
         }
+        // ts: the chosen conversion follows the printed ops as one convertMark.
+        let conversion = match choices.conversion_to {
+            Some(to) => {
+                let from = if set(event.ambassador_destiny_conversion) || to == MarkName::Doom {
+                    MarkName::Destiny
+                } else {
+                    MarkName::Doom
+                };
+                let amount = choices.conversion_amount.unwrap_or(1.0);
+                Some(literal::<EffectOp>(json!({"op": "convertMark", "from": from, "to": to, "amount": amount}))?)
+            }
+            None => None,
+        };
         if let Some(spec) = event.variable_influence.as_ref() {
             let paid = variable.ok_or(EngineError::Invariant("a variable event without its amount"))?;
             // A faction target is a seat, and only a character's ability is read.
@@ -4732,10 +4835,11 @@ impl Engine {
                 None => self.instance(card_id)?,
             };
             let mut ops = event.ops.clone();
+            ops.extend(conversion);
             ops.push(self.variable_influence_op(spec, target, paid)?);
             return self.apply_ops(actor, card_id, &ops, targets);
         }
-        if choices.signed_amount.is_none() && choices.participant_role.is_none() {
+        if choices.signed_amount.is_none() && choices.participant_role.is_none() && conversion.is_none() {
             return self.apply_ops(actor, card_id, &event.ops, targets);
         }
         // ts: the signed amount and the participant role replace their ops' printed fields.
@@ -4758,6 +4862,7 @@ impl Engine {
             }
             ops.push(literal(value_op)?);
         }
+        ops.extend(conversion);
         self.apply_ops(actor, card_id, &ops, targets)
     }
 
@@ -4802,6 +4907,43 @@ impl Engine {
     }
 
     // ts: Engine.resolveOptionNative, the signed-delta answer of an event
+    // ts: Engine.resolveOptionNative, the event-ambassador-conversion and event-mark-conversion answers
+    pub(crate) fn answer_event_conversion(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source, target) = (text("instanceId"), text("targetId"));
+        let same = |id: &str, key: &str| {
+            self.state.instances.get(id).is_some_and(|card| pending.resume.get(key).and_then(Value::as_i64) == Some(card.entry_generation))
+        };
+        let current = same(&source, "sourceGeneration") && same(&target, "targetGeneration");
+        let ambassador = pending.resume.get("flow").and_then(Value::as_str) == Some("event-ambassador-conversion");
+        let choices = if ambassador {
+            if !current || faction(&self.state, actor)?.ambassador_instance_id.as_deref() != Some(target.as_str()) {
+                return rejected("That ambassador conversion refers to an earlier entry.");
+            }
+            let mut parts = option.split(':');
+            // ts: `Number(amount)`; an amount that is not a number fails the conversion check.
+            let amount = parts.next().and_then(|amount| amount.parse::<f64>().ok()).unwrap_or(f64::NAN);
+            let to = parts.next().and_then(|to| literal::<MarkName>(json!(to)).ok());
+            PlayChoices { conversion_to: to, conversion_amount: Some(amount), ..PlayChoices::default() }
+        } else {
+            if !current {
+                return rejected("That conversion refers to an earlier entry.");
+            }
+            let to = match option {
+                "doom" => MarkName::Doom,
+                "destiny" => MarkName::Destiny,
+                _ => return rejected("Choose Doom or Destiny."),
+            };
+            PlayChoices { conversion_to: Some(to), ..PlayChoices::default() }
+        };
+        self.finish_play_with(actor, &source, Some(target.as_str()), &choices)
+    }
+
     pub(crate) fn answer_event_signed_amount(
         &mut self,
         actor: &str,

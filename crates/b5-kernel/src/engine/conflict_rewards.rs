@@ -4533,22 +4533,22 @@ impl Engine {
                 Ok(())
             }
             "convertMark" => {
-                if op.get("from").and_then(Value::as_str) != Some("destiny")
-                    || op.get("to").and_then(Value::as_str) != Some("doom")
-                    || !self.behavior(self.instance(source_id)?)?
-                        .is_some_and(|behavior| behavior.id == "aftermath.contact-first-ones")
-                {
-                    return Err(EngineError::Unsupported("convertMark: another conversion"));
-                }
+                let mark = |key: &str| -> EngineResult<MarkName> {
+                    literal(op.get(key).cloned().ok_or(EngineError::Invariant("a mark conversion without its marks"))?)
+                };
+                let (from, to) = (mark("from")?, mark("to")?);
                 let target = targets.first().and_then(|id| self.state.instances.get(id))
                     .ok_or(EngineError::Invariant("a mark conversion recipient is missing"))?;
                 let id = target.id.clone();
-                let amount = safe_integer(amount()?.min(self.mark_total(target, MarkName::Destiny)?), "converted Destiny")?;
-                if amount > 0 && !self.mark_gain_allowed(target, MarkName::Doom)? {
+                let amount = safe_integer(amount()?.min(self.mark_total(target, from)?), "converted mark")?;
+                if amount > 0
+                    && (!self.mark_gain_allowed(target, to)?
+                        || !self.mark_compatible(faction(&self.state, &target.controller_seat)?, to)?)
+                {
                     return Err(EngineError::Rejected("That converted mark is not compatible.".to_owned()));
                 }
-                let purge = literal(json!({ "op": "purgeMark", "mark": "destiny", "amount": amount, "exactQuantity": true }))?;
-                let grant = literal(json!({ "op": "addMark", "mark": "doom", "amount": amount, "suppressFirstNewBonus": true }))?;
+                let purge = literal(json!({ "op": "purgeMark", "mark": from, "amount": amount, "exactQuantity": true }))?;
+                let grant = literal(json!({ "op": "addMark", "mark": to, "amount": amount, "suppressFirstNewBonus": true }))?;
                 self.apply_ops(actor, source_id, &[purge], std::slice::from_ref(&id))?;
                 self.apply_ops(actor, source_id, &[grant], &[id])
             }

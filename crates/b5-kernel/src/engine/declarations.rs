@@ -2320,6 +2320,10 @@ impl Engine {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_sortie_conflict(actor, pending, option);
         }
+        if matches!(flow, Some("event-ambassador-conversion" | "event-mark-conversion")) {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_event_conversion(actor, pending, option);
+        }
         if flow == Some("event-participant-role") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_event_participant_role(actor, pending, option);
