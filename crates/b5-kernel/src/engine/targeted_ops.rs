@@ -4,11 +4,12 @@ use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{faction, literal},
+    participation::ABILITIES,
     sponsor_costs::tension_key,
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    CardType, CommitmentRole, ConflictStateStatus, EffectOp, SponsorshipIdentityBans, ZoneName,
+    AbilityName, CardType, CommitmentRole, MarkName, ConflictStateStatus, EffectOp, SponsorshipIdentityBans, ZoneName,
 };
 use serde_json::{Value, json};
 
@@ -42,6 +43,55 @@ impl Engine {
         let amount = race.and_then(|race| self.state.tensions.get(&tension_key(&own, &race)).copied()).unwrap_or(2);
         let damage: EffectOp = literal(json!({"op": "dealDamage", "amount": amount, "attack": false}))?;
         self.apply_ops(actor, source_id, &[damage], targets)
+    }
+
+    // ts: Engine.applyApplicableOps boostNonzeroFromRotationPsi
+    pub(super) fn boost_nonzero_from_rotation_psi(
+        &mut self, actor: &str, source_id: &str, targets: &[String],
+    ) -> EngineResult<()> {
+        let card = |index: usize| targets.get(index).and_then(|id| self.state.instances.get(id));
+        let (Some(target), Some(payer)) = (card(0), card(1)) else {
+            return Err(EngineError::Rejected("Choose a different Psi character.".to_owned()));
+        };
+        if target.id == payer.id {
+            return Err(EngineError::Rejected("Choose a different Psi character.".to_owned()));
+        }
+        let reader = self.reader();
+        let psi = reader.current_ability(payer, self.def(payer)?.as_ref(), AbilityName::Psi)?;
+        let amount = (psi / 2.0).ceil();
+        let definition = self.def(target)?;
+        let mut abilities = Vec::new();
+        for ability in ABILITIES {
+            if reader.current_ability(target, &definition, ability)? > 0.0 {
+                abilities.push(ability);
+            }
+        }
+        let target = target.id.clone();
+        for ability in abilities {
+            let boost: EffectOp = literal(json!({
+                "op": "continuousAbility", "ability": ability, "amount": amount, "until": "endOfTurn",
+                "createsPsi": ability == AbilityName::Psi,
+            }))?;
+            self.apply_ops(actor, source_id, &[boost], std::slice::from_ref(&target))?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyApplicableOps purgeAllMarksFromTarget
+    pub(super) fn purge_all_marks_from_target(
+        &mut self, actor: &str, source_id: &str, op: &Value, targets: &[String],
+    ) -> EngineResult<()> {
+        let name = op.get("mark").and_then(Value::as_str).unwrap_or_default();
+        let mark: MarkName = literal(json!(name))?;
+        if self.purge_mark_blocked(mark)? {
+            return Err(EngineError::Rejected(format!("{name} marks cannot be purged while Ulkesh Kosh is in play.")));
+        }
+        let Some(host) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(());
+        };
+        let (host, amount) = (host.id.clone(), self.mark_total(host, mark)?);
+        let purge: EffectOp = literal(json!({"op": "purgeMark", "mark": name, "amount": amount, "upTo": true}))?;
+        self.apply_ops(actor, source_id, &[purge], &[host])
     }
 
     // ts: Engine.applyApplicableOps garrisonDuty

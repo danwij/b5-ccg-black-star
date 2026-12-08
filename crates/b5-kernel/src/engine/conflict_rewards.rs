@@ -2249,6 +2249,8 @@ impl Engine {
                             || kind == "takeControl"
                             || kind == "damagePerActorTension"
                             || kind == "garrisonDuty"
+                            || kind == "boostNonzeroFromRotationPsi"
+                            || kind == "purgeAllMarksFromTarget"
                             || kind == "lineOfDutyRemoval"
                             || kind == "clearLeadership"
                             || kind == "returnConflictFleet"
