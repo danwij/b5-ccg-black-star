@@ -1129,11 +1129,12 @@ impl Engine {
         });
         let sides = seat_record(sides)?;
         let support = safe_integer(support, "conflict support")?;
-        let opposition = safe_integer(self.intrigue_policy_opposition(conflict), "conflict opposition")?;
+        let opposition = self.intrigue_policy_opposition(conflict) + self.unrest_opposition(conflict)?
+            + self.universal_policeman_opposition(conflict)?;
+        let opposition = safe_integer(opposition, "conflict opposition")?;
         let conflict = self.conflict_mut(id)?;
         conflict.sides = sides;
         conflict.support = support;
-        // The general scope guard still rejects unrest and Universal Policeman.
         conflict.opposition = opposition;
         conflict.won = Some(won);
         conflict.contested = Some(contested_sides > 1);
