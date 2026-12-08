@@ -3975,8 +3975,8 @@ impl Engine {
                 self.open_search(actor, count, source_id)
             }
             "scheduleEconomy" => self.apply_schedule_economy(actor, source_id, op, targets),
-            "supplyWithoutParticipation" => {
-                self.apply_supply_without_participation(actor, source_id, targets)
+            "supplyWithoutParticipation" | "halfNextFleetSupport" => {
+                self.apply_supply_without_participation(actor, source_id, targets, kind == "halfNextFleetSupport")
             }
             "grantAbilityAction" => self.apply_grant_ability_action(actor, source_id, op, targets),
             "racialEvent" => self.apply_racial_event(actor, source_id, op, targets),

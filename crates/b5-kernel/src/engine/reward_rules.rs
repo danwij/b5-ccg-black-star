@@ -107,35 +107,52 @@ impl Engine {
         }))
     }
 
-    // ts: the supplyWithoutParticipation op of Engine.applyApplicableOps
+    // ts: the supplyWithoutParticipation and halfNextFleetSupport ops of Engine.applyApplicableOps
     pub(super) fn apply_supply_without_participation(
         &mut self,
         actor: &str,
         source_id: &str,
         targets: &[String],
+        half: bool,
     ) -> EngineResult<()> {
         let changed =
             || EngineError::Rejected("That participation effect target changed.".to_owned());
-        let target = targets
-            .first()
-            .and_then(|id| self.state.instances.get(id))
-            .ok_or_else(changed)?;
-        if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
+        let first = targets.first().map_or("", String::as_str);
+        let target = self.state.instances.get(first);
+        if half {
+            let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == first)
+                .ok_or_else(changed)?;
+            if !super::events::eyes_conflict_legal(conflict)? {
+                return Err(changed());
+            }
+        } else if !target.is_some_and(|target| self.in_play(target))
+            || target.map(|target| self.def(target)).transpose()?
+                .is_none_or(|definition| definition.primary_type != CardType::Character)
+        {
             return Err(changed());
         }
-        let (target, generation) = (target.id.clone(), target.entry_generation);
+        let target = target.map(|target| (target.id.clone(), target.entry_generation));
         let source_generation = self.instance(source_id)?.entry_generation;
         let id = format!("participation-control-{}", self.state.next_serial);
         self.state.next_serial += 1;
         let mut effect = json!({
             "id": id, "sourceId": source_id, "sourceGeneration": source_generation,
-            "kind": "supply-only", "turn": self.state.turn, "sourceSeat": actor,
-            "targetId": target, "generation": generation,
+            "kind": if half { "next-fleet-half" } else { "supply-only" },
+            "turn": self.state.turn, "sourceSeat": actor,
         });
-        if let (Some(fields), Some(action)) =
-            (effect.as_object_mut(), self.ongoing_action_id(source_id)?)
-        {
-            fields.insert("actionId".to_owned(), json!(action));
+        if let Some(fields) = effect.as_object_mut() {
+            match target {
+                Some((target, generation)) => {
+                    fields.insert("targetId".to_owned(), json!(target));
+                    fields.insert("generation".to_owned(), json!(generation));
+                }
+                None => {
+                    fields.insert("conflictId".to_owned(), json!(first));
+                }
+            }
+            if let Some(action) = self.ongoing_action_id(source_id)? {
+                fields.insert("actionId".to_owned(), json!(action));
+            }
         }
         let effect = literal(effect)?;
         self.state.participation_effects.get_or_insert_default().push(effect);

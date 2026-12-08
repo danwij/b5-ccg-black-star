@@ -113,7 +113,8 @@ impl Engine {
                         | crate::model::ParticipationEffectKind::BlockEntry
                         | crate::model::ParticipationEffectKind::SupplyOnly
                         | crate::model::ParticipationEffectKind::SuppressSupport
-                        | crate::model::ParticipationEffectKind::SuppressOpposition)),
+                        | crate::model::ParticipationEffectKind::SuppressOpposition
+                        | crate::model::ParticipationEffectKind::NextFleetHalf)),
             "conflictStrength: participation effects",
         )?;
         guard(
@@ -924,6 +925,19 @@ impl Engine {
                 .map(|e| e.amount.0)
                 .sum();
             value = js::max(0.0, value - reduced);
+        }
+        if resolution && commitment.role == CommitmentRole::Support {
+            let halves = self.active_participation_effects().filter(|effect| {
+                effect.kind == crate::model::ParticipationEffectKind::NextFleetHalf
+                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && truthy(effect.consumed)
+                    && effect.target_id.as_deref() == Some(card.id.as_str())
+                    && effect.generation == Some(card.entry_generation)
+                    && effect.trigger_action_id == commitment.card_action_id
+            }).count();
+            if halves > 0 {
+                value = (value / 2f64.powi(i32::try_from(halves).unwrap_or(i32::MAX))).ceil();
+            }
         }
         if commitment.role == CommitmentRole::Support
             && conflict.initiator_seat != card.controller_seat
