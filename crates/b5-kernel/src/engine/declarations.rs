@@ -1929,6 +1929,9 @@ impl Engine {
                     | "settlement-partner"
                     | "conference-outcome"
                     | "event-selection"
+                    | "coordinated-target"
+                    | "coordinated-return"
+                    | "wush-purge"
                     | "strength-participation"
                     | "civic-counterpart"
                     | "participant-tension-benefit"
@@ -2360,6 +2363,15 @@ impl Engine {
         match flow {
             Some("special-attack-ability") => {
                 return self.finish_special_attack_ability(actor, &option, pending);
+            }
+            Some("wush-purge") => {
+                return self.finish_attacked_purge(actor, &option, pending);
+            }
+            Some("coordinated-target") => {
+                return self.finish_coordinated_target(actor, pending, &option);
+            }
+            Some("coordinated-return") => {
+                return self.finish_coordinated_return(actor, &option);
             }
             Some("fleet-withdrawal") => {
                 return self.finish_fleet_withdrawal(actor, pending, &option);

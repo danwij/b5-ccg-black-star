@@ -1,9 +1,10 @@
 //! Events whose play first collects a selection plan (`EventSelectionPlan`): the prompts,
 //! their answers, the plan's validation and its application inside `finishPlay`, and the
-//! public quotes of the ambassador offers. Modes not yet translated keep named stops.
+//! public quotes of the ambassador offers.
 
 use super::{
     Engine,
+    coordinated_fire::quoted_option,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, literal},
     participation::number,
@@ -17,11 +18,6 @@ use EventBehaviorSelection::{
     SameConflictFleets, SevereDamage, ThreeAreOne, Weapons,
 };
 
-/// The modes translated here; coordinated fire keeps named stops.
-fn translated(mode: EventBehaviorSelection) -> bool {
-    mode != CoordinatedFire
-}
-
 /// `token.slice(0, token.lastIndexOf("#"))` and the index after it.
 fn split_token(token: &str) -> (&str, &str) {
     token.rfind('#').map_or(("", token), |at| (token.get(..at).unwrap_or_default(), token.get(at + 1..).unwrap_or_default()))
@@ -30,13 +26,6 @@ use serde_json::{Map, Value, json};
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
-}
-
-fn mode_name(mode: EventBehaviorSelection) -> String {
-    serde_json::to_value(mode)
-        .ok()
-        .and_then(|value| value.as_str().map(str::to_owned))
-        .unwrap_or_default()
 }
 
 fn whole(value: f64) -> EngineResult<i64> {
@@ -123,13 +112,9 @@ impl Engine {
         existing: Option<Value>,
     ) -> EngineResult<()> {
         let source = self.instance(source_id)?;
-        let mode = self.selection_mode(source)?;
-        let Some(mode) = mode.filter(|mode| translated(*mode)) else {
-            return Err(EngineError::unsupported_named(
-                "promptEventSelection",
-                &mode.map(mode_name).unwrap_or_default(),
-            ));
-        };
+        let mode = self
+            .selection_mode(source)?
+            .ok_or(EngineError::Invariant("promptEventSelection: a selection mode"))?;
         if mode == ThreeAreOne && self.event_selection_cards(actor, source)?.len() < 3 {
             return rejected("Three legal controlled characters are required.");
         }
@@ -283,6 +268,7 @@ impl Engine {
         }
         let source = self.instance(source_id)?;
         let source_name = self.def(source)?.name.clone();
+        let quotes = self.coordinated_fire_previews(actor, source, None, None, None)?;
         let mut options = Vec::new();
         let above = plan.get("conflictId").and_then(Value::as_str)
             .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id));
@@ -309,7 +295,13 @@ impl Engine {
             } else {
                 String::new()
             };
-            options.push(json!({"id": card.id, "label": format!("{label}{suffix}")}));
+            let quotes = quotes.as_ref().map(|all| {
+                all.iter()
+                    .filter(|quote| strings(quote.get("selectionRefs")).contains(&card.id))
+                    .cloned()
+                    .collect()
+            });
+            options.push(quoted_option(&card.id, &format!("{label}{suffix}"), quotes));
         }
         let amount = plan.get("amount").and_then(Value::as_i64).unwrap_or(0);
         let count = if mode == ThreeAreOne {
@@ -319,15 +311,19 @@ impl Engine {
         } else {
             None
         };
-        let min = count.unwrap_or(if mode == SameConflictFleets { 2 } else { 0 });
+        let min = count.unwrap_or(if matches!(mode, SameConflictFleets | CoordinatedFire) { 2 } else { 0 });
         let max = count.unwrap_or(if mode == AboveItAll {
             options.len().min(usize::try_from(whole(available)?).unwrap_or(0))
+        } else if mode == CoordinatedFire {
+            2
         } else if mode == NewlySponsored {
             options.len().min(usize::try_from(whole((available / 4.0).floor())?).unwrap_or(0))
         } else {
             options.len()
         });
-        let prompt = if mode == SameConflictFleets {
+        let prompt = if mode == CoordinatedFire {
+            "Choose exactly two ready fleets to attack together.".to_owned()
+        } else if mode == SameConflictFleets {
             "Choose at least two of your fleets supporting or opposing the same conflict.".to_owned()
         } else if mode == SevereDamage {
             format!("Choose {} severe damage tokens to remove.", count.unwrap_or(0))
@@ -462,13 +458,9 @@ impl Engine {
         {
             return rejected("That event selection changed.");
         }
-        let mode = self.selection_mode(source)?;
-        let Some(mode) = mode.filter(|mode| translated(*mode)) else {
-            return Err(EngineError::unsupported_named(
-                "validateEventSelection",
-                &mode.map(mode_name).unwrap_or_default(),
-            ));
-        };
+        let mode = self
+            .selection_mode(source)?
+            .ok_or(EngineError::Invariant("validateEventSelection: a selection mode"))?;
         if mode == DiplomaticAdjustments {
             let fields = self.event_diplomatic_fields(actor)?;
             let deltas = plan.get("deltas").and_then(Value::as_object);
@@ -577,7 +569,11 @@ impl Engine {
                 }
                 Ok(total)
             }
-            AmbassadorOffers | SevereDamage | CoordinatedFire | DiplomaticAdjustments | CheatFate => {
+            CoordinatedFire => {
+                self.validate_coordinated_fire(actor, plan, tokens)?;
+                Ok(0.0)
+            }
+            AmbassadorOffers | SevereDamage | DiplomaticAdjustments | CheatFate => {
                 let amount = plan.get("amount").and_then(Value::as_f64).unwrap_or(f64::NAN);
                 let available: i64 = cards.iter().map(|card| card.severe_damage).sum();
                 if amount.fract() != 0.0 || amount < 0.0
@@ -679,13 +675,9 @@ impl Engine {
         plan: &Value,
     ) -> EngineResult<()> {
         let source = self.instance(source_id)?.clone();
-        let mode = self.selection_mode(&source)?;
-        let Some(mode) = mode.filter(|mode| translated(*mode)) else {
-            return Err(EngineError::unsupported_named(
-                "applyEventSelection",
-                &mode.map(mode_name).unwrap_or_default(),
-            ));
-        };
+        let mode = self
+            .selection_mode(&source)?
+            .ok_or(EngineError::Invariant("applyEventSelection: a selection mode"))?;
         match mode {
             AboveItAll => {
                 let conflict = plan.get("conflictId").and_then(Value::as_str).map(str::to_owned);
@@ -696,8 +688,11 @@ impl Engine {
             }
             CheatFate => return self.apply_cheat_fate(actor, source_id, plan),
             DiplomaticAdjustments => return self.apply_diplomatic_adjustments(actor, source_id, plan),
+            CoordinatedFire => {
+                return self.begin_coordinated_fire(actor, source_id, plan, &strings(plan.get("ids")));
+            }
             AmbassadorOffers => {}
-            CoordinatedFire | NewlySponsored | SameConflictFleets | SevereDamage | ThreeAreOne | Weapons => {
+            NewlySponsored | SameConflictFleets | SevereDamage | ThreeAreOne | Weapons => {
                 return self.apply_selection_targets(actor, source_id, mode, strings(plan.get("ids")));
             }
         }
@@ -1125,7 +1120,7 @@ impl Engine {
         let elder_before = initial.permanent_elder(offer);
         let previous: Vec<String> = initial.state.event_plays.iter().map(|play| play.id.clone()).collect();
         let mut cases = Vec::new();
-        let mut nodes = 0;
+        let nodes = std::cell::Cell::new(0);
         for mask in 0..(1_usize << eligible.len()) {
             let selected: Vec<&(String, String)> = eligible
                 .iter()
@@ -1219,7 +1214,7 @@ impl Engine {
                 "elderBefore": elder_before, "elderAfter": elder_before, "losses": [],
                 "responses": responses,
             });
-            let Some(outcome) = self.public_play_response_walk(actor, q, &mut nodes, &mut measure, &combine)? else {
+            let Some(outcome) = self.public_play_response_walk(actor, q, &nodes, &mut measure, &combine)? else {
                 return Ok(None);
             };
             cases.push(outcome);

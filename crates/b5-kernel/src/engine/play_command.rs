@@ -1159,10 +1159,12 @@ impl Engine {
             Some(plan) => self.validate_event_selection(actor, self.must_control_hand(actor, card_id)?, plan)?,
             None => 0.0,
         };
-        guard(
-            event.selection == Some(crate::model::EventBehaviorSelection::CoordinatedFire),
-            "finishPlay: a coordinated-fire target",
-        )?;
+        if event.selection == Some(crate::model::EventBehaviorSelection::CoordinatedFire)
+            && let Some(plan) = choices.selection.as_ref().filter(|plan| plan.get("coordinatedTarget").is_none())
+        {
+            self.prompt_coordinated_target(actor, card_id, plan)?;
+            return Ok(None);
+        }
         // ts: Engine.damageEventTargetLegal
         if event.damage_event.is_some() && !self.damage_event_target_legal(actor, event, target_id)?
         {

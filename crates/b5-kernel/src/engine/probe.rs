@@ -35,6 +35,8 @@ pub const METHODS: &[&str] = &[
     "actionDutyAnswer",
     "actionOpportunityControlMeasure",
     "coordinatedFireMeasure",
+    "coordinatedFirePreviews",
+    "coordinatedOptions",
     "drawServiceOptions",
     "reactionCardBudget",
     "readyActionControlPreviews",
@@ -4387,6 +4389,22 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "drawServiceOptions" if args.len() == 1 => {
             json(engine.draw_service_options(arguments.text(0)?)?)
+        }
+        "coordinatedFirePreviews" if (2..=5).contains(&args.len()) => {
+            let selection: Option<Vec<String>> = arguments.optional_parsed(2)?;
+            json(engine.coordinated_fire_previews(
+                arguments.text(0)?,
+                arguments.card(1)?,
+                selection.as_deref(),
+                arguments.optional_text(3)?,
+                arguments.optional_text(4)?,
+            )?)
+        }
+        "coordinatedOptions" if args.len() == 1 => {
+            let options = engine.coordinated_options(arguments.text(0)?)?;
+            json(options.iter().map(|option| {
+                serde_json::json!({"ids": option.ids, "targetId": option.target_id, "conflictId": option.conflict_id})
+            }).collect::<Vec<_>>())
         }
         "coordinatedFireMeasure" if args.len() == 1 => {
             let actor = arguments.text(0)?;

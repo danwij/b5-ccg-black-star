@@ -1958,6 +1958,11 @@ impl Engine {
         let mut option = Map::new();
         option.insert("id".to_owned(), Value::from(format!("play:{}", card.id)));
         if !self.context.offers_only
+            && let Some(quotes) = self.coordinated_fire_previews(actor, card, None, None, None)?
+        {
+            option.insert("coordinatedFire".to_owned(), Value::Array(quotes));
+        }
+        if !self.context.offers_only
             && let Some(offer) = self.ambassador_offer_previews(actor, card, None, None)?
         {
             option.insert("ambassadorOffer".to_owned(), offer);

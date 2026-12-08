@@ -593,9 +593,19 @@ impl Engine {
         let director = self.foreign_director(actor);
         let actor = director.as_deref().unwrap_or(actor);
         guard(
-            self.state.tactical_attack.is_some()
-                || self.state.coordinated_attack.is_some()
-                || waiting(&self.state.attack_interruptions),
+            self.state.tactical_attack.is_some(),
+            "noteChance: a tactical attack",
+        )?;
+        if self
+            .state
+            .coordinated_attack
+            .as_ref()
+            .is_some_and(|joint| joint.phase != crate::model::CoordinatedAttackPhase::Event)
+        {
+            return Ok(());
+        }
+        guard(
+            waiting(&self.state.attack_interruptions),
             "noteChance: an attack in progress",
         )?;
         if self
@@ -979,10 +989,11 @@ impl Engine {
         if self.prompt_air_restoration(actor, substantive)? {
             return Ok(());
         }
+        if self.state.coordinated_attack.is_some() && self.state.attack_context.is_none() {
+            return self.continue_coordinated_attack();
+        }
         guard(
-            self.state.attack_context.is_none()
-                && (self.state.coordinated_attack.is_some()
-                    || waiting(&self.state.attack_interruptions)),
+            self.state.attack_context.is_none() && waiting(&self.state.attack_interruptions),
             "afterAction: an attack to resume",
         )?;
         if substantive {
