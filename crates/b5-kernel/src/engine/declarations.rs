@@ -1898,6 +1898,7 @@ impl Engine {
                     | "conscript-entry"
                     | "event-mode"
                     | "event-participant-role"
+                    | "sortie-conflict"
                     | "rebuke-attack"
                     | "event-target-conflict"
                     | "special-attack-ability"
@@ -2074,6 +2075,10 @@ impl Engine {
         if flow == Some("rebuke-attack") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_rebuke_attack(actor, pending, option);
+        }
+        if flow == Some("sortie-conflict") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_sortie_conflict(actor, pending, option);
         }
         if flow == Some("event-participant-role") {
             let option = option_ids.first().map_or("", String::as_str);

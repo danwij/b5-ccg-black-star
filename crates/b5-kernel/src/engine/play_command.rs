@@ -1509,7 +1509,9 @@ impl Engine {
             set(event.require_conflict_target_character),
             "finishPlay: the event-target-conflict prompt",
         )?;
-        guard(set(event.sortie), "finishPlay: the sortie-conflict prompt")?;
+        if set(event.sortie) && self.prompt_sortie_conflict(actor, card_id, target_id)? {
+            return Ok(None);
+        }
         let variable = choices.variable_amount;
         if event.choose_influence.is_some_and(|mode| wire(mode).is_ok_and(|mode| mode == "per-player-inspection"))
             && variable.is_none()
@@ -2209,14 +2211,15 @@ impl Engine {
         Ok(self.faction_enhancement_targets(target)?.iter().any(|seat| seat != actor))
     }
 
-    // ts: Engine.sortieConflicts, as "is there one"
-    fn has_sortie_conflict(&self, target: &CardInstance) -> EngineResult<bool> {
+    // ts: Engine.sortieConflicts, as ids
+    fn sortie_conflicts(&self, target: &CardInstance) -> EngineResult<Vec<String>> {
         let kind = match target.converted_card_type {
             Some(kind) => wire(kind)?,
             None => wire(self.def(target)?.primary_type)?,
         };
+        let mut ids = Vec::new();
         if !self.in_play(target) || kind != "location" {
-            return Ok(false);
+            return Ok(ids);
         }
         for conflict in &self.state.conflicts {
             if conflict.status == ConflictStateStatus::Initiated
@@ -2224,10 +2227,99 @@ impl Engine {
                 && !conflict.multi_side
                 && self.conflict_targets_controller(conflict, &target.controller_seat)?
             {
-                return Ok(true);
+                ids.push(conflict.id.clone());
             }
         }
-        Ok(false)
+        Ok(ids)
+    }
+
+    // ts: Engine.finishPlayWithBudgetQuote, its sortie-conflict choice
+    /// True once it has prompted for the conflict.
+    fn prompt_sortie_conflict(&mut self, actor: &str, card_id: &str, target_id: Option<&str>) -> EngineResult<bool> {
+        let target = self.instance(target_id.ok_or(EngineError::Invariant("Sortie: no target"))?)?;
+        let conflicts = self.sortie_conflicts(target)?;
+        let card = self.instance(card_id)?;
+        if let Some(selected) = card.sortie_conflict_id.as_deref().filter(|id| !id.is_empty()) {
+            if !conflicts.iter().any(|id| id == selected) {
+                return rejected("That conflict is no longer eligible for Sortie.");
+            }
+            return Ok(false);
+        }
+        let mut options = Vec::new();
+        for id in &conflicts {
+            let conflict = self
+                .state
+                .conflicts
+                .iter()
+                .find(|conflict| conflict.id == *id)
+                .ok_or(EngineError::Invariant("Sortie: a conflict"))?;
+            options.push(json!({"id": id, "conflictId": id, "label": self.conflict_title(conflict, actor)?}));
+        }
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Choose the Military conflict this location may oppose.",
+                "publicPrompt": format!("{} is choosing a conflict for Sortie.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            literal(json!({
+                "flow": "sortie-conflict", "sourceId": card_id, "sourceGeneration": card.entry_generation,
+                "targetId": target.id, "targetGeneration": target.entry_generation,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.resolveOptionNative, the sortie-conflict answer
+    pub(crate) fn answer_sortie_conflict(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source_id, target_id) = (text("sourceId"), text("targetId"));
+        let current = |id: &str, key: &str| {
+            self.state.instances.get(id).filter(|card| {
+                Some(card.entry_generation) == pending.resume.get(key).and_then(Value::as_i64)
+            })
+        };
+        let legal = match (current(&source_id, "sourceGeneration"), current(&target_id, "targetGeneration")) {
+            (Some(_), Some(target)) => self.sortie_conflicts(target)?.iter().any(|id| id == option),
+            _ => false,
+        };
+        if !legal {
+            return rejected("That Sortie target changed.");
+        }
+        self.instance_mut(&source_id)?.sortie_conflict_id = Some(option.to_owned());
+        self.finish_play(actor, &source_id, Some(&target_id))
+    }
+
+    // ts: Engine.applyOps, the sortieGrant op
+    pub(crate) fn sortie_grant(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target = targets.first().and_then(|id| self.state.instances.get(id));
+        let (target_id, target_generation) = (target.map(|t| t.id.clone()), target.map(|t| t.entry_generation));
+        let source = self.instance(source_id)?.clone();
+        let id = format!("entry-policy-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        self.state.conflict_entry_policies.get_or_insert_default().push(crate::model::ConflictEntryPolicies {
+            id: id.clone(),
+            kind: crate::model::ConflictEntryPoliciesKind::Sortie,
+            actor: actor.to_owned(),
+            turn: self.state.turn,
+            start_sequence: self.state.sequence,
+            conflict_id: source.sortie_conflict_id.clone(),
+            source,
+            target_id,
+            target_generation,
+            seen: Vec::new(),
+            done: None,
+            canceled: None,
+        });
+        self.record_benefit(json!({"kind": "entryPolicy", "seatId": actor, "amount": 1, "entryPolicyId": id}))?;
+        self.instance_mut(source_id)?.sortie_conflict_id = None;
+        Ok(())
     }
 
     // ts: Engine.eventAdditionalTargetLegal
@@ -2398,7 +2490,7 @@ impl Engine {
         if set(event.target_foreign_enhancement) && !self.foreign_enhancement_target(actor, target)? {
             return Ok(false);
         }
-        if set(event.sortie) && !self.has_sortie_conflict(target)? {
+        if set(event.sortie) && self.sortie_conflicts(target)?.is_empty() {
             return Ok(false);
         }
         if set(event.require_ready_own_fleet)
