@@ -11,7 +11,8 @@ use super::{
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    AbilityName, Behavior, CardInstance, CardType, CharacterBehaviorNamedSuccessor, ChoiceOptionReplacement,
+    AbilityName, Behavior, CardInstance, CardInstanceEntryPromotionPresident,
+    CardInstanceEntryPromotionPresidentProfile, CardType, CharacterBehaviorNamedSuccessor, ChoiceOptionReplacement,
     ConflictStateStatus, IdGeneration, JsNumber, MarkName, PremonitionReplaysResumeStackType,
     PendingChoice, PublicCardMarks, ZathrasReplacementReturns, ZoneName, js,
 };
@@ -1475,6 +1476,18 @@ impl Engine {
         );
         self.context.expendable_entry = prior_entry;
         entered?;
+        // ts: finishReplace `entryPromotionProfile`: which Sheridan the President replaced.
+        if character.is_some_and(|c| yes(c.entry_promotion_president)) {
+            let card = self.instance_mut(replacement_id)?;
+            card.entry_promotion_president = Some(Box::new(CardInstanceEntryPromotionPresident {
+                generation: card.entry_generation,
+                profile: if outgoing.name == "John Sheridan" {
+                    CardInstanceEntryPromotionPresidentProfile::John
+                } else {
+                    CardInstanceEntryPromotionPresidentProfile::Reborn
+                },
+            }));
+        }
         let card = self.instance(replacement_id)?;
         let record = literal(json!({
             "definitionId": card.definition_id,

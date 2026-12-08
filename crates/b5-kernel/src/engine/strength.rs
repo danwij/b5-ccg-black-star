@@ -9,7 +9,6 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction},
     participation::{ABILITIES, ability_text, conflict_part, printed_conflict},
-    stat_reads::conflict_targets_controller,
 };
 use crate::model::{
     AbilityName, BehaviorIsaAftermathPolicy, CardInstance, ConflictBehaviorCivicOutcome, ConflictBehaviorCosmicOutcome, ConflictBehaviorLateConflictKind,
@@ -466,7 +465,7 @@ impl Engine {
                 })
                 && self.in_play(source)
                 && !self.host_text_blanked(source)?
-                && conflict_targets_controller(&self.state, conflict, &source.controller_seat)
+                && self.conflict_targets_controller(conflict, &source.controller_seat)?
             {
                 opposition += automatic.0;
             }
@@ -481,7 +480,7 @@ impl Engine {
                 && self.in_play(source)
                 && !source.neutralized
                 && !self.host_text_blanked(source)?
-                && conflict_targets_controller(&self.state, conflict, &source.controller_seat)
+                && self.conflict_targets_controller(conflict, &source.controller_seat)?
             {
                 opposition += effect.amount.0;
             }
@@ -903,7 +902,7 @@ impl Engine {
                 .is_some_and(|ability| {
                     serde_json::to_value(ability).is_ok_and(|v| v == conflict.r#type.as_str())
                 })
-            && conflict_targets_controller(&self.state, conflict, &card.controller_seat)
+            && self.conflict_targets_controller(conflict, &card.controller_seat)?
         {
             value *= 2.0;
         }
@@ -961,7 +960,7 @@ impl Engine {
                 .is_some_and(|mode| serde_json::to_value(mode).is_ok_and(|v| v == "opposition"))
             && !blanked
             && fleet.is_some_and(|f| truthy(f.sponsor_mode_choice))
-            && conflict_targets_controller(&self.state, conflict, &card.controller_seat)
+            && self.conflict_targets_controller(conflict, &card.controller_seat)?
         {
             value += 4.0;
         }

@@ -5,7 +5,7 @@ use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{controlled, faction},
-    stat_reads::{conflict_targets_controller, leaders_for_fleet, led_fleet_ids},
+    stat_reads::{leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
     AbilityName, CardInstance, CardType, ConflictStateStatus, EventBehavior,
@@ -131,14 +131,18 @@ impl Engine {
                 false
             }
             Some(EventBehaviorDamageEvent::KillThemAll) => {
-                kind == CardType::Fleet
-                    && !self.damage_event_sources(actor, event)?.is_empty()
-                    && self.state.conflicts.iter().any(|c| {
-                        c.status == ConflictStateStatus::Initiated
-                            && (c.war && c.initiator_seat == actor
-                                || conflict_targets_controller(&self.state, c, actor))
-                            && c.commitments.iter().any(|p| p.instance_id == target.id)
-                    })
+                if kind != CardType::Fleet || self.damage_event_sources(actor, event)?.is_empty() {
+                    return Ok(false);
+                }
+                for c in &self.state.conflicts {
+                    if c.status == ConflictStateStatus::Initiated
+                        && (c.war && c.initiator_seat == actor || self.conflict_targets_controller(c, actor)?)
+                        && c.commitments.iter().any(|p| p.instance_id == target.id)
+                    {
+                        return Ok(true);
+                    }
+                }
+                false
             }
             _ => {
                 if kind != CardType::Fleet

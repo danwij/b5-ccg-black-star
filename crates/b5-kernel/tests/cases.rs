@@ -297,6 +297,18 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
     conditions.split("||").any(|group| filter_conjunction(item, group))
 }
 
+/// A condition's nested key (`@` is the element itself); `array.length` is the element count, as in JavaScript.
+fn filter_field(item: &Value, key: &str) -> Option<Value> {
+    let mut found = item;
+    for part in key.split('.').filter(|_| key != "@") {
+        if let (Value::Array(items), "length") = (found, part) {
+            return Some(Value::from(items.len()));
+        }
+        found = descend(found, part)?;
+    }
+    Some(found.clone())
+}
+
 fn filter_conjunction(item: &Value, conditions: &str) -> bool {
     conditions.split('&').all(|condition| {
         // `key in a,b` or `key in ["a","b"]`: the key equals one of the listed values;
@@ -325,16 +337,7 @@ fn filter_conjunction(item: &Value, conditions: &str) -> bool {
         {
                 let (key, rest) = condition.split_at(at);
                 let wanted = rest.get(1..).and_then(|number| number.parse::<f64>().ok());
-                let mut found = Some(item.clone());
-                if key != "@" {
-                    for part in key.split('.') {
-                        // `array.length` is the element count, as in JavaScript.
-                        found = found.and_then(|value| match (&value, part) {
-                            (Value::Array(items), "length") => Some(Value::from(items.len())),
-                            _ => descend(&value, part).cloned(),
-                        });
-                    }
-                }
+                let found = filter_field(item, key);
                 // Numeric text (option IDs such as "3") compares as its number.
                 let number = found.and_then(|value| value.as_f64().or_else(|| value.as_str().and_then(|text| text.trim().parse::<f64>().ok())));
                 return match (number, wanted) {
@@ -369,14 +372,8 @@ fn filter_conjunction(item: &Value, conditions: &str) -> bool {
             Some(mark) => (key.strip_suffix(mark).unwrap_or(key), Some(mark)),
             None => (key, None),
         };
-        let mut found = Some(item);
-        if key != "@" {
-            for part in key.split('.') {
-                found = found.and_then(|value| descend(value, part));
-            }
-        }
-        found.is_some_and(|value| {
-            let text = as_text(value);
+        filter_field(item, key).is_some_and(|value| {
+            let text = as_text(&value);
             !value.is_null() && match mode {
                 Some('~') => text.contains(wanted),
                 Some('^') => text.starts_with(wanted),

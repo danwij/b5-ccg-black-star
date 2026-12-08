@@ -1903,13 +1903,18 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "distrustOpposition" => json(JsNumber(
             engine.distrust_opposition(arguments.conflict(0)?)?,
         )),
-        "participationOptions" => json(
-            engine
-                .participation_options(arguments.text(0)?, arguments.conflict(1)?)?
-                .into_iter()
-                .map(|(option, _)| option)
-                .collect::<Vec<_>>(),
-        ),
+        "participationOptions" => {
+            let labels = arguments.optional_parsed(2)?.unwrap_or(true);
+            let mut options = engine.participation_options(arguments.text(0)?, arguments.conflict(1)?)?;
+            if !labels {
+                for (option, _) in &mut options {
+                    if let Some(fields) = option.as_object_mut() {
+                        fields.insert("label".to_owned(), Value::from(""));
+                    }
+                }
+            }
+            json(options.into_iter().map(|(option, _)| option).collect::<Vec<_>>())
+        }
         "oppositionAbilities" => json(engine.opposition_abilities(arguments.conflict(0)?)?),
         "commitTargetedLocationOpposition" => {
             let conflict_id = arguments.conflict(0)?.id.clone();
@@ -4235,9 +4240,6 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "limitedStrikeSeatAllowed" => json(engine.limited_strike_seat_allowed(arguments.text(0)?, arguments.conflict(1)?)),
         "immediateDeclarationOptions" if (1..=5).contains(&args.len()) => {
             let reserve = args.get(1).and_then(Value::as_f64).unwrap_or(0.0);
-            if reserve != 0.0 || arguments.optional_text(2)?.is_some() {
-                return Err(EngineError::Unsupported("immediateDeclarationOptions: a reserve or rotating card").into());
-            }
             let card_only = match args.get(3).and_then(Value::as_bool) {
                 Some(value) => value,
                 None => engine.state.immediate_declaration.as_ref().and_then(|frame| frame.card_only).unwrap_or(false),
@@ -4247,7 +4249,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     items.iter().filter_map(Value::as_str).map(str::to_owned).collect()
                 }).unwrap_or_default()
             });
-            json(engine.immediate_declaration_options(arguments.text(0)?, card_only, candidates.as_ref())?)
+            let options = engine.immediate_declaration_entries_reserved(
+                arguments.text(0)?, reserve, arguments.optional_text(2)?, card_only, candidates.as_ref(),
+            )?;
+            json(options.iter().map(|(id, label)| serde_json::json!({"id": id, "label": label})).collect::<Vec<_>>())
         }
         "eventSelectionCards" => {
             json(engine.event_selection_cards(arguments.text(0)?, arguments.card(1)?)?)
@@ -4430,22 +4435,28 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "ambassadorOfferPreviews" if (2..=4).contains(&args.len()) => {
             let existing: Option<Value> = arguments.optional_parsed(2)?;
-            json(engine.ambassador_offer_previews(
+            match engine.ambassador_offer_previews(
                 arguments.text(0)?,
                 arguments.card(1)?,
                 existing.as_ref(),
                 arguments.optional_parsed(3)?,
-            )?)
+            )? {
+                Some(previews) => json(previews),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
         }
         "coordinatedFirePreviews" if (2..=5).contains(&args.len()) => {
             let selection: Option<Vec<String>> = arguments.optional_parsed(2)?;
-            json(engine.coordinated_fire_previews(
+            match engine.coordinated_fire_previews(
                 arguments.text(0)?,
                 arguments.card(1)?,
                 selection.as_deref(),
                 arguments.optional_text(3)?,
                 arguments.optional_text(4)?,
-            )?)
+            )? {
+                Some(previews) => json(previews),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
         }
         "coordinatedOptions" if args.len() == 1 => {
             let options = engine.coordinated_options(arguments.text(0)?)?;
@@ -5169,11 +5180,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(arguments.error(args.len(), "expected a conflict and seat ID"));
             }
             let conflict = arguments.conflict_value(0)?;
-            json(super::stat_reads::conflict_targets_controller(
-                &engine.state,
-                conflict.as_ref(),
-                arguments.text(1)?,
-            ))
+            json(engine.conflict_targets_controller(conflict.as_ref(), arguments.text(1)?)?)
         }
         "finalizeIsaDeclaration" => {
             if args.len() != 1 {

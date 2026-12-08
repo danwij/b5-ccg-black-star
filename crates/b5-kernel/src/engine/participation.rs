@@ -21,7 +21,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{action_active, faction},
     sponsor_sources::AftermathFlag,
-    stat_reads::{conflict_targets_controller, leaders_for_fleet, led_fleet_ids},
+    stat_reads::{leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardInstance, CardType, Commitment, CommitmentRole, FleetBehaviorUnitedFleet,
@@ -840,7 +840,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             if !at_war
                 && !lifted
                 && !onslaught
-                && !conflict_targets_controller(&self.state, conflict, &card.controller_seat)
+                && !self.conflict_targets_controller(conflict, &card.controller_seat)?
             {
                 return Ok(false);
             }
@@ -893,7 +893,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
                     .is_some_and(|l| truthy(l.oppose_controller_faction_or_cards))
             });
             if own_only {
-                if !conflict_targets_controller(&self.state, conflict, &card.controller_seat) {
+                if !self.conflict_targets_controller(conflict, &card.controller_seat)? {
                     return Ok(false);
                 }
             } else if conflict.target_location_id.as_deref() != Some(card.id.as_str()) {
@@ -1092,11 +1092,15 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             return Ok(false);
         }
         let members = self.active_isa_members();
-        Ok(members.contains(&conflict.initiator_seat)
-            || self.state.factions.iter().any(|seat| {
-                members.contains(&seat.seat_id)
-                    && conflict_targets_controller(&self.state, conflict, &seat.seat_id)
-            }))
+        if members.contains(&conflict.initiator_seat) {
+            return Ok(true);
+        }
+        for seat in &self.state.factions {
+            if members.contains(&seat.seat_id) && self.conflict_targets_controller(conflict, &seat.seat_id)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     // ts: Engine.skirmishRoleAllowed
@@ -1426,11 +1430,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
                     .is_some_and(|c| truthy(c.participation_requires_own_or_targeted_conflict))
             }) && !self.host_text_blanked(participant)?
                 && conflict.initiator_seat != participant.controller_seat
-                && !conflict_targets_controller(
-                    &self.state,
-                    conflict,
-                    &participant.controller_seat,
-                )
+                && !self.conflict_targets_controller(conflict, &participant.controller_seat)?
             {
                 return Ok(false);
             }
@@ -1674,7 +1674,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             .as_deref()
             == Some(card.id.as_str());
         if role != SupportOrOppose::Oppose
-            || !conflict_targets_controller(&self.state, conflict, &card.controller_seat)
+            || !self.conflict_targets_controller(conflict, &card.controller_seat)?
             || !ambassador
             || conflict
                 .commitments

@@ -3603,6 +3603,10 @@ impl Engine {
             "monitoredOpposition",
         )?;
         let mut rotations = Vec::new();
+        if event.selection == Some(crate::model::EventBehaviorSelection::CoordinatedFire) {
+            let ids = choices.selection.as_ref().and_then(|plan| plan.get("ids")).and_then(Value::as_array);
+            rotations.extend(ids.into_iter().flatten().filter_map(Value::as_str).map(str::to_owned));
+        }
         if let Some(rotation) = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty())
             && !set(event.rotation_selection_only)
         {
