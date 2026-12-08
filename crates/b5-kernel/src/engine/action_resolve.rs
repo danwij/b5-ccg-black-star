@@ -1799,15 +1799,13 @@ impl Engine {
         if self.context.planning_actor.is_some() {
             return Ok(());
         }
-        guard(
-            self.state
-                .round_final_action
-                .as_ref()
-                .is_some_and(|final_action| {
-                    final_action.actor == actor && final_action.turn == turn
-                }),
-            "afterAction: a final action",
-        )?;
+        if self.state.round_final_action.as_ref()
+            .is_some_and(|final_action| final_action.actor == actor && final_action.turn == turn)
+        {
+            self.state.round_final_action = None;
+            self.collective_heal()?;
+            return self.begin_resolution();
+        }
         guard(
             self.state
                 .round_forced_end

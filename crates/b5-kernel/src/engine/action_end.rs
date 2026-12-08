@@ -49,8 +49,8 @@ impl Engine {
     // ts: Engine.endAction
     pub(crate) fn end_action(&mut self) -> EngineResult<()> {
         self.settle_ongoing_duties()?;
-        self.round_end_healing_guards()?;
-        self.collective_organelle_heal()?;
+        self.collective_heal()?;
+        self.prompt_ngrath_guard()?;
         let (winner, tie) = self.highest_bid()?;
         if tie {
             self.state.mercenary_tie = true;
@@ -84,8 +84,9 @@ impl Engine {
         })
     }
 
-    /// `collectiveHeal` and `promptNGrath`.
-    fn round_end_healing_guards(&self) -> EngineResult<()> {
+    // ts: Engine.collectiveHeal
+    /// The healing of ambassadors is guarded.
+    pub(crate) fn collective_heal(&mut self) -> EngineResult<()> {
         for seat in &self.state.factions {
             let mut others = super::helpers::controlled(&self.state.instances, &seat.seat_id)
                 .filter(|card| {
@@ -99,7 +100,7 @@ impl Engine {
                 "collectiveHeal: an ambassador to heal",
             )?;
         }
-        self.prompt_ngrath_guard()
+        self.collective_organelle_heal()
     }
 
     // ts: Engine.collectiveHeal, the Organelle Transfer grant.
@@ -184,11 +185,9 @@ impl Engine {
 
     // ts: Engine.beginResolution
     pub(crate) fn begin_resolution(&mut self) -> EngineResult<()> {
-        guard(
-            self.state.phase == PhaseName::Action
-                && !self.active_turn_rules(TurnRuleKind::FinalAction).is_empty(),
-            "promptRoundFinalAction",
-        )?;
+        if self.prompt_round_final_action()? {
+            return Ok(());
+        }
         self.monitored_closing_action()?;
         self.state.phase = PhaseName::Resolution;
         let turn = self.state.turn;
@@ -225,6 +224,56 @@ impl Engine {
         })?;
         "order".clone_into(&mut self.state.substep);
         self.queue_conflicts()
+    }
+
+    // ts: Engine.promptRoundFinalAction
+    fn prompt_round_final_action(&mut self) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Action {
+            return Ok(false);
+        }
+        let turn = self.state.turn;
+        let used = self.state.round_final_used.as_ref()
+            .filter(|used| used.turn == turn)
+            .map(|used| used.actors.clone())
+            .unwrap_or_default();
+        let order = self.turn_order();
+        for (index, actor) in order.iter().enumerate() {
+            let active = self.active_turn_rules(TurnRuleKind::FinalAction);
+            let grants: Vec<usize> = self.state.turn_rules.iter().flatten().enumerate()
+                .filter(|(_, rule)| active.iter().any(|live| std::ptr::eq(*live, *rule))
+                    && rule.actor_seat.as_deref() == Some(actor.as_str())
+                    && !rule.passed_seats.contains(actor))
+                .map(|(position, _)| position)
+                .collect();
+            if grants.is_empty() || used.contains(actor) {
+                continue;
+            }
+            let record = self.state.round_final_used.get_or_insert_with(|| crate::model::RoundFinalUsed { turn, actors: Vec::new() });
+            if record.turn != turn {
+                *record = crate::model::RoundFinalUsed { turn, actors: Vec::new() };
+            }
+            record.actors.push(actor.clone());
+            for position in grants {
+                let rule = self.state.turn_rules.iter_mut().flatten().nth(position)
+                    .ok_or(EngineError::Invariant("a final-action rule"))?;
+                rule.passed_seats.push(actor.clone());
+                let rule_id = rule.id.clone();
+                let operations = &self.state.operations;
+                if let Some(play) = self.state.event_plays.iter_mut().find(|play| play.operation_ids.iter().any(|id| {
+                    operations.iter().find(|operation| operation.id == *id)
+                        .and_then(|operation| operation.rule_effect_id.as_deref()) == Some(rule_id.as_str())
+                })) {
+                    play.irreversible_reason = Some("The granted final-action opportunity has been consumed.".to_owned());
+                }
+            }
+            self.state.round_final_action = Some(crate::model::ActorTurn { actor: actor.clone(), turn });
+            "final-action".clone_into(&mut self.state.substep);
+            self.state.cursor = i64::try_from(index).map_err(|_| EngineError::Invariant("a turn order index"))?;
+            self.state.pass_marks = Vec::new();
+            self.prompt_action(false)?;
+            return Ok(true);
+        }
+        Ok(false)
     }
 
     pub(super) fn apply_intervention_policies(&mut self) -> EngineResult<()> {
