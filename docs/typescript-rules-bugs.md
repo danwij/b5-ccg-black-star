@@ -2,7 +2,7 @@
 
 Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expect each one there too. Mistakes that were only in Rust do not belong here.
 
-**Fixed: 1-9, 27 and 28**, on branch `rules-fixes`. **The review is paused** until the Rust port is done. Bugs 10-26 are open, and 29 and 30 still have to be reproduced. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
+**Fixed: 1-9, 27 and 28**, on branch `rules-fixes`. **The review is paused** until the Rust port is done. Bugs 10-26 are open, and 29-32 still have to be reproduced. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
 
 | # | Fixed in | Rust |
 | --- | --- | --- |
@@ -25,11 +25,12 @@ Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expec
 
 The sections below describe the engine before the fixes.
 
-**Result so far:** 28 bugs, 2 possible bugs that have not been reproduced, 4 questions that need a ruling or a source check, and 1 observation from games.
+**Result so far:** 28 bugs, 4 possible bugs that have not been reproduced, 4 questions that need a ruling or a source check, 1 observation from games and 1 from the port.
 
 - Bugs 1-24 and questions A-D come from a review against the rulebook on 7 December 2026, at commit `be20ab42`. The code for 1, 3, 4, 5, 9 and 16 was read again separately and matches the description.
 - Bugs 25-26 and the observation come from the Rust port and its self-play games.
 - Bug 27 was found while writing the cases for bug 6, and bug 28 while fixing bug 8.
+- Possible bugs 31 and 32 were reported by the Rust port on 8 December 2026 and read again in the code at `3e0e0eac`.
 
 ## How to read this
 
@@ -73,6 +74,8 @@ The sections below describe the engine before the fixes.
 | 28 | 16 Won aftermaths can only be played by the initiator | Medium | Reproduced |
 | 29 | Possible: four aftermaths ignore printed Shadow and Vorlon Marks | Not rated | From code, not reproduced |
 | 30 | Possible: a character who only led a fleet cannot be targeted as a participant | Not rated | From code, not reproduced |
+| 31 | Possible: Marked Out and Predestination fail after Media permission is given | Not rated | From code, not reproduced |
+| 32 | Possible: an extra Council ballot is credited to a card instead of a player on a tie | Not rated | From code, not reproduced |
 
 ## Turn structure and victory
 
@@ -141,6 +144,20 @@ The sections below describe the engine before the fixes.
 - **Rule:** A war conflict is contested if any participant opposed or attacked (R1 p. 24). R2:p136:e7 says "any faction".
 - **Where:** `conflictIsContested`, line 16980, ignores attackers from the initiator's own faction.
 - **Result:** A war whose only participant was the initiator's attacker was treated as uncontested. This matters when the attacked card is no longer counted at resolution.
+
+### 31. Possible: Marked Out and Predestination fail after Media permission is given
+
+- **Seen in code:** `prepareParticipantTactic` (line 6301) asks the conflict's initiator for Media permission with the action `play:<event>` and the kind "participate". When the initiator allows it, `finishMediaPermission` (line 26617) calls `participate` with that action. `participate` expects `role:card:conflict`, so it cannot find the card or the conflict and should refuse.
+- **When:** You play Marked Out or Predestination on a Media character, in a conflict started by a player whose Information Control gives them this permission.
+- **Expected:** After "Allow participation", the event goes on and the character takes part.
+- **To do:** Reproduce with a shared case first, with "Deny participation" as a control.
+
+### 32. Possible: an extra Council ballot is credited to a card on a tie
+
+- **Seen in code:** Acknowledge Legitimacy gives its host an extra Council ballot, stored under the host's card id (`lateConflictExtraBallots`, line 4395). When a vote with a card effect is tied and no League ballot follows, line 25408 replaces the table that says which player owns each ballot. Line 25423 then looks up the "yes" voters again, no longer finds the host, and adds the card id to the list of players who voted yes.
+- **When:** The vote has an effect, ends in a tie, and the Acknowledge Legitimacy host voted yes. Of the votes defined in the card rules, only Mutual Understanding rewards "yes" voters on a tie too, so it is the one to test: the engine would try to give influence to a card.
+- **Expected:** Only players are in that list.
+- **To do:** Reproduce with a shared case first.
 
 ## Influence and costs
 
@@ -339,6 +356,10 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
 ## Seen in games
 
 - **Very long games.** Seven of 188 self-play games pass turn 30 without a winner; other finished games end around turn 17. The TypeScript player does the same with the same decks and seeds, so it is not a port error. Played on in TypeScript, all seven end between turns 46 and 67. The two that were examined ended with both players out of cards and no winner. **Bug 3 is not the cause:** the Shadow War never began in any of the seven, and no player ever had a Major Victory margin. Weak play or decks are the likely reason. **Bug 1 shows up in one of those two** (narn-war v centauri-shadows, seed 11): G'Kar, one side's ambassador, is neutralized on turn 3 and is still neutralized and rotated at the start of every later turn until the game ends on turn 66. That side stays at 7 power. This may be why nobody wins; replaying the game with bug 1 fixed will show it. The other game (drakh-pawns v minbari-home-warriors, seed 11) has no such card, so bug 1 does not explain that one.
+
+## Seen while porting
+
+- **Attack estimates in untyped and special conflicts.** `controlMeasure` (line 16176), which estimates attacks for the computer player, uses the conflict's type as the attacking ability. An "untyped" or "special" conflict has no such ability, so the estimate may be meaningless. This affects the computer player's choices, not the rules. From code, not reproduced.
 
 ## Questions that need a ruling or source check
 
