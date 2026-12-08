@@ -33,8 +33,14 @@ pub const METHODS: &[&str] = &[
     "actionBanned",
     "actionDutyAnswer",
     "actionOpportunityControlMeasure",
+    "agendaDeclarationCost",
     "coordinatedFireMeasure",
+    "draalTarget",
     "drawServiceOptions",
+    "fleetRecoveryPlans",
+    "foreignCharacterActions",
+    "leadersWorldCitizenPermission",
+    "mageRecoveryCards",
     "reactionCardBudget",
     "readyActionControlPreviews",
     "actionOpportunityOptions",
@@ -259,6 +265,8 @@ pub const METHODS: &[&str] = &[
     "abilityTradeCharacters",
     "aidEntryFee",
     "applyFleetSevereToLeaders",
+    "reconcileSourceAllowances",
+    "restoreRaceStatPlans",
     "sameRoleProtection",
     "factionEnhancementTargets",
     "fatherAgendas",
@@ -283,9 +291,11 @@ pub const METHODS: &[&str] = &[
     "nightwatchMajority",
     "findFocusLegal",
     "effectUntargetable",
+    "tacticalEventPlans",
     "transformerSearchUsed",
     "shadowMarksInPlay",
     "friendlessAgendaTarget",
+    "typedSponsorshipMatches",
     "vipConflictLegal",
     "foreignEnhancementTarget",
     "sheridanHistorySatisfied",
@@ -4437,6 +4447,65 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .filter(|context| context.outside_conflict != Some(true))
                 .map(|context| context.conflict_id.as_str());
             json(JsNumber(engine.monk_attack_damage_resist(arguments.card(0)?, conflict_id, true, None)?))
+        }
+        "reconcileSourceAllowances" if args.is_empty() => mutate(engine, Engine::reconcile_source_allowances),
+        "agendaDeclarationCost" if args.len() == 1 => {
+            json(JsNumber(engine.agenda_declaration_cost(arguments.card(0)?)?))
+        }
+        "leadersWorldCitizenPermission" if args.len() == 1 => json(engine.citizen_permission(arguments.card(0)?)?),
+        // `{id, source, target}` with the card records, as TypeScript returns them.
+        "fleetRecoveryPlans" if args.len() == 1 => {
+            let mut plans = Vec::new();
+            for plan in engine.fleet_recovery_plans(arguments.text(0)?)? {
+                plans.push(serde_json::json!({
+                    "id": plan.id,
+                    "source": engine.instance(&plan.source)?,
+                    "target": engine.instance(&plan.target)?,
+                }));
+            }
+            json(plans)
+        }
+        // `tacticalEventPlans(actor, source, kind, paid = false)`.
+        "tacticalEventPlans" if (3..=4).contains(&args.len()) => {
+            let paid = match args.get(3) {
+                None | Some(Value::Null) => false,
+                Some(value) if value.get("$undefined") == Some(&Value::Bool(true)) => false,
+                Some(_) => arguments.parsed(3)?,
+            };
+            json(engine.tactical_event_plans(arguments.text(0)?, arguments.card(1)?, arguments.parsed(2)?, paid)?)
+        }
+        "draalTarget" if args.len() == 1 => json(engine.draal_target(arguments.card(0)?)?),
+        "foreignCharacterActions" if args.len() == 1 => {
+            let actor = arguments.text(0)?;
+            mutate(engine, |copy| copy.foreign_character_actions(actor))
+        }
+        // TypeScript returns the discarded card records.
+        "mageRecoveryCards" if args.len() == 1 => {
+            let mut cards = Vec::new();
+            for id in engine.mage_recovery_cards(arguments.text(0)?)? {
+                cards.push(engine.instance(&id)?);
+            }
+            json(cards)
+        }
+        "typedSponsorshipMatches" if args.len() == 2 => {
+            let definition: CardDefinition = arguments.parsed(0)?;
+            let grant: crate::model::FactionStateTypedSponsorshipDiscounts = arguments.parsed(1)?;
+            json(super::sponsor_discounts::typed_sponsorship_matches(&definition, &grant))
+        }
+        // `{id, label, source, kind, key, before}` with the source card record.
+        "restoreRaceStatPlans" if args.len() == 1 => {
+            let mut plans = Vec::new();
+            for plan in engine.restore_race_stat_plans(arguments.text(0)?)? {
+                plans.push(serde_json::json!({
+                    "id": plan.id,
+                    "label": plan.label,
+                    "source": engine.instance(&plan.source)?,
+                    "kind": plan.kind,
+                    "key": plan.key,
+                    "before": plan.before,
+                }));
+            }
+            json(plans)
         }
         "motivePayments" => json(engine.probe_motive_payments(arguments.text(0)?)?),
         "participationTextAllows" | "participationTextAllowsUncached" => json(engine.participation_text_allows(
