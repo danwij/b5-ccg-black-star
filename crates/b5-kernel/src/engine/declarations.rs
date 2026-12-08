@@ -1339,11 +1339,8 @@ impl Engine {
             if let Some(targets) = self.control_conflict_target_refs(&seat_id, card)? {
                 option.insert("targetRefs".to_owned(), json!(targets));
             }
-            if self
-                .behavior(card)?
-                .is_some_and(|b| b.id == "conflict.hate-crime")
-            {
-                return unsupported("hateCrimePreviews");
+            if let Some(quotes) = self.hate_crime_previews(&seat_id, Some(card), None)? {
+                option.insert("hateCrime".to_owned(), quotes);
             }
             options.push(Value::Object(option));
         }
@@ -2559,7 +2556,7 @@ impl Engine {
             if pending.resume.get("mode").and_then(Value::as_str) == Some("activate") {
                 return self.finish_hobbs_payment(actor, &option, pending);
             }
-            return self.finish_variable_repair(actor, &option, pending);
+            return self.finish_variable_influence(actor, &option, pending);
         }
         if flow == Some("duel-return") {
             return self.answer_duel_return(actor, &option, pending);

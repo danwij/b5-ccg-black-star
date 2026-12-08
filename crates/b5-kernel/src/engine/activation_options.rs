@@ -3993,12 +3993,10 @@ impl Engine {
                 let normal = if target.neutralized || blocked { 0.0 } else {
                     js::max(0.0, target.normal_damage as f64 - self.normal_damage_floor(target)?)
                 };
-                guard(normal > 0.0 && self.state.conflicts.iter().any(|conflict| {
-                    !conflict.face_down && !conflict.multi_side && conflict.status == ConflictStateStatus::Initiated
-                }), "doctorRecoveryChoices: live conflict deltas")?;
                 quotes.push(json!({
                     "sourceRef": source.id, "targetRef": target.id, "rotatesSource": true,
-                    "survivalThreatsAvoided": 0, "conflictGains": [],
+                    "survivalThreatsAvoided": self.recovery_survival_threats(target, normal)?,
+                    "conflictGains": self.recovery_conflict_gains(source, target, normal, true)?,
                     "normalRemoved": crate::model::JsNumber(normal),
                     "severeRemoved": if target.neutralized && !blocked { target.severe_damage.min(2) } else { 0 },
                     "unneutralizes": false,
@@ -4038,12 +4036,10 @@ impl Engine {
                 let normal = if severe || blocked { 0.0 } else {
                     js::max(0.0, target.normal_damage as f64 - self.normal_damage_floor(target)?)
                 };
-                guard(normal > 0.0 && self.state.conflicts.iter().any(|conflict| {
-                    !conflict.face_down && !conflict.multi_side && conflict.status == ConflictStateStatus::Initiated
-                }), "doctorRecoveryChoices: live conflict deltas")?;
                 quotes.push(json!({
                     "sourceRef":source.id,"targetRef":target.id,"rotatesSource":false,
-                    "survivalThreatsAvoided":0,"conflictGains":[],
+                    "survivalThreatsAvoided": self.recovery_survival_threats(target, normal)?,
+                    "conflictGains": self.recovery_conflict_gains(source, target, normal, false)?,
                     "normalRemoved":crate::model::JsNumber(normal),
                     "severeRemoved":i64::from(severe && !blocked && target.severe_damage > 0),
                     "unneutralizes":false,"influenceCost":6,
@@ -4156,13 +4152,10 @@ impl Engine {
                 } else {
                     js::max(0.0, target.normal_damage as f64 - self.normal_damage_floor(target)?)
                 };
-                // recoverySurvivalThreats and recoveryConflictGains read only removed normal damage.
-                guard(!severe && !revival && amount > 0.0 && self.state.conflicts.iter().any(|conflict| {
-                    !conflict.face_down && !conflict.multi_side && conflict.status == ConflictStateStatus::Initiated
-                }), "doctorRecoveryChoices: live conflict deltas")?;
                 quotes.push(json!({
                     "sourceRef": source.id, "targetRef": target.id, "rotatesSource": true,
-                    "survivalThreatsAvoided": 0, "conflictGains": [],
+                    "survivalThreatsAvoided": self.recovery_survival_threats(target, if severe { 0.0 } else { amount })?,
+                    "conflictGains": self.recovery_conflict_gains(source, target, if severe { 0.0 } else { amount }, true)?,
                     "normalRemoved": crate::model::JsNumber(if severe { 0.0 } else { amount }),
                     "severeRemoved": crate::model::JsNumber(if severe { amount } else { 0.0 }),
                     "unneutralizes": revival,
@@ -4203,13 +4196,10 @@ impl Engine {
             let severe = target.neutralized && target.severe_damage > 0;
             let blocked = self.fleet_damage_removal_blocked(target)?;
             let normal = if severe || blocked { 0.0 } else { js::max(0.0, target.normal_damage as f64 - floor) };
-            guard(!target.neutralized && normal > 0.0
-                && self.state.conflicts.iter().any(|conflict| !conflict.face_down && !conflict.multi_side
-                    && conflict.status == ConflictStateStatus::Initiated),
-                "doctorRecoveryChoices: live conflict deltas")?;
             quotes.push(json!({
                 "sourceRef": source.id, "targetRef": target.id, "rotatesSource": true,
-                "survivalThreatsAvoided": 0, "conflictGains": [],
+                "survivalThreatsAvoided": self.recovery_survival_threats(target, normal)?,
+                    "conflictGains": self.recovery_conflict_gains(source, target, normal, true)?,
                 "normalRemoved": crate::model::JsNumber(normal), "severeRemoved": i64::from(severe && !blocked),
                 "unneutralizes": revival,
                 "influenceCost": crate::model::JsNumber(self.host_rotate_influence_cost(source)?),

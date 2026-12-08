@@ -11,8 +11,8 @@ use super::{
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardType, ContinuousMod, ContinuousModUntil, JsNumber, MarkName, ShadowOrVorlon,
-    CardInstance, ContinuityCardPolicy, EffectOp, EventBehavior,
-    EventBehaviorTarget, VariableInfluenceSpec, ZoneName,
+    CardInstance, ContinuityCardPolicy, EffectOp,
+    EventBehaviorTarget, ZoneName,
 };
 use serde_json::{Value, json};
 
@@ -285,40 +285,6 @@ impl Engine {
             }));
         }
         Ok(Some(quotes))
-    }
-
-    /// The previews of an offered event: each is absent unless the event is its mechanism.
-    pub(crate) fn event_previews_guard(
-        &self,
-        actor: &str,
-        source: &CardInstance,
-        event: &EventBehavior,
-    ) -> EngineResult<()> {
-        if self.context.offers_only {
-            return Ok(());
-        }
-        let Some(behavior) = self.behavior(source)? else {
-            return Ok(());
-        };
-        let id = behavior.id.as_str();
-        // coordinatedFirePreviews: action_options.rs adds it.
-        // ambassadorOfferPreviews: action_options.rs adds it.
-        // nextConflictPreview: action_options.rs adds it.
-        // Emergency Repairs has its own read-only quote.
-        if id != "event.emergency-repairs" && source.controller_seat == actor
-            && source.zone == ZoneName::Hand
-            && event.variable_influence.as_ref().is_some_and(|spec| {
-                matches!(
-                    spec,
-                    VariableInfluenceSpec::Repair(_) | VariableInfluenceSpec::HealNormal(_)
-                )
-            })
-            && event.ops.is_empty()
-        {
-            return unsupported("eventRecoveryChoices");
-        }
-        // shadowStrikePreviews is attached by event_action_option (asset_previews.rs).
-        Ok(())
     }
 
     // ts: Engine.eventDevelopmentPreviews, for lasting ability boosts of a hand event

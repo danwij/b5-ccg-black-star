@@ -173,6 +173,7 @@ mod ready;
 mod recovery_event;
 mod recurring;
 mod removal;
+mod recovery_quotes;
 mod repair;
 mod replacement;
 mod replacement_previews;

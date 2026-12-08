@@ -1967,7 +1967,6 @@ impl Engine {
             _ => "",
         };
         let target_refs = self.event_target_refs(actor, card, &behavior.id, event, seat)?;
-        self.event_previews_guard(actor, card, event)?;
         let definition = self.def(card)?;
         let label = if event.variable_influence.is_some() {
             format!("Play {}. Choose influence to apply.", definition.name)
@@ -2000,8 +1999,8 @@ impl Engine {
             }
         }
         option.insert("influenceCost".to_owned(), json!(JsNumber::from(low)));
-        if !self.context.offers_only && behavior.id == "event.emergency-repairs"
-            && let Some(quotes) = self.emergency_repair_quotes(actor, card, event, None)?
+        if !self.context.offers_only
+            && let Some(quotes) = self.event_recovery_choices(actor, card, event, None)?
         {
             option.insert("recoveryChoices".to_owned(), Value::Array(quotes));
         }

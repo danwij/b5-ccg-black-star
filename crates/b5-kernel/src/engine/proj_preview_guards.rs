@@ -1,16 +1,12 @@
-//! Seat projection: guarded option previews (no preview, or Unsupported).
-//!
-//! Each preview is translated only as far as its TypeScript early returns, which produce
-//! `undefined` (`Ok(None)`). Past them the preview builds a what-if state that is not translated,
-//! so the guard returns `Unsupported`.
+//! Seat projection: the previews a projected option or conflict carries beside its own fields.
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction},
+    helpers::{active_factions, controlled, faction},
     zones::js_string,
 };
 use crate::model::{
-    CardInstance, ConflictState, ConflictStateStatus, PendingChoice, PhaseName, js,
+    CardInstance, ConflictState, ConflictStateStatus, JsNumber, PendingChoice, PhaseName, ZoneName, js,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -21,7 +17,7 @@ impl Engine {
     /// the board is public, and any current conflict is a plain initiated one.
     pub(crate) fn hate_crime_previews(
         &self,
-        _actor: &str,
+        actor: &str,
         source: Option<&CardInstance>,
         current: Option<&ConflictState>,
     ) -> EngineResult<Option<Value>> {
@@ -50,7 +46,89 @@ impl Engine {
         }) {
             return Ok(None);
         }
-        Err(EngineError::Unsupported("hateCrimePreviews"))
+        let targets = match current {
+            Some(conflict) => conflict.target_card_id.iter().cloned().collect(),
+            None => self.control_conflict_target_refs(actor, source)?.unwrap_or_default(),
+        };
+        let mut quotes = Vec::new();
+        for target in targets {
+            if self.state.instances.contains_key(&target) {
+                quotes.push(self.hate_crime_quote(actor, source, &target, current)?);
+            }
+        }
+        Ok(Some(Value::Array(quotes)))
+    }
+
+    /// The strength each side could reach over one target, and what each win margin would cost.
+    fn hate_crime_quote(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target: &str,
+        current: Option<&ConflictState>,
+    ) -> EngineResult<Value> {
+        let mut query = self.clone();
+        query.state.phase = PhaseName::Action;
+        let conflict = match current {
+            Some(conflict) => conflict.clone(),
+            None => {
+                let conflict: ConflictState = super::helpers::literal(json!({
+                    "id": "preview-hate-crime", "origin": "card", "initiatorSeat": actor, "type": "intrigue",
+                    "behaviorId": "conflict.hate-crime", "status": "initiated", "faceDown": false,
+                    "multiSide": false, "war": false, "automaticOpposition": 0, "cardInstanceId": source.id,
+                    "revealedCardId": null, "resolveFirst": false, "rewardMargin": null,
+                    "rewardThresholdMet": null, "contested": null, "declarationOrder": 0,
+                    "immediateAftermaths": [], "selectedFilter": null, "locationsCapturedIds": [],
+                    "locationsNeutralizedIds": [], "commitments": [], "suppliedStrength": [],
+                    "strengthAdjustments": [], "sides": {}, "targetCardId": target, "targetFactionSeat": null,
+                    "targetLocationId": null, "alternateParticipationAbilities": [],
+                    "participantHalfDamageSeats": [], "support": 0, "opposition": 0, "won": null,
+                }))?;
+                query.state.conflicts.push(conflict.clone());
+                conflict
+            }
+        };
+        let available = |seat: &str, role: &str| -> EngineResult<f64> {
+            Ok(query.participation_options(seat, &conflict)?.iter()
+                .filter(|(option, _)| option.get("id").and_then(Value::as_str).is_some_and(|id| id.starts_with(role)))
+                .map(|(option, _)| option.get("participationStrength").and_then(Value::as_f64).unwrap_or(0.0))
+                .sum())
+        };
+        let (support, opposition) = match current {
+            Some(_) => query.conflict_strength(&conflict)?,
+            None => (0.0, 0.0),
+        };
+        let card = self.instance(target)?;
+        let support = support + available(&conflict.initiator_seat, "support:")?;
+        let opposition = opposition + if current.is_some() { 0.0 } else { available(&card.controller_seat, "oppose:")? };
+        let babylon = self.state.babylon5_influence;
+        let maximum = js::max(10.0, (js::max(0.0, support - opposition) / 5.0).ceil() * 5.0);
+        let steps = js::max(2.0, js::min((maximum / 5.0).ceil(), js::max(2.0, babylon as f64)));
+        let protected = !self.active_turn_rules(crate::model::TurnRuleKind::ProtectBabylonLoss).is_empty();
+        let mut before = Vec::new();
+        for seat in active_factions(&self.state) {
+            before.push((seat.seat_id.clone(), self.power_of(seat)?));
+        }
+        let mut trial = self.clone();
+        let mut outcomes = Vec::new();
+        for step in 1..=super::helpers::safe_integer(steps, "hateCrimePreviews: outcomes")? {
+            let loss = if protected { 0 } else { babylon.min(step) };
+            trial.state.babylon5_influence = babylon - loss;
+            let mut power = Vec::new();
+            for (seat, held) in &before {
+                let after = trial.power_of(faction(&trial.state, seat)?)?;
+                power.push(json!({"seatId": seat, "before": JsNumber(*held), "after": JsNumber(after)}));
+            }
+            outcomes.push(json!({
+                "margin": step * 5, "babylonLoss": loss,
+                "discardTarget": step >= 2 && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle),
+                "power": power,
+            }));
+        }
+        Ok(json!({
+            "targetRef": target, "supportCapacity": JsNumber(support), "oppositionCapacity": JsNumber(opposition),
+            "outcomes": outcomes,
+        }))
     }
 
     // ts: Engine.aftermathSetupPreviews
@@ -99,8 +177,8 @@ impl Engine {
                 let mut trial = conflict.clone();
                 trial.status = ConflictStateStatus::Resolved;
                 trial.won = Some(true);
-                trial.opposition = js::JsNumber(opposition).to_safe_integer().ok_or(EngineError::Invariant("a conflict strength"))?;
-                trial.support = js::JsNumber(opposition + margin.0).to_safe_integer().ok_or(EngineError::Invariant("a conflict strength"))?;
+                trial.opposition = JsNumber(opposition).to_safe_integer().ok_or(EngineError::Invariant("a conflict strength"))?;
+                trial.support = JsNumber(opposition + margin.0).to_safe_integer().ok_or(EngineError::Invariant("a conflict strength"))?;
                 let mut world = self.clone();
                 if let Some(entry) = world.state.conflicts.iter_mut().find(|entry| entry.id == conflict.id) {
                     *entry = trial.clone();
@@ -120,7 +198,7 @@ impl Engine {
                 {
                     plans.push(json!({
                         "sourceRef": source.id, "conflictId": conflict.id,
-                        "requiredMargin": margin, "extraFreeDraw": js::JsNumber(gain),
+                        "requiredMargin": margin, "extraFreeDraw": JsNumber(gain),
                     }));
                 }
             }

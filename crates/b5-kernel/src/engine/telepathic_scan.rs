@@ -1136,6 +1136,7 @@ impl Engine {
                     ("event.minds-eye" | "event.conspiracy", DeckOrHand::Hand) | ("event.things-to-come" | "character.abbut", DeckOrHand::Deck)
                 ) || (zone == DeckOrHand::Hand && behavior.event.as_ref().is_some_and(|event| {
                     event.ops.iter().any(|op| op.op() == "discardHandTypeOrShow")
+                        || matches!(event.variable_influence, Some(crate::model::VariableInfluenceSpec::DiscardHand(_)))
                 })))
         {
             if option == "done" {
