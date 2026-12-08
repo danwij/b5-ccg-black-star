@@ -1893,6 +1893,11 @@ impl Engine {
                 self.apply_tactical_event(actor, source_id, tactical.kind)?;
                 continue;
             }
+            if op.op() == "shadowAssaultWinChoice" {
+                // ts: the op returns from applyApplicableOps, whose finally records the milestone
+                self.begin_shadow_assault_win_choice(actor, source_id)?;
+                return self.record_babylon_milestone();
+            }
             if op.op() == "notAlone" {
                 self.begin_not_alone(actor, source_id)?;
                 continue;

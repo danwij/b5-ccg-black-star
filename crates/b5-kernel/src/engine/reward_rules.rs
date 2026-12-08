@@ -1056,3 +1056,82 @@ impl Engine {
         self.continue_resolved_conflict(&conflict_id)
     }
 }
+
+impl Engine {
+    // ts: Engine.beginShadowAssaultWinChoice
+    pub(super) fn begin_shadow_assault_win_choice(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let conflict = match self.current_resolving()? {
+            Some(conflict) => Some(conflict),
+            None => self.state.conflicts.iter()
+                .find(|entry| entry.status == crate::model::ConflictStateStatus::Resolved),
+        };
+        let Some(conflict_id) = conflict.filter(|conflict| conflict.target_location_id.is_some())
+            .map(|conflict| conflict.id.clone())
+        else {
+            return Err(EngineError::Rejected("Shadow Assault needs a location target.".to_owned()));
+        };
+        let mut options = vec![json!({"id": "discard-location", "label": "Discard the location"})];
+        for fleet in controlled(&self.state.instances, actor) {
+            if self.def(fleet)?.primary_type == CardType::Fleet && !fleet.rotated && !fleet.neutralized
+                && matches!(fleet.zone, ZoneName::Support | ZoneName::InnerCircle)
+            {
+                options.push(json!({
+                    "id": format!("war-capture:{}", fleet.id),
+                    "label": format!("Rotate {}, start war, capture", self.def(fleet)?.name),
+                }));
+            }
+        }
+        options.push(json!({"id": "decline", "label": "Decline the reward"}));
+        let partial = json!({
+            "chooserSeat": actor, "kind": "shadow-assault-win", "optional": true, "visibility": "public",
+            "prompt": "Choose the Shadow Assault reward.",
+            "publicPrompt": format!("{} is choosing a Shadow Assault reward.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let resume = serde_json::Map::from_iter([
+            ("flow".to_owned(), json!("shadow-assault-win")), ("conflictId".to_owned(), json!(conflict_id)),
+            ("sourceId".to_owned(), json!(source_id)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishShadowAssaultWin
+    pub(crate) fn finish_shadow_assault_win(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let conflict_id = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or("").to_owned();
+        let location_id = self.state.conflicts.iter().find(|entry| entry.id == conflict_id)
+            .and_then(|conflict| conflict.target_location_id.clone())
+            .ok_or_else(|| EngineError::Rejected("Shadow Assault target missing.".to_owned()))?;
+        let location = self.state.instances.get(&location_id)
+            .ok_or_else(|| EngineError::Rejected("Location missing.".to_owned()))?;
+        let name = self.def(location)?.name.clone();
+        let prior = location.controller_seat.clone();
+        if option == "decline" {
+            self.log("public", &format!("{} declines the Shadow Assault reward.", self.name(actor)), None)?;
+        } else if option == "discard-location" {
+            self.remove_instance(&location_id, ZoneName::Discard)?;
+            self.log("public", &format!("{name} is discarded."), None)?;
+        } else if let Some(fleet_id) = option.strip_prefix("war-capture:") {
+            if !self.state.instances.get(fleet_id).is_some_and(|fleet| fleet.controller_seat == actor) {
+                return Err(EngineError::Rejected("Choose a ready fleet you control.".to_owned()));
+            }
+            self.rotate_for_cost(fleet_id, actor)?;
+            let race = faction(&self.state, actor)?.race.clone();
+            // ts: addRelation's civil war takes its source from the command context.
+            if actor != prior && race == faction(&self.state, &prior)?.race && !self.state.civil_war_races.contains(&race) {
+                return Err(EngineError::Unsupported("shadowAssaultWinChoice: a civil war"));
+            }
+            self.declare_forced_war(actor, &prior, actor, "")?;
+            let transfer = super::control_transfer::ControlTransfer {
+                until_end_of_turn: false,
+                capture: Some(crate::model::WarOrEffect::War),
+                conflict: Some(&conflict_id),
+            };
+            self.transfer_control(&location_id, actor, &transfer)?;
+        } else {
+            return Err(EngineError::Rejected("Illegal Shadow Assault choice.".to_owned()));
+        }
+        self.probe_open_aftermath()
+    }
+}

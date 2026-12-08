@@ -1950,6 +1950,7 @@ impl Engine {
                     | "homunculus-reveal"
                     | "homunculus-return"
                     | "sever-states"
+                    | "shadow-assault-win"
                     | "participation-side"
                     | "wush-purge"
                     | "event-strength-choice"
@@ -2680,6 +2681,9 @@ impl Engine {
             }
             Some("sever-states") => {
                 return self.finish_sever_states(option_ids, pending);
+            }
+            Some("shadow-assault-win") => {
+                return self.finish_shadow_assault_win(actor, &option, pending);
             }
             Some("filter") => return self.answer_aftermath_filter(pending, &option),
             Some("enhancement-highest-ability") => {
