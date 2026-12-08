@@ -462,8 +462,8 @@ impl Engine {
                 let seat = at(&self.state.factions, seat_index, "direct rating seat")?;
                 (seat.seat_id.clone(), seat.race.clone())
             };
-            // `retained` (Rise aftermaths) only grows through the untranslated branch below.
-            let (mut character_bonus, mut host_bonus, mut sponsor_bonus) = (0.0, 0.0, 0.0);
+            let (mut character_bonus, mut host_bonus, mut retained, mut sponsor_bonus) =
+                (0.0, 0.0, 0.0, 0.0);
             for id in &board {
                 let source = self
                     .state
@@ -535,8 +535,8 @@ impl Engine {
                 if attached {
                     host_bonus += host_influence;
                 }
-                if rise {
-                    return Err(EngineError::Unsupported("factionEnhancementTargets"));
+                if rise && self.faction_enhancement_targets(source)?.contains(&seat_id) {
+                    retained += source.aftermath_influence_amount.unwrap_or(0) as f64;
                 }
                 sponsor_bonus += sponsored;
             }
@@ -567,7 +567,7 @@ impl Engine {
             let omen = owned_values(self.omen_direct_values(Some(&seat_id))?)?;
             let suppressed = self.omen_direct_canceled(omen)? as f64;
             let desired = character_bonus + host_bonus;
-            let total = desired + sponsor_bonus + locations - suppressed;
+            let total = desired + retained + sponsor_bonus + locations - suppressed;
             let seat = at_mut(&mut self.state.factions, seat_index, "direct rating seat")?;
             let delta = total - seat.direct_rating_bonus_applied.unwrap_or(0) as f64;
             if js::truthy_number(delta) {
