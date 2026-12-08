@@ -3986,6 +3986,173 @@ impl Engine {
         }
         Ok(targets)
     }
+
+    // ts: Engine.retributionPrepared
+    pub(crate) fn retribution_prepared(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        let Some(data) = source.recovery_data.as_ref() else {
+            return Ok(false);
+        };
+        let entries = data.entries.as_deref().unwrap_or_default();
+        if data.turn != Some(self.state.turn)
+            || data.source_generation != Some(source.entry_generation)
+            || data.amount.is_none()
+            || entries.len() != 2
+        {
+            return Ok(false);
+        }
+        for (stage, entry) in (0_i64..).zip(entries) {
+            if !self.retribution_targets(actor, stage)?.iter().any(|c| c.id == entry.id && c.entry_generation == entry.generation) {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.prepareRetributive
+    pub(crate) fn prepare_retributive(&mut self, actor: &str, source_id: &str, stage: i64) -> EngineResult<()> {
+        let targets: Vec<(String, i64, String)> = self
+            .retribution_targets(actor, stage)?
+            .into_iter()
+            .map(|c| Ok((c.id.clone(), c.entry_generation, self.def(c)?.name.clone())))
+            .collect::<EngineResult<_>>()?;
+        if targets.is_empty() {
+            return Err(EngineError::Rejected("No legal damage target remains.".to_owned()));
+        }
+        let turn = self.state.turn;
+        let source = self.instance_mut(source_id)?;
+        let generation = source.entry_generation;
+        if stage == 0 {
+            source.recovery_data = Some(Box::new(super::helpers::literal(json!({
+                "turn": turn, "sourceGeneration": generation, "entries": [],
+            }))?));
+        }
+        let mut entries = serde_json::Map::new();
+        for (id, entry_generation, _) in &targets {
+            entries.insert(id.clone(), json!(entry_generation));
+        }
+        let partial = json!({
+            "questionSourceId": source_id,
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": if stage == 0 { "Choose your Techno-mage." } else { "Choose a fleet." },
+            "publicPrompt": format!("{} is choosing Retributive Strike targets.", self.name(actor)),
+            "options": targets.iter().map(|(id, _, name)| json!({"id": id, "label": name})).collect::<Vec<_>>(),
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = serde_json::Map::new();
+        resume.insert("flow".to_owned(), json!("retributive-prepare"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("stage".to_owned(), json!(stage));
+        resume.insert("entries".to_owned(), Value::Object(entries));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishRetributivePreparation
+    pub(crate) fn finish_retributive_preparation(
+        &mut self,
+        actor: &str,
+        id: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let r = &pending.resume;
+        let source_id = r.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source = self.must_control_hand(actor, &source_id)?;
+        if r.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || source.recovery_data.as_ref().and_then(|data| data.source_generation) != Some(source.entry_generation)
+        {
+            return Err(EngineError::Rejected("The event entry changed.".to_owned()));
+        }
+        // ts: `Number(r.stage)`
+        let stage = r.get("stage").and_then(Value::as_i64).unwrap_or_default();
+        if stage < 2 {
+            let offered = r.get("entries").and_then(|entries| entries.get(id)).and_then(Value::as_i64);
+            let target = self
+                .retribution_targets(actor, stage)?
+                .into_iter()
+                .find(|c| c.id == id && Some(c.entry_generation) == offered)
+                .map(|c| (c.id.clone(), c.entry_generation));
+            let Some((target_id, target_generation)) = target else {
+                return Err(EngineError::Rejected("That target entry changed.".to_owned()));
+            };
+            if let Some(data) = self.instance_mut(&source_id)?.recovery_data.as_mut() {
+                data.entries.get_or_insert_default().push(crate::model::IdGenerationAmount {
+                    id: target_id,
+                    generation: target_generation,
+                    amount: 0,
+                });
+            }
+            if stage == 0 {
+                return self.prepare_retributive(actor, &source_id, 1);
+            }
+            let source = self.instance(&source_id)?;
+            let max = (self.payment_spendable(faction(&self.state, actor)?)? - self.event_influence_cost(actor, source, None)?).max(0.0);
+            let mut options = Vec::new();
+            let mut amount = 0.0;
+            while amount < max + 1.0 {
+                let label = js::number_to_string(amount);
+                options.push(json!({"id": label, "label": label}));
+                amount += 1.0;
+            }
+            let partial = json!({
+                "questionSourceId": source_id,
+                "chooserSeat": actor,
+                "kind": "list",
+                "optional": false,
+                "visibility": "public",
+                "prompt": "Choose influence to apply as damage to both targets.",
+                "publicPrompt": format!("{} is choosing a damage payment.", self.name(actor)),
+                "options": options,
+                "min": 1,
+                "max": 1,
+            });
+            let mut resume: serde_json::Map<String, Value> = r.iter().map(|(key, value)| (key.clone(), value.clone())).collect();
+            resume.insert("stage".to_owned(), json!(2));
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        // ts: `Number(id)`
+        let amount = id.parse::<f64>().unwrap_or(f64::NAN);
+        if !amount.is_finite() || amount.fract() != 0.0 || amount.abs() > 9_007_199_254_740_991.0 || amount < 0.0 {
+            return Err(EngineError::Rejected("Choose a whole nonnegative payment.".to_owned()));
+        }
+        if let Some(data) = self.instance_mut(&source_id)?.recovery_data.as_mut() {
+            data.amount = Some(js::JsNumber(amount));
+        }
+        let source = self.instance(&source_id)?;
+        if !self.retribution_prepared(actor, source)?
+            || self.payment_spendable(faction(&self.state, actor)?)? < self.event_influence_cost(actor, source, None)?
+        {
+            return Err(EngineError::Rejected("The targets or affordable payment changed.".to_owned()));
+        }
+        self.begin_play(actor, &source_id)
+    }
+
+    // ts: Engine.applyRecoveryService, the retribution kind
+    pub(crate) fn apply_retribution(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let Some(data) = source.recovery_data.as_ref().filter(|data| data.turn == Some(self.state.turn)) else {
+            return Err(EngineError::Rejected("The selected event entry changed.".to_owned()));
+        };
+        let entries = data.entries.clone().unwrap_or_default();
+        let amount = data.amount.map_or(0.0, |amount| amount.0);
+        if entries.len() != 2
+            || entries.iter().any(|e| self.state.instances.get(&e.id).map(|c| c.entry_generation) != Some(e.generation))
+        {
+            return Err(EngineError::Rejected("A selected damage target changed.".to_owned()));
+        }
+        for entry in entries {
+            let op = super::helpers::literal(json!({"op": "dealDamage", "amount": js::JsNumber(amount), "attack": false}))?;
+            self.apply_ops(actor, source_id, &[op], &[entry.id])?;
+        }
+        Ok(())
+    }
 }
 
 /// One Arms Race choice: a target race (its political faction under civil war) and a fleet in hand.

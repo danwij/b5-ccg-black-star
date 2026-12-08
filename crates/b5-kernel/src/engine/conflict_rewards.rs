@@ -5070,6 +5070,9 @@ impl Engine {
             "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("oblivion") => {
                 self.begin_oblivion(actor, source_id)
             }
+            "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("retribution") => {
+                self.apply_retribution(actor, source_id)
+            }
             "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("reprisal") => {
                 self.apply_reprisal(actor, source_id, targets)
             }

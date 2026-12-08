@@ -430,10 +430,12 @@ impl Engine {
         {
             return self.prompt_schism(actor, instance_id);
         }
-        guard(
-            event.recovery_service.is_some() && card.event_mode.as_deref() == Some("damage"),
-            "prepareRetributive",
-        )?;
+        if event.recovery_service == Some(crate::model::EventBehaviorRecoveryService::Retribution)
+            && card.event_mode.as_deref() == Some("damage")
+            && !self.retribution_prepared(actor, card)?
+        {
+            return self.prepare_retributive(actor, instance_id, 0);
+        }
         if event.modes.is_some() {
             let card_id = card.id.clone();
             return self.prompt_event_mode(actor, &card_id);
@@ -1004,10 +1006,11 @@ impl Engine {
         {
             return rejected("The Schism selection changed.");
         }
-        guard(
-            event.choose_influence == Some(EventBehaviorChooseInfluence::Retributive),
-            "retributionPrepared",
-        )?;
+        if event.choose_influence == Some(EventBehaviorChooseInfluence::Retributive)
+            && !self.retribution_prepared(actor, self.instance(card_id)?)?
+        {
+            return rejected("The damage targets or selected payment changed.");
+        }
         match event.recovery_event {
             Some(crate::model::RecoveryEventKind::Heroic) => {
                 if self.prepare_heroic_aid(actor, card_id)? {
@@ -2168,6 +2171,7 @@ impl Engine {
                 mode.as_str(),
                 "first-one"
                     | "confusion"
+                    | "retributive"
                     | "fireball"
                     | "military-strength"
                     | "next-turn-investment"
@@ -3374,13 +3378,6 @@ impl Engine {
             .choose_influence
             .ok_or(EngineError::Invariant("an event without a chosen influence"))?;
         let mode = wire(mode)?;
-        guard_named(
-(matches!(
-                mode.as_str(),
-                "retributive"
-            )).then_some(mode.as_str()),
-"finishPlay: a chosen influence",
-        )?;
         let seat = faction(&self.state, actor)?;
         let limit = match mode.as_str() {
             "fireball" => self.techno_mage_count(actor)?,
@@ -3921,6 +3918,18 @@ impl Engine {
             .and_then(|copy| copy.context.variable_amount)
             .map(|amount| PlayChoices { variable_amount: Some(amount as f64), ..choices.clone() });
         let choices = copied.as_ref().unwrap_or(choices);
+        // ts: Retributive Strike's `variableAmount ??= card.recoveryData.amount`
+        let retributive = match self.state.instances.get(instance_id) {
+            Some(card) if choices.variable_amount.is_none()
+                && self.behavior(card)?.and_then(|b| b.event.as_ref()?.choose_influence)
+                    == Some(EventBehaviorChooseInfluence::Retributive) =>
+            {
+                card.recovery_data.as_ref().and_then(|data| data.amount)
+                    .map(|amount| PlayChoices { variable_amount: Some(amount.0), ..choices.clone() })
+            }
+            _ => None,
+        };
+        let choices = retributive.as_ref().unwrap_or(choices);
         self.with_event_payment_source(actor, instance_id, target_id, |engine| {
             engine.with_reaction_budget(actor, Some(instance_id), |engine| {
                 if let Some(reached) = engine.context.spatial_preview.as_mut() {

@@ -2336,6 +2336,7 @@ impl Engine {
                     | "red-tape"
                     | "arms-race-target"
                     | "arms-race-response"
+                    | "retributive-prepare"
                     | "valens-war"
                     | "cultural-connection"
                     | "nug-destiny"
@@ -2673,6 +2674,9 @@ impl Engine {
         }
         if flow == Some("valens-war") {
             return self.finish_valens_war(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("retributive-prepare") {
+            return self.finish_retributive_preparation(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("arms-race-target") {
             return self.finish_arms_race_target(actor, option_ids.first().map_or("", String::as_str), pending);
