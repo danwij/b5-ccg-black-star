@@ -3006,6 +3006,68 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.finishContinuityCard, for `within-discount`
+    fn answer_within_discount(
+        &mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let expired = || EngineError::Rejected("That effect entry expired.".to_owned());
+        let source_id = resume.get("sourceId").and_then(Value::as_str).ok_or_else(expired)?;
+        let source = self.state.instances.get(source_id).ok_or_else(expired)?;
+        if resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return Err(expired());
+        }
+        if option != "yes" && option != "no" {
+            return rejected("Choose whether to rotate the host.");
+        }
+        let host_key = match resume.get("hostId") {
+            Some(Value::String(id)) => id.clone(),
+            Some(other) => other.to_string(),
+            None => "undefined".to_owned(),
+        };
+        let host = self.state.instances.get(&host_key);
+        if option == "yes"
+            && !match host {
+                Some(host) => resume.get("hostGeneration").and_then(Value::as_i64) == Some(host.entry_generation)
+                    && self.character_service_ready(actor, host, "within-search")?,
+                None => false,
+            }
+        {
+            return rejected("The host payment changed.");
+        }
+        let (host_id, host_generation) = (host.map(|h| h.id.clone()), host.map(|h| js::JsNumber(h.entry_generation as f64)));
+        let (turn, generation) = (self.state.turn, source.entry_generation);
+        let source_id = source_id.to_owned();
+        self.instance_mut(&source_id)?.continuity_within_payment =
+            Some(Box::new(crate::model::CardInstanceContinuityWithinPayment {
+                turn: js::JsNumber(turn as f64),
+                generation: js::JsNumber(generation as f64),
+                use_host: option == "yes",
+                host_id,
+                host_generation,
+            }));
+        // The arguments finishActivate stored in its prompt (see Engine::finish_activate_with_destination).
+        let args = resume.get("activationArgs").and_then(Value::as_array).cloned().unwrap_or_default();
+        let arg = |index: usize| args.get(index).filter(|value| !value.is_null());
+        let text = |index: usize| arg(index).and_then(Value::as_str).map(str::to_owned);
+        let first = text(0).ok_or(EngineError::Invariant("within-discount: the stored actor"))?;
+        let instance_id = text(1).ok_or(EngineError::Invariant("within-discount: the stored source"))?;
+        let target_id = text(2);
+        let destination = text(4);
+        let activated: crate::model::ActivatedBehavior = match arg(5) {
+            Some(value) => serde_json::from_value(value.clone())
+                .map_err(|_| EngineError::Invariant("within-discount: the stored ability"))?,
+            // activatedOf of an aftermath with only activated choices is undefined.
+            None => return rejected("That ability is not available."),
+        };
+        let variable_amount = arg(7).and_then(Value::as_f64);
+        self.finish_activate_with_destination(
+            &first, &instance_id, target_id.as_deref(), &activated, variable_amount, None, None, destination.as_deref(),
+        )
+    }
+
     // ts: Engine.finishContinuityCard and Engine.finishResponseCard
     /// The `legend-remove` and `why-search` answers.
     pub(crate) fn finish_card_effect_choice(
@@ -3055,6 +3117,9 @@ impl Engine {
         }
         if kind == "carnage" {
             return self.answer_mass_carnage(actor, option, pending);
+        }
+        if kind == "within-discount" {
+            return self.answer_within_discount(actor, option, pending);
         }
         if kind == "search" {
             return self.finish_continuity_search(actor, option, pending);

@@ -2364,8 +2364,24 @@ fields
                     >= 2.0 + self.host_rotate_influence_cost(host)?
                         + if activated.rotate { self.host_rotate_influence_cost(card)? } else { 0.0 }
             {
-                // continuityPrompt "within-discount" resumes with structuredClone(arguments) of finishActivate.
-                return Err(EngineError::Unsupported("finishActivate: the Within discount prompt"));
+                // TypeScript stores structuredClone(Array.from(arguments)); a target-none activation passes
+                // (actor, instanceId, null, undefined, undefined, activated), and undefined reads back as null.
+                let (host_id, host_generation) = (host.id.clone(), host.entry_generation);
+                let mut args = vec![json!(actor), json!(instance_id), json!(target_id), Value::Null,
+                    json!(tension_destination), serde_json::to_value(activated)
+                        .map_err(|_| EngineError::Invariant("an activation: the stored ability"))?];
+                if let Some(amount) = variable_amount {
+                    args.extend([Value::Null, super::participation::number(amount)?]);
+                }
+                let mut data = Map::new();
+                data.insert("activationArgs".to_owned(), Value::Array(args));
+                data.insert("hostId".to_owned(), json!(host_id));
+                data.insert("hostGeneration".to_owned(), json!(host_generation));
+                let options = vec![
+                    json!({"id": "no", "label": "Apply 5 influence"}),
+                    json!({"id": "yes", "label": "Rotate the host and reduce the cost by 3"}),
+                ];
+                return self.continuity_prompt_with(actor, instance_id, "within-discount", options, data, false);
             }
             let generation = card.entry_generation;
             self.instance_mut(instance_id)?.continuity_within_payment =
