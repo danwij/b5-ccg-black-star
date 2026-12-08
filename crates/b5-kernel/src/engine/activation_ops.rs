@@ -2722,6 +2722,30 @@ impl Engine {
         if kind == Some("colony") {
             return self.politics_colony(actor, source_id, targets);
         }
+        if kind == Some("colony-conflict") {
+            return self.politics_colony_conflict(actor);
+        }
+        if kind == Some("master-rotate") {
+            // ts: Engine.applyContinuityCard, master-rotate
+            let target = targets.first().and_then(|id| self.state.instances.get(id));
+            let Some(target) = target else {
+                return rejected("Choose an unrotated character with a Lost aftermath.");
+            };
+            if !self.master_lost_host(target)? {
+                return rejected("Choose an unrotated character with a Lost aftermath.");
+            }
+            if !self.can_rotate_card(target, actor, super::sponsor_sources::RotationPurpose::Effect)? {
+                return rejected("That character cannot rotate.");
+            }
+            let id = target.id.clone();
+            self.rotate_by_controller(&id, actor, super::sponsor_sources::RotationPurpose::Effect)?;
+            let card = self.instance(&id)?;
+            return self.record_benefit(json!({
+                "kind": "forcedRotation", "seatId": card.controller_seat, "amount": 1,
+                "targetInstanceId": id, "targetEntryGeneration": card.entry_generation,
+                "effectSequence": card.rotation_sequence, "effectTurn": self.state.turn,
+            }));
+        }
         if kind == Some("contest-president") {
             return self.reaction_contest_president(actor, source_id);
         }
