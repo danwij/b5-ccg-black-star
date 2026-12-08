@@ -200,7 +200,8 @@ impl Engine {
         let mut effect_kind = None;
         for effect in state.participation_effects.iter().flatten() {
             if effect.turn == state.turn && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect)
-                && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry)
+                && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry
+                    | ParticipationEffectKind::SupplyOnly)
             {
                 effect_kind = Some(super::sponsor_costs::js_name(&effect.kind).unwrap_or_default());
                 break;
@@ -563,6 +564,52 @@ impl Engine {
         printed_conflict(conflict)
     }
 
+    // ts: Engine.supplyOnly
+    pub(crate) fn supply_only(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(self.def(card)?.primary_type == CardType::Character
+            && self.active_participation_effects().any(|effect| {
+                effect.kind == ParticipationEffectKind::SupplyOnly
+                    && effect.target_id.as_deref() == Some(card.id.as_str())
+                    && effect.generation == Some(card.entry_generation)
+            }))
+    }
+
+    /// `calculateParticipation` for a supply-only character: it supplies strength without joining.
+    fn supply_only_participation(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+        rotation_payer: &str,
+    ) -> EngineResult<bool> {
+        let options = self.contextual_participation_options(card, conflict, role)?;
+        let fallback = self.participation_ability(card, conflict, role)?;
+        let key = match role {
+            SupportOrOppose::Support => "support",
+            SupportOrOppose::Oppose => "oppose",
+        };
+        if !self.in_play(card)
+            || self.character_action_rotated(card)?
+            || card.neutralized
+            || card.neutralized_at_turn == Some(self.state.turn)
+            || conflict.status != ConflictStateStatus::Initiated
+            || role == SupportOrOppose::Oppose && conflict.multi_side
+            || self.action_banned(card, key)?
+            || !self.can_rotate_to_join(card, conflict, role, rotation_payer)?
+            || self.payment_spendable(faction(&self.state, rotation_payer)?)? < self.host_rotate_influence_cost(card)?
+        {
+            return Ok(false);
+        }
+        for option in options.iter().chain(std::iter::once(&fallback)) {
+            if self.ability_use_allowed(card, option.source, role, conflict, option.counts_as)?
+                && self.participation_ability_value(card, conflict, role, option.source)? > 0.0
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.calculateParticipation, without an override ability
     pub(super) fn calculate_participation(
         &self,
@@ -628,6 +675,9 @@ impl Engine {
             if refused {
                 return Ok(false);
             }
+        }
+        if self.supply_only(card)? {
+            return self.supply_only_participation(card, conflict, role, rotation_payer);
         }
         if role == SupportOrOppose::Oppose {
             for source in self.reader().attached_cards(&card.id) {
@@ -1802,7 +1852,8 @@ impl Engine {
                 .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)
                     && !sourceless_entry_ban(effect)
                     && effect.kind != ParticipationEffectKind::ResolutionPsi
-                    && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry)),
+                    && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry
+                    | ParticipationEffectKind::SupplyOnly)),
             "participation: participation effects",
         )
     }

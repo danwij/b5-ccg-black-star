@@ -498,7 +498,8 @@ impl Engine {
         // lift this stop once participation reads them as TypeScript does.
         if self.state.participation_effects.iter().flatten().any(|effect| {
             effect.source_seat == actor
-                && effect.kind != crate::model::ParticipationEffectKind::BanAbility
+                && !matches!(effect.kind, crate::model::ParticipationEffectKind::BanAbility
+                    | crate::model::ParticipationEffectKind::BlockEntry | crate::model::ParticipationEffectKind::SupplyOnly)
                 && !self.milashi_participation_effect(effect)
         }) {
             return Err(EngineError::Unsupported("activateParticipationBans: another participation effect"));

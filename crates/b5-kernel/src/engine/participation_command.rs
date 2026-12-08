@@ -267,6 +267,7 @@ impl Engine {
                 half: false,
             };
         }
+        let supplying = self.supply_only(&card)?;
         self.rotate_participant(&card.id, actor, role, &conflict)?;
         let fleet = self.def(&card)?.primary_type == CardType::Fleet;
         let rotated = self.joiner(&card.id)?;
@@ -292,26 +293,28 @@ impl Engine {
                 "psychedelicParticipation",
             )?;
         }
-        // `recordDirectedJoin` needs a participation grant; `supplyOnly` a participation effect.
+        // `recordDirectedJoin` needs a participation grant.
         let index = self
             .state
             .conflicts
             .iter()
             .position(|entry| entry.id == conflict.id)
             .ok_or(EngineError::Invariant("participate: the conflict is gone"))?;
-        self.apply_participation_entry(
-            index,
-            &card.id,
-            Some(match role {
-                SupportOrOppose::Support => CommitmentRole::Support,
-                SupportOrOppose::Oppose => CommitmentRole::Oppose,
-            }),
-        )?;
-        self.join_fleet_leaders(index, &card.id)?;
+        if !supplying {
+            self.apply_participation_entry(
+                index,
+                &card.id,
+                Some(match role {
+                    SupportOrOppose::Support => CommitmentRole::Support,
+                    SupportOrOppose::Oppose => CommitmentRole::Oppose,
+                }),
+            )?;
+            self.join_fleet_leaders(index, &card.id)?;
+        }
         if resolution_reaction {
             return Ok(());
         }
-        self.after_participation(actor, &card.id, index, role, ability)
+        self.after_participation(actor, &card.id, index, role, ability, supplying)
     }
 
     pub(super) fn commit_resolution_join(
@@ -891,6 +894,8 @@ impl Engine {
         unpaid: &[String],
         selected_side: Option<&str>,
     ) -> EngineResult<()> {
+        // ts: `supplying`, read before the rotation; rotating keeps the entry generation.
+        let supplying = self.supply_only(card)?;
         let action = self.begin_card_action(&card.id, role_text(role))?;
         let card = self.joiner(&card.id)?;
         let mut value = json!({
@@ -917,8 +922,8 @@ impl Engine {
             fields.insert("halfContribution".to_owned(), Value::Bool(true));
         }
         let commitment: Commitment = literal(value)?;
-        // `supplying` needs a participation effect, which the scope guard refuses.
-        let psi_attack = role == SupportOrOppose::Support
+        let psi_attack = !supplying
+            && role == SupportOrOppose::Support
             && actor == conflict.initiator_seat
             && self.def(card)?.primary_type == CardType::Character
             && conflict_part(&printed_conflict(conflict)?).is_some_and(|rule| rule.psi_attack_sustain == Some(true));
@@ -933,7 +938,11 @@ impl Engine {
             .iter_mut()
             .find(|entry| entry.id == conflict.id)
             .ok_or(EngineError::Invariant("participate: the conflict is gone"))?;
-        entry.commitments.push(commitment);
+        if supplying {
+            entry.supplied_strength.get_or_insert_with(Vec::new).push(commitment);
+        } else {
+            entry.commitments.push(commitment);
+        }
         if psi_attack && entry.psi_initial_support.is_none() {
             entry.psi_initial_support = Some(psi_support);
         }
@@ -1020,6 +1029,7 @@ impl Engine {
         index: usize,
         role: SupportOrOppose,
         ability: Chosen,
+        supplying: bool,
     ) -> EngineResult<()> {
         let conflict = self
             .state
@@ -1029,7 +1039,7 @@ impl Engine {
         let initiator = conflict.initiator_seat.clone();
         let source_card = conflict.card_instance_id.clone();
         // `combatSearchTrauma`
-        if role == SupportOrOppose::Oppose && ability.source == crate::model::AbilityName::Psi {
+        if !supplying && role == SupportOrOppose::Oppose && ability.source == crate::model::AbilityName::Psi {
             for source in self.state.instances.values() {
                 guard(
                     source.face_down
