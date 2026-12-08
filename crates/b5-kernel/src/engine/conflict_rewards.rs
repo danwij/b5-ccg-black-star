@@ -1699,12 +1699,13 @@ impl Engine {
         self.log("public", &format!("{name} is discarded ({source})."), None)
     }
 
-    /// The one-choice list prompts of the discard rewards, each with every option at min and max 1.
-    #[allow(clippy::too_many_arguments)]
+    /// The one-choice prompts of the discard rewards, min and max 1, whose kind is their flow.
     fn prompt_discard_choice(
-        &mut self, source: Option<&str>, chooser: &str, kind: &str, prompt: String, public_prompt: String,
+        &mut self, source: Option<&str>, chooser: &str, prompt: String, public_prompt: String,
         options: Vec<Value>, resume: serde_json::Map<String, Value>,
     ) -> EngineResult<()> {
+        // Each of these prompts has the kind of its flow.
+        let kind = resume.get("flow").cloned().unwrap_or(Value::Null);
         let choice = self.choice(json!({
             "questionSourceId":source,"chooserSeat":chooser,"kind":kind,"optional":false,"visibility":"public",
             "prompt":prompt,"publicPrompt":public_prompt,"options":options,"min":1,"max":1,
@@ -1739,7 +1740,7 @@ impl Engine {
                 resume.insert("targetSeat".to_owned(), json!(target_seat));
                 let prompt = format!("Choose a group controlled by {} to discard.", self.name(&target_seat));
                 let public = format!("{} is choosing a group to discard.", self.name(actor));
-                self.prompt_discard_choice(Some(source_id), actor, "discard-target-group", prompt, public, options, resume)
+                self.prompt_discard_choice(Some(source_id), actor, prompt, public, options, resume)
             }
         }
     }
@@ -1781,7 +1782,7 @@ impl Engine {
                 resume.insert("flow".to_owned(), json!("purge-disloyal-discard"));
                 let prompt = format!("Choose a supporting {race} character to discard.");
                 let public = format!("{} is choosing a character to discard.", self.name(actor));
-                self.prompt_discard_choice(Some(source_id), actor, "purge-disloyal-discard", prompt, public, options, resume)
+                self.prompt_discard_choice(Some(source_id), actor, prompt, public, options, resume)
             }
         }
     }
@@ -1847,7 +1848,7 @@ impl Engine {
                 resume.insert("seatIndex".to_owned(), json!(index));
                 let public = format!("{} must discard a fleet leader (Casualty Reports).", self.name(seat));
                 let prompt = "Choose a supporting fleet leader to discard.".to_owned();
-                self.prompt_discard_choice(source.as_deref(), seat, "casualty-reports-discard", prompt, public, options, resume)
+                self.prompt_discard_choice(source.as_deref(), seat, prompt, public, options, resume)
             }
         }
     }
@@ -1898,7 +1899,7 @@ impl Engine {
                 resume.insert("conflictId".to_owned(), json!(id));
                 resume.insert("amount".to_owned(), json!(amount));
                 let public = format!("{} is rotating a Media character (Well Publicized).", self.name(actor));
-                self.prompt_discard_choice(Some(source_id), actor, "well-publicized-media",
+                self.prompt_discard_choice(Some(source_id), actor,
                     "Rotate a Media character.".to_owned(), public, options, resume)
             }
         }
