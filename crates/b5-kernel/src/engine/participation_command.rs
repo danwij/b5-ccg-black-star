@@ -1309,6 +1309,73 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.finishMonitoredPsi
+    pub(crate) fn finish_monitored_psi(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let number = |key: &str| resume.get(key).and_then(Value::as_i64);
+        let (source_id, target_id) = (text("sourceId"), text("targetId"));
+        let has_entry = self
+            .state
+            .monitored_psi
+            .as_ref()
+            .is_some_and(|queue| !queue.entries.is_empty());
+        let source_ok = match self.state.instances.get(&source_id) {
+            Some(source) => {
+                source.controller_seat == actor
+                    && Some(source.entry_generation) == number("sourceGeneration")
+                    && self.arbitrators(source)?
+            }
+            None => false,
+        };
+        let target_ok = self.state.instances.get(&target_id).is_some_and(|target| {
+            Some(target.entry_generation) == number("targetGeneration")
+                && target.rotation_sequence.is_some()
+                && target.rotation_sequence == number("rotationSequence")
+                && target.rotated
+        });
+        if !has_entry || !source_ok || !target_ok {
+            return rejected("That Psi Arbitrators response changed.");
+        }
+        match option {
+            "decline" => {
+                if let Some(entry) = self
+                    .state
+                    .monitored_psi
+                    .as_mut()
+                    .and_then(|queue| queue.entries.first_mut())
+                    && !entry.groups.is_empty()
+                {
+                    entry.groups.remove(0);
+                }
+            }
+            "ready" => {
+                if let Some(queue) = self.state.monitored_psi.as_mut() {
+                    queue.readying = Some(true);
+                }
+                let spec = literal(json!({ "preserve": false, "own": false }))?;
+                self.begin_ready_action(actor, &source_id, &target_id, &spec)?;
+                if let Some(next) = self.state.pending.as_mut()
+                    && next.flow() == Some("ready-action-cost")
+                {
+                    next.resume.insert("monitoredPsi".to_owned(), Value::from(true))?;
+                    return Ok(());
+                }
+                if let Some(queue) = self.state.monitored_psi.as_mut() {
+                    queue.readying = Some(false);
+                }
+                self.shift_psi_entry();
+            }
+            _ => return rejected("Choose ready or decline."),
+        }
+        self.prompt_monitored_psi()
+    }
+
     fn shift_psi_entry(&mut self) {
         if let Some(queue) = self.state.monitored_psi.as_mut()
             && !queue.entries.is_empty()

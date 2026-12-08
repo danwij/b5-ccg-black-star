@@ -1696,6 +1696,13 @@ impl Engine {
         option_ids: &[String],
     ) -> EngineResult<()> {
         let flow = pending.flow();
+        let first = option_ids.first().map_or("", String::as_str);
+        if flow == Some("monitored-psi") {
+            return self.finish_monitored_psi(actor, first, pending);
+        }
+        if flow == Some("monitored-deal-start") {
+            return self.finish_monitored_opening(actor, first, pending);
+        }
         if !matches!(
             flow,
             Some(
