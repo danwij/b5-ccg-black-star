@@ -1561,7 +1561,7 @@ impl Engine {
     }
 
     // ts: Engine.defuseTargets and Engine.takingCreditTargets
-    fn drakh_target_conflicts(&self, actor: &str, defuse: bool) -> EngineResult<Vec<&crate::model::ConflictState>> {
+    pub(super) fn drakh_target_conflicts(&self, actor: &str, defuse: bool) -> EngineResult<Vec<&crate::model::ConflictState>> {
         let mut found = Vec::new();
         for conflict in &self.state.conflicts {
             if conflict.status != crate::model::ConflictStateStatus::Initiated {
@@ -1963,7 +1963,7 @@ impl Engine {
     }
 
     // ts: Engine.promptCharacterConflictTarget
-    fn prompt_character_conflict_target(
+    pub(super) fn prompt_character_conflict_target(
         &mut self,
         actor: &str,
         partial: Map<String, Value>,
@@ -1990,7 +1990,7 @@ impl Engine {
     }
 
     // ts: Engine.promptLocationConflictTarget
-    fn prompt_location_conflict_target(
+    pub(super) fn prompt_location_conflict_target(
         &mut self,
         actor: &str,
         partial: Map<String, Value>,

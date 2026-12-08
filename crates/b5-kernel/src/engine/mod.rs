@@ -253,6 +253,7 @@ mod telepathic_scan;
 mod turn_end;
 mod victory;
 pub mod visual_placement;
+mod whole_queries;
 mod zones;
 
 use crate::model::MatchState;

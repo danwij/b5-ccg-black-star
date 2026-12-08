@@ -1396,12 +1396,7 @@ impl Engine {
     /// The forecast's resolution setup, and the conflicts in resolution order.
     fn forecast_resolution_start(&mut self) -> Result<Vec<String>, EngineError> {
         self.apply_intervention_policies()?;
-        self.refuse_in_play("reconcileResolutionPsiDeparture", |_, behavior| {
-            behavior
-                .character
-                .as_ref()
-                .is_some_and(|c| c.resolution_discard_at_resting_psi.is_some())
-        })?;
+        self.reconcile_resolution_psi_departure()?;
         self.resolution_order()
     }
 

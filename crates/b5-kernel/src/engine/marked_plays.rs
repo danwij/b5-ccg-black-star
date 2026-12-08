@@ -19,11 +19,11 @@ use std::collections::HashSet;
 type MarkedPlaySides = (bool, bool, Vec<String>, Vec<(String, f64)>);
 
 /// ts: a `markedPlayRecords` entry.
-struct PlayRecord {
-    key: String,
-    definition_id: String,
-    turn: Option<i64>,
-    player_seat: String,
+pub(super) struct PlayRecord {
+    pub(super) key: String,
+    pub(super) definition_id: String,
+    pub(super) turn: Option<i64>,
+    pub(super) player_seat: String,
 }
 
 /// ts: the result of `Engine.offerElderLocationRotate`.
@@ -65,7 +65,7 @@ impl Engine {
     }
 
     // ts: Engine.markedPlayRecords
-    fn marked_play_records(&self) -> EngineResult<Vec<PlayRecord>> {
+    pub(super) fn marked_play_records(&self) -> EngineResult<Vec<PlayRecord>> {
         let record = |key: String, definition_id: &str, turn: Option<i64>, seat: &str| PlayRecord {
             key,
             definition_id: definition_id.to_owned(),

@@ -2447,7 +2447,7 @@ impl Engine {
     }
 
     // ts: Engine.applyOutcomeUnrest
-    fn apply_outcome_unrest(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn apply_outcome_unrest(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         if truthy(conflict.unrest_outcome_applied)
             || conflict.status == ConflictStateStatus::Canceled
@@ -2967,7 +2967,7 @@ impl Engine {
     }
 
     // ts: Engine.conferenceCards
-    fn conference_cards(&self, actor: &str, stage: &str) -> EngineResult<Vec<(String, i64, String)>> {
+    pub(super) fn conference_cards(&self, actor: &str, stage: &str) -> EngineResult<Vec<(String, i64, String)>> {
         let mut cards = Vec::new();
         for card in self.state.instances.values() {
             if !self.in_play(card) || card.face_down {
@@ -3354,7 +3354,7 @@ impl Engine {
         Ok(())
     }
 
-    fn blackmail_options(&self, conflict: &ConflictState) -> EngineResult<Vec<Value>> {
+    pub(super) fn blackmail_options(&self, conflict: &ConflictState) -> EngineResult<Vec<Value>> {
         let Some(target) = self.live_conflict_card_target(conflict) else { return Ok(Vec::new()) };
         let seat = faction(&self.state, &target.controller_seat)?;
         let definition = self.def(target)?;
@@ -3861,7 +3861,7 @@ impl Engine {
     }
 
     // ts: Engine.conflictIncomeBonus and Engine.homeworldBonusLegal
-    fn homeworld_bonus_amount(
+    pub(super) fn homeworld_bonus_amount(
         &self,
         card: &CardInstance,
         seat: &str,
@@ -4295,7 +4295,7 @@ impl Engine {
     }
 
     // ts: Engine.applyExposedDeadlines
-    fn apply_exposed_deadlines(&mut self) -> EngineResult<()> {
+    pub(super) fn apply_exposed_deadlines(&mut self) -> EngineResult<()> {
         let deadlines = self.state.exposed_deadlines.clone().unwrap_or_default();
         for (index, due) in deadlines.into_iter().enumerate() {
             if truthy(due.done) || due.due_turn > self.state.turn {

@@ -347,7 +347,7 @@ impl Engine {
     }
 
     // ts: Engine.replacementTermsLegal
-    fn replacement_terms_legal(
+    pub(super) fn replacement_terms_legal(
         &self,
         target: &CardInstance,
         replacement: &CardInstance,

@@ -496,9 +496,27 @@ impl Engine {
         self.read_cache.enter(|| self.with_behavior_scope(|| self.scoped_action_options(actor, foreign)))
     }
 
+    /// `actionOptionsUncached` without `includeActionOpportunities`.
+    pub(super) fn action_options_without_opportunities(
+        &self,
+        actor: &str,
+        foreign: Vec<Value>,
+    ) -> EngineResult<Vec<Value>> {
+        self.read_cache.enter(|| self.with_behavior_scope(|| {
+            let mut collected = self.collect_action_options(actor, foreign)?;
+            self.preview_event_opportunities(actor, &mut collected)?;
+            Ok(collected.options)
+        }))
+    }
+
     fn scoped_action_options(&self, actor: &str, foreign: Vec<Value>) -> EngineResult<Collected> {
         let mut collected = self.collect_action_options(actor, foreign)?;
         self.action_opportunity_options(actor, &mut collected.options)?;
+        self.preview_event_opportunities(actor, &mut collected)?;
+        Ok(collected)
+    }
+
+    fn preview_event_opportunities(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
         for (option, source) in &collected.event_sources {
             if let Some(entry) = collected.options.iter_mut().find(|o| option_id(o) == option) {
                 let source = self
@@ -514,7 +532,7 @@ impl Engine {
             }
         }
         collected.event_sources.clear();
-        Ok(collected)
+        Ok(())
     }
 
     // ts: Engine.krantzDuties

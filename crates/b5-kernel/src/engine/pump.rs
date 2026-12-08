@@ -935,7 +935,7 @@ impl Engine {
     }
 
     // ts: Engine.promptResolutionService
-    fn prompt_resolution_service(&mut self) -> EngineResult<bool> {
+    pub(super) fn prompt_resolution_service(&mut self) -> EngineResult<bool> {
         if self.pending_flow() == Some("resolution-service") || self.state.phase != PhaseName::Resolution {
             return Ok(false);
         }
@@ -1280,7 +1280,30 @@ impl Engine {
     /// and `observeMarkedCardPlays`.
     fn pump_board_reconciles(&mut self) -> EngineResult<()> {
         self.reconcile_fleet_attack_marks()?;
-        // ts: Engine.reconcileMarkBoundCharacters, its first batch: Krantz discards his side's
+        self.reconcile_mark_bound_characters()?;
+        for source in self.state.instances.values() {
+            if source.zone == ZoneName::InnerCircle
+                && faction(&self.state, &source.controller_seat)?
+                    .ambassador_instance_id
+                    .as_deref()
+                    != Some(source.id.as_str())
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.demote_above_unrest_one == Some(true))
+                })
+                && faction(&self.state, &source.controller_seat)?.unrest > 1
+            {
+                return unsupported("reconcileSpecialistDemotions");
+            }
+        }
+        self.observe_marked_card_plays()
+    }
+
+    // ts: Engine.reconcileMarkBoundCharacters
+    pub(super) fn reconcile_mark_bound_characters(&mut self) -> EngineResult<()> {
+        // Its first batch: Krantz discards his side's
         // Zathras family.
         self.with_discard_batch(|engine| {
             let ids: Vec<String> = engine.state.instances.keys().cloned().collect();
@@ -1348,31 +1371,13 @@ impl Engine {
                 }
             }
             Ok(())
-        })?;
-        for source in self.state.instances.values() {
-            if source.zone == ZoneName::InnerCircle
-                && faction(&self.state, &source.controller_seat)?
-                    .ambassador_instance_id
-                    .as_deref()
-                    != Some(source.id.as_str())
-                && !self.host_text_blanked(source)?
-                && self.behavior(source)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.demote_above_unrest_one == Some(true))
-                })
-                && faction(&self.state, &source.controller_seat)?.unrest > 1
-            {
-                return unsupported("reconcileSpecialistDemotions");
-            }
-        }
-        self.observe_marked_card_plays()
+        })
     }
 
     // ts: Engine.reconcileFleetLeaderEligibility
     /// Only a leader its fleet no longer allows is changed.
     // ts: Engine.reconcileFleetLeaderEligibility
-    fn reconcile_fleet_leader_eligibility(&mut self) -> EngineResult<()> {
+    pub(super) fn reconcile_fleet_leader_eligibility(&mut self) -> EngineResult<()> {
         let leaders: Vec<String> = self.state.instances.keys().cloned().collect();
         for leader_id in leaders {
             let led: Vec<String> = led_fleet_ids(&self.state, self.instance(&leader_id)?)
@@ -1631,46 +1636,11 @@ impl Engine {
 
     /// The rating and policy reconciles in the middle of the pump loop.
     fn pump_rating_reconciles(&mut self) -> EngineResult<()> {
-        // ts: Engine.reconcileDrakhEnhancementCustody
-        for source in self.state.instances.values() {
-            if !self.in_play(source) {
-                continue;
-            }
-            let definition = self.def(source)?;
-            let reference = definition
-                .behavior_refs_by_ruleset
-                .get(&self.state.manifest.ruleset_id)
-                .map(String::as_str);
-            if get_behavior(reference)?.is_some_and(|b| {
-                b.enhancement
-                    .as_ref()
-                    .is_some_and(|e| e.drakh_sponsorship_only == Some(true))
-            }) && !faction(&self.state, &source.controller_seat)?.drakh
-            {
-                return unsupported("reconcileDrakhEnhancementCustody");
-            }
-        }
+        self.reconcile_drakh_enhancement_custody()?;
         self.reconcile_ambassador_character_requirements()?;
         self.reconcile_replacement_treatments()?;
         self.reconcile_ongoing_promotions()?;
-        // ts: Engine.reconcileResolutionPsiDeparture
-        // Only a character that leaves at its resting Psi is discarded here.
-        if self.state.phase == PhaseName::Resolution {
-            self.with_discard_batch(|engine| {
-                for source in engine.state.instances.values() {
-                    let departs = engine.behavior(source)?.is_some_and(|behavior| {
-                        behavior
-                            .character
-                            .as_ref()
-                            .is_some_and(|c| c.resolution_discard_at_resting_psi.is_some())
-                    });
-                    if departs && engine.in_play(source) && !engine.host_text_blanked(source)? {
-                        return unsupported("reconcileResolutionPsiDeparture");
-                    }
-                }
-                Ok(())
-            })?;
-        }
+        self.reconcile_resolution_psi_departure()?;
         self.reconcile_fleet_leader_eligibility()?;
         self.reconcile_agenda_policies()?;
         self.reconcile_direct_rating()?;
@@ -2039,36 +2009,7 @@ impl Engine {
         self.pump_aftermath_host_mark_discards()?;
         self.pump_named_coexistence()?;
         self.reconcile_enhancement_upkeep()?;
-        self.late_conflict_reconcile_tyranny()?;
-        self.reconcile_response_recalled()?;
-        self.reconcile_response_characters()?;
-        self.reconcile_ongoing_characters()?;
-        // ts: Engine.reconcileConditionalEnhancements, its sub-reconciles
-        // ts: Engine.pressureSources("capturedHomeworldIncome")
-        let mut lost = Vec::new();
-        for source in self.state.instances.values() {
-            if self.in_play(source)
-                && self.behavior(source)?.is_some_and(|b| {
-                    b.enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.captured_homeworld_income.is_some())
-                })
-                && !self.host_text_blanked(source)?
-            {
-                let seat = self
-                    .faction_enhancement_targets(source)?
-                    .into_iter()
-                    .next()
-                    .unwrap_or_else(|| source.controller_seat.clone());
-                if !self.has_power_block_homeworld(&seat)? {
-                    lost.push(source.id.clone());
-                }
-            }
-        }
-        for id in lost {
-            self.remove_instance(&id, ZoneName::Discard)?;
-        }
-        self.pump_conditional_attachment_discards()?;
+        self.reconcile_conditional_enhancements()?;
         let turn = self.state.turn;
         self.reconcile_source_allowances()?;
         self.agenda_victory_home_allowances()?;
@@ -2103,6 +2044,39 @@ impl Engine {
             self.check_neutralization(&id)?;
         }
         Ok(())
+    }
+
+    // ts: Engine.reconcileConditionalEnhancements
+    pub(super) fn reconcile_conditional_enhancements(&mut self) -> EngineResult<()> {
+        self.late_conflict_reconcile_tyranny()?;
+        self.reconcile_response_recalled()?;
+        self.reconcile_response_characters()?;
+        self.reconcile_ongoing_characters()?;
+        // ts: Engine.pressureSources("capturedHomeworldIncome")
+        let mut lost = Vec::new();
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.captured_homeworld_income.is_some())
+                })
+                && !self.host_text_blanked(source)?
+            {
+                let seat = self
+                    .faction_enhancement_targets(source)?
+                    .into_iter()
+                    .next()
+                    .unwrap_or_else(|| source.controller_seat.clone());
+                if !self.has_power_block_homeworld(&seat)? {
+                    lost.push(source.id.clone());
+                }
+            }
+        }
+        for id in lost {
+            self.remove_instance(&id, ZoneName::Discard)?;
+        }
+        self.pump_conditional_attachment_discards()
     }
 
     /// The per-card half of the pump's live-count condition: a behavior whose ability or
@@ -2143,7 +2117,7 @@ impl Engine {
     /// `rangersTransferCandidate`: a fleet outside the ISA that must move, or that active
     /// Rangers can hand to a member, is not translated yet.
     // ts: Engine.mandatoryOppositionConflicts
-    fn mandatory_opposition_conflicts(&self, source: &CardInstance) -> EngineResult<Vec<String>> {
+    pub(super) fn mandatory_opposition_conflicts(&self, source: &CardInstance) -> EngineResult<Vec<String>> {
         if !self.in_play(source)
             || !self.behavior(source)?.is_some_and(|b| {
                 b.fleet.as_ref().is_some_and(|f| f.must_oppose_military_location == Some(true))
@@ -2173,7 +2147,7 @@ impl Engine {
     }
 
     // ts: Engine.promptMandatoryFleetOpposition
-    fn prompt_mandatory_fleet_opposition(&mut self) -> EngineResult<bool> {
+    pub(super) fn prompt_mandatory_fleet_opposition(&mut self) -> EngineResult<bool> {
         if self.state.mandatory_fleet_opposition.is_some()
             || self.state.isa_fleet_transfer.is_some()
             || self.state.damage_command_continuation.is_some()
@@ -2288,7 +2262,7 @@ impl Engine {
     }
 
     // ts: Engine.promptRangersTransfer
-    fn prompt_rangers_transfer(&mut self) -> EngineResult<bool> {
+    pub(super) fn prompt_rangers_transfer(&mut self) -> EngineResult<bool> {
         if self.state.isa_fleet_transfer.is_some()
             || self.state.damage_command_continuation.is_some()
             || self.state.discard_command_continuation.is_some()

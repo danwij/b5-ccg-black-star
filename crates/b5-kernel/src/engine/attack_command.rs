@@ -2535,6 +2535,16 @@ impl Engine {
         Ok(())
     }
 
+    /// `continueAttackDamageBatch` for the batch the state holds.
+    pub(super) fn continue_waiting_damage_batch(&mut self) -> EngineResult<()> {
+        let Some(batch) = &self.state.attack_damage_batch else {
+            return rejected("No attack damage is waiting.");
+        };
+        let attack = Attack::parse(&batch.actor, &batch.option);
+        let next = AttackStage::from_record(batch.next_stage)?;
+        self.continue_attack_damage_batch(&attack, next)
+    }
+
     // ts: Engine.continueAttackDamageBatch
     fn continue_attack_damage_batch(
         &mut self,

@@ -2012,7 +2012,7 @@ impl Engine {
     }
 
     // ts: Engine.refundTemporaryInfluence
-    fn refund_temporary_influence(&mut self, seat_id: &str, temporary: i64) -> EngineResult<()> {
+    pub(super) fn refund_temporary_influence(&mut self, seat_id: &str, temporary: i64) -> EngineResult<()> {
         let turn = self.state.turn;
         let seat = self.faction_mut(seat_id)?;
         let mut refund = temporary;

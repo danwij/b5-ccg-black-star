@@ -265,7 +265,7 @@ impl Engine {
     }
 
     // ts: Engine.printedConflictTargets
-    fn printed_conflict_target_cards(&self, kind: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn printed_conflict_target_cards(&self, kind: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut found = Vec::new();
         for card in self.state.instances.values() {
             if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character {

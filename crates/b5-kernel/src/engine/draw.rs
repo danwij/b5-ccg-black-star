@@ -200,10 +200,11 @@ impl Engine {
         )
     }
 
-    fn translated_upkeep_cost(&self, source: &CardInstance, actor: &str) -> EngineResult<Option<i64>> {
+    // ts: Engine.enhancementUpkeepCost
+    pub(super) fn translated_upkeep_cost(&self, source: &CardInstance, actor: &str) -> EngineResult<Option<i64>> {
         let Some(behavior) = self.behavior(source)? else { return Ok(None); };
         let Some(effect) = behavior.enhancement.as_ref() else { return Ok(None); };
-        // ts: Engine.enhancementUpkeepCost, the host's printed cost (Temptations)
+        // The host's printed cost (Temptations)
         if effect.host_printed_cost_upkeep == Some(true) {
             let host = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
             return match host.filter(|host| self.in_play(host)) {
@@ -222,15 +223,7 @@ impl Engine {
             return Ok(Some(cost));
         }
         let Some(cost) = effect.draw_upkeep_cost else { return Ok(None); };
-        let amount = whole(cost.0)?;
-        if behavior.id == "enhancement.vital-interests"
-            && amount == 5
-            && effect.host_printed_cost_upkeep != Some(true)
-            && effect.isolationism != Some(true)
-        {
-            return Ok(Some(amount));
-        }
-        unsupported("promptEnhancementUpkeep")
+        Ok(Some(whole(cost.0)?))
     }
 
     /// The host whose printed cost an enhancement's upkeep is (Temptations).

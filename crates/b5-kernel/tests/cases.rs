@@ -1273,13 +1273,15 @@ impl Run<'_> {
                 return unsupported("nested `$invoke`: unsupported fields");
             }
             let Some(method) = spec.get("method").and_then(Value::as_str)
-                .filter(|method| ["behavior", "deck", "def", "sponsorshipRace"].contains(method))
+                .filter(|method| [
+                    "behavior", "canParticipate", "deck", "def", "effectiveBoldTraits", "hostTextBlanked", "inPlay",
+                    "participationTextAllows", "sponsorshipRace",
+                ].contains(method))
             else {
                 return unsupported("nested `$invoke`: expected a pure lookup");
             };
-            let count = if method == "sponsorshipRace" { 2 } else { 1 };
-            let Some(args) = spec.get("args").and_then(Value::as_array).filter(|args| args.len() == count) else {
-                return unsupported("nested `$invoke`: unexpected argument count");
+            let Some(args) = spec.get("args").and_then(Value::as_array) else {
+                return unsupported("nested `$invoke`: expected arguments");
             };
             let args = args.iter().map(|arg| {
                 if let Some(id) = arg.get("$card") {
