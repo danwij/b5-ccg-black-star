@@ -1156,7 +1156,20 @@ impl Engine {
                 return Ok(());
             }
             let cards: Vec<Value> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
-            return self.prompt_support_inspection_review(actor, source, &cards, inspection_page(option)?);
+            return self.prompt_support_inspection_review(actor, source, &cards, inspection_page(option)?, None);
+        }
+        // Trakis: the guessed contingency's result once it has been looked at.
+        if review
+            && resume.get("zone").and_then(Value::as_str) == Some("support")
+            && let Some(next) = resume.get("inspectionNext").filter(|next| next.get("kind").and_then(Value::as_str) == Some("guess-result"))
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+        {
+            let next = next.clone();
+            if option == "done" {
+                return self.finish_guessed_contingency(&next);
+            }
+            let cards: Vec<Value> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_support_inspection_review(actor, source, &cards, inspection_page(option)?, Some(next));
         }
         if review
             && resume.get("inspectionNext").and_then(|next| next.get("kind")).and_then(Value::as_str) == Some("hidden-agent")

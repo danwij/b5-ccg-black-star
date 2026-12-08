@@ -766,6 +766,7 @@ fields
                     || (key == "specialistAction" && super::activation_options::darkness_shadow_transfer(ability))
                     || (key == "hiddenCardAction" && super::activation_options::refa_return_contingency(ability))
                     || (key == "contingencyInspectionTeeps" && super::activation_options::psi_spies_inspection(ability))
+                    || (key == "hiddenCardAction" && super::activation_options::trakis_guess_contingency(ability))
                     || (matches!(key.as_str(), "sponsorShadowWarCard" | "requireConvertedType" | "requireFactionEnhancement")
                         && super::activation_options::killing_us_sponsorship(ability))
                     || (key == "factionAttackWardRace" && super::activation_options::faction_attack_ward(ability))
@@ -1462,6 +1463,7 @@ fields
             }
             let label = if super::activation_options::refa_return_contingency(ability)
                 || super::activation_options::psi_spies_inspection(ability)
+                || super::activation_options::trakis_guess_contingency(ability)
             {
                 self.contingency_public_label(target)?
             } else {
@@ -1681,11 +1683,11 @@ fields
         let name = self.def(target)?.name.clone();
         let cards = vec![json!({"id": target.id, "key": target.secret_key, "generation": target.entry_generation})];
         self.log("chooser", &format!("Shown cards: {name}."), Some(actor))?;
-        self.prompt_support_inspection_review(actor, source_id, &cards, 0)
+        self.prompt_support_inspection_review(actor, source_id, &cards, 0, None)
     }
 
     // ts: Engine.promptHandInspection, zone "support" with no follow-up
-    pub(super) fn prompt_support_inspection_review(&mut self, actor: &str, source_id: &str, cards: &[Value], page: usize) -> EngineResult<()> {
+    pub(super) fn prompt_support_inspection_review(&mut self, actor: &str, source_id: &str, cards: &[Value], page: usize, next: Option<Value>) -> EngineResult<()> {
         if let Some(conflict) = self.current_resolving()?
             && conflict.card_instance_id.as_deref() == Some(source_id)
             && !cards.is_empty()
@@ -1706,7 +1708,7 @@ fields
             options.push(json!({"id":format!("page:{}", page + 1),"label":"Next cards"}));
         }
         options.push(json!({"id":"done","label":"Finished reviewing"}));
-        let choice = self.choice(
+        let mut choice = self.choice(
             json!({
                 "chooserSeat":actor,"kind":"hand-inspection","optional":false,"visibility":"chooser",
                 "prompt":format!("Review the shown contingency (page {} of {pages}). Tap a card to inspect it.", page + 1),
@@ -1715,6 +1717,9 @@ fields
             }),
             json_object(json!({"flow":"hand-inspection","sourceId":source_id,"cards":cards,"page":page,"zone":"support"}))?,
         )?;
+        if let Some(next) = next {
+            choice.resume.insert("inspectionNext".to_owned(), next)?;
+        }
         self.prompt(choice);
         Ok(())
     }
@@ -1818,6 +1823,151 @@ fields
         }));
         self.remove_instance(&source_id, ZoneName::Discard)?;
         self.begin_sponsor(actor, id, None)
+    }
+
+    // ts: Engine.hiddenSourceReady
+    fn hidden_source_ready(&self, actor: &str, source: &CardInstance, generation: Option<i64>) -> EngineResult<bool> {
+        Ok(generation.is_none_or(|generation| source.entry_generation == generation)
+            && source.controller_seat == actor
+            && self.in_play(source)
+            && !source.face_down
+            && !source.rotated
+            && ((!source.neutralized && source.neutralized_at_turn != Some(self.state.turn))
+                || self.leaders_world_theo_allowed(source)?)
+            && !self.host_text_blanked(source)?
+            && !self.action_banned(source, "activate:default")?
+            && self.can_rotate_card(source, actor, super::sponsor_sources::RotationPurpose::Cost)?)
+    }
+
+    // ts: Engine.commitHiddenCardAction
+    fn commit_hidden_card_action(&mut self, actor: &str, source_id: &str, influence_cost: f64) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        if !self.hidden_source_ready(actor, source, None)? {
+            return Err(EngineError::Rejected("That hidden-card action source cannot act.".to_owned()));
+        }
+        if self.payment_spendable(faction(&self.state, actor)?)? < influence_cost + self.host_rotate_influence_cost(source)? {
+            return Err(EngineError::Rejected("Not enough influence for this action.".to_owned()));
+        }
+        if let Some(error) = self.pay_influence(actor, influence_cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        self.begin_card_action(source_id, "activate:default")?;
+        self.rotate_for_cost(source_id, actor)
+    }
+
+    // ts: Engine.beginHiddenCardAction, guess-contingency
+    fn prompt_hidden_title_guess(&mut self, actor: &str, source_id: &str, target_id: Option<&str>) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let target = target_id.and_then(|id| self.state.instances.get(id));
+        let behavior = self.behavior(source)?;
+        let legal = match (behavior.as_deref().and_then(|behavior| super::action_options::activated_of(behavior)), target) {
+            (Some(activated), Some(target)) => self.hidden_source_ready(actor, source, None)?
+                && self.activation_target_legal(actor, source, super::activation_options::supported(activated)?, Some(target), Some(&target.id))?,
+            _ => false,
+        };
+        let Some(target) = target.filter(|_| legal) else {
+            return Err(EngineError::Rejected("That hidden-card action is not legal.".to_owned()));
+        };
+        let mut titles: Vec<String> = self.content.definitions()
+            .filter(|definition| definition.primary_type == CardType::Contingency)
+            .map(|definition| definition.name.clone())
+            .collect();
+        titles.sort();
+        titles.dedup();
+        let options: Vec<Value> = titles.iter().map(|title| json!({"id": title, "label": title})).collect();
+        let resume = json_object(json!({
+            "flow": "hidden-title-guess", "sourceId": source.id, "sourceGeneration": source.entry_generation,
+            "targetId": target.id, "targetGeneration": target.entry_generation, "targetKey": target.secret_key,
+        }))?;
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Guess the contingency's title before looking at it.",
+                "publicPrompt": format!("{} is guessing a contingency title.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            resume,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishHiddenTitleGuess
+    pub(super) fn finish_hidden_title_guess(&mut self, actor: &str, pending: &PendingChoice, title: &str) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source = self.state.instances.get(resume.get("sourceId").and_then(Value::as_str).unwrap_or_default());
+        let target = self.state.instances.get(resume.get("targetId").and_then(Value::as_str).unwrap_or_default());
+        let behavior = match source {
+            Some(source) => self.behavior(source)?,
+            None => None,
+        };
+        let activated = behavior.as_deref().and_then(|behavior| super::action_options::activated_of(behavior));
+        let legal = match (source, activated, target) {
+            (Some(source), Some(activated), Some(target)) => {
+                self.hidden_source_ready(actor, source, resume.get("sourceGeneration").and_then(Value::as_i64))?
+                    && activated.hidden_card_action == Some(crate::model::ActivatedBehaviorHiddenCardAction::GuessContingency)
+                    && Some(target.entry_generation) == resume.get("targetGeneration").and_then(Value::as_i64)
+                    && Some(target.secret_key.as_str()) == resume.get("targetKey").and_then(Value::as_str)
+                    && self.activation_target_legal(actor, source, super::activation_options::supported(activated)?, Some(target), Some(&target.id))?
+                    && self.content.definitions()
+                        .any(|definition| definition.primary_type == CardType::Contingency && definition.name == title)
+            }
+            _ => false,
+        };
+        let (Some(source), Some(activated), Some(target)) = (source, activated, target) else {
+            return Err(EngineError::Rejected("That title guess is no longer legal.".to_owned()));
+        };
+        if !legal {
+            return Err(EngineError::Rejected("That title guess is no longer legal.".to_owned()));
+        }
+        let host = target.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
+        let discard = match host {
+            Some(host) => self.loyal_to(host, Some("Centauri"))? || faction(&self.state, &host.controller_seat)?.race == "Centauri",
+            None => false,
+        };
+        let next = json!({
+            "kind": "guess-result", "targetId": target.id, "targetGeneration": target.entry_generation,
+            "targetKey": target.secret_key, "correct": self.def(target)?.name == title, "discard": discard,
+            "deckSeat": target.controller_seat,
+        });
+        let influence_cost = activated.influence_cost.map_or(0.0, |cost| cost.0);
+        let (source_id, target_id) = (source.id.clone(), target.id.clone());
+        self.commit_hidden_card_action(actor, &source_id, influence_cost)?;
+        self.log("public", &format!("{} guesses {title}.", self.name(actor)), None)?;
+        self.begin_support_inspection(actor, &source_id, &target_id)?;
+        if let Some(pending) = self.state.pending.as_mut() {
+            pending.resume.insert("inspectionNext".to_owned(), next)?;
+        }
+        self.note_chance(actor, true)?;
+        if self.state.pending.is_some() {
+            self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)
+        } else {
+            self.after_action(actor, true)
+        }
+    }
+
+    // ts: Engine.finishGuessedContingency
+    pub(super) fn finish_guessed_contingency(&mut self, next: &Value) -> EngineResult<()> {
+        let Some(target) = next.get("targetId").and_then(Value::as_str).and_then(|id| self.state.instances.get(id)) else {
+            return Ok(());
+        };
+        if Some(target.entry_generation) != next.get("targetGeneration").and_then(Value::as_i64)
+            || Some(target.secret_key.as_str()) != next.get("targetKey").and_then(Value::as_str)
+            || !self.in_play(target)
+        {
+            return Ok(());
+        }
+        let id = target.id.clone();
+        if next.get("correct").and_then(Value::as_bool) != Some(true) {
+            self.instance_mut(&id)?.face_down = true;
+            return Ok(());
+        }
+        if next.get("discard").and_then(Value::as_bool) == Some(true) {
+            return self.remove_instance(&id, ZoneName::Discard);
+        }
+        let seat = next.get("deckSeat").and_then(Value::as_str).unwrap_or_default().to_owned();
+        self.top_deck_entry(&id, &seat)?;
+        self.shuffle_owned_deck(&seat, "guessed-contingency")
     }
 
     // ts: Engine.topDeckEntry
@@ -2124,6 +2274,9 @@ fields
             } else {
                 self.prompt_watch_restoration(actor,instance_id,target)
             };
+        }
+        if super::activation_options::trakis_guess_contingency(activated) {
+            return self.prompt_hidden_title_guess(actor, instance_id, target_id);
         }
         if super::activation_options::psi_spies_inspection(activated) {
             return self.prompt_contingency_teep_cost(actor, instance_id, target_id);
