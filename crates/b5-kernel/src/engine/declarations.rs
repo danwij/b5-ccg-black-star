@@ -2029,6 +2029,8 @@ impl Engine {
                     | "enhance-faction"
                     | "name-vorlon-order"
                     | "sponsor-investment"
+                    | "shadow-upgrade-purge"
+                    | "dissent-upkeep"
                     | "sponsor-location-discount"
                     | "attach-contingency"
                     | "sponsor-enhancement-host"
@@ -2348,6 +2350,9 @@ impl Engine {
         }
         if flow == Some("crusade-pile") {
             return self.finish_crusade_pile(actor, &pending.resume, option_ids);
+        }
+        if flow == Some("dissent-upkeep") {
+            return self.finish_dissent_upkeep(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("ordered-discard-ready") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -2961,7 +2966,7 @@ impl Engine {
         }
         if matches!(
             flow,
-            Some("sponsor-pick" | "sponsor-destination" | "enhance-faction" | "name-vorlon-order" | "sponsor-investment" | "sponsor-location-discount")
+            Some("sponsor-pick" | "sponsor-destination" | "enhance-faction" | "name-vorlon-order" | "sponsor-investment" | "shadow-upgrade-purge" | "sponsor-location-discount")
         ) {
             let resume: Map<String, Value> = pending
                 .resume

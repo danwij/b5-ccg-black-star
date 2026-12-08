@@ -169,7 +169,7 @@ impl Engine {
     }
 
     // ts: Engine.markCostSources, with purgePaymentHolders and purgePaymentAvailable
-    fn mark_cost_sources(&self, actor: &str, mark: MarkName) -> EngineResult<Vec<String>> {
+    pub(super) fn mark_cost_sources(&self, actor: &str, mark: MarkName) -> EngineResult<Vec<String>> {
         if self.purge_mark_blocked(mark)? {
             return Ok(Vec::new());
         }

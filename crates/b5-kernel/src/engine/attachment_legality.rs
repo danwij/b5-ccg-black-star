@@ -1,12 +1,10 @@
 //! Whether an enhancement may attach to a card (`Engine.enhancementAttachmentLegal` and
 //! `Engine.enhancementHostLegal`, gameplay spine milestone 24).
-//!
-//! A shadow-tech attachment from hand that passes the cheap refusals is `Unsupported`.
 
 use super::{
     Engine,
     blanking::unstuck_placeholder,
-    error::{EngineError, EngineResult},
+    error::EngineResult,
     helpers::{controlled, faction},
     participation::ABILITIES,
     sponsor_costs::js_name,
@@ -89,12 +87,13 @@ impl Engine {
             if host.controller_seat != source.controller_seat
                 || definition.printed_cost.is_none()
                 || definition.undefined_influence_cost == Some(true)
+                || self.play_shadow_influence(&source.controller_seat, source)?
+                    <= self.reader().current_ability(host, &definition, crate::model::AbilityName::Military)?
+                // ts: Engine.upgradeMarkHolders
+                || self.mark_cost_sources(&source.controller_seat, MarkName::Shadow)?.is_empty()
             {
                 return Ok(false);
             }
-            return Err(EngineError::Unsupported(
-                "enhancementAttachmentLegal: shadow-tech from hand",
-            ));
         }
         if flag(effect.personal_crusade)
             && (host.rotated

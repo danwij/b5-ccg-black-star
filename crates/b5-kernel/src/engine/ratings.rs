@@ -193,6 +193,100 @@ impl Engine {
         self.remove_instance(source_id, ZoneName::Discard)
     }
 
+    /// The enhancements and aftermaths in play on a card.
+    fn tunnel_attachments(&self, card_id: &str) -> EngineResult<Vec<String>> {
+        let mut attached = Vec::new();
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() == Some(card_id)
+                && self.in_play(card)
+                && match card.converted_card_type {
+                    Some(converted) => converted != EnhancementOrContingencyOrAftermath::Contingency,
+                    None => matches!(self.def(card)?.primary_type, CardType::Enhancement | CardType::Aftermath),
+                }
+            {
+                attached.push(card.id.clone());
+            }
+        }
+        Ok(attached)
+    }
+
+    // ts: Engine.omenBeforeDiscard
+    /// A face-down Tunnel may move cards attached to a discarded character to its own host.
+    pub(super) fn omen_before_discard(&mut self, card_id: &str) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character {
+            return Ok(());
+        }
+        let (controller, generation) = (card.controller_seat.clone(), card.entry_generation);
+        for source_id in self.omen_sources(ContinuityCardPolicy::Tunnel)? {
+            let source = self.instance(&source_id)?;
+            let Some(host) = self.contingency_host_live(source).filter(|host| host.id != card_id) else {
+                continue;
+            };
+            if source.controller_seat != controller {
+                continue;
+            }
+            let (host_id, host_generation) = (host.id.clone(), host.entry_generation);
+            let definition = self.def(host)?;
+            let psi = self.reader().current_ability(host, &definition, crate::model::AbilityName::Psi)?;
+            let capacity = safe_integer((psi / 4.0).floor(), "omenBeforeDiscard")?;
+            if capacity <= 0 || self.tunnel_attachments(card_id)?.is_empty() {
+                continue;
+            }
+            let key = vec![
+                json!(card_id), json!(generation), json!(host_id), json!(host_generation), json!(self.state.turn),
+            ];
+            let options = vec![
+                json!({"id": "decline", "label": "Do not transfer attached cards"}),
+                json!({"id": "reveal", "label": format!("Reveal and transfer up to {capacity} attached cards")}),
+            ];
+            let answer =
+                self.continuity_rule_decision(&controller, &source_id, "omen-tunnel", key.clone(), options, false)?;
+            if answer.as_deref() != Some("reveal") {
+                continue;
+            }
+            self.omen_reveal(&source_id)?;
+            for step in 0..capacity {
+                let candidates = self.tunnel_attachments(card_id)?;
+                if candidates.is_empty() {
+                    break;
+                }
+                let mut options = vec![json!({"id": "done", "label": "Finish transferring"})];
+                for id in &candidates {
+                    options.push(json!({"id": id, "label": self.def(self.instance(id)?)?.name}));
+                }
+                let mut parts = key.clone();
+                parts.push(json!(step));
+                let answer = self.continuity_rule_decision(
+                    &controller, &source_id, "omen-tunnel-transfer", parts, options, false,
+                )?;
+                let Some(moved) = answer.filter(|id| !id.is_empty() && id != "done") else {
+                    break;
+                };
+                if !candidates.contains(&moved) {
+                    return Err(EngineError::Rejected(
+                        "Choose a currently attached aftermath or enhancement.".to_owned(),
+                    ));
+                }
+                self.attach_with_mark_gain(&moved, &host_id)?;
+                let host_generation = self.instance(&host_id)?.entry_generation;
+                let moved = self.instance_mut(&moved)?;
+                if let Some(selection) = moved.host_ability_selection.as_mut() {
+                    selection.host_generation = host_generation;
+                }
+                if let Some(snapshot) = moved.host_ability_snapshot.as_mut() {
+                    snapshot.host_generation = host_generation;
+                }
+                if let Some(control) = moved.aftermath_control.as_mut() {
+                    control.host_generation = host_generation;
+                }
+            }
+            // Each seat reveals at most one, and only this controller qualifies.
+            return Ok(());
+        }
+        Ok(())
+    }
+
     // ts: Engine.omenBeforeGain
     /// Outfoxed may cancel an influence increase from an event, contingency or non-race agenda
     /// outside a conflict; the amount accepted, 0 when cancelled.

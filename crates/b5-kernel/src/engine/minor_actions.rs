@@ -1784,7 +1784,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaSponsorQualified
-    fn agenda_sponsor_qualified(&self, instance_id: &str) -> EngineResult<bool> {
+    pub(super) fn agenda_sponsor_qualified(&self, instance_id: &str) -> EngineResult<bool> {
         let mut card = self.instance(instance_id)?.clone();
         let seat = faction(&self.state, &card.controller_seat)?;
         card.zone = ZoneName::Hand;
