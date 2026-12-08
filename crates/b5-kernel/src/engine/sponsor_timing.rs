@@ -155,8 +155,7 @@ impl Engine {
             self.state.initiative.clone()
         };
         let Some(highest) = order.into_iter()
-            .filter(|id| active_factions(&self.state).any(|seat| &seat.seat_id == id))
-            .next_back()
+            .rfind(|id| active_factions(&self.state).any(|seat| &seat.seat_id == id))
         else {
             return Ok(false);
         };
@@ -199,8 +198,7 @@ impl Engine {
         let targets = self.faction_enhancement_targets(self.instance(&source_id)?)?;
         if pending.flow() == Some("calling-shots") {
             let last = self.state.initiative.iter()
-                .filter(|id| active_factions(&self.state).any(|seat| &seat.seat_id == *id))
-                .next_back();
+                .rfind(|id| active_factions(&self.state).any(|seat| &seat.seat_id == *id));
             if self.state.phase != PhaseName::Action
                 || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
                 || last.map(String::as_str) != Some(actor)

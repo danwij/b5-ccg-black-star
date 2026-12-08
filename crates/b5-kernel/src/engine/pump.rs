@@ -2265,7 +2265,9 @@ impl Engine {
             }))?;
             let index = self.state.conflicts.iter().position(|c| c.id == option)
                 .ok_or(EngineError::Invariant("mandatory-fleet-opposition: the conflict"))?;
-            self.state.conflicts[index].commitments.push(commitment);
+            self.state.conflicts.get_mut(index)
+                .ok_or(EngineError::Invariant("mandatory-fleet-opposition: the conflict"))?
+                .commitments.push(commitment);
             self.apply_participation_entry(index, &id, true, Some(crate::model::CommitmentRole::Oppose))?;
             self.join_fleet_leaders(index, &id)?;
         }
