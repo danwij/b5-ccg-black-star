@@ -834,6 +834,201 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.promptResolutionService
+    fn prompt_resolution_service(&mut self) -> EngineResult<bool> {
+        if self.pending_flow() == Some("resolution-service") || self.state.phase != PhaseName::Resolution {
+            return Ok(false);
+        }
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let source = self.instance(&id)?;
+            let kind = self.behavior(source)?
+                .and_then(|behavior| behavior.aftermath.as_ref().map(|aftermath| serde_json::to_value(aftermath.recovery_service)))
+                .transpose()
+                .map_err(|_| EngineError::Invariant("promptResolutionService: a recovery service"))?;
+            let kind = kind.as_ref().and_then(Value::as_str).unwrap_or_default().to_owned();
+            if kind != "refusal" && kind != "reparations" || !self.in_play(source) || source.face_down {
+                continue;
+            }
+            if source.recovery_data.is_none() {
+                self.instance_mut(&id)?.recovery_data = Some(Box::new(literal(json!({}))?));
+            }
+            let source = self.instance(&id)?;
+            let count = i64::try_from(self.state.operations.len())
+                .map_err(|_| EngineError::Invariant("promptResolutionService: the operation count"))?;
+            if kind == "reparations" {
+                let start = source.recovery_data.as_ref().and_then(|data| data.after_operation_index).unwrap_or(count);
+                if self.host_text_blanked(source)? {
+                    if let Some(data) = self.instance_mut(&id)?.recovery_data.as_mut() {
+                        data.after_operation_index = Some(count);
+                    }
+                    continue;
+                }
+                let target = self.faction_enhancement_targets(source)?.into_iter().next();
+                let start = usize::try_from(start).unwrap_or(0);
+                let found = self.state.operations.iter().enumerate().skip(start).find(|(_, op)| {
+                    op.kind == crate::model::OperationKind::GainInfluence
+                        && !op.reversed
+                        && op.amount >= 2
+                        && Some(&op.seat_id) == target.as_ref()
+                        && op.effect_turn == Some(self.state.turn)
+                        && op.effect_phase == Some(PhaseName::Resolution)
+                }).map(|(index, op)| (index, op.id.clone()));
+                let after = match found.as_ref() {
+                    Some((index, _)) => i64::try_from(index + 1)
+                        .map_err(|_| EngineError::Invariant("promptResolutionService: the operation index"))?,
+                    None => count,
+                };
+                if let Some(data) = self.instance_mut(&id)?.recovery_data.as_mut() {
+                    data.after_operation_index = Some(after);
+                }
+                let Some((_, operation)) = found else { continue };
+                let mut extra = serde_json::Map::new();
+                extra.insert("operationId".to_owned(), json!(operation));
+                if let Some(target) = target {
+                    extra.insert("targetSeat".to_owned(), json!(target));
+                }
+                let options = vec![json!({"id": "use", "label": "Discard Reparations and transfer one influence"})];
+                self.prompt_resolution_reaction(&id, &kind, options, extra)?;
+                return Ok(true);
+            }
+            if self.host_text_blanked(source)?
+                || source.recovery_data.as_ref().is_some_and(|data| data.turn == Some(self.state.turn))
+            {
+                continue;
+            }
+            let turn = self.state.turn;
+            let conflict = self.state.conflicts.iter().find(|c| {
+                c.status == ConflictStateStatus::Resolved
+                    && c.resolved_turn.or(c.initiated_turn).or(c.declared_turn).unwrap_or(turn) == turn
+                    && c.won == Some(true)
+                    && c.initiator_seat == source.controller_seat
+                    && c.card_instance_id.as_deref().is_some_and(|card| !card.is_empty())
+                    && source.effect_counters.as_ref()
+                        .and_then(|counters| counters.get(&format!("refusal:{}", c.id)))
+                        .is_none_or(|n| *n == 0)
+            }).map(|c| c.id.clone());
+            let Some(conflict) = conflict else { continue };
+            self.instance_mut(&id)?.effect_counters.get_or_insert_default().insert(format!("refusal:{conflict}"), 1)?;
+            let controller = self.instance(&id)?.controller_seat.clone();
+            let mut options = Vec::new();
+            let mut entries = serde_json::Map::new();
+            for card in self.refusal_victims(&controller)? {
+                options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+                entries.insert(card.id.clone(), json!(card.entry_generation));
+            }
+            if options.is_empty() {
+                continue;
+            }
+            let mut extra = serde_json::Map::new();
+            extra.insert("conflictId".to_owned(), json!(conflict));
+            extra.insert("entries".to_owned(), Value::Object(entries));
+            self.prompt_resolution_reaction(&id, &kind, options, extra)?;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.refusalVictims
+    fn refusal_victims(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref();
+        let mut victims = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if card.zone == ZoneName::InnerCircle
+                && self.def(card)?.primary_type == crate::model::CardType::Character
+                && Some(card.id.as_str()) != ambassador
+            {
+                victims.push(card);
+            }
+        }
+        Ok(victims)
+    }
+
+    // ts: Engine.promptResolutionReaction
+    fn prompt_resolution_reaction(
+        &mut self, source_id: &str, kind: &str, options: Vec<Value>, extra: serde_json::Map<String, Value>,
+    ) -> EngineResult<()> {
+        let prior = self.state.pending.take();
+        let source = self.instance(source_id)?;
+        let controller = source.controller_seat.clone();
+        let generation = source.entry_generation;
+        let name = self.def(source)?.name.clone();
+        let mut all = vec![json!({"id": "decline", "label": "Decline"})];
+        all.extend(options);
+        let mut resume = serde_json::Map::new();
+        resume.insert("flow".to_owned(), json!("resolution-service"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("kind".to_owned(), json!(kind));
+        resume.insert("priorPending".to_owned(), json!(prior));
+        resume.extend(extra);
+        let prompt = if kind == "refusal" {
+            "Discard an Inner Circle character to prevent victory checks this turn?"
+        } else {
+            "Discard Reparations to transfer one influence?"
+        };
+        let choice = self.choice(json!({
+            "questionSourceId": source_id, "chooserSeat": controller, "kind": "list", "optional": false,
+            "visibility": "public", "prompt": prompt,
+            "publicPrompt": format!("{} is resolving {name}.", self.name(&controller)),
+            "options": all, "min": 1, "max": 1,
+        }), literal(Value::Object(resume))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishResolutionService
+    pub(super) fn finish_resolution_service(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source_id = text("sourceId");
+        let live = match self.state.instances.get(&source_id) {
+            Some(source) => resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+                && source.controller_seat == actor && self.in_play(source) && !self.host_text_blanked(source)?,
+            None => false,
+        };
+        if !live {
+            return Err(EngineError::Rejected("The aftermath entry changed.".to_owned()));
+        }
+        if option != "decline" {
+            if text("kind") == "reparations" {
+                let operation = text("operationId");
+                if !self.state.operations.iter().any(|o| {
+                    o.id == operation && o.kind == crate::model::OperationKind::GainInfluence && !o.reversed && o.amount >= 2
+                }) {
+                    return Err(EngineError::Rejected("The influence gain changed.".to_owned()));
+                }
+                self.remove_instance(&source_id, ZoneName::Discard)?;
+                if self.instance(&source_id)?.zone == ZoneName::Discard {
+                    let donor = text("targetSeat");
+                    // transferInfluence returns its error instead of throwing; the answer ignores it.
+                    if faction(&self.state, &donor)?.influence_rating as f64 - 1.0 >= 3.0 {
+                        self.transfer_rating(&donor, actor, 1.0, None)?;
+                    }
+                }
+            } else {
+                let entry = resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+                let found = self.refusal_victims(actor)?.iter()
+                    .any(|card| card.id == option && Some(card.entry_generation) == entry);
+                let source = self.instance(&source_id)?;
+                if !found || source.recovery_data.as_ref().is_some_and(|data| data.turn == Some(self.state.turn)) {
+                    return Err(EngineError::Rejected("That sacrifice is unavailable.".to_owned()));
+                }
+                self.remove_instance(option, ZoneName::Discard)?;
+                if !self.in_play(self.instance(option)?) {
+                    self.instance_mut(&source_id)?.recovery_data =
+                        Some(Box::new(literal(json!({"turn": self.state.turn}))?));
+                    let rule = literal(json!({"op": "turnRule", "kind": "no-victory-checks"}))?;
+                    self.apply_ops(actor, &source_id, &[rule], &[])?;
+                    let next = crate::model::JsNumber((self.state.turn + 1) as f64);
+                    self.state.shadow_war_bans.get_or_insert_default().push(next);
+                }
+            }
+        }
+        self.state.pending = literal(resume.get("priorPending").cloned().unwrap_or(Value::Null))?;
+        Ok(())
+    }
+
     /// One pass of the pump loop up to the pending-choice check. `Ok(true)` stops the pump.
     // ts: Engine.continueGroupReadying
     pub(super) fn continue_group_readying(&mut self) -> EngineResult<()> {
@@ -909,24 +1104,8 @@ impl Engine {
         }
         let continuing = self.state.damage_command_continuation.is_some()
             || self.state.discard_command_continuation.is_some();
-        // ts: Engine.promptResolutionService
-        // Only a face-up refusal or reparations source in play can prompt or record anything.
-        if !continuing
-            && self.state.attack_damage_batch.is_none()
-            && self.pending_flow() != Some("resolution-service")
-            && self.state.phase == PhaseName::Resolution
-        {
-            for source in self.state.instances.values() {
-                let serves = self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.aftermath.as_ref().is_some_and(|aftermath| {
-                        serde_json::to_value(aftermath.recovery_service)
-                            .is_ok_and(|kind| kind == "refusal" || kind == "reparations")
-                    })
-                });
-                if serves && self.in_play(source) && !source.face_down {
-                    return unsupported("promptResolutionService");
-                }
-            }
+        if !continuing && self.state.attack_damage_batch.is_none() && self.prompt_resolution_service()? {
+            return Ok(true);
         }
         // ts: Engine.promptInfluenceLossResponse
         if !continuing {
