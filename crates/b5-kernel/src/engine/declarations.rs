@@ -2073,6 +2073,7 @@ impl Engine {
                     | "combat-return-ability"
                     | "conquest-response"
                     | "eye-resolution"
+                    | "ngrath-service"
                     | "fleet-mode"
                     | "gestalt-allocation"
                     | "mage-attack-reaction"
@@ -2886,6 +2887,9 @@ impl Engine {
         }
         if flow == Some("jacob-version") {
             return self.finish_jacob_search(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("ngrath-service") {
+            return self.finish_ngrath(actor, first, pending);
         }
         if flow == Some("eye-resolution") {
             return self.finish_eye_resolution(actor, first, pending);

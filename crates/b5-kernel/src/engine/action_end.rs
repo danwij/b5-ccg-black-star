@@ -18,6 +18,11 @@ fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
 }
 
+/// `/^Mercenary[.]?$/i`
+fn mercenary_trait(name: &str) -> bool {
+    name.eq_ignore_ascii_case("Mercenary") || name.eq_ignore_ascii_case("Mercenary.")
+}
+
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
     if condition { unsupported(path) } else { Ok(()) }
 }
@@ -50,7 +55,9 @@ impl Engine {
     pub(crate) fn end_action(&mut self) -> EngineResult<()> {
         self.settle_ongoing_duties()?;
         self.collective_heal()?;
-        self.prompt_ngrath_guard()?;
+        if self.prompt_ngrath()? {
+            return Ok(());
+        }
         let (winner, tie) = self.highest_bid()?;
         if tie {
             self.state.mercenary_tie = true;
@@ -70,18 +77,165 @@ impl Engine {
         if self.state.pending.is_some() || !self.state.response_queue.is_empty() {
             return Ok(());
         }
-        self.prompt_ngrath_guard()?;
+        if self.prompt_ngrath()? {
+            return Ok(());
+        }
         self.begin_resolution()
     }
 
-    /// `promptNGrath`: only an N'Grath service in play prompts.
-    fn prompt_ngrath_guard(&self) -> EngineResult<()> {
-        self.refuse_in_play("promptNGrath", |_, behavior| {
-            behavior
-                .character
-                .as_ref()
+    /// An in-play N'Grath service source with a bold Mercenary trait and readable text.
+    fn ngrath_source(&self, source: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(source)
+            && self.behavior(source)?.as_deref().and_then(|behavior| behavior.character.as_ref())
                 .is_some_and(|character| named(character.recovery_service, "n-grath"))
+            && self.effective_bold_traits(source)?.iter().any(|t| mercenary_trait(t))
+            && !self.host_text_blanked(source)?)
+    }
+
+    /// `activeFactions(...).map(bid).sort((a,b)=>b.amount-a.amount)`: a stable descending sort.
+    fn ngrath_bids(&self, source_id: &str) -> Vec<(String, i64)> {
+        let mut bids: Vec<(String, i64)> = active_factions(&self.state)
+            .map(|seat| (seat.seat_id.clone(), seat.mercenary_bids.get(source_id).copied().unwrap_or(0)))
+            .collect();
+        bids.sort_by(|a, b| b.1.cmp(&a.1));
+        bids
+    }
+
+    fn ngrath_used(&self, source: &CardInstance) -> bool {
+        self.state.mercenary_service_uses.iter().flatten().any(|entry| {
+            entry.id == source.id && entry.generation == source.entry_generation && entry.turn == self.state.turn
         })
+    }
+
+    fn mark_ngrath_used(&mut self, source_id: &str, generation: i64) {
+        let turn = self.state.turn;
+        self.state.mercenary_service_uses.get_or_insert_with(Vec::new)
+            .push(crate::model::IdGenerationTurn { id: source_id.to_owned(), generation, turn });
+    }
+
+    // ts: Engine.ngrathRoles
+    fn ngrath_roles(&mut self, actor: &str, source_id: &str) -> EngineResult<Vec<serde_json::Value>> {
+        let source = self.instance(source_id)?;
+        if !self.in_play(source) || source.rotated || source.neutralized
+            || source.neutralized_at_turn == Some(self.state.turn)
+            || !self.effective_bold_traits(source)?.iter().any(|t| mercenary_trait(t))
+        {
+            return Ok(Vec::new());
+        }
+        let owner = source.controller_seat.clone();
+        let grant = super::participation_grant::ParticipationGrant::new(
+            actor, &owner, super::participation_grant::GrantCount::Director, false,
+        );
+        self.with_participation_grant(Some(grant), |engine| {
+            let source = engine.instance(source_id)?;
+            let mut roles = Vec::new();
+            for conflict in &engine.state.conflicts {
+                if conflict.status != crate::model::ConflictStateStatus::Initiated {
+                    continue;
+                }
+                let sides: &[(crate::model::SupportOrOppose, &str)] = if conflict.multi_side {
+                    &[(crate::model::SupportOrOppose::Support, "support")]
+                } else {
+                    &[(crate::model::SupportOrOppose::Support, "support"), (crate::model::SupportOrOppose::Oppose, "oppose")]
+                };
+                for &(role, name) in sides {
+                    if engine.can_participate(source, conflict, role, &source.controller_seat)? {
+                        roles.push(json!({
+                            "id": format!("{name}|{}", conflict.id),
+                            "label": format!("{name} {}", engine.conflict_title(conflict, actor)?),
+                        }));
+                    }
+                }
+            }
+            Ok(roles)
+        })
+    }
+
+    // ts: Engine.promptNGrath
+    fn prompt_ngrath(&mut self) -> EngineResult<bool> {
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let source = self.instance(&id)?;
+            if !self.ngrath_source(source)? || self.ngrath_used(source) {
+                continue;
+            }
+            let generation = source.entry_generation;
+            let bids = self.ngrath_bids(&id);
+            let Some((actor, top)) = bids.first().cloned().filter(|(_, amount)| *amount != 0) else {
+                continue;
+            };
+            if bids.get(1).is_some_and(|(_, amount)| *amount == top) {
+                self.mark_ngrath_used(&id, generation);
+                self.state.mercenary_tie = true;
+                self.log("public", "N'Grath bids tied; the mercenary remains unused (D06).", None)?;
+                continue;
+            }
+            self.state.phase = PhaseName::Action;
+            self.state.substep = "mercenary".to_owned();
+            let index = self.turn_order().iter().position(|seat| *seat == actor);
+            self.state.cursor = match index {
+                Some(index) => i64::try_from(index).map_err(|_| EngineError::Invariant("a turn order index"))?,
+                None => -1,
+            };
+            let mut options = vec![json!({"id": "pass", "label": "Do not use N'Grath"})];
+            options.extend(self.ngrath_roles(&actor, &id)?);
+            let mut resume = serde_json::Map::new();
+            resume.insert("flow".to_owned(), json!("ngrath-service"));
+            resume.insert("sourceId".to_owned(), json!(id));
+            resume.insert("generation".to_owned(), json!(generation));
+            resume.insert("turn".to_owned(), json!(self.state.turn));
+            let choice = self.choice(json!({
+                "questionSourceId": id, "chooserSeat": actor, "kind": "list", "optional": true, "visibility": "public",
+                "prompt": "Direct N'Grath to support or oppose one conflict.",
+                "publicPrompt": format!("{} won the bid for N'Grath.", self.name(&actor)),
+                "options": options, "min": 1, "max": 1,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.finishNGrath
+    pub(crate) fn finish_ngrath(
+        &mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let changed = || EngineError::Rejected("That mercenary entry changed.".to_owned());
+        let id = resume.get("sourceId").and_then(serde_json::Value::as_str).ok_or_else(changed)?.to_owned();
+        let source = self.state.instances.get(&id).ok_or_else(changed)?;
+        if resume.get("generation").and_then(serde_json::Value::as_i64) != Some(source.entry_generation)
+            || resume.get("turn").and_then(serde_json::Value::as_i64) != Some(self.state.turn)
+            || !self.behavior(source)?.as_deref().and_then(|behavior| behavior.character.as_ref())
+                .is_some_and(|character| named(character.recovery_service, "n-grath"))
+            || !self.effective_bold_traits(source)?.iter().any(|t| mercenary_trait(t))
+            || self.host_text_blanked(source)?
+        {
+            return Err(changed());
+        }
+        let generation = source.entry_generation;
+        let bids = self.ngrath_bids(&id);
+        let unique = bids.first().is_some_and(|(seat, amount)| seat == actor && *amount != 0
+            && bids.get(1).is_none_or(|(_, second)| second != amount));
+        if !unique || self.ngrath_used(source) {
+            return Err(EngineError::Rejected("That mercenary bid is no longer the unique winner.".to_owned()));
+        }
+        if option != "pass"
+            && !self.ngrath_roles(actor, &id)?.iter().any(|role| role.get("id").and_then(serde_json::Value::as_str) == Some(option))
+        {
+            return Err(EngineError::Rejected("Choose a legal support or opposition action.".to_owned()));
+        }
+        self.mark_ngrath_used(&id, generation);
+        if option == "pass" {
+            return self.after_mercenary();
+        }
+        let (role, conflict_id) = option.split_once('|').unwrap_or((option, ""));
+        let owner = self.instance(&id)?.controller_seat.clone();
+        let grant = super::participation_grant::ParticipationGrant::new(
+            actor, &owner, super::participation_grant::GrantCount::Director, false,
+        );
+        let participation = format!("{role}:{id}:{conflict_id}");
+        self.with_participation_grant(Some(grant), |engine| engine.participate(actor, &participation))
     }
 
     // ts: Engine.collectiveHeal
