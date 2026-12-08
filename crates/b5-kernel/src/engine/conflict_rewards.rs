@@ -6151,6 +6151,8 @@ impl Engine {
                 self.adjust_all_tensions(actor, toward, amount()?)
             }
             "offerDiscardedConflict" => self.offer_discarded_conflict(source_id),
+            "returnTopFleetToHand" => self.return_top_fleet_to_hand(actor, op),
+            "clearSuppressionUntilEot" => self.clear_suppression_until_eot(actor, source_id, targets),
             other => {
                 if self.apply_simple_reward_op(actor, source_id, other, op, targets)?
                     || self.apply_combat_reward_op(actor, source_id, op, targets)?
@@ -8222,7 +8224,7 @@ impl Engine {
 
     // ts: Engine.grantActionEffect
     /// `false` when the source has no card action to bind the grant to.
-    fn grant_action_effect(
+    pub(crate) fn grant_action_effect(
         &mut self,
         source_id: &str,
         target_id: &str,

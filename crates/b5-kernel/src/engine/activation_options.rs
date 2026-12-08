@@ -114,7 +114,9 @@ const SUPPORTED_KEYS: [&str; 82] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 64] = [
+const SUPPORTED_OPS: [&str; 66] = [
+    "returnTopFleetToHand",
+    "clearSuppressionUntilEot",
     "grantSpecialAttack",
     "readyWithdrawHost",
     "discardHalfTargetHand",
@@ -1224,8 +1226,10 @@ pub(super) fn lyndisty_recent_damage(ability: &ActivatedBehavior) -> bool {
 }
 
 pub(super) fn black_omega_resistance(ability: &ActivatedBehavior) -> bool {
-    ability.rotate && ability.target == ActivatedBehaviorTarget::Fleet
-        && ability.target_attached_host == Some(true) && ability.fleet_target_any_faction == Some(true)
+    // Valarius's shared copy targets nothing (calculateCardBehavior's sharedOmega)
+    ability.rotate && (ability.target == ActivatedBehaviorTarget::Fleet && ability.target_attached_host == Some(true)
+            || ability.target == ActivatedBehaviorTarget::NoneValue && ability.target_attached_host == Some(false))
+        && ability.fleet_target_any_faction == Some(true)
         && ability.validate_targets == Some(true)
         && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object99(op)] if op.amount.0 == 2.0)
 }

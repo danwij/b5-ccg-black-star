@@ -810,7 +810,7 @@ impl Engine {
     }
 
     // ts: Engine.sharedEnhancementHosts
-    fn shared_enhancement_hosts(&self, source: &CardInstance) -> EngineResult<Vec<String>> {
+    pub(crate) fn shared_enhancement_hosts(&self, source: &CardInstance) -> EngineResult<Vec<String>> {
         let grant = source
             .valarius_faction
             .as_ref()

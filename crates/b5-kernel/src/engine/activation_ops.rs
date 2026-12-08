@@ -56,6 +56,61 @@ fn explicit_vorlon_requirement(text: &str) -> bool {
 }
 
 impl Engine {
+    // ts: Engine.applyOps, the returnTopFleetToHand op
+    pub(crate) fn return_top_fleet_to_hand(&mut self, actor: &str, op: &Value) -> EngineResult<()> {
+        self.reconcile_discard_ledger()?;
+        let race = op.get("race").and_then(Value::as_str);
+        let mut fleet = None;
+        for id in self.checked_discard_pile(actor, &[])? {
+            let card = self.state.instances.get(&id)
+                .ok_or(EngineError::Invariant("returnTopFleetToHand: a discarded card"))?;
+            if self.def(card)?.primary_type == CardType::Fleet && self.loyal_to(card, race)? {
+                fleet = Some(id);
+                break;
+            }
+        }
+        let fleet = fleet.ok_or_else(|| EngineError::Rejected("There is no matching fleet in your discard pile.".to_owned()))?;
+        self.move_zone(&fleet, ZoneName::Hand)?;
+        self.instance_mut(&fleet)?.face_down = true;
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, the clearSuppressionUntilEot op
+    pub(crate) fn clear_suppression_until_eot(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let location = targets.first().and_then(|id| self.state.instances.get(id))
+            .filter(|card| self.def(card).is_ok_and(|definition| definition.primary_type == CardType::Location))
+            .map(|card| card.id.clone())
+            .ok_or_else(|| EngineError::Rejected("Choose a captured location.".to_owned()))?;
+        // ts: grantActionEffect(source, location, "clearSuppression"), amount undefined
+        let target = self.instance(&location)?;
+        let granted = if !self.effect_source_applies(self.instance(source_id)?, target, None, &[])? {
+            true
+        } else if let Some(action_id) = self.ongoing_action_id(source_id)? {
+            let grant = crate::model::ActionGrant {
+                action_id,
+                target_id: location.clone(),
+                generation: target.entry_generation,
+                turn: self.state.turn,
+                kind: crate::model::ActionGrantKind::ClearSuppression,
+                sustain_action_id: None,
+                amount: None,
+                ability: None,
+                seat_id: None,
+            };
+            self.state.action_grants.get_or_insert_default().push(grant);
+            true
+        } else {
+            false
+        };
+        if !granted {
+            let card = self.instance_mut(&location)?;
+            card.suppressed = false;
+            card.suppression_cleared_until_eot = true;
+        }
+        let name = self.def(self.instance(&location)?)?.name.clone();
+        let summary = format!("{} may use {}'s effect text this turn.", self.name(actor), name);
+        self.log("public", &summary, None)
+    }
     pub(super) fn finish_servants_deck_search(&mut self, actor: &str, source: &str) -> EngineResult<()> {
         let mut selected = Vec::new();
         let source_generation = self.instance(source)?.entry_generation;
