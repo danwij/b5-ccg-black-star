@@ -1085,7 +1085,6 @@ impl Engine {
     }
 
     // ts: Engine.bluffTargets
-    /// Consultants storing cards outside play are not translated.
     pub(crate) fn bluff_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut targets = Vec::new();
         for card in self.state.instances.values() {
@@ -1101,12 +1100,13 @@ impl Engine {
                 continue;
             }
             if card.zone == ZoneName::Outside
-                && card
-                    .stored_on_instance_id
-                    .as_deref()
-                    .is_some_and(|id| !id.is_empty())
+                && let Some(store) = card.stored_on_instance_id.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.in_play(store)
+                && self.behavior(store)?.is_some_and(|b| {
+                    b.group.as_ref().is_some_and(|g| g.consultants == Some(true))
+                })
             {
-                return unsupported("bluffTargets: a stored card");
+                targets.push(card);
             }
         }
         Ok(targets)

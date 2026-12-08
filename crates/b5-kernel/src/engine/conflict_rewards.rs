@@ -3047,7 +3047,6 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps, discardEnhancementReversibly
-    /// A stored contingency is not translated.
     fn discard_enhancement_reversibly(
         &mut self,
         actor: &str,
@@ -3058,14 +3057,25 @@ impl Engine {
         };
         let id = targets.first().ok_or_else(missing)?;
         let target = self.state.instances.get(id).ok_or_else(missing)?;
-        guard(
-            js::truthy_str(target.stored_on_instance_id.as_deref()),
-            "discardEnhancementReversibly: a stored contingency",
-        )?;
-        if !self.in_play(target) {
+        let stored_host = target
+            .stored_on_instance_id
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id));
+        let stored = match stored_host {
+            Some(host) => {
+                target.zone == ZoneName::Outside
+                    && self.in_play(host)
+                    && self.behavior(host)?.is_some_and(|b| {
+                        b.group.as_ref().is_some_and(|g| g.consultants == Some(true))
+                    })
+            }
+            None => false,
+        };
+        if !self.in_play(target) && !stored {
             return Err(missing());
         }
-        let host = target.attached_to.clone();
+        let stored_host = stored_host.map(|host| host.id.clone());
+        let host = target.attached_to.clone().filter(|id| !id.is_empty()).or_else(|| stored_host.clone());
         let zone = target.zone;
         let mut written = serde_json::to_value(target)
             .map_err(|error| EngineError::Unrepresentable(format!("a card: {error}")))?;
@@ -3087,10 +3097,16 @@ impl Engine {
             }));
         }
         self.remove_instance(id, ZoneName::Discard)?;
-        let target = self.instance(id)?;
-        if self.in_play(target) {
+        if self.in_play(self.instance(id)?) {
             return Ok(());
         }
+        if let Some(store) = stored_host {
+            self.instance_mut(&store)?.stored_instance_ids.retain(|held| held != id);
+            let card = self.instance_mut(id)?;
+            card.stored_on_instance_id = None;
+            card.face_down = false;
+        }
+        let target = self.instance(id)?;
         let mut record = serde_json::Map::new();
         record.insert("kind".to_owned(), Value::from("eventZoneChange"));
         record.insert("seatId".to_owned(), Value::from(actor));

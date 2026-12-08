@@ -122,7 +122,7 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.addCharacterContextualMark, for a Strife grant against an attack destination
+    // ts: Engine.addCharacterContextualMark
     pub(super) fn add_attack_mark(&mut self, host_id: &str, mut grant: Value) -> EngineResult<bool> {
         let host = self.instance_mut(host_id)?;
         let generation = host.entry_generation;

@@ -3185,9 +3185,8 @@ impl Engine {
         let target = conflict.target_card_id.as_deref().and_then(|id| self.state.instances.get(id))
             .filter(|card| conflict.won == Some(true)
                 && Some(card.entry_generation) == conflict.target_card_generation);
-        guard(target.is_some_and(|card| card.zone == ZoneName::Outside
-            && card.stored_on_instance_id.is_some()), "beginConferenceOutcome: stored Bluff target")?;
-        let target = target.filter(|card| self.in_play(card)).map(|card| card.id.clone());
+        let target = target.filter(|card| self.in_play(card) || card.zone == ZoneName::Outside
+            && card.stored_on_instance_id.as_deref().is_some_and(|id| !id.is_empty())).map(|card| card.id.clone());
         let target_seat = conflict.target_faction_seat.clone();
         let support = conflict.resolved_support_by_seat.as_ref()
             .and_then(|totals| totals.get(&actor)).copied().unwrap_or_default();

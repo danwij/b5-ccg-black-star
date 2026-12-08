@@ -7,7 +7,7 @@ use super::{
     blanking::unstuck_placeholder,
     sponsor_legality::contains_word_ci,
     participation::ABILITIES,
-    error::{EngineError, EngineResult},
+    error::EngineResult,
     helpers::{action_active, faction},
     sponsor_sources::AftermathFlag,
     stat_reads::led_fleet_ids,
@@ -20,14 +20,6 @@ use crate::model::{
     EnhancementBehaviorAttachmentPolicy, MarkName, ParticipationEffectKind, EnhancementBehaviorFleetPolicy, NativeCharacterActionKind,
     ResponseCardPolicy, SupportOrOppose, ZoneName,
 };
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
 
 fn on_table(card: &CardInstance) -> bool {
     matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
@@ -391,13 +383,13 @@ impl Engine {
         {
             return Ok(true);
         }
-        // `conflictCanLoseInfluence` is not translated.
-        guard(
-            conflict.is_some()
-                && !blanked
-                && fleet.is_some_and(|f| f.cannot_support_or_attack_influence_loss == Some(true)),
-            "conflictCanLoseInfluence",
-        )?;
+        if let Some(conflict) = conflict
+            && !blanked
+            && fleet.is_some_and(|f| f.cannot_support_or_attack_influence_loss == Some(true))
+            && self.conflict_can_lose_influence(conflict, &self.turn_order())?
+        {
+            return Ok(true);
+        }
         let turn = self.state.turn;
         if let Some(conflict) = conflict {
             // Engine reads run without an effect recipient, so every source applies to the scope.

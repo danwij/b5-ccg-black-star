@@ -1793,14 +1793,12 @@ impl Engine {
         }
         let saved = serde_json::to_value(removed)
             .map_err(|error| EngineError::Unrepresentable(format!("a discarded entry: {error}")))?;
-        let held = |name: &str| saved.get(name).is_some_and(|value| !value.is_null());
-        guard(
-            held("storedOnInstanceId"),
-            "reverseBenefit: a stored or promoted entry",
-        )?;
-        let host = saved.get("attachedTo").and_then(Value::as_str);
-        if let Some(host) = host.filter(|host| !host.is_empty())
-            && !self.state.instances.get(host).is_some_and(|host| {
+        let held = |name: &str| {
+            saved.get(name).and_then(Value::as_str).filter(|id| !id.is_empty()).map(str::to_owned)
+        };
+        let store = held("storedOnInstanceId");
+        if let Some(host) = held("attachedTo").or_else(|| store.clone())
+            && !self.state.instances.get(&host).is_some_and(|host| {
                 self.in_play(host) && Some(host.entry_generation) == op.restored_host_generation
             })
         {
@@ -1823,6 +1821,12 @@ impl Engine {
             card.extend(saved);
         }
         *self.instance_mut(id)? = super::helpers::literal(card)?;
+        if let Some(store) = store
+            && let Some(host) = self.state.instances.get_mut(&store)
+            && !host.stored_instance_ids.iter().any(|held| held == id)
+        {
+            host.stored_instance_ids.push(id.to_owned());
+        }
         if let Some(grant) = self.instance_mut(id)?.ongoing_promotion.as_mut() {
             grant.active = false;
             self.reconcile_ongoing_promotions()?;

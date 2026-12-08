@@ -1224,8 +1224,8 @@ impl Engine {
         Ok(())
     }
 
-    /// `issueEntryCharacterMarks`: a group that marks entering characters, or a conflict's
-    /// participation marks.
+    // ts: Engine.issueEntryCharacterMarks
+    /// A group that marks entering characters, and the conflicts' participation marks.
     pub(super) fn issue_entry_character_marks(&mut self, entered: &str, definition: &CardDefinition) -> EngineResult<()> {
         let ids = self.instance_ids();
         for source_id in &ids {
@@ -1236,7 +1236,6 @@ impl Engine {
             let Some(spec) = self.behavior(source)?.and_then(|behavior| {
                 behavior.group.as_ref().and_then(|group| group.entry_character_marks.clone())
             }) else { continue; };
-            guard(spec.mark != MarkName::Strife, "issueEntryCharacterMarks: unsupported mark")?;
             let amount = safe_integer(spec.amount.0, "an entry mark amount")?;
             if amount <= 0 {
                 return rejected("A mark grant requires a positive integer amount.");
@@ -1270,16 +1269,21 @@ impl Engine {
                 self.observe_contextual_mark_gain(recipient, index)?;
             }
         }
-        guard(
-            definition.primary_type == CardType::Character
-                && self.state.conflicts.iter().any(|conflict| {
-                    conflict
-                        .participation_mark_grants
-                        .as_ref()
-                        .is_some_and(|grants| !grants.is_empty())
-                }),
-            "issueEntryCharacterMarks: participation marks",
-        )
+        if definition.primary_type != CardType::Character {
+            return Ok(());
+        }
+        let grants: Vec<_> = self.state.conflicts.iter()
+            .flat_map(|conflict| conflict.participation_mark_grants.iter().flatten()
+                .map(|grant| (conflict.id.clone(), grant.clone())))
+            .collect();
+        for (conflict, grant) in grants {
+            if self.mark_gain_allowed(self.instance(entered)?, grant.mark)? {
+                self.add_attack_mark(entered, json!({
+                    "id": grant.id, "mark": grant.mark, "amount": grant.amount, "participatingIn": conflict,
+                }))?;
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.completeCharacterEntry
