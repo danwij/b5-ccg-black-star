@@ -659,7 +659,9 @@ impl Engine {
         let end = if amount.is_nan() { 0.0 } else if amount < 0.0 { (length + amount.trunc()).max(0.0) } else { amount.trunc().min(length) };
         let mut entries = Vec::new();
         let mut names = Vec::new();
-        for id in picked.iter().take(end as usize) {
+        let end = usize::try_from(safe_integer(end, "optional-hand-inspection amount")?)
+            .map_err(|_| EngineError::Invariant("optional-hand-inspection: a slice end"))?;
+        for id in picked.iter().take(end) {
             let card = self.instance(id)?;
             entries.push(IdGenerationKey { id: card.id.clone(), key: card.secret_key.clone(), generation: card.entry_generation });
             names.push(self.def(card)?.name.clone());

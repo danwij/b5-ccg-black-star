@@ -106,15 +106,16 @@ impl Engine {
         self.state.next_serial += 1;
         self.instance_mut(target_id)?.politics_refuge.get_or_insert_default()
             .push(crate::model::CardInstancePoliticsRefuge { id: id.clone() });
-        let mut receipt = json!({"id": id});
+        let mut receipt = serde_json::Map::new();
+        receipt.insert("id".to_owned(), json!(id));
         if capture {
             let target = self.instance(target_id)?;
-            receipt["priorController"] = json!(target.controller_seat);
-            receipt["priorSuppressed"] = json!(target.suppressed);
-            receipt["priorCapturedFromSeat"] = json!(target.captured_from_seat);
-            receipt["priorCaptureMethod"] = json!(target.capture_method);
+            receipt.insert("priorController".to_owned(), json!(target.controller_seat));
+            receipt.insert("priorSuppressed".to_owned(), json!(target.suppressed));
+            receipt.insert("priorCapturedFromSeat".to_owned(), json!(target.captured_from_seat));
+            receipt.insert("priorCaptureMethod".to_owned(), json!(target.capture_method));
             if let Some(permission) = &target.colony_text_permission {
-                receipt["priorPermission"] = json!(permission);
+                receipt.insert("priorPermission".to_owned(), json!(permission));
             }
             if target.controller_seat != actor {
                 let attached = self.attached_descendants(target_id)?;
@@ -142,13 +143,13 @@ impl Engine {
                     let after = self.instance(&card)?.entry_generation;
                     refs.push(json!({"id": card, "before": before, "afterGeneration": after}));
                 }
-                receipt["attachments"] = Value::Array(refs);
+                receipt.insert("attachments".to_owned(), Value::Array(refs));
             } else {
                 let target = self.instance_mut(target_id)?;
                 target.location_control_revision = Some(target.location_control_revision.unwrap_or(0) + 1);
             }
             if let Some(revision) = self.instance(target_id)?.location_control_revision {
-                receipt["captureRevision"] = json!(revision);
+                receipt.insert("captureRevision".to_owned(), json!(revision));
             }
             if self.in_play(self.instance(target_id)?) {
                 let target = self.instance_mut(target_id)?;
@@ -164,8 +165,8 @@ impl Engine {
             "kind": "politicsRefuge", "seatId": actor, "amount": 1, "conflictId": conflict_id,
             "targetInstanceId": target_id, "targetEntryGeneration": generation, "politicsRefuge": receipt,
         });
-        if let Some(source) = source {
-            record["sourceInstanceId"] = json!(source);
+        if let (Some(source), Some(fields)) = (source, record.as_object_mut()) {
+            fields.insert("sourceInstanceId".to_owned(), json!(source));
         }
         self.record_benefit(record)
     }

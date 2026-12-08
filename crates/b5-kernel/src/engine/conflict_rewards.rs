@@ -8333,12 +8333,16 @@ impl Engine {
                 .cloned().collect();
             let length = ordered.len() as f64;
             // Array.prototype.slice's integer and negative-index clamping
-            let clamp = |index: f64| if index < 0.0 { (length + index).max(0.0) } else { index.min(length) } as usize;
+            let clamp = |index: f64| -> EngineResult<usize> {
+                let index = if index < 0.0 { (length + index).max(0.0) } else { index.min(length) };
+                usize::try_from(safe_integer(index, "inspectCards amount")?)
+                    .map_err(|_| EngineError::Invariant("inspectCards: a slice index"))
+            };
             match op.amount.map(|amount| amount.0.trunc()) {
                 Some(amount) if op.deck_end == Some(EffectOpObject120DeckEnd::Bottom) => {
-                    if amount > 0.0 { ordered[clamp(-amount)..].to_vec() } else { Vec::new() }
+                    if amount > 0.0 { ordered.into_iter().skip(clamp(-amount)?).collect() } else { Vec::new() }
                 }
-                Some(amount) => ordered[..clamp(amount)].to_vec(),
+                Some(amount) => ordered.into_iter().take(clamp(amount)?).collect(),
                 None => ordered,
             }
         } else {
