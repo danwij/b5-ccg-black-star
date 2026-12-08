@@ -266,6 +266,9 @@ pub(crate) struct CommandContext {
     pub(crate) planning_actor: Option<String>,
     /// ts: Engine.publicConscriptionDeck: the seat whose deck a Conscription preview may read.
     pub(crate) public_conscription_deck: Option<String>,
+    /// ts: Engine.planningReadyBoundary: a next-turn plan's Ready round stops before conflicts and
+    /// reads no hand.
+    pub(crate) planning_ready_boundary: bool,
     /// ts: Engine.opportunityDeclarationBoundary: a declaration preview stops after this seat declares.
     pub(crate) opportunity_declaration_boundary: Option<String>,
     /// ts: Engine.priorityTransferBoundary: a priority walk stops before flagship transfers.

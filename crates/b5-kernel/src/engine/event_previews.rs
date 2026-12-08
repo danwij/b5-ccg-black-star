@@ -985,6 +985,36 @@ pub(crate) struct TransferQuery {
     pub(crate) committed_only: bool,
 }
 
+/// `knownConflictOpportunities`' optional filters: one source's declarations, a leader's lead
+/// action before the reward (`characterRef`, `fleetRef`), and only simple conflict rules.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct ConflictFilter<'a> {
+    pub(crate) only_source: Option<&'a str>,
+    pub(crate) leader: Option<(&'a str, &'a str)>,
+    pub(crate) ability_only: bool,
+}
+
+/// A war-agenda row quoted from before the lead action: `power` and `rating` take their `before`
+/// values from `before`.
+fn lead_quote(fields: &mut Map<String, Value>, before: &[PowerRow]) -> EngineResult<()> {
+    let row_of = |seat: Option<&str>| {
+        before.iter().find(|row| Some(row.seat_id.as_str()) == seat)
+            .ok_or(EngineError::Invariant("a lead quote: a seat left the match"))
+    };
+    for entry in fields.get_mut("power").and_then(Value::as_array_mut).into_iter().flatten() {
+        let Some(entry) = entry.as_object_mut() else { continue };
+        let row = row_of(entry.get("seatId").and_then(Value::as_str))?;
+        entry.insert("before".to_owned(), json!(number(row.power)?));
+        entry.insert("blockedBefore".to_owned(), json!(row.blocked));
+    }
+    for entry in fields.get_mut("rating").and_then(Value::as_array_mut).into_iter().flatten() {
+        let Some(entry) = entry.as_object_mut() else { continue };
+        let row = row_of(entry.get("seatId").and_then(Value::as_str))?;
+        entry.insert("before".to_owned(), json!(row.rating));
+    }
+    Ok(())
+}
+
 /// A forecast strength stored into the conflict's integer field.
 fn js_int(value: f64, what: &str) -> EngineResult<i64> {
     super::helpers::safe_integer(value, what)
@@ -998,6 +1028,17 @@ impl Engine {
         seats: &[String],
         limit: usize,
         war_agenda: bool,
+    ) -> EngineResult<Vec<Value>> {
+        self.known_conflict_opportunities_with(seats, limit, war_agenda, ConflictFilter::default())
+    }
+
+    // ts: Engine.knownConflictOpportunities
+    pub(crate) fn known_conflict_opportunities_with(
+        &self,
+        seats: &[String],
+        limit: usize,
+        war_agenda: bool,
+        filter: ConflictFilter<'_>,
     ) -> EngineResult<Vec<Value>> {
         let mut out = Vec::new();
         if !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty() {
@@ -1016,12 +1057,15 @@ impl Engine {
                     .options
                     .iter()
                     .filter(|o| o.id.starts_with("declare:") || o.id.starts_with("declare-printed:"))
+                    .filter(|o| filter.only_source.is_none_or(|only| {
+                        o.id == format!("declare:{only}") || o.id.starts_with(&format!("declare-printed:{only}:"))
+                    }))
                     .map(|o| o.id.clone())
                     .collect(),
                 _ => Vec::new(),
             };
             for option in options.into_iter().take(limit) {
-                if let Some(row) = caught_row(Self::declared_conflict_row(&initial, actor, &option, war_agenda))? {
+                if let Some(row) = caught_row(Self::declared_conflict_row(&initial, actor, &option, war_agenda, filter))? {
                     out.push(row);
                 }
             }
@@ -1045,7 +1089,9 @@ impl Engine {
         Ok(q.planned(|q| q.submit_choice(actor, &args))?.is_some())
     }
 
-    fn declared_conflict_row(initial: &Engine, actor: &str, option: &str, war_agenda: bool) -> EngineResult<Option<Value>> {
+    fn declared_conflict_row(
+        initial: &Engine, actor: &str, option: &str, war_agenda: bool, filter: ConflictFilter<'_>,
+    ) -> EngineResult<Option<Value>> {
         let mut q = initial.what_if_world(actor);
         q.state.pending = initial.state.pending.clone();
         q.context.opportunity_declaration_boundary = Some(actor.to_owned());
@@ -1082,11 +1128,24 @@ impl Engine {
             return Ok(None);
         }
         let behavior = get_behavior(Some(&found.behavior_id))?;
-        let ops: Vec<EffectOp> = behavior
-            .as_ref()
-            .and_then(|b| b.conflict.as_ref())
-            .and_then(|rule| rule.on_win.clone())
-            .unwrap_or_default();
+        let rule = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        if filter.ability_only {
+            let simple = match rule {
+                Some(rule) => serde_json::to_value(rule)
+                    .map_err(|error| EngineError::Unrepresentable(format!("a conflict rule: {error}")))?
+                    .as_object()
+                    .is_some_and(|map| map.iter().filter(|(_, v)| !v.is_null()).all(|(key, _)| {
+                        matches!(key.as_str(), "conflictType" | "resolveFirst" | "rewardMargin" | "multiSide" | "war"
+                            | "automaticOpposition" | "onWin" | "forbidSustainIfWon" | "discardUnlessConverted"
+                            | "targetFaction" | "requireFactionMarks")
+                    })),
+                None => false,
+            };
+            if !simple {
+                return Ok(None);
+            }
+        }
+        let ops: Vec<EffectOp> = rule.and_then(|rule| rule.on_win.clone()).unwrap_or_default();
         if (ops.is_empty() && !(war_agenda && found.war)) || !ops.iter().all(|op| reward_op_known(op.op(), false)) {
             return Ok(None);
         }
@@ -1116,19 +1175,49 @@ impl Engine {
         let influence_cost = (q.paid_influence(actor)? - spent).max(0);
         q.state.phase = PhaseName::Action;
         q.state.pending = None;
+        let mut lead_before = None;
+        if let Some((character, fleet)) = filter.leader {
+            q.state.substep = "actions".to_owned();
+            let action = format!("lead:{character}:{fleet}");
+            let Some(host) = q.state.instances.get(character) else { return Ok(None) };
+            if q.host_rotate_influence_cost(host)? > 0.0
+                || !q.action_options(actor)?.iter().any(|o| o.get("id").and_then(Value::as_str) == Some(action.as_str()))
+            {
+                return Ok(None);
+            }
+            lead_before = Some(q.opportunity_power()?);
+            let assets: Vec<(String, i64, i64, bool)> = controlled(&q.state.instances, actor)
+                .filter(|card| q.in_play(card))
+                .map(|card| (card.id.clone(), card.normal_damage, card.severe_damage, card.neutralized))
+                .collect();
+            q.planned(|q| q.resolve_action(actor, &action))?;
+            if q.state.pending.is_some()
+                || !q.state.resume_stack.is_empty()
+                || assets.iter().any(|(id, damage, severe, neutralized)| {
+                    q.state.instances.get(id).is_none_or(|card| {
+                        !q.in_play(card) || card.normal_damage > *damage || card.severe_damage > *severe
+                            || !neutralized && card.neutralized
+                    })
+                })
+            {
+                return Ok(None);
+            }
+        }
         if war_agenda {
             let row = q
                 .known_transfers_with_war_agenda(actor)?
                 .into_iter()
                 .find(|row| row.get("id").and_then(Value::as_str) == Some(found.id.as_str()));
-            return Ok(row.map(|mut row| {
-                if let Some(fields) = row.as_object_mut() {
-                    fields.insert("id".to_owned(), json!(option));
-                    fields.insert("influenceCost".to_owned(), json!(influence_cost));
-                    fields.insert("future".to_owned(), json!(true));
+            let Some(mut row) = row else { return Ok(None) };
+            if let Some(fields) = row.as_object_mut() {
+                fields.insert("id".to_owned(), json!(option));
+                fields.insert("influenceCost".to_owned(), json!(influence_cost));
+                fields.insert("future".to_owned(), json!(true));
+                if let Some(before) = &lead_before {
+                    lead_quote(fields, before)?;
                 }
-                row
-            }));
+            }
+            return Ok(Some(row));
         }
         let Some(strength) = q.public_conflict_strength(&live)? else {
             return Ok(None);

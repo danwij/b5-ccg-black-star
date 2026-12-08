@@ -1215,9 +1215,8 @@ impl Engine {
     }
 
     // ts: Engine.promptConflict
-    /// `planningReadyBoundary`, `opportunityDeclarationBoundary` and `muddyQuote` are set only
-    /// inside planning and quote sandboxes, never while a command runs here, so their early
-    /// returns are omitted. A Time Jump forecast stops after the president's seat is recorded.
+    /// `planningReadyBoundary` (a next-turn plan's Ready round) stops after the president's seat is
+    /// recorded, as does a Time Jump forecast.
     pub(crate) fn prompt_conflict(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         if self.state.phase == PhaseName::Conflict
@@ -1239,6 +1238,9 @@ impl Engine {
                 });
             self.state.reaction_president_conflict_seat =
                 Some(crate::model::ReactionPresidentConflictSeat { turn, actor });
+        }
+        if self.context.planning_ready_boundary || self.context.time_jump_forecast_stop {
+            return Ok(());
         }
         self.monitored_declared_targets()?;
         self.prepare_prolonged_conflicts()?;
