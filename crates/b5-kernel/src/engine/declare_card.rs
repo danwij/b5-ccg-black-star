@@ -179,9 +179,20 @@ impl Engine {
     // ts: Engine.resolveDeclare
     /// `withReactionBudget` around the body: a declared card with a reaction budget is refused.
     pub(crate) fn resolve_declare(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        self.resolve_declare_naming(actor, option, None)
+    }
+
+    /// `species` is the Plague council's, once chosen.
+    pub(super) fn resolve_declare_naming(
+        &mut self,
+        actor: &str,
+        option: &str,
+        species: Option<&str>,
+    ) -> EngineResult<()> {
         let card = option.strip_prefix("declare:").map(str::to_owned);
+        let species = species.filter(|species| !species.is_empty());
         self.with_reaction_budget(actor, card.as_deref(), |engine| {
-            engine.resolve_declare_with_budget_quote(actor, option)
+            engine.resolve_declare_with_budget_quote(actor, option, species)
         })
     }
 
@@ -320,34 +331,6 @@ impl Engine {
             .count();
         let prolonged = super::helpers::length_i64(prolonged, "prolonged talks")?;
         Ok(used < scheduled + ongoing + prolonged)
-    }
-
-    // ts: Engine.payStandstillInitiateCost
-    /// At a Standstill: rotating an Inner Circle character to initiate is not translated.
-    pub(super) fn pay_standstill_initiate_cost(&self, actor: &str) -> EngineResult<()> {
-        let Some(ambassador) = faction(&self.state, actor)?
-            .ambassador_instance_id
-            .as_deref()
-            .and_then(|id| self.state.instances.get(id))
-        else {
-            return Ok(());
-        };
-        for attached in self.state.instances.values() {
-            if attached.attached_to.as_deref() != Some(ambassador.id.as_str())
-                || attached.neutralized
-                || !matches!(attached.zone, ZoneName::Support | ZoneName::InnerCircle)
-            {
-                continue;
-            }
-            if self.behavior(attached)?.is_some_and(|b| {
-                b.aftermath
-                    .as_ref()
-                    .is_some_and(|a| a.host_faction_must_rotate_ic_to_initiate == Some(true))
-            }) {
-                return unsupported("payStandstillInitiateCost");
-            }
-        }
-        Ok(())
     }
 
     // ts: Engine.prepareDarkLegacy
@@ -731,7 +714,12 @@ impl Engine {
     }
 
     // ts: Engine.resolveDeclareWithBudgetQuote
-    fn resolve_declare_with_budget_quote(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+    fn resolve_declare_with_budget_quote(
+        &mut self,
+        actor: &str,
+        option: &str,
+        species: Option<&str>,
+    ) -> EngineResult<()> {
         let turn = self.state.turn;
         if let Some(muddy) = self.state.muddy_exchange.as_ref()
             && f64::from(muddy.turn) == turn as f64
@@ -747,26 +735,31 @@ impl Engine {
         if option.starts_with("alien-declare:") {
             return unsupported("resolveDeclare: an alien declaration");
         }
-        if option.starts_with("declare-plague-repeat:") {
-            return unsupported("resolveDeclare: a plague repeat");
+        if let Some(id) = option.strip_prefix("declare-plague-repeat:") {
+            return self.recurring_plague_declare(actor, id);
         }
-        // `recurringPlagueChoices` marks its cards declined; the guard refuses any candidate.
         if option == "decline" {
-            self.recurring_plague_choices_guard(actor)?;
+            self.decline_plague_repeats(actor)?;
         }
         if option.starts_with("declare-magic-rock:") {
-            return unsupported("resolveDeclare: a Magic Rock search");
+            return self.begin_magic_rock(actor, option);
+        }
+        if let Some(id) = option.strip_prefix("declare:")
+            && let Some(source) = self.state.instances.get(id)
+            && self.behavior(source)?.is_some_and(|b| {
+                b.conflict.as_ref().is_some_and(|c| {
+                    c.council_policy == Some(crate::model::EffectOpObject70Kind::Plague)
+                })
+            })
+            && self.prompt_plague_species(actor, id, species)?
+        {
+            return Ok(());
         }
         if let Some(id) = option.strip_prefix("declare:")
             && let Some(source) = self.state.instances.get(id)
         {
             let behavior = self.behavior(source)?;
             let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
-            if spec.is_some_and(|s| {
-                s.council_policy == Some(crate::model::EffectOpObject70Kind::Plague)
-            }) {
-                return unsupported("resolveDeclare: a plague council");
-            }
             self.monitored_declaration_preflight(actor, source)?;
             if !self.condition_conflict_admission(
                 spec.and_then(|s| s.condition_conflict),
@@ -822,10 +815,8 @@ impl Engine {
             return rejected("No conflicts may be initiated this turn.");
         }
         let index = self.seat_index(actor)?;
-        // `perpetualWarSources` and the agenda victory sources are marked declined; refused
-        // whenever one could exist.
         if option == "decline" {
-            self.declined_source_guards()?;
+            self.decline_declaration_sources(actor)?;
             let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
             seat.printed_conflict_declined_turn = Some(turn);
             seat.open_declarations_declined_turn = Some(turn);
@@ -833,15 +824,8 @@ impl Engine {
         if !self.declaration_source_available(actor, option)? {
             return rejected("That non-card conflict source was already used this turn.");
         }
-        if [
-            "declare-people-first:",
-            "declare-feast-war:",
-            "declare-onslaught:",
-        ]
-        .iter()
-        .any(|prefix| option.starts_with(prefix))
-        {
-            return unsupported("agendaVictoryDeclare");
+        if self.agenda_victory_declare(actor, option)? {
+            return Ok(());
         }
         if self.open_conflict_declarations()
             && let Some(key) = Self::declaration_option_source(option)
@@ -889,7 +873,7 @@ impl Engine {
             }
         }
         if option.starts_with("declare-perpetual-war:") {
-            return unsupported("resolveDeclare: a perpetual war");
+            return self.declare_perpetual_war(actor, option);
         }
         if seat.conflict_declared && !open && !muddy {
             if !extra {
@@ -925,15 +909,8 @@ impl Engine {
             if option.starts_with("declare-first-one:") {
                 return self.begin_first_one_declaration(actor, option);
             }
-            for (prefix, path) in [
-                (
-                    "declare-discard:",
-                    "resolveDeclare: a generated discard conflict",
-                ),
-            ] {
-                if option.starts_with(prefix) {
-                    return unsupported(path);
-                }
+            if option.starts_with("declare-discard:") {
+                return self.prompt_generated_discard(actor, option);
             }
             if option == "declare-war" {
                 if self.war_conflict_enemy_seats(actor)?.is_empty() {
@@ -957,39 +934,14 @@ impl Engine {
                 };
                 return self.prompt_war_target(actor, partial);
             }
-            return self.declare_conflict_card(actor, option);
+            return self.declare_conflict_card(actor, option, species);
         }
         self.state.cursor += 1;
         self.prompt_conflict()
     }
 
-    /// The perpetual war and agenda victory sources a decline would mark.
-    fn declined_source_guards(&self) -> EngineResult<()> {
-        if self.state.phase == PhaseName::Conflict {
-            for source in self.state.instances.values() {
-                if self.in_play(source)
-                    && self.behavior(source)?.is_some_and(|behavior| {
-                        behavior
-                            .enhancement
-                            .as_ref()
-                            .is_some_and(|e| e.extra_war_after_card_conflict == Some(true))
-                    })
-                {
-                    return unsupported("resolveDeclare: perpetualWarSources");
-                }
-            }
-        }
-        if self.any_agenda_victory_source(crate::model::ContinuityCardPolicy::PeopleFirst)?
-            || self.any_agenda_victory_source(crate::model::ContinuityCardPolicy::Feast)?
-            || self.any_agenda_victory_source(crate::model::ContinuityCardPolicy::Onslaught)?
-        {
-            return unsupported("resolveDeclare: agenda victory sources");
-        }
-        Ok(())
-    }
-
     /// The `declare:<cardId>` branch.
-    fn declare_conflict_card(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+    fn declare_conflict_card(&mut self, actor: &str, option: &str, species: Option<&str>) -> EngineResult<()> {
         let card_id = option.get("declare:".len()..).unwrap_or("").to_owned();
         let Some(card) = self.state.instances.get(&card_id) else {
             return rejected("That conflict is not available from your hand or Seizing Advantage.");
@@ -1075,6 +1027,9 @@ impl Engine {
         partial.insert("agendaRoundSeparateReveal".to_owned(), json!(immediate.is_none()));
         partial.insert("additionalDeclaration".to_owned(), json!(immediate_extra || extra_used));
         partial.insert("origin".to_owned(), json!("card"));
+        if let Some(species) = species {
+            partial.insert("councilSpecies".to_owned(), json!(species));
+        }
         partial.insert("initiatorSeat".to_owned(), json!(actor));
         partial.insert("type".to_owned(), json!(spec.conflict_type));
         partial.insert("cardInstanceId".to_owned(), json!(card_id));
@@ -1147,13 +1102,13 @@ impl Engine {
             partial.insert("alternateOppositionAbilities".to_owned(), json!(abilities));
         }
         if spec.multilateral_outcome == Some(ConflictBehaviorMultilateralOutcome::Fight) {
-            return unsupported("resolveDeclare: multilateral targets");
+            return self.prompt_multilateral_targets(actor, &partial);
         }
         if spec.conflict_control == Some(ConflictBehaviorConflictControl::Heart) {
-            return unsupported("resolveDeclare: the heart target");
+            return self.declare_heart_target(actor, &card_id, partial);
         }
         if spec.condition_conflict == Some(ConflictBehaviorConditionConflict::ForceBack) {
-            return unsupported("resolveDeclare: force back");
+            return self.prompt_force_back(actor, &partial);
         }
         if spec.pair_target.is_some() {
             return self.prompt_faction_pair(actor, partial, spec);
@@ -2484,7 +2439,7 @@ impl Engine {
     }
 
     // ts: Engine.promptWarTarget
-    fn prompt_war_target(&mut self, actor: &str, partial: Map<String, Value>) -> EngineResult<()> {
+    pub(super) fn prompt_war_target(&mut self, actor: &str, partial: Map<String, Value>) -> EngineResult<()> {
         let war = partial.get("war").and_then(Value::as_bool).unwrap_or(false);
         let conflict_type = partial_text(&partial, "type").to_owned();
         let behavior_id = partial_text(&partial, "behaviorId").to_owned();
@@ -2606,7 +2561,6 @@ impl Engine {
     }
 
     // ts: Engine.resolveWarTarget
-    /// Feast of Strife and perpetual war permissions are not translated.
     pub(crate) fn finish_war_target(
         &mut self,
         actor: &str,
@@ -2618,9 +2572,7 @@ impl Engine {
             .and_then(Value::as_object)
             .cloned()
             .ok_or(EngineError::Invariant("a war choice without a partial"))?;
-        if partial.contains_key("agendaVictorySource") || partial.contains_key("perpetualSource") {
-            return unsupported("resolveWarTarget: a permitted extra war");
-        }
+        self.check_war_permission(actor, &partial)?;
         let war = partial.get("war").and_then(Value::as_bool).unwrap_or(false);
         let mut location_id: Option<String> = None;
         let mut target_seat: Option<String> = None;
@@ -2844,7 +2796,7 @@ impl Engine {
         self.pay_aid_entry_remainder(actor, before)
     }
 
-    fn next_declaration(&mut self) -> EngineResult<()> {
+    pub(super) fn next_declaration(&mut self) -> EngineResult<()> {
         self.state.cursor += 1;
         self.prompt_conflict()
     }
@@ -2945,7 +2897,8 @@ impl Engine {
             conflict.rebellion_target_generation = Some(generation);
         }
         if spec.is_some_and(|s| s.on_initiate_mutual_tension_war == Some(true)) {
-            return unsupported("applyOutpostTension");
+            let defender = self.instance(location_id)?.controller_seat.clone();
+            self.apply_outpost_tension(actor, &defender, &conflict_id)?;
         }
         let message = format!("{} targets {name}.", self.name(actor));
         self.log("public", &message, None)?;

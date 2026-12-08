@@ -241,27 +241,6 @@ impl Engine {
             && self.active_turn_rules(TurnRuleKind::ProtectBabylonLoss).is_empty())
     }
 
-    // ts: Engine.corporateProtection
-    /// Without a Corporations Go On enhancement nothing protects; with one it is refused.
-    pub(crate) fn corporate_protection(
-        &self,
-        _seat_id: &str,
-        _race_wide: bool,
-    ) -> EngineResult<bool> {
-        for source in self.state.instances.values() {
-            if self.in_play(source)
-                && self.behavior(source)?.is_some_and(|b| {
-                    b.enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.corporations_go_on == Some(true))
-                })
-            {
-                return unsupported("corporateProtection");
-            }
-        }
-        Ok(false)
-    }
-
     // ts: Engine.corporateRaceProtection
     pub(crate) fn corporate_race_protection(&self, race: &str) -> EngineResult<bool> {
         for seat in active_factions(&self.state) {
@@ -1194,7 +1173,11 @@ impl Engine {
             return Ok(false);
         }
         if kind == Some(ConflictBehaviorConflictControl::Heart) {
-            return unsupported("controlConflictAdmission: heart marks");
+            let ambassador = self.ambassador_card(faction(&self.state, actor)?);
+            return match ambassador {
+                Some(card) => Ok(self.mark_total(card, MarkName::Destiny)? >= 3.0),
+                None => Ok(false),
+            };
         }
         if kind == Some(ConflictBehaviorConflictControl::Anarchy) {
             return Ok(active_factions(&self.state)
@@ -1204,7 +1187,7 @@ impl Engine {
     }
 
     // ts: Engine.conflictShadowWarAllowed
-    fn conflict_shadow_war_allowed(
+    pub(super) fn conflict_shadow_war_allowed(
         &self,
         actor: &str,
         card: &CardInstance,

@@ -75,6 +75,8 @@ mod continuity_reconcile;
 mod declare_admission;
 mod declare_card;
 mod declare_choices;
+mod declaration_choices;
+mod declaration_sources;
 mod declarations;
 mod definitions;
 mod discard_order;

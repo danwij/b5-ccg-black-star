@@ -1465,13 +1465,14 @@ impl Engine {
     /// `continuityPrompt` with non-card options and extra resume data after the standard fields.
     pub(super) fn continuity_prompt_with(
         &mut self, actor: &str, source_id: &str, kind: &str, options: Vec<Value>, data: Map<String, Value>,
+        private: bool,
     ) -> EngineResult<()> {
         let source = self.instance(source_id)?;
         let name = self.def(source)?.name.clone();
         let generation = source.entry_generation;
         let partial = json!({
             "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
-            "visibility": "public", "prompt": format!("Choose an effect of {name}."),
+            "visibility": if private { "chooser" } else { "public" }, "prompt": format!("Choose an effect of {name}."),
             "publicPrompt": format!("{} is resolving {name}.", self.name(actor)),
             "options": options, "min": 1, "max": 1,
         });
@@ -1626,7 +1627,7 @@ impl Engine {
             data.insert("conflictId".to_owned(), json!(id));
         }
         self.continuity_prompt_with(actor, source_id, "react-prediction",
-            vec![json!({"id": "success", "label": "Predict success"}), json!({"id": "failure", "label": "Predict failure"})], data)?;
+            vec![json!({"id": "success", "label": "Predict success"}), json!({"id": "failure", "label": "Predict failure"})], data, false)?;
         if let Some(pending) = self.state.pending.as_mut() {
             pending.prompt = format!("Predict {name}");
         }
@@ -1649,7 +1650,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaConflictBlocked
-    fn agenda_conflict_blocked(&self, source_id: &str) -> EngineResult<bool> {
+    pub(super) fn agenda_conflict_blocked(&self, source_id: &str) -> EngineResult<bool> {
         for aftermath in self.state.instances.values() {
             if aftermath.attached_to.as_deref() != Some(source_id)
                 || !self.in_play(aftermath)
@@ -1959,6 +1960,9 @@ impl Engine {
         }
         if kind == "carnage" {
             return self.answer_mass_carnage(actor, option, pending);
+        }
+        if matches!(kind, "search-rock-pile" | "search-rock-card" | "search-rock-initiate") {
+            return self.finish_magic_rock(actor, kind, option, pending);
         }
         if matches!(kind, "priorities-cost" | "priorities-type" | "round-own" | "round-other" | "round-agree") {
             return self.finish_response_zone(actor, kind, option, pending);

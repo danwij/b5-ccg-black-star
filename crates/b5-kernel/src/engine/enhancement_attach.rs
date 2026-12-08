@@ -952,7 +952,7 @@ impl Engine {
         let data = literal(json!({"hostId": host.id, "hostGeneration": host.entry_generation}))?;
         let turn = self.state.turn;
         self.instance_mut(source_id)?.effect_counters.get_or_insert_default().insert("cyborgReady".to_owned(), turn)?;
-        self.continuity_prompt_with(actor, source_id, "cyborg-adjust", options, data)
+        self.continuity_prompt_with(actor, source_id, "cyborg-adjust", options, data, false)
     }
 
     // ts: Engine.finishContinuityCard, for cyborg-adjust
