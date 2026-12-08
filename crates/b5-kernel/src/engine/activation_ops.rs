@@ -11,7 +11,7 @@ use super::{
 };
 use crate::model::{
     CardInstance, CardType, ConflictStateStatus, DirectedChangeRecordKind, DrawRecordKind,
-    ResponseCardPolicy, ZoneName,
+    ResponseCardPolicy, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -1205,6 +1205,27 @@ impl Engine {
                 self.card_effect_prompt(actor, source_id, "response-card", "why-search", &cards, true)
             }
             Some("hope") => self.call_last_hope_vote(actor, source_id),
+            Some("power-supreme") => {
+                let cards = self.response_power_targets(actor)?;
+                if cards.is_empty() {
+                    return rejected("No controlled card has damage to remove.");
+                }
+                let mut options = Vec::new();
+                let mut entries = Map::new();
+                for card in &cards {
+                    let name = self.def(card)?.name.clone();
+                    if card.normal_damage > 0 {
+                        options.push(json!({"id": format!("{}|normal", card.id), "label": format!("Remove normal damage from {name}")}));
+                    }
+                    if card.severe_damage > 0 {
+                        options.push(json!({"id": format!("{}|severe", card.id), "label": format!("Remove severe damage from {name}")}));
+                    }
+                    entries.insert(card.id.clone(), json!(card.entry_generation));
+                }
+                let mut data = Map::new();
+                data.insert("entries".to_owned(), Value::Object(entries));
+                self.response_prompt(actor, source_id, "supreme-target", options, data, false, false)
+            }
             _ => unsupported("applyResponseCard: another kind"),
         }
     }
@@ -1942,6 +1963,9 @@ impl Engine {
         if matches!(kind, "steal-search" | "ivanova-enter") {
             return self.finish_response_deck_entry(actor, kind, option, pending);
         }
+        if matches!(kind, "supreme-target" | "supreme-amount" | "supreme-chaos") {
+            return self.finish_power_supreme(actor, kind, option, pending);
+        }
         if !matches!(kind, "legend-remove" | "why-search") {
             return unsupported("resolveOptionNative: a card effect answer");
         }
@@ -2009,6 +2033,161 @@ impl Engine {
             return rejected("Choose a matching deck entry.");
         }
         self.finish_search(actor, &[option])
+    }
+
+    // ts: Engine.responsePowerTargets
+    pub(crate) fn response_power_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut cards = Vec::new();
+        for card in super::helpers::controlled(&self.state.instances, actor) {
+            if card.uncontrolled_global != Some(true)
+                && self.in_play(card)
+                && (self.response_damage_available(card, false)? > 0.0
+                    || self.response_damage_available(card, true)? > 0.0)
+            {
+                cards.push(card);
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.responseDamageAvailable
+    fn response_damage_available(&self, card: &CardInstance, severe: bool) -> EngineResult<f64> {
+        if self.fleet_damage_removal_blocked(card)? {
+            return Ok(0.0);
+        }
+        let damage = if severe {
+            card.severe_damage as f64
+        } else {
+            js::max(0.0, card.normal_damage as f64 - self.normal_damage_floor(card)?)
+        };
+        Ok(js::min(damage, self.healing_point_budget(card, &card.controller_seat, 0.0)?))
+    }
+
+    // ts: Engine.responseChaos
+    fn response_chaos(&self, actor: &str) -> Vec<&CardInstance> {
+        super::helpers::controlled(&self.state.instances, actor)
+            .filter(|card| self.in_play(card) && card.uncontrolled_global != Some(true) && card.chaos > 0)
+            .collect()
+    }
+
+    // ts: Engine.finishResponseAgenda, the supreme-target, supreme-amount and supreme-chaos answers
+    fn finish_power_supreme(
+        &mut self,
+        actor: &str,
+        kind: &str,
+        option: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let number = |key: &str| resume.get(key).and_then(Value::as_i64);
+        let entry = |id: &str| resume.get("entries").and_then(|entries| entries.get(id)).and_then(Value::as_i64);
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let current = match self.state.instances.get(&source_id) {
+            Some(source) => {
+                number("generation") == Some(source.entry_generation)
+                    && source.controller_seat == actor
+                    && self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && number("turn") == Some(self.state.turn)
+            }
+            None => false,
+        };
+        if !current {
+            return rejected("That agenda entry changed.");
+        }
+        if kind == "supreme-target" {
+            let mut parts = option.split('|');
+            let target_id = parts.next().unwrap_or_default();
+            let damage_kind = parts.next();
+            let legal = match self.state.instances.get(target_id) {
+                Some(target) => {
+                    Some(target.entry_generation) == entry(target_id)
+                        && self.response_power_targets(actor)?.iter().any(|card| card.id == target.id)
+                        && matches!(damage_kind, Some("normal" | "severe"))
+                }
+                None => false,
+            };
+            let Some(damage_kind) = damage_kind.filter(|_| legal) else {
+                return rejected("Choose a current damaged card.");
+            };
+            let target = self.instance(target_id)?;
+            let chaos: i64 = self.response_chaos(actor).iter().map(|card| card.chaos).sum();
+            let maximum = js::min(self.response_damage_available(target, damage_kind == "severe")?, chaos as f64);
+            let mut options = Vec::new();
+            let mut n = 0.0;
+            while n <= maximum {
+                let shown = js::number_to_string(n);
+                options.push(json!({"id": shown, "label": format!("Discard {shown} Chaos Tokens to remove {shown} {damage_kind} damage")}));
+                n += 1.0;
+            }
+            let mut data = Map::new();
+            data.insert("targetId".to_owned(), json!(target_id));
+            data.insert("targetGeneration".to_owned(), json!(target.entry_generation));
+            data.insert("damageKind".to_owned(), json!(damage_kind));
+            return self.response_prompt(actor, &source_id, "supreme-amount", options, data, false, false);
+        }
+        let target_id = resume.get("targetId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let damage_kind = match resume.get("damageKind") {
+            Some(Value::String(kind)) => kind.clone(),
+            _ => return Err(EngineError::Invariant("a Power Supreme damage kind")),
+        };
+        let legal = match self.state.instances.get(&target_id) {
+            Some(target) => {
+                Some(target.entry_generation) == number("targetGeneration")
+                    && self.response_power_targets(actor)?.iter().any(|card| card.id == target.id)
+            }
+            None => false,
+        };
+        if !legal {
+            return rejected("The damaged entry changed.");
+        }
+        let answered = option.parse::<f64>().unwrap_or(f64::NAN);
+        let stored = |key: &str| resume.get(key).and_then(Value::as_f64).unwrap_or(f64::NAN);
+        let (mut remaining, amount) = if kind == "supreme-amount" {
+            (answered, answered)
+        } else {
+            (stored("remaining"), stored("amount"))
+        };
+        let target = self.instance(&target_id)?;
+        if amount.fract() != 0.0 || !amount.is_finite() || amount < 0.0
+            || amount > self.response_damage_available(target, damage_kind != "normal")?
+        {
+            return rejected("Choose an available damage amount.");
+        }
+        if kind == "supreme-chaos" {
+            let holder_legal = self.state.instances.get(option).is_some_and(|holder| Some(holder.entry_generation) == entry(option))
+                && self.response_chaos(actor).iter().any(|card| card.id == option);
+            if !holder_legal {
+                return rejected("Choose current Chaos Tokens.");
+            }
+            self.instance_mut(option)?.chaos -= 1;
+            remaining -= 1.0;
+        }
+        let amount = super::helpers::safe_integer(amount, "a Power Supreme amount")?;
+        if js::truthy_number(remaining) {
+            let holders = self.response_chaos(actor);
+            let chaos: i64 = holders.iter().map(|card| card.chaos).sum();
+            if (chaos as f64) < remaining {
+                return rejected("There are not enough Chaos Tokens.");
+            }
+            let mut options = Vec::new();
+            let mut entries = Map::new();
+            for holder in &holders {
+                options.push(json!({"id": holder.id, "label": format!("Discard a Chaos Token from {}", self.def(holder)?.name)}));
+                entries.insert(holder.id.clone(), json!(holder.entry_generation));
+            }
+            let target = self.instance(&target_id)?;
+            let mut data = Map::new();
+            data.insert("targetId".to_owned(), json!(target_id));
+            data.insert("targetGeneration".to_owned(), json!(target.entry_generation));
+            data.insert("damageKind".to_owned(), json!(damage_kind));
+            data.insert("amount".to_owned(), json!(amount));
+            data.insert("remaining".to_owned(), json!(super::helpers::safe_integer(remaining, "Power Supreme tokens")?));
+            data.insert("entries".to_owned(), Value::Object(entries));
+            return self.response_prompt(actor, &source_id, "supreme-chaos", options, data, false, false);
+        }
+        let remove = literal(json!({"op": "removeDamage", "kind": damage_kind, "amount": amount}))?;
+        self.apply_ops(actor, &source_id, &[remove], &[target_id])
     }
 
     // ts: Engine.finishResponseAgenda (steal-search) and Engine.finishResponseCharacter (ivanova-enter)

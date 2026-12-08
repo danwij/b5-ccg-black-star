@@ -202,6 +202,8 @@ pub(super) struct Supported<'a> {
     /// A `responseCard` of kind `kulan`.
     needs_kulan_fleet: bool,
     calls_hope_vote: bool,
+    /// A `responseCard` of kind `power-supreme`.
+    needs_power_targets: bool,
     /// Galen stores a card from the acting seat's hand once per turn.
     needs_galen_storage: bool,
 }
@@ -1391,6 +1393,7 @@ fields.keys().find(|&key| {
     let mut repairs_damage = false;
     let mut needs_kulan_fleet = false;
     let mut calls_hope_vote = false;
+    let mut needs_power_targets = false;
     let mut needs_galen_storage = false;
     for op in fields
         .get("ops")
@@ -1454,11 +1457,8 @@ fields.keys().find(|&key| {
             || (name == "removeDamage" && op.get("repair").and_then(Value::as_bool) == Some(true));
         if name == "responseCard" {
             let kind = op.get("kind").and_then(Value::as_str).unwrap_or("");
-            guard(
-                kind == "power-supreme",
-                "activatedTargetLegal: a power-supreme response",
-            )?;
             needs_kulan_fleet |= kind == "kulan";
+            needs_power_targets |= kind == "power-supreme";
             calls_hope_vote |= kind == "hope";
         }
     }
@@ -1468,6 +1468,7 @@ fields.keys().find(|&key| {
         repairs_damage,
         needs_kulan_fleet,
         calls_hope_vote,
+        needs_power_targets,
         needs_galen_storage,
     })
 }
@@ -2312,6 +2313,9 @@ impl Engine {
                 None => false,
             }
         {
+            return Ok(false);
+        }
+        if activated.needs_power_targets && self.response_power_targets(actor)?.is_empty() {
             return Ok(false);
         }
         if activated.needs_kulan_fleet && self.kulan_fleets(actor, source)?.is_empty() {
