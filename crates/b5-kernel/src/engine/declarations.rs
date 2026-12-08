@@ -2323,6 +2323,7 @@ impl Engine {
                     | "elder-cancel-target"
                     | "elder-cancel-pay"
                     | "find-focus-agenda"
+                    | "corporation-refusal"
                     | "settlement-partner"
                     | "conference-outcome"
                     | "event-selection"
@@ -2501,7 +2502,10 @@ impl Engine {
             } else {
                 candidate.finish_damage_contingency(actor, pending, option_ids)
             };
-            if matches!(result, Ok(()) | Err(EngineError::Paused | EngineError::Settled)) {
+            // A warning or refusal needs the command the candidate was replaying.
+            if matches!(result, Ok(()) | Err(EngineError::Paused | EngineError::Settled | EngineError::Warned(_)
+                | EngineError::Refused(_)))
+            {
                 *self = candidate;
             } else {
                 self.state.pending = Some(pending.clone());
@@ -2552,6 +2556,9 @@ impl Engine {
             }
             None => actor,
         };
+        if flow == Some("corporation-refusal") {
+            return self.finish_corporation_refusal(actor, pending, first);
+        }
         if flow == Some("ongoing-consent") {
             return self.finish_ongoing_consent(actor, pending, first);
         }

@@ -462,6 +462,27 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.cancelForeignPaymentAttempt
+    pub(super) fn cancel_foreign_payment_attempt(&mut self, actor: &str) -> EngineResult<bool> {
+        let Some(frame) = self.state.foreign_character_action.as_mut().filter(|frame| frame.action_faction == actor)
+        else {
+            return Ok(false);
+        };
+        frame.selected_option = None;
+        let frame = frame.clone();
+        // The options are empty when the grant is no longer valid.
+        if !self.foreign_native_options(&frame, false)?.is_empty() {
+            self.prompt_foreign_character_action(&frame)?;
+            return Ok(true);
+        }
+        // Earlier committed grant costs and the physical rotation are retained.
+        self.state.foreign_character_action = frame.parent.map(|parent| *parent);
+        self.state.pending = None;
+        self.note_chance(&frame.director, true)?;
+        self.after_action(&frame.director, true)?;
+        Ok(true)
+    }
+
     // ts: Engine.finishForeignCharacterAction
     pub(crate) fn finish_foreign_character_action(
         &mut self,

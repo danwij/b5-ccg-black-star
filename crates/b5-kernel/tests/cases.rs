@@ -259,7 +259,7 @@ fn engine_failure<T>(function: &str, error: EngineError) -> Step<T> {
     match error {
         EngineError::Unsupported(_) | EngineError::Unrepresentable(_) => unsupported(error.to_string()),
         EngineError::Rejected(_) | EngineError::InvalidContent(_) | EngineError::Invariant(_) | EngineError::Warned(_)
-        | EngineError::Paused | EngineError::Settled => failed(format!("{function}: {error}")),
+        | EngineError::Refused(_) | EngineError::Paused | EngineError::Settled => failed(format!("{function}: {error}")),
     }
 }
 

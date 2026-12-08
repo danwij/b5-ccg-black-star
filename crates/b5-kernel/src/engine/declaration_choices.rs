@@ -71,7 +71,7 @@ impl Engine {
         };
         match declare() {
             Ok(true) => {}
-            Ok(false) | Err(EngineError::Rejected(_) | EngineError::Paused) => return Ok(false),
+            Ok(false) | Err(EngineError::Rejected(_) | EngineError::Paused | EngineError::Refused(_)) => return Ok(false),
             Err(error) => return Err(error),
         }
         let cost = self

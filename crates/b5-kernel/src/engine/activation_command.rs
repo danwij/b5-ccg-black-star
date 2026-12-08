@@ -4815,6 +4815,11 @@ fields
         } else {
             None
         };
+        let refused = |source: &str| EngineError::Refused(Box::new(super::error::PaymentRefusal {
+            actor: actor.to_owned(),
+            source_id: source.to_owned(),
+            event_id: event_source.as_ref().map(|event| event.id.clone()),
+        }));
         if let Some((source, source_generation)) = corporation.as_ref() {
             let mut considered: Vec<String> = Vec::new();
             for n in 0..self.state.factions.len() {
@@ -4843,7 +4848,7 @@ fields
                     }
                 }
                 if options.is_empty() {
-                    return Err(EngineError::Unsupported("offerCorporationRefusal"));
+                    return Err(refused(source));
                 }
                 let parts = vec![serde_json::json!(application), serde_json::json!(n), serde_json::json!(remaining), serde_json::json!(considered)];
                 let chosen = self.continuity_rule_decision(actor, source, "corporation-request", parts, options, false)?;
@@ -4884,8 +4889,8 @@ fields
             }
         }
         if self.payment_available(actor, development, &plans)? < remaining {
-            if corporation.is_some() {
-                return Err(EngineError::Unsupported("offerCorporationRefusal"));
+            if let Some((source, _)) = corporation.as_ref() {
+                return Err(refused(source));
             }
             return Ok(Some("Not enough influence after the willing payments.".to_owned()));
         }

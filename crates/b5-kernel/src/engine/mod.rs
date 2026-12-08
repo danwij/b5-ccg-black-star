@@ -81,6 +81,7 @@ mod declare_card;
 mod declare_choices;
 mod declaration_choices;
 mod declaration_sources;
+mod corporation_refusal;
 mod declarations;
 mod definitions;
 mod discard_order;
