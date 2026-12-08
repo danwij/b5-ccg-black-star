@@ -2005,6 +2005,198 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.politicsOperation, subtle
+    /// One adjustment per 10 points of margin: a tension of the target's political race or its
+    /// unrest, each key at most once.
+    fn politics_subtle(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some(conflict) = self.current_resolving()? else {
+            return Ok(());
+        };
+        let Some(target_seat) = conflict.target_faction_seat.clone() else {
+            return Ok(());
+        };
+        let conflict_id = conflict.id.clone();
+        let limit = (conflict.support - conflict.opposition).div_euclid(10);
+        let mut used: Vec<String> = Vec::new();
+        let mut n = 0;
+        while n < limit {
+            let from = self.political_race(faction(&self.state, &target_seat)?);
+            let mut choices = Vec::new();
+            for endpoint in self.civic_endpoints().into_iter().filter(|race| race != &from) {
+                let key = tension_key(&from, &endpoint);
+                if !used.contains(&key) {
+                    for amount in [-1, 1] {
+                        let verb = if amount > 0 { "Raise" } else { "Lower" };
+                        choices.push(json!({
+                            "id": json!({"key": key, "amount": amount}).to_string(),
+                            "label": format!("{verb} {from} tension toward {endpoint}"),
+                        }));
+                    }
+                }
+            }
+            if !used.iter().any(|key| key == "unrest") {
+                for amount in [-1, 1] {
+                    let verb = if amount > 0 { "Raise" } else { "Lower" };
+                    choices.push(json!({
+                        "id": json!({"key": "unrest", "amount": amount}).to_string(),
+                        "label": format!("{verb} target unrest"),
+                    }));
+                }
+            }
+            if choices.is_empty() {
+                break;
+            }
+            let mut options = vec![json!({"id": "done", "label": "Make no further adjustment"})];
+            options.extend(choices);
+            let parts = vec![json!(conflict_id), json!(n), json!(used)];
+            let answer = self.continuity_rule_decision(actor, source_id, "subtle-adjust", parts, options, false)?;
+            let Some(answer) = answer.filter(|answer| answer != "done") else {
+                break;
+            };
+            let parsed: Value = serde_json::from_str(&answer)
+                .map_err(|error| EngineError::Unrepresentable(format!("a Subtle adjustment: {error}")))?;
+            let key = parsed.get("key").and_then(Value::as_str).unwrap_or_default().to_owned();
+            let amount = parsed.get("amount").and_then(Value::as_i64).unwrap_or_default();
+            used.push(key.clone());
+            if key == "unrest" {
+                let op = literal(json!({"op": "adjustUnrest", "who": "target", "amount": amount}))?;
+                self.apply_ops(actor, source_id, &[op], &[format!("seat:{target_seat}")])?;
+            } else {
+                let before = self.state.tensions.get(&key).copied().unwrap_or(2);
+                let after = self.set_tension(&key, (before + amount) as f64, Some(actor))?;
+                self.record_tension_change(&key, (after - before) as f64)?;
+                let sequence = self.state.sequence;
+                let last = self.state.change_log.iter().rev()
+                    .find(|change| change.tension_key.as_deref() == Some(key.as_str()) && change.sequence == sequence)
+                    .map(|change| change.id.clone());
+                if let Some(id) = last {
+                    self.record_benefit(json!({"kind":"directedChange","seatId":actor,"amount":after - before,"ruleEffectId":id}))?;
+                }
+            }
+            n += 1;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.reactionStrikeTarget
+    fn reaction_strike_target(&self, actor: &str, conflict: &crate::model::ConflictState) -> bool {
+        conflict.status == ConflictStateStatus::Initiated
+            && !conflict.face_down
+            && conflict.initiator_seat != actor
+            && conflict.initiated_turn == Some(self.state.turn)
+            && conflict.initiated_phase == Some(crate::model::PhaseName::Action)
+    }
+
+    // ts: Engine.reactionStrikeCharacters
+    fn reaction_strike_characters(&self, actor: &str, conflict: &crate::model::ConflictState) -> EngineResult<Vec<String>> {
+        let mut cards = Vec::new();
+        for card in super::helpers::controlled(&self.state.instances, actor) {
+            if self.in_play(card)
+                && self.def(card)?.primary_type == CardType::Character
+                && card.rotated
+                && !card.neutralized
+                && !conflict.commitments.iter().any(|entry| {
+                    entry.instance_id == card.id
+                        && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                })
+            {
+                cards.push(card.id.clone());
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.reactionOperation, strike-back
+    fn reaction_strike_back(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let conflict = targets.first().and_then(|id| self.state.conflicts.iter().find(|conflict| &conflict.id == id));
+        let Some(conflict) = conflict.filter(|conflict| self.reaction_strike_target(actor, conflict)) else {
+            return rejected("Strike Back requires another player's conflict initiated this Action Round.");
+        };
+        let candidates = self.reaction_strike_characters(actor, conflict)?;
+        let (support, _) = self.conflict_strength(conflict)?;
+        let amount = js::min(candidates.len() as f64, (support / 5.0).floor());
+        if amount == 0.0 {
+            return Ok(());
+        }
+        let conflict_id = conflict.id.clone();
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for id in &candidates {
+            let card = self.instance(id)?;
+            options.push(json!({"id": id, "label": self.def(card)?.name}));
+            entries.insert(id.clone(), json!(card.entry_generation));
+        }
+        let amount = super::helpers::safe_integer(amount, "Strike Back: an amount")?;
+        let mut data = Map::new();
+        data.insert("entries".to_owned(), Value::Object(entries));
+        data.insert("conflictId".to_owned(), json!(conflict_id));
+        data.insert("amount".to_owned(), json!(amount));
+        self.continuity_prompt_with(actor, source_id, "react-strike-back", options, data, false)?;
+        let pending = self.state.pending.as_mut().ok_or(EngineError::Invariant("Strike Back: no prompt"))?;
+        pending.min = amount;
+        pending.max = amount;
+        Ok(())
+    }
+
+    // ts: Engine.reactionLaterChoice, react-strike-back
+    pub(super) fn answer_strike_back(&mut self, actor: &str, ids: &[String], pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        self.continuity_entry_current(pending)?;
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let conflict_id = resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let unique: std::collections::HashSet<&String> = ids.iter().collect();
+        let current = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id)
+            .is_some_and(|conflict| self.reaction_strike_target(actor, conflict));
+        if !current || resume.get("amount").and_then(Value::as_u64) != Some(ids.len() as u64) || unique.len() != ids.len() {
+            return rejected("That readying opportunity changed.");
+        }
+        for id in ids {
+            let generation = resume.get("entries").and_then(|entries| entries.get(id)).and_then(Value::as_i64);
+            let eligible = match self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id) {
+                Some(conflict) => self.reaction_strike_characters(actor, conflict)?.contains(id),
+                None => false,
+            };
+            if !self.state.instances.get(id).is_some_and(|card| Some(card.entry_generation) == generation) || !eligible {
+                return rejected("Choose eligible nonparticipants.");
+            }
+            let ready = literal(json!({"op": "readyAction", "spec": {"preserve": true, "own": true}}))?;
+            self.apply_ops(actor, &source_id, &[ready], std::slice::from_ref(id))?;
+            let grant_id = format!("strike-back-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let turn = self.state.turn;
+            let card = self.instance_mut(id)?;
+            card.reaction_oppose_only.get_or_insert_default().push(crate::model::CardInstanceReactionOpposeOnly {
+                id: grant_id.clone(), turn: crate::model::JsNumber(turn as f64), conflict_id: conflict_id.clone(),
+            });
+            let generation = card.entry_generation;
+            self.record_benefit(json!({"kind":"reactionRestriction","seatId":actor,"amount":1,"targetInstanceId":id,
+                "targetEntryGeneration":generation,"ruleEffectId":grant_id}))?;
+        }
+        self.state.pending = None;
+        Ok(())
+    }
+
+    // ts: Engine.reactionOperation, nexus-win
+    fn reaction_nexus_win(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let target = match self.current_resolving()? {
+            Some(conflict) => self.live_conflict_card_target(conflict).map(|card| card.id.clone()),
+            None => None,
+        };
+        let ambassador = self.ambassador_card(faction(&self.state, actor)?).map(|card| card.id.clone());
+        let (Some(target), Some(ambassador)) = (target, ambassador) else {
+            return Ok(());
+        };
+        if self.mark_total(self.instance(&target)?, crate::model::MarkName::Destiny)? > 0.0
+            && self.mark_gain_allowed(self.instance(&ambassador)?, crate::model::MarkName::Destiny)?
+        {
+            let remove = literal(json!({"op": "removeMark", "mark": "destiny", "amount": 1}))?;
+            self.apply_ops(actor, source_id, &[remove], &[target])?;
+            let add = literal(json!({"op": "addMark", "mark": "destiny", "amount": 1}))?;
+            self.apply_ops(actor, source_id, &[add], &[ambassador])?;
+        }
+        Ok(())
+    }
+
     // ts: Engine.reactionOperation, nuclear-bluff
     fn reaction_nuclear_bluff(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
         let target = match self.current_resolving()? {
@@ -2541,6 +2733,15 @@ impl Engine {
         }
         if kind == Some("pacification") {
             return self.politics_pacification(actor, source_id);
+        }
+        if kind == Some("strike-back") {
+            return self.reaction_strike_back(actor, source_id, targets);
+        }
+        if kind == Some("nexus-win") {
+            return self.reaction_nexus_win(actor, source_id);
+        }
+        if kind == Some("subtle") {
+            return self.politics_subtle(actor, source_id);
         }
         if kind == Some("nuclear-bluff") {
             return self.reaction_nuclear_bluff(actor, source_id);

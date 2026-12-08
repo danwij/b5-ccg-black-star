@@ -220,12 +220,10 @@ fn ability_value(ability: &ActivatedBehavior) -> EngineResult<Value> {
         .map_err(|error| EngineError::Unrepresentable(format!("an activated ability: {error}")))
 }
 
-/// The condition-card activations whose cost and effect are translated; Kemmer's
-/// location prompt is not.
+/// The condition-card activations other than the quest; Kemmer's location prompt stops by name
+/// in applyConditionAction until it is ported.
 pub(super) fn condition_activation(ability: &ActivatedBehavior) -> bool {
-    super::sponsor_costs::js_name(&ability.condition_action).is_some_and(|kind| {
-        !matches!(kind.as_str(), "quest" | "kemmer")
-    })
+    super::sponsor_costs::js_name(&ability.condition_action).is_some_and(|kind| kind != "quest")
 }
 
 /// An enhancement that has its host join a conflict (`directHostParticipation`).

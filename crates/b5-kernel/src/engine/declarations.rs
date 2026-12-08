@@ -2791,6 +2791,9 @@ impl Engine {
         if flow == Some("continuity-card") && pending.resume.get("kind").and_then(Value::as_str) == Some("react-misdirection-cost") {
             return self.answer_misdirection_cost(actor, option_ids, pending);
         }
+        if flow == Some("continuity-card") && pending.resume.get("kind").and_then(Value::as_str) == Some("react-strike-back") {
+            return self.answer_strike_back(actor, option_ids, pending);
+        }
         if flow == Some("continuity-card") && pending.resume.get("kind").and_then(Value::as_str) == Some("react-thomas") {
             return self.answer_thomas_end(actor, option_ids, pending);
         }
