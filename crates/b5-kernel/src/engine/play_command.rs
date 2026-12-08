@@ -3644,12 +3644,9 @@ impl Engine {
                 .special_card_play_history
                 .get_or_insert_default()
                 .push(play);
-            // A reversal of an entry or a hand reduction records a play of its own.
-            guard(
-                self.reduction_reversal(target_id),
-                "finishPlay: a reductive reversal",
-            )?;
         }
+        // A reversal of an entry or a hand reduction records a play of its own.
+        let reduction_reversal = reversal && self.reduction_reversal(target_id);
         if definition.identity_class == IdentityClass::Unique {
             self.consume_unique(card_id)?;
         }
@@ -3690,7 +3687,7 @@ impl Engine {
         self.search_reaction_card_played(actor, card_id, true)?;
         let op_start = self.state.operations.len();
         self.context.recording_event_effects =
-            event.purge_mark_cost.is_some() || set(event.record_effects);
+            event.purge_mark_cost.is_some() || set(event.record_effects) || reduction_reversal;
         let committed = (self.state.phase == crate::model::PhaseName::Action
             && self.state.attack_context.is_none())
         .then(|| {
@@ -3759,7 +3756,7 @@ impl Engine {
             influence,
             marks_required,
         };
-        if !reversal {
+        if !reversal || reduction_reversal {
             let entry = (stays || destiny_enhancement)
                 .then(|| self.instance(card_id).map(|card| card.entry_generation))
                 .transpose()?;
