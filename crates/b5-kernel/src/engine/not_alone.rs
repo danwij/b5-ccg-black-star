@@ -130,11 +130,26 @@ impl Engine {
         self.assembly_receipt(play.as_deref(), effect)
     }
 
-    // ts: Engine.recordTacticalDamage, for Not Alone
+    // ts: Engine.recordTacticalDamage
     pub(super) fn record_joint_damage(&mut self, target_id: &str, amount: i64) -> EngineResult<()> {
-        if amount <= 0 || !self.not_alone_attack() {
+        if amount <= 0 {
             return Ok(());
         }
+        if self.not_alone_attack() {
+            self.record_not_alone_damage(target_id, amount)?;
+        }
+        let Some(tactical) = self.state.tactical_attack.clone().filter(|attack| attack.started) else {
+            return Ok(());
+        };
+        let target = self.instance(target_id)?;
+        let record = json!({
+            "kind": "damage", "seatId": target.controller_seat, "amount": amount, "targetInstanceId": target_id,
+            "targetEntryGeneration": target.entry_generation, "sourceInstanceId": tactical.source_id,
+        });
+        self.assembly_receipt(tactical.play_id.as_deref(), |engine| engine.record_benefit(record))
+    }
+
+    fn record_not_alone_damage(&mut self, target_id: &str, amount: i64) -> EngineResult<()> {
         let source = self.state.coordinated_attack.as_ref().map(|joint| joint.source_id.clone());
         let target = self.instance(target_id)?;
         let record = json!({

@@ -1,5 +1,5 @@
 //! The tactical event of a played event: the plan choice, Holo-Dragon's rotations and the op.
-//! The tactical attack the attack kinds start is not translated.
+//! The tactical attack the attack kinds start, which `continueTacticalAttack` runs after the play.
 
 use super::{
     Engine,
@@ -7,8 +7,9 @@ use super::{
     helpers::{controlled, literal},
 };
 use crate::model::{
-    CardInstanceTacticalEventChoice, CardType, IdGeneration, PendingChoice, TacticalAttackPlan,
-    TacticalAttackPlanKind, TacticalEventKind,
+    CardInstance, CardInstanceSpecialRetaliations, Commitment, CardInstanceTacticalEventChoice, CardType, IdGeneration, JsNumber,
+    PendingChoice, TacticalAttack, TacticalAttackPlan, TacticalAttackPlanKind, TacticalAttackShot,
+    TacticalEventKind,
 };
 use serde_json::{Map, Value, json};
 
@@ -174,7 +175,33 @@ impl Engine {
             return rejected("Choose the tactical event's entries.");
         };
         if saved.plan.kind != TacticalAttackPlanKind::Dragon {
-            return Err(EngineError::Unsupported("applyTacticalEvent: a tactical attack"));
+            let source = self.instance(source_id)?;
+            let shot = if kind == TacticalEventKind::ShotDark {
+                let shot = source
+                    .combat_search_plan
+                    .as_ref()
+                    .and_then(|plan| plan.shot.as_ref())
+                    .ok_or(EngineError::Invariant("Shot in the Dark: the paid shot"))?;
+                let multiplier = if shot.extra_paid == Some(true) { 5.0 } else { 3.0 };
+                Some(TacticalAttackShot {
+                    multiplier: JsNumber(multiplier),
+                    purged: JsNumber(shot.purged as f64),
+                    generation: JsNumber(source.entry_generation as f64),
+                })
+            } else {
+                None
+            };
+            self.state.tactical_attack = Some(TacticalAttack {
+                shot,
+                actor: actor.to_owned(),
+                source_id: source_id.to_owned(),
+                play_id: None,
+                plan: saved.plan,
+                started: false,
+                rotated_before: None,
+                rotation_sequence: None,
+            });
+            return Ok(());
         }
         let cards = self.dragon_characters(&saved.plan.target_id)?;
         let selected = saved.rotations.unwrap_or_default();
@@ -193,5 +220,168 @@ impl Engine {
             self.apply_ops(actor, source_id, &[op], &[rotation.id])?;
         }
         Ok(())
+    }
+
+    // ts: Engine.continueTacticalAttack
+    pub(crate) fn continue_tactical_attack(&mut self) -> EngineResult<()> {
+        let Some(tactical) = self.state.tactical_attack.clone() else {
+            return Ok(());
+        };
+        if self.state.pending.is_some() || self.state.attack_context.is_some() {
+            return Ok(());
+        }
+        let (attacker_id, target_id) = (tactical.plan.attacker_id.clone(), tactical.plan.target_id.clone());
+        if !tactical.started {
+            let kind = match tactical.plan.kind {
+                TacticalAttackPlanKind::Breach => TacticalEventKind::Breach,
+                TacticalAttackPlanKind::Hostile => TacticalEventKind::Hostile,
+                TacticalAttackPlanKind::Rampage => TacticalEventKind::Rampage,
+                TacticalAttackPlanKind::Lashing => TacticalEventKind::Lashing,
+                TacticalAttackPlanKind::Dragon => TacticalEventKind::Dragon,
+                TacticalAttackPlanKind::ShotDark => TacticalEventKind::ShotDark,
+            };
+            let source = self.instance(&tactical.source_id)?;
+            if !self.tactical_event_plans(&tactical.actor, source, kind, true)?.contains(&tactical.plan) {
+                self.state.tactical_attack = None;
+                return self.after_action(&tactical.actor, true);
+            }
+            let rotated = self.instance(&attacker_id)?.rotated;
+            if let Some(attack) = self.state.tactical_attack.as_mut() {
+                attack.started = true;
+                attack.rotated_before = Some(rotated);
+            }
+            let conflict = tactical.plan.conflict_id.as_deref().unwrap_or("granted");
+            let option = format!("attack:{attacker_id}:{target_id}:{conflict}");
+            return self.attack_with(&tactical.actor, &option, None);
+        }
+        let turn = self.state.turn;
+        let history = self
+            .state
+            .attack_history
+            .iter()
+            .flatten()
+            .rev()
+            .find(|h| h.attacker_id == attacker_id && h.target_id == target_id && h.turn == turn)
+            .cloned();
+        let source_id = tactical.source_id.clone();
+        self.assembly_receipt(tactical.play_id.as_deref(), |engine| {
+            let attacker = engine.instance(&attacker_id)?;
+            if tactical.rotated_before != Some(true) && attacker.rotated {
+                let record = json!({
+                    "kind": "eventRotation", "rotationBefore": false, "seatId": tactical.actor, "amount": 1,
+                    "targetInstanceId": attacker_id, "targetEntryGeneration": tactical.plan.attacker_generation,
+                    "effectSequence": attacker.rotation_sequence, "effectTurn": turn, "sourceInstanceId": source_id,
+                });
+                engine.record_benefit(record)?;
+            }
+            let Some(history) = history.filter(|h| tactical.plan.kind == TacticalAttackPlanKind::Lashing && h.completed)
+            else {
+                return Ok(());
+            };
+            let target = engine.instance(&target_id)?;
+            if target.rotated {
+                let record = json!({
+                    "kind": "eventRotation", "rotationBefore": false, "seatId": target.controller_seat, "amount": 1,
+                    "targetInstanceId": target_id, "targetEntryGeneration": tactical.plan.target_generation,
+                    "effectSequence": target.rotation_sequence, "effectTurn": turn, "sourceInstanceId": source_id,
+                });
+                engine.record_benefit(record)?;
+            }
+            let event_id = format!("lashing-{}", engine.state.next_serial);
+            engine.state.next_serial += 1;
+            let ability = history.as_ability.ok_or(EngineError::Invariant("Lashing: the attack's ability"))?;
+            let attacker = engine.instance_mut(&attacker_id)?;
+            let generation = attacker.entry_generation;
+            attacker.special_retaliations.get_or_insert_default().push(CardInstanceSpecialRetaliations {
+                event_id: Some(event_id.clone()),
+                generation,
+                ability,
+                seat: None,
+            });
+            let record = json!({
+                "kind": "tacticalRetaliation", "seatId": tactical.actor, "amount": 1, "ruleEffectId": event_id,
+                "targetInstanceId": attacker_id, "targetEntryGeneration": generation, "sourceInstanceId": source_id,
+            });
+            engine.record_benefit(record)
+        })?;
+        self.state.tactical_attack = None;
+        self.after_action(&tactical.actor, true)
+    }
+
+    // ts: Engine.tacticalAttackPermission
+    pub(crate) fn tactical_attack_permission(&self, attacker: &CardInstance, target: &CardInstance) -> EngineResult<bool> {
+        let Some(tactical) = self.state.tactical_attack.as_ref().filter(|attack| attack.started) else {
+            return Ok(false);
+        };
+        let plan = &tactical.plan;
+        if plan.attacker_id != attacker.id
+            || plan.target_id != target.id
+            || plan.attacker_generation != attacker.entry_generation
+            || plan.target_generation != target.entry_generation
+            || !self.in_play(attacker)
+            || !self.in_play(target)
+            || attacker.neutralized
+            || target.neutralized
+        {
+            return Ok(false);
+        }
+        let conflict = plan
+            .conflict_id
+            .as_ref()
+            .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == *id));
+        Ok(!self.cannot_declare_attack(attacker, conflict)? && !self.cannot_be_attacked(target, Some(attacker), conflict)?)
+    }
+
+    /// ts: `Engine.attack`, the tactical attack's receipts: its action and the participation it added.
+    pub(crate) fn record_tactical_entry(
+        &mut self,
+        actor: &str,
+        attacker_id: &str,
+        action: &str,
+        index: Option<usize>,
+        prior: &[Commitment],
+    ) -> EngineResult<()> {
+        let Some(tactical) = self.state.tactical_attack.clone() else {
+            return Ok(());
+        };
+        let hostile = tactical.plan.kind == TacticalAttackPlanKind::Hostile;
+        self.assembly_receipt(tactical.play_id.as_deref(), |engine| {
+            let generation = engine.instance(attacker_id)?.entry_generation;
+            let turn = engine.state.turn;
+            engine.record_benefit(json!({
+                "kind": "tacticalAction", "seatId": actor, "amount": 1, "ruleEffectId": action,
+                "targetInstanceId": attacker_id, "targetEntryGeneration": generation, "effectSequence": 0,
+                "effectTurn": turn,
+            }))?;
+            let Some(index) = index else {
+                return Ok(());
+            };
+            let id = format!("event-attack-entry-{}", engine.state.next_serial);
+            engine.state.next_serial += 1;
+            let conflict = engine
+                .state
+                .conflicts
+                .get_mut(index)
+                .ok_or(EngineError::Invariant("the tactical attack's conflict"))?;
+            for (n, entry) in conflict.commitments.iter_mut().enumerate() {
+                if n >= prior.len() || hostile && entry.instance_id == attacker_id {
+                    entry.participation_change_id = Some(id.clone());
+                }
+            }
+            let conflict_id = conflict.id.clone();
+            let mut withdrawn = Vec::new();
+            if hostile {
+                for entry in prior.iter().filter(|entry| entry.instance_id == attacker_id) {
+                    let entry = serde_json::to_value(entry)
+                        .map_err(|error| EngineError::Unrepresentable(format!("a commitment: {error}")))?;
+                    withdrawn.push(json!({"conflictId": conflict_id, "entry": entry}));
+                }
+            }
+            engine.record_benefit(json!({
+                "kind": "participationWithdrawal", "seatId": actor, "amount": 1, "addedParticipationId": id,
+                "targetInstanceId": attacker_id, "targetEntryGeneration": generation, "effectTurn": turn,
+                "withdrawnCommitments": withdrawn,
+            }))
+        })
     }
 }

@@ -130,12 +130,14 @@ impl Engine {
             return rejected("That card cannot rotate for this action.");
         }
         let cost = self.host_rotate_influence_cost(card)?;
+        let seat = super::helpers::faction(&self.state, actor)?;
+        let before = (seat.applied_influence, seat.temporary_influence);
         if cost > 0.0
             && let Some(error) = self.pay_influence(actor, cost)?
         {
             return rejected(error);
         }
-        self.mark_rotated_for_cost(id)
+        self.mark_rotated_paid(id, Some((actor, cost, before)))
     }
 
     // ts: Engine.rotateCard, to attack in or join a conflict
@@ -161,6 +163,11 @@ impl Engine {
 
     // ts: Engine.rotateCard, once the rotation is allowed and paid
     pub(crate) fn mark_rotated_for_cost(&mut self, id: &str) -> EngineResult<()> {
+        self.mark_rotated_paid(id, None)
+    }
+
+    /// `payment`: the rotating seat, the cost it paid and its (applied, temporary) influence before paying.
+    fn mark_rotated_paid(&mut self, id: &str, payment: Option<(&str, f64, (i64, i64))>) -> EngineResult<()> {
         self.mark_rotated(id)?;
         let card = self.instance(id)?;
         let (generation, controller) = (card.entry_generation, card.controller_seat.clone());
@@ -174,10 +181,28 @@ impl Engine {
             self.queue_monitored_psi(id)?;
             self.state.monitored_fulfillment = None;
         }
-        guard(
-            self.state.tactical_attack.as_ref().is_some_and(|attack| attack.started && attack.plan.attacker_id == id),
-            "rotateCard: a tactical attack",
-        )?;
+        let tactical = self.state.tactical_attack.as_ref()
+            .filter(|attack| attack.started && attack.plan.attacker_id == id)
+            .map(|attack| (attack.source_id.clone(), attack.play_id.clone()));
+        if let Some((source_id, play_id)) = tactical {
+            self.assembly_receipt(play_id.as_deref(), |engine| {
+                let Some((actor, cost, (ordinary, temporary))) = payment.filter(|(_, cost, _)| *cost > 0.0) else {
+                    return Ok(());
+                };
+                let seat = super::helpers::faction(&engine.state, actor)?;
+                let record = json!({
+                    "kind": "effectTextApplication", "seatId": actor, "amount": cost,
+                    "ordinaryApplied": seat.applied_influence - ordinary,
+                    "temporaryApplied": temporary - seat.temporary_influence,
+                    "effectTurn": engine.state.turn, "sourceInstanceId": source_id,
+                });
+                engine.record_benefit(record)?;
+                if let Some(play) = engine.state.event_plays.iter_mut().find(|play| Some(&play.id) == play_id.as_ref()) {
+                    play.influence_paid += super::helpers::safe_integer(cost, "a tactical rotation cost")?;
+                }
+                Ok(())
+            })?;
+        }
         let gain = self.behavior(self.instance(id)?)?
             .and_then(|behavior| behavior.fleet.as_ref().and_then(|fleet| fleet.gain_influence_when_rotated))
             .map_or(0.0, |gain| gain.0);

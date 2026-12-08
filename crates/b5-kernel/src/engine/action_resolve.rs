@@ -626,10 +626,9 @@ impl Engine {
         // A directed action's chance belongs to its director.
         let director = self.foreign_director(actor);
         let actor = director.as_deref().unwrap_or(actor);
-        guard(
-            self.state.tactical_attack.is_some(),
-            "noteChance: a tactical attack",
-        )?;
+        if self.state.tactical_attack.as_ref().is_some_and(|attack| attack.started) {
+            return Ok(());
+        }
         if self
             .state
             .coordinated_attack
@@ -1124,10 +1123,9 @@ impl Engine {
         if self.prompt_mage_ready(actor, substantive)? {
             return Ok(());
         }
-        guard(
-            self.state.tactical_attack.is_some(),
-            "continueTacticalAttack",
-        )?;
+        if self.state.tactical_attack.is_some() {
+            return self.continue_tactical_attack();
+        }
         if self.offer_not_dead_yet_recycle()? {
             return Ok(());
         }

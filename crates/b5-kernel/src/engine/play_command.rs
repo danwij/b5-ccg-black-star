@@ -5372,7 +5372,6 @@ impl Engine {
                     .recovery_recycle
                     .as_ref()
                     .is_some_and(|recycle| recycle.source_id == card_id && recycle.play_id.is_none())
-                || state.tactical_attack.is_some()
                 || state
                     .council_vote_effect
                     .as_ref()
@@ -5429,6 +5428,9 @@ impl Engine {
             if rule.source_id == card_id && rule.play_id.is_none() {
                 rule.play_id.clone_from(&play);
             }
+        }
+        if let Some(tactical) = self.state.tactical_attack.as_mut().filter(|attack| attack.source_id == card_id) {
+            tactical.play_id = play.clone();
         }
         let card = self.instance_mut(card_id)?;
         card.political_event_choice = None;
