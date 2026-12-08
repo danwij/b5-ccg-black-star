@@ -244,7 +244,7 @@ impl Engine {
                 self.ignore_normal_damage_until_eot(source_id, targets)?;
             }
             "grantActionAttackResistance" => {
-                self.grant_black_omega_resistance(source_id, op, targets)?;
+                self.grant_action_attack_resistance(source_id, op, targets)?;
             }
             "grantHalfDamageWhenAttacked" => {
                 self.grant_half_damage_when_attacked(source_id, op, targets)?;
@@ -556,39 +556,25 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.applyApplicableOps grantActionAttackResistance and Engine.grantActionEffect
-    fn grant_black_omega_resistance(
+    // ts: Engine.applyApplicableOps grantActionAttackResistance
+    fn grant_action_attack_resistance(
         &mut self, source_id: &str, op: &Value, targets: &[String],
     ) -> EngineResult<()> {
-        let target_id = self.damage_target(targets, "Resistance requires an eligible fleet.")?;
         let source = self.instance(source_id)?;
-        let target = self.instance(&target_id)?;
-        if number(op, "amount")? != 2.0
-            || !self.behavior(source)?.is_some_and(|rule| rule.id == "enhancement.black-omega-squadron")
-            || source.valarius_faction.as_ref().is_some_and(|shared| shared.generation == source.entry_generation)
-            || source.attached_to.as_deref() != Some(target_id.as_str())
-            || !self.in_play(target) || self.def(target)?.primary_type != CardType::Fleet
-        {
-            return Err(EngineError::Unsupported("grantActionAttackResistance: another effect"));
-        }
-        if !self.effect_source_applies(source, target, None, &[])? {
-            return Ok(());
-        }
-        let action_id = self.ongoing_action_id(source_id)?.ok_or_else(|| {
-            EngineError::Rejected("Resistance requires an accepted source action and target.".to_owned())
-        })?;
-        let grant = ActionGrant {
-            action_id,
-            target_id,
-            generation: target.entry_generation,
-            turn: self.state.turn,
-            kind: ActionGrantKind::Resistance,
-            sustain_action_id: None,
-            amount: Some(2),
-            ability: None,
-            seat_id: None,
+        let affected = if source.valarius_faction.as_ref().is_some_and(|shared| shared.generation == source.entry_generation) {
+            self.shared_enhancement_hosts(source)?
+        } else {
+            targets.first().filter(|id| self.state.instances.contains_key(id.as_str())).cloned().into_iter().collect()
         };
-        self.state.action_grants.get_or_insert_default().push(grant);
+        if affected.is_empty() {
+            return Err(EngineError::Rejected("Resistance requires an eligible fleet.".to_owned()));
+        }
+        let amount = safe_integer(number(op, "amount")?, "grantActionAttackResistance")?;
+        for target in affected {
+            if !self.grant_action_effect(source_id, &target, ActionGrantKind::Resistance, amount)? {
+                return Err(EngineError::Rejected("Resistance requires an accepted source action and target.".to_owned()));
+            }
+        }
         Ok(())
     }
 

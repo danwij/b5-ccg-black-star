@@ -18,13 +18,13 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
 
 fn field<'a>(op: &'a Value, name: &'static str) -> EngineResult<&'a Value> {
     op.get(name)
-        .ok_or(EngineError::Unsupported("applyOps: an op without a field"))
+        .ok_or(EngineError::Invariant("applyOps: an op without a field"))
 }
 
 fn whole(op: &Value, name: &'static str) -> EngineResult<i64> {
     field(op, name)?
         .as_i64()
-        .ok_or(EngineError::Unsupported("applyOps: a fractional amount"))
+        .ok_or_else(|| EngineError::Unrepresentable(format!("applyOps: {name} is not a whole number")))
 }
 
 fn ability(op: &Value) -> EngineResult<AbilityName> {
@@ -147,21 +147,18 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps, snapshotAbilityPenalty
-    pub(super) fn snapshot_shelah_penalty(
+    pub(super) fn snapshot_ability_penalty(
         &mut self, actor: &str, source_id: &str, op: &Value, targets: &[String],
     ) -> EngineResult<()> {
+        let family = op.get("family").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("snapshotAbilityPenalty without a family"))?;
+        let abilities: Vec<AbilityName> = literal(field(op, "abilities")?.clone())?;
         let source = self.instance(source_id)?;
-        if op.get("family").and_then(Value::as_str) != Some("shelah")
-            || op.get("abilities") != Some(&json!(["diplomacy", "intrigue"]))
-            || !self.behavior(source)?.is_some_and(|rule| rule.id == "character.shelah")
-        {
-            return Err(EngineError::Unsupported("snapshotAbilityPenalty: another effect"));
-        }
-        let target = self.effect_target(targets).ok_or_else(|| {
-            EngineError::Rejected("Choose a character for She'lah.".to_owned())
-        })?;
+        let target = self.effect_target(targets)
+            .ok_or(EngineError::Invariant("snapshotAbilityPenalty without a target"))?;
+        // R2 22/23 Dec 1999: fixed at activation, noncumulative on one recipient.
         if target.continuous.iter().any(|modifier| {
-            modifier.family.as_deref() == Some("shelah")
+            modifier.family.as_deref() == Some(family)
                 && modifier.until == crate::model::ContinuousModUntil::EndOfTurn
                 && super::helpers::action_active(&self.state, modifier.card_action_id.as_deref())
         }) {
@@ -170,18 +167,20 @@ impl Engine {
         let target_id = target.id.clone();
         let definition = self.def(source)?;
         let reader = self.reader();
-        let penalties = [AbilityName::Diplomacy, AbilityName::Intrigue].into_iter()
+        let penalties = abilities.into_iter()
             .map(|ability| {
                 let amount = super::helpers::safe_integer(
-                    -reader.current_ability(source, &definition, ability)?, "She'lah ability penalty",
+                    -reader.current_ability(source, &definition, ability)?, "snapshotAbilityPenalty",
                 )?;
                 literal(json!({
                     "op":"continuousAbility", "ability":ability, "amount":amount,
-                    "until":"endOfTurn", "afterModifiers":true, "family":"shelah",
+                    "until":"endOfTurn", "afterModifiers":true, "family":family,
                 }))
             })
             .collect::<EngineResult<Vec<_>>>()?;
-        self.apply_ops(actor, source_id, &penalties, std::slice::from_ref(&target_id))?;
+        for penalty in penalties {
+            self.apply_ops(actor, source_id, std::slice::from_ref(&penalty), std::slice::from_ref(&target_id))?;
+        }
         self.check_neutralization(&target_id)
     }
 

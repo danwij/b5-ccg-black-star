@@ -102,7 +102,6 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "warDiplomacy" => "applyOps: warDiplomacy",
         "dealDamageEqualToWinMargin" => "applyOps: dealDamageEqualToWinMargin",
         "callVote" => "applyOps: callVote",
-        "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",
         _ => return EngineError::unsupported_named("applyOps: another reward op", op),
     })
 }
@@ -294,9 +293,10 @@ impl Engine {
         let card = self.instance(source)?;
         let wanted = op.get("trait").and_then(Value::as_str).unwrap_or_default();
         let count = op.get("count").and_then(Value::as_f64).unwrap_or(f64::NAN);
-        // `new RegExp("\b"+trait+"\b","i")` over the joined name and traits; a trait with a space spans them.
-        if wanted.contains(char::is_whitespace) || wanted.is_empty() {
-            return Err(EngineError::Unsupported("orderedDistinctTraitSearch: another search"));
+        // `new RegExp("\b"+trait+"\b","i")` over the joined name and traits; a trait may span two of them.
+        let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        if !wanted.starts_with(word) || !wanted.ends_with(word) || !wanted.chars().all(|c| word(c) || c == ' ') {
+            return Err(EngineError::Unsupported("orderedDistinctTraitSearch: a trait pattern that is not plain words"));
         }
         let source_generation = card.entry_generation;
         let trace = self.state.phase == PhaseName::Action && self.state.attack_context.is_none()
@@ -308,8 +308,11 @@ impl Engine {
             let definition = self.def(card)?;
             let kind = definition.primary_type;
             if kind == CardType::Event || types.contains(&kind)
-                || !std::iter::once(&definition.name).chain(definition.bold_traits.iter())
-                    .any(|text| contains_word_ignore_ascii_case(text, wanted))
+                || !contains_word_ignore_ascii_case(
+                    &std::iter::once(definition.name.as_str()).chain(definition.bold_traits.iter().map(String::as_str))
+                        .collect::<Vec<_>>().join(" "),
+                    wanted,
+                )
             {
                 continue;
             }
@@ -363,23 +366,6 @@ impl Engine {
             .iter_mut()
             .find(|conflict| conflict.id == id)
             .ok_or(EngineError::Invariant("a conflict is missing"))
-    }
-
-    /// Some in-play card's behavior satisfies `test`.
-    pub(crate) fn any_in_play(
-        &self,
-        test: impl Fn(&CardInstance, &Behavior) -> bool,
-    ) -> EngineResult<bool> {
-        for card in self.state.instances.values() {
-            if self.in_play(card)
-                && self
-                    .behavior(card)?
-                    .is_some_and(|behavior| test(card, &behavior))
-            {
-                return Ok(true);
-            }
-        }
-        Ok(false)
     }
 
     // ts: Engine.applyConflictCardRewards
@@ -3309,27 +3295,9 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.applyApplicableOps, rotateTargetIfReady
-    /// Ordinary characters and Movekk's exact forced fleet rotation.
+    // ts: Engine.canRotateCard(card, actor, "effect")
     pub(super) fn can_effect_rotate_fleet(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
-        let foreign_isa = card.controller_seat != actor
-            && self.active_isa_members().iter().any(|member| member == actor);
-        if foreign_isa {
-            guard(self.any_in_play(|other, behavior| {
-                other.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
-                    && behavior.conflict.as_ref().is_some_and(|conflict| {
-                        conflict.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
-                    })
-            })?, "rotateTargetIfReady: Tyranny")?;
-        }
-        Ok(self.messiah_rotation_allowed(card)?
-            && !super::blanking::unstuck_placeholder(Some(card))
-            && !self.state.immediate_action_burst.as_ref().is_some_and(|burst| {
-                burst.blocked.iter().any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
-            })
-            && !self.as_effect_recipient(card, || {
-                self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotAct)
-            })?)
+        self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Effect)
     }
 
     fn rotate_target_if_ready(
@@ -3365,8 +3333,18 @@ impl Engine {
         self.record_benefit(record)
     }
 
+    // ts: Engine.ignoreFirstAttackPoints
+    fn ignore_first_attack_points(&self, card: &CardInstance, amount: f64) -> EngineResult<f64> {
+        let ignored = if self.host_text_blanked(card)? {
+            0.0
+        } else {
+            self.behavior(card)?.and_then(|behavior| behavior.fleet.as_ref()?.ignore_attack_damage_points)
+                .map_or(0.0, |points| points.0)
+        };
+        Ok(0f64.max(amount - ignored))
+    }
+
     // ts: Engine.applyApplicableOps, dealDamage
-    /// Damage of an attack, which resistance reduces, is not translated.
     fn deal_effect_damage(
         &mut self,
         source_id: &str,
@@ -3374,15 +3352,17 @@ impl Engine {
         targets: &[String],
         amount: f64,
     ) -> EngineResult<()> {
-        guard(
-            truthy(op.get("attack").and_then(Value::as_bool)),
-            "dealDamage: an attack",
-        )?;
         let Some(card) = targets.first().and_then(|id| self.state.instances.get(id)) else {
             return Err(EngineError::Rejected("Damage needs a target.".to_owned()));
         };
         let id = card.id.clone();
-        let amount = if card.neutralized { 0.0 } else { amount };
+        let amount = if card.neutralized {
+            0.0
+        } else if truthy(op.get("attack").and_then(Value::as_bool)) {
+            self.ignore_first_attack_points(card, self.resist(card, amount, None, false, None, false)?)?
+        } else {
+            amount
+        };
         let before = card.normal_damage;
         self.add_damage_from(Some(source_id), &id, amount)?;
         let card = self.instance(&id)?;
@@ -4634,7 +4614,7 @@ impl Engine {
                 }
                 Ok(())
             }
-            "snapshotAbilityPenalty" => self.snapshot_shelah_penalty(actor, source_id, op, targets),
+            "snapshotAbilityPenalty" => self.snapshot_ability_penalty(actor, source_id, op, targets),
             "continuousAbility" => self.add_continuous_ability(source_id, op, targets),
             "printedAbility" => self.change_printed_ability(source_id, op, targets),
             "discardTarget" => self.discard_effect_target(targets),
@@ -8159,7 +8139,7 @@ impl Engine {
 
     // ts: Engine.grantActionEffect
     /// `false` when the source has no card action to bind the grant to.
-    fn grant_action_effect(
+    pub(super) fn grant_action_effect(
         &mut self,
         source_id: &str,
         target_id: &str,
