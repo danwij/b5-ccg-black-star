@@ -364,7 +364,7 @@ impl Engine {
         self.record_directed_changes(&effect.actor_seat, start)
     }
 
-    fn record_directed_changes(&mut self, seat: &str, start: usize) -> EngineResult<()> {
+    pub(super) fn record_directed_changes(&mut self, seat: &str, start: usize) -> EngineResult<()> {
         let changes: Vec<_> = self.state.change_log.iter().skip(start).map(|change| (change.id.clone(), change.amount)).collect();
         for (id, amount) in changes {
             self.record_benefit(json!({"kind": "directedChange", "seatId": seat, "amount": amount, "ruleEffectId": id}))?;

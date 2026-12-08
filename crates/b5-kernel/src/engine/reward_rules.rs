@@ -928,3 +928,131 @@ impl Engine {
     }
 
 }
+
+impl Engine {
+    // ts: Engine.nonWarPairStates
+    /// The first live non-war state of each kind between the pair.
+    fn non_war_pair_states(&self, pair: [&str; 2]) -> EngineResult<Vec<crate::model::Relations>> {
+        let reader = self.reader();
+        let turn = self.state.turn as f64;
+        let mut kinds: Vec<&str> = Vec::new();
+        let mut states = Vec::new();
+        for relation in &self.state.relations {
+            if relation.kind == "war" || !reader.diplomatic_state_active(relation)
+                || !self.relation_matches_pair(relation, pair)?
+                || self.state.state_negations.iter().flatten()
+                    .any(|negation| negation.relation_id == relation.id && negation.turn.0 == turn)
+                || (relation.kind == "free-trade" && !reader.active_free_trade(relation)?)
+                || kinds.contains(&relation.kind.as_str())
+            {
+                continue;
+            }
+            kinds.push(&relation.kind);
+            states.push(relation.clone());
+        }
+        Ok(states)
+    }
+
+    // ts: the sever and surrender kinds of the warDiplomacy op of Engine.applyOps
+    pub(super) fn apply_war_diplomacy(&mut self, actor: &str, source_id: &str, kind: &str) -> EngineResult<()> {
+        let id = self.context.conflict_reward_context_id.as_deref()
+            .or(self.state.resolving_conflict_id.as_deref())
+            .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?
+            .to_owned();
+        let conflict = self.conflict(&id)?;
+        let no_pair = || EngineError::Rejected("That conflict has no faction pair.".to_owned());
+        if kind == "sever" {
+            let (first, second) = conflict.pair_targets.clone().ok_or_else(no_pair)?;
+            let margin = ((conflict.support - conflict.opposition).max(0) as f64 / 5.0).floor();
+            let maximum = super::helpers::safe_integer(margin, "sever maximum")?;
+            let relations = self.non_war_pair_states([&first, &second])?;
+            if maximum == 0 || relations.is_empty() {
+                return Ok(());
+            }
+            let source = self.instance(source_id)?;
+            let generation = source.entry_generation;
+            let ids: Vec<&str> = relations.iter().map(|relation| relation.id.as_str()).collect();
+            let options: Vec<Value> = relations.iter()
+                .map(|relation| json!({"id": relation.id, "label": relation.kind})).collect();
+            let partial = json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
+                "visibility": "public", "prompt": "Choose states to end, or choose none.",
+                "publicPrompt": format!("{} may end non-war states.", self.name(actor)),
+                "options": options, "min": 0, "max": maximum.min(relations.len() as i64),
+            });
+            let resume = serde_json::Map::from_iter([
+                ("flow".to_owned(), json!("sever-states")), ("conflictId".to_owned(), json!(id)),
+                ("sourceId".to_owned(), json!(source_id)), ("generation".to_owned(), json!(generation)),
+                ("maximum".to_owned(), json!(maximum)), ("ids".to_owned(), json!(ids)),
+            ]);
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        if kind != "surrender" {
+            return Err(EngineError::Unsupported("applyOps: warDiplomacy"));
+        }
+        let [first, second] = self.surrender_pair(conflict).ok_or_else(no_pair)?;
+        let won = conflict.won == Some(true);
+        for (a, b) in [(&first, &second), (&second, &first)] {
+            let key = super::sponsor_costs::tension_key(
+                &self.political_race(faction(&self.state, a)?), &self.political_race(faction(&self.state, b)?));
+            let before = self.tension_toward_seat(a, b)?;
+            let start = self.state.change_log.len();
+            let after = self.set_tension(&key, before.min(4.0), None)?;
+            self.record_tension_change(&key, after as f64 - before)?;
+            self.record_directed_changes(a, start)?;
+        }
+        self.end_diplomatic_war(actor, [&first, &second])?;
+        let (winner, loser) = if won { (&first, &second) } else { (&second, &first) };
+        let loss: EffectOp = literal(json!({"op": "loseInfluence", "amount": 2}))?;
+        let gain: EffectOp = literal(json!({"op": "gainInfluence", "amount": 2}))?;
+        self.apply_ops(loser, source_id, &[loss], &[])?;
+        self.apply_ops(winner, source_id, &[gain], &[])
+    }
+
+    // ts: the sever-states answer of Engine.resolveOptionNative
+    pub(crate) fn finish_sever_states(&mut self, option_ids: &[String], pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |name: &str| resume.get(name).and_then(Value::as_str).unwrap_or("").to_owned();
+        let conflict_id = text("conflictId");
+        let pair = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id)
+            .and_then(|conflict| conflict.pair_targets.clone());
+        let source_current = self.state.instances.get(&text("sourceId"))
+            .is_some_and(|source| Some(source.entry_generation) == resume.get("generation").and_then(Value::as_i64));
+        let maximum = resume.get("maximum").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        let offered: Vec<&str> = resume.get("ids").and_then(Value::as_array).into_iter().flatten()
+            .filter_map(Value::as_str).collect();
+        let invalid = || EngineError::Rejected("Choose current states from this faction pair.".to_owned());
+        let Some((first, second)) = pair.filter(|_| source_current && (option_ids.len() as f64) <= maximum) else {
+            return Err(invalid());
+        };
+        let current = self.non_war_pair_states([&first, &second])?;
+        if option_ids.iter().any(|id| !offered.contains(&id.as_str()) || !current.iter().any(|relation| relation.id == *id)) {
+            return Err(invalid());
+        }
+        let turn = self.state.turn as f64;
+        self.with_conflict_benefit(&conflict_id, |engine| {
+            for id in option_ids {
+                let kind = engine.state.relations.iter().find(|relation| relation.id == *id)
+                    .map(|relation| relation.kind.clone())
+                    .ok_or(EngineError::Invariant("sever-states: the chosen state is gone"))?;
+                let reader = engine.reader();
+                let mut ids = Vec::new();
+                for relation in &engine.state.relations {
+                    if relation.kind == kind && engine.relation_matches_pair(relation, [&first, &second])?
+                        && reader.diplomatic_state_active(relation)
+                        && !engine.state.state_negations.iter().flatten()
+                            .any(|negation| negation.relation_id == relation.id && negation.turn.0 == turn)
+                        && (relation.kind != "free-trade" || reader.active_free_trade(relation)?)
+                    {
+                        ids.push(relation.id.clone());
+                    }
+                }
+                engine.remove_diplomatic_relations(&ids)?;
+            }
+            Ok(())
+        })?;
+        self.continue_resolved_conflict(&conflict_id)
+    }
+}

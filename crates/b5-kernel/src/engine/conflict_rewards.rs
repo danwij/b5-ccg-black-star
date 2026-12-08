@@ -1884,6 +1884,10 @@ impl Engine {
                     self.apply_war_protesters(actor, source_id)?;
                     continue;
                 }
+                if let Some(kind @ ("sever" | "surrender")) = value.get("kind").and_then(Value::as_str) {
+                    self.apply_war_diplomacy(actor, source_id, kind)?;
+                    continue;
+                }
             }
             if let EffectOp::Object73(tactical) = op {
                 self.apply_tactical_event(actor, source_id, tactical.kind)?;

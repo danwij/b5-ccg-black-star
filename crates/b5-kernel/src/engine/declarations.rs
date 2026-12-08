@@ -1949,6 +1949,7 @@ impl Engine {
                     | "character-ability-use"
                     | "homunculus-reveal"
                     | "homunculus-return"
+                    | "sever-states"
                     | "participation-side"
                     | "wush-purge"
                     | "event-strength-choice"
@@ -2676,6 +2677,9 @@ impl Engine {
             }
             Some("homunculus-reveal" | "homunculus-return") => {
                 return self.finish_homunculus(actor, &option, pending);
+            }
+            Some("sever-states") => {
+                return self.finish_sever_states(option_ids, pending);
             }
             Some("filter") => return self.answer_aftermath_filter(pending, &option),
             Some("enhancement-highest-ability") => {
