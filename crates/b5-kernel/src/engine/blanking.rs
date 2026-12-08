@@ -687,8 +687,21 @@ impl<'a> Reader<'a> {
 
     // ts: activeGroupSuppressions (stats.ts), as a non-empty test
     pub(crate) fn has_active_group_suppression(&self, card: &CardInstance) -> bool {
+        self.active_group_suppressions(card).next().is_some()
+    }
+
+    /// The highest Ready cost of the card's group suppressions, 0 without one.
+    pub(crate) fn group_suppression_ready_cost(&self, card: &CardInstance) -> i64 {
+        self.active_group_suppressions(card).map(|effect| effect.ready_cost).fold(0, i64::max)
+    }
+
+    // ts: activeGroupSuppressions (stats.ts)
+    fn active_group_suppressions<'c>(
+        &self,
+        card: &'c CardInstance,
+    ) -> impl Iterator<Item = &'c crate::model::CardInstanceGroupSuppressions> {
         let rotation = card.rotation_sequence.unwrap_or(0);
-        card.group_suppressions.iter().flatten().any(|effect| {
+        card.group_suppressions.iter().flatten().filter(move |effect| {
             card.rotated
                 && effect.generation == card.entry_generation
                 && effect.rotation_sequence == rotation

@@ -279,7 +279,7 @@ impl Walk<'_> {
             && let Some(host) = active.and_then(|card| card.attached_to.as_deref()).and_then(|id| q.state.instances.get(id))
         {
             for fleet in q.state.instances.values() {
-                if q.alyt_legal(host, fleet)? {
+                if q.alyt_legal(host, fleet, false)? {
                     actions.push(format!("alyt:{}:{}", host.id, fleet.id));
                 }
             }

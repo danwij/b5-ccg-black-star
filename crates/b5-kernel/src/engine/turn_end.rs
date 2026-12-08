@@ -449,27 +449,28 @@ impl Engine {
         Ok(())
     }
 
-    /// Action grants end, except a sustained Strife suppression, which is not translated.
+    /// Action grants end, except a Strife suppression that can still be sustained.
     fn expire_action_grants(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
+        let mut sustained = Vec::new();
         for grant in self.state.action_grants.iter().flatten() {
-            if grant.turn > turn || grant.kind != ActionGrantKind::SuppressStrife {
-                continue;
-            }
-            let action = self
-                .state
-                .source_actions
-                .iter()
-                .flatten()
-                .find(|action| action.id == grant.action_id);
-            guard(
-                action.is_some_and(|action| {
-                    action.boost.is_some() && self.state.instances.get(&action.source_id).is_some()
-                }),
-                "expireEndOfTurn: a sustained Strife suppression",
-            )?;
+            let action = self.state.source_actions.iter().flatten().find(|action| {
+                grant.turn <= turn
+                    && grant.kind == ActionGrantKind::SuppressStrife
+                    && action.id == grant.action_id
+            });
+            let source = action.and_then(|action| self.state.instances.get(&action.source_id));
+            sustained.push(match (source, action.and_then(|action| action.boost.as_ref())) {
+                (Some(source), Some(boost)) => self.can_sustain_action(source, boost)?,
+                (None, _) | (_, None) => false,
+            });
         }
         if let Some(grants) = self.state.action_grants.as_mut() {
+            for (grant, sustained) in grants.iter_mut().zip(sustained) {
+                if sustained {
+                    grant.turn = turn + 1;
+                }
+            }
             grants.retain(|grant| grant.turn > turn);
         }
         Ok(())
@@ -506,32 +507,23 @@ impl Engine {
     }
 
     fn expire_one_card(&mut self, id: &str, turn: i64) -> EngineResult<()> {
-        let card = self.card_of(id)?;
-        // A sustained boost's modifier lasts only while the boost can be sustained.
-        let sustained = card.continuous.iter().any(|modifier| {
-            modifier.until == ContinuousModUntil::EndOfTurn
-                && modifier
-                    .sustain_action_id
-                    .as_deref()
-                    .is_some_and(|action| !action.is_empty())
-        });
-        if sustained {
-            let sources: Vec<String> = card
-                .continuous
-                .iter()
-                .filter(|modifier| modifier.until == ContinuousModUntil::EndOfTurn)
-                .map(|modifier| modifier.source_id.clone())
-                .collect();
-            guard(
-                sources
-                    .iter()
-                    .any(|source| self.state.instances.get(source).is_some()),
-                "expireEndOfTurn: a sustained modifier",
-            )?;
+        // A sustained boost's modifier lasts while the boost can be sustained.
+        let mut kept = Vec::new();
+        for modifier in &self.instance(id)?.continuous {
+            let mut keep = modifier.until != ContinuousModUntil::EndOfTurn;
+            if !keep
+                && let Some(action) = modifier.sustain_action_id.as_deref().filter(|action| !action.is_empty())
+                && let Some(source) = self.state.instances.get(&modifier.source_id)
+            {
+                for boost in self.sustained_actions(source) {
+                    keep = keep || boost.id == action && self.can_sustain_action(source, boost)?;
+                }
+            }
+            kept.push(keep);
         }
         let card = self.card_of(id)?;
-        card.continuous
-            .retain(|modifier| modifier.until != ContinuousModUntil::EndOfTurn);
+        let mut kept = kept.into_iter();
+        card.continuous.retain(|_| kept.next().unwrap_or(false));
         if card
             .granted_special_attack
             .as_ref()

@@ -152,6 +152,7 @@ pub const METHODS: &[&str] = &[
     "canSponsor",
     "canSponsorRequirements",
     "canSustainAbility",
+    "canSustainLeadership",
     "canTransferToBabylon",
     "cannotBeAttacked",
     "cannotDeclareAttack",
@@ -587,6 +588,7 @@ pub const METHODS: &[&str] = &[
     "sponsorshipRaceFactionCount",
     "sponsorshipSponsors",
     "standardVictoryBlocked",
+    "stopSustainedAbility",
     "stats.activeFreeTrade",
     "stats.agendaPowerAllowed",
     "stats.baseAbility",
@@ -2310,7 +2312,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             arguments.card(1)?,
             None,
         )?),
-        "alytLegal" => json(engine.alyt_legal(arguments.card(0)?, arguments.card(1)?)?),
+        "alytLegal" => json(engine.alyt_legal(arguments.card(0)?, arguments.card(1)?, false)?),
         "chainOfCommandBlocksLead" => {
             json(engine.chain_of_command_blocks_lead(arguments.card(0)?)?)
         }
@@ -2469,11 +2471,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "finishReady" if (1..=2).contains(&args.len()) => {
             let keep: Vec<String> = arguments.parsed(0)?;
-            let kept_actions = args.len() == 2;
-            if !keep.is_empty() || kept_actions && !arguments.parsed::<Vec<String>>(1)?.is_empty() {
-                return Err(EngineError::Unsupported("finishReady: explicit sustained actions").into());
-            }
-            mutate(engine, |copy| copy.probe_finish_ordinary_ready(kept_actions))
+            let kept_actions: Option<Vec<String>> = if args.len() == 2 { Some(arguments.parsed(1)?) } else { None };
+            mutate(engine, |copy| copy.finish_ready(keep, kept_actions, false))
+        }
+        "stopSustainedAbility" => {
+            let source = &arguments.card(0)?.id;
+            mutate(engine, |copy| copy.stop_sustained_ability(source))
+        }
+        "canSustainLeadership" => {
+            let fleet = if args.len() > 1 { Some(arguments.text(1)?) } else { None };
+            json(engine.can_sustain_leadership(arguments.card(0)?, fleet)?)
         }
         "beginReadyAction" if args.len() == 4 => {
             let actor = arguments.text(0)?;

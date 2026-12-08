@@ -225,11 +225,12 @@ impl Engine {
         Ok(false)
     }
 
-    // ts: Engine.alytLegal, without sustaining
+    // ts: Engine.alytLegal
     pub(crate) fn alyt_legal(
         &self,
         character: &CardInstance,
         fleet: &CardInstance,
+        sustain: bool,
     ) -> EngineResult<bool> {
         if !self.in_play(fleet)
             || self.def(fleet)?.primary_type != CardType::Fleet
@@ -238,8 +239,7 @@ impl Engine {
             || !self.in_play(character)
             || self.def(character)?.primary_type != CardType::Character
             || character.neutralized
-            || character.rotated
-            || character.neutralized_at_turn == Some(self.state.turn)
+            || !sustain && (character.rotated || character.neutralized_at_turn == Some(self.state.turn))
             || self.host_cannot_lead_fleets(character)?
             || self.chain_of_command_blocks_lead(character)?
         {
@@ -300,7 +300,7 @@ impl Engine {
             Ok(engine.def(entry)?.name.clone())
         };
         for fleet in self.state.instances.values() {
-            if self.alyt_legal(card, fleet)? {
+            if self.alyt_legal(card, fleet, false)? {
                 options.push(json!({
                     "id": format!("alyt:{}:{}", card.id, fleet.id),
                     "label": format!(

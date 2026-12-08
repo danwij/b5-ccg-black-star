@@ -706,7 +706,7 @@ impl<'a> Reader<'a> {
     }
 
     // ts: theoActionNeutralizationAllowed (action-lifetime.ts)
-    fn theo_action_neutralization_allowed(
+    pub(super) fn theo_action_neutralization_allowed(
         &self,
         source: &CardInstance,
         action_id: Option<&str>,
