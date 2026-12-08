@@ -2247,6 +2247,7 @@ impl Engine {
                     | "any-in-play-conflict-target"
                     | "copy-enhancement-destination"
                     | "copy-entry-drone"
+                    | "fleet-copy-return"
                     | "copy-entry-net"
                     | "attach-linked-location"
                     | "activate-ability-payment"
@@ -3440,6 +3441,9 @@ impl Engine {
         }
         if flow == Some("copy-entry-drone") {
             return self.copy_entry_drone_finish(actor, option_ids, pending);
+        }
+        if flow == Some("fleet-copy-return") {
+            return self.finish_fleet_copy_return(actor, option_ids);
         }
         if flow == Some("copy-enhancement-destination") {
             return self.finish_copy_enhancement_destination(actor, &option, pending);

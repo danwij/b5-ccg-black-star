@@ -1183,17 +1183,8 @@ impl Engine {
         if self.prompt_condition_payment()? {
             return Ok(true);
         }
-        if self.state.fleet_copy_return.is_some() {
-            if self.pending_flow() == Some("fleet-copy-return") {
-                return Ok(true);
-            }
-        } else if self
-            .state
-            .fleet_copy_allowances
-            .as_ref()
-            .is_some_and(|q| !q.is_empty())
-        {
-            return unsupported("promptFleetCopyReturn");
+        if self.prompt_fleet_copy_return()? {
+            return Ok(true);
         }
         self.reconcile_diplomatic_ratings()?;
         if self.state.group_ready_queue.is_some() && self.state.pending.is_none() {
@@ -2637,5 +2628,135 @@ impl Engine {
         Err(EngineError::Rejected(
             "Execution guard stopped an unbounded rules loop.".to_owned(),
         ))
+    }
+
+    // ts: Engine.promptFleetCopyReturn
+    /// A second copy of a Limited fleet stays only while its agenda allowance does.
+    fn prompt_fleet_copy_return(&mut self) -> EngineResult<bool> {
+        if self.state.fleet_copy_return.is_some() {
+            return Ok(self.pending_flow() == Some("fleet-copy-return"));
+        }
+        for grant in self.state.fleet_copy_allowances.clone().unwrap_or_default() {
+            let mut copies = Vec::new();
+            for card in controlled(&self.state.instances, &grant.actor) {
+                if self.in_play(card) && self.def(card)?.identity_key == grant.identity_key {
+                    copies.push(card);
+                }
+            }
+            if copies.len() < 2 {
+                if let Some(allowances) = self.state.fleet_copy_allowances.as_mut() {
+                    allowances.retain(|g| g != &grant);
+                }
+                continue;
+            }
+            if let Some(source) = self.state.instances.get(&grant.source_id)
+                && source.entry_generation == grant.source_generation
+                && source.zone == ZoneName::Agenda
+                && !source.face_down
+                && !self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            let mut options = Vec::new();
+            let mut entries = Vec::new();
+            for card in &copies {
+                let state = if card.neutralized {
+                    "neutralized".to_owned()
+                } else {
+                    format!("{} damage", js::number_to_string(card.normal_damage as f64))
+                };
+                options.push(json!({"id": card.id, "label": format!("{} ({state})", self.def(card)?.name)}));
+                entries.push(crate::model::IdGeneration { id: card.id.clone(), generation: card.entry_generation });
+            }
+            let extra = copies.len() - 1;
+            self.state.fleet_copy_return = Some(crate::model::FleetCopyReturn {
+                actor: grant.actor.clone(),
+                identity_key: grant.identity_key.clone(),
+                entries,
+                pending: self.state.pending.clone(),
+            });
+            let mut resume = serde_json::Map::new();
+            resume.insert("flow".to_owned(), json!("fleet-copy-return"));
+            let choice = self.choice(json!({
+                "questionSourceId": grant.source_id, "chooserSeat": grant.actor, "kind": "list", "optional": false,
+                "visibility": "public",
+                "prompt": format!("Choose {} extra Limited fleet copies to return to hand.", js::number_to_string(extra as f64)),
+                "publicPrompt": format!("{} must return extra Limited fleets.", self.name(&grant.actor)),
+                "options": options, "min": extra, "max": extra,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.finishFleetCopyReturn
+    /// The chosen copies go to hand as fresh cards: attachments discarded, leadership and commitments dropped.
+    pub(crate) fn finish_fleet_copy_return(&mut self, actor: &str, ids: &[String]) -> EngineResult<()> {
+        let frame = self.state.fleet_copy_return.clone();
+        let frame = match frame {
+            Some(frame)
+                if frame.actor == actor
+                    && ids.len() + 1 == frame.entries.len()
+                    && ids.iter().collect::<std::collections::BTreeSet<_>>().len() == ids.len() =>
+            {
+                frame
+            }
+            _ => return Err(EngineError::Rejected("Choose the extra fleet copies.".to_owned())),
+        };
+        for id in ids {
+            let fresh = self.state.instances.get(id).is_some_and(|c| {
+                self.in_play(c)
+                    && c.controller_seat == actor
+                    && frame.entries.iter().any(|e| &e.id == id && e.generation == c.entry_generation)
+            });
+            if !fresh {
+                return Err(EngineError::Rejected("That fleet entry changed.".to_owned()));
+            }
+        }
+        for id in ids {
+            for attached in self.attached_descendants(id)? {
+                self.move_zone(&attached, ZoneName::Discard)?;
+            }
+            let leaders: Vec<String> = self
+                .state
+                .instances
+                .values()
+                .filter(|leader| led_fleet_ids(&self.state, leader).contains(&id.as_str()))
+                .map(|leader| leader.id.clone())
+                .collect();
+            for leader_id in leaders {
+                let leader = self.instance_mut(&leader_id)?;
+                if leader.leader_of.as_deref() == Some(id.as_str()) {
+                    leader.leader_of = None;
+                }
+                if let Some(additional) = leader.additional_leader_of.as_mut() {
+                    additional.retain(|f| f != id);
+                }
+            }
+            for conflict in &mut self.state.conflicts {
+                conflict
+                    .commitments
+                    .retain(|e| &e.instance_id != id && e.leading_fleet_id.as_deref() != Some(id.as_str()));
+            }
+            self.move_zone(id, ZoneName::Hand)?;
+            let card = self.instance(id)?;
+            let (owner, definition, generation) = (card.owner_seat.clone(), card.definition_id.clone(), card.entry_generation + 1);
+            let fresh_id = self.make_instance(&owner, &definition, ZoneName::Hand)?;
+            let mut fresh = self
+                .state
+                .instances
+                .remove(&fresh_id)
+                .ok_or_else(|| EngineError::Invariant("finishFleetCopyReturn: the fresh instance"))?;
+            fresh.id = id.clone();
+            fresh.entry_generation = generation;
+            *self.instance_mut(id)? = fresh;
+        }
+        if let Some(allowances) = self.state.fleet_copy_allowances.as_mut() {
+            allowances.retain(|g| g.actor != actor || g.identity_key != frame.identity_key);
+        }
+        self.state.pending = frame.pending;
+        self.state.fleet_copy_return = None;
+        Ok(())
     }
 }
