@@ -26,7 +26,7 @@ fn mark_text(mark: MarkName) -> &'static str {
     }
 }
 
-fn mark_value(marks: &PublicCardMarks, mark: MarkName) -> Option<i64> {
+pub(crate) fn mark_value(marks: &PublicCardMarks, mark: MarkName) -> Option<i64> {
     match mark {
         MarkName::Conspiracy => marks.conspiracy,
         MarkName::Destiny => marks.destiny,

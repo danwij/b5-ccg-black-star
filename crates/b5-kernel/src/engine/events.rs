@@ -1819,9 +1819,6 @@ impl Engine {
         {
             return Ok(false);
         }
-        if conflict.initiation_operations.iter().flatten().next().is_some() {
-            return Err(EngineError::Unsupported("This Was a Mistake: recorded initiation effects"));
-        }
         self.empty_conflict_score_preview(conflict)
     }
 
