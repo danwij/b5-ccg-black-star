@@ -3377,9 +3377,6 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "openConflictDeclarations" if args.is_empty() => json(engine.open_conflict_declarations()),
         "bumpWarTension" if args.len() == 1 => {
             let conflict = arguments.conflict(0)?;
-            if !conflict.war {
-                return Err(EngineError::Unsupported("bumpWarTension: a non-war conflict").into());
-            }
             mutate(engine, |copy| copy.bump_war_tension(&conflict.id))
         }
         "addConflict" => {
@@ -3536,8 +3533,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "enterPlay" => {
             // ts: Engine.enterPlay(card, zone, controller, method, sponsoringSeat, sponsorInstanceId)
             let method = Some(arguments.optional_text(3)?.unwrap_or("putIntoPlay"));
-            if !(3..=6).contains(&args.len())
+            let explicit = arguments.optional_parsed::<bool>(6)?.unwrap_or(false);
+            let day_of_dead = arguments.optional_parsed::<bool>(7)?.unwrap_or(false);
+            if !(3..=8).contains(&args.len())
                 || !matches!(method, Some("putIntoPlay" | "returnToPlay" | "sponsor" | "replace"))
+                || explicit && method != Some("replace")
+                || day_of_dead && method != Some("returnToPlay")
             {
                 return Err(EngineError::Unsupported("enterPlay: direct entry method or options").into());
             }
@@ -3550,9 +3551,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let sponsoring = arguments.optional_text(4)?.unwrap_or(controller);
             let sponsor_id = arguments.optional_text(5)?;
             let method = match method {
+                Some("returnToPlay") if day_of_dead => super::entry::EntryMethod::ReturnReplacementOnly,
                 Some("returnToPlay") => super::entry::EntryMethod::ReturnToPlay,
                 Some("sponsor") => super::entry::EntryMethod::Sponsor { sponsor_id },
-                Some("replace") => super::entry::EntryMethod::Replace { explicit: false },
+                Some("replace") => super::entry::EntryMethod::Replace { explicit },
                 _ => super::entry::EntryMethod::PutIntoPlay,
             };
             mutate(engine, |copy| {
@@ -5427,23 +5429,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 }
                 Some(_) => arguments.parsed(4)?,
             };
-            if attack || source.is_some_and(|id| !id.is_empty()) || record {
-                return Err(EngineError::Unsupported(
-                    "damage: an attack, attributed source or benefit receipt",
-                )
-                .into());
-            }
+            let source = source.filter(|id| !id.is_empty());
             mutate(engine, |copy| {
-                let target = copy.instance(id)?;
-                if !copy.effect_application_allows(id)?
-                    || super::blanking::unstuck_placeholder(Some(target))
-                {
-                    return Ok(());
-                }
-                if !target.neutralized {
-                    copy.add_direct_damage(id, amount)?;
-                }
-                copy.check_neutralization(id)
+                let amount = if attack {
+                    let card = copy.instance(id)?;
+                    let resisted = copy.resist(card, amount, None, false, None, false)?;
+                    copy.ignore_first_attack_points(card, resisted)?
+                } else {
+                    amount
+                };
+                copy.rule_damage(id, amount, source, record)
             })
         }
         "resist" => {
@@ -5780,16 +5775,22 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.contingency_action_legal(actor, card.as_ref())?)
         }
         "attackDamageProposal" => {
-            if args.len() != 6 {
-                return Err(EngineError::Unsupported("attackDamageProposal: explicit proposal ID or unsupported arguments").into());
-            }
+            let proposal_id = arguments.optional_text(6)?;
             let source = arguments.card(0)?.id.clone();
             let target = arguments.card(1)?.id.clone();
             let amount = arguments.parsed::<f64>(2)?;
             let ability = arguments.parsed::<AbilityName>(3)?;
             let was_attacked = arguments.parsed::<bool>(4)?;
             let force_half = arguments.parsed::<bool>(5)?;
-            mutate(engine, |copy| copy.attack_damage_proposal(&source, &target, amount, ability, was_attacked, force_half))
+            mutate(engine, |copy| {
+                let serial = copy.state.next_serial;
+                let mut proposal = copy.attack_damage_proposal(&source, &target, amount, ability, was_attacked, force_half)?;
+                if let Some(id) = proposal_id {
+                    id.clone_into(&mut proposal.id);
+                    copy.state.next_serial = serial;
+                }
+                Ok(proposal)
+            })
         }
         "firstActionConflictAllowed" => {
             if args.len() != 2 {

@@ -2171,7 +2171,7 @@ impl Engine {
     pub(super) fn bump_war_tension(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         if let Some(target) = conflict.target_faction_seat.as_deref()
-            .filter(|target| conflict.war && !target.is_empty())
+            .filter(|target| !target.is_empty())
         {
             let from = self.political_race(faction(&self.state, target)?);
             let to = self.political_race(faction(&self.state, &conflict.initiator_seat)?);
@@ -2219,7 +2219,9 @@ impl Engine {
         self.settle_council_conflict_penalties(id)?;
         self.settle_leadership_risk(id)?;
         self.settle_sacrifice_plays(id)?;
-        self.bump_war_tension(id)?;
+        if self.conflict(id)?.war {
+            self.bump_war_tension(id)?;
+        }
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
         let initiator = conflict.initiator_seat.clone();

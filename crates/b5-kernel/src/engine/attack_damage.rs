@@ -241,16 +241,7 @@ impl Engine {
             return Ok(amount);
         }
         let after_ignore = if packet.attack {
-            // ts: Engine.ignoreFirstAttackPoints
-            let ignored = if self.host_text_blanked(recipient)? {
-                0.0
-            } else {
-                number(
-                    self.behavior(recipient)?
-                        .and_then(|b| b.fleet.as_ref()?.ignore_attack_damage_points),
-                )
-            };
-            0f64.max(amount - ignored)
+            self.ignore_first_attack_points(recipient, amount)?
         } else {
             amount
         };
@@ -268,6 +259,16 @@ impl Engine {
             }
         }
         Ok(0f64.max(after_ignore - packet.reduction - gestalt))
+    }
+
+    // ts: Engine.ignoreFirstAttackPoints
+    pub(super) fn ignore_first_attack_points(&self, card: &CardInstance, amount: f64) -> EngineResult<f64> {
+        let ignored = if self.host_text_blanked(card)? {
+            0.0
+        } else {
+            number(self.behavior(card)?.and_then(|b| b.fleet.as_ref()?.ignore_attack_damage_points))
+        };
+        Ok(0f64.max(amount - ignored))
     }
 
     // ts: Engine.ignoresAttackDamageReductions

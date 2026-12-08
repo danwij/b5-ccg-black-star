@@ -108,10 +108,6 @@ fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
 }
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
 }
@@ -1697,7 +1693,7 @@ impl Engine {
         if moving {
             for id in &attachments {
                 let attached = self.instance(id)?;
-                let buyout = attached.definition_id == "owner:1022" && attached.ongoing_promotion.is_some()
+                let buyout = attached.ongoing_promotion.is_some()
                     && self.behavior(attached)?.is_some_and(|behavior| {
                         behavior.aftermath.as_ref().is_some_and(|spec| spec.promotion_buyout == Some(true))
                     });
@@ -1987,12 +1983,17 @@ impl Engine {
         if let Some(snapshot) = card.host_ability_snapshot.as_mut() {
             snapshot.host_generation = host_generation;
         }
-        guard(
-            card.aftermath_control.is_some()
-                || card.aftermath_development.is_some()
-                || card.ongoing_promotion.is_some(),
-            "finishReplace: a bound aftermath",
-        )
+        if let Some(control) = card.aftermath_control.as_mut() {
+            control.host_generation = host_generation;
+        }
+        if let Some(development) = card.aftermath_development.as_mut() {
+            development.host_generation = JsNumber(host_generation as f64);
+        }
+        if let Some(promotion) = card.ongoing_promotion.as_mut() {
+            host_id.clone_into(&mut promotion.host_id);
+            promotion.host_generation = host_generation;
+        }
+        Ok(())
     }
 
     fn grants_ambassador_marks(&self, card: &CardInstance) -> EngineResult<bool> {
