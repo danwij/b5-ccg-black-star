@@ -4482,7 +4482,15 @@ impl Engine {
         if self.state.round_sneak.as_ref().is_some_and(|sneak| sneak.event_id.as_deref() == Some(card_id)) {
             return self.continue_round_sneak();
         }
-        guard(event.foreign_action.is_some(), "promptForeignCharacterAction")?;
+        if event.foreign_action.is_some() {
+            let last = self.state.event_plays.last().map(|play| play.id.clone());
+            let Some(frame) = self.state.foreign_character_action.as_mut().filter(|frame| frame.source_id == card_id) else {
+                return rejected("The Puppeteer action grant is missing.");
+            };
+            frame.event_play_id = last;
+            let frame = frame.clone();
+            return self.prompt_foreign_character_action(&frame);
+        }
         self.note_chance(actor, true)?;
         self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)?;
         if set(event.monitored_deal) {
