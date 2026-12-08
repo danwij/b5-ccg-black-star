@@ -215,8 +215,8 @@ impl Engine {
             "publicPrompt": format!("{} is choosing Buy Favor's recipient.", self.name(&actor)),
             "options": options, "min": 1, "max": 1,
         });
-        if let Some(source) = source {
-            partial["questionSourceId"] = json!(source);
+        if let (Some(source), Some(fields)) = (source, partial.as_object_mut()) {
+            fields.insert("questionSourceId".to_owned(), json!(source));
         }
         let choice = self.choice(partial, literal(json!({"flow": "favor-recipient", "conflictId": id}))?)?;
         self.prompt(choice);
@@ -383,7 +383,7 @@ impl Engine {
             {
                 continue;
             }
-            let amount = self.faction_mark_total(seat, MarkName::Destiny)? as i64;
+            let amount = super::draw::whole(self.faction_mark_total(seat, MarkName::Destiny)?)?;
             let answer = self.continuity_rule_decision(
                 &actor, &source_id, "omen-zog-resolution", vec![json!(id), json!(amount), json!(turn)],
                 vec![

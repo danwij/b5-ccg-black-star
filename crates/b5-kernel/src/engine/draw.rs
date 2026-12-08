@@ -25,7 +25,7 @@ fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
 }
 
 /// A number TypeScript stores in a field the model types `i64`.
-fn whole(value: f64) -> EngineResult<i64> {
+pub(super) fn whole(value: f64) -> EngineResult<i64> {
     JsNumber(value)
         .to_safe_integer()
         .ok_or_else(|| EngineError::Unrepresentable(format!("a draw number {value}")))
@@ -1937,7 +1937,7 @@ impl Engine {
         let source = conflict.card_instance_id.clone()
             .or_else(|| conflict.printed_source.as_ref().map(|printed| printed.id.clone()));
         let cards = self.hand(&actor)?;
-        let amount = count.min(cards.len() as i64);
+        let amount = count.min(i64::try_from(cards.len()).unwrap_or(i64::MAX));
         if amount == 0 {
             return self.continue_resolved_conflict(conflict_id);
         }
@@ -1953,8 +1953,8 @@ impl Engine {
             "publicPrompt": format!("{} is discarding after Seeking Knowledge.", self.name(&actor)),
             "options": options, "min": amount, "max": amount,
         });
-        if let Some(source) = source {
-            partial["questionSourceId"] = json!(source);
+        if let (Some(source), Some(fields)) = (source, partial.as_object_mut()) {
+            fields.insert("questionSourceId".to_owned(), json!(source));
         }
         let choice = self.choice(partial, literal(json!({
             "flow": "knowledge-discard", "conflictId": conflict_id, "count": amount, "entries": entries,
@@ -1980,7 +1980,7 @@ impl Engine {
             })
         };
         let required = resume.get("count").and_then(Value::as_u64) == Some(ids.len() as u64)
-            && ids.iter().enumerate().all(|(index, id)| !ids[..index].contains(id) && current(id));
+            && ids.iter().enumerate().all(|(index, id)| !ids.iter().take(index).any(|other| other == id) && current(id));
         let Some(conflict) = conflict.filter(|_| required) else {
             return Err(EngineError::Rejected("Choose the required current hand cards.".to_owned()));
         };
@@ -1991,8 +1991,8 @@ impl Engine {
                     "kind": "handDiscard", "seatId": actor, "amount": 1, "targetInstanceId": id,
                     "targetEntryGeneration": engine.instance(id)?.entry_generation,
                 });
-                if let Some(source) = &source {
-                    record["sourceInstanceId"] = json!(source);
+                if let (Some(source), Some(fields)) = (&source, record.as_object_mut()) {
+                    fields.insert("sourceInstanceId".to_owned(), json!(source));
                 }
                 engine.record_benefit(record)?;
                 engine.move_zone(id, ZoneName::Discard)?;

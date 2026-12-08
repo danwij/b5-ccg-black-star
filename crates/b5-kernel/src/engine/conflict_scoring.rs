@@ -4064,7 +4064,7 @@ impl Engine {
             })?;
             self.rotate_for_cost(source_id, actor)?;
             if campaign {
-                self.add_campaign_allowance(conflict_id, actor, amount as i64)?;
+                self.add_campaign_allowance(conflict_id, actor, super::draw::whole(amount)?)?;
             } else {
                 self.gain_from_source(source_id, actor, amount)?;
             }

@@ -41,7 +41,7 @@ impl Engine {
                     conflict.id == *id && conflict.status == ConflictStateStatus::Initiated
                 })
             }),
-            _ => None,
+            ProlongedTalksStage::Waiting | ProlongedTalksStage::Expired => None,
         };
         let Some(conflict) = target.and_then(|id| self.state.conflicts.iter_mut().find(|conflict| {
             conflict.id == id && conflict.prolonged_successor.is_none()

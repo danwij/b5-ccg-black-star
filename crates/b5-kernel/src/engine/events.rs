@@ -3655,13 +3655,13 @@ impl Engine {
                 if attacker.rotated || !self.can_rotate_to_attack(attacker, None, actor)? {
                     continue;
                 }
-                if !paid && !shot_paid {
-                    if self.purge_mark_blocked(MarkName::Conspiracy)?
+                if !paid
+                    && !shot_paid
+                    && (self.purge_mark_blocked(MarkName::Conspiracy)?
                         || self.simple_purgeable_total(attacker, MarkName::Conspiracy)?
-                            < self.required_purge(actor, 1.0)?
-                    {
-                        continue;
-                    }
+                            < self.required_purge(actor, 1.0)?)
+                {
+                    continue;
                 }
             }
             let primary = self.def(attacker)?.primary_type;
