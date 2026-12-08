@@ -1710,6 +1710,7 @@ impl Engine {
                     | "requested-agenda-target"
                     | "participant-tactic-target"
                     | "conflict-modifier-payment"
+                    | "queued-holo-payment"
                     | "crusade-pile"
                     | "action"
                     | "aftermath"
@@ -2521,6 +2522,9 @@ impl Engine {
         }
         if flow == Some("accommodation-reward") {
             return self.finish_accommodation_reward(actor, &option, pending);
+        }
+        if flow == Some("queued-holo-payment") {
+            return self.finish_queued_holo(actor, &option, pending);
         }
         if flow == Some("conflict-modifier-payment") {
             return self.finish_holo_payment(actor, &option, pending);

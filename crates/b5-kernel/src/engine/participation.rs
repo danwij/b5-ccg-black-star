@@ -395,7 +395,8 @@ impl Engine {
         role: SupportOrOppose,
         rotation_payer: &str,
     ) -> EngineResult<bool> {
-        if unstuck_placeholder(Some(card)) || self.council_entry_banned() {
+        // A supply-only character does not enter, so calculateParticipation answers for it before the entry ban.
+        if unstuck_placeholder(Some(card)) || self.council_entry_banned() && !self.supply_only(card)? {
             return Ok(false);
         }
         let turn = self.state.turn;

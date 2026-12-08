@@ -915,10 +915,9 @@ impl Engine {
         if self.state.status == Status::Finished {
             return Ok(());
         }
-        guard(
-            self.state.pending.is_none() && waiting(&self.state.holo_payment_queue),
-            "promptQueuedHolo",
-        )?;
+        if self.prompt_queued_holo(&json!({"kind": "action", "actor": actor, "substantive": substantive}))? {
+            return Ok(());
+        }
         if self.state.event_ready_queue.is_some() {
             self.continue_event_readies()?;
         }
