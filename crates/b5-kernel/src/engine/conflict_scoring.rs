@@ -2974,7 +2974,7 @@ impl Engine {
     }
 
     // ts: Engine.conferenceCards
-    fn conference_cards(&self, actor: &str, stage: &str) -> EngineResult<Vec<(String, i64, String)>> {
+    pub(crate) fn conference_cards(&self, actor: &str, stage: &str) -> EngineResult<Vec<(String, i64, String)>> {
         let mut cards = Vec::new();
         for card in self.state.instances.values() {
             if !self.in_play(card) || card.face_down {

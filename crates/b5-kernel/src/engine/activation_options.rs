@@ -1064,6 +1064,22 @@ pub(super) fn alwyn_fleet_damage(ability: &ActivatedBehavior) -> bool {
 
 // Dagool: rotate to move one of your characters from another faction's Diplomacy conflict to
 // support one of yours.
+/// Galen's Staff: without rotating, remove the staff and neutralize its host to discard a marked card.
+pub(super) fn galens_staff(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate && ability.allow_rotated == Some(true) && ability.target == ActivatedBehaviorTarget::AnyInPlay
+        && ability.validate_targets == Some(true) && ability.choice_id.is_none()
+        && ability.influence_cost.is_none() && ability.ops.is_empty()
+        && ability.specialist_action == Some(crate::model::ActivatedBehaviorSpecialistAction::Staff)
+}
+
+/// We'll Take Over: promote a supporting Techno-mage to the Inner Circle.
+pub(super) fn take_over_promotion(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::ControlledCharacter
+        && ability.validate_targets == Some(true) && ability.choice_id.is_none()
+        && ability.influence_cost.is_none() && ability.ops.is_empty()
+        && ability.specialist_action == Some(crate::model::ActivatedBehaviorSpecialistAction::MagePromotion)
+}
+
 pub(super) fn dagool_transfer(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::ControlledCharacter
         && ability.validate_targets == Some(true) && ability.choice_id.is_none()
@@ -1336,6 +1352,7 @@ fields.keys().find(|&key| {
                 || key == "specialistAction" && justin_mark_doubling(ability)
                 || key == "specialistAction" && darkness_shadow_transfer(ability)
                 || key == "specialistAction" && dagool_transfer(ability)
+                || key == "specialistAction" && (galens_staff(ability) || take_over_promotion(ability))
                 || matches!(key.as_str(), "specialistAction" | "fleetTargetAnyFaction") && alwyn_fleet_damage(ability)
                 || matches!(key.as_str(), "policyAction" | "rotateTargetCost") && ranger_training(ability)
                 || key == "powerBroker" && power_brokers(ability)
@@ -2829,6 +2846,50 @@ impl Engine {
                 || self.def(target)?.primary_type != CardType::Character
                 || self.dagool_origins(actor, target).is_empty()
             {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.specialistTargetLegal, mage-promotion
+        if take_over_promotion(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let definition = self.def(target)?;
+            if !self.in_play(target)
+                || target.controller_seat != actor
+                || target.zone != ZoneName::Support
+                || definition.primary_type != CardType::Character
+                || !self.has_character_trait(Some(target), definition.as_ref(), "Techno-mage")?
+                || self.promotion_restriction(target)?
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.specialistTargetLegal, staff
+        if galens_staff(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let host = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
+            let Some(host) = host else { return Ok(false); };
+            if !self.in_play(target)
+                || !self.in_play(host)
+                || host.neutralized
+                || host.controller_seat != actor
+                || self.reader().card_irrevocable(target)?
+            {
+                return Ok(false);
+            }
+            let mut conference = self.conference_cards(actor, "aftermath")?;
+            conference.extend(self.conference_cards(actor, "enhancement")?);
+            if !conference.iter().any(|(id, _, _)| id == &target.id) {
+                return Ok(false);
+            }
+            let definition = self.content.definition(&target.definition_id);
+            let mut marked = false;
+            for mark in [MarkName::Shadow, MarkName::Vorlon, MarkName::Conspiracy, MarkName::Destiny, MarkName::Strife, MarkName::Doom] {
+                if self.definition_played_mark(definition, mark)? {
+                    marked = true;
+                    break;
+                }
+            }
+            if !marked {
                 return Ok(false);
             }
         }

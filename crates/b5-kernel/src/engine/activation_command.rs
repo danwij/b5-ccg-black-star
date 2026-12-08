@@ -784,6 +784,8 @@ fields
                     || (matches!(key.as_str(), "signedDelta" | "pickTensionDestinationFaction" | "allowSelfFactionTarget")
                         && super::activation_options::signed_tension(ability))
                     || (key == "specialistAction" && super::activation_options::dagool_transfer(ability))
+                    || (key == "specialistAction" && (super::activation_options::galens_staff(ability)
+                        || super::activation_options::take_over_promotion(ability)))
                     || (matches!(key.as_str(), "specialistAction" | "fleetTargetAnyFaction")
                         && super::activation_options::alwyn_fleet_damage(ability))
                     || (matches!(key.as_str(), "policyAction" | "rotateTargetCost") && super::activation_options::ranger_training(ability))
@@ -3885,6 +3887,20 @@ fields
         } else if super::activation_options::dagool_transfer(activated) {
             let target = target_id.ok_or(EngineError::Invariant("Dagool: a target"))?.to_owned();
             self.begin_dagool_transfer(actor, instance_id, &target)?;
+        } else if super::activation_options::take_over_promotion(activated) {
+            // ts: Engine.applySpecialistAction, mage-promotion
+            let target = target_id.ok_or(EngineError::Invariant("We'll Take Over: a target"))?.to_owned();
+            self.move_zone(&target, ZoneName::InnerCircle)?;
+            self.instance_mut(&target)?.face_down = false;
+        } else if super::activation_options::galens_staff(activated) {
+            // ts: Engine.applySpecialistAction, staff
+            let target = target_id.ok_or(EngineError::Invariant("Galen's Staff: a target"))?.to_owned();
+            let host = self.instance(instance_id)?.attached_to.clone()
+                .ok_or(EngineError::Invariant("Galen's Staff: a host"))?;
+            self.remove_instance(instance_id, ZoneName::Removed)?;
+            self.mark_neutralized(&host)?;
+            self.instance_mut(&host)?.neutralized_at_turn = Some(self.state.turn);
+            self.remove_instance(&target, ZoneName::Discard)?;
         } else if super::activation_options::darkness_shadow_transfer(activated) {
             // ts: Engine.applySpecialistAction, darkness
             let purge = super::helpers::literal(json!({"op":"purgeMark","mark":"shadow","amount":1}))?;
