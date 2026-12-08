@@ -168,6 +168,7 @@ mod pump;
 mod queries;
 mod raid_search;
 mod recovery_services;
+mod anti_psi;
 mod entry_prompts;
 mod leaders_world;
 mod random;

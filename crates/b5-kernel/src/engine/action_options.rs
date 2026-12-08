@@ -1273,7 +1273,7 @@ impl Engine {
             "sortieLegal",
         )?;
         let turn = self.state.turn;
-        // racialCommandOptions and antiPsiOptions come from this turn's event plays.
+        // ts: Engine.racialCommandActive, which racialCommandOptions needs before directedJoinLegal
         if self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
             for play in &self.state.event_plays {
                 if play.turn != Some(turn) || play.reversed {
@@ -1285,15 +1285,14 @@ impl Engine {
                     .and_then(|id| self.state.instances.get(id));
                 if let Some(source) = source {
                     guard(
-                        self.behaves(source, |b| {
-                            b.event.as_ref().is_some_and(|e| {
-                                e.racial_command.is_some() || e.anti_psi_training.is_some()
-                            })
-                        })?,
+                        self.behaves(source, |b| b.event.as_ref().is_some_and(|e| e.racial_command == Some(true)))?,
                         "racialCommandOptions",
                     )?;
                 }
             }
+        }
+        if !self.anti_psi_options(actor)?.is_empty() {
+            collected.push("anti-psi".to_owned(), "Rotate a character to apply +2 opposition without participating.".to_owned());
         }
         self.per_source_options(actor, collected)?;
         guard(

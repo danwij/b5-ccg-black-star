@@ -350,6 +350,10 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.resolve_martial_law(actor, option);
         }
+        if option == "anti-psi" {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_anti_psi(actor);
+        }
         if option.starts_with("recovery-service:") {
             self.action_answer_preamble(actor, option)?;
             return self.begin_service_action(actor, option);

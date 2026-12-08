@@ -1727,6 +1727,9 @@ impl Engine {
         if flow == Some("event-conflict-order") {
             return self.finish_event_conflict_order(actor, pending, first);
         }
+        if flow == Some("anti-psi") {
+            return self.finish_anti_psi(actor, pending, first);
+        }
         if flow == Some("leaders-roam") {
             return self.leaders_world_finish_roam(actor, pending, first);
         }
