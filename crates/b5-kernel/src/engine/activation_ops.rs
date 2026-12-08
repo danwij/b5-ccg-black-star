@@ -1463,7 +1463,7 @@ impl Engine {
     }
 
     /// `continuityPrompt` with non-card options and extra resume data after the standard fields.
-    fn continuity_prompt_with(
+    pub(super) fn continuity_prompt_with(
         &mut self, actor: &str, source_id: &str, kind: &str, options: Vec<Value>, data: Map<String, Value>,
     ) -> EngineResult<()> {
         let source = self.instance(source_id)?;
@@ -1813,6 +1813,9 @@ impl Engine {
             }
             return self.continuity_ordered_search(actor, source_id, "legacy", true);
         }
+        if kind == Some("not-one") {
+            return self.begin_not_one(actor, source_id);
+        }
         if kind != Some("legend") {
             return Err(EngineError::unsupported_named("applyContinuityCard: another kind", kind.unwrap_or("none")));
         }
@@ -1970,6 +1973,9 @@ impl Engine {
         }
         if kind == "search" {
             return self.finish_continuity_search(actor, option, pending);
+        }
+        if matches!(kind, "zathras" | "zathras-target") {
+            return self.finish_zathras(actor, kind, option, pending);
         }
         if matches!(kind, "priorities-cost" | "priorities-type" | "round-own" | "round-other" | "round-agree") {
             return self.finish_response_zone(actor, kind, option, pending);
