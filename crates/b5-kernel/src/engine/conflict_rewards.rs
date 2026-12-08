@@ -3677,6 +3677,7 @@ impl Engine {
         let control = match behavior.as_ref().map(|behavior| behavior.id.as_str()) {
             Some("event.too-predictable") => crate::model::EventBehaviorConflictControl::GeneratedCancel,
             Some("event.you-didnt-mean-that") => crate::model::EventBehaviorConflictControl::EmptyMutualPeace,
+            Some("event.a-dying-people") => crate::model::EventBehaviorConflictControl::EarlyRacialCancel,
             _ => return Err(EngineError::Unsupported("controlConflict: another cancellation")),
         };
         let target = targets.first().ok_or_else(|| EngineError::Rejected("That conflict changed.".to_owned()))?;
