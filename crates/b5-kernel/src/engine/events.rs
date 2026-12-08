@@ -4537,8 +4537,26 @@ impl Engine {
         };
         let applications = c.cost + rotation;
         if kind == Some(Kind::Defector) {
-            // finishReplace with the `defector` permission is not translated yet.
-            return Err(EngineError::Unsupported("entryPromotionExecuteEvent: the defector replacement"));
+            let fee = c.cost - self.agenda_round_fee(actor)?;
+            if let Some(error) = self.reaction_card_payment(actor, &c.incoming.0, fee)? {
+                return Err(EngineError::Rejected(error));
+            }
+            let opts = super::replacement::ReplaceOptions {
+                free: true,
+                transfer_marks: false,
+                permission: Some(super::replacement::ReplacePermission::Defector),
+                ..Default::default()
+            };
+            self.finish_replace(actor, &c.target.0, &c.incoming.0, &opts)?;
+            let source = self.instance_mut(source_id)?;
+            source.event_irreversible_reason =
+                Some("A Disaffected character was removed by replacement (R2:p29:e2-e4).".to_owned());
+            source.entry_promotion_applications = Some(Box::new(crate::model::CardInstanceEntryPromotionApplications {
+                generation: js::JsNumber(source.entry_generation as f64),
+                amount: js::JsNumber(applications),
+            }));
+            source.entry_promotion_choice = None;
+            return Ok(());
         }
         let incoming_id = c.incoming.0.clone();
         if let Some(error) = self.reaction_card_payment(actor, &incoming_id, c.cost)? {

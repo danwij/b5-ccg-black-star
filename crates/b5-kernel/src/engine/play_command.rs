@@ -4436,6 +4436,13 @@ impl Engine {
         self.context.recording_event_effects = false;
         self.context.committed_search_event = prior_search_event;
         effects?;
+        let mut influence = influence
+            + self
+                .instance(card_id)?
+                .entry_event_choice
+                .as_ref()
+                .and_then(|choice| choice.additional_influence_paid)
+                .map_or(0.0, |paid| paid.0);
         let destiny_enhancement = event.faction_event == Some(crate::model::FactionEventKind::Destiny)
             && event.destiny_mode.is_some_and(|mode| mode.0 == 10.0);
         let founded_isa = event.remaining_tactics == Some(crate::model::IsaOrWorldOrExpendable::Isa)
@@ -4453,10 +4460,6 @@ impl Engine {
             card.temporary_until_end_of_turn = true;
         }
         card.face_down = false;
-        guard(
-            card.entry_promotion_applications.is_some(),
-            "finishPlay: promotion applications",
-        )?;
         // These replays read the discard pile, so TypeScript moves the played card to the end.
         let cycled = event.choose_influence.map(wire).transpose()?.is_some_and(|mode| {
             matches!(mode.as_str(), "draw-return" | "return-half" | "reveal-agendas")
@@ -4469,6 +4472,13 @@ impl Engine {
             && let Some(card) = self.state.instances.remove(card_id)
         {
             self.state.instances.insert(card_id.to_owned(), card)?;
+        }
+        let card = self.instance_mut(card_id)?;
+        if let Some(applications) = card.entry_promotion_applications.as_ref()
+            && applications.generation.0 == card.entry_generation as f64
+        {
+            influence += applications.amount.0;
+            card.entry_promotion_applications = None;
         }
         let summary = format!("{} plays {}.", self.name(actor), definition.name);
         self.log("public", &summary, None)?;
