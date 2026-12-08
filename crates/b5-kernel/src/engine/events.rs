@@ -1769,6 +1769,10 @@ impl Engine {
         &self, actor: &str, control: crate::model::EventBehaviorConflictControl,
         conflict: &ConflictState,
     ) -> EngineResult<bool> {
+        // ts: Engine.conflictControlTargetLegal
+        if control == crate::model::EventBehaviorConflictControl::EarlyRacialCancel {
+            return self.early_racial_cancel_target_legal(conflict);
+        }
         if control == crate::model::EventBehaviorConflictControl::StrikeBack {
             // ts: Engine.reactionStrikeTarget
             return Ok(conflict.status == ConflictStateStatus::Initiated
@@ -3279,23 +3283,8 @@ impl Engine {
                 return Ok(false);
             }
             let control = behavior.conflict_control;
-            if !matches!(control, Some(crate::model::EventBehaviorConflictControl::EarlyRacialCancel
-                | crate::model::EventBehaviorConflictControl::AgendaNoGain
-                | crate::model::EventBehaviorConflictControl::GeneratedCancel
-                | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
-                | crate::model::EventBehaviorConflictControl::RetargetFaction
-                | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
-                | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-                | crate::model::EventBehaviorConflictControl::TargetedWarning
-                | crate::model::EventBehaviorConflictControl::StrikeBack))
-            {
-                return unsupported("conflictControlTargetLegal");
-            }
             for conflict in &self.state.conflicts {
                 let allowed = match control {
-                    Some(crate::model::EventBehaviorConflictControl::EarlyRacialCancel) => {
-                        self.early_racial_cancel_target_legal(conflict)?
-                    }
                     Some(control) => self.ordinary_conflict_control_target_legal(actor, control, conflict)?,
                     None => false,
                 };

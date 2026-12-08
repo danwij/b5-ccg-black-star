@@ -3408,15 +3408,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             if args.len() != 3 {
                 return Err(arguments.error(args.len(), "expected actor, event behavior and conflict"));
             }
-            let _actor = arguments.text(0)?;
+            let actor = arguments.text(0)?;
             let event: crate::model::EventBehavior = arguments.parsed(1)?;
             let conflict = arguments.conflict_value(2)?;
-            let Some(control @ (crate::model::EventBehaviorConflictControl::AgendaNoGain
-                | crate::model::EventBehaviorConflictControl::GeneratedCancel)) = event.conflict_control
-            else {
-                return Err(EngineError::Unsupported("conflictControlTargetLegal: another control mode").into());
-            };
-            json(engine.costed_conflict_control_target_legal(control, &conflict))
+            // TypeScript returns true for an event without a conflict control.
+            json(match event.conflict_control {
+                Some(control) => engine.ordinary_conflict_control_target_legal(actor, control, &conflict)?,
+                None => true,
+            })
         }
         "eventAdditionalTargetLegal" => {
             if !(3..=4).contains(&args.len()) {

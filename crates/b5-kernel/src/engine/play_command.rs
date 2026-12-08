@@ -584,20 +584,12 @@ impl Engine {
             }) {
                 continue;
             }
-            if let Some(control @ (crate::model::EventBehaviorConflictControl::AgendaNoGain
-                | crate::model::EventBehaviorConflictControl::GeneratedCancel
-                | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
-                | crate::model::EventBehaviorConflictControl::RetargetFaction
-                | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
-                | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-                | crate::model::EventBehaviorConflictControl::TargetedWarning
-                | crate::model::EventBehaviorConflictControl::StrikeBack)) = event.conflict_control
+            if let Some(control) = event.conflict_control
+                && (!self.ordinary_conflict_control_target_legal(actor, control, conflict)?
+                    || self.actor_spendable(actor)?
+                        < self.event_influence_cost(actor, self.instance(card_id)?, Some(&conflict.id))?)
             {
-                if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
-                    continue;
-                }
-            } else {
-                guard(event.conflict_control.is_some(), "conflictControlTargetLegal")?;
+                continue;
             }
             let initiated = conflict.status == ConflictStateStatus::Initiated;
             if set(event.require_opposable_conflict) && !(initiated && !conflict.multi_side) {
@@ -1253,15 +1245,7 @@ impl Engine {
         if !self.event_play_legal(actor, card)? {
             return rejected("That event's requirements are not met.");
         }
-        if let Some(control @ (crate::model::EventBehaviorConflictControl::AgendaNoGain
-            | crate::model::EventBehaviorConflictControl::GeneratedCancel
-            | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
-            | crate::model::EventBehaviorConflictControl::RetargetFaction
-            | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
-            | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-            | crate::model::EventBehaviorConflictControl::TargetedWarning
-            | crate::model::EventBehaviorConflictControl::StrikeBack)) = event.conflict_control
-        {
+        if let Some(control) = event.conflict_control {
             let Some(conflict) = target_id.and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id))
             else { return rejected("That conflict changed."); };
             if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
@@ -1273,8 +1257,6 @@ impl Engine {
                     return Ok(None);
                 }
             }
-        } else {
-            guard(event.conflict_control.is_some(), "conflictControlTargetLegal")?;
         }
         if set(event.choose_species)
             && !self
