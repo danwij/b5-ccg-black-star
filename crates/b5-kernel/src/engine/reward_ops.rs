@@ -381,6 +381,26 @@ impl Engine {
                     }
                 }
             }
+            "takeControl" => {
+                let target = self.damage_target(targets, "Choose a card to take control of.")?;
+                let until = op.get("until").and_then(Value::as_str);
+                let card = self.instance(&target)?;
+                if until == Some("endOfTurn") && let Some(action_id) = self.ongoing_action_id(source_id)? {
+                    let control = crate::model::ActionControls {
+                        action_id, target_id: target.clone(), generation: card.entry_generation, turn: self.state.turn,
+                        prior_seat: card.controller_seat.clone(), seat: actor.to_owned(), applied_seat: actor.to_owned(),
+                    };
+                    self.state.action_controls.get_or_insert_default().push(control);
+                }
+                let capture = op.get("asLocationCapture").is_some_and(|flag| flag.as_bool() == Some(true))
+                    || self.def(self.instance(&target)?)?.primary_type == CardType::Location;
+                let transfer = super::control_transfer::ControlTransfer {
+                    until_end_of_turn: until == Some("endOfTurn"),
+                    capture: capture.then_some(crate::model::WarOrEffect::Effect),
+                    conflict: None,
+                };
+                self.transfer_control(&target, actor, &transfer)?;
+            }
             "demoteReversibly" => {
                 let target = self.damage_target(targets, "Choose a character to demote.")?;
                 self.demote_reversibly(actor, source_id, &target)?;

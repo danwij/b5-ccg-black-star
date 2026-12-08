@@ -97,7 +97,6 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "protectionExchange" => "applyOps: protectionExchange",
         "conditionAftermath" => "applyOps: conditionAftermath",
         "offerDiscardedConflict" => "applyOps: offerDiscardedConflict",
-        "takeControl" => "applyOps: takeControl",
         "convertMark" => "applyOps: convertMark",
         "drawCards" => "applyOps: drawCards",
         "conditionConflict" => "applyOps: conditionConflict",
@@ -2247,6 +2246,9 @@ impl Engine {
                                 && value.get("amount").and_then(Value::as_f64) == Some(1.0))
                             || kind == "neutralizeReversibly"
                             || kind == "demoteReversibly"
+                            || kind == "takeControl"
+                            || kind == "responseCard"
+                            || kind == "conditionEffect"
                             || kind == "blockTargetConflictParticipation"
                             || kind == "suppressOppositionAtResolution"
                             || kind == "agendaRoundNeutralize"
