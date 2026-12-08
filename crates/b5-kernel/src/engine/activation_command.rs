@@ -858,6 +858,9 @@ fields
                     || (key == "withdrawHostConflictType" && super::activation_options::deception_withdrawal(ability))
                     || (matches!(key.as_str(), "targetSupportingWarLocation" | "halfElderFleetBoost")
                         && super::activation_options::shadow_aid_boost(ability))
+                    || (matches!(key.as_str(), "militaryBelowShadowInfluence" | "requireDefinedPrintedCost"
+                        | "payTargetPrintedCost" | "payTargetPrintedCostWithoutDiscount")
+                        && super::activation_options::forced_evolution_neutralize(ability))
                     || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
                         && super::drakh_activations::shivkala_unrest(ability)
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
@@ -2485,7 +2488,10 @@ fields
                 return Err(EngineError::Rejected(error));
             }
         }
-        if super::activation_options::government_opposition(activated) {
+        // ts: Engine.finishActivate, payTargetPrintedCost without the banked discount
+        if super::activation_options::government_opposition(activated)
+            || super::activation_options::forced_evolution_neutralize(activated)
+        {
             let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
             let printed = self.def(self.instance(target)?)?.printed_cost
                 .ok_or_else(|| EngineError::Rejected("That target has no printed cost.".to_owned()))?;

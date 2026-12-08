@@ -619,6 +619,22 @@ pub(super) fn ranger_strike(ability: &ActivatedBehavior) -> bool {
         && ability.choice_id.is_none()
 }
 
+/// Forced Evolution: rotate, purge a Shadow mark and pay a weak fleet's printed cost to neutralize it.
+pub(super) fn forced_evolution_neutralize(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.choice_id.as_deref() == Some("neutralize")
+        && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.fleet_target_any_faction == Some(true)
+        && ability.military_below_shadow_influence == Some(true)
+        && ability.require_defined_printed_cost == Some(true)
+        && ability.pay_target_printed_cost == Some(true)
+        && ability.pay_target_printed_cost_without_discount == Some(true)
+        && ability.purge_faction_mark_cost.as_ref().is_some_and(|cost| cost.mark == MarkName::Shadow && cost.amount == 1)
+        && ability.validate_targets == Some(true)
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "neutralizeTarget")
+        && ability.influence_cost.is_none()
+}
+
 /// Shadow Aid: purge two Shadow marks to boost a fleet supporting a war conflict against a location.
 pub(super) fn shadow_aid_boost(ability: &ActivatedBehavior) -> bool {
     !ability.rotate
@@ -1355,6 +1371,8 @@ fields.keys().find(|&key| {
                 || key == "negateFreeTradeChaos" && free_trade_negation(ability)
                 || key == "withdrawHostConflictType" && deception_withdrawal(ability)
                 || matches!(key.as_str(), "targetSupportingWarLocation" | "halfElderFleetBoost") && shadow_aid_boost(ability)
+                || matches!(key.as_str(), "militaryBelowShadowInfluence" | "requireDefinedPrintedCost" | "payTargetPrintedCost"
+                    | "payTargetPrintedCostWithoutDiscount") && forced_evolution_neutralize(ability)
                 || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
                     && super::drakh_activations::shivkala_unrest(ability)
                 || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf") && abbut_conversion(ability)
@@ -2365,6 +2383,22 @@ impl Engine {
                 || self.action_banned(target, "media-restore")?
                 || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(target)?
                 || self.def(target)?.primary_type != CardType::Fleet
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, payTargetPrintedCostWithoutDiscount, militaryBelowShadowInfluence
+        // and requireDefinedPrintedCost
+        if forced_evolution_neutralize(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let definition = self.def(target)?;
+            let Some(cost) = definition.printed_cost else { return Ok(false); };
+            let price = cost as f64 + self.host_rotate_influence_cost(source)?;
+            if definition.undefined_influence_cost == Some(true)
+                || self.payment_spendable(faction(&self.state, actor)?)? < price
+                || target.neutralized
+                || self.reader().current_ability(target, definition.as_ref(), AbilityName::Military)?
+                    >= self.state.shadow_influence as f64
             {
                 return Ok(false);
             }
