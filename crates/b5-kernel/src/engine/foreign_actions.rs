@@ -9,7 +9,7 @@ use super::{
 };
 use crate::model::{
     CardInstance, CardType, CharacterBehaviorForeignAction, EnhancementBehaviorForeignAction,
-    ForeignCharacterAction, ForeignCharacterActionKind, PendingChoice,
+    ForeignCharacterAction, ForeignCharacterActionKind, NativeCharacterActionKind, PendingChoice,
 };
 use serde_json::{Map, Value, json};
 
@@ -276,9 +276,11 @@ impl Engine {
                 if target.rotated || !self.can_rotate_foreign_character(target)? {
                     continue;
                 }
-                self.character_quote_guard()?;
                 reserved = 5.0 + self.host_rotate_influence_cost(target)?;
-                if self.payment_spendable(faction(&self.state, actor)?)? < reserved {
+                let affordable = self.with_character_action_quote(actor, &target.id, NativeCharacterActionKind::Effect, |quote| {
+                    Ok(quote.payment_spendable(faction(&quote.state, actor)?)? >= reserved)
+                })?;
+                if !affordable {
                     continue;
                 }
             }

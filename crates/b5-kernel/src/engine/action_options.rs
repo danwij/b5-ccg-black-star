@@ -2385,10 +2385,12 @@ impl Engine {
 
     /// `legalSponsors(seat, "build")` that can pay the build, under each one's action quote.
     pub(crate) fn builders(&self, seat: &FactionState) -> EngineResult<Vec<&CardInstance>> {
-        self.character_quote_guard()?;
         let mut builders = Vec::new();
         for source in self.legal_sponsors(seat, Some("build"))? {
-            if self.payment_spendable(seat)? >= 3.0 + self.host_rotate_influence_cost(source)? {
+            let cost = 3.0 + self.host_rotate_influence_cost(source)?;
+            if self.with_character_action_quote(&seat.seat_id, &source.id, NativeCharacterActionKind::Build, |quote| {
+                Ok(quote.payment_spendable(faction(&quote.state, &seat.seat_id)?)? >= cost)
+            })? {
                 builders.push(source);
             }
         }
@@ -2549,7 +2551,6 @@ impl Engine {
         if !damaged && !tends_inner && !card.neutralized {
             return Ok(false);
         }
-        self.character_quote_guard()?;
         let floor = self.normal_damage_floor(card)?;
         let normal = card.normal_damage as f64;
         let amount = if card.neutralized && card.severe_damage > 0 {
@@ -2559,8 +2560,11 @@ impl Engine {
         };
         let healing = self.healing_influence_cost(card, amount)?;
         let cost = self.host_rotate_influence_cost(card)? + healing;
-        let seat = faction(&self.state, self.character_action_seat(card)?)?;
-        if cost > 0.0 && self.payment_spendable(seat)? < cost {
+        let payer = self.character_action_seat(card)?;
+        let affordable = self.with_character_action_quote(payer, &card.id, NativeCharacterActionKind::Heal, |quote| {
+            Ok(quote.payment_spendable(faction(&quote.state, payer)?)? >= cost)
+        })?;
+        if cost > 0.0 && !affordable {
             return Ok(false);
         }
         let organelle = |holder: &CardInstance, mode: &str| {

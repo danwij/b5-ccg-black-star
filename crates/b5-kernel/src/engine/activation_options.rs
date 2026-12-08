@@ -5171,7 +5171,7 @@ impl Engine {
         let ids: Vec<String> = cards.iter().map(|card| card.id.clone()).collect();
         let mut quote = self.clone();
         for id in ids {
-            quote.enter_character_action_quote(actor, &id, &self.context)?;
+            quote.enter_character_action_quote(actor, &id, NativeCharacterActionKind::Effect, &self.context)?;
             let card = quote.instance(&id)?;
             quote.activation_option(actor, card, collected)?;
         }
@@ -5180,7 +5180,7 @@ impl Engine {
 
     /// A payment chip, a final-payment card or a recorded character payment can make a character
     /// action's quote differ from the plain evaluation.
-    fn character_quote_sensitive(&self) -> EngineResult<bool> {
+    pub(crate) fn character_quote_sensitive(&self) -> EngineResult<bool> {
         if self.state.character_payments.as_ref().is_some_and(|rows| !rows.is_empty()) {
             return Ok(true);
         }
@@ -5192,6 +5192,24 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.withCharacterActionQuote
+    /// `run` sees the engine as TypeScript's quote does: on a detached copy whose payment context
+    /// is the character's when that can change a read, else on this engine.
+    pub(crate) fn with_character_action_quote<T>(
+        &self,
+        actor: &str,
+        id: &str,
+        kind: NativeCharacterActionKind,
+        run: impl FnOnce(&Engine) -> EngineResult<T>,
+    ) -> EngineResult<T> {
+        if !self.character_quote_sensitive()? {
+            return run(self);
+        }
+        let mut quote = self.clone();
+        quote.enter_character_action_quote(actor, id, kind, &self.context)?;
+        run(&quote)
+    }
+
     // ts: Engine.withCharacterActionQuote, with Engine.withCharacterPaymentActor(freshQuote)
     /// Sets the quote's native actor and payment context from the `outer` context, as TypeScript's
     /// fields are inside the quote; the engine is a detached copy, so nothing is restored.
@@ -5199,6 +5217,7 @@ impl Engine {
         &mut self,
         actor: &str,
         id: &str,
+        kind: NativeCharacterActionKind,
         outer: &super::CommandContext,
     ) -> EngineResult<()> {
         let character = self.instance(id)?;
@@ -5231,7 +5250,7 @@ impl Engine {
                 generation,
                 character.rotation_sequence.unwrap_or(0),
                 self.latest_card_action(&character.id, generation).map(|action| action.id.clone()),
-                NativeCharacterActionKind::Effect,
+                kind,
             ))
             .map_err(|error| EngineError::Unrepresentable(format!("a payment key: {error}")))?,
         };
@@ -5239,7 +5258,7 @@ impl Engine {
             actor: actor.to_owned(),
             id: id.to_owned(),
             generation,
-            kind: NativeCharacterActionKind::Effect,
+            kind,
         });
         self.context.character_payment_context = Some(CharacterPaymentContext {
             actor: actor.to_owned(),
