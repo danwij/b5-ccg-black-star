@@ -176,10 +176,6 @@ impl Engine {
             self.active_participant_policies().iter().any(|policy| policy.kind == ParticipationPolicyKind::FullAbility),
             "conflictStrength: a full-ability participant policy",
         )?;
-        guard(
-            conflict.agenda_victory_war_vote.is_some(),
-            "conflictStrength: a war vote",
-        )?;
         for card in self.state.instances.values() {
             if !self.in_play(card) {
                 continue;
@@ -674,6 +670,12 @@ impl Engine {
         }
         if text_active && rule.is_some_and(|rule| rule.continuity_policy == Some(ContinuityCardPolicy::Maintain)) {
             opposition = 0.0;
+        }
+        if self.state.phase == PhaseName::Resolution
+            && conflict.agenda_victory_war_vote.as_ref().is_some_and(|vote| vote.passed)
+            && !truthy(conflict.declaration_blanked_at_reveal)
+        {
+            support *= 2.0;
         }
         if !truthy(conflict.declaration_blanked_at_reveal) {
             match conflict.recurring_kind {
