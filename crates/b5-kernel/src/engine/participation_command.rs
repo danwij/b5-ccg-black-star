@@ -17,15 +17,16 @@ use super::{
         Chosen, ability_named, ability_text, conflict_part, printed_conflict, role_text,
     },
     participation_grant::{GrantCount, ParticipationGrant},
+    participation_reactions::sneak_args,
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    AftermathBehaviorRecoveryService, CardInstance, CardType, CombatSearchPolicy, Commitment,
+    CardInstance, CardType, Commitment,
     CommitmentRole, ConflictBehaviorInspectionReward, ConflictModifierKind, ConflictState, ConflictStateModifiers, HoloPaymentQueue,
     ConflictStateFirstRotatedSupporter,
-    ContingencyBehaviorRecoveryService, ContinuityCardPolicy, EventBehaviorRoundEvent, IdGeneration,
+    ContingencyBehaviorRecoveryService, ContinuityCardPolicy, IdGeneration,
     MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PendingChoice, PhaseName,
-    SupportOrOppose, ZoneName,
+    SupportOrOppose,
 };
 use serde_json::{Map, Value, json};
 
@@ -69,7 +70,7 @@ impl Engine {
 
     /// `participate`, with the ability a `participation-ability` answer selected.
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript participate parameters")]
-    fn participate_with(
+    pub(super) fn participate_with(
         &mut self,
         actor: &str,
         option: &str,
@@ -86,19 +87,7 @@ impl Engine {
         };
         let id = parts.next().unwrap_or("").to_owned();
         let conflict_id = parts.next().map(str::to_owned);
-        // `collarGunPermission`
-        for source in self.state.instances.values() {
-            guard(
-                self.in_play(source)
-                    && source.attached_to.as_deref() == Some(id.as_str())
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.aftermath
-                            .as_ref()
-                            .is_some_and(|a| a.collar_gun == Some(true))
-                    }),
-                "collarGunPermission",
-            )?;
-        }
+        self.collar_gun_permission(actor, option)?;
         if let Some(card) = self.state.instances.get(&id)
             && self.def(card)?.primary_type == CardType::Character
             && !self
@@ -133,12 +122,26 @@ impl Engine {
             return rejected("That participation is not legal.");
         };
         let grant = self.participation_grant();
-        // `characterActionAuthority` and `foreignFleetAuthority` grant another seat's card.
-        guard(
-            grant.is_none() && card.controller_seat != actor,
-            "participate: another controller",
-        )?;
-        guard(grant.as_ref().is_some_and(|grant| grant.foreign_fleet == Some(true)), "participate: a foreign fleet grant")?;
+        let role_name = if role == SupportOrOppose::Support { "support" } else { "oppose" };
+        if grant.is_none() {
+            let owner = card.controller_seat.as_str();
+            let directed = if owner != actor && self.character_action_authority(actor, card)? {
+                Some(ParticipationGrant::new(actor, owner, GrantCount::Director, false))
+            } else if self.foreign_fleet_authority(actor, card, role_name, Some(conflict), None)? {
+                Some(ParticipationGrant::foreign_fleet(actor, owner))
+            } else {
+                None
+            };
+            if directed.is_some() {
+                return self.with_participation_grant(directed, |engine| {
+                    engine.participate_with(actor, option, selected, holo_payments, selected_side, resolution_reaction, silent)
+                });
+            }
+        } else if grant.as_ref().is_some_and(|grant| grant.foreign_fleet == Some(true))
+            && !self.foreign_fleet_authority(actor, card, role_name, Some(conflict), None)?
+        {
+            return rejected("That foreign fleet permission has ended.");
+        }
         let seat_legal = match &grant {
             Some(grant) => actor == grant.director && card.controller_seat == grant.owner_seat,
             None => card.controller_seat == actor,
@@ -212,7 +215,15 @@ impl Engine {
         // The trace binding of an extraordinary ability needs ability admissions, which
         // `canParticipate` refused.
         self.bind_participant_policies(&card, &conflict, role, ability)?;
-        self.round_sneak_guard(actor, &card, role)?;
+        let support_cost = self.host_rotate_influence_cost(&card)?
+            + self.futility_participation_cost(&card, ability.source)?
+            + self.ongoing_participation_fee(&card, &conflict)?;
+        if !resolution_reaction {
+            let args = sneak_args(option, selected, selected_side, silent, holo_payments)?;
+            if self.round_sneak_interrupt(actor, &card, &conflict.id, args, support_cost)? {
+                return Ok(());
+            }
+        }
         let mut unpaid = Vec::new();
         if role == SupportOrOppose::Oppose && matches!(self.def(&card)?.primary_type, CardType::Character | CardType::Fleet) {
             let demons: Vec<_> = conflict.modifiers.iter().flatten().filter(|modifier| {
@@ -771,35 +782,6 @@ impl Engine {
         })
     }
 
-    /// `roundSneakInterrupt`: a supporting fleet's own seat may answer with Sneak Attack.
-    fn round_sneak_guard(
-        &self,
-        actor: &str,
-        card: &CardInstance,
-        role: SupportOrOppose,
-    ) -> EngineResult<()> {
-        if card.controller_seat != actor
-            || self.def(card)?.primary_type != CardType::Fleet
-            || role != SupportOrOppose::Support
-            || self.state.phase != PhaseName::Action
-        {
-            return Ok(());
-        }
-        guard(self.state.round_sneak.is_some(), "roundSneakInterrupt")?;
-        for event in self.state.instances.values() {
-            guard(
-                event.zone == ZoneName::Hand
-                    && self.behavior(event)?.is_some_and(|b| {
-                        b.event
-                            .as_ref()
-                            .is_some_and(|e| e.round_event == Some(EventBehaviorRoundEvent::Sneak))
-                    }),
-                "roundSneakInterrupt",
-            )?;
-        }
-        Ok(())
-    }
-
     // ts: Engine.rotateCard, for a participant
     pub(crate) fn rotate_participant(
         &mut self,
@@ -1050,51 +1032,16 @@ impl Engine {
             .ok_or(EngineError::Invariant("participate: the conflict is gone"))?;
         let initiator = conflict.initiator_seat.clone();
         let source_card = conflict.card_instance_id.clone();
-        // `combatSearchTrauma`
-        if !supplying && role == SupportOrOppose::Oppose && ability.source == crate::model::AbilityName::Psi {
-            for source in self.state.instances.values() {
-                guard(
-                    source.face_down
-                        && self.in_play(source)
-                        && source.attached_to.as_deref() == Some(id)
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.contingency
-                                .as_ref()
-                                .is_some_and(|c| c.combat_search_policy == Some(CombatSearchPolicy::Trauma))
-                                || b.aftermath.as_ref().is_some_and(|a| {
-                                    a.combat_search_policy == Some(CombatSearchPolicy::Trauma)
-                                })
-                                || b.enhancement.as_ref().is_some_and(|e| {
-                                    e.combat_search_policy == Some(CombatSearchPolicy::Trauma)
-                                })
-                                || b.event.as_ref().is_some_and(|e| {
-                                    e.combat_search_policy == Some(CombatSearchPolicy::Trauma)
-                                })
-                        }),
-                    "combatSearchTrauma",
-                )?;
-            }
+        let conflict_id = conflict.id.clone();
+        if !supplying && role == SupportOrOppose::Oppose {
+            self.combat_search_trauma(id, &conflict_id, ability.source)?;
         }
         if silent {
             return Ok(());
         }
         self.note_chance(actor, true)?;
-        // `checkRelationship`
         if role == SupportOrOppose::Oppose {
-            for source in self.state.instances.values() {
-                guard(
-                    self.in_play(source)
-                        && source.attached_to.as_deref() == Some(id)
-                        && source.controller_seat == initiator
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.aftermath.as_ref().is_some_and(|a| {
-                                a.recovery_service
-                                    == Some(AftermathBehaviorRecoveryService::Relationship)
-                            })
-                        }),
-                    "checkRelationship",
-                )?;
-            }
+            self.check_relationship(id, &initiator)?;
         }
         // `promptResponseParticipation`: only a fleet, and only with a card that could answer.
         if self.def(self.joiner(id)?)?.primary_type == CardType::Fleet {

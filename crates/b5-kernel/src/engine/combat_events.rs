@@ -10,7 +10,7 @@ use super::{
 };
 use crate::model::{
     ActWarOrRamming, AttackHistory, CardType, ContinuityCardPolicy, DirectedChangeRecord,
-    EffectOp, MarkName, OngoingCardPolicy, Relations,
+    EffectOp, MarkName, OngoingCardPolicy, Relations, RelationsTreaty,
     TurnRuleKind, VoluntaryOrMandatoryOrReversal, ZoneName, js,
 };
 use serde_json::{Value, json};
@@ -131,9 +131,7 @@ impl Engine {
     }
 
     // ts: Engine.setTension
-    /// `causer` is the seat given, or the controller of the effect's source. Without one,
-    /// TypeScript falls back to the damage source's controller, which is not tracked here, so
-    /// a raise without a causer and with a tension-discard source in play is refused.
+    /// `causer` is the seat given, or else the controller of the effect's source.
     pub(crate) fn set_tension(
         &mut self,
         key: &str,
@@ -153,14 +151,12 @@ impl Engine {
         let (from, to) = key
             .split_once("->")
             .ok_or(EngineError::Invariant("a tension key"))?;
-        if proposed > 5.0 {
-            for source in self.politics_sources(ContinuityCardPolicy::PathConquest)? {
-                if self.political_race(faction(&self.state, &source.controller_seat)?) == from {
-                    return unsupported("politicsTensionOverflow");
-                }
-            }
-        }
-        let raises_by_causer = match causer {
+        self.politics_tension_overflow(from, to, proposed)?;
+        let causer = causer.map(str::to_owned).or_else(|| {
+            let origin = self.state.instances.get(self.damage_source_id()?)?;
+            Some(origin.controller_seat.clone())
+        });
+        let raises_by_causer = match causer.as_deref() {
             Some(causer) => {
                 let causer = faction(&self.state, causer)?;
                 let causer_race = self.political_race(causer);
@@ -170,9 +166,9 @@ impl Engine {
                 };
                 distinct && (from == causer_race || from == causer.faction_id)
             }
-            None => true,
+            None => false,
         };
-        if proposed > before && raises_by_causer {
+        if proposed > before && raises_by_causer && let Some(causer) = causer {
             // ts: Engine.pressureSources("tensionDiscard")
             let mut sources = Vec::new();
             for source in self.state.instances.values() {
@@ -188,12 +184,9 @@ impl Engine {
                 }
             }
             if !sources.is_empty() {
-                let Some(causer) = causer else {
-                    return unsupported("setTension: a tension discard without a causer");
-                };
                 let queue = self.state.tension_discards.get_or_insert_with(Vec::new);
                 for source_id in sources {
-                    queue.push(crate::model::JupharDraws { actor: causer.to_owned(), source_id });
+                    queue.push(crate::model::JupharDraws { actor: causer.clone(), source_id });
                 }
             }
         }
@@ -307,6 +300,31 @@ impl Engine {
             }
             Ok(())
         })
+    }
+
+    // ts: Engine.politicsTensionOverflow
+    /// Path of Conquest: a tension pushed above 5 is a war.
+    fn politics_tension_overflow(&mut self, from: &str, to: &str, proposed: f64) -> EngineResult<()> {
+        if proposed <= 5.0 {
+            return Ok(());
+        }
+        let mut conqueror = None;
+        for source in self.politics_sources(ContinuityCardPolicy::PathConquest)? {
+            if self.political_race(faction(&self.state, &source.controller_seat)?) == from {
+                conqueror = Some(source.controller_seat.clone());
+                break;
+            }
+        }
+        let target = active_factions(&self.state)
+            .find(|seat| self.political_race(seat) == to)
+            .map(|seat| seat.seat_id.clone());
+        if let (Some(conqueror), Some(target)) = (conqueror, target)
+            && !self.politics_endpoint_war(&conqueror, to)?
+        {
+            let source = self.damage_source_id().unwrap_or("").to_owned();
+            self.declare_forced_war(&conqueror, &target, &conqueror, &source)?;
+        }
+        Ok(())
     }
 
     // ts: Engine.expireDiplomaticStates
@@ -483,17 +501,10 @@ impl Engine {
                 if self.state.relations.iter().any(|r| r.kind == "war" && r.parties.contains(from) && r.parties.contains(to)) {
                     continue;
                 }
-                let free_trade = self.state.relations.iter().filter(|relation| {
-                    relation.kind == "free-trade" && self.reader().diplomatic_state_active(relation)
-                        && relation.parties.contains(from) && relation.parties.contains(to)
-                }).map(|relation| relation.id.clone()).collect::<Vec<_>>();
-                self.state.relations.retain(|relation| !free_trade.contains(&relation.id));
-                let responsible = self.monitored_responsible_actor(from, None);
-                self.add_attributed_war(from, to, actor, "", responsible, VoluntaryOrMandatoryOrReversal::Mandatory)?;
+                self.declare_forced_war(from, to, actor, "")?;
                 if let Some(war) = self.state.relations.last() {
                     created.push(war.id.clone());
                 }
-                self.log("public", &format!("{} is at war with {} (forced).", self.name(from), self.name(to)), None)?;
             }
         }
         if !created.is_empty() && both_isa && self.state.isa.members.iter().any(|seat| seat == actor) {
@@ -508,6 +519,18 @@ impl Engine {
             self.record_benefit(json!({"kind":"relationCreation","seatId":actor,"amount":1,"ruleEffectId":id}))?;
         }
         Ok(())
+    }
+
+    // ts: Engine.declareWar with the cause "forced"
+    fn declare_forced_war(&mut self, from: &str, to: &str, actor: &str, source_id: &str) -> EngineResult<()> {
+        let free_trade = self.state.relations.iter().filter(|relation| {
+            relation.kind == "free-trade" && self.reader().diplomatic_state_active(relation)
+                && [from, to].iter().all(|seat| relation.parties.iter().any(|party| party == seat))
+        }).map(|relation| relation.id.clone()).collect::<Vec<_>>();
+        self.state.relations.retain(|relation| !free_trade.contains(&relation.id));
+        let responsible = self.monitored_responsible_actor(from, None);
+        self.add_attributed_war(from, to, actor, source_id, responsible, VoluntaryOrMandatoryOrReversal::Mandatory)?;
+        self.log("public", &format!("{} is at war with {} (forced).", self.name(from), self.name(to)), None)
     }
 
     fn expel_isa_race(&mut self, race: &str) {
@@ -651,7 +674,6 @@ impl Engine {
     }
 
     // ts: Engine.endTreatiesForWar
-    /// Ending a treaty and the ratings it moved are not translated.
     fn end_treaties_for_war(&mut self, from: &str, to: &str) -> EngineResult<()> {
         let mut canceled = Vec::new();
         for relation in &self.state.relations {
@@ -672,17 +694,45 @@ impl Engine {
             faction(&self.state, from)?.race.as_str(),
             faction(&self.state, to)?.race.as_str(),
         ];
+        let mut treaties: Vec<RelationsTreaty> = Vec::new();
         for relation in &self.state.relations {
             let ends = matches!(relation.kind.as_str(), "alliance" | "free-trade")
                 || matches!(relation.kind.as_str(), "neutrality" | "non-aggression")
                     && self.reader().diplomatic_state_active(relation)
                     && self.relation_matches_pair(relation, [from, to])?;
             if ends
-                && relation.treaty.as_ref().is_some_and(|treaty| {
-                    treaty.races.iter().all(|race| races.contains(&race.as_str()))
-                })
+                && let Some(treaty) = relation.treaty.as_ref()
+                && treaty.races.iter().all(|race| races.contains(&race.as_str()))
             {
-                return unsupported("endTreatiesForWar");
+                match treaties.iter_mut().find(|entry| entry.id == treaty.id) {
+                    Some(entry) => entry.clone_from(treaty),
+                    None => treaties.push(treaty.clone()),
+                }
+            }
+        }
+        for treaty in treaties {
+            let of_treaty = |relation: &Relations| {
+                relation.treaty.as_ref().is_some_and(|entry| entry.id == treaty.id)
+            };
+            let alliance = self.state.relations.iter().any(|entry| entry.kind == "alliance" && of_treaty(entry));
+            self.state.relations.retain(|entry| !of_treaty(entry));
+            self.reconcile_diplomatic_ratings()?;
+            if !alliance || !self.state.instances.contains_key(&treaty.source_id) {
+                continue;
+            }
+            let [a, b] = treaty.partners.as_slice() else {
+                return Err(EngineError::Invariant("an alliance's partners"));
+            };
+            // Each partner loses a fifth of the other's rating, both read before either loss.
+            let share = |seat: &str| -> EngineResult<f64> {
+                Ok((self.reader().effective_influence_rating(faction(&self.state, seat)?)? / 5.0).floor())
+            };
+            let losses = [(a, share(b)?), (b, share(a)?)];
+            for (seat, amount) in losses {
+                let loss = literal(json!({
+                    "op": "loseInfluence", "amount": safe_integer(amount, "endTreatiesForWar")?,
+                }))?;
+                self.apply_ops(seat, &treaty.source_id, &[loss], &[])?;
             }
         }
         self.reconcile_diplomatic_ratings()

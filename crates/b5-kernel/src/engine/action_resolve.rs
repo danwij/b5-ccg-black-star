@@ -804,10 +804,9 @@ impl Engine {
         {
             return Ok(());
         }
-        guard(
-            waiting(&self.state.attack_interruptions),
-            "noteChance: an attack in progress",
-        )?;
+        if waiting(&self.state.attack_interruptions) {
+            return Ok(());
+        }
         if self
             .state
             .pawn_action
@@ -1310,10 +1309,9 @@ impl Engine {
         if self.state.coordinated_attack.is_some() && self.state.attack_context.is_none() {
             return self.continue_coordinated_attack();
         }
-        guard(
-            self.state.attack_context.is_none() && waiting(&self.state.attack_interruptions),
-            "afterAction: an attack to resume",
-        )?;
+        if self.state.attack_context.is_none() && waiting(&self.state.attack_interruptions) {
+            return self.resume_interrupted_attack();
+        }
         if substantive {
             self.queue_chaos(actor)?;
             if self.state.pending.is_some() {

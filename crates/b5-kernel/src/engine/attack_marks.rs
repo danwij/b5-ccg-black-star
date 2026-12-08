@@ -140,7 +140,7 @@ impl Engine {
         grant.gain_pending = Some(true);
         grants.push(grant);
         let index = grants.len().saturating_sub(1);
-        self.observe_conflict_strife_gain(host_id, index)?;
+        self.observe_contextual_mark_gain(host_id, index)?;
         Ok(true)
     }
 

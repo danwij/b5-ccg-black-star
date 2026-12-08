@@ -1736,13 +1736,15 @@ impl Engine {
         gate: &ConflictBehaviorTargetAgenda,
         copies: bool,
     ) -> EngineResult<()> {
-        if copies {
-            return unsupported("copyAgendaAllowed");
-        }
+        let physical = partial.get("cardInstanceId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id));
         let mut options = Vec::new();
         for card in self.state.instances.values() {
             let definition = self.def(card)?;
             if definition.primary_type != CardType::Agenda || card.zone != ZoneName::Agenda {
+                continue;
+            }
+            if copies && (card.face_down || !self.copy_agenda_allowed(actor, &definition, physical)?) {
                 continue;
             }
             if spec.continuity_policy == Some(crate::model::ContinuityCardPolicy::Compensation)
@@ -1811,8 +1813,13 @@ impl Engine {
         let behavior_id = self.conflict(&conflict_id)?.behavior_id.clone();
         let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
         let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        self.conflict_mut(&conflict_id)?.target_card_id = Some(agenda_id.to_owned());
+        if behavior.as_ref().is_some_and(|b| {
+            b.copy_entry_kind == Some(BehaviorCopyEntryKind::Agenda)
+        }) {
+            self.plan_agenda_copy(actor, &conflict_id, agenda_id, partial_text(&partial, "cardInstanceId"))?;
+        }
         let conflict = self.conflict_mut(&conflict_id)?;
-        conflict.target_card_id = Some(agenda_id.to_owned());
         if spec.is_some_and(|s| {
             s.continuity_policy == Some(crate::model::ContinuityCardPolicy::Compensation)
         }) {

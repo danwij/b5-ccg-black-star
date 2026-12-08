@@ -1,7 +1,6 @@
 //! How much an attack deals: the damage proposal, resistance and the attacker's modifiers. A lead
-//! preview's threats and the attack command's damage batch read them. Gestalt shares, shield nets,
-//! Weakness aids, support affinities and agenda teep resistance are
-//! reported as untranslated.
+//! preview's threats and the attack command's damage batch read them. Reads that
+//! depend on an abandoned source are reported as untranslated.
 
 use std::collections::HashSet;
 
@@ -16,8 +15,8 @@ use super::{
     stat_reads::{leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
-    AbilityName, ActionGrantKind, CardInstance, CardType, CombatRestriction, CommitmentRole,
-    ConflictModifierKind, ConflictPolicyKind, ConflictState, ConflictStateStatus, ContinuousModUntil, DamageProposal,
+    AbilityName, ActionGrantKind, CardInstance, CardInstanceChangelingNetMode, CardType, CombatRestriction, CommitmentRole,
+    ConflictModifierKind, ConflictState, ConflictStateStatus, ContinuousModUntil, DamageProposal,
     EnhancementBehaviorFleetPolicy, EnhancementBehaviorMagePolicy, JsNumber, MarkName,
     PublicCardMarks, ResponseCardPolicy, SevereOrNormal, TurnRuleKind, ZoneName,
 };
@@ -222,15 +221,17 @@ impl Engine {
         source: Option<&CardInstance>,
     ) -> EngineResult<f64> {
         if packet.attack {
-            // `copyEntryNetPreventsAttack`: a shielding Changeling Net is not translated.
-            guard(
-                self.state.instances.values().any(|card| {
-                    card.changeling_net
-                        .as_ref()
-                        .is_some_and(|net| net.host_id == recipient.id)
-                }),
-                "copyEntryNetPreventsAttack",
-            )?;
+            // ts: Engine.copyEntryNetPreventsAttack
+            for source in self.state.instances.values() {
+                if source.changeling_net.as_ref().is_some_and(|net| {
+                    net.mode == CardInstanceChangelingNetMode::Shield
+                        && net.host_id == recipient.id
+                        && net.host_generation == recipient.entry_generation
+                }) && self.copy_entry_net_can_sustain(source)?
+                {
+                    return Ok(0.0);
+                }
+            }
         }
         if let Some(amount) = packet.allocated_amount {
             return Ok(amount as f64);
@@ -319,8 +320,7 @@ impl Engine {
     }
 
     // ts: Engine.markTotal
-    /// `rawMarkTotal` with Sheridan's reinterpretation and Higher Calling. Sheridan's Shadow and
-    /// Vorlon counts read another Destiny total, so a changed count is not translated.
+    /// `rawMarkTotal` with Sheridan's reinterpretation and Higher Calling.
     pub(crate) fn mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
         guard(
             self.state
@@ -331,11 +331,8 @@ impl Engine {
         )?;
         let raw = self.raw_mark_total(card, mark)?;
         let reader = self.reader();
-        let reinterpreted = reader.sheridan_mark_count(card, mark, raw)?;
-        guard(
-            matches!(mark, MarkName::Shadow | MarkName::Vorlon) && reinterpreted != raw,
-            "sheridanMarkCount",
-        )?;
+        let reinterpreted =
+            reader.sheridan_mark_count(card, mark, raw, || self.raw_mark_total(card, MarkName::Destiny))?;
         Ok(reinterpreted * reader.higher_calling_multiplier(card, mark)?)
     }
 
@@ -933,7 +930,7 @@ impl Engine {
         emit(trace.as_deref_mut(), Some(card), own_resist, None, "resistance")?;
         permanent += own_resist;
         permanent += self.led_fleet_attack_damage_resist(card, trace.as_deref_mut())?;
-        self.support_affinity_guard(card)?;
+        permanent += self.support_affinity_resistance(card, trace.as_deref_mut())?;
         let monk = self.monk_attack_damage_resist(card, conflict_id, was_attacked, trace.as_deref_mut())?;
         let copart = self.co_participant_fleet_resistance(card, trace.as_deref_mut())?;
         let dynamic = self.dynamic_attack_resistance(
@@ -1012,18 +1009,20 @@ impl Engine {
         {
             remaining = 0f64.max(remaining - self.cosmic_database_resistance()?);
         }
-        // `weaknessResistance` and `activeWeaknessAids`
-        guard(
-            definition.primary_type == CardType::Fleet
-                && opponent.is_some()
-                && self.state.source_actions.iter().flatten().any(|action| {
-                    action
-                        .weakness_aid
-                        .as_ref()
-                        .is_some_and(|aid| aid.fleet_id == card.id)
-                }),
-            "weaknessResistance",
-        )?;
+        // `weaknessResistance`
+        if definition.primary_type == CardType::Fleet
+            && let Some(opponent) = opponent
+            && self.def(opponent)?.primary_type == CardType::Fleet
+            && self.loyal_to(opponent, Some("Shadow"))?
+        {
+            let mut aid = 0.0;
+            for action in self.active_weakness_aids(card)? {
+                let character = self.instance(&action.source_id)?;
+                let psi = reader.current_ability(character, self.def(character)?.as_ref(), AbilityName::Psi)?;
+                aid += (psi / 2.0).ceil();
+            }
+            remaining = 0f64.max(remaining - aid);
+        }
         let modifier = self.character_attack_modifier(
             card,
             opponent,
@@ -1180,10 +1179,12 @@ impl Engine {
         Ok(total)
     }
 
-    // ts: Engine.supportAffinityResistance and Engine.supportAffinitySources
-    /// A support affinity source adds resistance per conflict it applies in, which is not
-    /// translated; without such a source or a conflict there is none.
-    fn support_affinity_guard(&self, card: &CardInstance) -> EngineResult<()> {
+    // ts: Engine.supportAffinityResistance, with Engine.supportAffinitySources
+    fn support_affinity_resistance(
+        &self,
+        card: &CardInstance,
+        mut trace: Option<&mut ResistanceTrace<'_>>,
+    ) -> EngineResult<f64> {
         let mut sources = vec![card];
         if self.def(card)?.primary_type == CardType::Fleet {
             sources.extend(
@@ -1192,21 +1193,68 @@ impl Engine {
                 }),
             );
         }
+        let mut total = 0.0;
         for source in sources {
-            guard(
-                !self.state.conflicts.is_empty()
-                    && self.in_play(source)
-                    && !source.neutralized
-                    && !self.host_text_blanked(source)?
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.character
-                            .as_ref()
-                            .is_some_and(|c| c.support_affinity.is_some())
-                    }),
-                "supportAffinityResistance",
-            )?;
+            if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
+                continue;
+            }
+            let behavior = self.behavior(source)?;
+            let Some(affinity) = behavior
+                .as_ref()
+                .and_then(|b| b.character.as_ref())
+                .and_then(|c| c.support_affinity.as_ref())
+            else {
+                continue;
+            };
+            for conflict in &self.state.conflicts {
+                if self.support_affinity_applies(card, affinity, conflict)? {
+                    emit(
+                        trace.as_deref_mut(),
+                        Some(source),
+                        affinity.resistance.0,
+                        Some("While supporting the specified conflict"),
+                        "resistance",
+                    )?;
+                    total += affinity.resistance.0;
+                    break;
+                }
+            }
         }
-        Ok(())
+        Ok(total)
+    }
+
+    // ts: Engine.supportAffinityApplies, with Engine.conflictTraits
+    fn support_affinity_applies(
+        &self,
+        card: &CardInstance,
+        affinity: &crate::model::CharacterBehaviorSupportAffinity,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if !matches!(conflict.status, ConflictStateStatus::Initiated | ConflictStateStatus::Resolved)
+            || !conflict.commitments.iter().any(|entry| {
+                entry.instance_id == card.id
+                    && entry.role == CommitmentRole::Support
+                    && entry.entry_generation.is_none_or(|at| at == card.entry_generation)
+                    && action_active(&self.state, entry.card_action_id.as_deref())
+            })
+        {
+            return Ok(false);
+        }
+        if affinity.isa_initiator
+            && self.state.isa.exists
+            && self.state.isa.members.contains(&conflict.initiator_seat)
+        {
+            return Ok(true);
+        }
+        let wanted = affinity.r#trait.to_lowercase();
+        let matches = |traits: &[String]| traits.iter().any(|name| name.to_lowercase().contains(&wanted));
+        if let Some(traits) = &conflict.initiating_card_traits {
+            return Ok(matches(traits));
+        }
+        Ok(match conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id)) {
+            Some(source) => matches(&self.def(source)?.bold_traits),
+            None => false,
+        })
     }
 
     // ts: Engine.monkAttackDamageResist
@@ -1561,12 +1609,12 @@ impl Engine {
                     if !self.in_play(other) {
                         continue;
                     }
-                    guard(
-                        other.converted_card_type.is_some(),
-                        "resistancePerControlledFleetName: a converted card",
-                    )?;
                     let theirs = self.def(other)?;
-                    if theirs.primary_type == CardType::Fleet && theirs.name == name {
+                    // A converted card is never a fleet.
+                    if other.converted_card_type.is_none()
+                        && theirs.primary_type == CardType::Fleet
+                        && theirs.name == name
+                    {
                         count += 1.0;
                     }
                 }
@@ -1678,35 +1726,11 @@ impl Engine {
                 emit(trace.as_deref_mut(), Some(card), sum, None, "resistance")?;
             }
         }
-        // `dangerousGameBonus` for each conflict, traced even when it is zero. A bonus needs an
-        // oppose commitment and a dangerous-game policy on that conflict; the policy count is not
-        // translated, so such a conflict is untranslated.
+        // `dangerousGameBonus` for each conflict, traced even when it is zero.
         if was_attacked {
             for conflict in &self.state.conflicts {
-                let opposing = self.in_play(card)
-                    && !card.neutralized
-                    && conflict.status != ConflictStateStatus::Canceled
-                    && conflict.commitments.iter().any(|entry| {
-                        entry.instance_id == card.id
-                            && entry.role == CommitmentRole::Oppose
-                            && entry
-                                .entry_generation
-                                .is_none_or(|generation| generation == card.entry_generation)
-                            && action_active(&self.state, entry.card_action_id.as_deref())
-                    });
-                guard(
-                    opposing
-                        && self
-                            .state
-                            .conflict_policies
-                            .iter()
-                            .flatten()
-                            .any(|effect| {
-                                effect.kind == ConflictPolicyKind::DangerousGame
-                                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
-                            }),
-                    "dangerousGameBonus",
-                )?;
+                let amount = self.dangerous_game_bonus(card, conflict)?;
+                result += amount;
                 let source = conflict
                     .card_instance_id
                     .as_deref()
@@ -1714,7 +1738,7 @@ impl Engine {
                 emit(
                     trace.as_deref_mut(),
                     source,
-                    0.0,
+                    amount,
                     Some("While opposing Dangerous Game"),
                     "resistance",
                 )?;

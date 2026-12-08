@@ -1217,7 +1217,7 @@ impl Engine {
     }
 
     // ts: Engine.copyEntryNetCanSustain, with Engine.copyEntryNetHost
-    fn copy_entry_net_can_sustain(&self, source: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn copy_entry_net_can_sustain(&self, source: &CardInstance) -> EngineResult<bool> {
         let Some(saved) = source.changeling_net.as_ref() else {
             return Ok(false);
         };

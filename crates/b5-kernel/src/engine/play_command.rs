@@ -2504,10 +2504,11 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            event.round_event == Some(crate::model::EventBehaviorRoundEvent::Sneak),
-            "roundSneakTarget",
-        )?;
+        if event.round_event == Some(crate::model::EventBehaviorRoundEvent::Sneak)
+            && !self.round_sneak_target(actor, target)?
+        {
+            return Ok(false);
+        }
         if event.ongoing_policy == Some(OngoingCardPolicy::Taunts)
             && self.ongoing_taunts_record(actor, Some(target)).is_none()
         {
@@ -4017,7 +4018,9 @@ impl Engine {
         {
             return Ok(());
         }
-        guard(self.state.round_sneak.is_some(), "continueRoundSneak")?;
+        if self.state.round_sneak.as_ref().is_some_and(|sneak| sneak.event_id.as_deref() == Some(card_id)) {
+            return self.continue_round_sneak();
+        }
         guard(event.foreign_action.is_some(), "promptForeignCharacterAction")?;
         self.note_chance(actor, true)?;
         self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)?;

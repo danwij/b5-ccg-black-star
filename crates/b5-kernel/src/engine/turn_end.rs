@@ -552,7 +552,13 @@ impl Engine {
             card.zeroed = true;
             card.dust_started_zero_psi = false;
         }
-        guard(card.dust_neutralize_at_eot, "markNeutralized")?;
+        if card.dust_neutralize_at_eot {
+            self.mark_neutralized(id)?;
+            let card = self.card_of(id)?;
+            card.neutralized_at_turn = Some(turn);
+            card.dust_neutralize_at_eot = false;
+        }
+        let card = self.card_of(id)?;
         if card.discard_at_end_of_turn_number == Some(Some(turn)) && in_play_zone(card.zone) {
             let host = card.attached_to.clone();
             self.remove_instance(id, ZoneName::Discard)?;

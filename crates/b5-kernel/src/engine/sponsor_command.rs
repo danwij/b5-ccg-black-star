@@ -179,11 +179,11 @@ impl Engine {
             return Ok(());
         }
         self.state.acolyte_uses = None;
+        self.must_control_hand(actor, instance_id)?;
+        if self.copy_entry_drone_prompt(actor, instance_id)? {
+            return Ok(());
+        }
         let card = self.must_control_hand(actor, instance_id)?;
-        guard(
-            self.copy_entry_unprepared_drone(card)?,
-            "copyEntryDronePrompt",
-        )?;
         let seat = faction(&self.state, actor)?;
         if !self.can_sponsor(seat, card, false, false)? {
             return rejected("That sponsorship is not legal.");
@@ -1317,12 +1317,13 @@ impl Engine {
             }
         }
         self.state.cult_sponsorship = None;
-        // `copyEntryDroneValidate` is unreachable.
+        self.copy_entry_drone_validate(actor, instance_id)?;
         self.copy_entry_shadow_pay(actor, instance_id)?;
-        // A transferred attachment is not translated, so none passes to the new agenda.
-        if definition.primary_type == CardType::Agenda {
-            self.remove_prior_agendas_for_replacement(actor, instance_id)?;
-        }
+        let transfers = if definition.primary_type == CardType::Agenda {
+            self.remove_prior_agendas_for_replacement(actor, instance_id)?
+        } else {
+            Vec::new()
+        };
         let zone = free_destination.unwrap_or(if definition.primary_type == CardType::Agenda {
             ZoneName::Agenda
         } else {
@@ -1344,6 +1345,7 @@ impl Engine {
         );
         self.context.preserve_sponsor_discounts = false;
         entered?;
+        self.copy_entry_drone_commit(instance_id)?;
         if variable {
             let card = self.instance_mut(instance_id)?;
             #[expect(clippy::cast_possible_truncation, reason = "a whole influence amount")]
@@ -1353,6 +1355,9 @@ impl Engine {
             self.log("public", &format!("{} has {investment} applied influence; removal costs {}.", definition.name, investment + 1.0), None)?;
         }
         self.instance_mut(instance_id)?.alternate_price = None;
+        for attachment in &transfers {
+            self.instance_mut(attachment)?.attached_to = Some(instance_id.to_owned());
+        }
         self.foreign_character_sponsored(actor, instance_id)?;
         let card = self
             .state
@@ -1855,12 +1860,12 @@ impl Engine {
     }
 
     // ts: Engine.removePriorAgendasForReplacement
-    /// An attachment the old agenda would pass to the new one is not translated.
+    /// The attachments that the caller moves to the new agenda once it is in play.
     pub(super) fn remove_prior_agendas_for_replacement(
         &mut self,
         actor: &str,
         replacement: &str,
-    ) -> EngineResult<()> {
+    ) -> EngineResult<Vec<String>> {
         if self
             .active_turn_rules(TurnRuleKind::AgendaLock)
             .iter()
@@ -1868,49 +1873,38 @@ impl Engine {
         {
             return rejected("That player cannot change agendas this turn.");
         }
-        let priors: Vec<String> = controlled(&self.state.instances, actor)
-            .filter(|card| card.zone == ZoneName::Agenda && card.id != replacement)
-            .map(|card| card.id.clone())
-            .collect();
-        for prior in &priors {
-            let card = self
-                .state
-                .instances
-                .get(prior)
-                .ok_or(EngineError::Invariant("an old agenda"))?;
-            guard(
-                self.has_friendless_attachments(card)?,
-                "removePriorAgendas: Friendless & Forgotten",
-            )?;
-            for attachment in self.state.instances.values() {
-                guard(
-                    attachment.attached_to.as_deref() == Some(prior.as_str())
-                        && self.in_play(attachment)
-                        && self.behavior(attachment)?.is_some_and(|b| {
-                            b.aftermath
-                                .as_ref()
-                                .is_some_and(|a| a.transfer_on_agenda_replacement == Some(true))
-                        }),
-                    "removePriorAgendas: a transferred attachment",
-                )?;
+        let incoming = self.instance(replacement)?;
+        let incoming_generation = incoming.entry_generation;
+        let incoming_identity = self.def(incoming)?.identity_key.clone();
+        let mut priors = Vec::new();
+        for card in controlled(&self.state.instances, actor).filter(|card| card.zone == ZoneName::Agenda) {
+            if self.has_friendless_attachments(card)? && self.def(card)?.identity_key == incoming_identity {
+                return rejected("Friendless & Forgotten prevents replacing that agenda with another copy.");
             }
-            guard(
-                self.behavior(card)?.is_some_and(|b| {
-                    b.agenda
-                        .as_ref()
-                        .and_then(|a| js_name(&a.agenda_round_policy))
-                        .as_deref()
-                        == Some("seeds")
-                }),
-                "removePriorAgendas: Seeds of Destruction",
-            )?;
+            priors.push(card.id.clone());
         }
+        let mut transfers = Vec::new();
         for prior in &priors {
-            let card = self
-                .state
-                .instances
-                .get(prior)
-                .ok_or(EngineError::Invariant("an old agenda"))?;
+            let mut attachments = Vec::new();
+            for attachment in self.state.instances.values() {
+                if attachment.attached_to.as_deref() == Some(prior.as_str())
+                    && self.in_play(attachment)
+                    && !self.host_text_blanked(attachment)?
+                    && self.behavior(attachment)?.is_some_and(|b| {
+                        b.aftermath
+                            .as_ref()
+                            .is_some_and(|a| a.transfer_on_agenda_replacement == Some(true))
+                    })
+                {
+                    attachments.push(attachment.id.clone());
+                }
+            }
+            for attachment in attachments {
+                self.instance_mut(&attachment)?.attached_to = None;
+                transfers.push(attachment);
+            }
+            let card = self.instance(prior)?;
+            let generation = card.entry_generation;
             let definition = self.def(card)?;
             if matches!(
                 js_name(&definition.identity_class).as_deref(),
@@ -1921,9 +1915,34 @@ impl Engine {
                     self.state.banned_identity_keys.push(identity);
                 }
             }
+            let card = self.instance(prior)?;
+            let seeds = self.behavior(card)?.is_some_and(|b| {
+                b.agenda
+                    .as_ref()
+                    .is_some_and(|a| a.agenda_round_policy == Some(AgendaBehaviorAgendaRoundPolicy::Seeds))
+            }) && !card.face_down
+                && !self.host_text_blanked(card)?;
+            let recover = seeds
+                && self
+                    .continuity_rule_decision(
+                        actor,
+                        prior,
+                        "seeds-return",
+                        vec![json!(replacement), json!(incoming_generation), json!(generation)],
+                        vec![
+                            json!({"id": "remove", "label": "Remove the old agenda"}),
+                            json!({"id": "hand", "label": "Return Seeds of Destruction to hand"}),
+                        ],
+                        false,
+                    )?
+                    .as_deref()
+                    == Some("hand");
             self.remove_instance(prior, ZoneName::Removed)?;
+            if recover {
+                self.move_zone(prior, ZoneName::Hand)?;
+            }
         }
-        Ok(())
+        Ok(transfers)
     }
 
     // ts: Engine.foreignCharacterSponsored

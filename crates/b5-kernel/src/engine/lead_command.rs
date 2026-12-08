@@ -582,7 +582,7 @@ impl Engine {
         let (leader, fleet) = (action_card.id.clone(), fleet.map(|card| card.id.clone()));
         self.state.media_permissions.get_or_insert_default().push(permit);
         match text(pending, "kind") {
-            "attack" => self.attack_with(performer, action, None),
+            "attack" => self.attack_with(performer, action, super::attack_choices::AttackChoice::default()),
             "lead" => {
                 let fleet = fleet.ok_or(EngineError::Invariant("finishMediaPermission: the led fleet"))?;
                 self.lead(performer, &leader, &fleet, action.starts_with("alyt:"), None)

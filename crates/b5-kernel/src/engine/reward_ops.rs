@@ -125,27 +125,24 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps temporaryMark, one Strife mark.
-    fn grant_temporary_strife(&mut self, targets: &[String]) -> EngineResult<()> {
+    fn grant_temporary_strife(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let target_id = self.damage_target(targets, "Choose a mark recipient.")?;
         let target = self.instance(&target_id)?;
         if !self.mark_gain_allowed(target, MarkName::Strife)? {
             return Ok(());
         }
-        if self.continuity_sources(crate::model::ContinuityCardPolicy::Unsung, true)?
-            .iter().any(|source| source.attached_to.as_deref() == Some(target_id.as_str()))
-        {
-            return Err(EngineError::Unsupported("temporaryMark: Unsung Hero"));
-        }
+        let retained = self.unsung_route(actor, source_id, &target_id, MarkName::Strife, 1)?;
+        let target = self.instance(&target_id)?;
         let generation = target.entry_generation;
         let seat = target.controller_seat.clone();
         let turn = self.state.turn;
         let id = format!("temporary-mark-{}", self.state.next_serial);
         self.state.next_serial += 1;
         self.instance_mut(&target_id)?.temporary_mark_grants.get_or_insert_default().push(
-            crate::model::CardInstanceTemporaryMarkGrants { id: id.clone(), mark: MarkName::Strife, amount: 1, turn },
+            crate::model::CardInstanceTemporaryMarkGrants { id: id.clone(), mark: MarkName::Strife, amount: retained, turn },
         );
         self.record_benefit(json!({
-            "kind":"temporaryMarkGrant","seatId":seat,"amount":1,"mark":MarkName::Strife,
+            "kind":"temporaryMarkGrant","seatId":seat,"amount":retained,"mark":MarkName::Strife,
             "targetInstanceId":target_id,"targetEntryGeneration":generation,"combatRestrictionId":id,
         }))
     }
@@ -372,7 +369,7 @@ impl Engine {
             "temporaryMark" if op.get("mark").and_then(Value::as_str) == Some("strife")
                 && op.get("amount").and_then(Value::as_f64) == Some(1.0) =>
             {
-                self.grant_temporary_strife(targets)?;
+                self.grant_temporary_strife(actor, source_id, targets)?;
             }
             "neutralizeReversibly" => {
                 for id in targets {
@@ -784,7 +781,10 @@ impl Engine {
             if amount <= 0.0 {
                 return Ok(());
             }
-            self.sanctuary_guard(id)?;
+            let amount = self.absorb_sanctuary(id, amount)?;
+            if amount <= 0.0 {
+                return Ok(());
+            }
             self.note_draw_damage(id)?;
             let amount = safe_integer(amount, "addSevereDamage")?;
             let turn = self.state.turn;

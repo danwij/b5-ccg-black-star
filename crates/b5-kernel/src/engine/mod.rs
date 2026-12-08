@@ -44,9 +44,12 @@ mod assist;
 mod attachment_legality;
 mod attack;
 mod attack_marks;
+mod attack_choices;
 mod attack_command;
 mod at_any_cost;
 mod attack_damage;
+mod attack_effects;
+mod attack_reactions;
 mod behavior;
 mod blanking;
 mod bookkeeping;
@@ -78,6 +81,7 @@ mod discard_order;
 mod draw;
 mod discard_recovery;
 mod drakh_pawn;
+mod drone_entry;
 mod generated_rewards;
 mod agenda_victory_rewards;
 mod control_outcome;
@@ -108,6 +112,7 @@ mod father_search;
 mod control_previews;
 mod immediate_declarations;
 mod extra_conflict;
+mod neutralization;
 mod not_alone;
 mod paid_cycle;
 mod racial_choice;
@@ -134,6 +139,7 @@ mod host_tools;
 mod helpers;
 mod marked_plays;
 pub mod lab_install;
+mod mark_routes;
 mod marks;
 mod match_start;
 mod minor_action_probes;
@@ -154,6 +160,7 @@ mod outside_attack;
 mod participation;
 mod participation_command;
 mod participation_grant;
+mod participation_reactions;
 mod participation_mechanisms;
 mod payments;
 mod assembly;
@@ -415,6 +422,10 @@ pub(crate) struct CommandContext {
     pub(crate) committed_search_event: Option<(String, String, i64)>,
     /// ts: the `mercenary` argument of Engine.actionOptions.
     pub(crate) mercenary_options: bool,
+    /// ts: Engine.unsungResponses: the Unsung Heroes whose own diversion is being applied.
+    pub(crate) unsung_responses: Vec<String>,
+    /// ts: Engine.lastNativeMarkRetained: what the last addMark op left on its host.
+    pub(crate) last_native_mark_retained: Option<(String, crate::model::MarkName, i64)>,
     /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
     pub(crate) recording_event_effects: bool,
     /// ts: Engine.participationGrant: another seat directs this participation.

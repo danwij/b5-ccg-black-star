@@ -1666,17 +1666,20 @@ impl Engine {
         })
     }
 
-    // ts: Engine.ongoingConsent, for the target flows
-    /// An event, conflict, enhancement or aftermath target that names another seat's protected
-    /// Exodus fleet (or Galen's ship, for an event) asks its controller first, which is not
-    /// translated. A consent already recorded for this decision lets the answer through.
-    fn target_consent_guard(
-        &self,
+    // ts: Engine.ongoingConsent
+    /// Ask the controller of a protected Exodus fleet or Galen's ship before another seat's answer
+    /// attacks or targets it. A consent already recorded for this decision lets the answer through.
+    fn ongoing_consent(
+        &mut self,
         actor: &str,
         pending: &PendingChoice,
         option_ids: &[String],
-    ) -> EngineResult<()> {
+    ) -> EngineResult<bool> {
         let flow = pending.flow().unwrap_or("");
+        let attacked = option_ids
+            .first()
+            .filter(|option| flow == "action" && option.starts_with("attack:"))
+            .map(|option| option.split(':').nth(2).unwrap_or(""));
         let event =
             flow == "target" && pending.resume.get("mode").and_then(Value::as_str) == Some("event");
         // `/enhancement.*(host|target)|attach-enhancement/`
@@ -1684,33 +1687,98 @@ impl Engine {
             .split_once("enhancement")
             .is_some_and(|(_, rest)| rest.contains("host") || rest.contains("target"))
             || flow.contains("attach-enhancement");
-        if !(event
-            || flow.contains("conflict-target")
-            || enhancement
-            || flow.contains("aftermath-target"))
+        if flow == "ongoing-consent"
+            || !(attacked.is_some()
+                || event
+                || flow.contains("conflict-target")
+                || enhancement
+                || flow.contains("aftermath-target"))
         {
-            return Ok(());
+            return Ok(false);
         }
-        let consents = self.state.ongoing_consents.as_deref().unwrap_or_default();
+        let mut protected = None;
         for card in self.state.instances.values() {
-            if card.controller_seat == actor || !self.in_play(card) || self.host_text_blanked(card)? {
+            let named = match attacked {
+                Some(target) => card.id == target,
+                None => option_ids
+                    .iter()
+                    .any(|id| *id == card.id || id.ends_with(&format!(":{}", card.id))),
+            };
+            if !named
+                || card.controller_seat == actor
+                || !self.in_play(card)
+                || self.host_text_blanked(card)?
+            {
                 continue;
             }
-            let kind = self.ongoing_kind(card)?;
-            let protects = match kind {
+            let protects = match self.ongoing_kind(card)? {
                 Some(OngoingCardPolicy::Exodus) => true,
-                Some(OngoingCardPolicy::GalenShip) => event,
+                Some(OngoingCardPolicy::GalenShip) => event || attacked.is_some(),
                 _ => false,
             };
-            let named = option_ids
-                .iter()
-                .any(|id| *id == card.id || id.ends_with(&format!(":{}", card.id)));
-            let key = format!("{}|{}|{}", pending.decision_id, card.id, card.entry_generation);
-            if protects && named && !consents.contains(&key) {
-                return unsupported("ongoingConsent");
+            if protects {
+                protected = Some(card);
+                break;
             }
         }
-        Ok(())
+        let Some(card) = protected else {
+            return Ok(false);
+        };
+        let key = format!("{}|{}|{}", pending.decision_id, card.id, card.entry_generation);
+        if self.state.ongoing_consents.iter().flatten().any(|consent| *consent == key) {
+            return Ok(false);
+        }
+        let verb = if attacked.is_some() { "attack" } else { "target" };
+        let partial = json!({
+            "questionSourceId": card.id, "chooserSeat": card.controller_seat, "kind": "list",
+            "optional": false, "visibility": "public",
+            "prompt": format!("Allow {} to {verb} {}?", self.name(actor), self.def(card)?.name),
+            "publicPrompt": format!(
+                "{} is deciding whether to allow a protected fleet to be targeted.",
+                self.name(&card.controller_seat)
+            ),
+            "options": [
+                {"id": "deny", "label": "Deny permission"}, {"id": "allow", "label": "Allow this use"},
+            ],
+            "min": 1, "max": 1,
+        });
+        let resume = json!({
+            "flow": "ongoing-consent", "actor": actor, "priorPending": pending, "ids": option_ids,
+            "targetId": card.id, "generation": card.entry_generation, "key": key,
+        });
+        self.ask(partial, resume)?;
+        Ok(true)
+    }
+
+    // ts: Engine.resolveOptionNative, the `ongoing-consent` flow
+    fn finish_ongoing_consent(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        if !self
+            .recorded(pending, "targetId", "generation")
+            .is_some_and(|target| target.controller_seat == actor && self.in_play(target))
+        {
+            return Err(EngineError::Rejected("That permission target changed.".to_owned()));
+        }
+        let field = |name: &str| pending.resume.get(name).cloned().unwrap_or(Value::Null);
+        let mut prior: PendingChoice = super::helpers::literal(field("priorPending"))?;
+        match option {
+            "allow" => {
+                self.state.ongoing_consents.get_or_insert_default().push(super::helpers::literal(field("key"))?);
+                let actor: String = super::helpers::literal(field("actor"))?;
+                let ids: Vec<String> = super::helpers::literal(field("ids"))?;
+                self.resolve_option(&actor, prior, &ids)
+            }
+            "deny" => {
+                prior.optional = true;
+                self.state.pending = Some(prior);
+                Ok(())
+            }
+            _ => Err(EngineError::Rejected("Choose allow or deny.".to_owned())),
+        }
     }
 
     fn finish_first_free_type(
@@ -1768,8 +1836,7 @@ impl Engine {
     /// translated. Every flow test before
     /// them is for another flow, and the three preamble calls that run for every flow
     /// (`finishCorporationRefusal`, `finishFinalEventChoice`, `ongoingConsent`) return `false`
-    /// for them without effects, except `ongoingConsent` on an attack and on the target flows
-    /// (`target_consent_guard`).
+    /// for them without effects, except `ongoingConsent` on an attack and on the target flows.
     pub(crate) fn resolve_option_native(
         &mut self,
         actor: &str,
@@ -2006,6 +2073,7 @@ impl Engine {
                     | "fleet-conflict-target"
                     | "any-in-play-conflict-target"
                     | "copy-enhancement-destination"
+                    | "copy-entry-drone"
                     | "activate-ability-payment"
                     | "race-conflict-target"
                     | "bluff-target"
@@ -2256,6 +2324,9 @@ impl Engine {
             }
             return result;
         }
+        if let Some(result) = self.answer_attack_choice(actor, pending, option_ids) {
+            return result;
+        }
         if flow == Some("conscript-entry") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_conscript_entry(actor, pending, option);
@@ -2318,7 +2389,12 @@ impl Engine {
             }
             None => actor,
         };
-        self.target_consent_guard(actor, pending, option_ids)?;
+        if flow == Some("ongoing-consent") {
+            return self.finish_ongoing_consent(actor, pending, first);
+        }
+        if self.ongoing_consent(actor, pending, option_ids)? {
+            return Ok(());
+        }
         if flow == Some("united-fleet") {
             return self.finish_united_fleet(actor, pending, option_ids);
         }
@@ -2995,9 +3071,6 @@ impl Engine {
             return self.finish_dark_legacy(actor, &option, pending);
         }
         if flow == Some("action") {
-            if option.starts_with("attack:") {
-                self.attack_consent_guard(actor, &option)?;
-            }
             return self.resolve_action(actor, &option);
         }
         if flow == Some("aftermath") {
@@ -3022,6 +3095,9 @@ impl Engine {
         ) = flow
         {
             return self.finish_target_answer(actor, flow, &option, pending);
+        }
+        if flow == Some("copy-entry-drone") {
+            return self.copy_entry_drone_finish(actor, option_ids, pending);
         }
         if flow == Some("copy-enhancement-destination") {
             return self.finish_copy_enhancement_destination(actor, &option, pending);

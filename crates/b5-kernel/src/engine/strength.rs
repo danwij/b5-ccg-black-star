@@ -346,7 +346,7 @@ impl Engine {
     }
 
     // ts: Engine.dangerousGameBonus
-    fn dangerous_game_bonus(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<f64> {
+    pub(super) fn dangerous_game_bonus(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<f64> {
         if !self.in_play(card) || card.neutralized || conflict.status == ConflictStateStatus::Canceled {
             return Ok(0.0);
         }

@@ -194,10 +194,13 @@ impl Engine {
             if let Some(error) = self.reaction_card_payment(&seat_id, id, cost)? {
                 return Err(EngineError::Rejected(error));
             }
-            self.remove_prior_agendas_for_replacement(&seat_id, id)?;
+            let transfers = self.remove_prior_agendas_for_replacement(&seat_id, id)?;
             self.enter_play_sponsored(id, ZoneName::Agenda, &seat_id, &seat_id, None)?;
             if !old.is_empty() {
                 self.instance_mut(id)?.face_down = false;
+            }
+            for attachment in &transfers {
+                self.instance_mut(attachment)?.attached_to = Some(id.to_owned());
             }
         } else {
             self.enter_play_by(id, ZoneName::Support, &seat_id, &seat_id, EntryMethod::PutIntoPlay)?;

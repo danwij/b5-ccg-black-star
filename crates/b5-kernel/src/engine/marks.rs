@@ -50,6 +50,7 @@ impl<'a> Reader<'a> {
         card: &'a CardInstance,
         mark: MarkName,
         total: f64,
+        raw_destiny: impl FnOnce() -> EngineResult<f64>,
     ) -> EngineResult<f64> {
         let state = self.state;
         if !matches!(mark, MarkName::Doom | MarkName::Destiny) || !active(card) {
@@ -85,8 +86,7 @@ impl<'a> Reader<'a> {
         if mark == MarkName::Destiny {
             return Ok(total.min(1.0));
         }
-        let destiny = self.raw_character_mark_count(card, MarkName::Destiny)?;
-        Ok(total + 0f64.max(destiny - 1.0))
+        Ok(total + 0f64.max(raw_destiny()? - 1.0))
     }
 
     // ts: characterMarkCount (stats.ts)
@@ -105,7 +105,7 @@ impl<'a> Reader<'a> {
                 .recipient_stat_read(card, |reader| reader.character_mark_count(card, mark));
         }
         let raw = self.raw_character_mark_count(card, mark)?;
-        let reinterpreted = self.sheridan_mark_count(card, mark, raw)?;
+        let reinterpreted = self.sheridan_mark_count(card, mark, raw, || self.raw_character_mark_count(card, MarkName::Destiny))?;
         Ok(reinterpreted * self.higher_calling_multiplier(card, mark)?)
     }
 
@@ -381,7 +381,7 @@ impl<'a> Reader<'a> {
         }
         if matches!(mark, MarkName::Destiny | MarkName::Doom) {
             let raw = self.raw_character_mark_count(card, mark)?;
-            amount += self.sheridan_mark_count(card, mark, raw)? - raw;
+            amount += self.sheridan_mark_count(card, mark, raw, || self.raw_character_mark_count(card, MarkName::Destiny))? - raw;
         }
         Ok(amount)
     }

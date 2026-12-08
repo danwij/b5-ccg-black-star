@@ -191,7 +191,8 @@ impl Engine {
     /// A card in play that its controller may no longer control (and that is not an ambassador)
     /// is discarded.
     pub(crate) fn reconcile_root_control(&mut self) -> EngineResult<()> {
-        for card in self.state.instances.values() {
+        for id in self.instance_ids() {
+            let card = self.instance(&id)?;
             if self.in_play(card)
                 && !card.face_down
                 && !self.round_control_allowed(&card.controller_seat, card)?
@@ -201,7 +202,7 @@ impl Engine {
                     .iter()
                     .any(|seat| seat.ambassador_instance_id.as_deref() == Some(card.id.as_str()))
             {
-                return Err(EngineError::Unsupported("removeInstance"));
+                self.remove_instance(&id, ZoneName::Discard)?;
             }
         }
         Ok(())
@@ -209,13 +210,16 @@ impl Engine {
 
     // ts: Engine.reconcileRecoveryConstraints
     pub(crate) fn reconcile_recovery_constraints(&mut self) -> EngineResult<()> {
-        if self
-            .state
-            .instances
-            .values()
-            .any(|host| host.medical_treatment.is_some())
-        {
-            return Err(EngineError::Unsupported("settleMedicalTreatment"));
+        for id in self.instance_ids() {
+            let host = self.instance(&id)?;
+            let row = host.zone;
+            if host.medical_treatment.is_none() {
+                continue;
+            }
+            self.settle_medical_treatment(&id)?;
+            if self.instance(&id)?.zone != row {
+                self.check_neutralization(&id)?;
+            }
         }
         Ok(())
     }
@@ -248,7 +252,7 @@ impl Engine {
             || source.map(|source| source.entry_generation) != self.state.isa.generation
         {
             if source_in_play {
-                return Err(EngineError::Unsupported("moveZone"));
+                self.move_zone(&source_id, ZoneName::Discard)?;
             }
             self.state.isa = Isa {
                 exists: false,
@@ -266,57 +270,52 @@ impl Engine {
         for host in self.instance_ids() {
             let count = self.instance(&host)?.contextual_mark_grants.as_ref().map_or(0, Vec::len);
             for index in 0..count {
-                self.observe_conflict_strife_gain(&host, index)?;
+                self.observe_contextual_mark_gain(&host, index)?;
             }
         }
         Ok(())
     }
 
-    pub(super) fn observe_conflict_strife_gain(&mut self, host_id: &str, index: usize) -> EngineResult<()> {
+    // ts: Engine.observeContextualMarkGain
+    pub(super) fn observe_contextual_mark_gain(&mut self, host_id: &str, index: usize) -> EngineResult<()> {
         let host = self.instance(host_id)?;
         let grant = host.contextual_mark_grants.as_ref().and_then(|grants| grants.get(index))
             .ok_or(EngineError::Invariant("a contextual mark grant is missing"))?;
-        let entry_mark = grant.source.as_ref().is_some_and(|source| {
-            grant.participating_in.is_none() && grant.id == format!(
-                "entry-mark:{}:{}:{host_id}:{}", source.id, source.generation, grant.recipient_generation,
-            )
-        });
-        let attack_mark = grant.attacking.is_some()
-            && (grant.id.starts_with("attack-mark-") || grant.id.starts_with("fleet-attack:"));
-        if grant.mark != MarkName::Strife
-            || (!attack_mark && (grant.attacking.is_some() || grant.shared_controller.is_some()))
-            || grant.thomas.is_some() || grant.until_turn.is_some()
-            || grant.max_printed_military.is_some() || grant.origin_id.is_some()
-            || !attack_mark && !entry_mark && (grant.source.is_some() || !grant.participating_in.as_deref().is_some_and(|id| {
-                self.state.conflicts.iter().find(|conflict| conflict.id == id)
-                    .is_some_and(|conflict| conflict.participation_mark_grants.iter().flatten().any(|source| {
-                        source.id == grant.id && source.mark == grant.mark && source.amount == grant.amount
-                    }))
-            }))
-        {
-            return Err(EngineError::Unsupported("observeContextualMarkGain"));
-        }
         let active = self.reader().contextual_mark_active(host, grant)?;
         let gained = active && grant.gain_was_active != Some(true)
             && (grant.gain_was_active.is_some() || grant.gain_pending == Some(true));
-        let mut purge = 0;
-        if gained {
-            let amount = (grant.amount - grant.purged).max(0);
-            if !self.mark_gain_allowed(host, grant.mark)? {
-                purge = amount;
-            } else if amount > 0 && self.continuity_sources(crate::model::ContinuityCardPolicy::Unsung, false)?
-                .iter().any(|source| source.attached_to.as_deref() == Some(host_id))
-            {
-                return Err(EngineError::Unsupported("observeContextualMarkGain: Unsung Hero"));
-            }
-        }
+        let (mark, amount) = (grant.mark, (grant.amount - grant.purged).max(0));
+        let source_id = grant.source.as_ref()
+            .filter(|source| self.state.instances.contains_key(&source.id))
+            .map_or_else(|| host_id.to_owned(), |source| source.id.clone());
         let grant = self.instance_mut(host_id)?.contextual_mark_grants.as_mut()
             .and_then(|grants| grants.get_mut(index))
             .ok_or(EngineError::Invariant("a contextual mark grant is missing"))?;
         grant.gain_was_active = Some(active);
-        if gained {
-            grant.gain_pending = Some(false);
-            grant.purged += purge;
+        if !gained {
+            return Ok(());
+        }
+        grant.gain_pending = Some(false);
+        let host = self.instance(host_id)?;
+        let controller = host.controller_seat.clone();
+        let allowed = self.mark_gain_allowed(host, mark)?
+            && self.mark_compatible(faction(&self.state, &controller)?, mark)?;
+        let retained = if allowed {
+            let actor = self.instance(&source_id)?.controller_seat.clone();
+            self.unsung_route(&actor, &source_id, host_id, mark, amount)?
+        } else {
+            0
+        };
+        let grant = self.instance_mut(host_id)?.contextual_mark_grants.as_mut()
+            .and_then(|grants| grants.get_mut(index))
+            .ok_or(EngineError::Invariant("a contextual mark grant is missing"))?;
+        grant.purged += amount - retained;
+        if !allowed {
+            return Ok(());
+        }
+        self.aid_mark_gained(&controller, mark, retained)?;
+        if mark == MarkName::Shadow && retained > 0 {
+            self.shadowwatch_gain(host_id, retained)?;
         }
         Ok(())
     }
@@ -468,8 +467,8 @@ impl Engine {
                 if amount == 0 || !self.mark_compatible(&seat, mark)? || !self.mark_gain_allowed(host, mark)? {
                     continue;
                 }
-                self.unsung_route_guard(&host_id)?;
-                let retained = amount;
+                let retained = self.unsung_route(&controller, source_id, &host_id, mark, amount)?;
+                let host = self.instance(&host_id)?;
                 let extra = self.mark_gain_amount(host, mark, retained as f64)? - retained as f64;
                 extras.push((mark, extra));
                 set_mark(&mut record.marks, mark, retained);
@@ -496,8 +495,11 @@ impl Engine {
                 }
                 let op = literal(json!({"op": "addMark", "mark": mark, "amount": amount}))?;
                 self.apply_ops(&controller, source_id, &[op], std::slice::from_ref(&host_id))?;
-                // The addMark op stops at an Unsung Hero, so the whole amount is retained.
-                set_mark(&mut record.marks, mark, amount);
+                let retained = match &self.context.last_native_mark_retained {
+                    Some((host, gained, retained)) if *host == host_id && *gained == mark => *retained,
+                    _ => amount,
+                };
+                set_mark(&mut record.marks, mark, retained);
                 self.save_provider_record(source_id, ambassador, record.clone())?;
             }
             Ok(())
@@ -507,20 +509,8 @@ impl Engine {
         result
     }
 
-    /// `unsungRoute` diverts marks only with an Unsung Hero on the host: not translated here.
-    fn unsung_route_guard(&self, host_id: &str) -> EngineResult<()> {
-        for card in self.state.instances.values() {
-            if card.attached_to.as_deref() == Some(host_id)
-                && self.continuity_kind(card)? == Some(crate::model::ContinuityCardPolicy::Unsung)
-            {
-                return Err(EngineError::Unsupported("reconcileMarkProvider: an Unsung Hero"));
-            }
-        }
-        Ok(())
-    }
-
     // ts: Engine.aidMarkGained
-    fn aid_mark_gained(&mut self, controller: &str, mark: MarkName, amount: i64) -> EngineResult<()> {
+    pub(super) fn aid_mark_gained(&mut self, controller: &str, mark: MarkName, amount: i64) -> EngineResult<()> {
         // ts: Engine.agendaRoundMarkGain
         if mark == MarkName::Doom && amount > 0 {
             self.agenda_round_seeds_occurrence(controller)?;

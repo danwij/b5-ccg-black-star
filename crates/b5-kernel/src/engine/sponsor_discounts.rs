@@ -1106,7 +1106,16 @@ impl Engine {
         additional_assistant_discount: f64,
     ) -> EngineResult<Price> {
         if self.copy_entry_unprepared_drone(card)? {
-            return Err(EngineError::Unsupported("copyEntryDroneStage"));
+            let mut least: Option<f64> = None;
+            for donor in self.copy_entry_drone_donors(&seat.seat_id, card)? {
+                let staged = self.drone_staged(card, donor)?;
+                if let Price::Cost(cost) =
+                    self.sponsor_instance_cost(seat, &staged, host_id, sponsor_id, additional_assistant_discount)?
+                {
+                    least = Some(least.map_or(cost, |least| least.min(cost)));
+                }
+            }
+            return Ok(least.map_or(Price::Illegal, Price::Cost));
         }
         let definition = self.def(card)?;
         if card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::LeadersBurn) {
@@ -1194,26 +1203,5 @@ impl Engine {
             });
         }
         Ok(Price::Cost(non_negative(adjusted - discount)))
-    }
-
-    // ts: Engine.copyEntryPhysicalKind with copyEntryDronePrepared
-    /// The printed copy-entry kind is a drone not yet staged with its donor.
-    pub(crate) fn copy_entry_unprepared_drone(&self, card: &CardInstance) -> EngineResult<bool> {
-        let kind = match self.content.definition(&card.definition_id) {
-            Some(definition) => self
-                .definition_behavior(definition)?
-                .and_then(|b| b.copy_entry_kind),
-            None => None,
-        };
-        let drone = kind.is_some_and(|kind| js_name(&kind).as_deref() == Some("drone"));
-        let prepared = card
-            .drone_fleet_plan
-            .as_ref()
-            .is_some_and(|plan| plan.generation == card.entry_generation)
-            && card
-                .copied_card
-                .as_ref()
-                .is_some_and(|copy| copy.generation == card.entry_generation);
-        Ok(drone && !prepared)
     }
 }

@@ -252,7 +252,7 @@ impl Engine {
             }
             let conflict = tactical.plan.conflict_id.as_deref().unwrap_or("granted");
             let option = format!("attack:{attacker_id}:{target_id}:{conflict}");
-            return self.attack_with(&tactical.actor, &option, None);
+            return self.attack_with(&tactical.actor, &option, super::attack_choices::AttackChoice::default());
         }
         let turn = self.state.turn;
         let history = self
