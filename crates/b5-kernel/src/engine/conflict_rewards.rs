@@ -4105,15 +4105,20 @@ impl Engine {
         }))
     }
 
+    /// `this.behavior(source)!.event!.conflictControl`, which every event with these ops has.
+    fn source_conflict_control(&self, source: &str) -> EngineResult<crate::model::EventBehaviorConflictControl> {
+        self.behavior(self.instance(source)?)?
+            .and_then(|behavior| behavior.event.as_ref().and_then(|event| event.conflict_control))
+            .ok_or(EngineError::Invariant("a conflict control event without conflictControl"))
+    }
+
     fn apply_minds_that_matter(
         &mut self, actor: &str, source: &str, targets: &[String], amount: f64,
     ) -> EngineResult<()> {
-        if !self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "event.minds-that-matter") {
-            return Err(EngineError::Unsupported("compareDiplomacyOpposition: another source"));
-        }
+        let control = self.source_conflict_control(source)?;
         let target = targets.first().ok_or_else(|| EngineError::Rejected("That Psi conflict changed.".to_owned()))?;
         let conflict = self.conflict(target)?;
-        if !self.ordinary_conflict_control_target_legal(actor, crate::model::EventBehaviorConflictControl::PsiDiplomacy, conflict)? {
+        if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
             return Err(EngineError::Rejected("That Psi conflict changed.".to_owned()));
         }
         let total = |seat: &str| {
@@ -4134,12 +4139,13 @@ impl Engine {
     }
 
     fn apply_pointing_fingers(&mut self, actor: &str, source: &str, targets: &[String]) -> EngineResult<()> {
+        let control = self.source_conflict_control(source)?;
         let card = self.instance(source)?;
-        if !self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.pointing-fingers") {
-            return Err(EngineError::Unsupported("controlConflict: another retarget"));
-        }
         let target = targets.first().ok_or_else(|| EngineError::Rejected("That conflict changed.".to_owned()))?;
         let conflict = self.conflict(target)?;
+        if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
+            return Err(EngineError::Rejected("That conflict changed.".to_owned()));
+        }
         let destination = card.event_conflict_destination.clone()
             .filter(|_| !conflict.face_down)
             .ok_or_else(|| EngineError::Rejected("Choose a legal replacement faction.".to_owned()))?;
@@ -4162,12 +4168,10 @@ impl Engine {
     }
 
     fn apply_mistake_discard(&mut self, actor: &str, source: &str, targets: &[String]) -> EngineResult<()> {
-        if !self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "event.this-was-a-mistake") {
-            return Err(EngineError::Unsupported("controlConflict: another discard"));
-        }
+        let control = self.source_conflict_control(source)?;
         let target = targets.first().ok_or_else(|| EngineError::Rejected("That conflict changed.".to_owned()))?;
         let conflict = self.conflict(target)?;
-        if !self.ordinary_conflict_control_target_legal(actor, crate::model::EventBehaviorConflictControl::DiscardOwnEmpty, conflict)? {
+        if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
             return Err(EngineError::Rejected("That conflict changed.".to_owned()));
         }
         let card = conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id))
