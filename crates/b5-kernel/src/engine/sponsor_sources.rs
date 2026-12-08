@@ -126,6 +126,9 @@ impl Engine {
         if self.foreign_draal_hand_blocked(seat_id)? {
             return Ok(Vec::new());
         }
+        if self.context.planning_ready_boundary {
+            return Err(EngineError::Rejected("Conditional Ready cannot inspect incoming or opposing hands.".to_owned()));
+        }
         if self.state.private_zone_custody.is_some() {
             return Ok(self
                 .state

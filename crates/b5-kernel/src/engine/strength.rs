@@ -4,16 +4,16 @@
 //! Strength queries support translated card mechanisms. Resolution-only effects apply in
 //! Resolution, and untranslated strength mechanisms remain guarded.
 
-use super::error::guard_named;
 use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction},
-    participation::{ability_text, conflict_part, printed_conflict},
+    participation::{ABILITIES, ability_text, conflict_part, printed_conflict},
     stat_reads::conflict_targets_controller,
 };
 use crate::model::{
-    AbilityName, BehaviorIsaAftermathPolicy, CardInstance, CardType, Commitment, CommitmentRole,
+    AbilityName, BehaviorIsaAftermathPolicy, CardInstance, ConflictBehaviorCivicOutcome, ConflictBehaviorCosmicOutcome, ConflictBehaviorLateConflictKind,
+    ConflictBehaviorRankedResolution, ConflictPolicyKind, ConflictStatePrintedSourceKind, EnhancementBehaviorAttachmentPolicy, CardType, Commitment, CommitmentRole,
     ConflictModifierKind, ConflictState, ConflictStateRecurringKind, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementOrContingencyOrAftermath, MarkName, ConflictBehaviorMultilateralOutcome, OngoingCardPolicy, PhaseName, ShadowOrVorlon,
     ParticipationPolicyKind, SupportOrOppose, TurnRuleKind, ZoneName,
@@ -39,13 +39,6 @@ fn treachery_support_effect(effect: &crate::model::ParticipationEffect) -> bool 
         && effect.conflict_id.is_some() && effect.action_id.is_none()
         && effect.immediate.is_none() && effect.active.is_none()
         && effect.ability.is_none() && effect.trigger_action_id.is_none() && effect.consumed.is_none()
-}
-
-fn matching_sourceless_psi_ban(effect: &crate::model::ParticipationEffect) -> bool {
-    effect.kind == crate::model::ParticipationEffectKind::BanAbility
-        && effect.ability == Some(AbilityName::Psi)
-        && effect.source_id.is_none()
-        && effect.action_id.is_none()
 }
 
 fn filled<T>(list: &Option<Vec<T>>) -> bool {
@@ -128,51 +121,20 @@ impl Engine {
                     && !self.milashi_participation_effect(effect)
                     && !super::participation::sourceless_entry_ban(effect)
                     && !treachery_support_effect(effect)
-                    && !matching_sourceless_psi_ban(effect)),
+                    && !matches!(effect.kind, crate::model::ParticipationEffectKind::BanAbility
+                        | crate::model::ParticipationEffectKind::BlockEntry
+                        | crate::model::ParticipationEffectKind::SupplyOnly)),
             "conflictStrength: participation effects",
         )?;
         guard(
             state.conflict_policies.iter().flatten().any(|policy| {
-                !matches!(policy.kind, crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
+                !matches!(policy.kind, ConflictPolicyKind::StakesMarks | ConflictPolicyKind::DangerousGame
+                    | ConflictPolicyKind::NoConflictGains | ConflictPolicyKind::ProtectAftermath | ConflictPolicyKind::NeutralSponsorCost | ConflictPolicyKind::InsufficientSupport | ConflictPolicyKind::IntrigueOpposition)
             }),
             "conflictStrength: conflict policies",
         )?;
 
-        guard(
-            conflict.printed_source.is_some()
-                || filled(&conflict.seasons_sources)
-                || filled(&conflict.response_terror),
-            "conflictStrength: a conflict mechanism",
-        )?;
-        let printed = printed_conflict(conflict)?;
-        if let Some(rule) = conflict_part(&printed) {
-            guard_named(
-(rule.cosmic_outcome.is_some()
-                    // Outside the Resolution round only these two continuity conflicts change
-                    // strength.
-                    || rule.continuity_policy.is_some_and(|p| {
-                        state.phase == PhaseName::Resolution
-                            || matches!(
-                                p,
-                                ContinuityCardPolicy::DestroyBabylon
-                                    | ContinuityCardPolicy::Maintain
-                            )
-                    })).then_some(conflict.behavior_id.as_str()),
-"conflictStrength: a special conflict",
-            )?;
-        }
-        let card_behavior = match self.conflict_card(conflict) {
-            Some(card) => self.behavior(card)?,
-            None => None,
-        };
-        if let Some(rule) = conflict_part(&card_behavior) {
-            guard(
-                rule.automatic_support_from_target_faction_marks.is_some()
-                    || truthy(rule.add_target_current_military_to_opposition)
-                    || truthy(rule.add_target_printed_military_to_opposition),
-                "conflictStrength: a conflict card's strength text",
-            )?;
-        }
+        guard(filled(&conflict.response_terror), "conflictStrength: a response terror bonus")?;
         guard(
             !self
                 .reader()
@@ -256,22 +218,6 @@ impl Engine {
                 .any(|entry| truthy(entry.highest_trait_ability)),
             "conflictStrength: a highest trait ability",
         )?;
-        let printed = printed_conflict(conflict)?;
-        if let Some(rule) = conflict_part(&printed) {
-            guard_named(
-(rule.late_conflict_kind.is_some()
-                    || rule.civic_outcome == Some(crate::model::ConflictBehaviorCivicOutcome::Opposition)
-                    || rule.resolution_package.is_some_and(|kind| {
-                        !matches!(kind, crate::model::ConflictBehaviorResolutionPackage::CompleteSupport
-                            | crate::model::ConflictBehaviorResolutionPackage::ArrestDissidents)
-                    })
-                    || rule.ranked_resolution.is_some_and(|kind| {
-                        kind != crate::model::ConflictBehaviorRankedResolution::Campaign
-                    })
-                    || rule.participant_resolution_cap.is_some()).then_some(conflict.behavior_id.as_str()),
-"conflictStrength: a conflict's resolution text",
-            )?;
-        }
         for card in self.state.instances.values() {
             if !self.in_play(card) {
                 continue;
@@ -288,14 +234,6 @@ impl Engine {
                         .as_ref()
                         .is_some_and(|a| truthy(a.foment_discord)),
                 "unrestOpposition: Foment Discord",
-            )?;
-            guard(
-                conflict.r#type == "intrigue"
-                    && behavior
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|e| truthy(e.underground_resistance)),
-                "conflictStrength: underground resistance",
             )?;
             guard(
                 self.ongoing_kind(card)? == Some(OngoingCardPolicy::Manifest),
@@ -429,17 +367,76 @@ impl Engine {
 
     pub(super) fn intrigue_policy_opposition(&self, conflict: &ConflictState) -> f64 {
         if conflict.r#type == "intrigue" {
-            5.0 * self.active_conflict_policies(crate::model::ConflictPolicyKind::IntrigueOpposition) as f64
+            5.0 * self.active_conflict_policies(ConflictPolicyKind::IntrigueOpposition) as f64
         } else {
             0.0
         }
+    }
+
+    // ts: Engine.dangerousGameBonus
+    fn dangerous_game_bonus(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<f64> {
+        if !self.in_play(card) || card.neutralized || conflict.status == ConflictStateStatus::Canceled {
+            return Ok(0.0);
+        }
+        let opposing = conflict.commitments.iter().any(|entry| {
+            entry.instance_id == card.id
+                && entry.role == CommitmentRole::Oppose
+                && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                && action_active(&self.state, entry.card_action_id.as_deref())
+        });
+        if !opposing {
+            return Ok(0.0);
+        }
+        let turn = self.state.turn;
+        let policies = self.state.conflict_policies.iter().flatten().filter(|effect| {
+            effect.kind == ConflictPolicyKind::DangerousGame
+                && effect.start_turn <= turn && effect.end_turn >= turn
+                && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+        }).count();
+        let unrest = faction(&self.state, &conflict.initiator_seat)?.unrest;
+        Ok(policies as f64 * (unrest - 1).max(0) as f64)
+    }
+
+    // ts: Engine.seasonsOpposition
+    fn seasons_opposition(&self, conflict: &ConflictState) -> EngineResult<f64> {
+        if conflict.multi_side {
+            return Ok(0.0);
+        }
+        let mut total = 0.0;
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().is_some_and(|e| e.attachment_policy == Some(EnhancementBehaviorAttachmentPolicy::Seasons))
+                })
+                && conflict.seasons_sources.iter().flatten().any(|r| r.id == source.id && r.generation == source.entry_generation)
+                && source.controller_seat != conflict.initiator_seat
+                && !source.seasons_exclusions.iter().flatten().any(|e| {
+                    e.generation.0 == source.entry_generation as f64 && e.conflict_id == conflict.id
+                })
+            {
+                total += self.faction_mark_total(faction(&self.state, &source.controller_seat)?, MarkName::Destiny)?;
+            }
+        }
+        Ok(total)
     }
 
     // ts: Engine.conflictStrength
     /// The support and opposition totals.
     pub(crate) fn conflict_strength(&self, conflict: &ConflictState) -> EngineResult<(f64, f64)> {
         self.strength_scope_guard(conflict)?;
-        let mut support = conflict.initiation_automatic_support.unwrap_or(0) as f64;
+        let printed_support = match conflict.printed_source.as_deref() {
+            Some(source) if source.kind == ConflictStatePrintedSourceKind::Sebastian => {
+                match conflict.target_card_id.as_deref().and_then(|id| self.state.instances.get(id)) {
+                    Some(target) if self.in_play(target) && Some(target.entry_generation) == conflict.target_card_generation => {
+                        self.mark_total(target, MarkName::Destiny)?
+                    }
+                    _ => 0.0,
+                }
+            }
+            _ => 0.0,
+        };
+        let mut support = printed_support + conflict.initiation_automatic_support.unwrap_or(0) as f64;
         let distrust = self.distrust_opposition(conflict)?;
         let (adjusted_support, adjusted_opposition) = self.strength_adjustment_totals(conflict)?;
         support += adjusted_support;
@@ -499,7 +496,26 @@ impl Engine {
                 .reader()
                 .current_ability(host, &definition, AbilityName::Military)?;
         }
+        if resolution && conflict.r#type == "intrigue" && !conflict.multi_side {
+            for source in self.timing_enhancements()? {
+                if !self.behavior(source)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| truthy(e.underground_resistance))) {
+                    continue;
+                }
+                let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else { continue };
+                if self.in_play(host)
+                    && host.controller_seat == conflict.initiator_seat
+                    && !self.loyal_to(host, Some(&faction(&self.state, &host.controller_seat)?.race))?
+                {
+                    let definition = self.def(host)?;
+                    opposition += (self.reader().current_ability(host, &definition, AbilityName::Military)? / 5.0).ceil();
+                }
+            }
+        }
         opposition += self.shadow_mark_opposition(conflict)?;
+        opposition += self.seasons_opposition(conflict)?;
+        if text_active && rule.is_some_and(|rule| rule.cosmic_outcome == Some(ConflictBehaviorCosmicOutcome::AttackBabylon)) {
+            opposition += self.effective_babylon_influence()?.0;
+        }
         if text_active && let Some(source) = self.conflict_card(conflict)
             && self.behavior(source)?.as_ref().and_then(|behavior| behavior.conflict.as_ref())
                 .is_some_and(|rule| truthy(rule.rebellion_location))
@@ -508,6 +524,28 @@ impl Engine {
         {
             let definition = self.def(target)?;
             opposition += (self.reader().current_ability(target, &definition, AbilityName::Military)? / 5.0).ceil();
+        }
+        let card_behavior = match self.conflict_card(conflict) {
+            Some(card) => self.behavior(card)?,
+            None => None,
+        };
+        if let Some(card_rule) = conflict_part(&card_behavior) {
+            if let Some(marks) = card_rule.automatic_support_from_target_faction_marks.as_ref()
+                && let Some(seat) = conflict.target_faction_seat.as_deref()
+            {
+                support += self.faction_mark_total(faction(&self.state, seat)?, marks.mark)? * marks.multiplier.0;
+            }
+            if truthy(card_rule.add_target_current_military_to_opposition)
+                && let Some(target) = self.live_conflict_card_target(conflict)
+            {
+                let definition = self.def(target)?;
+                opposition += self.reader().current_ability(target, &definition, AbilityName::Military)?;
+            }
+            if truthy(card_rule.add_target_printed_military_to_opposition)
+                && let Some(location) = conflict.target_location_id.as_deref().and_then(|id| self.state.instances.get(id))
+            {
+                opposition += self.def(location)?.printed_abilities.military.unwrap_or(0) as f64;
+            }
         }
         if let Some(source) = self.conflict_card(conflict)
             && let Some(marks) = self.behavior(source)?.as_ref()
@@ -565,6 +603,12 @@ impl Engine {
             } else {
                 support += amount;
             }
+        }
+        if text_active && rule.is_some_and(|rule| rule.continuity_policy == Some(ContinuityCardPolicy::DestroyBabylon)) {
+            opposition += 5.0 * self.effective_babylon_influence()?.0;
+        }
+        if text_active && rule.is_some_and(|rule| rule.continuity_policy == Some(ContinuityCardPolicy::Maintain)) {
+            opposition = 0.0;
         }
         if !truthy(conflict.declaration_blanked_at_reveal) {
             match conflict.recurring_kind {
@@ -683,17 +727,21 @@ impl Engine {
         }
         let source = if substitute_psi { AbilityName::Psi } else { commitment.source_ability };
         let as_ability = if substitute_psi { AbilityName::Psi } else { commitment.as_ability };
-        if (source == AbilityName::Psi || as_ability == AbilityName::Psi)
-            && self.state.participation_effects.iter().flatten().any(|effect| {
-                matching_sourceless_psi_ban(effect)
-                    && effect.turn == self.state.turn
-                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
-                    && effect.active == Some(true)
-            })
-        {
+        if self.participation_ability_banned(card, conflict, source, as_ability, false) {
             return Ok(0.0);
         }
         let mut value = self.reader().current_ability(card, &definition, source)?;
+        let printed = printed_conflict(conflict)?;
+        let rule = conflict_part(&printed);
+        let text_resolution = self.state.phase == PhaseName::Resolution && !truthy(conflict.declaration_blanked_at_reveal);
+        let diplomat = text_resolution && source == AbilityName::Diplomacy && definition.primary_type == CardType::Character;
+        if diplomat
+            && rule.is_some_and(|rule| rule.late_conflict_kind == Some(ConflictBehaviorLateConflictKind::Legitimacy))
+            && conflict.target_race.is_some()
+            && self.race(card)? == conflict.target_race
+        {
+            value *= 2.0;
+        }
         if conflict_part(&printed_conflict(conflict)?)
             .is_some_and(|rule| truthy(rule.double_racial_diplomacy_at_resolution))
             && self.state.phase == PhaseName::Resolution
@@ -713,6 +761,12 @@ impl Engine {
             }) {
                 value *= 2.0;
             }
+        }
+        if diplomat
+            && rule.is_some_and(|rule| rule.civic_outcome == Some(ConflictBehaviorCivicOutcome::Opposition))
+            && self.loyal_to(card, Some(&faction(&self.state, &conflict.initiator_seat)?.race))?
+        {
+            value *= 2.0;
         }
         if self.state.phase == PhaseName::Resolution
             && commitment.role == CommitmentRole::Support
@@ -772,6 +826,7 @@ impl Engine {
                 .sum::<f64>();
         }
         if commitment.role == CommitmentRole::Oppose {
+            value += self.dangerous_game_bonus(card, conflict)?;
             let initiator = faction(&self.state, &conflict.initiator_seat)?;
             for seat in active_factions(&self.state) {
                 if seat.seat_id != initiator.seat_id
@@ -808,6 +863,21 @@ impl Engine {
                 .and_then(|a| a.foreign_character_support)
         {
             value += bonus.0;
+        }
+        if text_resolution
+            && rule.is_some_and(|rule| rule.ranked_resolution == Some(ConflictBehaviorRankedResolution::Wheel))
+            && commitment.role == CommitmentRole::Support
+            && conflict.commitments.iter().any(|entry| std::ptr::eq(entry, commitment))
+            && character
+        {
+            for ability in ABILITIES {
+                if ability != source {
+                    value += self.reader().current_ability(card, &definition, ability)?;
+                }
+            }
+        }
+        if text_resolution && let Some(cap) = rule.and_then(|rule| rule.participant_resolution_cap) {
+            value = js::min(cap.0, value);
         }
         Ok(value)
     }
@@ -895,16 +965,24 @@ impl Engine {
         {
             value += 4.0;
         }
-        guard(
-            commitment.role == CommitmentRole::Support
-                && !blanked
-                && fleet.is_some_and(|f| {
-                    f.resolution_support
-                        .as_ref()
-                        .is_some_and(|support| !truthy(support.optional))
-                }),
-            "conflictStrength: fleet resolution support",
-        )?;
+        if commitment.role == CommitmentRole::Support
+            && !blanked
+            && let Some(extra) = fleet.and_then(|f| f.resolution_support.as_ref()).filter(|extra| !truthy(extra.optional))
+        {
+            let traits = match &conflict.initiating_card_traits {
+                Some(traits) => traits.clone(),
+                None => match self.conflict_card(conflict) {
+                    Some(source) => self.def(source)?.bold_traits.clone(),
+                    None => Vec::new(),
+                },
+            };
+            if traits.iter().any(|name| {
+                let name = name.to_lowercase();
+                extra.traits.iter().any(|wanted| name.contains(&wanted.to_lowercase()))
+            }) {
+                value += extra.amount.0;
+            }
+        }
         Ok(value)
     }
 

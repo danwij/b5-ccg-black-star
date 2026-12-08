@@ -5,11 +5,14 @@ use super::{
     casualty_aftermath::CasualtyChoice,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, safe_integer},
-    event_previews::TransferQuery,
+    event_previews::{ConflictFilter, TransferQuery},
     participation::ABILITIES,
     protection_previews::integral,
 };
-use crate::model::{CardInstance, ConflictState, MarkName, ShadowOrVorlon};
+use super::content::get_behavior;
+use crate::model::{
+    CardInstance, CardType, ConflictState, ConflictStateStatus, MarkName, PhaseName, ShadowOrVorlon, ZoneName,
+};
 use serde_json::{Map, Value, json};
 
 /// A TypeScript `try { ... } catch { return; }`: a rejection is no preview; an untranslated path
@@ -140,8 +143,9 @@ impl Engine {
                 base_target.printed_delta.get(*ability).unwrap_or(0)
                     != settled_target.and_then(|after| after.printed_delta.get(*ability)).unwrap_or(0)
             });
+            let mut future = None;
             if gained_host_bonus || printed_changed {
-                return Err(EngineError::Unsupported("abilityAftermathPreview: the next-turn plans"));
+                future = self.ability_aftermath_future(actor, &initial, &settled, target_ref)?;
             }
             let mut out = Map::new();
             out.insert("targetRef".to_owned(), json!(target_ref));
@@ -153,8 +157,158 @@ impl Engine {
             out.insert("beforeWinners".to_owned(), json!(before_winners));
             out.insert("winners".to_owned(), json!(self.planning_winners(actor, &settled)?));
             out.insert("losses".to_owned(), json!(settled.preview_losses(&assets)));
+            if let Some(future) = future {
+                out.insert("future".to_owned(), future);
+            }
             Ok(Some(Value::Object(out)))
         })())
+    }
+
+    /// `out.future` of `abilityAftermathPreview`: the actor's next-turn conflict plans for the
+    /// target before and after the aftermath, and after each possible free draw.
+    fn ability_aftermath_future(
+        &self,
+        actor: &str,
+        initial: &Engine,
+        settled: &Engine,
+        target_ref: &str,
+    ) -> EngineResult<Option<Value>> {
+        let knowledge = self.imperial_quote_deck_knowledge(actor, initial)?;
+        let total = knowledge.total_cards;
+        let (Some((old, _)), Some((next, _))) =
+            (initial.ability_aftermath_ready(actor, total, None)?, settled.ability_aftermath_ready(actor, total, None)?)
+        else {
+            return Ok(None);
+        };
+        let mut definitions = Vec::new();
+        if knowledge.composition_exact {
+            for entry in knowledge.remaining.iter().flatten() {
+                if self.plan_conflict_definition(&entry.definition_id)? {
+                    definitions.push(entry.definition_id.clone());
+                }
+            }
+        }
+        if definitions.len() > 8 {
+            definitions.clear();
+        }
+        let before = old.ability_aftermath_plans(actor, target_ref, None)?;
+        let after = next.ability_aftermath_plans(actor, target_ref, None)?;
+        let mut draws = Vec::new();
+        for definition in definitions {
+            let a = initial.ability_aftermath_ready(actor, total, Some(&definition))?;
+            let b = settled.ability_aftermath_ready(actor, total, Some(&definition))?;
+            let (before, after) = match (a, b) {
+                (Some((a, a_draw)), Some((b, b_draw))) => (
+                    a.ability_aftermath_plans(actor, target_ref, a_draw.as_deref())?,
+                    b.ability_aftermath_plans(actor, target_ref, b_draw.as_deref())?,
+                ),
+                _ => (Vec::new(), Vec::new()),
+            };
+            draws.push(json!({"definitionId": definition, "before": before, "after": after}));
+        }
+        let knowledge = serde_json::to_value(&knowledge)
+            .map_err(|error| EngineError::Unrepresentable(format!("deck knowledge: {error}")))?;
+        Ok(Some(json!({"knowledge": knowledge, "before": before, "after": after, "draws": draws})))
+    }
+
+    /// A remaining deck card whose conflict a next-turn plan can quote: a war or a win reward made
+    /// only of known influence, power, mark and turn-rule operations.
+    fn plan_conflict_definition(&self, id: &str) -> EngineResult<bool> {
+        let Some(definition) = self.content.definition(id) else { return Ok(false) };
+        let reference = definition.behavior_refs_by_ruleset.get(&self.state.manifest.ruleset_id).map(String::as_str);
+        let Some(behavior) = get_behavior(reference)? else { return Ok(false) };
+        let Some(rule) = behavior.conflict.as_ref() else { return Ok(false) };
+        let on_win = rule.on_win.as_ref();
+        Ok((rule.war || on_win.is_some_and(|ops| !ops.is_empty()))
+            && on_win.is_none_or(|ops| ops.iter().all(|op| matches!(op.op(),
+                "gainInfluence" | "powerBonus" | "transferInfluence" | "transferInfluenceFromTarget"
+                | "purgeFactionMark" | "turnRule"))))
+    }
+
+    // ts: Engine.abilityAftermathReady
+    /// This world's next turn up to its conflict round, with a card of `draw` put in the actor's
+    /// hand first. `None` where the turn's end or Ready round is unknown or asks a choice.
+    fn ability_aftermath_ready(
+        &self,
+        actor: &str,
+        deck_count: i64,
+        draw: Option<&str>,
+    ) -> EngineResult<Option<(Engine, Option<String>)>> {
+        let turn = self.state.turn;
+        if self.state.conflicts.iter().any(|c| {
+            matches!(c.status, ConflictStateStatus::Initiated | ConflictStateStatus::Declared)
+        }) || !self.state.resume_stack.is_empty()
+            || self.state.attack_context.is_some()
+            || deck_count < 1
+            || self.free_draw_counts(actor)?.1 != 1.0
+            || self.forfeits_free_draw(actor)?
+            || self.state.draw_obligations.iter().flatten().any(|obligation| obligation.turn == turn)
+        {
+            return Ok(None);
+        }
+        let mut q = self.what_if_world(actor);
+        q.context.planning_ready_boundary = true;
+        let ready = caught(q.planned(|q| {
+            if q.offer_paid_recovery_returns()? {
+                return Ok(None);
+            }
+            let drawn = draw.map(|id| q.make_instance(actor, id, ZoneName::Hand)).transpose()?;
+            q.expire_end_of_turn()?;
+            if q.state.pending.is_some() {
+                return Ok(None);
+            }
+            q.state.turn += 1;
+            q.begin_ready()?;
+            if q.state.pending.is_some() || q.state.phase != PhaseName::Conflict {
+                return Ok(None);
+            }
+            Ok(Some(drawn))
+        }))?;
+        q.context.planning_ready_boundary = false;
+        Ok(ready.map(|drawn| (q, drawn)))
+    }
+
+    // ts: Engine.abilityAftermathPlans
+    /// The actor's quotable conflicts next turn, alone and with the target leading one of its
+    /// first two fleets.
+    fn ability_aftermath_plans(&self, actor: &str, target_ref: &str, only_source: Option<&str>) -> EngineResult<Vec<Value>> {
+        let mut out = Vec::new();
+        let Some(host) = self.state.instances.get(target_ref) else { return Ok(out) };
+        if host.controller_seat != actor || !self.in_play(host) {
+            return Ok(out);
+        }
+        let mut fleets = vec![None];
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card) && self.def(card)?.primary_type == CardType::Fleet && !card.neutralized {
+                fleets.push(Some(card.id.clone()));
+            }
+        }
+        fleets.truncate(3);
+        for fleet in fleets {
+            let plan = caught((|| {
+                let q = self.what_if_world(actor);
+                let paid = q.paid_influence(actor)?;
+                let filter = ConflictFilter {
+                    only_source,
+                    leader: fleet.as_deref().map(|fleet| (target_ref, fleet)),
+                    ability_only: true,
+                };
+                let limit = if only_source.is_some() { 1 } else { 4 };
+                let opportunities = q.known_conflict_opportunities_with(&[actor.to_owned()], limit, true, filter)?;
+                if fleet.is_some() && opportunities.is_empty() {
+                    return Ok(None);
+                }
+                let mut row = Map::new();
+                row.insert("opportunities".to_owned(), json!(opportunities));
+                row.insert("influenceCost".to_owned(), json!((q.paid_influence(actor)? - paid).max(0)));
+                if let Some(fleet) = &fleet {
+                    row.insert("fleetRef".to_owned(), json!(fleet));
+                }
+                Ok(Some(Value::Object(row)))
+            })())?;
+            out.extend(plan);
+        }
+        Ok(out)
     }
 
     // ts: Engine.currencyAftermathPreview
@@ -341,7 +495,7 @@ impl Engine {
     /// `promotion` of `aftermathDevelopmentPreviews`: a support character's promotion price, if any.
     fn development_promotion(&self, card: &CardInstance) -> EngineResult<Option<i64>> {
         let definition = self.def(card)?;
-        if card.zone != crate::model::ZoneName::Support
+        if card.zone != ZoneName::Support
             || definition.printed_cost.is_none()
             || definition.undefined_influence_cost == Some(true)
             || self.promotion_restriction(card)? && !self.promotion_permission(card)?
@@ -414,8 +568,8 @@ impl Engine {
                         if let Some(price) = settled.development_promotion(target)? {
                             row.insert("promotionAfter".to_owned(), json!(price));
                         }
-                        row.insert("promoted".to_owned(), json!(old_zone == crate::model::ZoneName::Support
-                            && target.zone == crate::model::ZoneName::InnerCircle));
+                        row.insert("promoted".to_owned(), json!(old_zone == ZoneName::Support
+                            && target.zone == ZoneName::InnerCircle));
                         row.insert("outcome".to_owned(), json!(settled.replacement_outcome(&before, &[], actor, None)?));
                         out.push(integral(Value::Object(row)));
                         Ok(())

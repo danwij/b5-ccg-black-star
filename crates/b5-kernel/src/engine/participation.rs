@@ -199,7 +199,10 @@ impl Engine {
         let state = &self.state;
         let mut effect_kind = None;
         for effect in state.participation_effects.iter().flatten() {
-            if effect.turn == state.turn && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect) {
+            if effect.turn == state.turn && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect)
+                && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry
+                    | ParticipationEffectKind::SupplyOnly)
+            {
                 effect_kind = Some(super::sponsor_costs::js_name(&effect.kind).unwrap_or_default());
                 break;
             }
@@ -207,7 +210,8 @@ impl Engine {
         guard_named(effect_kind.as_deref(), "participation: participation effects")?;
         guard_named(
             state.conflict_policies.iter().flatten().find(|policy| {
-                !matches!(policy.kind, crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
+                !matches!(policy.kind, crate::model::ConflictPolicyKind::StakesMarks
+                    | crate::model::ConflictPolicyKind::DangerousGame | crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
             }).and_then(|policy| super::sponsor_costs::js_name(&policy.kind)).as_deref(),
             "participation: conflict policies",
         )?;
@@ -253,11 +257,14 @@ impl Engine {
             let Some(behavior) = self.behavior(card)? else {
                 continue;
             };
+            // These continuity kinds act outside participation and strength.
             let enhancement = behavior.enhancement.as_ref().is_some_and(|e| {
                 e.host_participation.is_some()
-                    || e.half_psi_opposition_for_character_target.is_some()
-                    || e.continuity_policy
-                        .is_some_and(|p| p != ContinuityCardPolicy::IsaPresident)
+                    || e.continuity_policy.is_some_and(|p| !matches!(p, ContinuityCardPolicy::IsaPresident
+                        | ContinuityCardPolicy::Incarnate | ContinuityCardPolicy::MasterPlan
+                        | ContinuityCardPolicy::Government | ContinuityCardPolicy::Implants
+                        | ContinuityCardPolicy::FastTransport | ContinuityCardPolicy::Unsung
+                        | ContinuityCardPolicy::Pak))
             });
             guard_named(enhancement.then_some(behavior.id.as_str()), "participation: an enhancement mechanism")?;
             guard_named(
@@ -561,6 +568,52 @@ impl Engine {
         printed_conflict(conflict)
     }
 
+    // ts: Engine.supplyOnly
+    pub(crate) fn supply_only(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(self.def(card)?.primary_type == CardType::Character
+            && self.active_participation_effects().any(|effect| {
+                effect.kind == ParticipationEffectKind::SupplyOnly
+                    && effect.target_id.as_deref() == Some(card.id.as_str())
+                    && effect.generation == Some(card.entry_generation)
+            }))
+    }
+
+    /// `calculateParticipation` for a supply-only character: it supplies strength without joining.
+    fn supply_only_participation(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+        rotation_payer: &str,
+    ) -> EngineResult<bool> {
+        let options = self.contextual_participation_options(card, conflict, role)?;
+        let fallback = self.participation_ability(card, conflict, role)?;
+        let key = match role {
+            SupportOrOppose::Support => "support",
+            SupportOrOppose::Oppose => "oppose",
+        };
+        if !self.in_play(card)
+            || self.character_action_rotated(card)?
+            || card.neutralized
+            || card.neutralized_at_turn == Some(self.state.turn)
+            || conflict.status != ConflictStateStatus::Initiated
+            || role == SupportOrOppose::Oppose && conflict.multi_side
+            || self.action_banned(card, key)?
+            || !self.can_rotate_to_join(card, conflict, role, rotation_payer)?
+            || self.payment_spendable(faction(&self.state, rotation_payer)?)? < self.host_rotate_influence_cost(card)?
+        {
+            return Ok(false);
+        }
+        for option in options.iter().chain(std::iter::once(&fallback)) {
+            if self.ability_use_allowed(card, option.source, role, conflict, option.counts_as)?
+                && self.participation_ability_value(card, conflict, role, option.source)? > 0.0
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.calculateParticipation, without an override ability
     pub(super) fn calculate_participation(
         &self,
@@ -626,6 +679,9 @@ impl Engine {
             if refused {
                 return Ok(false);
             }
+        }
+        if self.supply_only(card)? {
+            return self.supply_only_participation(card, conflict, role, rotation_payer);
         }
         if role == SupportOrOppose::Oppose {
             for source in self.reader().attached_cards(&card.id) {
@@ -1321,6 +1377,14 @@ impl Engine {
                 return Ok(false);
             }
         }
+        if restricted.iter().any(|participant| self.active_participation_effects().any(|effect| {
+            effect.kind == ParticipationEffectKind::BlockEntry
+                && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                && effect.target_id.as_deref() == Some(participant.id.as_str())
+                && effect.generation == Some(participant.entry_generation)
+        })) {
+            return Ok(false);
+        }
         if !self.participant_caps_allow(card, &restricted, conflict)? {
             return Ok(false);
         }
@@ -1764,7 +1828,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if self.participation_ability_banned()? {
+        self.participation_effects_guard()?;
+        if self.participation_ability_banned(card, conflict, source, effective, true) {
             return Ok(false);
         }
         let Some(restriction) = character
@@ -1780,9 +1845,8 @@ impl Engine {
         )
     }
 
-    /// `participationAbilityBanned`: bans are participation effects, which the scope guard
-    /// refuses, so a scoped state bans nothing.
-    pub(crate) fn participation_ability_banned(&self) -> EngineResult<bool> {
+    /// The participation effects whose reads are not translated yet.
+    pub(crate) fn participation_effects_guard(&self) -> EngineResult<()> {
         let turn = self.state.turn;
         guard(
             self.state
@@ -1791,10 +1855,35 @@ impl Engine {
                 .flatten()
                 .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)
                     && !sourceless_entry_ban(effect)
-                    && effect.kind != ParticipationEffectKind::ResolutionPsi),
+                    && effect.kind != ParticipationEffectKind::ResolutionPsi
+                    && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry
+                    | ParticipationEffectKind::SupplyOnly)),
             "participation: participation effects",
-        )?;
-        Ok(false)
+        )
+    }
+
+    // ts: Engine.activeParticipationEffects
+    /// Engine methods run with no effect recipient, so every source is in scope.
+    pub(crate) fn active_participation_effects(&self) -> impl Iterator<Item = &crate::model::ParticipationEffect> {
+        self.state.participation_effects.iter().flatten()
+            .filter(|effect| effect.turn == self.state.turn && action_active(&self.state, effect.action_id.as_deref()))
+    }
+
+    // ts: Engine.participationAbilityBanned
+    pub(crate) fn participation_ability_banned(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        source: AbilityName,
+        effective: AbilityName,
+        prospective: bool,
+    ) -> bool {
+        self.active_participation_effects().any(|effect| {
+            effect.kind == ParticipationEffectKind::BanAbility
+                && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                && (effect.active == Some(true) || prospective && effect.source_seat == card.controller_seat)
+                && (effect.ability == Some(source) || effect.ability == Some(effective))
+        })
     }
 
     // ts: Engine.participationAbility
@@ -1828,6 +1917,12 @@ impl Engine {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        if self.bodyguard_half_psi(card, conflict, role == SupportOrOppose::Oppose)?
+            && available(AbilityName::Psi)?
+            && (requested == Some(AbilityName::Psi) || !available(fallback)?)
+        {
+            return Ok(Chosen { source: AbilityName::Psi, counts_as: fallback, half: true });
+        }
         let psi_opposition = !blanked
             && character.is_some_and(|c| truthy(c.opposing_military_with_psi));
         if role == SupportOrOppose::Oppose
@@ -2136,6 +2231,9 @@ impl Engine {
                 Vec::new()
             });
         }
+        if self.bodyguard_half_psi(card, conflict, role == SupportOrOppose::Oppose)? {
+            return self.bodyguard_options(card, conflict, role);
+        }
         if !truthy(conflict.declaration_blanked_at_reveal)
             && self
                 .conflict_behavior_for(conflict, card)?
@@ -2186,6 +2284,39 @@ impl Engine {
                     half: false,
                 });
             }
+        }
+        let mut allowed: Vec<Chosen> = Vec::new();
+        for option in options {
+            if self.ability_use_allowed(card, option.source, role, conflict, option.counts_as)?
+                && !allowed.contains(&option)
+            {
+                allowed.push(option);
+            }
+        }
+        Ok(allowed)
+    }
+
+    /// The Psi bodyguard branch of `ordinaryContextualParticipationOptions`: the conflict's own
+    /// abilities, its conversions, and half Psi counted as the conflict's type.
+    fn bodyguard_options(&self, card: &CardInstance, conflict: &ConflictState, role: SupportOrOppose) -> EngineResult<Vec<Chosen>> {
+        let fallback = ability_named(&conflict.r#type);
+        let mut sources: Vec<AbilityName> = fallback.into_iter().collect();
+        sources.extend(conflict.alternate_participation_abilities.iter().copied());
+        sources.extend(self.opposition_abilities(conflict)?);
+        let mut options = Vec::new();
+        for source in sources {
+            if self.participation_ability_value(card, conflict, role, source)? > 0.0 {
+                let half = conflict.half_alternate_opposition_abilities.iter().flatten().any(|a| *a == source);
+                options.push(Chosen { source, counts_as: source, half });
+            }
+        }
+        if let Some(fallback) = fallback {
+            for source in self.conversion_sources(card, fallback)? {
+                if self.participation_ability_value(card, conflict, role, source)? > 0.0 {
+                    options.push(Chosen { source, counts_as: fallback, half: false });
+                }
+            }
+            options.push(Chosen { source: AbilityName::Psi, counts_as: fallback, half: true });
         }
         let mut allowed: Vec<Chosen> = Vec::new();
         for option in options {
