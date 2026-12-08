@@ -1816,10 +1816,6 @@ impl Engine {
                 return rejected("Your ambassador must be ready to rotate.");
             }
         }
-        guard(
-            event.rotation_target_comparison.is_some(),
-            "rotationComparisonLegal",
-        )?;
         let target = target_id.and_then(|id| self.state.instances.get(id));
         let mut candidates = Vec::new();
         for entry in self.event_rotation_candidates(actor, event)? {
@@ -1831,6 +1827,12 @@ impl Engine {
             if set(event.rotation_source_different_from_target)
                 && Some(entry.id.as_str()) == target_id
             {
+                continue;
+            }
+            if event.rotation_target_comparison.is_some() && !match target {
+                Some(target) => self.rotation_comparison_legal(event, entry, target)?,
+                None => false,
+            } {
                 continue;
             }
             candidates.push(entry);
