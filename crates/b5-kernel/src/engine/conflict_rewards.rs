@@ -1552,7 +1552,9 @@ impl Engine {
         let on_win = rule.on_win.as_deref().unwrap_or_default();
         let on_lose = rule.on_lose.as_deref().unwrap_or_default();
         if live_target && threshold_met && !on_win.is_empty() {
-            guard(truthy(rule.unique_if_won), "consumeUnique")?;
+            if truthy(rule.unique_if_won) {
+                self.consume_unique(card_id)?;
+            }
             self.apply_ops(actor, card_id, on_win, &reward_targets)?;
             let seat = self.name(actor);
             self.log(
@@ -1582,13 +1584,43 @@ impl Engine {
                 }
             }
         }
-        guard(
-            is_won
-                && rule
-                    .offer_return_conflict_to_hand_if_margin
-                    .is_some_and(|by| margin >= by.0),
-            "applyConflictCardRewards: returning the conflict",
-        )
+        if is_won && rule.offer_return_conflict_to_hand_if_margin.is_some_and(|by| margin >= by.0) {
+            let seat = self.name(actor);
+            let choice = self.choice(json!({
+                "chooserSeat":actor,"kind":"return-conflict-hand","optional":true,"visibility":"public",
+                "prompt":format!("Return {name} to your hand?"),
+                "publicPrompt":format!("{seat} may return {name} to hand."),
+                "options":[{"id":"return","label":"Return to hand"},{"id":"decline","label":"Leave it"}],
+                "min":1,"max":1,
+            }), literal(json!({"flow":"return-conflict-hand","conflictId":id,"instanceId":card_id}))?)?;
+            self.prompt(choice);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.finishReturnConflictToHand
+    pub(super) fn finish_return_conflict_to_hand(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let field = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default();
+        let card_id = field("instanceId").to_owned();
+        if !self.state.conflicts.iter().any(|conflict| conflict.id == field("conflictId"))
+            || !self.state.instances.contains_key(&card_id)
+        {
+            return Err(EngineError::Rejected("That return choice is not legal.".to_owned()));
+        }
+        let name = self.def(self.instance(&card_id)?)?.name.clone();
+        if option == "return" {
+            self.move_zone(&card_id, ZoneName::Hand)?;
+            let card = self.instance_mut(&card_id)?;
+            card.face_down = false;
+            card.controller_seat = card.owner_seat.clone();
+            card.attached_to = None;
+            let text = format!("{name} returns to {}'s hand.", self.name(actor));
+            self.log("public", &text, None)?;
+        } else {
+            let text = format!("{} leaves {name} in play.", self.name(actor));
+            self.log("public", &text, None)?;
+        }
+        self.open_current_aftermath()
     }
 
     fn arrest_dissidents_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
@@ -3994,7 +4026,7 @@ impl Engine {
                 }
                 Ok(())
             }
-            "removeDamage" => self.remove_effect_damage(source_id, op, targets, amount()?),
+            "removeDamage" => self.remove_effect_damage(op, targets, amount()?),
             "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("heroic") => {
                 self.apply_heroic_aid(actor, source_id)
             }
@@ -6128,10 +6160,8 @@ impl Engine {
     }
 
     // ts: the removeDamage op of Engine.applyApplicableOps
-    /// A healing that costs influence is refused.
     fn remove_effect_damage(
         &mut self,
-        source_id: &str,
         op: &Value,
         targets: &[String],
         amount: f64,
@@ -6177,11 +6207,9 @@ impl Engine {
         if !without_healing && !repair {
             let cost = self.healing_influence_cost(target,removed)?;
             if cost != 0.0 {
-                guard(!self.behavior(self.instance(source_id)?)?
-                    .is_some_and(|behavior| behavior.id == "conflict.watch-your-back"),
-                    "applyOps: removeDamage with a healing cost")?;
-                let controller = target.controller_seat.clone();
-                if let Some(error) = self.pay_influence(&controller,cost)? {
+                // ts: Engine.payHealingInfluence
+                let payer = self.character_action_seat(target)?.to_owned();
+                if let Some(error) = self.pay_influence(&payer,cost)? {
                     return Err(EngineError::Rejected(error));
                 }
             }
@@ -8245,14 +8273,15 @@ impl Engine {
         floor: f64,
         origin: Option<Option<String>>,
     ) -> EngineResult<i64> {
-        guard(
-            amount > 0.0
-                && self
-                    .response_sources(ResponseCardPolicy::Terror)?
-                    .iter()
-                    .any(|card| card.controller_seat == seat),
-            "loseRating: a terror response",
-        )?;
+        let mut amount = amount;
+        if amount > 0.0
+            && self
+                .response_sources(ResponseCardPolicy::Terror)?
+                .iter()
+                .any(|card| card.controller_seat == seat)
+        {
+            amount += 1.0;
+        }
         let lost = self.lose_influence(seat, amount, floor)?;
         let explicit = origin.is_some();
         let conflict_id =

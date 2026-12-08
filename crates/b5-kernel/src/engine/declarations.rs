@@ -2116,6 +2116,7 @@ impl Engine {
                     | "inspection-hand-target"
                     | "inspection-bottom"
                     | "sustain"
+                    | "return-conflict-hand"
                     | "babylon4-offer"
                     | "babylon4-remove"
                     | "babylon4-add"
@@ -2963,6 +2964,9 @@ impl Engine {
             }
             Some(flow @ ("babylon4-offer" | "babylon4-remove" | "babylon4-add" | "babylon4-hand")) => {
                 return self.answer_babylon4_rebuild(actor, flow, option_ids);
+            }
+            Some("return-conflict-hand") => {
+                return self.finish_return_conflict_to_hand(actor, &option, pending);
             }
             Some("sustain") => {
                 return self.finish_sustain(actor, pending, option_ids);
