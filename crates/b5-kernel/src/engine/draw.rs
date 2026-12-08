@@ -351,13 +351,12 @@ impl Engine {
             return Err(changed());
         }
         let host = self.upkeep_host(source)?.map(|host| (host.id.clone(), host.entry_generation));
-        if let Some((host_id, host_generation)) = &host {
-            if resume.get("hostId").and_then(Value::as_str) != Some(host_id.as_str())
+        if let Some((host_id, host_generation)) = &host
+            && (resume.get("hostId").and_then(Value::as_str) != Some(host_id.as_str())
                 || resume.get("hostGeneration").and_then(Value::as_i64) != Some(*host_generation)
-                || cost != quoted
-            {
-                return Err(EngineError::Rejected("That upkeep host or cost changed.".to_owned()));
-            }
+                || cost != quoted)
+        {
+            return Err(EngineError::Rejected("That upkeep host or cost changed.".to_owned()));
         }
         let isolationism = self.behavior(source)?.is_some_and(|behavior| {
             behavior.enhancement.as_ref().is_some_and(|effect| effect.isolationism == Some(true))
