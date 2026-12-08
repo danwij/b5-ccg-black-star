@@ -602,6 +602,20 @@ pub(super) fn psi_spies_inspection(ability: &ActivatedBehavior) -> bool {
         && ability.choice_id.is_none()
 }
 
+/// They're Killing Us: sponsor a Shadow War character or fleet before the Shadow War.
+pub(super) fn killing_us_sponsorship(ability: &ActivatedBehavior) -> bool {
+    ability.sponsor_shadow_war_card == Some(true)
+        && ability.require_converted_type == Some(crate::model::EnhancementOrAftermath::Aftermath)
+        && ability.require_faction_enhancement == Some(true)
+        && !ability.rotate
+        && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.validate_targets == Some(true)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
 /// The Tech: rotate to put a Techno-mage contingency or event from the discard pile under a pile.
 pub(super) fn tech_mage_recovery(ability: &ActivatedBehavior) -> bool {
     ability.rotate
@@ -1336,6 +1350,8 @@ fields.keys().find(|&key| {
                 || key == "hiddenCardAction" && lethke_retains_top(ability)
                 || key == "hiddenCardAction" && refa_return_contingency(ability)
                 || key == "contingencyInspectionTeeps" && psi_spies_inspection(ability)
+                || matches!(key.as_str(), "sponsorShadowWarCard" | "requireConvertedType" | "requireFactionEnhancement")
+                    && killing_us_sponsorship(ability)
                 || key == "factionAttackWardRace" && faction_attack_ward(ability)
                 || key == "deckService" && tech_mage_recovery(ability)
                 || key == "deckService" && reprogram_activation(ability)
@@ -2377,6 +2393,10 @@ impl Engine {
             {
                 return Ok(false);
             }
+        }
+        // ts: Engine.activatedTargetLegal, sponsorShadowWarCard
+        if killing_us_sponsorship(ability) && self.killing_us_candidates(actor)?.is_empty() {
+            return Ok(false);
         }
         // ts: Engine.activatedTargetLegal, contingencyInspectionTeeps
         if psi_spies_inspection(ability) {

@@ -1815,6 +1815,7 @@ impl Engine {
                     | "cycle-hand-return"
                     | "racial-event-options"
                     | "contingency-inspection-teep-cost"
+                    | "killing-us-sponsor"
                     | "inspection-payment"
                     | "inspection-paid-offer"
                     | "inspection-order"
@@ -2037,6 +2038,9 @@ impl Engine {
                     other.unwrap_or("none"),
                 ),
             });
+        }
+        if flow == Some("killing-us-sponsor") {
+            return self.finish_killing_us(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("contingency-inspection-teep-cost") {
             return self.finish_contingency_teep_inspection(actor, pending, option_ids);

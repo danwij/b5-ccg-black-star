@@ -766,6 +766,8 @@ fields
                     || (key == "specialistAction" && super::activation_options::darkness_shadow_transfer(ability))
                     || (key == "hiddenCardAction" && super::activation_options::refa_return_contingency(ability))
                     || (key == "contingencyInspectionTeeps" && super::activation_options::psi_spies_inspection(ability))
+                    || (matches!(key.as_str(), "sponsorShadowWarCard" | "requireConvertedType" | "requireFactionEnhancement")
+                        && super::activation_options::killing_us_sponsorship(ability))
                     || (key == "factionAttackWardRace" && super::activation_options::faction_attack_ward(ability))
                     || (key == "deckService" && super::activation_options::tech_mage_recovery(ability))
                     || (key == "deckService" && super::activation_options::reprogram_activation(ability))
@@ -1717,6 +1719,107 @@ fields
         Ok(())
     }
 
+    // ts: Engine.requiresShadowWar
+    fn requires_shadow_war(&self, card: &CardInstance) -> EngineResult<bool> {
+        let behavior = self.definition_behavior(self.def(card)?.as_ref())?;
+        Ok(behavior.as_deref().is_some_and(|behavior| {
+            behavior.character.as_ref().is_some_and(|character| character.sponsor_during_shadow_war == Some(true))
+                || behavior.fleet.as_ref().is_some_and(|fleet| {
+                    fleet.sponsor_during_shadow_war == Some(true)
+                        || js::truthy_str(fleet.sponsor_after_shadow_war_and_named_entry.as_deref())
+                })
+        }))
+    }
+
+    // ts: Engine.killingUsCandidates
+    /// canSponsor is asked on a copy of the engine with the card's Shadow War probe set.
+    pub(super) fn killing_us_candidates(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let mut candidates = Vec::new();
+        for card in self.hand(actor)? {
+            if !matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet)
+                || !self.requires_shadow_war(card)?
+            {
+                continue;
+            }
+            let mut probe = self.clone();
+            probe.context.shadow_war_sponsor_probe = Some((actor.to_owned(), card.id.clone(), card.entry_generation));
+            if probe.can_sponsor(faction(&probe.state, actor)?, probe.instance(&card.id)?, false, false)? {
+                candidates.push(card.id.clone());
+            }
+        }
+        Ok(candidates)
+    }
+
+    // ts: Engine.promptKillingUs
+    fn prompt_killing_us(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let cards = self.killing_us_candidates(actor)?;
+        if cards.is_empty() {
+            return Err(EngineError::Rejected("There is no payable Shadow War sponsorship.".to_owned()));
+        }
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for id in &cards {
+            let card = self.instance(id)?;
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!({"generation": card.entry_generation, "key": card.secret_key}));
+        }
+        let source = self.instance(source_id)?;
+        let resume = json_object(json!({
+            "flow": "killing-us-sponsor", "sourceId": source.id, "generation": source.entry_generation,
+            "turn": self.state.turn, "entries": entries,
+        }))?;
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "chooser",
+                "prompt": "Choose a character or fleet to sponsor; meet and pay every other requirement.",
+                "publicPrompt": format!("{} is choosing a Shadow War sponsorship.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            resume,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishKillingUs
+    pub(super) fn finish_killing_us(&mut self, actor: &str, id: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source = self.state.instances.get(resume.get("sourceId").and_then(Value::as_str).unwrap_or_default());
+        let entry = resume.get("entries").and_then(|entries| entries.get(id));
+        let legal = match (source, self.state.instances.get(id)) {
+            (Some(source), Some(card)) => {
+                Some(source.entry_generation) == resume.get("generation").and_then(Value::as_i64)
+                    && source.controller_seat == actor
+                    && self.in_play(source)
+                    && !source.neutralized
+                    && source.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
+                    && self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.as_deref().and_then(|behavior| super::action_options::activated_of(behavior))
+                        .is_some_and(|activated| activated.sponsor_shadow_war_card == Some(true))
+                    && !self.action_banned(source, "activate:default")?
+                    && Some(card.entry_generation) == entry.and_then(|entry| entry.get("generation")).and_then(Value::as_i64)
+                    && Some(card.secret_key.as_str()) == entry.and_then(|entry| entry.get("key")).and_then(Value::as_str)
+                    && self.state.phase == PhaseName::Action
+                    && Some(self.state.turn) == resume.get("turn").and_then(Value::as_i64)
+                    && self.killing_us_candidates(actor)?.iter().any(|candidate| candidate == id)
+            }
+            _ => false,
+        };
+        if !legal {
+            return Err(EngineError::Rejected("That Shadow War sponsorship changed.".to_owned()));
+        }
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let action_id = self.begin_card_action(&source_id, "activate:default")?;
+        let turn = self.state.turn;
+        let card = self.instance_mut(id)?;
+        card.shadow_war_sponsorship = Some(Box::new(crate::model::CardInstanceShadowWarSponsorship {
+            actor: actor.to_owned(), generation: card.entry_generation, action_id, turn,
+        }));
+        self.remove_instance(&source_id, ZoneName::Discard)?;
+        self.begin_sponsor(actor, id, None)
+    }
+
     // ts: Engine.topDeckEntry
     pub(crate) fn top_deck_entry(&mut self, id: &str, seat: &str) -> EngineResult<()> {
         let seats: Vec<String> = self.state.factions.iter().map(|seat| seat.seat_id.clone()).collect();
@@ -1993,6 +2096,9 @@ fields
             && self.prepare_policy_action(actor, instance_id, kind, target_id, tension_destination)?
         {
             return Ok(());
+        }
+        if super::activation_options::killing_us_sponsorship(activated) {
+            return self.prompt_killing_us(actor, instance_id);
         }
         let card = self.instance(instance_id)?;
         if super::activation_options::psi_suppressors(activated) {
