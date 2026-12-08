@@ -25,7 +25,7 @@ pub(crate) enum ReplacePermission {
 }
 
 /// ts: the `opts` of `Engine.finishReplace`. `selection` and `aftermaths` are the answers of the
-/// replacement transfer prompts; they are not translated, so setting one stops.
+/// replacement transfer prompts.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct ReplaceOptions {
     pub(crate) free: bool,
@@ -57,6 +57,9 @@ fn opts_record(opts: &ReplaceOptions) -> Value {
     if let Some(selection) = &opts.selection {
         record.insert("selection".to_owned(), json!(selection));
     }
+    if let Some(aftermaths) = &opts.aftermaths {
+        record.insert("aftermaths".to_owned(), json!(aftermaths));
+    }
     Value::Object(record)
 }
 
@@ -77,13 +80,18 @@ fn opts_from_record(record: Option<&Value>) -> EngineResult<ReplaceOptions> {
         .map(|ids| serde_json::from_value::<Vec<String>>(ids.clone()))
         .transpose()
         .map_err(|error| EngineError::Unrepresentable(format!("a replacement transfer selection: {error}")))?;
+    let aftermaths = record
+        .and_then(|r| r.get("aftermaths"))
+        .map(|entries| serde_json::from_value(entries.clone()))
+        .transpose()
+        .map_err(|error| EngineError::Unrepresentable(format!("replacement aftermaths: {error}")))?;
     Ok(ReplaceOptions {
         free: flag("free"),
         transfer_marks: flag("transferMarks"),
         permission,
         expendable_source,
         selection,
-        ..ReplaceOptions::default()
+        aftermaths,
     })
 }
 
@@ -1007,6 +1015,68 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.finishReplaceWithBudgetQuote, the attached aftermaths of `chooseReplacementAftermaths`
+    fn prompt_replacement_aftermaths(
+        &mut self,
+        actor: &str,
+        target_id: &str,
+        replacement_id: &str,
+        opts: &ReplaceOptions,
+        candidates: &[(String, i64, String)],
+    ) -> EngineResult<()> {
+        let options: Vec<Value> = candidates.iter().map(|(id, _, label)| json!({"id": id, "label": label})).collect();
+        let entries: serde_json::Map<String, Value> =
+            candidates.iter().map(|(id, generation, _)| (id.clone(), json!(generation))).collect();
+        let resume = literal(json!({
+            "flow": "replacement-aftermaths", "targetId": target_id, "replacementId": replacement_id,
+            "targetGeneration": self.instance(target_id)?.entry_generation,
+            "replacementGeneration": self.instance(replacement_id)?.entry_generation,
+            "opts": opts_record(opts), "entries": entries,
+        }))?;
+        let choice = self.choice(json!({
+            "questionSourceId": replacement_id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "public", "prompt": "Choose any attached aftermaths to transfer.",
+            "publicPrompt": format!("{} is choosing aftermaths to transfer.", self.name(actor)),
+            "options": options, "min": 0, "max": candidates.len(),
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the replacement-aftermaths flow
+    pub(crate) fn finish_replacement_aftermaths(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        ids: &[String],
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("A replacement entry changed.".to_owned());
+        let resume = |key: &str| pending.resume.get(key);
+        let target = resume("targetId").and_then(Value::as_str).ok_or_else(changed)?;
+        let replacement = resume("replacementId").and_then(Value::as_str).ok_or_else(changed)?;
+        for (id, key) in [(target, "targetGeneration"), (replacement, "replacementGeneration")] {
+            if self.state.instances.get(id).map(|card| card.entry_generation)
+                != resume(key).and_then(Value::as_i64)
+            {
+                return Err(changed());
+            }
+        }
+        let aftermaths = ids
+            .iter()
+            .map(|id| {
+                resume("entries")
+                    .and_then(|entries| entries.get(id))
+                    .and_then(Value::as_i64)
+                    .filter(|generation| *generation != 0)
+                    .map(|generation| IdGeneration { id: id.clone(), generation })
+                    .ok_or_else(|| EngineError::Rejected("Choose offered aftermaths.".to_owned()))
+            })
+            .collect::<EngineResult<Vec<_>>>()?;
+        let mut opts = opts_from_record(resume("opts"))?;
+        opts.aftermaths = Some(aftermaths);
+        self.finish_replace(actor, target, replacement, &opts)
+    }
+
     // ts: Engine.resolveOptionNative, the replacement-transfer flow
     pub(crate) fn finish_replacement_transfer(
         &mut self,
@@ -1079,7 +1149,6 @@ impl Engine {
         opts: &ReplaceOptions,
     ) -> EngineResult<()> {
         let free = opts.free;
-        guard(opts.aftermaths.is_some(), "finishReplace: chosen aftermath answers")?;
         let expendable = opts.permission == Some(ReplacePermission::Expendable);
         if let Some(card) = self.state.instances.get(replacement_id) {
             guard(
@@ -1199,13 +1268,23 @@ impl Engine {
         let b = behavior.as_deref();
         let character = b.and_then(|b| b.character.as_ref());
         if character.is_some_and(|c| yes(c.choose_replacement_aftermaths)) {
+            let mut candidates = Vec::new();
             for card in self.state.instances.values() {
-                guard(
-                    card.attached_to.as_deref() == Some(target_id)
-                        && self.in_play(card)
-                        && self.def(card)?.primary_type == CardType::Aftermath,
-                    "finishReplace: chosen aftermaths",
-                )?;
+                if card.attached_to.as_deref() == Some(target_id)
+                    && self.in_play(card)
+                    && self.def(card)?.primary_type == CardType::Aftermath
+                {
+                    candidates.push((card.id.clone(), card.entry_generation, self.def(card)?.name.clone()));
+                }
+            }
+            match &opts.aftermaths {
+                None if !candidates.is_empty() => {
+                    return self.prompt_replacement_aftermaths(actor, target_id, replacement_id, opts, &candidates);
+                }
+                Some(chosen) if chosen.iter().any(|entry| {
+                    !candidates.iter().any(|(id, generation, _)| *id == entry.id && *generation == entry.generation)
+                }) => return rejected("A selected aftermath changed."),
+                _ => {}
             }
         }
         let discard_cost = self.replacement_discard_requirement(target, actor)?;
@@ -1315,11 +1394,13 @@ impl Engine {
                 attachments.push(card.id.clone());
             }
         }
-        // Chosen aftermaths: without a choice, none transfers.
+        // Only the chosen aftermaths transfer.
         if character.is_some_and(|c| yes(c.choose_replacement_aftermaths)) {
             let mut kept = Vec::new();
             for id in attachments {
-                if self.def(self.instance(&id)?)?.primary_type != CardType::Aftermath {
+                if self.def(self.instance(&id)?)?.primary_type != CardType::Aftermath
+                    || opts.aftermaths.iter().flatten().any(|entry| entry.id == id)
+                {
                     kept.push(id);
                 }
             }

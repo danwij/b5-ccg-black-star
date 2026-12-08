@@ -4330,11 +4330,6 @@ impl Engine {
                 ),
             "activation preview: a planned quote",
         )?;
-        // fixedSupport and markSearch
-        guard(
-            safe && id == "group.influential-lords",
-            "activation preview: fixed support or mark search",
-        )?;
         guard(
             behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection.is_some())
                 && !matches!(id, "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original"),
@@ -4800,6 +4795,12 @@ impl Engine {
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("assetOpportunity".to_owned(), json!(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.fixed_support_previews(actor, card, None, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("fixedSupport".to_owned(), json!(quotes));
         }
         if !self.context.offers_only
             && let Some(quotes) = self.contextual_control_previews(actor, card, None)?

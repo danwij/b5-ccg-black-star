@@ -107,6 +107,7 @@ mod coordinated_previews;
 mod final_temporal;
 mod inspected_hand_entry;
 mod revealed_prefix;
+mod fixed_support;
 mod fleet_options;
 mod fleet_withdrawal;
 mod foreign_actions;

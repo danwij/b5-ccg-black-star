@@ -47,7 +47,14 @@ impl Engine {
             CardType::Character => {
                 behavior.as_ref().and_then(|behavior| behavior.character.as_ref()).map(serde_json::to_value)
             }
-            _ => return Ok(false),
+            CardType::Group
+            | CardType::Location
+            | CardType::Enhancement
+            | CardType::Agenda
+            | CardType::Event
+            | CardType::Contingency
+            | CardType::Conflict
+            | CardType::Aftermath => return Ok(false),
         }
         .transpose()
         .map_err(|error| EngineError::Unrepresentable(format!("a fighter's rules: {error}")))?;

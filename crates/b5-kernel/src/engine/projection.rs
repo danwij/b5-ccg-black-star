@@ -1,8 +1,7 @@
 //! The seat projection: what one seat (or a spectator) may see of the match, as JSON in the
 //! shape of TypeScript's `SeatObservation`. Computer seats read only this.
 //!
-//! Option previews the port has not translated are exact guards: absent when TypeScript
-//! provably gives none, `Unsupported` otherwise.
+//! One option preview is not translated: `abilityPaymentPreview`, which returns `Unsupported`.
 
 use super::{
     Engine,
@@ -576,8 +575,10 @@ impl Engine {
                 d.insert("hateCrime".into(), preview);
             }
         }
-        if matches!(flow.as_str(), "entry-mark-purge" | "zathras-replacement-return" | "zathras-entry-transfer") {
-            return Err(EngineError::Unsupported("replacementFollowupPreview"));
+        if matches!(flow.as_str(), "entry-mark-purge" | "zathras-replacement-return" | "zathras-entry-transfer")
+            && let Some(preview) = self.replacement_followup_preview(pending.chooser_seat.as_str())?
+        {
+            d.insert("replacementFollowup".into(), to_json(&preview)?);
         }
         if chooser && matches!(flow.as_str(), "replacement-transfer" | "replacement-aftermaths") {
             let opts = resume.get("opts");
@@ -589,7 +590,7 @@ impl Engine {
                     )?;
                     d.insert("replacement".into(), to_json(&preview)?);
                 }
-                _ => return Err(EngineError::Unsupported("complexReplacementPreview: a missing card")),
+                _ => return Err(EngineError::Invariant("complexReplacementPreview: a missing card")),
             }
         }
         if flow == "declare-psi-inspection"
@@ -610,7 +611,13 @@ impl Engine {
             d.insert("aftermathSetup".into(), preview);
         }
         if flow == "aftermath-resolution" {
-            return Err(EngineError::Unsupported("resolutionAftermathPreview"));
+            let conflict = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == text(resume.get("conflictId")));
+            let (Some(source), Some(conflict)) = (source_of("sourceId"), conflict) else {
+                return Err(EngineError::Invariant("resolutionAftermathPreview: a missing card or conflict"));
+            };
+            if let Some(preview) = self.resolution_aftermath_preview(pending.chooser_seat.as_str(), source, conflict)? {
+                d.insert("aftermathResolution".into(), preview);
+            }
         }
         if flow == "bottom-hand-card"
             && chooser

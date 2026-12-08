@@ -12,7 +12,7 @@ use super::{
     what_if::PriorityDraws,
 };
 use crate::model::{
-    ABILITIES, CardInstance, CardInstanceTeamPlayerDiscount, CardType, JsNumber, PendingChoice, PendingChoiceVisibility, PhaseName, ZoneName,
+    ABILITIES, CardInstance, CardInstanceTeamPlayerDiscount, CardType, PendingChoice, PendingChoiceVisibility, PhaseName, ZoneName,
 };
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -342,10 +342,7 @@ impl Engine {
             if ambassador.rotated || ambassador.neutralized || ambassador.neutralized_at_turn == Some(self.state.turn) {
                 continue;
             }
-            if actor != ambassador.controller_seat {
-                return Err(EngineError::Unsupported("teamPlayerSources: another seat's ambassador"));
-            }
-            if !self.can_rotate_card_for_cost(ambassador)? {
+            if !self.can_rotate_card(ambassador, actor, super::sponsor_sources::RotationPurpose::Cost)? {
                 continue;
             }
             let definition = self.def(ambassador)?;
@@ -385,9 +382,7 @@ impl Engine {
         for ability in ABILITIES {
             highest = highest.max(self.reader().current_ability(ambassador, &definition, ability)?);
         }
-        let amount = JsNumber(highest)
-            .to_safe_integer()
-            .ok_or(EngineError::Unsupported("declareTeamPlayer: a fractional ability"))?;
+        let amount = super::helpers::safe_integer(highest, "teamPlayerDiscount.amount")?;
         let ambassador_id = ambassador.id.clone();
         let host_generation = self.instance(&host_id)?.entry_generation;
         self.rotate_for_cost(&ambassador_id, actor)?;

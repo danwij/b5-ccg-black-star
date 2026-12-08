@@ -1,8 +1,6 @@
 //! The public previews the Action Round attaches to sponsorship and event options (gameplay spine,
 //! milestone 1). Every preview returns early (`undefined`) unless the offered card is one of a few
-//! named mechanisms. Each guard tests only those necessary conditions: it answers "no preview"
-//! when they fail, and `Unsupported` otherwise, since the preview itself builds a public what-if
-//! state that is not translated.
+//! named mechanisms.
 
 use super::{
     Engine,
@@ -16,10 +14,6 @@ use crate::model::{
 };
 use serde_json::{Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 impl Engine {
     // ts: Engine.publicDevelopmentQuoteSafe
     pub(crate) fn public_development_quote_safe(&self) -> bool {
@@ -28,32 +22,6 @@ impl Engine {
             .instances
             .values()
             .any(|card| card.face_down && self.in_play(card))
-    }
-
-    /// The previews of a sponsored card: each is absent unless the card is its mechanism.
-    pub(crate) fn sponsor_previews_guard(
-        &self,
-        _actor: &str,
-        source: &CardInstance,
-    ) -> EngineResult<()> {
-        if self.context.offers_only {
-            return Ok(());
-        }
-        let Some(behavior) = self.behavior(source)? else {
-            return Ok(());
-        };
-        if !self.public_development_quote_safe() {
-            return Ok(());
-        }
-        let id = behavior.id.as_str();
-        // assetOpportunityPreviews is attached by the callers (asset_previews.rs).
-        // fixedSupportPreviews
-        if id == "group.influential-lords" {
-            return unsupported("fixedSupportPreviews");
-        }
-        // eyeDevelopmentPreviews is attached by the callers (asset_previews.rs).
-        // weaponSuppressionPreviews is attached by the callers (weapon_suppression.rs).
-        Ok(())
     }
 
     // ts: Engine.boardDevelopmentPreview

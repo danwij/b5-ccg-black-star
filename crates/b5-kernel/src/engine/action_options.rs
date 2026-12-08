@@ -1817,7 +1817,6 @@ impl Engine {
                 discounted = Some(ambassador.id.clone());
             }
         }
-        self.sponsor_previews_guard(actor, card)?;
         let rotation = if faction_may {
             " No character rotates."
         } else {
@@ -1866,6 +1865,12 @@ impl Engine {
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("assetOpportunity".to_owned(), json!(assets));
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.fixed_support_previews(actor, card, None, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("fixedSupport".to_owned(), json!(quotes));
         }
         if !self.context.offers_only
             && let Some(quotes) = self.contextual_control_previews(actor, card, None)?

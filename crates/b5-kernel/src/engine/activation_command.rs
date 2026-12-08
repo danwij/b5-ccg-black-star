@@ -659,6 +659,11 @@ impl Engine {
                 .clone()
                 .unwrap_or_else(|| format!("Ability {}", index + 1));
             let mut option = json!({ "id": id, "label": label });
+            if let Some(quotes) = self.fixed_support_previews(actor, card, choice.choice_id.as_deref(), None)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("fixedSupport".to_owned(), json!(quotes));
+            }
             if let Some(recovery) = self.stephen_recovery_choices(actor, card, Some(choice), None)?
                 && let Some(fields) = option.as_object_mut()
             {
@@ -1192,6 +1197,11 @@ fields
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("assetOpportunity".to_owned(), json!(quotes));
+            }
+            if let Some(quotes) = self.fixed_support_previews(actor, card, activated.choice_id.as_deref(), Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("fixedSupport".to_owned(), json!(quotes));
             }
             if let Some(quotes) = self.contextual_control_previews(actor, card, Some(id))?
                 && let Some(fields) = option.as_object_mut()

@@ -1823,6 +1823,7 @@ impl Engine {
                     | "conversion-initiation-rotation"
                     | "replacement-discard-cost"
                     | "replacement-transfer"
+                    | "replacement-aftermaths"
                     | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
@@ -2637,6 +2638,9 @@ impl Engine {
         }
         if flow == Some("replacement-discard-cost") {
             return self.finish_replacement_discard(actor, pending, option_ids);
+        }
+        if flow == Some("replacement-aftermaths") {
+            return self.finish_replacement_aftermaths(actor, pending, option_ids);
         }
         if flow == Some("replacement-transfer") {
             return self.finish_replacement_transfer(actor, pending, option_ids);

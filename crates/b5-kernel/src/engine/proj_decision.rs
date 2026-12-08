@@ -19,7 +19,7 @@ fn nullish_string(value: Option<&Value>) -> EngineResult<String> {
 }
 
 /// `Number(text)` for the plain forms a command can carry: optional ASCII whitespace around
-/// decimal digits, or an empty string (0). Anything else is left to the TypeScript engine.
+/// decimal digits, or an empty string (0). The engine writes no other.
 fn js_number_text(text: &str) -> EngineResult<f64> {
     let trimmed = text.trim_matches(|c: char| matches!(c, ' ' | '\t' | '\n' | '\u{b}' | '\u{c}' | '\r'));
     if trimmed.is_empty() {
@@ -30,7 +30,7 @@ fn js_number_text(text: &str) -> EngineResult<f64> {
     {
         return Ok(number);
     }
-    Err(EngineError::Unsupported("Number() of a string other than decimal digits"))
+    Err(EngineError::Invariant("Number() of a string other than decimal digits"))
 }
 
 /// `Number(value)` for a loose JSON value; a missing value is `undefined`, which is NaN.
@@ -41,7 +41,7 @@ fn js_number(value: Option<&Value>) -> EngineResult<f64> {
         Some(Value::Bool(flag)) => f64::from(u8::from(*flag)),
         Some(Value::Number(number)) => number.as_f64().unwrap_or(f64::NAN),
         Some(Value::String(text)) => js_number_text(text)?,
-        Some(_) => return Err(EngineError::Unsupported("Number() of an array or object")),
+        Some(_) => return Err(EngineError::Invariant("Number() of an array or object")),
     })
 }
 
@@ -115,7 +115,7 @@ impl Engine {
         let mut inspected: BTreeMap<&str, &Value> = BTreeMap::new();
         for entry in entries {
             if !entry.is_object() {
-                return Err(EngineError::Unsupported("inspectionChoiceCards: entry that is not an object"));
+                return Err(EngineError::Invariant("inspectionChoiceCards: entry that is not an object"));
             }
             if let Some(Value::String(id)) = entry.get("id") {
                 inspected.insert(id.as_str(), entry);
@@ -186,12 +186,12 @@ impl Engine {
         let allocations: &[Value] = match pending.resume.get("allocations") {
             None | Some(Value::Null) => &[],
             Some(Value::Array(items)) => items,
-            Some(_) => return Err(EngineError::Unsupported("gestaltAllocationPreview: allocations that are not an array")),
+            Some(_) => return Err(EngineError::Invariant("gestaltAllocationPreview: allocations that are not an array")),
         };
         let mut allocated = 0.0;
         for allocation in allocations {
             if !allocation.is_object() {
-                return Err(EngineError::Unsupported("gestaltAllocationPreview: allocation that is not an object"));
+                return Err(EngineError::Invariant("gestaltAllocationPreview: allocation that is not an object"));
             }
             let id_matches = matches!(allocation.get("id"), Some(Value::String(id)) if *id == target.id);
             let generation_matches = matches!(
@@ -200,7 +200,7 @@ impl Engine {
             );
             if id_matches && generation_matches {
                 let Some(Value::Number(amount)) = allocation.get("amount") else {
-                    return Err(EngineError::Unsupported("gestaltAllocationPreview: a non-numeric allocated amount"));
+                    return Err(EngineError::Invariant("gestaltAllocationPreview: a non-numeric allocated amount"));
                 };
                 allocated += amount.as_f64().unwrap_or(f64::NAN);
             }

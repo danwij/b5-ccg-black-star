@@ -17,14 +17,6 @@ use crate::model::{
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
 }
@@ -153,10 +145,10 @@ impl Engine {
                 let mut oppose_total = 0.0;
                 for (option, _) in options {
                     let id = option.get("id").and_then(Value::as_str)
-                        .ok_or(EngineError::Unsupported("controlMeasure: a participation option without an ID"))?;
+                        .ok_or(EngineError::Invariant("controlMeasure: a participation option without an ID"))?;
                     let mut parts = id.split(':');
                     let (Some(role), Some(reference)) = (parts.next(), parts.next()) else {
-                        return Err(EngineError::Unsupported("controlMeasure: a malformed participation option"));
+                        return Err(EngineError::Invariant("controlMeasure: a malformed participation option"));
                     };
                     let value = option.get("participationStrength").and_then(Value::as_f64).unwrap_or(0.0);
                     if id.starts_with("support:") {
@@ -291,7 +283,7 @@ impl Engine {
             };
             let preview = match fleet {
                 Some(fleet) => self.lead_opportunity_preview(actor, source, fleet, &context)?,
-                None => return unsupported("actionOpportunityPreview: a lead without a fleet"),
+                None => return Err(EngineError::Invariant("actionOpportunityPreview: a lead without a fleet")),
             };
             quotes.push((id.clone(), preview));
         }
@@ -358,15 +350,20 @@ impl Engine {
     fn measure_imperial_activation(
         &self, actor: &str, source: &CardInstance,
     ) -> EngineResult<Option<Value>> {
-        let mut world = self.planning_world(actor)?;
-        let knowledge = self.imperial_quote_deck_knowledge(actor, &world)?;
-        let before = world.opportunity_power()?;
-        let paid = faction(&world.state, actor)?.applied_influence - faction(&world.state, actor)?.temporary_influence;
-        let baseline = world.imperial_filtering_cards(actor, &[])?;
-        let quote = self.measure_imperial_filter(
-            &mut world, actor, &source.id, &knowledge, &before, paid, &baseline, None, std::slice::from_ref(&source.id),
-        )?;
-        Ok(Some(json!(quote.into_iter().collect::<Vec<_>>())))
+        let mut initial = self.planning_world(actor)?;
+        let mut world = initial.what_if_world(actor);
+        let knowledge = self.imperial_quote_deck_knowledge(actor, &initial)?;
+        let before = initial.opportunity_power()?;
+        let paid = initial.paid_influence(actor)?;
+        let baseline = initial.imperial_filtering_cards(actor, &[])?;
+        let mut quotes = Vec::new();
+        world.replacement_followup_branches(actor, 1, &mut |settled, _| {
+            self.measure_imperial_filter(
+                settled, actor, &source.id, &knowledge, &before, paid, &baseline, None, std::slice::from_ref(&source.id),
+                &mut quotes,
+            )
+        })?;
+        Ok(Some(json!(quotes)))
     }
 
     // ts: Engine.handFilteringPreviews, recruitment branch only.
@@ -414,13 +411,12 @@ impl Engine {
         for (sponsor, rotations) in payments.into_iter().take(8) {
             let mut world = initial.clone();
             world.planned(|world| world.finish_sponsor_phased(actor, &source.id, &sponsor, actor, true))?;
-            guard(world.state.pending.is_some() || !world.state.resume_stack.is_empty()
-                || !world.state.response_queue.is_empty(), "handFilteringPreviews: a sponsorship follow-up branch")?;
-            if let Some(quote) = self.measure_imperial_filter(
-                &mut world, actor, &source.id, &knowledge, &before, paid, &baseline, Some(&sponsor), &rotations,
-            )? {
-                results.push(quote);
-            }
+            world.replacement_followup_branches(actor, 1, &mut |settled, _| {
+                self.measure_imperial_filter(
+                    settled, actor, &source.id, &knowledge, &before, paid, &baseline, Some(&sponsor), &rotations,
+                    &mut results,
+                )
+            })?;
         }
         Ok(results)
     }
@@ -429,23 +425,36 @@ impl Engine {
     fn measure_imperial_filter(
         &self, world: &mut Self, actor: &str, source: &str,
         knowledge: &crate::model::DeckKnowledge, before: &[PowerRow], paid: i64,
-        baseline: &[Value], sponsor: Option<&str>, rotations: &[String],
-    ) -> EngineResult<Option<Value>> {
+        baseline: &[Value], sponsor: Option<&str>, rotations: &[String], out: &mut Vec<Value>,
+    ) -> EngineResult<()> {
         let card = world.instance(source)?;
         let behavior = world.behavior(card)?;
         let Some(ability) = behavior.as_deref().and_then(|behavior| super::action_options::activated_of(behavior)).cloned() else {
-            return Ok(None);
+            return Ok(());
         };
         if !world.shared_activation_available(actor, card, &ability)? {
-            return Ok(None);
+            return Ok(());
         }
         world.context.imperial_filtering_source = Some(source.to_owned());
         world.planned(|world| world.finish_activate(actor, source, None, &ability, None))?;
         if world.context.imperial_filtering_amounts != Some((2.0, 3.0)) {
-            return Ok(None);
+            return Ok(());
         }
-        guard(world.state.pending.is_some() || !world.state.resume_stack.is_empty()
-            || !world.state.response_queue.is_empty(), "handFilteringPreviews: a follow-up branch")?;
+        world.replacement_followup_branches(actor, 1, &mut |done, _| {
+            out.extend(self.imperial_filter_quote(
+                done, actor, source, knowledge, before, paid, baseline, sponsor, rotations,
+            )?);
+            Ok(())
+        })
+    }
+
+    /// The quote of one settled world, unless the deck's remaining cards are not known well enough.
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
+    fn imperial_filter_quote(
+        &self, world: &mut Self, actor: &str, source: &str,
+        knowledge: &crate::model::DeckKnowledge, before: &[PowerRow], paid: i64,
+        baseline: &[Value], sponsor: Option<&str>, rotations: &[String],
+    ) -> EngineResult<Option<Value>> {
         let unsafe_draw = knowledge.total_cards < 2;
         let remaining = knowledge.remaining.as_ref().filter(|entries|
             knowledge.composition_exact && entries.len() <= 64
@@ -772,24 +781,16 @@ impl Engine {
                 }
             }
         }
-        guard(
-            !pairs.is_empty()
-                && self
-                    .state
-                    .attack_context
-                    .as_ref()
-                    .is_some_and(|context| context.captain_protection.is_some()),
-            "attackDamageProposal: captain protection",
-        )?;
         let mut threats = Vec::new();
         for (key, attacker, target, amount, ability) in pairs {
+            let protection = self.captain_protection(target);
             let packet = Packet {
                 attack: true,
-                amount,
+                amount: if protection.is_some_and(|protection| protection.prevent) { 0.0 } else { amount },
                 ability: Some(ability),
                 force_half: false,
                 was_attacked: true,
-                redirected: false,
+                redirected: protection.is_some_and(|protection| protection.redirected),
                 ignore_resistance: false,
                 reduction: 0.0,
                 allocated_amount: None,

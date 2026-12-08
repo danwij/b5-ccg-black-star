@@ -217,6 +217,7 @@ impl Engine {
         self.finish_lead(actor, character_id, fleet_id, alyt, None, ability)
     }
 
+    #[expect(clippy::too_many_arguments, reason = "one prompt body for the three lead questions")]
     fn prompt_lead_ability(
         &mut self,
         actor: &str,
