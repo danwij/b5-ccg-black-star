@@ -1117,11 +1117,7 @@ impl Engine {
                 return Err(EngineError::Rejected("Choose a ready fleet you control.".to_owned()));
             }
             self.rotate_for_cost(fleet_id, actor)?;
-            let race = faction(&self.state, actor)?.race.clone();
-            // ts: addRelation's civil war takes its source from the command context.
-            if actor != prior && race == faction(&self.state, &prior)?.race && !self.state.civil_war_races.contains(&race) {
-                return Err(EngineError::Unsupported("shadowAssaultWinChoice: a civil war"));
-            }
+            // A same-race capture starts a civil war; its unrest has no damage source here.
             self.declare_forced_war(actor, &prior, actor, "")?;
             let transfer = super::control_transfer::ControlTransfer {
                 until_end_of_turn: false,
