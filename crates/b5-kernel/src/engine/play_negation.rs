@@ -323,7 +323,7 @@ impl Engine {
 
     // ts: Engine.roundNegationRemaining
     /// With `lose`, what is left after the actor also loses two influence; -1 when it cannot.
-    fn round_negation_remaining(
+    pub(super) fn round_negation_remaining(
         &mut self,
         frame: &CardPlayWindow,
         actor: &str,
@@ -521,10 +521,14 @@ impl Engine {
             {
                 push("protected");
             }
-            guard(
-                event_window && contingency.and_then(|c| c.continuity_policy) == Some(ContinuityCardPolicy::Zog),
-                "playNegationOffers: zog",
-            )?;
+            if event_window
+                && contingency.and_then(|c| c.continuity_policy) == Some(ContinuityCardPolicy::Zog)
+                && self.omen_zog_ready(faction(&self.state, actor)?)?
+                && remaining >= self.agenda_round_fee(actor)?
+                && self.omen_zog_event_required(&frame.source_id)?
+            {
+                push("zog");
+            }
             let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref()
                 == Some(host.id.as_str());
             match contingency.and_then(|c| c.card_play_negation) {
@@ -688,6 +692,15 @@ impl Engine {
                 self.commit_declared_costs()?;
                 self.settle_negated_play()
             }
+            "zog" => {
+                let used = format!("{actor}|{}", self.def(self.instance(source)?)?.name);
+                if let Some(window) = self.state.card_play_window.as_mut() {
+                    window.used_names.push(used);
+                }
+                self.reveal_zog(source, vec![json!(frame.source_id), json!(frame.generation)])?;
+                self.commit_declared_costs()?;
+                self.settle_negated_play()
+            }
             "protected" => {
                 self.reveal_negation_source(actor, source)?;
                 self.remove_instance(source, ZoneName::Discard)?;
@@ -780,6 +793,13 @@ impl Engine {
                 "finishCardPlayNegation: another offer",
             )),
         }
+    }
+
+    // ts: Engine.omenZogEventRequired
+    fn omen_zog_event_required(&self, source_id: &str) -> EngineResult<bool> {
+        let definition = self.content.definition(&self.instance(source_id)?.definition_id);
+        Ok(self.definition_played_mark(definition, MarkName::Shadow)?
+            || self.definition_played_mark(definition, MarkName::Vorlon)?)
     }
 
     fn conspiracy_marks(&self, actor: &str) -> EngineResult<f64> {
