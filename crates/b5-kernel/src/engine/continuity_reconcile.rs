@@ -684,14 +684,48 @@ impl Engine {
         }
         self.reconcile_culture_unrest_floors()?;
         for source in self.continuity_source_ids(ContinuityCardPolicy::Government, true)? {
-            for conflict in &self.state.conflicts {
+            let mut index = 0;
+            while let Some(conflict) = self.state.conflicts.get(index) {
+                index += 1;
                 let key = format!("government:{}", conflict.id);
                 let counted =
                     counter(self.instance(&source)?, &key).is_some_and(|count| count != 0);
                 if conflict.status != ConflictStateStatus::Initiated || counted {
                     continue;
                 }
-                return Err(EngineError::Unsupported("government continuity"));
+                set_counter(self.instance_mut_by_id(&source)?, &key, 1)?;
+                let card = self.instance(&source)?;
+                let actor = match self.faction_enhancement_targets(card)?.into_iter().next() {
+                    Some(seat) => seat,
+                    None => card.controller_seat.clone(),
+                };
+                let conflict = at(&self.state.conflicts, index - 1, "a government conflict")?;
+                let mut fleet = false;
+                for controlled in self.state.instances.values() {
+                    if controlled.controller_seat == actor && self.in_play(controlled)
+                        && self.def(controlled)?.primary_type == crate::model::CardType::Fleet
+                    {
+                        fleet = true;
+                        break;
+                    }
+                }
+                if !conflict.war || !self.conflict_targets_controller(conflict, &actor)?
+                    || self.host_text_blanked(self.instance(&source)?)? || faction(&self.state, &actor)?.unrest > 2 || fleet
+                {
+                    continue;
+                }
+                let candidates = self.continuity_search_candidates(&actor, &source, "government")?;
+                if let Some(card) = self.deck(&actor).into_iter().find(|id| candidates.contains(id)) {
+                    self.enter_play_by(&card, ZoneName::Support, &actor, &actor, super::entry::EntryMethod::PutIntoPlay)?;
+                    let turn = self.state.turn;
+                    let card = self.instance_mut_by_id(&card)?;
+                    card.continuity_return = Some(Box::new(crate::model::CardInstanceContinuityReturn {
+                        generation: JsNumber(card.entry_generation as f64),
+                        turn: JsNumber(turn as f64),
+                        kind: crate::model::CardInstanceContinuityReturnKind::Government,
+                    }));
+                }
+                self.shuffle_owned_deck(&actor, "government-aid")?;
             }
         }
         for source in self.continuity_source_ids(ContinuityCardPolicy::Legacy, true)? {
@@ -709,9 +743,17 @@ impl Engine {
             if self.host_text_blanked(card)? {
                 continue;
             }
-            for _ in old..count {
-                if faction(&self.state, &card.controller_seat)?.applied_influence > 0 {
-                    return Err(EngineError::Unsupported("continuityRuleDecision"));
+            let controller = card.controller_seat.clone();
+            for n in old..count {
+                if faction(&self.state, &controller)?.applied_influence > 0 {
+                    let options = vec![serde_json::json!({"id": "decline", "label": "Do not restore influence"}),
+                        serde_json::json!({"id": "restore", "label": "Restore 1 applied influence"})];
+                    let parts = vec![serde_json::json!(n), serde_json::json!(self.state.turn)];
+                    let result = self.continuity_rule_decision(&controller, &source, "legacy-restore", parts, options, false)?;
+                    if result.as_deref() == Some("restore") {
+                        let op = super::helpers::literal(serde_json::json!({"op": "restoreAppliedInfluence", "amount": 1}))?;
+                        self.apply_ops(&controller, &source, &[op], &[])?;
+                    }
                 }
             }
         }
