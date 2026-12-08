@@ -932,6 +932,9 @@ pub(crate) enum Action {
     Oppose {
         initiator_seat: String,
     },
+    War {
+        affected_seats: Vec<String>,
+    },
     InitiateConflict {
         r#type: String,
         target_seats: Vec<String>,
@@ -946,6 +949,9 @@ fn breaches(contract_id: &str, clause: &MonitoredClause, action: &Action) -> Eng
     Ok(match (clause, action) {
         (MonitoredClause::NoOpposition(clause), Action::Oppose { initiator_seat }) => {
             *initiator_seat == clause.beneficiary_seat
+        }
+        (MonitoredClause::NoWar(clause), Action::War { affected_seats }) => {
+            affected_seats.contains(&clause.beneficiary_seat)
         }
         (
             MonitoredClause::NoTargetedConflict(clause),

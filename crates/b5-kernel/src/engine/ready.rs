@@ -1720,19 +1720,45 @@ impl Engine {
         let due = |payment: &crate::model::ReadyPayments| {
             payment.turn == turn && payment.timing == timing
         };
-        for payment in payments.iter().filter(|payment| due(payment)) {
+        let (due, rest): (Vec<_>, Vec<_>) = payments.into_iter().partition(|payment| due(payment));
+        self.state.ready_payments = Some(rest.into_iter().filter(|payment| payment.turn >= turn).collect());
+        for payment in due {
             let recipient = faction(&self.state, &payment.seat_id)?;
-            guard(
-                !recipient.eliminated && !self.reaction_ready_skip(&recipient.seat_id),
-                "collectReadyPayments",
-            )?;
+            if recipient.eliminated || self.reaction_ready_skip(&recipient.seat_id) {
+                continue;
+            }
+            let per_mark = match payment.per_mark {
+                Some(mark) => self.faction_mark_total(recipient, mark)?,
+                None => 1.0,
+            };
+            let per_free_trade = if payment.per_free_trade == Some(true) {
+                let mut count = 0.0;
+                for relation in &self.state.relations {
+                    if relation.parties.contains(&payment.seat_id) && self.reader().active_free_trade(relation)? {
+                        count += 1.0;
+                    }
+                }
+                count
+            } else {
+                1.0
+            };
+            let amount = payment.amount as f64 * per_mark * per_free_trade;
+            let start = self.state.operations.len();
+            let prior = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let op = literal(json!({"op": "forceApplyInfluence", "basis": "fixed", "amount": amount}))?;
+            let result = self.apply_ops(&payment.seat_id, &payment.source_id, &[op], &[format!("seat:{}", payment.seat_id)]);
+            self.context.recording_event_effects = prior;
+            result?;
+            let added: Vec<String> = self.state.operations.iter().skip(start).map(|op| op.id.clone()).collect();
+            if let Some(parent) = self
+                .state
+                .event_plays
+                .iter_mut()
+                .find(|play| play.operation_ids.contains(&payment.operation_id))
+            {
+                parent.operation_ids.extend(added);
+            }
         }
-        self.state.ready_payments = Some(
-            payments
-                .into_iter()
-                .filter(|payment| !due(payment) && payment.turn >= turn)
-                .collect(),
-        );
         Ok(())
     }
 
@@ -2179,47 +2205,182 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.readyHealingSpec
+    fn ready_healing_spec(&self, source: &CardInstance) -> EngineResult<Option<(f64, f64, bool)>> {
+        let Some(behavior) = self.behavior(source)? else {
+            return Ok(None);
+        };
+        let own = behavior.character.as_ref().and_then(|c| c.ready_healing.as_ref());
+        let spec = behavior
+            .aftermath
+            .as_ref()
+            .and_then(|a| a.ready_healing.as_ref())
+            .or(own)
+            .map(|spec| (spec.normal.0, spec.severe.0, own.is_some()));
+        Ok(spec)
+    }
+
+    // ts: Engine.readyHealingTarget
+    fn ready_healing_target(&self, source: &CardInstance) -> EngineResult<Option<String>> {
+        let own = self
+            .behavior(source)?
+            .is_some_and(|b| b.character.as_ref().is_some_and(|c| c.ready_healing.is_some()));
+        Ok(if own { Some(source.id.clone()) } else { source.attached_to.clone() })
+    }
+
     // ts: Engine.beginReadyHealing
-    /// A source of Ready healing that chooses an amount is not translated.
     pub(crate) fn begin_ready_healing(&mut self) -> EngineResult<()> {
-        let rounds = self.state.ready_rounds;
+        let round = self.state.ready_rounds;
+        let mut queue = Vec::new();
         for source in self.state.instances.values() {
             if self.reaction_card_ready_skip(source)
                 || !self.in_play(source)
-                || source.ready_healing_round == Some(rounds)
+                || self.host_text_blanked(source)?
+                || self.ready_healing_spec(source)?.is_none()
+                || source.ready_healing_round == Some(round)
             {
                 continue;
             }
-            let Some(behavior) = self.behavior(source)? else {
+            let Some(target) = self
+                .ready_healing_target(source)?
+                .and_then(|id| self.state.instances.get(&id))
+                .filter(|target| self.in_play(target))
+            else {
                 continue;
             };
-            let own = behavior
-                .character
-                .as_ref()
-                .is_some_and(|c| c.ready_healing.is_some());
-            if !own
-                && !behavior
-                    .aftermath
-                    .as_ref()
-                    .is_some_and(|a| a.ready_healing.is_some())
-            {
+            queue.push(crate::model::ReadyHealingQueue {
+                source_id: source.id.clone(),
+                generation: source.entry_generation,
+                target_id: target.id.clone(),
+                target_generation: target.entry_generation,
+                actor: source.controller_seat.clone(),
+                round,
+            });
+        }
+        self.state.ready_healing_queue = Some(queue);
+        self.prompt_ready_healing()
+    }
+
+    // ts: Engine.promptReadyHealing
+    fn prompt_ready_healing(&mut self) -> EngineResult<()> {
+        while let Some(entry) = self.state.ready_healing_queue.as_ref().and_then(|queue| queue.first()).cloned() {
+            let source = self.state.instances.get(&entry.source_id);
+            let target = self.state.instances.get(&entry.target_id);
+            let live = match (source, target) {
+                (Some(source), Some(target)) => match self.ready_healing_spec(source)? {
+                    Some(spec)
+                        if self.in_play(source)
+                            && self.in_play(target)
+                            && source.entry_generation == entry.generation
+                            && target.entry_generation == entry.target_generation
+                            && self.ready_healing_target(source)?.as_deref() == Some(target.id.as_str())
+                            && !self.host_text_blanked(source)? =>
+                    {
+                        Some((spec, target.normal_damage, target.severe_damage, self.def(target)?.name.clone()))
+                    }
+                    _ => None,
+                },
+                _ => None,
+            };
+            let Some(((normal, severe, own), normal_damage, severe_damage, target_name)) = live else {
+                if let Some(queue) = self.state.ready_healing_queue.as_mut() {
+                    queue.remove(0);
+                }
                 continue;
+            };
+            self.instance_mut(&entry.source_id)?.ready_healing_round = Some(entry.round);
+            let normal_max = safe_integer(normal.min(normal_damage as f64), "Ready healing")?;
+            let severe_max = safe_integer(severe.min(severe_damage as f64), "Ready healing")?;
+            let mut options = vec![json!({"id": "none", "label": "Remove no damage"})];
+            for amount in 1..=normal_max {
+                options.push(json!({"id": format!("normal:{amount}"), "label": format!("Remove {amount} normal damage")}));
             }
-            let target = if own {
-                Some(source.id.as_str())
-            } else {
-                source.attached_to.as_deref()
-            };
-            guard(
-                !self.host_text_blanked(source)?
-                    && target
-                        .and_then(|target| self.state.instances.get(target))
-                        .is_some_and(|target| self.in_play(target)),
-                "promptReadyHealing",
-            )?;
+            for amount in 1..=severe_max {
+                options.push(json!({"id": format!("severe:{amount}"), "label": format!("Remove {amount} severe damage")}));
+            }
+            if own {
+                let full = [format!("normal:{normal_max}"), format!("severe:{severe_max}")];
+                let available: Vec<Value> = options
+                    .iter()
+                    .filter(|option| {
+                        option.get("id").and_then(Value::as_str).is_some_and(|id| id != "none" && full.iter().any(|f| f == id))
+                    })
+                    .cloned()
+                    .collect();
+                if !available.is_empty() {
+                    options = available;
+                }
+            }
+            let choice = self.choice(json!({
+                "chooserSeat": entry.actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": format!("Choose Ready-round healing for {target_name}."),
+                "publicPrompt": format!("{} is choosing Ready-round healing.", self.name(&entry.actor)),
+                "options": options, "min": 1, "max": 1,
+            }), literal(json!({
+                "flow": "ready-healing", "sourceId": entry.source_id, "generation": entry.generation,
+                "targetId": entry.target_id, "targetGeneration": entry.target_generation, "round": entry.round,
+            }))?)?;
+            self.prompt(choice);
+            return Ok(());
         }
         self.state.ready_healing_queue = None;
         self.finish_ready_benefits()
+    }
+
+    // ts: Engine.finishReadyHealing
+    pub(crate) fn finish_ready_healing(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let entry = self.state.ready_healing_queue.as_ref().and_then(|queue| queue.first()).cloned();
+        let read = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source_id, target_id) = (read("sourceId"), read("targetId"));
+        let Some(entry) = entry.filter(|entry| entry.source_id == source_id && entry.actor == actor) else {
+            return Err(EngineError::Rejected("That Ready healing choice changed.".to_owned()));
+        };
+        let source = self.state.instances.get(&source_id);
+        let target = self.state.instances.get(&target_id);
+        if option == "none"
+            && let (Some(source), Some(target)) = (source, target)
+            && self.behavior(source)?.is_some_and(|b| b.character.as_ref().is_some_and(|c| c.ready_healing.is_some()))
+            && target.normal_damage + target.severe_damage > 0
+        {
+            return Err(EngineError::Rejected("This character must remove available damage.".to_owned()));
+        }
+        if option != "none" {
+            let changed = || EngineError::Rejected("That Ready healing entry changed.".to_owned());
+            let (Some(source), Some(target)) = (source, target) else {
+                return Err(changed());
+            };
+            let Some((normal, severe, _)) = self.ready_healing_spec(source)? else {
+                return Err(changed());
+            };
+            if source.controller_seat != actor
+                || source.entry_generation != entry.generation
+                || target.entry_generation != entry.target_generation
+                || self.ready_healing_target(source)?.as_deref() != Some(target.id.as_str())
+                || !self.in_play(source)
+                || !self.in_play(target)
+                || self.host_text_blanked(source)?
+            {
+                return Err(changed());
+            }
+            let (kind, value) = option.split_once(':').unwrap_or((option, ""));
+            let amount = value.parse::<i64>().ok();
+            let limit = match kind {
+                "normal" => Some(normal.min(target.normal_damage as f64)),
+                "severe" => Some(severe.min(target.severe_damage as f64)),
+                _ => None,
+            };
+            let Some((amount, _)) = amount.zip(limit).filter(|(amount, limit)| *amount >= 1 && *amount as f64 <= *limit) else {
+                return Err(EngineError::Rejected("Choose an available healing amount.".to_owned()));
+            };
+            let op = literal(json!({"op": "removeDamage", "kind": kind, "amount": amount}))?;
+            self.apply_ops(actor, &source_id, &[op], &[target_id])?;
+        }
+        if let Some(queue) = self.state.ready_healing_queue.as_mut()
+            && !queue.is_empty()
+        {
+            queue.remove(0);
+        }
+        self.prompt_ready_healing()
     }
 
     // ts: Engine.finishReadyBenefits

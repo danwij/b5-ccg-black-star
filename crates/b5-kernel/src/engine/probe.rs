@@ -34,10 +34,16 @@ pub const METHODS: &[&str] = &[
     "actionBanned",
     "actionDutyAnswer",
     "actionOpportunityControlMeasure",
+    "agendaDeclarationCost",
     "coordinatedFireMeasure",
     "coordinatedFirePreviews",
     "coordinatedOptions",
+    "draalTarget",
     "drawServiceOptions",
+    "fleetRecoveryPlans",
+    "foreignCharacterActions",
+    "leadersWorldCitizenPermission",
+    "mageRecoveryCards",
     "reactionCardBudget",
     "readyActionControlPreviews",
     "actionOpportunityOptions",
@@ -263,6 +269,8 @@ pub const METHODS: &[&str] = &[
     "abilityTradeCharacters",
     "aidEntryFee",
     "applyFleetSevereToLeaders",
+    "reconcileSourceAllowances",
+    "restoreRaceStatPlans",
     "sameRoleProtection",
     "factionEnhancementTargets",
     "fatherAgendas",
@@ -287,9 +295,11 @@ pub const METHODS: &[&str] = &[
     "nightwatchMajority",
     "findFocusLegal",
     "effectUntargetable",
+    "tacticalEventPlans",
     "transformerSearchUsed",
     "shadowMarksInPlay",
     "friendlessAgendaTarget",
+    "typedSponsorshipMatches",
     "vipConflictLegal",
     "foreignEnhancementTarget",
     "sheridanHistorySatisfied",
@@ -896,6 +906,24 @@ fn mutate<T: Serialize>(
         result: serde_json::to_value(result).map_err(ProbeError::Result)?,
         state: serde_json::value::to_raw_value(&copy.state).map_err(ProbeError::Result)?,
     })
+}
+
+/// A fixture `engineFlag` step: TypeScript assigns the engine's private context field. `false` for a
+/// field or value shape without a context counterpart here.
+#[doc(hidden)]
+pub fn set_fixture_flag(engine: &mut Engine, name: &str, value: &Value) -> bool {
+    let undefined = value.is_null() || value.get("$undefined") == Some(&Value::Bool(true));
+    let context = &mut engine.context;
+    match (name, value) {
+        ("recordingEventEffects", Value::Bool(flag)) => context.recording_event_effects = *flag,
+        ("bypassDamageProtection", Value::Bool(flag)) => context.bypass_damage_protection = *flag,
+        ("conflictRewardContextId", Value::String(id)) => context.conflict_reward_context_id = Some(id.clone()),
+        ("conflictRewardContextId", _) if undefined => context.conflict_reward_context_id = None,
+        ("currentSourceActionId", Value::String(id)) => context.current_source_action_id = Some(id.clone()),
+        ("currentSourceActionId", _) if undefined => context.current_source_action_id = None,
+        _ => return false,
+    }
+    true
 }
 
 /// Apply the stats helper to a faction during fixture execution, without payment policy or receipts.
@@ -2918,7 +2946,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             use crate::model::OperationKind;
 
             if !engine.state.operations.iter().find(|op| op.id == id).is_some_and(|op| {
-                if matches!(op.kind, OperationKind::RestrictedRestoration | OperationKind::ReadySkip) {
+                if matches!(op.kind, OperationKind::RestrictedRestoration | OperationKind::ReadySkip
+                    | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence)
+                {
                     return true;
                 }
                 if op.kind == OperationKind::ParticipationEffect
@@ -3061,13 +3091,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             &engine.state, arguments.conflict_value(0)?.as_ref(), arguments.text(1)?,
         )?),
         "stats.hasCharacterTrait" => {
-            let card = arguments.card(0)?;
             let definition: CardDefinition = arguments.parsed(1)?;
-            json(engine.reader().has_static_character_trait(
-                card,
-                &definition,
-                arguments.text(2)?,
-            ))
+            let r#trait = arguments.text(2)?;
+            // A fourth argument `true` passes the live state and catalog; a null card is `undefined`.
+            let card = match args.first() {
+                None | Some(Value::Null) => None,
+                Some(_) => Some(arguments.card(0)?),
+            };
+            match (card, args.get(3) == Some(&Value::Bool(true))) {
+                (Some(card), false) => json(engine.reader().has_static_character_trait(card, &definition, r#trait)),
+                (card, _) => json(engine.reader().has_character_trait(card, &definition, r#trait)?),
+            }
         }
         "conflictCanLoseInfluence" => {
             let conflict = arguments.conflict_value(0)?;
@@ -3284,8 +3318,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             let card = arguments.card(0)?;
             let recipient = &arguments.seat(1)?.seat_id;
-            if !args.get(2).and_then(Value::as_object).is_some_and(serde_json::Map::is_empty) {
-                return Err(arguments.error(2, "expected empty ordinary transfer options"));
+            let options = args.get(2).and_then(Value::as_object)
+                .ok_or_else(|| arguments.error(2, "expected transfer options"))?;
+            if options.keys().any(|key| !["until", "asLocationCapture", "captureMethod", "conflict"].contains(&key.as_str())) {
+                return Err(arguments.error(2, "unknown transfer option"));
+            }
+            if options.get("asLocationCapture") == Some(&Value::Bool(true)) {
+                return Err(EngineError::Unsupported("transferControl: a location capture").into());
+            }
+            // `opts.until ?? "permanent"`.
+            if options.get("until").is_some_and(|until| until != "permanent") {
+                return Err(EngineError::Unsupported("transferControl: an end-of-turn transfer").into());
             }
             mutate(engine, |copy| copy.transfer_ordinary_character(&card.id, recipient))
         }
@@ -4415,8 +4458,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.control_measure(actor, false))
         }
         "reactionCardBudget" if (1..=2).contains(&args.len()) => {
-            let card = if args.len() == 2 { Some(arguments.card(1)?) } else { None };
-            json(JsNumber(engine.reaction_card_budget(arguments.text(0)?, card)?))
+            let card = if args.len() == 2 { Some(arguments.card_value(1)?) } else { None };
+            json(JsNumber(engine.reaction_card_budget(arguments.text(0)?, card.as_deref())?))
         }
         "actionOpportunityOptions" => {
             let actor = arguments.text(0)?;
@@ -4436,10 +4479,69 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .map(|context| context.conflict_id.as_str());
             json(JsNumber(engine.monk_attack_damage_resist(arguments.card(0)?, conflict_id, true, None)?))
         }
+        "reconcileSourceAllowances" if args.is_empty() => mutate(engine, Engine::reconcile_source_allowances),
+        "agendaDeclarationCost" if args.len() == 1 => {
+            json(JsNumber(engine.agenda_declaration_cost(arguments.card(0)?)?))
+        }
+        "leadersWorldCitizenPermission" if args.len() == 1 => json(engine.citizen_permission(arguments.card(0)?)?),
+        // `{id, source, target}` with the card records, as TypeScript returns them.
+        "fleetRecoveryPlans" if args.len() == 1 => {
+            let mut plans = Vec::new();
+            for plan in engine.fleet_recovery_plans(arguments.text(0)?)? {
+                plans.push(serde_json::json!({
+                    "id": plan.id,
+                    "source": engine.instance(&plan.source)?,
+                    "target": engine.instance(&plan.target)?,
+                }));
+            }
+            json(plans)
+        }
+        // `tacticalEventPlans(actor, source, kind, paid = false)`.
+        "tacticalEventPlans" if (3..=4).contains(&args.len()) => {
+            let paid = match args.get(3) {
+                None | Some(Value::Null) => false,
+                Some(value) if value.get("$undefined") == Some(&Value::Bool(true)) => false,
+                Some(_) => arguments.parsed(3)?,
+            };
+            json(engine.tactical_event_plans(arguments.text(0)?, arguments.card(1)?, arguments.parsed(2)?, paid)?)
+        }
+        "draalTarget" if args.len() == 1 => json(engine.draal_target(arguments.card(0)?)?),
+        "foreignCharacterActions" if args.len() == 1 => {
+            let actor = arguments.text(0)?;
+            mutate(engine, |copy| copy.foreign_character_actions(actor))
+        }
+        // TypeScript returns the discarded card records.
+        "mageRecoveryCards" if args.len() == 1 => {
+            let mut cards = Vec::new();
+            for id in engine.mage_recovery_cards(arguments.text(0)?)? {
+                cards.push(engine.instance(&id)?);
+            }
+            json(cards)
+        }
+        "typedSponsorshipMatches" if args.len() == 2 => {
+            let definition: CardDefinition = arguments.parsed(0)?;
+            let grant: crate::model::FactionStateTypedSponsorshipDiscounts = arguments.parsed(1)?;
+            json(super::sponsor_discounts::typed_sponsorship_matches(&definition, &grant))
+        }
+        // `{id, label, source, kind, key, before}` with the source card record.
+        "restoreRaceStatPlans" if args.len() == 1 => {
+            let mut plans = Vec::new();
+            for plan in engine.restore_race_stat_plans(arguments.text(0)?)? {
+                plans.push(serde_json::json!({
+                    "id": plan.id,
+                    "label": plan.label,
+                    "source": engine.instance(&plan.source)?,
+                    "kind": plan.kind,
+                    "key": plan.key,
+                    "before": plan.before,
+                }));
+            }
+            json(plans)
+        }
         "motivePayments" => json(engine.probe_motive_payments(arguments.text(0)?)?),
         "participationTextAllows" | "participationTextAllowsUncached" => json(engine.participation_text_allows(
             arguments.card(0)?,
-            arguments.conflict(1)?,
+            &*arguments.conflict_value(1)?,
             match args.get(2) {
                 None => false,
                 Some(Value::Object(fields))

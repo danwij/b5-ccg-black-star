@@ -536,13 +536,19 @@ impl Engine {
         {
             return Ok(false);
         }
-        self.any_in_play(|card, behavior| {
-            !card.neutralized
-                && behavior
-                    .enhancement
-                    .as_ref()
-                    .is_some_and(|e| truthy(e.lost_aftermath_at_max_unrest))
-        })
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !source.neutralized
+                && self
+                    .behavior(source)?
+                    .and_then(|b| b.enhancement.as_ref()?.lost_aftermath_at_max_unrest)
+                    .unwrap_or(false)
+                && !self.host_text_blanked(source)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     fn lost_aftermath_expectation(

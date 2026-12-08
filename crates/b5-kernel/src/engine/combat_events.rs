@@ -133,7 +133,7 @@ impl Engine {
     // ts: Engine.setTension
     /// `causer` is the seat given, or the controller of the effect's source. Without one,
     /// TypeScript falls back to the damage source's controller, which is not tracked here, so
-    /// a raise with a tension-discard source in play is refused.
+    /// a raise without a causer and with a tension-discard source in play is refused.
     pub(crate) fn set_tension(
         &mut self,
         key: &str,
@@ -173,6 +173,8 @@ impl Engine {
             None => true,
         };
         if proposed > before && raises_by_causer {
+            // ts: Engine.pressureSources("tensionDiscard")
+            let mut sources = Vec::new();
             for source in self.state.instances.values() {
                 if self.in_play(source)
                     && self.behavior(source)?.is_some_and(|b| {
@@ -182,7 +184,16 @@ impl Engine {
                     })
                     && !self.host_text_blanked(source)?
                 {
-                    return unsupported("setTension: a tension discard");
+                    sources.push(source.id.clone());
+                }
+            }
+            if !sources.is_empty() {
+                let Some(causer) = causer else {
+                    return unsupported("setTension: a tension discard without a causer");
+                };
+                let queue = self.state.tension_discards.get_or_insert_with(Vec::new);
+                for source_id in sources {
+                    queue.push(crate::model::JupharDraws { actor: causer.to_owned(), source_id });
                 }
             }
         }
