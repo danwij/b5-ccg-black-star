@@ -168,6 +168,7 @@ mod pump;
 mod queries;
 mod raid_search;
 mod recovery_services;
+mod entry_prompts;
 mod random;
 mod ratings;
 mod ready;

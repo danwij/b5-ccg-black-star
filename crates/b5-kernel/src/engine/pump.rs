@@ -843,27 +843,8 @@ impl Engine {
         if self.prompt_zathras_return()? {
             return Ok(true);
         }
-        // ts: promptJupharDraw, promptZathrasEntryTransfer, promptEntryMarkPurge
-        if (self.pending_flow() != Some("juphar-draw")
-                && self
-                    .state
-                    .juphar_draws
-                    .as_ref()
-                    .is_some_and(|q| !q.is_empty()))
-            || (self.pending_flow() != Some("zathras-entry-transfer")
-                && self
-                    .state
-                    .zathras_entry_transfers
-                    .as_ref()
-                    .is_some_and(|q| !q.is_empty()))
-            || (self.pending_flow() != Some("entry-mark-purge")
-                && self
-                    .state
-                    .entry_mark_purges
-                    .as_ref()
-                    .is_some_and(|q| !q.is_empty()))
-        {
-            return unsupported("Zathras, Juphar and entry mark prompts");
+        if self.prompt_juphar_draw()? || self.prompt_zathras_entry_transfer()? || self.prompt_entry_mark_purge()? {
+            return Ok(true);
         }
         self.record_babylon_milestone()?;
         self.pump_rating_reconciles()?;
