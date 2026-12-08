@@ -1809,7 +1809,7 @@ impl Engine {
             },
         )?;
         if cost > 0.0 && self.begin_relaxation_awards(actor)? {
-            return self.continue_relaxation_awards();
+            return self.continue_draw_awards();
         }
         self.offer_buy(actor)
     }
@@ -1849,13 +1849,10 @@ impl Engine {
         Ok(true)
     }
 
-    fn continue_relaxation_awards(&mut self) -> EngineResult<()> {
+    // ts: Engine.continueDrawAwards
+    pub(crate) fn continue_draw_awards(&mut self) -> EngineResult<()> {
         use crate::model::DrawAwardsAfter;
         let Some(mut frame) = self.state.draw_awards.take() else { return Ok(()); };
-        guard(
-            !matches!(frame.after, DrawAwardsAfter::Buy | DrawAwardsAfter::Action),
-            "continueDrawAwards: another draw continuation",
-        )?;
         while !frame.queue.is_empty() {
             let award = frame.queue.remove(0);
             let actor = award.seat_id.as_str();
@@ -1919,10 +1916,91 @@ impl Engine {
             self.prompt(choice);
             return Ok(());
         }
-        if frame.after == DrawAwardsAfter::Action {
-            return self.after_action(&frame.return_seat, true);
+        match frame.after {
+            DrawAwardsAfter::Action => self.after_action(&frame.return_seat, true),
+            DrawAwardsAfter::Buy => self.offer_buy(&frame.return_seat),
+            DrawAwardsAfter::Event => Ok(()),
+            DrawAwardsAfter::Knowledge => {
+                let conflict = frame.conflict_id.filter(|id| self.state.conflicts.iter().any(|conflict| conflict.id == *id));
+                match conflict {
+                    Some(id) => self.begin_knowledge_discard(&id, whole(frame.discard_count.map_or(0.0, |count| count.0))?),
+                    None => Ok(()),
+                }
+            }
         }
-        self.offer_buy(&frame.return_seat)
+    }
+
+    // ts: Engine.beginKnowledgeDiscard
+    pub(crate) fn begin_knowledge_discard(&mut self, conflict_id: &str, count: i64) -> EngineResult<()> {
+        let conflict = self.conflict(conflict_id)?;
+        let actor = conflict.initiator_seat.clone();
+        let source = conflict.card_instance_id.clone()
+            .or_else(|| conflict.printed_source.as_ref().map(|printed| printed.id.clone()));
+        let cards = self.hand(&actor)?;
+        let amount = count.min(cards.len() as i64);
+        if amount == 0 {
+            return self.continue_resolved_conflict(conflict_id);
+        }
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in cards {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!({"generation": card.entry_generation, "key": card.secret_key}));
+        }
+        let mut partial = json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "chooser",
+            "prompt": format!("Choose {amount} hand cards to discard."),
+            "publicPrompt": format!("{} is discarding after Seeking Knowledge.", self.name(&actor)),
+            "options": options, "min": amount, "max": amount,
+        });
+        if let Some(source) = source {
+            partial["questionSourceId"] = json!(source);
+        }
+        let choice = self.choice(partial, literal(json!({
+            "flow": "knowledge-discard", "conflictId": conflict_id, "count": amount, "entries": entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishKnowledgeDiscard
+    pub(super) fn finish_knowledge_discard(
+        &mut self, actor: &str, pending: &PendingChoice, ids: &[String],
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let conflict_id = resume.get("conflictId").and_then(Value::as_str).unwrap_or_default();
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id && conflict.initiator_seat == actor);
+        let current = |id: &String| {
+            let entry = resume.get("entries").and_then(|entries| entries.get(id));
+            self.state.instances.get(id).zip(entry).is_some_and(|(card, entry)| {
+                card.zone == ZoneName::Hand
+                    && self.zone_seat(card) == actor
+                    && entry.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                    && entry.get("key") == Some(&json!(card.secret_key))
+            })
+        };
+        let required = resume.get("count").and_then(Value::as_u64) == Some(ids.len() as u64)
+            && ids.iter().enumerate().all(|(index, id)| !ids[..index].contains(id) && current(id));
+        let Some(conflict) = conflict.filter(|_| required) else {
+            return Err(EngineError::Rejected("Choose the required current hand cards.".to_owned()));
+        };
+        let source = conflict.printed_source.as_ref().map(|printed| printed.id.clone());
+        self.with_conflict_benefit(conflict_id, |engine| engine.with_discard_batch(|engine| {
+            for id in ids {
+                let mut record = json!({
+                    "kind": "handDiscard", "seatId": actor, "amount": 1, "targetInstanceId": id,
+                    "targetEntryGeneration": engine.instance(id)?.entry_generation,
+                });
+                if let Some(source) = &source {
+                    record["sourceInstanceId"] = json!(source);
+                }
+                engine.record_benefit(record)?;
+                engine.move_zone(id, ZoneName::Discard)?;
+                engine.instance_mut(id)?.face_down = false;
+            }
+            Ok(())
+        }))?;
+        self.continue_resolved_conflict(conflict_id)
     }
 
     // ts: Engine.beginGlobalDraw
@@ -1993,7 +2071,7 @@ impl Engine {
             conflict_id: None,
             discard_count: None,
         });
-        self.continue_relaxation_awards()
+        self.continue_draw_awards()
     }
 
     pub(super) fn finish_relaxation_award_exhaustion(&mut self, actor: &str, target: &str) -> EngineResult<()> {
@@ -2005,7 +2083,7 @@ impl Engine {
             return Err(EngineError::Rejected("Choose a current non-ambassador Inner Circle character.".to_owned()));
         }
         self.remove_instance(target, ZoneName::Discard)?;
-        self.continue_relaxation_awards()
+        self.continue_draw_awards()
     }
 
     // ts: Engine.nextDrawSeat

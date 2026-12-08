@@ -1366,7 +1366,13 @@ impl Engine {
         if self.offer_not_dead_yet_recycle()? {
             return Ok(());
         }
-        guard(waiting(&self.state.enhancement_draw_queue), "continueDrawAwards")?;
+        if let Some(queue) = self.state.enhancement_draw_queue.take_if(|queue| !queue.is_empty()) {
+            self.state.draw_awards = Some(crate::model::DrawAwards {
+                queue, return_seat: actor.to_owned(), after: crate::model::DrawAwardsAfter::Action,
+                conflict_id: None, discard_count: None,
+            });
+            return self.continue_draw_awards();
+        }
         self.state.ongoing_consents = None;
         self.state.media_permissions = None;
         self.state.vorlon_dream_payment = None;

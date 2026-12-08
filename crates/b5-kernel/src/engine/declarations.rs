@@ -2074,6 +2074,7 @@ impl Engine {
                     | "drawn-discard"
                     | "event-draw-exhaustion"
                     | "draw-award-exhaustion"
+                    | "knowledge-discard"
                     | "bottom-hand-card"
                     | "follow-discard"
                     | "follow-hand-player"
@@ -3016,6 +3017,9 @@ impl Engine {
         }
         if flow == Some("activate-target") {
             return self.finish_activation_target(actor, &option, pending);
+        }
+        if flow == Some("knowledge-discard") {
+            return self.finish_knowledge_discard(actor, pending, option_ids);
         }
         if flow == Some("draw-award-exhaustion") {
             return self.finish_relaxation_award_exhaustion(actor, &option);

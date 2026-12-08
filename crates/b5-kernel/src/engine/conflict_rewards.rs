@@ -456,7 +456,12 @@ impl Engine {
         let op = |value: Value| -> EngineResult<EffectOp> { literal(value) };
         match printed.kind {
             Kind::Knowledge if won && margin.max(0).div_euclid(10) > 0 => {
-                return Err(EngineError::Unsupported("applyConflictCardRewards: a Knowledge draw award"));
+                let count = margin.div_euclid(10);
+                self.state.draw_awards = Some(literal(json!({
+                    "queue": [{"seatId": actor, "count": count, "sourceId": source, "generation": printed.generation}],
+                    "returnSeat": actor, "after": "knowledge", "conflictId": id, "discardCount": count,
+                }))?);
+                self.continue_draw_awards()?;
             }
             Kind::Arthur if won => {
                 self.apply_ops(&actor, &source, &[op(json!({"op": "drawCards", "amount": 1}))?], &[])?;
