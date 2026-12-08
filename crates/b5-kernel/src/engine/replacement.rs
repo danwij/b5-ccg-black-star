@@ -222,34 +222,23 @@ impl Engine {
         Ok(others as f64 >= required)
     }
 
-    fn supported_named_replacement(
-        target: &CardInstance,
-        replacement: &CardInstance,
-        behavior_id: &str,
-    ) -> bool {
-        behavior_id == "character.citizen-gkar"
-            || (target.controller_seat == replacement.owner_seat
-                && (behavior_id == "character.emperor-mollari-ii"
-                    || (behavior_id == "character.john-sheridan" && target.definition_id == "owner:198")))
+    /// `replaceForeignNamed`: the hand owner pays, whoever controls the target.
+    fn replaces_foreign_named(&self, replacement: &CardInstance) -> EngineResult<bool> {
+        Ok(self.behavior(replacement)?
+            .is_some_and(|b| b.character.as_ref().is_some_and(|c| yes(c.replace_foreign_named))))
     }
 
     // ts: Engine.replacementInfluenceCost
-    /// Citizen G'Kar is paid for by its hand owner even when the target has another controller.
     pub(crate) fn replacement_influence_cost(
         &self,
         target: &CardInstance,
         replacement: &CardInstance,
     ) -> EngineResult<f64> {
-        let behavior = self.behavior(replacement)?;
-        let citizen = behavior.as_ref().is_some_and(|b| b.id == "character.citizen-gkar");
-        guard(
-            behavior.as_ref().is_some_and(|b| {
-                b.character.as_ref().is_some_and(|c| c.replace_foreign_named.is_some())
-                    && !Self::supported_named_replacement(target, replacement, &b.id)
-            }),
-            "replacementInfluenceCost: a foreign named replacement",
-        )?;
-        let payer = if citizen { replacement.owner_seat.as_str() } else { target.controller_seat.as_str() };
+        let payer = if self.replaces_foreign_named(replacement)? {
+            replacement.owner_seat.as_str()
+        } else {
+            target.controller_seat.as_str()
+        };
         let definition = self.def(replacement)?;
         let zathras = self.zathras_next_card_cost(payer, Some(&definition));
         let spec = self
@@ -384,11 +373,16 @@ impl Engine {
             return Ok(false);
         }
         if character.is_some_and(|c| yes(c.entilzha_entry_gate)) {
-            guard(!self.honored_position_replacement(target, replacement, free),
-                "replacementTermsLegal: Entil'zha")?;
             let seat = faction(&self.state, &target.controller_seat)?;
             let need = crate::model::MarkAmount { mark: MarkName::Vorlon, amount: 3 };
-            if self.faction_mark_total(seat, need.mark)? < self.required_play_marks(&need, 0.0)? {
+            let marks = if free {
+                self.faction_mark_total(seat, need.mark)? >= self.required_play_marks(&need, 0.0)?
+            } else {
+                self.entry_mark_requirement_met(&seat.seat_id, &need, None)?
+            };
+            let granted = free
+                && target.free_replace_with_name.as_deref() == Some(self.def(replacement)?.name.as_str());
+            if !marks || (!granted && !self.sheridan_history_satisfied()?) {
                 return Ok(false);
             }
         }
@@ -427,8 +421,11 @@ impl Engine {
                 }
             }
         }
-        let citizen = behavior.as_ref().is_some_and(|b| b.id == "character.citizen-gkar");
-        let payer = if citizen { faction(&self.state, &replacement.owner_seat)? } else { seat };
+        let payer = if self.replaces_foreign_named(replacement)? {
+            faction(&self.state, &replacement.owner_seat)?
+        } else {
+            seat
+        };
         let spendable = self.payment_spendable(payer)?;
         if self.successor_terms(target, replacement)?.is_some() {
             return Ok(free || spendable >= self.replacement_influence_cost(target, replacement)?);
@@ -466,11 +463,6 @@ impl Engine {
         Ok(free || self.payment_spendable(seat)? >= self.replacement_influence_cost(target, replacement)?)
     }
 
-    pub(super) fn honored_position_replacement(&self, target: &CardInstance, replacement: &CardInstance, free: bool) -> bool {
-        free && target.definition_id == "owner:731" && replacement.definition_id == "owner:456"
-            && target.free_replace_with_name.as_deref() == Some("Entil'zha")
-    }
-
     // ts: Engine.canFreeReplace
     pub(super) fn can_free_replace(
         &self,
@@ -484,6 +476,7 @@ impl Engine {
         if self
             .behavior(replacement)?
             .is_some_and(|b| b.character.as_ref().is_some_and(|c| yes(c.chrysalis_required)))
+            && !self.context.chrysalis_replacement.get()
         {
             return Ok(false);
         }
@@ -533,7 +526,6 @@ impl Engine {
     }
 
     // ts: Engine.canNamedReplace, outside a search
-    /// Chrysalis remains guarded.
     pub(crate) fn can_named_replace(
         &self,
         target: &CardInstance,
@@ -549,14 +541,8 @@ impl Engine {
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let own = self.behavior(target)?;
         let target_character = own.as_ref().and_then(|b| b.character.as_ref());
-        let citizen = behavior.as_ref().is_some_and(|b| b.id == "character.citizen-gkar");
-        guard(
-            character.is_some_and(|c| c.replace_foreign_named.is_some())
-                && !behavior.as_ref().is_some_and(|b| {
-                    Self::supported_named_replacement(target, replacement, &b.id)
-                }),
-            "canNamedReplace: a foreign named replacement",
-        )?;
+        let citizen = character.and_then(|c| c.leaders_world_character.as_ref())
+            .and_then(js_name).as_deref() == Some("citizen");
         if citizen && !self.citizen_replacement_target(target, &replacement.owner_seat)? {
             return Ok(false);
         }
@@ -593,7 +579,10 @@ impl Engine {
         if character.is_some_and(|c| yes(c.zathras_replacement))
             && self.is_zathras(self.def(target)?.as_ref())
         {
-            if !self.in_play(target) || target.controller_seat != replacement.owner_seat {
+            if !self.in_play(target)
+                || !self.is_current_zathras_character(target)?
+                || target.controller_seat != replacement.owner_seat
+            {
                 return Ok(false);
             }
             // replacementIdentityAllows temporarily moves the outgoing entry before counting
@@ -1248,19 +1237,6 @@ impl Engine {
     ) -> EngineResult<()> {
         let free = opts.free;
         let expendable = opts.permission == Some(ReplacePermission::Expendable);
-        if let Some(card) = self.state.instances.get(replacement_id) {
-            guard(
-                !free
-                    && self.behavior(card)?.is_some_and(|b| {
-                        b.character.as_ref().is_some_and(|c| c.replace_foreign_named.is_some())
-                            && !self.state.instances.get(target_id).is_some_and(|target| {
-                                Self::supported_named_replacement(target, card, &b.id)
-                            })
-                            && b.id != "character.citizen-gkar"
-                    }),
-                "finishReplace: a foreign replacement",
-            )?;
-        }
         let Some(target) = self
             .state
             .instances
@@ -1273,7 +1249,8 @@ impl Engine {
             let Some(replacement) = self.state.instances.get(replacement_id) else {
                 return rejected("Choose a character to replace.");
             };
-            if free || !self.behavior(replacement)?.is_some_and(|b| b.id == "character.citizen-gkar")
+            if free
+                || !self.replaces_foreign_named(replacement)?
                 || !self.can_named_replace(target, replacement)?
             {
                 return rejected("Choose a character to replace.");
@@ -1531,14 +1508,26 @@ impl Engine {
             }
         };
         let (native_pool, provided_pool) = self.replacement_mark_pools(target)?;
-        guard(
-            (transfer_marks || moving)
-                && target
-                    .contextual_mark_grants
-                    .as_ref()
-                    .is_some_and(|grants| !grants.is_empty()),
-            "finishReplace: contextual mark grants",
-        )?;
+        let mut contextual = Vec::new();
+        for (index, grant) in target.contextual_mark_grants.iter().flatten().enumerate() {
+            let carried = grant.source.as_ref().is_some_and(|source| {
+                attachments.contains(&source.id)
+                    && self.state.instances.get(&source.id)
+                        .is_some_and(|card| card.entry_generation == source.generation)
+            });
+            let mut grant = grant.clone();
+            if selected.is_some() && !carried {
+                let left = (grant.amount - grant.purged).max(0);
+                grant.amount = selected_count(&format!("context:{index}"), left) + grant.purged;
+            }
+            if grant.amount > 0
+                && !excluded.contains(&grant.mark)
+                && ((moving && carried)
+                    || (transfer_marks && self.reader().contextual_mark_active(target, &grant)?))
+            {
+                contextual.push(grant);
+            }
+        }
         let mut marks: Vec<(MarkName, i64)> = Vec::new();
         if transfer_marks {
             for mark in MARKS {
@@ -1587,15 +1576,22 @@ impl Engine {
             (true, None) => Some(literal(json!({}))?),
             (false, _) => None,
         };
+        let mut retained_providers = Vec::new();
         if was_ambassador && transfer_marks {
             for provider in self.state.instances.values() {
-                guard(
-                    provider
-                        .provided_ambassador_marks
-                        .as_ref()
-                        .is_some_and(|grants| grants.get(controller).is_some()),
-                    "finishReplace: retained ambassador mark providers",
-                )?;
+                let follows = provider
+                    .provided_ambassador_marks
+                    .as_ref()
+                    .and_then(|grants| grants.get(controller))
+                    .is_some_and(|grant| {
+                        grant.active
+                            && grant.host_id == target.id
+                            && grant.host_generation == target.entry_generation
+                            && excluded.iter().all(|mark| grant.marks.get(*mark).is_none())
+                    });
+                if follows && self.grants_ambassador_marks(provider)? {
+                    retained_providers.push(provider.id.clone());
+                }
             }
         }
         let ban = character.is_some_and(|c| yes(c.on_replace_ban_target));
@@ -1677,11 +1673,17 @@ impl Engine {
             .get_or_insert_default()
             .push(record);
         if was_ambassador {
-            self.assign_ambassador(controller, replacement_id)?;
+            self.assign_ambassador_retaining(controller, replacement_id, &retained_providers)?;
         }
         let card = self.instance_mut(replacement_id)?;
-        card.contextual_mark_grants.get_or_insert_default();
         let generation = card.entry_generation;
+        card.contextual_mark_grants.get_or_insert_default().extend(contextual.into_iter().map(|mut grant| {
+            let id = format!("transferred:{replacement_id}:{generation}:{}", grant.id);
+            let prior = std::mem::replace(&mut grant.id, id);
+            grant.origin_id.get_or_insert(prior);
+            grant.recipient_generation = generation;
+            grant
+        }));
         if native_marks {
             card.temporary_mark_grants = temporary;
             card.purged_attached_marks = purged;
@@ -1723,12 +1725,7 @@ impl Engine {
                 continue;
             }
             let card = self.instance(replacement_id)?;
-            // TypeScript leaves the replacement itself out of the sources that block a gain.
-            guard(
-                self.faction_mark_gain_blocked(&card.controller_seat, mark)?,
-                "finishReplace: a blocked mark transfer",
-            )?;
-            if !self.mark_gain_allowed(card, mark)? {
+            if !self.mark_gain_allowed_except(card, mark, Some(replacement_id))? {
                 continue;
             }
             let card = self.instance_mut(replacement_id)?;
@@ -1992,8 +1989,18 @@ impl Engine {
         )
     }
 
-    // ts: Engine.assignAmbassador, without retained mark providers
+    fn grants_ambassador_marks(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(self.behavior(card)?.is_some_and(|b| {
+            b.enhancement.as_ref().is_some_and(|e| e.ambassador_granted_marks.is_some())
+        }))
+    }
+
     pub(crate) fn assign_ambassador(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+        self.assign_ambassador_retaining(actor, card_id, &[])
+    }
+
+    // ts: Engine.assignAmbassador
+    fn assign_ambassador_retaining(&mut self, actor: &str, card_id: &str, retained: &[String]) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         if !self.can_become_ambassador(actor, card)? {
             return rejected("That character cannot become your ambassador.");
@@ -2023,18 +2030,30 @@ impl Engine {
         let index = self.seat_index(actor)?;
         super::helpers::at_mut(&mut self.state.factions, index, "factions")?
             .ambassador_instance_id = Some(card_id.to_owned());
-        // `agendaVictoryAmbassador`
-        for source in controlled(&self.state.instances, actor) {
-            guard(
-                self.in_play(source)
-                    && self
-                        .continuity_kind(source)?
-                        .as_ref()
-                        .and_then(js_name)
-                        .as_deref()
-                        == Some("people-first"),
-                "agendaVictoryAmbassador",
-            )?;
+        // ts: Engine.agendaVictoryAmbassador
+        let agendas: Vec<String> = self
+            .agenda_victory_sources(crate::model::ContinuityCardPolicy::PeopleFirst, Some(actor))?
+            .into_iter()
+            .map(|source| source.id.clone())
+            .collect();
+        for source in agendas {
+            let op = literal(json!({"op": "grantTrait", "trait": "Nightwatch"}))?;
+            self.apply_ops(actor, &source, &[op], &[card_id.to_owned()])?;
+        }
+        // Rebind retained provider marks before checking the new ambassador's derived values.
+        let generation = self.instance(card_id)?.entry_generation;
+        for id in retained {
+            let Some(source) = self.state.instances.get(id) else { continue };
+            if !self.in_play(source) || !self.grants_ambassador_marks(source)? || self.host_text_blanked(source)? {
+                continue;
+            }
+            let record = source.provided_ambassador_marks.as_ref().and_then(|grants| grants.get(actor)).cloned();
+            if let Some(mut grant) = record {
+                grant.host_id = card_id.to_owned();
+                grant.host_generation = generation;
+                grant.active = true;
+                self.save_provider_record(id, Some(actor), grant)?;
+            }
         }
         let Some(prior) = prior.filter(|prior| prior != card_id) else {
             return Ok(());

@@ -382,7 +382,7 @@ impl Engine {
         })
     }
 
-    fn save_provider_record(&mut self, source: &str, ambassador: Option<&str>, record: ProvidedMarks) -> EngineResult<()> {
+    pub(super) fn save_provider_record(&mut self, source: &str, ambassador: Option<&str>, record: ProvidedMarks) -> EngineResult<()> {
         let card = self.instance_mut(source)?;
         match ambassador {
             Some(seat) => {

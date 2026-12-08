@@ -619,11 +619,20 @@ impl Engine {
         Ok(amount + extra)
     }
 
-    // ts: Engine.markGainAllowed, without an excluded source
     pub(crate) fn mark_gain_allowed(&self, host: &CardInstance, mark: MarkName) -> EngineResult<bool> {
+        self.mark_gain_allowed_except(host, mark, None)
+    }
+
+    // ts: Engine.markGainAllowed
+    pub(crate) fn mark_gain_allowed_except(
+        &self,
+        host: &CardInstance,
+        mark: MarkName,
+        except: Option<&str>,
+    ) -> EngineResult<bool> {
         if unstuck_placeholder(Some(host))
             || !self.effect_application_allows(&host.id)?
-            || self.faction_mark_gain_blocked(&host.controller_seat, mark)?
+            || self.faction_mark_gain_blocked_except(&host.controller_seat, mark, except)?
         {
             return Ok(false);
         }

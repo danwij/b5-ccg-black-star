@@ -996,10 +996,19 @@ impl Engine {
         Ok(false)
     }
 
-    // ts: Engine.factionMarkGainBlocked
     pub(crate) fn faction_mark_gain_blocked(&self, seat_id: &str, mark: MarkName) -> EngineResult<bool> {
+        self.faction_mark_gain_blocked_except(seat_id, mark, None)
+    }
+
+    // ts: Engine.factionMarkGainBlocked
+    pub(crate) fn faction_mark_gain_blocked_except(
+        &self,
+        seat_id: &str,
+        mark: MarkName,
+        except: Option<&str>,
+    ) -> EngineResult<bool> {
         for source in controlled(&self.state.instances, seat_id) {
-            if !self.in_play(source) || self.host_text_blanked(source)? {
+            if Some(source.id.as_str()) == except || !self.in_play(source) || self.host_text_blanked(source)? {
                 continue;
             }
             let behavior = self.behavior(source)?;

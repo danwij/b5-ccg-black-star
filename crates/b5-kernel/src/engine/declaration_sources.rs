@@ -36,7 +36,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaVictorySources
-    fn agenda_victory_sources(
+    pub(super) fn agenda_victory_sources(
         &self,
         kind: ContinuityCardPolicy,
         actor: Option<&str>,
