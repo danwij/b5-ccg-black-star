@@ -366,6 +366,7 @@ impl Engine {
         self.record_conflict_turn_obligations(id)?;
         self.apply_character_outcome_rewards(id)?;
         self.settle_location_rebellion(id)?;
+        self.settle_psi_lock(id)?;
         self.settle_agitation(id)?;
         self.settle_euphrates(id)?;
         self.prompt_well_hand(id)?;
@@ -704,6 +705,45 @@ impl Engine {
         self.continue_resolved_conflict(&id)
     }
 
+    // ts: Engine.applyConflictCardRewards, the psi lock
+    fn settle_psi_lock(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if !truthy(conflict.won) || truthy(conflict.declaration_blanked_at_reveal)
+            || !self.printed_conflict_is(id, |rule| truthy(rule.psi_attack_sustain))?
+        {
+            return Ok(());
+        }
+        let Some(reference) = conflict.psi_initial_support.clone() else {
+            return Ok(());
+        };
+        let target = self.live_conflict_card_target(conflict).map(|card| (card.id.clone(), card.entry_generation));
+        let initiator = conflict.initiator_seat.clone();
+        let live = self.state.instances.get(&reference.id).is_some_and(|source| {
+            source.entry_generation == reference.generation && source.rotated && !source.neutralized && self.in_play(source)
+        });
+        let recorded = self.state.source_actions.iter().flatten().any(|action| action.id == reference.action_id);
+        let (true, Some((target, target_generation)), true) = (live, target, recorded) else {
+            return Ok(());
+        };
+        if !super::helpers::action_active(&self.state, Some(&reference.action_id)) {
+            return Ok(());
+        }
+        let boost_id = format!("psi-lock-{id}");
+        let boost: crate::model::CardActionRecordBoost = literal(json!({
+            "id": boost_id, "generation": reference.generation,
+            "spec": {"kind": "readyLock", "readyLock": true, "whileRotated": true, "blankText": false},
+            "targets": [{"id": target, "generation": target_generation}],
+        }))?;
+        self.instance_mut(&reference.id)?.sustained_ability = Some(Box::new(boost.clone()));
+        if let Some(record) = self.state.source_actions.iter_mut().flatten().find(|action| action.id == reference.action_id) {
+            record.boost = Some(boost);
+        }
+        self.with_conflict_benefit(id, |engine| engine.record_benefit(json!({
+            "kind": "readyLock", "seatId": initiator, "amount": 1,
+            "targetInstanceId": reference.id, "targetEntryGeneration": reference.generation, "ruleEffectId": boost_id,
+        })))
+    }
+
     // ts: Engine.applyConflictCardRewards, Sponsor Rebels
     fn settle_location_rebellion(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
@@ -774,10 +814,6 @@ impl Engine {
             guard(
                 rule.resolution_policy.is_some() && won,
                 "applyResolutionPolicy",
-            )?;
-            guard(
-                won && !blanked && truthy(rule.psi_attack_sustain),
-                "applyConflictCardRewards: a psi lock",
             )?;
             let inspection_due = won
                 && !blanked
