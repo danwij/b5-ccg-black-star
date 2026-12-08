@@ -1946,6 +1946,7 @@ impl Engine {
                     | "attachment-action"
                     | "united-fleet"
                     | "participation-ability"
+                    | "character-ability-use"
                     | "participation-side"
                     | "wush-purge"
                     | "event-strength-choice"
@@ -2667,6 +2668,9 @@ impl Engine {
             }
             Some("participation-ability") => {
                 return self.finish_participation_ability(actor, &option, pending);
+            }
+            Some("character-ability-use") => {
+                return self.finish_participation_source(actor, &option, pending);
             }
             Some("filter") => return self.answer_aftermath_filter(pending, &option),
             Some("enhancement-highest-ability") => {

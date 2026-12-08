@@ -18,6 +18,7 @@ use serde_json::{Map, Value, json};
 /// The arguments a Sneak Attack keeps so its participation can go on.
 pub(super) fn sneak_args(
     option: &str,
+    selected_source: Option<AbilityName>,
     selected: Option<Chosen>,
     side: Option<&str>,
     silent: bool,
@@ -27,6 +28,9 @@ pub(super) fn sneak_args(
         "option": option, "resolutionReaction": false, "silent": silent, "holoPayments": holo_payments,
     });
     if let Some(fields) = args.as_object_mut() {
+        if let Some(source) = selected_source {
+            fields.insert("selectedSource".to_owned(), json!(ability_text(source)));
+        }
         if let Some(chosen) = selected {
             let mut permission = json!({"source": ability_text(chosen.source), "as": ability_text(chosen.counts_as)});
             for (key, value) in [("half", chosen.half), ("highest", chosen.highest)] {
@@ -184,6 +188,7 @@ impl Engine {
         self.participate_with(
             &sneak.actor,
             &args.option,
+            args.selected_source,
             selected,
             &payments,
             args.selected_side.as_deref(),

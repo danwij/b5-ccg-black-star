@@ -21,7 +21,7 @@ use super::{
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    CardInstance, CardType, Commitment,
+    AbilityName, CardInstance, CardType, Commitment,
     CommitmentRole, ConflictBehaviorInspectionReward, ConflictModifierKind, ConflictState, ConflictStateModifiers, HoloPaymentQueue,
     ConflictStateFirstRotatedSupporter,
     ContingencyBehaviorRecoveryService, IdGeneration,
@@ -65,7 +65,7 @@ impl Engine {
     // resolution reaction or a silent join
     /// The option is `role:instance:conflict`.
     pub(crate) fn participate(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        self.participate_with(actor, option, None, &Map::new(), None, false, false)
+        self.participate_with(actor, option, None, None, &Map::new(), None, false, false)
     }
 
     /// `participate`, with the ability a `participation-ability` answer selected.
@@ -74,6 +74,7 @@ impl Engine {
         &mut self,
         actor: &str,
         option: &str,
+        selected_source: Option<AbilityName>,
         selected: Option<Chosen>,
         holo_payments: &Map<String, Value>,
         selected_side: Option<&str>,
@@ -109,7 +110,7 @@ impl Engine {
                 payment_key: None,
             };
             return self.with_native_character_actor(performer, None, |engine| {
-                engine.participate_with(actor, option, selected, holo_payments, selected_side, resolution_reaction, silent)
+                engine.participate_with(actor, option, selected_source, selected, holo_payments, selected_side, resolution_reaction, silent)
             });
         }
         let card = self.state.instances.get(&id);
@@ -134,7 +135,7 @@ impl Engine {
             };
             if directed.is_some() {
                 return self.with_participation_grant(directed, |engine| {
-                    engine.participate_with(actor, option, selected, holo_payments, selected_side, resolution_reaction, silent)
+                    engine.participate_with(actor, option, selected_source, selected, holo_payments, selected_side, resolution_reaction, silent)
                 });
             }
         } else if grant.as_ref().is_some_and(|grant| grant.foreign_fleet == Some(true))
@@ -174,8 +175,32 @@ impl Engine {
             None if permissions.len() > 1 => {
                 return self.prompt_participation_ability(actor, &card, option, &permissions);
             }
-            None => self.participation_choice(&card, &conflict, role, &permissions)?,
+            None => match permissions.first() {
+                Some(permission) => *permission,
+                None => self.participation_ability(&card, &conflict, role)?,
+            },
         };
+        let effective = ability_named(&conflict.r#type);
+        let converts = match effective {
+            Some(effective) => !self.conversion_sources(&card, effective)?.is_empty(),
+            None => false,
+        };
+        if let Some(effective) = effective.filter(|_| selected.is_none() && permissions.is_empty() && converts) {
+            let options = self.participation_use_sources(&card, &conflict, role, effective)?;
+            if selected_source.is_some_and(|source| !options.contains(&source)) {
+                return rejected("That conversion is no longer legal.");
+            }
+            if selected_source.is_none() && options.len() > 1 {
+                return self.prompt_participation_source(actor, &card, option, &options);
+            }
+            let Some(source) = selected_source.or_else(|| options.first().copied()) else {
+                // ts: an undefined source fails abilityUseAllowed below.
+                return rejected("That ability cannot be used for this participation.");
+            };
+            ability = Chosen { highest: false, source, counts_as: effective, half: false };
+        } else if selected_source.is_some() {
+            return rejected("That conversion is no longer legal.");
+        }
         if !self.ability_use_allowed(&card, ability.source, role, &conflict, ability.counts_as)? {
             return rejected("That ability cannot be used for this participation.");
         }
@@ -189,7 +214,7 @@ impl Engine {
             && conflict.first_rotated_supporter.is_none()
         {
             let base_psi = safe_integer(
-                self.resting_ability(&card, crate::model::AbilityName::Psi)?,
+                self.resting_ability(&card, AbilityName::Psi)?,
                 "basePsi",
             )?;
             self.conflict_mut(&conflict.id)?.first_rotated_supporter =
@@ -217,7 +242,7 @@ impl Engine {
             + self.futility_participation_cost(&card, ability.source)?
             + self.ongoing_participation_fee(&card, &conflict)?;
         if !resolution_reaction {
-            let args = sneak_args(option, selected, selected_side, silent, holo_payments)?;
+            let args = sneak_args(option, selected_source, selected, selected_side, silent, holo_payments)?;
             if self.round_sneak_interrupt(actor, &card, &conflict.id, args, support_cost)? {
                 return Ok(());
             }
@@ -331,13 +356,13 @@ impl Engine {
 
     /// `participate(actor, option, undefined, permission, undefined, false, true)`: a silent directed join.
     pub(super) fn participate_silently(&mut self, actor: &str, option: &str, ability: Option<Chosen>) -> EngineResult<()> {
-        self.participate_with(actor, option, ability, &Map::new(), None, false, true)
+        self.participate_with(actor, option, None, ability, &Map::new(), None, false, true)
     }
 
     pub(super) fn commit_resolution_join(
         &mut self, actor: &str, action: &str, ability: Chosen,
     ) -> EngineResult<()> {
-        self.participate_with(actor, action, Some(ability), &Map::new(), None, true, false)
+        self.participate_with(actor, action, None, Some(ability), &Map::new(), None, true, false)
     }
 
     fn prompt_participation_side(
@@ -407,7 +432,7 @@ impl Engine {
         };
         let grant = ParticipationGrant::from_resume(&pending.resume)?;
         self.with_participation_grant(grant, |engine| {
-            engine.participate_with(actor, action, Some(chosen), &Map::new(), Some(side), false, false)
+            engine.participate_with(actor, action, None, Some(chosen), &Map::new(), Some(side), false, false)
         })
     }
 
@@ -444,7 +469,7 @@ impl Engine {
         let silent = pending.resume.get("silent").and_then(Value::as_bool).unwrap_or(false);
         let grant = ParticipationGrant::from_resume(&pending.resume)?;
         self.with_participation_grant(grant, |engine| {
-            engine.participate_with(actor, action, Some(selected), &payments, None, false, silent)
+            engine.participate_with(actor, action, None, Some(selected), &payments, None, false, silent)
         })
     }
 
@@ -599,26 +624,14 @@ impl Engine {
         Ok(())
     }
 
-    /// The ability `participate` uses when the command names none.
-    fn participation_choice(
+    // ts: Engine.abilityUseSources, for a participant
+    fn participation_use_sources(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
         role: SupportOrOppose,
-        permissions: &[Chosen],
-    ) -> EngineResult<Chosen> {
-        let effective = ability_named(&conflict.r#type);
-        let default = match permissions.first() {
-            Some(permission) => *permission,
-            None => self.participation_ability(card, conflict, role)?,
-        };
-        let Some(effective) = effective else {
-            return Ok(default);
-        };
-        if !permissions.is_empty() || self.conversion_sources(card, effective)?.is_empty() {
-            return Ok(default);
-        }
-        // ts: Engine.abilityUseSources, for a participant
+        effective: AbilityName,
+    ) -> EngineResult<Vec<AbilityName>> {
         let definition = self.def(card)?;
         let mut sources = vec![effective];
         sources.extend(self.conversion_sources(card, effective)?);
@@ -631,14 +644,68 @@ impl Engine {
                 usable.push(source);
             }
         }
-        guard(usable.len() > 1, "promptAbilityUse")?;
-        let Some(source) = usable.first() else {
-            return unsupported("participate: no usable converted ability");
+        Ok(usable)
+    }
+
+    // ts: Engine.promptAbilityUse, for a participant
+    fn prompt_participation_source(
+        &mut self,
+        actor: &str,
+        card: &CardInstance,
+        option: &str,
+        sources: &[AbilityName],
+    ) -> EngineResult<()> {
+        let definition = self.def(card)?;
+        let mut options = Vec::new();
+        for source in sources {
+            let value = self.reader().current_ability(card, &definition, *source)?;
+            let name = ability_text(*source);
+            options.push(json!({ "id": name, "label": format!("{name} ({})", crate::model::js::number_to_string(value)) }));
+        }
+        let partial = json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose the ability to use.",
+            "publicPrompt": format!("{} is choosing an ability.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("character-ability-use"));
+        resume.insert("mode".to_owned(), json!("participate"));
+        resume.insert("action".to_owned(), json!(option));
+        resume.insert("instanceId".to_owned(), json!(card.id));
+        resume.insert("generation".to_owned(), json!(card.entry_generation));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, character-ability-use for a participant
+    pub(crate) fn finish_participation_source(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let grant = ParticipationGrant::from_resume(&pending.resume)?;
+        let card = pending.resume.get("instanceId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id));
+        let current = card.is_some_and(|card| {
+            Some(card.entry_generation) == pending.resume.get("generation").and_then(Value::as_i64)
+                && match &grant {
+                    Some(grant) => grant.director == actor && card.controller_seat == grant.owner_seat,
+                    None => card.controller_seat == actor,
+                }
+        });
+        // A participant's prompt names no target, so `targetId` is never set here.
+        if !current {
+            return rejected("That ability choice refers to an earlier entry.");
+        }
+        let Some(source) = ability_named(option) else {
+            return rejected("Choose a legal source ability.");
         };
-        Ok(Chosen { highest: false,
-            source: *source,
-            counts_as: effective,
-            half: false,
+        let action = pending.resume.get("action").and_then(Value::as_str).unwrap_or("").to_owned();
+        self.with_participation_grant(grant, |engine| {
+            engine.participate_with(actor, &action, Some(source), None, &Map::new(), None, false, false)
         })
     }
 
@@ -763,7 +830,7 @@ impl Engine {
         };
         let grant = ParticipationGrant::from_resume(&pending.resume)?;
         self.with_participation_grant(grant, |engine| {
-            engine.participate_with(actor, &action, Some(selected), &Map::new(), None, false, false)
+            engine.participate_with(actor, &action, None, Some(selected), &Map::new(), None, false, false)
         })
     }
 
