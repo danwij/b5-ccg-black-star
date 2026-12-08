@@ -523,7 +523,6 @@ impl Engine {
             Some(
                 ContinuityCardPolicy::MeddleUnknown
                 | ContinuityCardPolicy::UnderProtection
-                | ContinuityCardPolicy::Overwhelmed
                 | ContinuityCardPolicy::Mistaken
                 // No One Returns answers only an attack or a participation.
                 | ContinuityCardPolicy::NoReturn,
@@ -531,6 +530,7 @@ impl Engine {
             Some(ContinuityCardPolicy::Shady) => {
                 return Ok(trigger == ContingencyTrigger::HostConflictResolved && self.shady_dealings_eligible(card)?);
             }
+            Some(ContinuityCardPolicy::Overwhelmed) => return self.overwhelmed_reveal_eligible(card, trigger),
             _ => {}
         }
         if contingency.response_policy.is_some() {
@@ -813,6 +813,7 @@ impl Engine {
             Some("discardRetrieve") => Some(ContingencyTrigger::DiscardRetrieve),
             Some("duringCouncilVote") => Some(ContingencyTrigger::DuringCouncilVote),
             Some("councilVotePassed") => Some(ContingencyTrigger::CouncilVotePassed),
+            Some("conflictInitiated") => Some(ContingencyTrigger::ConflictInitiated),
             _ => return unsupported("resolveOptionNative: response"),
         };
         if let Some(captain) = option.strip_prefix("captain-search:") {
@@ -839,6 +840,9 @@ impl Engine {
             }
             if trigger == Some(ContingencyTrigger::DiscardRetrieve) {
                 return self.reveal_lost_opportunities(actor, card_id, pending);
+            }
+            if trigger == Some(ContingencyTrigger::ConflictInitiated) {
+                return self.reveal_conflict_initiated(actor, card_id, pending);
             }
             if trigger.is_some() {
                 return unsupported("resolveResponse: a reveal");
@@ -2192,6 +2196,9 @@ impl Engine {
         let index = usize::try_from(self.state.response_index)
             .map_err(|_| EngineError::Invariant("promptResponse: a negative index"))?;
         let Some(seat_id) = self.state.response_queue.get(index).cloned() else {
+            if trigger == ContingencyTrigger::ConflictInitiated {
+                return self.finish_conflict_initiated_responses();
+            }
             self.state.response_queue = Vec::new();
             if sponsored {
                 // `finishResponseWindow`: no trigger-specific step, and the attack context ends.
@@ -2248,7 +2255,8 @@ impl Engine {
             ContingencyTrigger::ResolutionBegins => "resolutionBegins",
             ContingencyTrigger::DuringCouncilVote => "duringCouncilVote",
             ContingencyTrigger::CouncilVotePassed => "councilVotePassed",
-            ContingencyTrigger::ConquerLocation | ContingencyTrigger::HostConquestThreat | ContingencyTrigger::ConflictInitiated | ContingencyTrigger::HostSupports | ContingencyTrigger::HostDiscarded | ContingencyTrigger::CardPlay | ContingencyTrigger::ActionReveal | ContingencyTrigger::HostAboutToBeAttacked | ContingencyTrigger::HostAboutToAttack | ContingencyTrigger::HostOpposesUsingPsi | ContingencyTrigger::HostAttacked | ContingencyTrigger::HostAttackedAndNeutralized | ContingencyTrigger::HostAttacksForeignCharacter | ContingencyTrigger::HostNeutralizesAttackTarget | ContingencyTrigger::LoseInfluenceNotYourAction | ContingencyTrigger::DiscardRetrieve => "discardRetrieve",
+            ContingencyTrigger::ConflictInitiated => "conflictInitiated",
+            ContingencyTrigger::ConquerLocation | ContingencyTrigger::HostConquestThreat | ContingencyTrigger::HostSupports | ContingencyTrigger::HostDiscarded | ContingencyTrigger::CardPlay | ContingencyTrigger::ActionReveal | ContingencyTrigger::HostAboutToBeAttacked | ContingencyTrigger::HostAboutToAttack | ContingencyTrigger::HostOpposesUsingPsi | ContingencyTrigger::HostAttacked | ContingencyTrigger::HostAttackedAndNeutralized | ContingencyTrigger::HostAttacksForeignCharacter | ContingencyTrigger::HostNeutralizesAttackTarget | ContingencyTrigger::LoseInfluenceNotYourAction | ContingencyTrigger::DiscardRetrieve => "discardRetrieve",
         };
         self.prompt_response_choice(&seat_id, name, options, entries, &revealable)
     }

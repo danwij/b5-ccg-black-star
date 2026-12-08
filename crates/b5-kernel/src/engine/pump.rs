@@ -15,7 +15,7 @@ use super::{
     traits::babylon5_fleet,
 };
 use crate::model::{
-    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, ConquestResponses, ConquestResponsesKind, ContingencyTrigger, InfluenceLossResponsesEntries, PendingChoice, ConflictStateStatus, ContinuityCardPolicy, MarkName,
+    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, ConquestResponses, ConquestResponsesKind, ContingencyTrigger, InfluenceLossResponsesEntries, PendingChoice, ConflictStateStatus, MarkName,
     PhaseName, ZoneName, js,
 };
 
@@ -47,12 +47,6 @@ impl Engine {
             .pending
             .as_ref()
             .is_some_and(|pending| serde_json::to_value(&pending.kind).is_ok_and(|v| v == kind))
-    }
-
-    fn any_initiated_conflict(&self) -> bool {
-        self.state.conflicts.iter().any(|conflict| {
-            conflict.status == ConflictStateStatus::Initiated && !conflict.face_down
-        })
     }
 
     // ts: Engine.neutralizationThreshold, with calculateNeutralizationThreshold
@@ -838,27 +832,6 @@ impl Engine {
             _ => None,
         };
         Ok(())
-    }
-
-    // ts: Engine.promptOverwhelmed
-    /// Only an Overwhelmed contingency facing an initiated conflict is marked or prompts.
-    fn prompt_overwhelmed(&mut self) -> EngineResult<bool> {
-        if self.state.mobilization_initiation.is_some()
-            || self.state.continuity_anytime_resume.is_some()
-            || self.state.continuity_rule_choice.is_some()
-            || !self.any_initiated_conflict()
-        {
-            return Ok(false);
-        }
-        for source in self.state.instances.values() {
-            if source.face_down
-                && self.in_play(source)
-                && self.continuity_kind(source)? == Some(ContinuityCardPolicy::Overwhelmed)
-            {
-                return unsupported("promptOverwhelmed");
-            }
-        }
-        Ok(false)
     }
 
     /// One pass of the pump loop up to the pending-choice check. `Ok(true)` stops the pump.

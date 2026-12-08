@@ -2461,6 +2461,9 @@ impl Engine {
         if kind == Some("inevitable") {
             return self.omen_inevitable(actor, source_id);
         }
+        if kind == Some("overwhelmed") {
+            return self.continuity_overwhelmed(actor, source_id);
+        }
         if kind == Some("pacification") {
             return self.politics_pacification(actor, source_id);
         }
@@ -2709,6 +2712,9 @@ impl Engine {
         }
         if kind == "react-president" {
             return self.answer_react_president(actor, option, pending);
+        }
+        if matches!(kind, "overwhelmed-target" | "overwhelmed-negate") {
+            return self.answer_overwhelmed(actor, kind, option, pending);
         }
         if matches!(kind, "fast-fleet" | "fast-leader") {
             return self.answer_fast_transport(actor, kind, option, pending);
