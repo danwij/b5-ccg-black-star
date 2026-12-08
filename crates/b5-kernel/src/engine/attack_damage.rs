@@ -933,7 +933,7 @@ impl Engine {
         emit(trace.as_deref_mut(), Some(card), own_resist, None, "resistance")?;
         permanent += own_resist;
         permanent += self.led_fleet_attack_damage_resist(card, trace.as_deref_mut())?;
-        self.support_affinity_guard(card)?;
+        permanent += self.support_affinity_resistance(card, trace.as_deref_mut())?;
         let monk = self.monk_attack_damage_resist(card, conflict_id, was_attacked, trace.as_deref_mut())?;
         let copart = self.co_participant_fleet_resistance(card, trace.as_deref_mut())?;
         let dynamic = self.dynamic_attack_resistance(
@@ -1180,33 +1180,28 @@ impl Engine {
         Ok(total)
     }
 
-    // ts: Engine.supportAffinityResistance and Engine.supportAffinitySources
-    /// A support affinity source adds resistance per conflict it applies in, which is not
-    /// translated; without such a source or a conflict there is none.
-    fn support_affinity_guard(&self, card: &CardInstance) -> EngineResult<()> {
-        let mut sources = vec![card];
-        if self.def(card)?.primary_type == CardType::Fleet {
-            sources.extend(
-                self.state.instances.values().filter(|leader| {
-                    led_fleet_ids(&self.state, leader).contains(&card.id.as_str())
-                }),
-            );
+    // ts: Engine.supportAffinityResistance
+    fn support_affinity_resistance(
+        &self,
+        card: &CardInstance,
+        mut trace: Option<&mut ResistanceTrace<'_>>,
+    ) -> EngineResult<f64> {
+        let mut total = 0.0;
+        for (source_id, spec) in self.support_affinity_sources(card)? {
+            let mut applies = false;
+            for conflict in &self.state.conflicts {
+                if self.support_affinity_applies(card, &spec, conflict)? {
+                    applies = true;
+                    break;
+                }
+            }
+            if applies {
+                total += spec.resistance.0;
+                emit(trace.as_deref_mut(), self.state.instances.get(&source_id), spec.resistance.0,
+                    Some("While supporting the specified conflict"), "resistance")?;
+            }
         }
-        for source in sources {
-            guard(
-                !self.state.conflicts.is_empty()
-                    && self.in_play(source)
-                    && !source.neutralized
-                    && !self.host_text_blanked(source)?
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.character
-                            .as_ref()
-                            .is_some_and(|c| c.support_affinity.is_some())
-                    }),
-                "supportAffinityResistance",
-            )?;
-        }
-        Ok(())
+        Ok(total)
     }
 
     // ts: Engine.monkAttackDamageResist

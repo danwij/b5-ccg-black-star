@@ -148,13 +148,6 @@ impl Engine {
             )?;
             guard(
                 behavior
-                    .character
-                    .as_ref()
-                    .is_some_and(|c| c.support_affinity.is_some()),
-                "supportAffinity",
-            )?;
-            guard(
-                behavior
                     .fleet
                     .as_ref()
                     .is_some_and(|f| f.elder_conflict_opposition.is_some()),
@@ -241,6 +234,57 @@ impl Engine {
             }
         }
         Ok(false)
+    }
+
+    // ts: Engine.conflictTraits
+    pub(crate) fn conflict_traits(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        if let Some(traits) = &conflict.initiating_card_traits {
+            return Ok(traits.clone());
+        }
+        Ok(match self.conflict_card(conflict) {
+            Some(source) => self.def(source)?.bold_traits.clone(),
+            None => Vec::new(),
+        })
+    }
+
+    // ts: Engine.supportAffinitySources
+    /// The card, and for a fleet its leaders, with a live support affinity, with that affinity.
+    pub(crate) fn support_affinity_sources(
+        &self, card: &CardInstance,
+    ) -> EngineResult<Vec<(String, crate::model::CharacterBehaviorSupportAffinity)>> {
+        let mut candidates = vec![card];
+        if self.def(card)?.primary_type == CardType::Fleet {
+            candidates.extend(self.state.instances.values()
+                .filter(|leader| super::stat_reads::led_fleet_ids(&self.state, leader).contains(&card.id.as_str())));
+        }
+        let mut sources = Vec::new();
+        for source in candidates {
+            if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
+                continue;
+            }
+            if let Some(spec) = self.behavior(source)?.and_then(|b| b.character.as_ref().and_then(|c| c.support_affinity.clone())) {
+                sources.push((source.id.clone(), spec));
+            }
+        }
+        Ok(sources)
+    }
+
+    // ts: Engine.supportAffinityApplies
+    pub(crate) fn support_affinity_applies(
+        &self, card: &CardInstance, spec: &crate::model::CharacterBehaviorSupportAffinity, conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if !matches!(conflict.status, ConflictStateStatus::Initiated | ConflictStateStatus::Resolved)
+            || !conflict.commitments.iter().any(|c| {
+                c.instance_id == card.id && c.role == CommitmentRole::Support
+                    && c.entry_generation.is_none_or(|at| at == card.entry_generation)
+                    && action_active(&self.state, c.card_action_id.as_deref())
+            })
+        {
+            return Ok(false);
+        }
+        let wanted = spec.r#trait.to_lowercase();
+        Ok(self.conflict_traits(conflict)?.iter().any(|t| t.to_lowercase().contains(&wanted))
+            || spec.isa_initiator && self.state.isa.exists && self.state.isa.members.contains(&conflict.initiator_seat))
     }
 
     fn momentum_suppresses(&self, conflict: &ConflictState, commitment: &Commitment) -> bool {
@@ -887,6 +931,13 @@ impl Engine {
                 .and_then(|a| a.foreign_character_support)
         {
             value += bonus.0;
+        }
+        if commitment.role == CommitmentRole::Support {
+            for (_, spec) in self.support_affinity_sources(card)? {
+                if self.support_affinity_applies(card, &spec, conflict)? {
+                    value += spec.support.0;
+                }
+            }
         }
         if text_resolution
             && rule.is_some_and(|rule| rule.ranked_resolution == Some(ConflictBehaviorRankedResolution::Wheel))
