@@ -1440,11 +1440,78 @@ fields
                     }
                 }
             }
-            ActivatedBehaviorTarget::NoneValue
-            | ActivatedBehaviorTarget::Faction
-            | ActivatedBehaviorTarget::DiscardFleet
-            | ActivatedBehaviorTarget::DiscardLocationOther
-            | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
+            // ts: Engine.beginActivateWithChoice, a faction target: the seat's ambassador or the seat
+            ActivatedBehaviorTarget::Faction => {
+                let names: Vec<String> = ability.require_target_discard_named.iter().flatten()
+                    .map(|name| name.to_lowercase()).collect();
+                for seat in self.turn_order() {
+                    if ability.allow_self_faction_target != Some(true) && seat == actor {
+                        continue;
+                    }
+                    if !names.is_empty() {
+                        let mut has = false;
+                        for entry in self.state.instances.values() {
+                            if entry.zone == ZoneName::Discard
+                                && entry.owner_seat == seat
+                                && names.contains(&self.def(entry)?.name.to_lowercase())
+                            {
+                                has = true;
+                                break;
+                            }
+                        }
+                        if !has {
+                            continue;
+                        }
+                    }
+                    if validates
+                        && !self.activation_target_legal(actor, source, activated, None, Some(&format!("seat:{seat}")))?
+                    {
+                        continue;
+                    }
+                    let id = match self.ambassador_card(faction(&self.state, &seat)?) {
+                        Some(ambassador) => ambassador.id.clone(),
+                        None => format!("seat:{seat}"),
+                    };
+                    // The closing activatedTargetLegal filter reads the option id as an instance.
+                    if (validates || fleet_ability)
+                        && !self.activation_target_legal(actor, source, activated, self.state.instances.get(&id), Some(&id))?
+                    {
+                        continue;
+                    }
+                    options.push((id, self.name(&seat).to_string()));
+                }
+            }
+            // ts: Engine.beginActivateWithChoice, another player's discarded priced location
+            ActivatedBehaviorTarget::DiscardLocationOther => {
+                for entry in self.state.instances.values() {
+                    if entry.zone == ZoneName::Discard && entry.owner_seat != actor {
+                        let definition = self.def(entry)?;
+                        if definition.primary_type == CardType::Location
+                            && self.identity_allows(&definition, None)?
+                            && definition.printed_cost.is_some()
+                        {
+                            candidates.push(entry);
+                        }
+                    }
+                }
+            }
+            // ts: Engine.beginActivateWithChoice, a captured location that is no Homeworld
+            ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
+                for entry in controlled(&self.state.instances, actor) {
+                    let definition = self.def(entry)?;
+                    if definition.primary_type != CardType::Location
+                        || entry.captured_from_seat.as_deref().is_none_or(str::is_empty)
+                        || self.is_homeworld(entry)?
+                        || definition.bold_traits.join(" ").to_lowercase().contains("homeworld")
+                    {
+                        continue;
+                    }
+                    candidates.push(entry);
+                }
+            }
+            // TypeScript has no branch for a discarded fleet: no options.
+            ActivatedBehaviorTarget::DiscardFleet => {}
+            ActivatedBehaviorTarget::NoneValue => {
                 return Err(EngineError::Unsupported("activate: a target kind"));
             }
         }
