@@ -213,6 +213,7 @@ impl Engine {
             mark_source_id: None,
             selected_conflict_id: None,
             selection: None,
+            ..PlayChoices::default()
         };
         let target = (!target.is_empty()).then_some(target);
         self.finish_play_with(actor, instance, target, &choices)
@@ -264,6 +265,7 @@ impl Engine {
             mark_source_id: None,
             selected_conflict_id: None,
             selection: None,
+            ..PlayChoices::default()
         };
         let target = (!target.is_empty()).then_some(target);
         self.finish_play_with(actor, instance, target, &choices)

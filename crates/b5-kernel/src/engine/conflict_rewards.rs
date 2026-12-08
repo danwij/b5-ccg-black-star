@@ -2027,6 +2027,8 @@ impl Engine {
                             || kind == "reduceAllFromSelectedPsi"
                             || kind == "enhancementUltimatum"
                             || kind == "rotateAmbassador"
+                            || kind == "ambassadorAttackDamage"
+                            || kind == "sortieGrant"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
@@ -4645,6 +4647,10 @@ impl Engine {
             "grantChaosPerRaceInfluence" => self.grant_chaos_per_race(source_id, op),
             "reduceConflictCharacterContribution" => self.reduce_character_contribution(source_id, amount()?, targets),
             "rotateTarget" => self.rotate_target_op(actor, targets),
+            "rotateSpecies" => self.rotate_species(actor, targets),
+            "sortieGrant" => self.sortie_grant(actor, source_id, targets),
+            "ambassadorAttackDamage" => self.ambassador_attack_damage(actor, source_id, targets),
+            "boostConflictParticipantCharacters" => self.boost_conflict_participants(actor, source_id, op, targets),
             "shuffleDeck" => {
                 let seat = if who == Some("target") {
                     self.target_seat(&borrowed(targets), actor)

@@ -2377,7 +2377,7 @@ impl Run<'_> {
                     let behavior = Self::read_helper_probe(&self.engine_now()?, "behavior", &[self.argument(source)?])?;
                     return Ok(behavior.get("event").cloned().unwrap_or_else(|| json!({"$undefined": true})));
                 }
-                let Some(path) = arg.get("$ref").and_then(Value::as_str)
+                let Some(path) = arg.get("$ref").or_else(|| arg.get("$path")).and_then(Value::as_str)
                     .filter(|path| path.starts_with('$') && path.ends_with(".event"))
                 else {
                     return unsupported("eventAdditionalTargetLegal: expected a native event behavior binding");
