@@ -921,7 +921,7 @@ impl Engine {
     }
 
     // ts: Engine.reviewedConflictTargetLegal
-    /// Death of Kosh, mind-wipe, agenda compensation, legitimacy targets and required-mark
+    /// Death of Kosh, agenda compensation, legitimacy targets and required-mark
     /// gates are not translated.
     pub(crate) fn reviewed_conflict_target_legal(
         &self,
@@ -1030,8 +1030,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if spec.continuity_policy == Some(ContinuityCardPolicy::Mindwipe) {
-            return unsupported("reviewedConflictTargetLegal: mind-wipe");
+        if spec.continuity_policy == Some(ContinuityCardPolicy::Mindwipe) && self.mark_total(target, MarkName::Doom)? < 1.0 {
+            return Ok(false);
         }
         if let Some(gate) = spec.target_agenda.as_ref() {
             if spec.continuity_policy == Some(ContinuityCardPolicy::Compensation)

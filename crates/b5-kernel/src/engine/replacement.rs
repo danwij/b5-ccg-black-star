@@ -18,11 +18,12 @@ use crate::model::{
 };
 use serde_json::{Value, json};
 
-/// ts: the permission of `finishReplace`'s options. Only `Expendable` is translated; add
-/// `Mindwipe` and `Defector` with their callers.
+/// ts: the permission of `finishReplace`'s options. `Defector` is added with its
+/// caller.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ReplacePermission {
     Expendable,
+    Mindwipe,
 }
 
 /// ts: the `opts` of `Engine.finishReplace`. `selection` and `aftermaths` are the answers of the
@@ -49,8 +50,12 @@ fn opts_record(opts: &ReplaceOptions) -> Value {
     let mut record = serde_json::Map::new();
     record.insert("free".to_owned(), json!(opts.free));
     record.insert("transferMarks".to_owned(), json!(opts.transfer_marks));
-    if opts.permission == Some(ReplacePermission::Expendable) {
-        record.insert("permission".to_owned(), json!("expendable"));
+    if let Some(permission) = opts.permission {
+        let name = match permission {
+            ReplacePermission::Expendable => "expendable",
+            ReplacePermission::Mindwipe => "mindwipe",
+        };
+        record.insert("permission".to_owned(), json!(name));
     }
     if let Some(source) = &opts.expendable_source {
         record.insert("expendableSource".to_owned(), json!({"id": source.id, "generation": source.generation}));
@@ -69,6 +74,7 @@ fn opts_from_record(record: Option<&Value>) -> EngineResult<ReplaceOptions> {
     let permission = match record.and_then(|r| r.get("permission")).and_then(Value::as_str) {
         None => None,
         Some("expendable") => Some(ReplacePermission::Expendable),
+        Some("mindwipe") => Some(ReplacePermission::Mindwipe),
         Some(_) => return unsupported("finishReplacementDiscard: another permission"),
     };
     let expendable_source = record
@@ -1142,6 +1148,83 @@ impl Engine {
         result
     }
 
+    // ts: Engine.mindwipeCandidate
+    fn mindwipe_candidate(&self, target: &CardInstance, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        let (Some(cost), Some(limit)) = (definition.printed_cost, self.def(target)?.printed_cost) else {
+            return Ok(false);
+        };
+        if definition.primary_type != CardType::Character
+            || yes(definition.undefined_influence_cost)
+            || cost > limit
+            || (target.zone == ZoneName::InnerCircle && self.promotion_restriction(card)?)
+        {
+            return Ok(false);
+        }
+        let mut in_hand = card.clone();
+        in_hand.zone = ZoneName::Hand;
+        self.can_sponsor(faction(&self.state, &target.owner_seat)?, &in_hand, false, true)
+    }
+
+    // ts: Engine.applyContinuityCard, mindwipe
+    /// The winner pays the target's printed cost; the first character in its owner's deck that
+    /// fits replaces it.
+    pub(super) fn continuity_mindwipe(&mut self, actor: &str) -> EngineResult<()> {
+        let Some(conflict) = self.current_resolving()? else { return Ok(()) };
+        let conflict_id = conflict.id.clone();
+        let Some(target) = self.live_conflict_card_target(conflict) else { return Ok(()) };
+        if faction(&self.state, &target.controller_seat)?.ambassador_instance_id.as_deref() == Some(target.id.as_str()) {
+            return Ok(());
+        }
+        let (target_id, owner) = (target.id.clone(), target.owner_seat.clone());
+        let definition = self.def(target)?;
+        let Some(cost) = definition.printed_cost.filter(|_| !yes(definition.undefined_influence_cost)) else {
+            return Ok(());
+        };
+        let cost = cost as f64;
+        if self.payment_spendable(faction(&self.state, actor)?)? < cost {
+            return Ok(());
+        }
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return rejected(error);
+        }
+        let mut next = None;
+        for id in self.deck(&owner) {
+            if self.mindwipe_candidate(self.instance(&target_id)?, self.instance(&id)?)? {
+                next = Some(id);
+                break;
+            }
+        }
+        let Some(next) = next else {
+            return self.shuffle_owned_deck(&owner, "mindwipe-empty");
+        };
+        self.conference_irreversible("Mindwipe replaces a character with a previously private deck entry.");
+        self.move_zone(&next, ZoneName::Hand)?;
+        let frame = crate::model::FreeCharacterEntries {
+            combat_search_valen: None,
+            after_conflict_id: Some(conflict_id),
+            card_id: next.clone(),
+            pending: None,
+            active_seat: self.state.active_seat.clone(),
+            response_queue: self.state.response_queue.clone(),
+            response_index: self.state.response_index,
+            revealed_this_trigger: self.state.revealed_this_trigger.clone(),
+            trigger_serial: self.state.trigger_serial,
+            acolyte_uses: self.state.acolyte_uses.clone(),
+        };
+        self.state.free_character_entries.get_or_insert_default().push(frame);
+        self.state.pending = None;
+        self.state.acolyte_uses = None;
+        self.state.resume_stack.push(crate::model::PremonitionReplaysResumeStack {
+            r#type: PremonitionReplaysResumeStackType::AfterFreeEntry,
+            actor: owner.clone(),
+            substantive: false,
+        });
+        let opts = ReplaceOptions { free: true, permission: Some(ReplacePermission::Mindwipe), ..ReplaceOptions::default() };
+        self.finish_replace(&owner, &target_id, &next, &opts)?;
+        self.shuffle_owned_deck(&owner, "mindwipe")
+    }
+
     // ts: Engine.finishReplace, for a replacement from the action menu
     pub(crate) fn finish_replace(
         &mut self,
@@ -1185,7 +1268,8 @@ impl Engine {
         else {
             return rejected("Choose a character to replace.");
         };
-        if target.controller_seat != actor {
+        let mindwipe = opts.permission == Some(ReplacePermission::Mindwipe);
+        if target.controller_seat != actor && !mindwipe {
             let Some(replacement) = self.state.instances.get(replacement_id) else {
                 return rejected("Choose a character to replace.");
             };
@@ -1226,7 +1310,7 @@ impl Engine {
                 return rejected("That Drakh replacement permission changed.");
             }
         }
-        if free && !expendable {
+        if free && !expendable && !mindwipe {
             if !self.can_free_replace(target, replacement)? {
                 return rejected("That free replace is not available.");
             }
@@ -1262,7 +1346,8 @@ impl Engine {
     ) -> EngineResult<()> {
         let free = opts.free;
         let expendable = opts.permission == Some(ReplacePermission::Expendable);
-        let choose = self.behavior(self.instance(replacement_id)?)?
+        let mindwipe = opts.permission == Some(ReplacePermission::Mindwipe);
+        let choose = !mindwipe && self.behavior(self.instance(replacement_id)?)?
             .is_some_and(|b| b.character.as_ref().is_some_and(|c| yes(c.choose_replacement_transfers)));
         if choose && opts.selection.is_none() {
             return self.prompt_replacement_transfers(actor, target_id, replacement_id, opts);
@@ -1278,7 +1363,7 @@ impl Engine {
         let behavior = self.behavior(replacement)?;
         let b = behavior.as_deref();
         let character = b.and_then(|b| b.character.as_ref());
-        if character.is_some_and(|c| yes(c.choose_replacement_aftermaths)) {
+        if !mindwipe && character.is_some_and(|c| yes(c.choose_replacement_aftermaths)) {
             let mut candidates = Vec::new();
             for card in self.state.instances.values() {
                 if card.attached_to.as_deref() == Some(target_id)
@@ -1372,14 +1457,16 @@ impl Engine {
             .as_deref()
             == Some(target_id);
         let transfer_attachments =
-            character.is_some_and(|c| yes(c.transfer_replacement_attachments));
-        let transfer_all = character.is_some_and(|c| yes(c.transfer_all_replacement_attachments))
-            || successor
-                .as_ref()
-                .is_some_and(|terms| terms.transfer_all_attachments);
-        let transfer_marks = opts.transfer_marks
-            || character.is_some_and(|c| yes(c.transfer_replacement_marks))
-            || successor.as_ref().is_some_and(|terms| terms.transfer_marks);
+            !mindwipe && character.is_some_and(|c| yes(c.transfer_replacement_attachments));
+        let transfer_all = !mindwipe
+            && (character.is_some_and(|c| yes(c.transfer_all_replacement_attachments))
+                || successor
+                    .as_ref()
+                    .is_some_and(|terms| terms.transfer_all_attachments));
+        let transfer_marks = !mindwipe
+            && (opts.transfer_marks
+                || character.is_some_and(|c| yes(c.transfer_replacement_marks))
+                || successor.as_ref().is_some_and(|terms| terms.transfer_marks));
         let native_marks = transfer_marks
             || character.is_some_and(|c| yes(c.transfer_native_replacement_marks));
         let moving = transfer_attachments || transfer_all;

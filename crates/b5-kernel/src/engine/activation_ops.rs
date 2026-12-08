@@ -2525,6 +2525,9 @@ impl Engine {
             }
             return self.continue_mass_carnage(source_id, 0);
         }
+        if kind == Some("mindwipe") {
+            return self.continuity_mindwipe(actor);
+        }
         if kind == Some("compensation") {
             return self.call_compensation_vote(source_id);
         }
