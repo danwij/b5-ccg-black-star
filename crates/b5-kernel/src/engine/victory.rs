@@ -1967,7 +1967,7 @@ impl Engine {
             let effective = power(actor)? + discount;
             let others: Vec<&FactionState> = active
                 .iter()
-                .filter(|other| other.seat_id != actor && !supreme.iter().any(|seat| *seat == other.seat_id))
+                .filter(|other| other.seat_id != actor && !supreme.contains(&other.seat_id))
                 .copied()
                 .collect();
             let threshold = self.state.manifest.victory_power as f64 - seat.threshold_reduction as f64

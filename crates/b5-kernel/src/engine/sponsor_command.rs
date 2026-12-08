@@ -1252,22 +1252,21 @@ impl Engine {
         }
         let faction_destination = card.sponsorship_faction_destination.clone();
         match faction_destination.as_ref() {
-            None => {}
-            Some(CardInstanceSponsorshipFactionDestination::IsaRelay(relay)) => {
+            Some(CardInstanceSponsorshipFactionDestination::IsaRelay(relay))
                 if !self.legal_isa_enhancement_hosts(card)?.iter().any(|host| {
                     host.id == relay.host_id && host.entry_generation == relay.generation
-                }) {
-                    return rejected("That shared enhancement destination is no longer legal.");
-                }
+                }) =>
+            {
+                return rejected("That shared enhancement destination is no longer legal.");
             }
-            Some(CardInstanceSponsorshipFactionDestination::Faction(target)) => {
+            Some(CardInstanceSponsorshipFactionDestination::Faction(target))
                 if !self
                     .legal_faction_enhancement_targets(card, false)?
-                    .contains(&target.seat_id)
-                {
-                    return rejected("That faction enhancement target changed.");
-                }
+                    .contains(&target.seat_id) =>
+            {
+                return rejected("That faction enhancement target changed.");
             }
+            _ => {}
         }
         let host_id = card
             .sponsorship_host_id
