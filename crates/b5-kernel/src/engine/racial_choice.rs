@@ -168,10 +168,7 @@ impl Engine {
         option_ids: &[String],
     ) -> EngineResult<()> {
         let field = |name: &str| pending.resume.get(name).filter(|value| !value.is_null());
-        let text = |value: &Value| match value {
-            Value::String(text) => text.clone(),
-            other => other.to_string(),
-        };
+        let text = |value: &Value| value.as_str().map_or_else(|| value.to_string(), str::to_owned);
         let source_id = field("sourceId").map(text).unwrap_or_default();
         let target_id = field("targetId").map(text);
         let source = self.state.instances.get(&source_id);

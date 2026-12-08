@@ -4033,7 +4033,11 @@ impl Engine {
             let (target, conflict) = match kind {
                 EventBehaviorParticipationEvent::Abyss => (None, None),
                 EventBehaviorParticipationEvent::Vip => (None, targets.first().map(String::as_str)),
-                _ => (targets.first().map(String::as_str), choices.selected_conflict_id.as_deref()),
+                EventBehaviorParticipationEvent::AboveItAll
+                | EventBehaviorParticipationEvent::SacrificePlay
+                | EventBehaviorParticipationEvent::FightLegends => {
+                    (targets.first().map(String::as_str), choices.selected_conflict_id.as_deref())
+                }
             };
             self.add_participation_event_policy(actor, card_id, wire(kind)?.as_str(), target, conflict)?;
             if kind == EventBehaviorParticipationEvent::SacrificePlay {

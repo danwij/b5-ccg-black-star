@@ -68,10 +68,10 @@ impl Engine {
     // ts: Engine.resolveOptionNative, the inspection-payment answer
     pub(crate) fn answer_inspection_payment(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
         let source_id = pending.resume.get("sourceId").map(js_string).unwrap_or_default();
-        let amount: f64 = option.trim().parse().unwrap_or(f64::NAN);
+        let amount: i64 = option.trim().parse().unwrap_or(-1);
         let current = self.state.instances.get(&source_id)
             .is_some_and(|source| pending.resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation));
-        if !current || amount.fract() != 0.0 || !(0.0..=5.0).contains(&amount) {
+        if !current || !(0..=5).contains(&amount) {
             return rejected("That inspection payment changed.");
         }
         let mut allocations: Vec<SeatIdAmount> = pending.resume.get("allocations").cloned()
@@ -80,7 +80,7 @@ impl Engine {
             .unwrap_or_default();
         allocations.push(SeatIdAmount {
             seat_id: pending.resume.get("seatId").map(js_string).unwrap_or_default(),
-            amount: amount as i64,
+            amount,
         });
         self.prompt_inspection_payment(actor, &source_id, allocations)
     }
@@ -144,13 +144,10 @@ impl Engine {
 
 /// `Math.min(5, value)` for a whole number of influence.
 fn js_min_five(value: f64) -> i64 {
-    if value.is_nan() { 0 } else { value.min(5.0) as i64 }
+    if value.is_nan() { 0 } else { (0_i64..=5).rev().find(|n| *n as f64 <= value).unwrap_or(-1) }
 }
 
 /// `String(value)` for a resume field.
 fn js_string(value: &Value) -> String {
-    match value {
-        Value::String(text) => text.clone(),
-        other => other.to_string(),
-    }
+    value.as_str().map_or_else(|| value.to_string(), str::to_owned)
 }

@@ -332,9 +332,24 @@ fn trailing_serial(id: &str) -> i64 {
     id.get(id.len() - digits..).and_then(|tail| tail.parse().ok()).unwrap_or(0)
 }
 
+/// The public shapes omit `key` from these records. TypeScript compares the missing key with real ones, which
+/// never match; an empty key does the same here.
+fn blank_omitted_keys(base: &mut Value) {
+    fn blank(records: Option<&mut Value>) {
+        for record in records.and_then(Value::as_array_mut).into_iter().flatten().filter_map(Value::as_object_mut) {
+            record.entry("key").or_insert_with(|| json!(""));
+        }
+    }
+    blank(base.get_mut("actionBans"));
+    for operation in base.get_mut("operations").and_then(Value::as_array_mut).into_iter().flatten() {
+        blank(operation.pointer_mut("/sponsorActionReceipt/discards"));
+    }
+}
+
 /// A reconstructed world, read with redacted `null`s missing from optional fields that cannot
 /// hold `null`; a `null` a required field or array cannot hold is a named stop.
-fn read_reconstruction<T: serde::de::DeserializeOwned>(base: Value) -> EngineResult<T> {
+fn read_reconstruction<T: serde::de::DeserializeOwned>(mut base: Value) -> EngineResult<T> {
+    blank_omitted_keys(&mut base);
     crate::model::read_redacted(base).map_err(|error| {
         if error.to_string().starts_with("invalid type: null") {
             EngineError::Unsupported("reconstruction: a redacted required reference")
@@ -680,6 +695,13 @@ mod tests {
         let kept: OperationRecord = read_reconstruction(operation(json!("inst-3")))?;
         assert_eq!(kept.source_instance_id.as_deref(), Some("inst-3"));
         Ok(())
+    }
+
+    #[test]
+    fn an_omitted_key_reads_as_empty() {
+        let mut base = json!({"actionBans": [{"id": "ban-1"}, {"id": "ban-2", "key": "kept"}]});
+        blank_omitted_keys(&mut base);
+        assert_eq!(base, json!({"actionBans": [{"id": "ban-1", "key": ""}, {"id": "ban-2", "key": "kept"}]}));
     }
 
     #[test]

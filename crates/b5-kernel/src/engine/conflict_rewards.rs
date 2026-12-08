@@ -956,12 +956,12 @@ impl Engine {
                     || rule.faction_service.is_some()
             })?
         {
-            return Ok(());
+            return Err(EngineError::unsupported_named(
+                "applyConflictCardRewards: a generated conflict's service",
+                &conflict.behavior_id,
+            ));
         }
-        Err(EngineError::unsupported_named(
-            "applyConflictCardRewards: a generated conflict's service",
-            &conflict.behavior_id,
-        ))
+        Ok(())
     }
 
     /// The part of `applyConflictCardRewards` that reads the printed card's behavior.
