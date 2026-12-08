@@ -1463,7 +1463,7 @@ impl Engine {
     }
 
     /// `continuityPrompt` with non-card options and extra resume data after the standard fields.
-    fn continuity_prompt_with(
+    pub(super) fn continuity_prompt_with(
         &mut self, actor: &str, source_id: &str, kind: &str, options: Vec<Value>, data: Map<String, Value>,
     ) -> EngineResult<()> {
         let source = self.instance(source_id)?;
@@ -1953,6 +1953,9 @@ impl Engine {
         }
         if kind == "meddle-type" {
             return self.finish_meddle_type(actor, option, pending);
+        }
+        if kind == "cyborg-adjust" {
+            return self.finish_cyborg_reconstruction(option, pending);
         }
         if kind == "carnage" {
             return self.answer_mass_carnage(actor, option, pending);

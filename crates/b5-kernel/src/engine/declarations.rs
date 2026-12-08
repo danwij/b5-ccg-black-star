@@ -2074,6 +2074,8 @@ impl Engine {
                     | "any-in-play-conflict-target"
                     | "copy-enhancement-destination"
                     | "copy-entry-drone"
+                    | "copy-entry-net"
+                    | "attach-linked-location"
                     | "activate-ability-payment"
                     | "race-conflict-target"
                     | "bluff-target"
@@ -2685,7 +2687,7 @@ impl Engine {
             }
             Some("filter") => return self.answer_aftermath_filter(pending, &option),
             Some("enhancement-highest-ability") => {
-                return self.answer_personal_quest_ability(actor, pending, &option);
+                return self.answer_enhancement_ability(actor, pending, &option);
             }
             Some("sponsorship-race") => {
                 return self.answer_sponsorship_race(actor, pending, &option);
@@ -3095,6 +3097,14 @@ impl Engine {
         ) = flow
         {
             return self.finish_target_answer(actor, flow, &option, pending);
+        }
+        if flow == Some("copy-entry-net") {
+            return self.copy_entry_net_finish(actor, option_ids, pending);
+        }
+        if flow == Some("attach-linked-location") {
+            let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+            let open = super::zones::js_truthy(pending.resume.get("openResponses"));
+            return self.apply_linked_location(actor, &text("instanceId"), &option, open);
         }
         if flow == Some("copy-entry-drone") {
             return self.copy_entry_drone_finish(actor, option_ids, pending);

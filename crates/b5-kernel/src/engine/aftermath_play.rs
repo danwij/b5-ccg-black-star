@@ -2061,7 +2061,7 @@ impl Engine {
             .as_deref()
             .filter(|id| !id.is_empty() && self.state.instances.contains_key(*id))
         {
-            Some(id) => self.attach_aftermath_with_marks(card_id, id)?,
+            Some(id) => self.attach_with_mark_gain(card_id, id)?,
             None => self.instance_mut(card_id)?.attached_to = host.clone(),
         }
         if effect.ongoing_host_marks.is_some() {
@@ -2133,35 +2133,6 @@ impl Engine {
             self.instance_mut(card_id)?.discard_at_next_aftermath_open = Some(true);
         }
         Ok(())
-    }
-
-    // ts: Engine.attachWithMarkGain, for a card played onto its host
-    /// A hole conversion, an unsung diversion, temporary aid and a first-mark bonus are not
-    /// translated.
-    fn attach_aftermath_with_marks(&mut self, card_id: &str, host_id: &str) -> EngineResult<()> {
-        guard(
-            !self
-                .continuity_sources(crate::model::ContinuityCardPolicy::Unsung, true)?
-                .is_empty(),
-            "unsungAttachedGain",
-        )?;
-        guard(
-            !self
-                .active_turn_rules(TurnRuleKind::TemporaryAid)
-                .is_empty(),
-            "aidMarkGained",
-        )?;
-        let generation = self.instance(host_id)?.entry_generation;
-        let card = self.instance_mut(card_id)?;
-        if card.attached_to.as_deref() != Some(host_id)
-            || card
-                .unsung_host_diversions
-                .as_ref()
-                .is_none_or(|d| d.host_generation != generation)
-        {
-            card.unsung_host_diversions = None;
-        }
-        self.attach_before_unsung(card_id, host_id)
     }
 
     // ts: Engine.aftermathDiplomacyGain

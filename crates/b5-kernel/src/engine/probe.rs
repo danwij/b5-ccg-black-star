@@ -263,6 +263,7 @@ pub const METHODS: &[&str] = &[
     "enhancementHostLegal",
     "enhancementSponsorLegal",
     "enterPlay",
+    "removePriorAgendasForReplacement",
     "entryMarkGainProhibited",
     "entryPolicies",
     "entryPromotionActions",
@@ -2787,6 +2788,13 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             let definition = engine.def(live)?;
             mutate(engine, |copy| copy.issue_entry_character_marks(&entered.id, &definition))
+        }
+        "removePriorAgendasForReplacement" => {
+            let (actor, card) = (arguments.text(0)?, arguments.card(1)?);
+            mutate(engine, |copy| {
+                let moved = copy.remove_prior_agendas_for_replacement(actor, &card.id)?;
+                moved.iter().map(|id| copy.instance(id).cloned()).collect::<Result<Vec<_>, EngineError>>()
+            })
         }
         "enterPlay" => {
             // ts: Engine.enterPlay(card, zone, controller, method, sponsoringSeat, sponsorInstanceId)

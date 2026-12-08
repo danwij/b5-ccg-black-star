@@ -2856,14 +2856,14 @@ impl Engine {
                     })
             })?, "rotateTargetIfReady: Tyranny")?;
         }
-        guard(self.state.abandoned_sources.as_ref().is_some_and(|sources| !sources.is_empty()),
-            "rotateTargetIfReady: abandoned sources")?;
         Ok(self.messiah_rotation_allowed(card)?
             && !super::blanking::unstuck_placeholder(Some(card))
             && !self.state.immediate_action_burst.as_ref().is_some_and(|burst| {
                 burst.blocked.iter().any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
             })
-            && !self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotAct)?)
+            && !self.as_effect_recipient(card, || {
+                self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotAct)
+            })?)
     }
 
     fn rotate_target_if_ready(
@@ -8098,16 +8098,10 @@ impl Engine {
         let entry = faction(&self.state, seat)?;
         let current = entry.unrest as f64;
         let raising = proposed > current;
-        guard(
-            raising
-                && !self
-                    .agenda_round_sources(
-                        crate::model::AgendaBehaviorAgendaRoundPolicy::Seeds,
-                        None,
-                    )?
-                    .is_empty(),
-            "agendaRoundSeedsOccurrence",
-        )?;
+        // ts: Engine.agendaRoundUnrestAttempt
+        if raising {
+            self.agenda_round_seeds_occurrence(seat)?;
+        }
         // Unity: a face-down Unity on an inner-circle host may prevent the first raise.
         let unity_actor = self
             .context

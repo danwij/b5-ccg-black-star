@@ -911,7 +911,7 @@ impl Engine {
 
     // ts: Engine.copyEntryNetActions
     // ts: Engine.copyEntryNetHost
-    fn copy_entry_net_actions(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+    pub(super) fn copy_entry_net_actions(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
         for source in self.state.instances.values() {
             if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
                 continue;

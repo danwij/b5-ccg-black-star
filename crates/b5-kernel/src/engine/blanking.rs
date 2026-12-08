@@ -206,14 +206,30 @@ impl Engine {
     }
 
     pub(crate) fn reader(&self) -> Reader<'_> {
+        let recipient = self.context.effect_recipient.borrow();
+        let recipient = recipient.as_ref().and_then(|id| self.state.instances.get(id));
         Reader {
             state: &self.state,
             content: &self.content,
-            recipient: None,
+            recipient,
             guards: Rc::default(),
             heavy_victory: self.context.continuity_victory,
-            cache: Some(&self.read_cache),
+            cache: recipient.is_none().then_some(&self.read_cache),
         }
+    }
+
+    // ts: the abandonedSources branch of Engine.markTotal and Engine.canRotateCard, with
+    // withEffectRecipient and withoutProjectionStatCache
+    /// Read a card as the effect recipient while abandoned sources could change which effects
+    /// apply to it.
+    pub(crate) fn as_effect_recipient<T>(&self, card: &CardInstance, read: impl FnOnce() -> T) -> T {
+        if self.state.abandoned_sources.as_ref().is_none_or(Vec::is_empty) {
+            return read();
+        }
+        let prior = self.context.effect_recipient.replace(Some(card.id.clone()));
+        let result = read();
+        self.context.effect_recipient.replace(prior);
+        result
     }
 
     /// A reader of a changed copy of the state, which the shared cache knows nothing about.

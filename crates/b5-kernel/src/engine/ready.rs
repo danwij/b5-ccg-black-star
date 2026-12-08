@@ -13,7 +13,7 @@ use super::{
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    ABILITIES, AbilityName, AftermathBehaviorRecoveryConstraint, BehaviorCopyEntryKind,
+    ABILITIES, AbilityName, AftermathBehaviorRecoveryConstraint,
     CardActionRecord, CardActionRecordBoost, CardInstance, CardInstanceBeginningTurnPsi,
     CardType, ConflictStateStatus, ContinuityCardPolicy, DeferredPoliticalRulesKind,
     EnhancementOrContingencyOrAftermath, FactionStateBeginningTurnRating, JsNumber, JsRecord, MarkName,
@@ -461,12 +461,23 @@ impl Engine {
     pub(super) fn continuity_ready(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         // ts: Engine.mobilizationReady
-        for source in self.continuity_sources(ContinuityCardPolicy::Cyborg, false)? {
-            guard(
-                !self.reaction_card_ready_skip(source)
-                    && counter(source, "cyborgReady") != Some(turn),
-                "mobilizationReady",
-            )?;
+        let sources: Vec<String> = self.continuity_sources(ContinuityCardPolicy::Cyborg, false)?
+            .into_iter().map(|source| source.id.clone()).collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            if self.reaction_card_ready_skip(source) || counter(source, "cyborgReady") == Some(turn) {
+                continue;
+            }
+            let source = self.instance_mut(&source_id)?;
+            source.effect_counters.get_or_insert_default().insert("cyborgReady".to_owned(), turn)?;
+            let host = source.attached_to.clone().and_then(|id| self.state.instances.get(&id))
+                .filter(|host| self.in_play(host)).map(|host| host.id.clone());
+            if let Some(host_id) = host {
+                let host = self.instance_mut(&host_id)?;
+                host.cyborg_damage.get_or_insert(JsNumber(0.0)).0 += 1.0;
+                host.normal_damage += 1;
+                self.check_neutralization(&host_id)?;
+            }
         }
         for id in self.instance_ids() {
             let card = self.ready_card(&id)?;
@@ -1216,24 +1227,15 @@ impl Engine {
         Ok(None)
     }
 
-    // ts: Engine.copyEntryNetCanSustain, with Engine.copyEntryNetHost
+    // ts: Engine.copyEntryNetCanSustain
     pub(super) fn copy_entry_net_can_sustain(&self, source: &CardInstance) -> EngineResult<bool> {
         let Some(saved) = source.changeling_net.as_ref() else {
             return Ok(false);
         };
-        if !source.rotated || !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
-            return Ok(false);
-        }
-        let physical = match self.content.definition(&source.definition_id) {
-            Some(definition) => self.definition_behavior(definition)?.and_then(|behavior| behavior.copy_entry_kind),
-            None => None,
-        };
-        let host = source.attached_to.as_ref().and_then(|id| self.state.instances.get(id));
-        let Some(host) = host.filter(|_| physical == Some(BehaviorCopyEntryKind::Changeling)) else {
+        let Some(host) = self.copy_entry_net_host(source)? else {
             return Ok(false);
         };
-        Ok(self.in_play(host)
-            && self.def(host)?.primary_type == CardType::Character
+        Ok(source.rotated
             && saved.generation == source.entry_generation
             && saved.host_id == host.id
             && saved.host_generation == host.entry_generation
