@@ -182,7 +182,7 @@ impl Engine {
                 let id = amount.to_string();
                 options.push(json!({
                     "id": id, "influenceCost": amount,
-                    "label": format!("Apply {amount} influence; grant {} extra influence", amount / 2),
+                    "label": format!("Apply {amount} influence; grant {} extra influence", amount.div_euclid(2)),
                 }));
                 selections.insert(id, json!({"amount": amount}));
                 amount += 1;
