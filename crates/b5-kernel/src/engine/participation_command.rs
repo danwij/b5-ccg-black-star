@@ -303,20 +303,7 @@ impl Engine {
             return self.after_action(actor, true);
         }
         self.commit_participant(actor, &card, &conflict, role, ability, &unpaid, selected_side)?;
-        // `psychedelicParticipation`
-        for source in self.state.instances.values() {
-            guard(
-                self.in_play(source)
-                    && !source.face_down
-                    && source.attached_to.as_deref() == Some(card.id.as_str())
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.aftermath
-                            .as_ref()
-                            .is_some_and(|a| a.conflict_control.is_some())
-                    }),
-                "psychedelicParticipation",
-            )?;
-        }
+        self.psychedelic_participation(&card.id, &conflict.id)?;
         self.record_directed_join(actor, &card.id, &conflict.id)?;
         let index = self
             .state
@@ -778,6 +765,88 @@ impl Engine {
         self.with_participation_grant(grant, |engine| {
             engine.participate_with(actor, &action, Some(selected), &Map::new(), None, false, false)
         })
+    }
+
+    // ts: Engine.psychedelicParticipation
+    /// Each Psychedelic Experience on the new participant's entry may purge its beneficiary's
+    /// Conspiracy Mark to move the commitment to support or opposition.
+    fn psychedelic_participation(&mut self, card_id: &str, conflict_id: &str) -> EngineResult<()> {
+        let card = self.instance(card_id)?.clone();
+        let latest = self.latest_card_action(&card.id, card.entry_generation).map(|action| action.id.clone());
+        let conflict = self.conflict(conflict_id)?;
+        let matches = |entry: &Commitment| {
+            entry.instance_id == card.id && entry.entry_generation == Some(card.entry_generation)
+                && entry.card_action_id == latest
+                && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+        };
+        let supplied = match conflict.commitments.iter().position(matches) {
+            Some(at) => (false, at),
+            None => match conflict.supplied_strength.iter().flatten().position(matches) {
+                Some(at) => (true, at),
+                None => return Ok(()),
+            },
+        };
+        let (initiator, rotation) = (conflict.initiator_seat.clone(), card.rotation_sequence);
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            if self.in_play(source) && !source.face_down
+                && source.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
+                && source.attached_to.as_deref() == Some(card.id.as_str())
+                && source.psychedelic_host_generation == Some(card.entry_generation)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.and_then(|b| b.aftermath.as_ref().and_then(|a| a.conflict_control))
+                    == Some(crate::model::AftermathBehaviorConflictControl::Psychedelic)
+            {
+                sources.push(source.id.clone());
+            }
+        }
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            let owner = match source.psychedelic_beneficiary.as_deref() {
+                Some(beneficiary) if beneficiary.generation == source.entry_generation => beneficiary.seat.clone(),
+                _ => source.owner_seat.clone(),
+            };
+            // ts: Engine.purgePaymentAvailable(owner, "conspiracy", 1)
+            let mark = crate::model::MarkName::Conspiracy;
+            let mut total = 0.0;
+            if !self.purge_mark_blocked(mark)? {
+                for holder in super::helpers::controlled(&self.state.instances, &owner) {
+                    if self.in_play(holder)
+                        && matches!(self.def(holder)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location)
+                    {
+                        total += self.simple_purgeable_total(holder, mark)?;
+                    }
+                }
+            }
+            if self.purge_mark_blocked(mark)? || total < self.required_purge(1.0)? {
+                continue;
+            }
+            let parts = vec![json!(conflict_id), json!(card.id), json!(card.entry_generation), json!(rotation)];
+            let options = vec![
+                json!({"id": "decline", "label": "Do not purge a Conspiracy Mark"}),
+                json!({"id": "support", "label": "Purge a Conspiracy Mark: support"}),
+                json!({"id": "oppose", "label": "Purge a Conspiracy Mark: oppose"}),
+            ];
+            let chosen = self.continuity_rule_decision(&owner, &source_id, "psychedelic-side", parts, options, false)?;
+            let role = match chosen.as_deref() {
+                Some("decline") => continue,
+                Some("support") => CommitmentRole::Support,
+                Some("oppose") => CommitmentRole::Oppose,
+                _ => return Err(EngineError::Rejected("Choose support or opposition.".to_owned())),
+            };
+            let op = literal(json!({"op": "purgeFactionMark", "mark": "conspiracy", "amount": 1}))?;
+            self.apply_ops(&owner, &source_id, &[op], &[])?;
+            let side = if role == CommitmentRole::Support { initiator.clone() } else { card.controller_seat.clone() };
+            let conflict = self.conflict_mut(conflict_id)?;
+            let entry = if supplied.0 {
+                conflict.supplied_strength.as_mut().and_then(|list| list.get_mut(supplied.1))
+            } else {
+                conflict.commitments.get_mut(supplied.1)
+            }.ok_or(EngineError::Invariant("psychedelicParticipation: the commitment is gone"))?;
+            entry.role = role;
+            entry.side_seat = side;
+        }
+        Ok(())
     }
 
     // ts: Engine.rotateCard, for a participant
