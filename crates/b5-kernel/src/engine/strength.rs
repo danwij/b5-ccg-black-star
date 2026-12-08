@@ -128,7 +128,7 @@ impl Engine {
         )?;
         guard(
             state.conflict_policies.iter().flatten().any(|policy| {
-                !matches!(policy.kind, ConflictPolicyKind::StakesMarks | ConflictPolicyKind::DangerousGame
+                !matches!(policy.kind, ConflictPolicyKind::StakesMarks | ConflictPolicyKind::DangerousGame | ConflictPolicyKind::ExcludeNeutral
                     | ConflictPolicyKind::NoConflictGains | ConflictPolicyKind::ProtectAftermath | ConflictPolicyKind::NeutralSponsorCost | ConflictPolicyKind::InsufficientSupport | ConflictPolicyKind::IntrigueOpposition)
             }),
             "conflictStrength: conflict policies",

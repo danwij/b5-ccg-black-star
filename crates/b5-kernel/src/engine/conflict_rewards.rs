@@ -3334,7 +3334,7 @@ impl Engine {
                 }
                 (ConflictPolicyKind::InsufficientSupport, targets.first().cloned())
             }
-            Some("stakes-marks") => {
+            Some(kind @ ("stakes-marks" | "exclude-neutral" | "dangerous-game")) => {
                 if let Some(target) = targets.first()
                     && !self.state.conflicts.iter().any(|conflict| {
                         conflict.id == *target && conflict.status == ConflictStateStatus::Initiated
@@ -3342,7 +3342,12 @@ impl Engine {
                 {
                     return Err(EngineError::Rejected("Choose an active conflict.".to_owned()));
                 }
-                (ConflictPolicyKind::StakesMarks, targets.first().cloned())
+                let kind = match kind {
+                    "exclude-neutral" => ConflictPolicyKind::ExcludeNeutral,
+                    "dangerous-game" => ConflictPolicyKind::DangerousGame,
+                    _ => ConflictPolicyKind::StakesMarks,
+                };
+                (kind, targets.first().cloned())
             }
             _ => return Err(EngineError::Unsupported("conflictPolicy: another timed policy")),
         };
