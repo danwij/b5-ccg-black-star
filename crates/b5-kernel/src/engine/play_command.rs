@@ -1289,7 +1289,64 @@ impl Engine {
             self.prompt_null_field_fleets(actor, card_id, whole(up_to.0, "selectOwnFleetsUpTo")?)?;
             return Ok(None);
         }
-        guard(set(event.after_attack_participation), "afterAttackChoices")?;
+        if set(event.after_attack_participation) {
+            let choices = self.after_attack_choices(actor, target_id)?;
+            let source = self.instance(card_id)?;
+            let Some(selected) = source.selected_participation.clone() else {
+                if choices.is_empty() {
+                    return rejected("No eligible attack remains.");
+                }
+                let mut options = Vec::new();
+                for (id, choice) in &choices {
+                    let history = self
+                        .state
+                        .attack_history
+                        .iter()
+                        .flatten()
+                        .find(|h| h.id == choice.history_id)
+                        .ok_or_else(|| EngineError::Invariant("after-attack choice without its attack"))?;
+                    let conflict_id = history.conflict_id.clone().unwrap_or_default();
+                    let initiator = self
+                        .state
+                        .conflicts
+                        .iter()
+                        .find(|c| c.id == conflict_id)
+                        .map(|c| c.initiator_seat.clone())
+                        .ok_or_else(|| EngineError::Invariant("after-attack choice without its conflict"))?;
+                    let role = if choice.role == SupportOrOppose::Support { "support" } else { "oppose" };
+                    let ability = history.source_ability.map_or("", super::participation::ability_text);
+                    options.push(json!({
+                        "id": id,
+                        "label": format!("{role} {conflict_id} of {} using {ability}", self.name(&initiator)),
+                    }));
+                }
+                let mut resume = json!({
+                    "flow": "after-attack-role", "sourceId": card_id, "generation": source.entry_generation,
+                });
+                if let Some(target_id) = target_id {
+                    resume["targetId"] = json!(target_id);
+                    if let Some(target) = self.state.instances.get(target_id) {
+                        resume["targetGeneration"] = json!(target.entry_generation);
+                    }
+                }
+                let choice = self.choice(
+                    json!({
+                        "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                        "prompt": "Choose the attacked conflict and whether to support or oppose it.",
+                        "publicPrompt": format!("{} is choosing a new participation role.", self.name(actor)),
+                        "options": options, "min": 1, "max": 1,
+                    }),
+                    literal(resume)?,
+                )?;
+                self.prompt(choice);
+                return Ok(None);
+            };
+            if !choices.iter().any(|(_, c)| {
+                c.history_id == selected.history_id && c.role == selected.role && c.side_seat == selected.side_seat
+            }) {
+                return rejected("That new participation is no longer legal.");
+            }
+        }
         if let Some(kind) = event.combat_history
             && self.prompt_combat_history(actor, card_id, kind, target_id)?
         {
@@ -3083,7 +3140,9 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(set(event.after_attack_participation), "afterAttackChoices")?;
+        if set(event.after_attack_participation) && self.after_attack_choices(actor, Some(&target.id))?.is_empty() {
+            return Ok(false);
+        }
         if set(event.target_own_participant_fleet)
             && (!own
                 || kind != CardType::Fleet
@@ -4085,6 +4144,19 @@ impl Engine {
             if opposes {
                 self.monitored_opposition(actor, target, crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
             }
+        }
+        if set(event.after_attack_participation)
+            && let Some(selected) = self.instance(card_id)?.selected_participation.as_deref()
+            && selected.role == SupportOrOppose::Oppose
+            && let Some(attacked) = self
+                .state
+                .attack_history
+                .iter()
+                .flatten()
+                .find(|h| h.id == selected.history_id)
+                .and_then(|h| h.conflict_id.clone())
+        {
+            self.monitored_opposition(actor, &attacked, crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
         }
         let mut rotations = Vec::new();
         if event.selection == Some(crate::model::EventBehaviorSelection::CoordinatedFire) {
@@ -5472,6 +5544,40 @@ impl Engine {
     }
 
     // ts: Engine.resolveOptionNative, the event-participant-role answer
+    // ts: Engine.resolveOptionNative, the after-attack-role answer
+    pub(crate) fn answer_after_attack_role(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source_id, target_id) = (text("sourceId"), text("targetId"));
+        let generation = |key: &str| pending.resume.get(key).and_then(Value::as_i64);
+        let source_current = self
+            .state
+            .instances
+            .get(&source_id)
+            .is_some_and(|card| generation("generation") == Some(card.entry_generation));
+        let target_current = self
+            .state
+            .instances
+            .get(&target_id)
+            .is_some_and(|card| generation("targetGeneration") == Some(card.entry_generation));
+        let choice = if target_current {
+            self.after_attack_choices(actor, Some(&target_id))?
+                .into_iter()
+                .find(|(id, _)| id == option)
+        } else {
+            None
+        };
+        let (true, Some((_, choice))) = (source_current, choice) else {
+            return rejected("That role choice changed.");
+        };
+        self.instance_mut(&source_id)?.selected_participation = Some(Box::new(choice));
+        self.finish_play_with(actor, &source_id, Some(target_id.as_str()), &PlayChoices::default())
+    }
+
     pub(crate) fn answer_event_participant_role(
         &mut self,
         actor: &str,

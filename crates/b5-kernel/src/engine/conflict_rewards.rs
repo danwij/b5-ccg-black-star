@@ -5187,6 +5187,7 @@ impl Engine {
             "sortieGrant" => self.sortie_grant(actor, source_id, targets),
             "ambassadorAttackDamage" => self.ambassador_attack_damage(actor, source_id, targets),
             "boostConflictParticipantCharacters" => self.boost_conflict_participants(actor, source_id, op, targets),
+            "afterAttackParticipation" => self.after_attack_participation(actor, source_id, targets),
             "shuffleDeck" => {
                 let seat = if who == Some("target") {
                     self.target_seat(&borrowed(targets), actor)

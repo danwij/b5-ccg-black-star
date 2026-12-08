@@ -2335,6 +2335,7 @@ impl Engine {
                     | "conscript-entry"
                     | "event-mode"
                     | "event-participant-role"
+                    | "after-attack-role"
                     | "sortie-conflict"
                     | "event-ambassador-conversion"
                     | "event-mark-conversion"
@@ -2587,6 +2588,10 @@ impl Engine {
         if matches!(flow, Some("event-ambassador-conversion" | "event-mark-conversion")) {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_event_conversion(actor, pending, option);
+        }
+        if flow == Some("after-attack-role") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_after_attack_role(actor, pending, option);
         }
         if flow == Some("event-participant-role") {
             let option = option_ids.first().map_or("", String::as_str);
