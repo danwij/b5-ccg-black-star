@@ -6582,6 +6582,39 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "drawPairProbabilities" => {
             optional(super::reconstruction_contract::draw_pair_probabilities(&arguments.parsed(0)?))
         }
+        "public-world-state.exportPublicWorld" => {
+            let recruits: Option<Vec<String>> = arguments.optional_parsed(0)?;
+            let state = serde_json::to_value(&engine.state)
+                .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+            json(super::public_world::export_public_world(&state, &recruits.unwrap_or_default()))
+        }
+        // `sampleContinuation(position, definitions, seed)`: the sampled engine's state.
+        "sampleContinuation" => {
+            let position: Value = arguments.parsed(0)?;
+            let packet = position.get("publicState").cloned().unwrap_or(Value::Null);
+            json(serde_json::json!({
+                "state": engine.fresh_packet_engine(&packet)?.sample_continuation(&position, arguments.parsed(1)?)?,
+            }))
+        }
+        "continuationBoundaryProblem" => {
+            let state = serde_json::to_value(&engine.state)
+                .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+            let mut baseline = engine.fresh_packet_engine(&state)?.state;
+            baseline.match_id.clone_from(&engine.state.match_id);
+            optional(engine.continuation_boundary_problem(arguments.text(0)?, &baseline)?)
+        }
+        "discard-order.removeDiscardOrderEntry" => {
+            let id = arguments.text(0)?;
+            if engine.instance(id)?.zone != ZoneName::Discard {
+                return Err(EngineError::Rejected("Choose a card in its discard pile.".to_owned()).into());
+            }
+            mutate(engine, |copy| copy.remove_discard_order_entry(id))
+        }
+        // `loseInfluence(entry, amount, floor)` with the entry's seat.
+        "stats.loseInfluence" => {
+            let (seat, amount, floor) = (arguments.text(0)?, arguments.parsed(1)?, arguments.parsed(2)?);
+            mutate(engine, |copy| copy.lose_influence(seat, amount, floor))
+        }
         "public-world-state.restorePublicWorld" => {
             let world: Value = arguments.parsed(0)?;
             mutate(engine, |copy| {

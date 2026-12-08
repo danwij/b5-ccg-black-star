@@ -8315,7 +8315,7 @@ impl Engine {
         self.apply_unconditional_surrender(seat, &initiator, false)
     }
 
-    fn lose_influence(&mut self, seat: &str, amount: f64, floor: f64) -> EngineResult<i64> {
+    pub(super) fn lose_influence(&mut self, seat: &str, amount: f64, floor: f64) -> EngineResult<i64> {
         let entry = self
             .state
             .factions

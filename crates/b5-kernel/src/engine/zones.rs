@@ -457,7 +457,7 @@ impl Engine {
     }
 
     // ts: removeDiscardOrderEntry (discard-order.ts)
-    fn remove_discard_order_entry(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn remove_discard_order_entry(&mut self, id: &str) -> EngineResult<()> {
         let owner = self.instance_ref(id)?.owner_seat.clone();
         let pile = self.checked_discard_pile(&owner, &[])?;
         let unknown: Vec<String> = self

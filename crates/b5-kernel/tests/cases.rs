@@ -153,13 +153,29 @@ fn mentions(step: &Value, names: &HashSet<String>) -> bool {
 /// The typed match state. A case can write a fragment TypeScript's loose objects accept but its
 /// own types do not (an event play without `id`, an invented field); Rust cannot hold that state, so
 /// the test is unsupported rather than failed.
-fn typed_state(state: &Value) -> Step<MatchState> {
-    let mut state = state.clone();
+fn typed_state(given: &Value) -> Step<MatchState> {
+    let mut state = given.clone();
     // Authored attack contexts may leave out the conflict; no conflict has the empty ID.
     if let Some(context) = state.get_mut("attackContext").and_then(Value::as_object_mut) {
         context.entry("conflictId").or_insert_with(|| json!(""));
     }
-    MatchState::from_value(state).or_else(|error| unsupported(format!("state outside the typed model: {error}")))
+    let context = state.get("attackContext").cloned();
+    MatchState::from_value(state).or_else(|error| {
+        let mut state = given.clone();
+        if let (Some(context), Some(fields)) = (context, state.as_object_mut()) {
+            fields.insert("attackContext".to_owned(), context);
+        }
+        // Two fields some cases write are in no TypeScript type, so no rule reads them.
+        for rule in state.get_mut("turnRules").and_then(Value::as_array_mut).into_iter().flatten().filter_map(Value::as_object_mut) {
+            rule.shift_remove("actor");
+        }
+        for attack in state.get_mut("conflicts").and_then(Value::as_array_mut).into_iter().flatten()
+            .filter_map(|conflict| conflict.get_mut("attacks")?.as_array_mut()).flatten().filter_map(Value::as_object_mut)
+        {
+            attack.shift_remove("attackerId");
+        }
+        MatchState::from_value(state).or_else(|_| unsupported(format!("state outside the typed model: {error}")))
+    })
 }
 
 // TypeScript's invariants.invariantProblems on a representable match state.
@@ -306,16 +322,20 @@ const WHOLE_HELPERS: &[&str] = &[
     "captureReconstructionContract",
     "card-effect-applicability.unstuckPlaceholder",
     "conflict-order.conflictResolutionOrder",
+    "continuationBoundaryProblem",
     "copied-definition.composeCopiedDefinition",
     "deckKnowledgeFor",
+    "discard-order.removeDiscardOrderEntry",
     "discard-recovery.validateDiscardRecovery",
     "drawPairProbabilities",
     "firstEligibleProbabilities",
     "public-state-reconstruction.reconstructPlanningState",
     "public-state-reconstruction.reconstructPublicState",
     "public-state-reconstruction.replacementPlanningState",
+    "public-world-state.exportPublicWorld",
     "public-world-state.restorePublicWorld",
     "remainingDeckKnowledge",
+    "sampleContinuation",
     "stats.activeAgendaPolicies",
     "stats.activeRangers",
     "stats.attachedCards",
@@ -1599,7 +1619,8 @@ impl Run<'_> {
                     self.shared.reference_content.get_or_insert(content);
                 }
             }
-            "use" => self.current = text("engine")?,
+            // `$name` is an engine a live `call` returned.
+            "use" => self.current = text("engine")?.trim_start_matches('$').to_owned(),
             "restart" => {
                 let state = match step.get("state") {
                     Some(value) => Some(self.substitute(value)?),
@@ -2062,12 +2083,27 @@ impl Run<'_> {
         let is_live_card = |card: &Value| card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
                     path.starts_with("state.instances.") || path.starts_with("state.instances[")
                 });
-        if WHOLE_HELPERS.contains(&function) {
+        if function == "stats.withProjectionStatCache" && step.get("throws").is_none()
+            && let Some(body) = step.pointer("/args/0/$fn")
+        {
+            // A read cache around one read.
+            let value = self.argument(body)?;
+            if let Some(name) = step.get("as") {
+                self.bind_value(as_text(name), value);
+            }
+            return Ok(());
+        }
+        let refuses = step.get("throws").is_some() && [
+            "contextual-marks.addContextualMark", "discard-order.orderedDiscard", "discard-order.prepareDiscardOrder",
+            "discard-recovery.prepareDiscardRecovery",
+        ].contains(&function);
+        if refuses || WHOLE_HELPERS.contains(&function) {
             return self.call_whole_helper(index, step, function, args);
         }
         if (step.get("live") == Some(&Value::Bool(true))
             && function != "action-lifetime.setActionDisposition"
             && function != "action-lifetime.beginCardAction"
+            && function != "action-lifetime.latestCardAction"
             && function != "card-behaviors.getBehavior")
             || (step.get("throws").is_some() && ![
                 "capturePublicState", "discard-order.finishDiscardOrder", "public-action-sandbox.simulatePublicHealing",
@@ -2237,6 +2273,65 @@ impl Run<'_> {
             ("discard-order.prepareDiscardOrder", [state, ids]) if is_state(state) => {
                 let ids = self.substitute(ids)?;
                 Self::read_helper_probe(&self.engine()?, function, &[ids])?
+            }
+            // `firstMatchingDiscard(state, owner, card => ...)`
+            ("discard-order.firstMatchingDiscard", [state, owner, predicate])
+                if is_state(state) && predicate.get("$fn").is_some() && predicate.get("param").is_some() =>
+            {
+                let param = as_text(&predicate["param"]);
+                let pile = Self::read_helper_probe(&self.engine()?, "discard-order.orderedDiscard", &[self.argument(owner)?])?;
+                let shadowed = self.bindings.get(&param).cloned();
+                let mut found = json!({"$undefined": true});
+                for id in pile.as_array().into_iter().flatten() {
+                    let card = self.value(&format!("state.instances.{}", as_text(id)))?;
+                    self.bindings.insert(param.clone(), card.clone());
+                    if truthy(&self.argument(&predicate["$fn"])?) {
+                        found = card;
+                        break;
+                    }
+                }
+                match shadowed {
+                    Some(value) => self.bindings.insert(param, value),
+                    None => self.bindings.remove(&param),
+                };
+                found
+            }
+            // `continuationObservation(view)`: the view without its log.
+            ("continuationObservation", [view]) => {
+                let mut view = self.argument(view)?;
+                if let Some(fields) = view.as_object_mut() {
+                    fields.shift_remove("log");
+                }
+                view
+            }
+            ("stats.loseInfluence", [faction, amount, floor]) => {
+                let seat = self.live_seat(function, faction)?;
+                let mut engine = self.engine()?;
+                let args = [json!(seat), self.argument(amount)?, self.argument(floor)?];
+                let lost = Self::changed_by_probe(&mut engine, function, &args)?;
+                self.store(&engine)?;
+                lost
+            }
+            // `transferInfluence(from, to, amount, {state, conflictId, catalog})`: the refusal, or null.
+            ("stats.transferInfluence", [from, to, amount, gain])
+                if gain.get("state").is_some_and(is_state) && gain.get("gain").is_none() =>
+            {
+                let (donor, _) = (self.live_seat(function, from)?, self.live_seat(function, to)?);
+                let amount = self.argument(amount)?;
+                let rating = self.value(&format!("state.factions[seatId={donor}].influenceRating"))?.as_f64().unwrap_or_default();
+                if rating - amount.as_f64().unwrap_or_default() < 3.0 {
+                    json!("That transfer would drop the donor below 3 influence.")
+                } else {
+                    let mut engine = self.engine()?;
+                    Self::changed_by_probe(&mut engine, "stats.loseInfluence", &[json!(donor), amount.clone(), json!(3)])?;
+                    self.store(&engine)?;
+                    let mut options = gain.clone();
+                    if let Some(fields) = options.as_object_mut() {
+                        fields.shift_remove("state");
+                    }
+                    self.call_fixture_gain(to, &amount, Some(&options))?;
+                    Value::Null
+                }
             }
             ("discard-order.discardEdge", [state, owner, edge]) if is_state(state) => {
                 let args = [self.argument(owner)?, self.argument(edge)?];
@@ -2661,11 +2756,11 @@ impl Run<'_> {
             _ => return unsupported(format!("`call` of the TypeScript helper {function}")),
         };
         if let Some(name) = step.get("as").and_then(Value::as_str) {
-            let live_action_id = if function == "action-lifetime.beginCardAction"
+            let live_action_id = if ["action-lifetime.beginCardAction", "action-lifetime.latestCardAction"].contains(&function)
                 && step.get("live") == Some(&Value::Bool(true))
             {
                 Some(result.get("id").and_then(Value::as_str)
-                    .ok_or_else(|| Stop::Failed("beginCardAction: live result has no action ID".to_owned()))?
+                    .ok_or_else(|| Stop::Failed(format!("{function}: live result has no action ID")))?
                     .to_owned())
             } else {
                 None
@@ -2681,13 +2776,31 @@ impl Run<'_> {
         Ok(())
     }
 
+    /// The seat of a faction argument that points into the current state.
+    fn live_seat(&self, function: &str, faction: &Value) -> Step<String> {
+        let Some(path) = faction.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
+            return unsupported(format!("{function}: faction outside the current state"));
+        };
+        self.value(path)?.get("seatId").and_then(Value::as_str).map(str::to_owned)
+            .ok_or_else(|| Stop::Failed(format!("{function}: no faction at {path}")))
+    }
+
+    /// A probe that changes the state: its result, with the new state in `engine`.
+    fn changed_by_probe(engine: &mut Engine, function: &str, args: &[Value]) -> Step<Value> {
+        match probe::call(engine, function, args) {
+            Ok(probe::ProbeValue::Mutated { result, state }) => {
+                engine.state = Box::new(typed_state(&serde_json::from_str(state.get())?)?);
+                Ok(result)
+            }
+            Ok(probe::ProbeValue::Plain(_)) => failed(format!("{function} did not return a state")),
+            Err(error) if error.is_unsupported() => unsupported(error.to_string()),
+            Err(error) => failed(format!("{function}: {error}")),
+        }
+    }
+
     /// `stats.gainInfluence(state, faction, amount, opts?)` on the current state; it returns undefined.
     fn call_fixture_gain(&mut self, faction: &Value, amount: &Value, opts: Option<&Value>) -> Step<Value> {
-        let Some(path) = faction.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
-            return unsupported("gainInfluence: faction outside the current state");
-        };
-        let seat = self.value(path)?.get("seatId").and_then(Value::as_str).map(str::to_owned)
-            .ok_or_else(|| Stop::Failed(format!("gainInfluence: no faction at {path}")))?;
+        let seat = self.live_seat("gainInfluence", faction)?;
         let Some(amount) = self.argument(amount)?.as_f64() else {
             return unsupported("gainInfluence: expected a numeric amount");
         };
@@ -2828,6 +2941,16 @@ impl Run<'_> {
             }
             (Err(error), _) => return failed(format!("{function}: {error}")),
         };
+        if function == "sampleContinuation" && step.get("live") == Some(&Value::Bool(true)) {
+            // The sampled engine is one of its own, which a later `use` selects.
+            let name = step.get("as").map(as_text).unwrap_or_default();
+            let slot = self.slot()?;
+            let sampled = Slot {
+                state: result.get("state").cloned().unwrap_or(Value::Null), catalog: slot.catalog.clone(),
+                content: slot.content.clone(), offers: NativeOffers::default(), retrieving_card_id: None, flags: Vec::new(),
+            };
+            self.slots.insert(name, sampled);
+        }
         if let Some(name) = step.get("as").and_then(Value::as_str) {
             self.bind_value(name.to_owned(), result);
         }
