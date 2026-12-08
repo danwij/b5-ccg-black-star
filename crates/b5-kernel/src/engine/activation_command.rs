@@ -113,7 +113,9 @@ const COMMAND_KEYS: [&str; 74] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 62] = [
+const COMMAND_OPS: [&str; 64] = [
+    "returnTopFleetToHand",
+    "clearSuppressionUntilEot",
     "grantSpecialAttack",
     "readyWithdrawHost",
     "discardHalfTargetHand",
