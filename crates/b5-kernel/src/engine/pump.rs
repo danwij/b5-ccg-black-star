@@ -1972,8 +1972,9 @@ impl Engine {
         if self.state.pending.is_none() && self.state.inspection_queue.is_some() {
             self.prompt_paid_deck_offer()?;
         }
+        // TypeScript goes round again after either prompt, so a determined answer is automatic.
         if self.prompt_entry_retaliation()? {
-            return Ok(true);
+            return Ok(false);
         }
         // ts: Engine.promptDrawRotationOffer
         let draw_offer = self.state.phase == PhaseName::Draw
@@ -1989,7 +1990,7 @@ impl Engine {
                 offers.retain(|offer| offer.turn == turn);
                 if !offers.is_empty() {
                     self.prompt_draw_rotation()?;
-                    return Ok(true);
+                    return Ok(false);
                 }
             }
         }
