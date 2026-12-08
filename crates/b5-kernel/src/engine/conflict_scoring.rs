@@ -1681,11 +1681,10 @@ impl Engine {
                 if entry.role == CommitmentRole::Oppose
                     && let Some(card) = self.state.instances.get(&entry.instance_id)
                     && self.def(card)?.primary_type == CardType::Fleet
+                    && self.contribution(entry, conflict)? + self.participant_fleet_opposition_bonus(entry, conflict)? > 0.0
                 {
-                    if self.contribution(entry, conflict)? + self.participant_fleet_opposition_bonus(entry, conflict)? > 0.0 {
-                        opposed_by_fleet = true;
-                        break;
-                    }
+                    opposed_by_fleet = true;
+                    break;
                 }
             }
             if !opposed_by_fleet {
@@ -2532,13 +2531,12 @@ impl Engine {
                 if rule.trigger != crate::model::ContingencyTrigger::HostConflictResolved {
                     continue;
                 }
-                match rule.resolution_reaction {
-                    Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences) => {
-                        opens |= self.dire_consequences_eligible(source, conflict)?;
-                    }
-                    // Every other reaction needs an initiated conflict (`resolutionReactionEligible`),
-                    // and this one has just been resolved.
-                    Some(_) | None => {}
+                // Every other reaction needs an initiated conflict (`resolutionReactionEligible`),
+                // and this one has just been resolved.
+                if rule.resolution_reaction
+                    == Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences)
+                {
+                    opens |= self.dire_consequences_eligible(source, conflict)?;
                 }
             }
             self.conflict_mut(id)?.contingency_responses_done = Some(true);

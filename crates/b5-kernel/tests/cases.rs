@@ -1839,7 +1839,7 @@ impl Run<'_> {
                 // `where`: the elements for which that argument is truthy, each bound as `param` first.
                 if let Some(condition) = step.get("where") {
                     let Value::Array(items) = found else { return failed("bind where: the path is not a list") };
-                    let param = text("param")?;
+                    let (param, name) = (text("param")?, text("as")?);
                     let mut kept = Vec::new();
                     for item in items {
                         self.bind_value(param.clone(), item.clone());
@@ -1847,7 +1847,7 @@ impl Run<'_> {
                             kept.push(item);
                         }
                     }
-                    self.bind_value(text("as")?, Value::Array(kept));
+                    self.bind_value(name, Value::Array(kept));
                     return Ok(());
                 }
                 let value = match step.get("default") {
@@ -2790,7 +2790,7 @@ impl Run<'_> {
     fn changed_by_probe(engine: &mut Engine, function: &str, args: &[Value]) -> Step<Value> {
         match probe::call(engine, function, args) {
             Ok(probe::ProbeValue::Mutated { result, state }) => {
-                engine.state = Box::new(typed_state(&serde_json::from_str(state.get())?)?);
+                *engine.state = typed_state(&serde_json::from_str(state.get())?)?;
                 Ok(result)
             }
             Ok(probe::ProbeValue::Plain(_)) => failed(format!("{function} did not return a state")),

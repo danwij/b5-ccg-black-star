@@ -1598,12 +1598,11 @@ impl Engine {
             if printed && has_printed && self.can_declare_printed_conflict(previous, source)? {
                 return Ok(true);
             }
-            if inspection {
-                if let Some(kind) = self.inspection_declaration_kind(source)?
-                    && self.inspection_declaration_legal(previous, source, kind)?
-                {
-                    return Ok(true);
-                }
+            if inspection
+                && let Some(kind) = self.inspection_declaration_kind(source)?
+                && self.inspection_declaration_legal(previous, source, kind)?
+            {
+                return Ok(true);
             }
         }
         Ok(false)

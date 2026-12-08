@@ -42,9 +42,12 @@ impl Engine {
             let Some(conflict) = behavior.as_ref().and_then(|b| b.conflict.as_ref()) else {
                 return Ok(Vec::new());
             };
-            let conversion = conflict.on_win.iter().flatten().find_map(|op| match op {
-                EffectOp::Object11(op) if op.card_type == EnhancementOrAftermath::Aftermath => Some(op),
-                _ => None,
+            let conversion = conflict.on_win.iter().flatten().find_map(|op| {
+                if let EffectOp::Object11(op) = op {
+                    Some(op).filter(|op| op.card_type == EnhancementOrAftermath::Aftermath)
+                } else {
+                    None
+                }
             });
             let Some(conversion) = conversion else { return Ok(Vec::new()) };
             let ids = match conversion.target {
