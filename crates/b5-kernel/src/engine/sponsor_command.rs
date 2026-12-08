@@ -1118,10 +1118,11 @@ impl Engine {
         let free_agenda_entry = free_destination.is_some();
         let seat = faction(&self.state, actor)?;
         let card = self.must_control_hand(actor, instance_id)?;
-        guard(
-            self.state.cult_sponsorship.is_some(),
-            "finishSponsor: Cult of Personality",
-        )?;
+        if self.state.cult_sponsorship.is_some()
+            && self.cult_host(Some(&card.id))?.map(|host| host.id.as_str()) != Some(sponsor_id)
+        {
+            return rejected("That Cult of Personality sponsorship changed.");
+        }
         let behavior = self.behavior(card)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let enhancement = behavior.as_ref().and_then(|b| b.enhancement.as_ref());
@@ -1374,11 +1375,16 @@ impl Engine {
                 .get(sponsor_id)
                 .ok_or(EngineError::Invariant("finishSponsor: the sponsor"))?;
             if !js::truthy_number(self.named_sponsor_discount(sponsor, &definition)?) {
-                if self.action_banned(sponsor, "sponsor")? {
+                // ts: Cult of Personality rotates itself instead of its host.
+                let payer = match self.state.cult_sponsorship.as_ref() {
+                    Some(cult) => cult.source_id.clone(),
+                    None => sponsor_id.to_owned(),
+                };
+                if self.action_banned(self.instance(&payer)?, "sponsor")? {
                     return rejected("That canceled sponsorship cannot repeat.");
                 }
-                self.rotate_for_sponsorship(sponsor_id)?;
-                self.begin_card_action(sponsor_id, "sponsor")?;
+                self.rotate_for_sponsorship(&payer)?;
+                self.begin_card_action(&payer, "sponsor")?;
             }
         }
         self.state.cult_sponsorship = None;
@@ -1915,8 +1921,11 @@ impl Engine {
                 restricted -= used;
             }
         }
+        let cult = self.state.cult_sponsorship.is_some();
+        let index = self.seat_index(actor)?;
+        let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
         for grant in seat.assistant_discounts.iter_mut().flatten() {
-            if !alternate && grant.turn == turn && grant.ambassador_id == sponsor_id {
+            if !alternate && !cult && grant.turn == turn && grant.ambassador_id == sponsor_id {
                 grant.consumed = Some(true);
             }
         }

@@ -605,6 +605,44 @@ impl Engine {
         Ok(result)
     }
 
+    // ts: Engine.cultHost
+    /// The Cult of Personality host of this turn's quoted sponsorship, while every part is live.
+    pub(crate) fn cult_host(&self, card_id: Option<&str>) -> EngineResult<Option<&CardInstance>> {
+        let Some(f) = self.state.cult_sponsorship.as_ref() else {
+            return Ok(None);
+        };
+        let instances = &self.state.instances;
+        let (Some(source), Some(host), Some(card)) =
+            (instances.get(&f.source_id), instances.get(&f.host_id), instances.get(&f.card_id))
+        else {
+            return Ok(None);
+        };
+        if f.turn.0 != self.state.turn as f64
+            || card_id.is_some_and(|id| id != f.card_id)
+            || source.entry_generation as f64 != f.source_generation.0
+            || !self.recovery_ready(&source.controller_seat, source, "sponsor")?
+            || !self.behavior(source)?.is_some_and(|b| {
+                b.aftermath.as_ref().is_some_and(|a| {
+                    a.recovery_service == Some(crate::model::AftermathBehaviorRecoveryService::Cult)
+                })
+            })
+            || source.attached_to.as_deref() != Some(host.id.as_str())
+            || host.entry_generation as f64 != f.host_generation.0
+            || host.neutralized
+            || host.neutralized_at_turn == Some(self.state.turn)
+            || !self.in_play(host)
+            || host.controller_seat != source.controller_seat
+            || (host.zone != ZoneName::InnerCircle && !self.luxury_acting(host)?)
+            || card.zone != ZoneName::Hand
+            || card.entry_generation as f64 != f.card_generation.0
+            || card.secret_key != f.hand_key
+            || self.zone_seat(card) != source.controller_seat
+        {
+            return Ok(None);
+        }
+        Ok(Some(host))
+    }
+
     // ts: Engine.luxuryActing
     pub(crate) fn luxury_acting(&self, card: &CardInstance) -> EngineResult<bool> {
         if card.zone != ZoneName::Support || card.neutralized {
@@ -711,7 +749,7 @@ impl Engine {
         action: Option<&str>,
     ) -> EngineResult<Vec<&CardInstance>> {
         if self.state.cult_sponsorship.is_some() && action == Some("sponsor") {
-            return Err(EngineError::Unsupported("cultHost"));
+            return Ok(self.cult_host(None)?.into_iter().collect());
         }
         let sponsor_or_promote = matches!(action, Some("sponsor" | "promote"));
         let mut result = Vec::new();
