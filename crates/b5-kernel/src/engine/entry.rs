@@ -238,7 +238,7 @@ impl Engine {
         if enhancement.is_some_and(|e| yes(e.drakh_sponsorship_only)) {
             let entry_sponsor = match method {
                 EntryMethod::Sponsor { sponsor_id } => sponsor_id.and_then(|sponsor| self.state.instances.get(sponsor)),
-                _ => None,
+                EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
             };
             let allowed = match entry_sponsor {
                 Some(sponsor) => {

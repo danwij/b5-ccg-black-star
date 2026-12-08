@@ -265,14 +265,12 @@ impl Engine {
             }
             self.finish_ready_action(index, &target_id, &spec)?;
         }
-        if psi {
-            if let Some(queue) = self.state.monitored_psi.as_mut() {
-                queue.readying = Some(false);
-                if !queue.entries.is_empty() {
-                    queue.entries.remove(0);
-                }
-                return self.prompt_monitored_psi();
+        if psi && let Some(queue) = self.state.monitored_psi.as_mut() {
+            queue.readying = Some(false);
+            if !queue.entries.is_empty() {
+                queue.entries.remove(0);
             }
+            return self.prompt_monitored_psi();
         }
         Ok(())
     }

@@ -112,7 +112,7 @@ impl Engine {
                 let amount = (recorded.unwrap_or(0) as f64).min(self.simple_purgeable_total(host, mark)?);
                 if amount != 0.0 && !self.purge_mark_blocked(mark)? {
                     let op = literal(json!({ "op": "purgeMark", "mark": mark, "amount": amount, "upTo": true }))?;
-                    self.apply_ops(&controller, &source, &[op], &[obligation.host_id.clone()])?;
+                    self.apply_ops(&controller, &source, &[op], std::slice::from_ref(&obligation.host_id))?;
                 }
             }
         }

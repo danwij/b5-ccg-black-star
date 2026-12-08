@@ -2390,7 +2390,7 @@ impl Engine {
                 let (definition_id, name) = (card.definition_id.clone(), self.def(card)?.name.clone());
                 self.log("public", &format!("{} reveals {name} for Apocalypse Box.", self.name(&actor)), None)?;
                 for observer in &observers {
-                    self.remember_deck_positions(observer, &actor, &[(position as i64, definition_id.clone())])?;
+                    self.remember_deck_positions(observer, &actor, &[(safe_integer(position as f64, "a deck position")?, definition_id.clone())])?;
                 }
             }
             let mut amounts = literal::<crate::model::PublicCardMarks>(json!({}))?;
@@ -2402,7 +2402,7 @@ impl Engine {
                         MarkName::Destiny => printed.destiny,
                         MarkName::Doom => printed.doom,
                         MarkName::Conspiracy => printed.conspiracy,
-                        _ => printed.strife,
+                        MarkName::Strife | MarkName::Shadow | MarkName::Vorlon => printed.strife,
                     }
                     .unwrap_or(0);
                 }
@@ -2411,13 +2411,13 @@ impl Engine {
                 }
                 let before = self.mark_total(self.instance(&host_id)?, mark)?;
                 let op = literal(json!({ "op": "addMark", "mark": mark, "amount": count }))?;
-                self.apply_ops(&actor, &source_id, &[op], &[host_id.clone()])?;
-                let gained = (self.mark_total(self.instance(&host_id)?, mark)? - before).max(0.0) as i64;
+                self.apply_ops(&actor, &source_id, &[op], std::slice::from_ref(&host_id))?;
+                let gained = safe_integer((self.mark_total(self.instance(&host_id)?, mark)? - before).max(0.0), "an Apocalypse mark gain")?;
                 match mark {
                     MarkName::Destiny => amounts.destiny = Some(gained),
                     MarkName::Conspiracy => amounts.conspiracy = Some(gained),
                     MarkName::Strife => amounts.strife = Some(gained),
-                    _ => {}
+                    MarkName::Doom | MarkName::Shadow | MarkName::Vorlon => {}
                 }
             }
             let turn = self.state.turn;
@@ -2459,7 +2459,7 @@ impl Engine {
                 self.set_deck_order(&actor, deck)?;
                 let mut known = Vec::new();
                 for (position, id) in order.iter().enumerate() {
-                    known.push((position as i64, self.instance(id)?.definition_id.clone()));
+                    known.push((safe_integer(position as f64, "a deck position")?, self.instance(id)?.definition_id.clone()));
                 }
                 self.remember_deck_positions(&actor, &actor, &known)?;
             }
