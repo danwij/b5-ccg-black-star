@@ -1018,25 +1018,6 @@ impl Engine {
         self.finish_sponsor(actor, id, sponsor_id, destination)
     }
 
-    /// What follows the Acolyte offer: a Vorlon Dream payment and an OQM payment.
-    fn sponsor_payment_offers(
-        &self,
-        actor: &str,
-        card: &CardInstance,
-    ) -> EngineResult<()> {
-        let seat = faction(&self.state, actor)?;
-        // `offerVorlonDreamPayment` and `consumeVorlonDreamPayment`
-        guard(
-            self.vorlon_dream_potential(seat, card, SponsorOrPromote::Sponsor)? > 0.0,
-            "offerVorlonDreamPayment",
-        )?;
-        guard(
-            self.state.vorlon_dream_payment.is_some(),
-            "consumeVorlonDreamPayment",
-        )?;
-        Ok(())
-    }
-
     // ts: Engine.prepareOqmPayment
     /// Ask each Oqmrritkz source how much damage it takes to cut the sponsorship by half that.
     fn prepare_oqm_payment(&mut self, actor: &str, instance_id: &str, sponsor_id: &str) -> EngineResult<()> {
@@ -1285,8 +1266,11 @@ impl Engine {
             }
         }
         if !free_entry && !burn {
-            let card = self.must_control_hand(actor, instance_id)?;
-            self.sponsor_payment_offers(actor, card)?;
+            self.must_control_hand(actor, instance_id)?;
+            let cost_source = if faction_sponsor { "faction" } else { sponsor_id };
+            if self.offer_vorlon_dream_payment(actor, instance_id, cost_source, destination, SponsorOrPromote::Sponsor)? {
+                return Ok(());
+            }
             self.prepare_oqm_payment(actor, instance_id, if faction_sponsor { "faction" } else { sponsor_id })?;
         }
         let seat = faction(&self.state, actor)?;
@@ -1384,6 +1368,7 @@ impl Engine {
                     rule.discount_used = Some(true);
                 }
             }
+            self.consume_vorlon_dream_payment(actor, instance_id, SponsorOrPromote::Sponsor)?;
         }
         let uses = if free_entry || burn { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };
         let (acolyte_rotations, discards) = self.apply_acolyte_uses(actor, &uses)?;

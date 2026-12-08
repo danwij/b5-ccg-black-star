@@ -502,8 +502,10 @@ impl Engine {
         } else {
             0.0
         };
+        // The Vorlon Dreams part of the saving is offered below.
         guard(
-            self.optional_sponsor_savings(seat, card, SponsorOrPromote::Promote)? > affirm_saving,
+            self.optional_sponsor_savings(seat, card, SponsorOrPromote::Promote)?
+                - self.vorlon_dream_potential(seat, card, SponsorOrPromote::Promote)? > affirm_saving,
             "offerAcolyte",
         )?;
         let acolyte = !seductive && self.promotion_acolyte_eligible(actor, card)?;
@@ -512,13 +514,10 @@ impl Engine {
         if acolyte && self.payment_spendable(seat)? < cost {
             return rejected("Not enough influence.");
         }
-        // `offerVorlonDreamPayment` and `consumeVorlonDreamPayment`
-        self.vorlon_dream_potential(seat, card, SponsorOrPromote::Promote)?;
-        guard(
-            self.state.vorlon_dream_payment.is_some(),
-            "consumeVorlonDreamPayment",
-        )?;
-        let cost = self.promotion_action_cost(actor, card, Some(sponsor_id))?;
+        if self.offer_vorlon_dream_payment(actor, instance_id, sponsor_id, actor, SponsorOrPromote::Promote)? {
+            return Ok(());
+        }
+        let cost = self.promotion_action_cost(actor, self.instance(instance_id)?, Some(sponsor_id))?;
         self.pay_sponsor_action_event(actor, instance_id)?;
         let hooks = self.final_payment_hooks();
         let seat = faction(&self.state, actor)?;
@@ -554,6 +553,7 @@ impl Engine {
         if let Some(error) = self.pay_development_influence(actor, payment)? {
             return rejected(error);
         }
+        self.consume_vorlon_dream_payment(actor, instance_id, SponsorOrPromote::Promote)?;
         // ts: Engine.consumeNextSponsorDiscount
         let keep_discount = seductive || self.instance(instance_id)?.alternate_price.is_some();
         let turn = self.state.turn;

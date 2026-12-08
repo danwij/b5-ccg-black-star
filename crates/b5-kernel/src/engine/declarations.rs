@@ -2170,6 +2170,7 @@ impl Engine {
                     | "rangers-transfer"
                     | "faction-enhancement-destination"
                     | "good-press-saving"
+                    | "vorlon-dream-mark"
                     | "mandatory-fleet-opposition"
                     | "influence-loss-response"
                     | "condition-choice"
@@ -3141,6 +3142,9 @@ impl Engine {
         }
         if flow == Some("mandatory-fleet-opposition") {
             return self.finish_mandatory_fleet_opposition(actor, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("vorlon-dream-mark") {
+            return self.finish_vorlon_dream_choice(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("good-press-saving") {
             return self.finish_good_press_saving(actor, option_ids.first().map_or("", String::as_str), pending);
