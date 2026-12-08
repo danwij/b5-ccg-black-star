@@ -1403,14 +1403,26 @@ impl Engine {
                 )?;
             }
         }
-        if is_won && !self.state.shadow_vorlon_influence_locked {
-            guard(
-                positive(rule.gain_vorlon_influence_per_win_margin)
-                    .is_some_and(|per| (margin / per).floor() > 0.0)
-                    || positive(rule.gain_shadow_influence_per_win_margin)
-                        .is_some_and(|per| (margin / per).floor() > 0.0),
-                "elderGain",
-            )?;
+        if is_won
+            && !self.state.shadow_vorlon_influence_locked
+            && let Some(per) = positive(rule.gain_vorlon_influence_per_win_margin)
+        {
+            let amount = (margin / per).floor();
+            if amount > 0.0 {
+                self.gain_elder_influence(actor, safe_integer(amount, "vorlonInfluence")?, false)?;
+            }
+        }
+        if is_won
+            && !self.state.shadow_vorlon_influence_locked
+            && let Some(per) = positive(rule.gain_shadow_influence_per_win_margin)
+        {
+            let amount = (margin / per).floor();
+            if amount > 0.0 {
+                let before = self.state.shadow_influence;
+                self.gain_elder_influence(actor, safe_integer(amount, "shadowInfluence")?, true)?;
+                let actual = self.state.shadow_influence - before;
+                self.log("public", &format!("The Shadows gain {actual} influence ({name})."), None)?;
+            }
         }
         if is_won
             && rule
