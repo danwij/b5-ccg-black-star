@@ -536,6 +536,52 @@ impl Engine {
         self.round_control_allowed(actor, card)
     }
 
+    // ts: Engine.roundConfusion
+    pub(crate) fn round_confusion(&mut self, actor: &str, source_id: &str, amount: f64) -> EngineResult<()> {
+        let source = self.instance_mut(source_id)?;
+        source.public_declaration_key = Some(source.secret_key.clone());
+        source.face_down = false;
+        let mut continued = false;
+        for other in self.turn_order() {
+            let max = self.payment_spendable(faction(&self.state, &other)?)?.floor();
+            let mut choices = vec![json!({"id": "decline", "label": "Let the Action Round end"})];
+            let mut index = 0.0;
+            while index < max - amount {
+                let value = js::number_to_string(amount + index + 1.0);
+                choices.push(json!({"id": value, "label": format!("Apply {value} influence to continue the Action Round")}));
+                index += 1.0;
+            }
+            if choices.len() == 1 {
+                continue;
+            }
+            let parts = vec![json!(self.state.turn), json!(js::JsNumber(amount)), json!(other)];
+            let answer = self.continuity_rule_decision(&other, source_id, "round-confusion", parts, choices, false)?;
+            let Some(answer) = answer.filter(|answer| answer != "decline") else {
+                continue;
+            };
+            // ts: `Number(answer)`
+            let paid = answer.parse::<f64>().unwrap_or(f64::NAN);
+            if !paid.is_finite()
+                || paid.fract() != 0.0
+                || paid <= amount
+                || paid > self.payment_spendable(faction(&self.state, &other)?)?
+            {
+                return Err(EngineError::Rejected("The counter-application is no longer affordable.".to_owned()));
+            }
+            if let Some(error) = self.pay_influence(&other, paid)? {
+                return Err(EngineError::Rejected(error));
+            }
+            continued = true;
+            break;
+        }
+        if !continued {
+            self.state.round_forced_end = Some(crate::model::ActorTurn { actor: actor.to_owned(), turn: self.state.turn });
+            self.instance_mut(source_id)?.event_irreversible_reason =
+                Some("Ending the Action Round is irreversible (R2:p22:e3).".to_owned());
+        }
+        Ok(())
+    }
+
     // ts: Engine.roundEventLegal
     /// A round event is played in the action phase, a Sneak only for its recorded interruption.
     pub(crate) fn round_event_legal(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {

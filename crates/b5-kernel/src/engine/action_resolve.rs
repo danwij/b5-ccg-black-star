@@ -1427,13 +1427,11 @@ impl Engine {
                 }),
             "afterAction: a final action",
         )?;
-        guard(
-            self.state
-                .round_forced_end
-                .as_ref()
-                .is_some_and(|forced| forced.actor == actor && forced.turn == turn),
-            "afterAction: a forced round end",
-        )?;
+        if self.state.round_forced_end.as_ref().is_some_and(|forced| forced.actor == actor && forced.turn == turn) {
+            self.state.round_forced_end = None;
+            self.state.pass_marks = self.turn_order();
+            return self.end_action();
+        }
         let director = self.foreign_director(actor);
         if director.is_some() {
             self.state.foreign_character_action = self

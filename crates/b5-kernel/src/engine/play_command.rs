@@ -2167,6 +2167,7 @@ impl Engine {
 (!matches!(
                 mode.as_str(),
                 "first-one"
+                    | "confusion"
                     | "fireball"
                     | "military-strength"
                     | "next-turn-investment"
@@ -5091,7 +5092,8 @@ impl Engine {
             ops.push(self.variable_influence_op(spec, target, paid)?);
             return self.apply_ops(actor, card_id, &ops, targets);
         }
-        if choices.signed_amount.is_none() && choices.participant_role.is_none() && conversion.is_none() {
+        let round_event = event.ops.iter().any(|op| op.op() == "roundEvent");
+        if choices.signed_amount.is_none() && choices.participant_role.is_none() && conversion.is_none() && !round_event {
             return self.apply_ops(actor, card_id, &event.ops, targets);
         }
         // ts: the signed amount and the participant role replace their ops' printed fields.
@@ -5102,6 +5104,8 @@ impl Engine {
                     ("amount", json!(amount))
                 }
                 ("boostConflictParticipantCharacters", _, Some(role)) => ("role", json!(wire(role)?)),
+                // ts: `{...op, amount: variableAmount}`
+                ("roundEvent", ..) if variable.is_some() => ("amount", json!(variable.map(crate::model::JsNumber))),
                 _ => {
                     ops.push(op.clone());
                     continue;
