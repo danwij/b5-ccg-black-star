@@ -495,7 +495,7 @@ impl Engine {
                     if frame.requires_shadow
                         && frame.faction_targets.iter().any(|seat| seat == actor) =>
                 {
-                    let required = self.required_purge(1.0)?;
+                    let required = self.required_purge(actor, 1.0)?;
                     let declared = frame.actor == actor
                         && frame.mark_cost.as_ref().is_some_and(|cost| {
                             cost.id == source.id && cost.mark == MarkName::Shadow
@@ -765,14 +765,12 @@ impl Engine {
                     )?;
                 }
                 if kind == "senator" {
-                    // ts: Engine.payPurgeCost, of one mark from the senator
                     let blocked = self.purge_mark_blocked(MarkName::Shadow)?;
                     let held = self.simple_purgeable_total(self.instance(source)?, MarkName::Shadow)?;
-                    if blocked || held < self.required_purge(1.0)? {
+                    if blocked || held < self.required_purge(actor, 1.0)? {
                         return rejected("The Shadow Mark cannot be purged.");
                     }
-                    let op = json!({ "op": "purgeMark", "mark": "shadow", "amount": 1, "exactQuantity": true });
-                    self.purge_mark(source, &op, &[source.to_owned()])?;
+                    self.pay_purge_cost(actor, source, MarkName::Shadow, &[source.to_owned()], Some(source))?;
                 } else {
                     self.remove_instance(source, ZoneName::Discard)?;
                 }

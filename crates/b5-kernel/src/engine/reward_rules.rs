@@ -662,10 +662,9 @@ impl Engine {
                             literal(json!({"op": "addMark", "mark": "doom", "amount": 1}))?;
                         self.apply_ops(actor, source_id, &[doom], &targets)?;
                     } else if !self.purge_mark_blocked(MarkName::Destiny)? {
-                        // Fate Awaits would raise the required amount.
-                        self.fate_awaits_guard()?;
-                        if self.simple_purgeable_total(self.instance(&target)?, MarkName::Destiny)?
-                            >= 1.0
+                        let card = self.instance(&target)?;
+                        if self.simple_purgeable_total(card, MarkName::Destiny)?
+                            >= self.required_purge(&card.controller_seat, 1.0)?
                         {
                             let purge: EffectOp = literal(json!({
                                 "op": "purgeMark", "mark": "destiny", "amount": 1,

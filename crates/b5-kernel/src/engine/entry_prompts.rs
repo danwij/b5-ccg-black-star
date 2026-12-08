@@ -168,30 +168,14 @@ impl Engine {
         self.restore_previous(pending, true)
     }
 
-    // ts: Engine.markCostSources, with purgePaymentHolders and purgePaymentAvailable
+    // ts: Engine.markCostSources
     pub(super) fn mark_cost_sources(&self, actor: &str, mark: MarkName) -> EngineResult<Vec<String>> {
-        if self.purge_mark_blocked(mark)? {
-            return Ok(Vec::new());
-        }
-        self.fate_awaits_guard()?;
-        let mut holders = Vec::new();
-        let mut total = 0.0;
-        for card in controlled(&self.state.instances, actor) {
-            if !self.in_play(card)
-                || !matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location)
-            {
-                continue;
-            }
-            let marks = self.simple_purgeable_total(card, mark)?;
-            if marks > 0.0 {
-                total += marks;
-                holders.push(card.id.clone());
-            }
-        }
-        if total < 1.0 {
-            holders.clear();
-        }
-        Ok(holders)
+        let holders = self.purge_payment_holders(actor, mark)?;
+        Ok(if self.purge_payment_available(actor, mark, 1.0, &holders)? {
+            holders.into_iter().map(|card| card.id.clone()).collect()
+        } else {
+            Vec::new()
+        })
     }
 
     // ts: Engine.promptEntryMarkPurge
@@ -251,9 +235,8 @@ impl Engine {
         if !self.state.instances.contains_key(&entry.source_id) {
             return Err(rejected("The entry source is missing."));
         }
-        // ts: Engine.payPurgeCost of one mark, the first from the chosen holder
-        let op = json!({"op": "purgeMark", "mark": entry.mark, "amount": 1, "exactQuantity": true});
-        self.purge_mark(&entry.source_id, &op, &[option.to_owned()])?;
+        let holders = self.mark_cost_sources(actor, entry.mark)?;
+        self.pay_purge_cost(actor, &entry.source_id, entry.mark, &holders, Some(option))?;
         if let Some(queue) = self.state.entry_mark_purges.as_mut()
             && !queue.is_empty()
         {

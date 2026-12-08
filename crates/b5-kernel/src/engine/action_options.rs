@@ -1210,7 +1210,7 @@ impl Engine {
         }
         let mut sum = 0.0;
         for mark in &marks {
-            sum += (self.simple_purgeable_total(target, *mark)? / self.required_purge(1.0)?).floor();
+            sum += (self.simple_purgeable_total(target, *mark)? / self.required_purge(actor, 1.0)?).floor();
         }
         if sum < base as f64 {
             return Ok(None);

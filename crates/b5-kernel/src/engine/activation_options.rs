@@ -1856,13 +1856,13 @@ impl Engine {
     // ts: Engine.removableMarks
     pub(super) fn removable_marks(&self, target: &CardInstance) -> EngineResult<Vec<&'static str>> {
         use crate::model::MarkName;
-        self.fate_awaits_guard()?;
+        let required = self.required_purge(&target.controller_seat, 1.0)?;
         let mut marks = Vec::new();
         for (name, mark) in [
             ("strife", MarkName::Strife), ("conspiracy", MarkName::Conspiracy), ("doom", MarkName::Doom),
             ("destiny", MarkName::Destiny), ("shadow", MarkName::Shadow), ("vorlon", MarkName::Vorlon),
         ] {
-            if self.simple_purgeable_total(target, mark)? >= 1.0 && !self.purge_mark_blocked(mark)? {
+            if self.simple_purgeable_total(target, mark)? >= required && !self.purge_mark_blocked(mark)? {
                 marks.push(name);
             }
         }
@@ -2853,14 +2853,13 @@ impl Engine {
             {
                 return Ok(false);
             }
-            // requiredPurgeAmount(seat, "shadow", 1): Fate Awaits doubling stops.
-            self.fate_awaits_guard()?;
-            if self.simple_purgeable_total(target, MarkName::Shadow)? < 1.0
+            let required = self.required_purge(&target.controller_seat, 1.0)?;
+            if self.simple_purgeable_total(target, MarkName::Shadow)? < required
                 || self.purge_mark_blocked(MarkName::Shadow)?
                 || !self.mark_gain_allowed(source, MarkName::Shadow)?
                 || !self.mark_compatible(faction(&self.state, actor)?, MarkName::Shadow)?
                 || (target.controller_seat != source.controller_seat
-                    && self.faction_mark_total(faction(&self.state, &target.controller_seat)?, MarkName::Shadow)? <= 1.0)
+                    && self.faction_mark_total(faction(&self.state, &target.controller_seat)?, MarkName::Shadow)? <= required)
             {
                 return Ok(false);
             }

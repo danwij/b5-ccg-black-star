@@ -425,12 +425,12 @@ impl Engine {
         let maximum = if self.purge_mark_blocked(MarkName::Destiny)? {
             0.0
         } else {
-            (self.simple_purgeable_total(ambassador, MarkName::Destiny)? / self.required_purge(1.0)?).floor()
+            (self.simple_purgeable_total(ambassador, MarkName::Destiny)? / self.required_purge(actor, 1.0)?).floor()
         };
         let maximum = safe_integer(maximum.min(2.0), "a Destiny purge")?;
         let mut options = Vec::new();
         for n in 0..=maximum {
-            let amount = crate::model::js::number_to_string(self.required_purge(n as f64)?);
+            let amount = crate::model::js::number_to_string(self.required_purge(actor, n as f64)?);
             options.push(json!({
                 "id": n.to_string(),
                 "label": format!("Purge {amount} Destiny; gain that much influence while this aftermath remains active"),
@@ -541,7 +541,7 @@ impl Engine {
         let maximum = if self.purge_mark_blocked(MarkName::Destiny)? {
             0.0
         } else {
-            (self.simple_purgeable_total(ambassador, MarkName::Destiny)? / self.required_purge(1.0)?).floor()
+            (self.simple_purgeable_total(ambassador, MarkName::Destiny)? / self.required_purge(actor, 1.0)?).floor()
         };
         if amount.fract() != 0.0
             || !amount.is_finite()

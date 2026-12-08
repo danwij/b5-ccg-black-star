@@ -5010,21 +5010,7 @@ impl Engine {
                 let kind = op.get("kind").and_then(Value::as_str).unwrap_or_default().to_owned();
                 self.apply_cosmic_conflict(source_id, &kind)
             }
-            "removeMark" => self.purge_mark(source_id, op, targets),
-            "purgeMark" => {
-                let source = self.instance(source_id)?;
-                if op.get("mark").and_then(Value::as_str) == Some("strife")
-                    && self.behavior(source)?.is_some_and(|behavior| behavior.id == "location.observation-post")
-                    && let Some(host) = targets.first().and_then(|id| self.state.instances.get(id))
-                    && self.def(host)?.primary_type == CardType::Fleet
-                {
-                    let faction_targets: Vec<_> = targets.iter().filter_map(|target| target.strip_prefix("seat:")).collect();
-                    if !self.effect_source_applies(source, host, Some(actor), &faction_targets)? {
-                        return Ok(());
-                    }
-                }
-                self.purge_mark(source_id, op, targets)
-            }
+            "purgeMark" | "removeMark" => self.purge_mark(source_id, op, targets),
             "conflictPolicy" => self.install_timed_conflict_policy(actor, source_id, op, targets),
             "conflictEntryPolicy" => {
                 match op.get("kind").and_then(Value::as_str) {

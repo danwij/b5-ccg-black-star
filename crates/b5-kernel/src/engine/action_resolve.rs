@@ -45,7 +45,7 @@ impl Engine {
             let mut legal = Vec::new();
             for mark in &marks {
                 let count = chosen.iter().find(|(chosen, _)| chosen == mark).map_or(0, |(_, count)| *count);
-                if self.simple_purgeable_total(target, *mark)? >= self.required_purge((count + 1) as f64)? {
+                if self.simple_purgeable_total(target, *mark)? >= self.required_purge(actor, (count + 1) as f64)? {
                     legal.push(*mark);
                 }
             }
@@ -54,7 +54,7 @@ impl Engine {
                 let name = json!(mark);
                 let name = name.as_str().unwrap_or_default();
                 options.push(json!({"id": name, "label": format!("Purge {} {name} mark(s)",
-                    js::number_to_string(self.required_purge(1.0)?))}));
+                    js::number_to_string(self.required_purge(actor, 1.0)?))}));
             }
             let picked: Vec<Value> = chosen.iter().map(|(mark, count)| json!([mark, count])).collect();
             let parts = vec![json!(source_generation), json!(target_id), json!(target_generation), json!(self.state.turn),

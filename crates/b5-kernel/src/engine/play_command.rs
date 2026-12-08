@@ -2473,14 +2473,10 @@ impl Engine {
                 return Ok(false);
             }
         }
-        // requiredPurgeAmount(seat, mark, 1) is 1 without Fate Awaits (which stops), so the
-        // purgeFactionMark payment and purgeTargetEffectsLegal clauses always pass.
-        for op in &event.ops {
-            let purges_target_faction_mark = matches!(op, EffectOp::Object49(op)
-                if !set(op.up_to) && op.who == Some(crate::model::ActorOrTarget::Target));
-            if purges_target_faction_mark || matches!(op, EffectOp::Object45(op) if !set(op.up_to)) {
-                self.fate_awaits_guard()?;
-            }
+        if !self.faction_purge_effects_legal(&target.controller_seat, crate::model::ActorOrTarget::Target, &event.ops)?
+            || !self.purge_target_effects_legal(target, &event.ops)?
+        {
+            return Ok(false);
         }
         if event.ops.iter().any(|op| op.op() == "purgeChosenMarkFromTarget")
             && self.removable_marks(target)?.is_empty()
@@ -4637,18 +4633,11 @@ impl Engine {
                 self.check_neutralization(recipient)?;
             }
         }
-        // ts: Engine.payPurgeCost, of one mark from the chosen source
         if let (Some(mark), Some(source)) = (event.purge_mark_cost, choices.mark_source_id.as_ref())
         {
-            if !self
-                .event_mark_cost_sources(actor, event)?
-                .iter()
-                .any(|card| card.id == *source)
-            {
-                return rejected("Choose a current legal mark payment.");
-            }
-            let op = json!({ "op": "purgeMark", "mark": mark, "amount": 1, "exactQuantity": true });
-            self.purge_mark(card_id, &op, std::slice::from_ref(source))?;
+            let holders: Vec<String> =
+                self.event_mark_cost_sources(actor, event)?.iter().map(|card| card.id.clone()).collect();
+            self.pay_purge_cost(actor, card_id, mark, &holders, Some(source))?;
         }
         if set(event.solo_flight)
             && let Some(recycle) = strength.and_then(|s| s.recycle_id.as_deref()).filter(|id| !id.is_empty())

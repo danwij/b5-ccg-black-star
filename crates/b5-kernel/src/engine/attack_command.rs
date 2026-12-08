@@ -689,7 +689,7 @@ impl Engine {
         let mut options = vec![json!({"id": "decline", "label": "Purge no mark"})];
         for mark in PURGED_ATTACKER_MARKS {
             if !self.purge_mark_blocked(mark)?
-                && self.simple_purgeable_total(attacker, mark)? >= self.required_purge(1.0)?
+                && self.simple_purgeable_total(attacker, mark)? >= self.required_purge(&attacker.controller_seat, 1.0)?
             {
                 let id = text(mark)?;
                 let label = format!("Purge one {} Mark", id.as_str().unwrap_or_default());

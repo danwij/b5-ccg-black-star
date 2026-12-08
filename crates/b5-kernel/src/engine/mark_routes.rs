@@ -210,7 +210,7 @@ impl Engine {
                 }
                 if !self.purge_mark_blocked(MarkName::Shadow)?
                     && self.simple_purgeable_total(self.instance(host_id)?, MarkName::Shadow)?
-                        >= self.required_purge(1.0)?
+                        >= self.required_purge(&self.instance(host_id)?.controller_seat, 1.0)?
                 {
                     options.push(json!({"id": "purge", "label": "Purge the gained Shadow Mark"}));
                 }

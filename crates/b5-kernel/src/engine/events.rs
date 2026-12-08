@@ -2373,16 +2373,10 @@ impl Engine {
         {
             return Ok(false);
         }
-        if event.is_some_and(|e| {
-            e.ops.iter().any(|op| {
-                matches!(op, crate::model::EffectOp::Object49(purge)
-                    if !purge.up_to.unwrap_or(false)
-                        && purge
-                            .who
-                            .is_none_or(|who| who == crate::model::ActorOrTarget::Actor))
-            })
-        }) {
-            return unsupported("requiredPurgeAmount");
+        if let Some(event) = event
+            && !self.faction_purge_effects_legal(actor, crate::model::ActorOrTarget::Actor, &event.ops)?
+        {
+            return Ok(false);
         }
         if event.is_some_and(|e| e.remaining_tactics.is_some())
             && !self.remaining_tactics_event_allowed(actor, card)?
@@ -3662,9 +3656,9 @@ impl Engine {
                     continue;
                 }
                 if !paid && !shot_paid {
-                    self.fate_awaits_guard()?;
                     if self.purge_mark_blocked(MarkName::Conspiracy)?
-                        || self.simple_purgeable_total(attacker, MarkName::Conspiracy)? < 1.0
+                        || self.simple_purgeable_total(attacker, MarkName::Conspiracy)?
+                            < self.required_purge(actor, 1.0)?
                     {
                         continue;
                     }

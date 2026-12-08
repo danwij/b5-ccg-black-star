@@ -432,37 +432,7 @@ impl Engine {
         {
             return Ok(false);
         }
-        Ok(!self.vorlon_mark_holders(seat_id)?.is_empty())
-    }
-
-    // ts: Engine.vorlonMarkHolders, with markCostSources, purgePaymentHolders and purgePaymentAvailable
-    fn vorlon_mark_holders(&self, seat_id: &str) -> EngineResult<Vec<&CardInstance>> {
-        let mark = MarkName::Vorlon;
-        if self.purge_mark_blocked(mark)? {
-            return Ok(Vec::new());
-        }
-        self.fate_awaits_guard()?;
-        let mut holders = Vec::new();
-        let mut total = 0.0;
-        for card in controlled(&self.state.instances, seat_id) {
-            if !self.in_play(card)
-                || !matches!(
-                    self.def(card)?.primary_type,
-                    CardType::Character | CardType::Fleet | CardType::Location
-                )
-            {
-                continue;
-            }
-            let marks = self.simple_purgeable_total(card, mark)?;
-            if marks > 0.0 {
-                total += marks;
-                holders.push(card);
-            }
-        }
-        if total < 1.0 {
-            holders.clear();
-        }
-        Ok(holders)
+        Ok(!self.mark_cost_sources(seat_id, MarkName::Vorlon)?.is_empty())
     }
 
     // ts: Engine.vorlonDreamPotential

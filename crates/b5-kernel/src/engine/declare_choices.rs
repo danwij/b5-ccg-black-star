@@ -5,22 +5,15 @@ use super::{
     Engine,
     blanking::unstuck_placeholder,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction, literal, safe_integer},
+    helpers::{action_active, active_factions, controlled, faction, literal, safe_integer},
     sponsor_costs::tension_key,
 };
 use crate::model::{
     ActorOrTarget, CardInstance, CardType, ConflictBehavior, ConflictBehaviorPairTarget,
-    ContinuityCardPolicy, EffectOpObject49, EventBehavior, MarkName, PendingChoice, PublicCardMarks,
+    ContinuityCardPolicy, EffectOp, EffectOpObject49, EventBehavior, MarkName, PendingChoice, PublicCardMarks,
     Relations, ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Map, Value, json};
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        return Err(EngineError::Unsupported(path));
-    }
-    Ok(())
-}
 
 fn mark_text(mark: MarkName) -> &'static str {
     match mark {
@@ -42,6 +35,10 @@ fn mark_value(marks: &PublicCardMarks, mark: MarkName) -> Option<i64> {
         MarkName::Shadow => marks.shadow,
         MarkName::Vorlon => marks.vorlon,
     }
+}
+
+fn no_marks() -> PublicCardMarks {
+    PublicCardMarks { conspiracy: None, destiny: None, doom: None, strife: None, shadow: None, vorlon: None }
 }
 
 pub(crate) fn set_mark(marks: &mut PublicCardMarks, mark: MarkName, value: i64) {
@@ -461,7 +458,7 @@ impl Engine {
         Ok((total - protected - protected_converted).max(0.0))
     }
 
-    // ts: Engine.eventMarkCostSources, with purgePaymentHolders and purgePaymentAvailable
+    // ts: Engine.eventMarkCostSources
     /// The cards the actor may purge an event's mark cost from.
     pub(crate) fn event_mark_cost_sources(
         &self,
@@ -471,34 +468,14 @@ impl Engine {
         let Some(mark) = event.purge_mark_cost else {
             return Ok(Vec::new());
         };
-        if self.purge_mark_blocked(mark)? {
-            return Ok(Vec::new());
-        }
-        self.fate_awaits_guard()?;
         let mut holders = Vec::new();
-        let mut total = 0.0;
-        for card in controlled(&self.state.instances, actor) {
-            if !self.in_play(card) {
-                continue;
-            }
+        for card in self.purge_payment_holders(actor, mark)? {
             let kind = self.def(card)?.primary_type;
-            if !matches!(
-                kind,
-                CardType::Character | CardType::Fleet | CardType::Location
-            ) {
-                continue;
-            }
-            let marks = self.simple_purgeable_total(card, mark)?;
-            let wanted = match event.purge_source_type {
-                Some(only) => kind == only,
-                None => true,
-            };
-            if marks > 0.0 && wanted {
-                total += marks;
+            if event.purge_source_type.is_none_or(|only| kind == only) {
                 holders.push(card);
             }
         }
-        if total < 1.0 {
+        if !self.purge_payment_available(actor, mark, 1.0, &holders)? {
             holders.clear();
         }
         Ok(holders)
@@ -506,7 +483,7 @@ impl Engine {
 
     // ts: Engine.motivePayments
     pub(crate) fn motive_payments(&self, actor: &str) -> EngineResult<Vec<MotivePayment>> {
-        self.fate_awaits_guard()?;
+        let required = self.required_purge(actor, 1.0)?;
         let mut payments = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if !self.in_play(card) {
@@ -526,7 +503,7 @@ impl Engine {
                 (MarkName::Vorlon, "vorlon"),
             ] {
                 if !self.purge_mark_blocked(mark)?
-                    && self.simple_purgeable_total(card, mark)? >= 1.0
+                    && self.simple_purgeable_total(card, mark)? >= required
                 {
                     payments.push(MotivePayment {
                         holder: card.id.clone(),
@@ -604,9 +581,7 @@ impl Engine {
         self.resolve_declare(actor, &format!("declare:{source_id}"))
     }
 
-    // ts: Engine.applyOps, the purgeMark op
-    /// For a plainly marked character: no converted Doom, attached or contextual marks, and no
-    /// Lorien or Legend reaction.
+    // ts: Engine.applyApplicableOps, the purgeMark and removeMark ops
     pub(crate) fn purge_mark(
         &mut self,
         source_id: &str,
@@ -619,11 +594,11 @@ impl Engine {
                 .ok_or(EngineError::Unsupported("applyOps: a purge without a mark"))?,
         )
         .map_err(|error| EngineError::Unrepresentable(format!("a purged mark: {error}")))?;
-
         let amount = op
             .get("amount")
             .and_then(Value::as_i64)
             .ok_or(EngineError::Unsupported("applyOps: a purge without an amount"))?;
+        let flag = |name: &str| op.get(name).and_then(Value::as_bool) == Some(true);
         let purge = op.get("op").and_then(Value::as_str) != Some("removeMark");
         if purge && self.purge_mark_blocked(mark)? {
             return rejected(&format!(
@@ -634,40 +609,40 @@ impl Engine {
         let Some(host) = targets.first().and_then(|id| self.state.instances.get(id)) else {
             return Ok(());
         };
-        // TypeScript removes Destiny first when Doom is converted from it; that is not translated.
-        guard(
-            mark == MarkName::Doom
-                && self.reader().character_mark_count(host, mark)?
-                    != self.reader().raw_character_mark_count(host, mark)?,
-            "applyOps: purging converted Doom",
-        )?;
-        if purge {
-            self.fate_awaits_guard()?;
+        let host_id = host.id.clone();
+        let seat_id = host.controller_seat.clone();
+        let generation = host.entry_generation;
+        let quantity = if purge && !flag("exactQuantity") {
+            safe_integer(self.required_purge(&seat_id, amount as f64)?, "a required purge")?
+        } else {
+            amount
+        };
+        if purge
+            && !flag("upTo")
+            && self.required_purge(&seat_id, 1.0)? > 1.0
+            && self.simple_purgeable_total(host, mark)? < quantity as f64
+        {
+            return Ok(());
         }
-        let definition = self.def(host)?.into_owned();
-        let observation_strife = purge
-            && mark == MarkName::Strife
-            && definition.primary_type == CardType::Fleet
-            && self.behavior(self.instance(source_id)?)?.is_some_and(|behavior| behavior.id == "location.observation-post");
-        guard(
-            definition.primary_type != CardType::Character && !observation_strife,
-            "applyOps: purging a card that is not a character",
-        )?;
-        if observation_strife {
-            guard(amount < 0, "Observation Post: negative purge amount")?;
+        // Doom counted from Destiny takes that Destiny away first.
+        if mark == MarkName::Doom {
+            let raw = self.raw_mark_total(host, mark)?;
+            let converted = (self.mark_total(host, mark)? - raw).max(0.0);
+            if converted > 0.0 && quantity as f64 > raw {
+                let destiny = safe_integer(converted.min(quantity as f64 - raw), "a converted Doom purge")?;
+                let remove = json!({"op": "removeMark", "mark": "destiny", "amount": destiny});
+                self.purge_mark(source_id, &remove, std::slice::from_ref(&host_id))?;
+            }
         }
-        // Refuses every card whose marks are not its own and printed ones.
-        if purge {
-            self.simple_purgeable_total(host, mark)?;
-        }
+        let host = self.instance(&host_id)?;
+        let before = mark_value(&host.marks, mark).unwrap_or(0);
+        let removed = before.min(quantity);
         let symbolic = self.behavior(host)?.is_some_and(|b| {
             b.symbolic_marks == Some(true)
                 || b.group
                     .as_ref()
                     .is_some_and(|g| g.entry_character_marks.is_some())
         });
-        let before = mark_value(&host.marks, mark).unwrap_or(0);
-        let removed = before.min(amount);
         let already = host
             .purged_printed_marks
             .as_ref()
@@ -676,104 +651,21 @@ impl Engine {
         let printed = if symbolic {
             0
         } else {
-            (mark_value(&definition.printed_marks, mark).unwrap_or(0) - already).max(0)
+            (mark_value(&self.def(host)?.printed_marks, mark).unwrap_or(0) - already).max(0)
         };
-        let removed_printed = printed.min((amount - removed).max(0));
-        let remaining = amount - removed - removed_printed;
-        // The reference counts a holder's own temporary grants in its attached-mark pool.
-        let shai_temporary_strife = remaining == 1
-            && amount == 1
-            && mark == MarkName::Strife
-            && source_id == host.id
-            && op.get("exactQuantity").and_then(Value::as_bool) == Some(true)
-            && self.behavior(host)?.is_some_and(|b| b.id == "character.shai-alyt-neroon")
-            && self.reader().attached_cards(&host.id).is_empty()
-            && host.contextual_mark_grants.iter().flatten().next().is_none()
-            && host.temporary_mark_grants.iter().flatten().any(|grant| {
-                grant.mark == mark && grant.turn >= self.state.turn && grant.amount > 0
-            });
-        let mut removed_attached = 0;
-        let mut contextual_plan: Vec<(String, i64)> = Vec::new();
-        if remaining > 0 && !shai_temporary_strife {
-            let available =
-                (self.attached_mark_total(host, mark)? - self.unpurgeable_agenda_marks(host, mark)?).max(0.0);
-            removed_attached = safe_integer(available.min(remaining as f64), "an attached mark purge")?;
-            let mut left = remaining - removed_attached;
-            for grant in host.contextual_mark_grants.iter().flatten() {
-                if left == 0 {
-                    break;
-                }
-                if grant.mark != mark || !self.reader().contextual_mark_active(host, grant)? {
-                    continue;
-                }
-                let taken = left.min((grant.amount - grant.purged).max(0));
-                if taken > 0 {
-                    left -= taken;
-                    contextual_plan.push((grant.id.clone(), taken));
-                }
-            }
-        }
-        let purged = removed + removed_printed;
-        let seat_id = host.controller_seat.clone();
-        let host_id = host.id.clone();
-        let generation = host.entry_generation;
-        if purge && (purged > 0 || removed_attached > 0 || !contextual_plan.is_empty()) {
-            guard(
-                matches!(mark, MarkName::Shadow | MarkName::Vorlon)
-                    && self
-                        .response_sources(ResponseCardPolicy::Lorien)?
-                        .iter()
-                        .any(|card| card.controller_seat == seat_id),
-                "applyOps: a Lorien response to a purge",
-            )?;
-            guard(
-                self.continuity_kind(host)? == Some(ContinuityCardPolicy::Legend)
-                    && !self.host_text_blanked(host)?,
-                "applyOps: a Legend regaining purged marks",
-            )?;
-        }
-        let host = self
-            .state
-            .instances
-            .get_mut(&host_id)
-            .ok_or(EngineError::Invariant("a purged card is missing"))?;
+        let removed_printed = printed.min((quantity - removed).max(0));
+        let host = self.instance_mut(&host_id)?;
         set_mark(&mut host.marks, mark, before - removed);
         if removed_printed > 0 {
-            let marks = host.purged_printed_marks.get_or_insert_with(|| {
-                Box::new(PublicCardMarks {
-                    conspiracy: None,
-                    destiny: None,
-                    doom: None,
-                    strife: None,
-                    shadow: None,
-                    vorlon: None,
-                })
-            });
+            let marks = host.purged_printed_marks.get_or_insert_with(|| Box::new(no_marks()));
             set_mark(marks, mark, already + removed_printed);
         }
-        for (grant_id, taken) in &contextual_plan {
-            if let Some(grant) = host
-                .contextual_mark_grants
-                .iter_mut()
-                .flatten()
-                .find(|grant| &grant.id == grant_id)
-            {
-                grant.purged += taken;
-            }
-        }
-        if removed_attached > 0 {
-            let marks = host.purged_attached_marks.get_or_insert_with(|| Box::new(PublicCardMarks {
-                conspiracy: None,
-                destiny: None,
-                doom: None,
-                strife: None,
-                shadow: None,
-                vorlon: None,
-            }));
-            let before = mark_value(marks, mark).unwrap_or(0);
-            set_mark(marks, mark, before + removed_attached);
-        }
-        for (grant_id, taken) in &contextual_plan {
+        let remaining = (quantity - removed - removed_printed).max(0);
+        let host = self.instance(&host_id)?;
+        let attached = (self.attached_mark_total(host, mark)? - self.unpurgeable_agenda_marks(host, mark)?).max(0.0);
+        let removed_attached = safe_integer(attached.min(remaining as f64), "an attached mark purge")?;
+        let contextual = self.purge_contextual_marks(&host_id, mark, remaining - removed_attached)?;
+        for (grant_id, taken) in &contextual {
             self.record_benefit(json!({
                 "kind": "contextualMarkPurge",
                 "seatId": seat_id,
@@ -784,7 +676,13 @@ impl Engine {
                 "combatRestrictionId": grant_id,
             }))?;
         }
-        if removed_attached > 0 {
+        if removed_attached != 0 {
+            let marks = self
+                .instance_mut(&host_id)?
+                .purged_attached_marks
+                .get_or_insert_with(|| Box::new(no_marks()));
+            let before = mark_value(marks, mark).unwrap_or(0);
+            set_mark(marks, mark, before + removed_attached);
             self.record_benefit(json!({
                 "kind": "attachedMarkPurge",
                 "seatId": seat_id,
@@ -794,29 +692,18 @@ impl Engine {
                 "targetEntryGeneration": generation,
             }))?;
         }
-        if shai_temporary_strife {
-            self.instance_mut(&host_id)?.purged_attached_marks = Some(Box::new(PublicCardMarks {
-                conspiracy: None,
-                destiny: None,
-                doom: None,
-                strife: Some(1),
-                shadow: None,
-                vorlon: None,
-            }));
-            self.record_benefit(json!({
-                "kind": "attachedMarkPurge",
-                "seatId": seat_id,
-                "amount": 1,
-                "mark": mark,
-                "targetInstanceId": host_id,
-                "targetEntryGeneration": generation,
-            }))?;
+        let count = removed
+            + removed_printed
+            + removed_attached
+            + contextual.iter().map(|(_, taken)| taken).sum::<i64>();
+        if purge && count != 0 {
+            self.answer_purged_marks(&host_id, &seat_id, mark, count)?;
         }
         self.record_benefit(json!({
             "kind": "markGrant",
             "targetEntryGeneration": generation,
             "seatId": seat_id,
-            "amount": -purged,
+            "amount": -removed - removed_printed,
             "mark": mark,
             "targetInstanceId": host_id,
             "sourceInstanceId": source_id,
@@ -824,7 +711,245 @@ impl Engine {
         }))
     }
 
-    // ts: Engine.applyApplicableOps, purgeFactionMark without a choice of holders.
+    /// Lorien's rating loss for purged Shadow and Vorlon marks, and a Legend regaining its marks.
+    fn answer_purged_marks(&mut self, host_id: &str, seat_id: &str, mark: MarkName, count: i64) -> EngineResult<()> {
+        if matches!(mark, MarkName::Shadow | MarkName::Vorlon)
+            && self
+                .response_sources(ResponseCardPolicy::Lorien)?
+                .iter()
+                .any(|card| card.controller_seat == seat_id)
+        {
+            self.lose_rating(seat_id, count as f64, 3.0)?;
+        }
+        let host = self.instance(host_id)?;
+        if self.continuity_kind(host)? != Some(ContinuityCardPolicy::Legend) || self.host_text_blanked(host)? {
+            return Ok(());
+        }
+        let options = (0..=count)
+            .map(|n| json!({"id": n.to_string(), "label": format!("Gain {n} {} marks again", mark_text(mark))}))
+            .collect();
+        let parts = vec![json!(mark), json!(count), json!(self.state.turn)];
+        let seat = host.controller_seat.clone();
+        let regained = self
+            .continuity_rule_decision(&seat, host_id, "legend", parts, options, false)?
+            .and_then(|answer| answer.parse::<i64>().ok())
+            .unwrap_or(0);
+        if regained > 0 {
+            let add = literal(json!({"op": "addMark", "mark": mark, "amount": regained}))?;
+            self.apply_ops(&seat, host_id, &[add], &[host_id.to_owned()])?;
+        }
+        Ok(())
+    }
+
+    // ts: purgeContextualMarks (contextual-marks.ts)
+    /// The depleted grants as (id, amount).
+    pub(crate) fn purge_contextual_marks(
+        &mut self,
+        host_id: &str,
+        mark: MarkName,
+        mut amount: i64,
+    ) -> EngineResult<Vec<(String, i64)>> {
+        if amount < 0 {
+            return rejected("A mark purge requires a nonnegative integer amount.");
+        }
+        let mut deltas = Vec::new();
+        let count = self.instance(host_id)?.contextual_mark_grants.as_ref().map_or(0, Vec::len);
+        for index in 0..count {
+            if amount == 0 {
+                break;
+            }
+            let host = self.instance(host_id)?;
+            let Some(grant) = host.contextual_mark_grants.as_ref().and_then(|grants| grants.get(index)) else {
+                break;
+            };
+            if grant.mark != mark || !self.reader().contextual_mark_active(host, grant)? {
+                continue;
+            }
+            let taken = amount.min((grant.amount - grant.purged).max(0));
+            if taken == 0 {
+                continue;
+            }
+            amount -= taken;
+            deltas.push((grant.id.clone(), taken));
+            if let Some(grant) = self
+                .instance_mut(host_id)?
+                .contextual_mark_grants
+                .as_mut()
+                .and_then(|grants| grants.get_mut(index))
+            {
+                grant.purged += taken;
+            }
+        }
+        Ok(deltas)
+    }
+
+    // ts: Engine.purgePaymentHolders
+    pub(super) fn purge_payment_holders(&self, actor: &str, mark: MarkName) -> EngineResult<Vec<&CardInstance>> {
+        let mut holders = Vec::new();
+        if self.purge_mark_blocked(mark)? {
+            return Ok(holders);
+        }
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card)
+                && matches!(
+                    self.def(card)?.primary_type,
+                    CardType::Character | CardType::Fleet | CardType::Location
+                )
+                && self.simple_purgeable_total(card, mark)? > 0.0
+            {
+                holders.push(card);
+            }
+        }
+        Ok(holders)
+    }
+
+    // ts: Engine.purgePaymentAvailable
+    pub(super) fn purge_payment_available(
+        &self,
+        actor: &str,
+        mark: MarkName,
+        base: f64,
+        holders: &[&CardInstance],
+    ) -> EngineResult<bool> {
+        if self.purge_mark_blocked(mark)? {
+            return Ok(false);
+        }
+        let mut total = 0.0;
+        for holder in holders {
+            total += self.simple_purgeable_total(holder, mark)?;
+        }
+        Ok(total >= self.required_purge(actor, base)?)
+    }
+
+    /// Choose the marks one at a time from the holders, as (holder, amount). `count` is how many
+    /// marks and the number the question's key carries. A payment (`fate-cost`) does not ask when
+    /// one holder is left; an effect (`fate-purge`) always asks.
+    fn allocate_purge(
+        &mut self,
+        (actor, source_id, kind): (&str, &str, &str),
+        mark: MarkName,
+        (count, shown): (i64, f64),
+        holders: &[String],
+        first: Option<&str>,
+    ) -> EngineResult<Vec<(String, i64)>> {
+        let payment = kind == "fate-cost";
+        let mut allocation: Vec<(String, i64, i64)> = Vec::new();
+        for n in 0..count {
+            let mut choices = Vec::new();
+            for id in holders {
+                let taken = allocation.iter().find(|row| row.0 == *id).map_or(0, |row| row.2);
+                if self.simple_purgeable_total(self.instance(id)?, mark)? > taken as f64 {
+                    choices.push(id.clone());
+                }
+            }
+            let chosen = match (first, choices.as_slice()) {
+                (Some(first), _) if n == 0 => Some(first.to_owned()),
+                (_, [only]) if payment => Some(only.clone()),
+                _ => {
+                    let mut options = Vec::new();
+                    for id in &choices {
+                        let name = &self.def(self.instance(id)?)?.name;
+                        options.push(json!({"id": id, "label": format!("Purge {} from {name}", mark_text(mark))}));
+                    }
+                    let rows: Vec<Value> = allocation
+                        .iter()
+                        .map(|(id, generation, amount)| json!({"id": id, "generation": generation, "amount": amount}))
+                        .collect();
+                    let parts = vec![
+                        json!(self.instance(source_id)?.entry_generation),
+                        json!(mark),
+                        json!(crate::model::JsNumber(shown)),
+                        json!(n),
+                        json!(rows),
+                    ];
+                    self.continuity_rule_decision(actor, source_id, kind, parts, options, false)?
+                }
+            };
+            let Some(chosen) = chosen.filter(|id| choices.contains(id)) else {
+                return rejected(if payment {
+                    "Choose a current legal mark payment."
+                } else {
+                    "Choose a current removable mark."
+                });
+            };
+            match allocation.iter_mut().find(|row| row.0 == chosen) {
+                Some(row) => row.2 += 1,
+                None => {
+                    let generation = self.instance(&chosen)?.entry_generation;
+                    allocation.push((chosen, generation, 1));
+                }
+            }
+        }
+        Ok(allocation.into_iter().map(|(id, _, amount)| (id, amount)).collect())
+    }
+
+    // ts: Engine.payPurgeCost, of one mark before Fate Awaits
+    pub(super) fn pay_purge_cost(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        mark: MarkName,
+        holders: &[String],
+        first: Option<&str>,
+    ) -> EngineResult<()> {
+        let mut cards = Vec::new();
+        for id in holders {
+            cards.push(self.instance(id)?);
+        }
+        if !self.purge_payment_available(actor, mark, 1.0, &cards)? {
+            return rejected(&format!("Not enough {} marks for this payment.", mark_text(mark)));
+        }
+        let required = safe_integer(self.required_purge(actor, 1.0)?, "a purge payment")?;
+        for (id, amount) in
+            self.allocate_purge((actor, source_id, "fate-cost"), mark, (required, 1.0), holders, first)?
+        {
+            let op = json!({"op": "purgeMark", "mark": mark, "amount": amount, "exactQuantity": true});
+            self.purge_mark(source_id, &op, &[id])?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.purgeTargetEffectsLegal
+    pub(super) fn purge_target_effects_legal(&self, target: &CardInstance, ops: &[EffectOp]) -> EngineResult<bool> {
+        for op in ops {
+            if let EffectOp::Object45(op) = op
+                && op.up_to != Some(true)
+                && self.required_purge(&target.controller_seat, 1.0)? > 1.0
+                && self.simple_purgeable_total(target, op.mark)?
+                    < self.required_purge(&target.controller_seat, op.amount.0)?
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    /// Whether each `purgeFactionMark` of that seat can be paid where Fate Awaits raises it.
+    pub(super) fn faction_purge_effects_legal(
+        &self,
+        seat: &str,
+        who: ActorOrTarget,
+        ops: &[EffectOp],
+    ) -> EngineResult<bool> {
+        for op in ops {
+            if let EffectOp::Object49(op) = op
+                && op.up_to != Some(true)
+                && op.who.unwrap_or(ActorOrTarget::Actor) == who
+                && self.required_purge(seat, 1.0)? > 1.0
+                && !self.purge_payment_available(
+                    seat,
+                    op.mark,
+                    op.amount.0,
+                    &self.purge_payment_holders(seat, op.mark)?,
+                )?
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.applyApplicableOps, purgeFactionMark
     pub(super) fn purge_faction_mark(
         &mut self,
         actor: &str,
@@ -832,30 +957,51 @@ impl Engine {
         op: &EffectOpObject49,
         targets: &[String],
     ) -> EngineResult<()> {
-        let mut remaining = safe_integer(op.amount.0.max(0.0), "purgeFactionMark")?;
-        if remaining == 0 {
-            return Ok(());
-        }
-        self.fate_awaits_guard()?;
-        guard(op.mark == MarkName::Doom, "applyOps: purgeFactionMark with Doom")?;
         let seat = if op.who == Some(ActorOrTarget::Target) {
             let targets: Vec<_> = targets.iter().map(String::as_str).collect();
             self.target_seat(&targets, actor)
         } else {
             actor.to_owned()
         };
-
-        let ids: Vec<_> = self.state.instances.keys().cloned().collect();
-        for id in ids {
-            if remaining == 0 {
+        let up_to = op.up_to == Some(true);
+        let mut remaining = self.required_purge(&seat, op.amount.0)?;
+        let short = format!("Not enough {} marks to purge.", mark_text(op.mark));
+        if remaining != op.amount.0 {
+            let holders = self.purge_payment_holders(&seat, op.mark)?;
+            if !up_to && !self.purge_payment_available(&seat, op.mark, op.amount.0, &holders)? {
+                return Ok(());
+            }
+            let mut available = 0.0;
+            for holder in &holders {
+                available += self.simple_purgeable_total(holder, op.mark)?;
+            }
+            if self.purge_mark_blocked(op.mark)? {
+                return rejected(&short);
+            }
+            let count = if up_to { remaining.min(available) } else { remaining };
+            let holders: Vec<String> = holders.iter().map(|card| card.id.clone()).collect();
+            let marks = safe_integer(count, "purgeFactionMark")?;
+            for (id, amount) in
+                self.allocate_purge((&seat, source_id, "fate-purge"), op.mark, (marks, count), &holders, None)?
+            {
+                let purge =
+                    literal(json!({"op": "purgeMark", "mark": op.mark, "amount": amount, "exactQuantity": true}))?;
+                self.apply_ops(actor, source_id, &[purge], &[id])?;
+            }
+            return Ok(());
+        }
+        for id in self.instance_ids() {
+            if remaining <= 0.0 {
                 break;
             }
             let card = self.instance(&id)?;
-            if card.controller_seat != seat || !self.in_play(card) {
-                continue;
-            }
-            let definition = self.def(card)?;
-            if !matches!(definition.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {
+            if card.controller_seat != seat
+                || !self.in_play(card)
+                || !matches!(
+                    self.def(card)?.primary_type,
+                    CardType::Character | CardType::Fleet | CardType::Location
+                )
+            {
                 continue;
             }
             let have = self.simple_purgeable_total(card, op.mark)?;
@@ -868,46 +1014,55 @@ impl Engine {
                     mark_text(op.mark)
                 ));
             }
-
-            let own = mark_value(&card.marks, op.mark).unwrap_or(0);
-            let purged = card.purged_printed_marks.as_ref()
-                .and_then(|marks| mark_value(marks, op.mark))
-                .unwrap_or(0);
-            let printed = (mark_value(&definition.printed_marks, op.mark).unwrap_or(0) - purged).max(0);
-            guard(
-                definition.primary_type != CardType::Character
-                    || have != (own + printed) as f64
-                    || have != self.mark_total(card, op.mark)?,
-                "applyOps: purgeFactionMark with a complex holder",
-            )?;
-
-            let take = remaining.min(safe_integer(have, "purgeFactionMark holder")?);
+            let take = have.min(remaining);
             let purge = literal(json!({
                 "op": "purgeMark",
                 "mark": op.mark,
-                "amount": take,
+                "amount": crate::model::JsNumber(take),
                 "exactQuantity": true,
             }))?;
             self.apply_ops(actor, source_id, &[purge], std::slice::from_ref(&id))?;
             remaining -= take;
         }
-        if remaining > 0 && op.up_to != Some(true) {
-            return rejected(&format!("Not enough {} marks to purge.", mark_text(op.mark)));
+        if remaining > 0.0 && !up_to {
+            return rejected(&short);
         }
         Ok(())
     }
 
-    /// `requiredPurgeAmount` doubles for each Fate Awaits.
-    pub(super) fn fate_awaits_guard(&self) -> EngineResult<()> {
+    // ts: Engine.requiredPurgeAmount
+    /// Each Fate Awaits the seat does not ignore doubles what a purge takes.
+    pub(super) fn required_purge(&self, actor: &str, base: f64) -> EngineResult<f64> {
+        let mut amount = base.max(0.0);
         for card in self.state.instances.values() {
-            if self.in_play(card)
-                && !card.face_down
-                && self.behavior(card)?.is_some_and(|b| {
-                    b.enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.fate_awaits == Some(true))
+            if self.fate_awaits(card)?
+                && !self.host_text_blanked(card)?
+                && !self.state.fate_ignores.iter().flatten().any(|ignored| {
+                    ignored.actor == actor
+                        && ignored.turn == self.state.turn
+                        && ignored.source_id == card.id
+                        && ignored.generation == card.entry_generation
+                        && action_active(&self.state, ignored.action_id.as_deref())
                 })
             {
+                amount *= 2.0;
+            }
+        }
+        Ok(amount)
+    }
+
+    fn fate_awaits(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(card)
+            && !card.face_down
+            && self.behavior(card)?.is_some_and(|b| {
+                b.enhancement.as_ref().is_some_and(|e| e.fate_awaits == Some(true))
+            }))
+    }
+
+    /// For the payments that do not yet ask where the doubled marks come from.
+    pub(super) fn fate_awaits_guard(&self) -> EngineResult<()> {
+        for card in self.state.instances.values() {
+            if self.fate_awaits(card)? {
                 return Err(EngineError::Unsupported("requiredPurgeAmount: Fate Awaits"));
             }
         }

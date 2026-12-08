@@ -50,20 +50,6 @@ impl Engine {
         Ok(holders)
     }
 
-    // ts: Engine.purgePaymentAvailable, for a base of 1
-    fn policy_purge_available(&self, mark: MarkName, holders: &[&CardInstance]) -> EngineResult<bool> {
-        if self.purge_mark_blocked(mark)? {
-            return Ok(false);
-        }
-        // ts: Engine.requiredPurgeAmount: a base of 1 without Fate Awaits.
-        self.fate_awaits_guard()?;
-        let mut total = 0.0;
-        for holder in holders {
-            total += self.simple_purgeable_total(holder, mark)?;
-        }
-        Ok(total >= 1.0)
-    }
-
     // ts: Engine.destinyPolicyPairs
     fn destiny_policy_pairs(&self, actor: &str, target: &CardInstance) -> EngineResult<Vec<DestinyPair>> {
         let holders = self.policy_mark_holders(actor)?;
@@ -85,7 +71,7 @@ impl Engine {
                 for mark in [MarkName::Destiny, MarkName::Conspiracy] {
                     if !self.purge_mark_blocked(mark)?
                         && self.simple_purgeable_total(holder, mark)? > 0.0
-                        && self.policy_purge_available(mark, &holders)?
+                        && self.purge_payment_available(actor, mark, 1.0, &holders)?
                     {
                         pairs.push(DestinyPair {
                             holder: holder.id.clone(),
@@ -275,22 +261,9 @@ impl Engine {
             let conflict = field("conflict").ok_or(EngineError::Invariant("You Have a Destiny: a conflict"))?;
             let mark: MarkName = serde_json::from_value(selection.get("mark").cloned().unwrap_or(Value::Null))
                 .map_err(|error| EngineError::Unrepresentable(format!("a destiny payment mark: {error}")))?;
-            // ts: Engine.payPurgeCost, of one mark from the chosen holder
-            {
-                let holders = self.policy_mark_holders(actor)?;
-                if !self.policy_purge_available(mark, &holders)? {
-                    return rejected(&format!("Not enough {} marks for this payment.", if mark == MarkName::Destiny { "destiny" } else { "conspiracy" }));
-                }
-                let mut legal = false;
-                for card in &holders {
-                    legal |= card.id == holder && self.simple_purgeable_total(card, mark)? > 0.0;
-                }
-                if !legal {
-                    return rejected("Choose a current legal mark payment.");
-                }
-            }
-            let op = literal(json!({"op": "purgeMark", "mark": mark, "amount": 1, "exactQuantity": true}))?;
-            self.apply_ops(actor, source_id, &[op], &[holder])?;
+            let holders: Vec<String> =
+                self.policy_mark_holders(actor)?.iter().map(|card| card.id.clone()).collect();
+            self.pay_purge_cost(actor, source_id, mark, &holders, Some(&holder))?;
             let target = self.instance(target_id.ok_or(EngineError::Invariant("You Have a Destiny: a target"))?)?;
             let (target, generation) = (target.id.clone(), target.entry_generation);
             let source_generation = self.instance(source_id)?.entry_generation;
