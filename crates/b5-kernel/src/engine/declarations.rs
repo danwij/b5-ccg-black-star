@@ -2214,6 +2214,8 @@ impl Engine {
                     | "location-conflict-target"
                     | "fleet-conflict-target"
                     | "any-in-play-conflict-target"
+                    | "discard-character-conflict-target"
+                    | "densha-reveal"
                     | "copy-enhancement-destination"
                     | "copy-entry-drone"
                     | "copy-entry-net"
@@ -3364,6 +3366,12 @@ impl Engine {
         ) = flow
         {
             return self.finish_target_answer(actor, flow, &option, pending);
+        }
+        if flow == Some("discard-character-conflict-target") {
+            return self.finish_discard_character_conflict_target(actor, &option, pending);
+        }
+        if flow == Some("densha-reveal") {
+            return self.finish_densha_reveal(actor, &option, pending);
         }
         if flow == Some("copy-entry-net") {
             return self.copy_entry_net_finish(actor, option_ids, pending);

@@ -1060,12 +1060,8 @@ impl Engine {
             self.consume_unique(&card_id)?;
         }
         self.declaration_requirements(actor, &card_id, spec)?;
-        if spec
-            .require_reveal_hand_bold_trait
-            .as_deref()
-            .is_some_and(|t| !t.is_empty())
-        {
-            return unsupported("promptDenshaReveal");
+        if let Some(wanted) = spec.require_reveal_hand_bold_trait.as_deref().filter(|wanted| !wanted.is_empty()) {
+            return self.prompt_densha_reveal(actor, partial, wanted);
         }
         let card = self.instance(&card_id)?;
         match spec.automatic_opposition_from {
@@ -1148,8 +1144,8 @@ impl Engine {
             let copies = behavior.copy_entry_kind == Some(BehaviorCopyEntryKind::Agenda);
             return self.prompt_agenda_conflict_target(actor, partial, spec, gate, copies);
         }
-        if spec.target_discard_character.is_some() {
-            return unsupported("promptDiscardCharacterConflictTarget");
+        if let Some(gate) = &spec.target_discard_character {
+            return self.prompt_discard_character_conflict_target(actor, partial, gate.other_owner);
         }
         if spec.target_any_in_play == Some(true) {
             return self.prompt_any_in_play_conflict_target(actor, partial, spec);
@@ -2263,6 +2259,155 @@ impl Engine {
         )
     }
 
+    // ts: Engine.promptDiscardCharacterConflictTarget
+    fn prompt_discard_character_conflict_target(
+        &mut self,
+        actor: &str,
+        partial: Map<String, Value>,
+        other_owner: bool,
+    ) -> EngineResult<()> {
+        let mut options = Vec::new();
+        for card in self.state.instances.values() {
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Character
+                && card.zone == ZoneName::Discard
+                && !(other_owner && card.owner_seat == actor)
+            {
+                options.push((format!("discard-char-target:{}", card.id), definition.name.clone()));
+            }
+        }
+        if options.is_empty() {
+            return rejected("There is no legal discard character target for that conflict.");
+        }
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("discard-character-conflict-target"));
+        resume.insert("partial".to_owned(), Value::Object(partial));
+        self.prompt_target(
+            actor,
+            &TargetQuestion {
+                kind: "discard-character-conflict-target",
+                prompt: "Choose a character in discard.",
+                public_noun: "a discard character target",
+                source: None,
+            },
+            options,
+            resume,
+        )
+    }
+
+    // ts: Engine.finishDiscardCharacterConflictTarget
+    pub(super) fn finish_discard_character_conflict_target(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let Some(id) = option.strip_prefix("discard-char-target:") else {
+            return rejected("Illegal discard character target.");
+        };
+        let Some(character) = self.state.instances.get(id).filter(|card| card.zone == ZoneName::Discard) else {
+            return rejected("That character is missing.");
+        };
+        let message = format!("{} targets {} in discard.", self.name(actor), self.def(character)?.name);
+        let conflict_id = self.add_conflict(&resume_partial(pending)?)?;
+        self.conflict_mut(&conflict_id)?.target_card_id = Some(id.to_owned());
+        self.log("public", &message, None)?;
+        self.next_declaration()
+    }
+
+    // ts: Engine.denshaRevealCandidates
+    fn densha_reveal_candidates(&mut self, actor: &str, wanted: &str) -> EngineResult<Vec<String>> {
+        let needle = wanted.to_lowercase();
+        let carries = |engine: &Self, card: &crate::model::CardInstance| -> EngineResult<bool> {
+            Ok(engine.effective_bold_traits(card)?.iter().any(|entry| entry.to_lowercase().contains(&needle)))
+        };
+        let mut in_play = Vec::new();
+        for card in self.state.instances.values() {
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) && carries(self, card)? {
+                in_play.push((card.id.clone(), card.zone));
+            }
+        }
+        for (id, _) in &in_play {
+            self.move_zone(id, ZoneName::Removed)?;
+        }
+        let mut candidates = Vec::new();
+        for card in self.hand(actor)? {
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Character
+                && carries(self, card)?
+                && self.identity_allows(&definition, None)?
+            {
+                candidates.push(card.id.clone());
+            }
+        }
+        for (id, zone) in &in_play {
+            self.move_zone(id, *zone)?;
+        }
+        Ok(candidates)
+    }
+
+    // ts: Engine.promptDenshaReveal
+    fn prompt_densha_reveal(&mut self, actor: &str, partial: Map<String, Value>, wanted: &str) -> EngineResult<()> {
+        let candidates = self.densha_reveal_candidates(actor, wanted)?;
+        match candidates.as_slice() {
+            [] => rejected(&format!("Reveal a hand character with {wanted} whom you could play.")),
+            [only] => self.declare_with_densha_reveal(actor, &partial, only),
+            _ => {
+                let mut options = Vec::new();
+                for id in &candidates {
+                    options.push(json!({"id": id, "label": self.def(self.instance(id)?)?.name}));
+                }
+                let mut resume = Map::new();
+                resume.insert("flow".to_owned(), json!("densha-reveal"));
+                resume.insert("partial".to_owned(), Value::Object(partial));
+                let choice = self.choice(
+                    json!({
+                        "chooserSeat": actor, "kind": "densha-reveal", "optional": false, "visibility": "chooser",
+                        "prompt": format!("Reveal a {wanted} character from your hand."),
+                        "publicPrompt": format!("{} is revealing a {wanted} character.", self.name(actor)),
+                        "options": options, "min": 1, "max": 1,
+                    }),
+                    resume,
+                )?;
+                self.prompt(choice);
+                Ok(())
+            }
+        }
+    }
+
+    // ts: Engine.finishDenshaReveal
+    pub(super) fn finish_densha_reveal(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        if !self.state.instances.get(option)
+            .is_some_and(|card| self.zone_seat(card) == actor && card.zone == ZoneName::Hand)
+        {
+            return rejected("That reveal is not legal.");
+        }
+        self.declare_with_densha_reveal(actor, &resume_partial(pending)?, option)
+    }
+
+    fn declare_with_densha_reveal(
+        &mut self,
+        actor: &str,
+        partial: &Map<String, Value>,
+        revealed: &str,
+    ) -> EngineResult<()> {
+        let conflict_id = self.add_conflict(partial)?;
+        // ts: Engine.agendaRoundRequiredInformationReveal
+        let fee = self.agenda_round_fee(actor)?;
+        if fee != 0.0 && !fee.is_nan() && self.pay_influence(actor, fee)?.is_some() {
+            return rejected("The additional reveal requirement cannot be paid.");
+        }
+        self.conflict_mut(&conflict_id)?.revealed_card_id = Some(revealed.to_owned());
+        let message = format!("{} reveals {}.", self.name(actor), self.def(self.instance(revealed)?)?.name);
+        self.log("public", &message, None)?;
+        self.next_declaration()
+    }
+
     // ts: Engine.promptBluffTarget
     fn prompt_bluff_target(
         &mut self,
@@ -2735,35 +2880,30 @@ impl Engine {
     }
 
     // ts: Engine.payAidEntryRemainder
-    /// For conflicts a target answer added: the aid fee still owed on their cards. A fee to pay
-    /// is not translated.
-    fn pay_aid_entry_remainder(&self, actor: &str, before: usize) -> EngineResult<()> {
-        for conflict in self.state.conflicts.iter().skip(before) {
-            let Some(card) = conflict
-                .card_instance_id
-                .as_deref()
-                .and_then(|id| self.state.instances.get(id))
-            else {
-                continue;
-            };
-            let target = conflict
-                .target_card_id
-                .as_deref()
-                .or(conflict.target_location_id.as_deref())
-                .or(conflict.target_faction_seat.as_deref());
-            let definition = self.def(card)?;
-            let amount = self.aid_entry_fee(actor, &definition, target)?;
-            let paid = card
-                .aid_entry_paid
-                .as_ref()
-                .filter(|prior| {
-                    prior.turn == self.state.turn && prior.generation == card.entry_generation
-                })
-                .map_or(0.0, |prior| prior.amount as f64);
-            if amount > paid {
-                return unsupported("payAidEntryRemainder: a fee");
-            }
+    pub(super) fn pay_aid_entry_remainder(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        target: Option<&str>,
+    ) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        let (generation, turn) = (card.entry_generation, self.state.turn);
+        let definition = self.def(card)?;
+        let amount = self.aid_entry_fee(actor, &definition, target)?;
+        let paid = card
+            .aid_entry_paid
+            .as_ref()
+            .filter(|prior| prior.turn == turn && prior.generation == generation)
+            .map_or(0.0, |prior| prior.amount as f64);
+        if amount <= paid {
+            return Ok(());
         }
+        if let Some(error) = self.pay_influence(actor, amount - paid)? {
+            return rejected(error);
+        }
+        let amount = super::helpers::safe_integer(amount, "an aid entry fee")?;
+        let paid = literal(json!({"turn": turn, "generation": generation, "amount": amount}))?;
+        self.instance_mut(card_id)?.aid_entry_paid = Some(Box::new(paid));
         Ok(())
     }
 
@@ -2794,7 +2934,19 @@ impl Engine {
             }
             _ => Err(EngineError::Invariant("an unknown target flow")),
         }?;
-        self.pay_aid_entry_remainder(actor, before)
+        let added: Vec<(String, Option<String>)> = self.state.conflicts.iter().skip(before)
+            .filter_map(|conflict| {
+                let card = conflict.card_instance_id.clone().filter(|id| self.state.instances.contains_key(id))?;
+                let target = conflict.target_card_id.as_ref()
+                    .or(conflict.target_location_id.as_ref())
+                    .or(conflict.target_faction_seat.as_ref());
+                Some((card, target.cloned()))
+            })
+            .collect();
+        for (card, target) in added {
+            self.pay_aid_entry_remainder(actor, &card, target.as_deref())?;
+        }
+        Ok(())
     }
 
     pub(super) fn next_declaration(&mut self) -> EngineResult<()> {
