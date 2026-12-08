@@ -19,7 +19,7 @@ use crate::model::{
     PhaseName, ZoneName, js,
 };
 
-use serde_json::json;
+use serde_json::{Value, json};
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -688,14 +688,14 @@ impl Engine {
         pending: &PendingChoice,
     ) -> EngineResult<()> {
         let read = |key: &str| pending.resume.get(key);
-        let conflict_id = read("conflictId").and_then(serde_json::Value::as_str);
+        let conflict_id = read("conflictId").and_then(Value::as_str);
         let index = self.state.conflicts.iter().position(|c| {
             Some(c.id.as_str()) == conflict_id
                 && c.status == ConflictStateStatus::Initiated
                 && c.initiator_seat == actor
                 && !js::truthy_str(c.settlement_partner.as_deref())
-                && c.target_faction_seat.as_deref() == read("target").and_then(serde_json::Value::as_str)
-                && read("turn").and_then(serde_json::Value::as_i64) == Some(self.state.turn)
+                && c.target_faction_seat.as_deref() == read("target").and_then(Value::as_str)
+                && read("turn").and_then(Value::as_i64) == Some(self.state.turn)
                 && self.settlement_partners(c).iter().any(|seat| seat == id)
         });
         let Some(conflict) = index.and_then(|index| self.state.conflicts.get_mut(index)) else {
@@ -1871,14 +1871,8 @@ impl Engine {
                 }
             }
         }
-        if self.pending_flow() != Some("pressure-hand-discard")
-            && self
-                .state
-                .tension_discards
-                .as_ref()
-                .is_some_and(|q| !q.is_empty())
-        {
-            return unsupported("promptTensionDiscard");
+        if self.prompt_tension_discard()? {
+            return Ok(false);
         }
         if self.discard_service_process()? {
             return Ok(true);
@@ -1932,6 +1926,74 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.promptTensionDiscard
+    fn prompt_tension_discard(&mut self) -> EngineResult<bool> {
+        if self.pending_flow() == Some("pressure-hand-discard") {
+            return Ok(false);
+        }
+        loop {
+            let Some(item) = self.state.tension_discards.as_ref().and_then(|q| q.first()).cloned() else {
+                return Ok(false);
+            };
+            let hand = self.hand(&item.actor)?;
+            if hand.is_empty() {
+                if let Some(queue) = self.state.tension_discards.as_mut() {
+                    queue.remove(0);
+                }
+                continue;
+            }
+            let mut options = Vec::new();
+            let mut entries = Vec::new();
+            for card in hand {
+                options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+                entries.push(json!({"id": card.id, "generation": card.entry_generation, "key": card.secret_key}));
+            }
+            self.state.tension_discard_resume = Some(crate::model::Pending { pending: self.state.pending.clone() });
+            let choice = self.choice(json!({
+                "chooserSeat": item.actor, "kind": "hand-discard", "optional": false, "visibility": "chooser",
+                "prompt": "Discard one card for Nowhere to Hide.",
+                "publicPrompt": format!("{} must discard a card.", self.name(&item.actor)),
+                "options": options, "min": 1, "max": 1,
+            }), literal(json!({"flow": "pressure-hand-discard", "sourceId": item.source_id, "entries": entries}))?)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+    }
+
+    // ts: Engine.resolveOptionNative, flow "pressure-hand-discard"
+    pub(crate) fn finish_pressure_hand_discard(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let item_actor = self.state.tension_discards.as_ref().and_then(|q| q.first()).map(|item| item.actor.clone());
+        let valid = item_actor.as_deref() == Some(actor)
+            && self.state.instances.get(option).is_some_and(|card| {
+                self.zone_seat(card) == actor
+                    && card.zone == ZoneName::Hand
+                    && pending.resume.get("entries").and_then(Value::as_array).is_some_and(|entries| {
+                        entries.iter().any(|e| {
+                            e.get("id").and_then(Value::as_str) == Some(card.id.as_str())
+                                && e.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                                && e.get("key").and_then(Value::as_str) == Some(card.secret_key.as_str())
+                        })
+                    })
+            });
+        if !valid {
+            return Err(EngineError::Rejected("That hand card changed.".to_owned()));
+        }
+        self.move_zone(option, ZoneName::Discard)?;
+        self.instance_mut(option)?.face_down = false;
+        if let Some(queue) = self.state.tension_discards.as_mut()
+            && !queue.is_empty()
+        {
+            queue.remove(0);
+        }
+        self.state.pending = self.state.tension_discard_resume.take().and_then(|resume| resume.pending);
+        Ok(())
+    }
+
     // ts: Engine.autoOption
     /// The option the engine picks for a choice with only one meaningful answer, or `None` when
     /// the seat must answer, and always in a planning world. Outside play both anytime-action
@@ -1983,7 +2045,7 @@ impl Engine {
             && choice
                 .resume
                 .get("instanceId")
-                .and_then(serde_json::Value::as_str)
+                .and_then(Value::as_str)
                 .and_then(|id| self.state.instances.get(id))
                 .map(|card| self.behavior(card))
                 .transpose()?

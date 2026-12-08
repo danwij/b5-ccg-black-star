@@ -7,11 +7,12 @@ use super::{
     blanking::Reader,
     content::get_behavior,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, at, at_mut, controlled, literal, safe_integer},
+    helpers::{active_factions, at, at_mut, controlled, faction, literal, safe_integer},
 };
 use crate::model::{
     AftermathBehaviorRecoveryService, AgendaBehavior, AgendaBehaviorFactionService, CardInstance,
-    CardInstanceOmenDirectProviders, CardInstanceRecoveryData, CardType,
+    CardInstanceOmenDirectProviders, CardInstanceRecoveryData, CardType, ContinuityCardPolicy,
+    EnhancementOrContingencyOrAftermath,
     EnhancementBehaviorRecoveryService, OpportunityOrRise, ZoneName, js,
 };
 use serde_json::json;
@@ -103,8 +104,7 @@ impl Engine {
     }
 
     // ts: Engine.omenDirectCanceled
-    /// The part of the direct ratings that Outfoxed cancelled. A rise asks `omenBeforeGain`,
-    /// which is not translated yet.
+    /// The part of the direct ratings that Outfoxed cancelled. A rise asks `omenBeforeGain`.
     fn omen_direct_canceled(&mut self, values: Vec<OmenValue>) -> EngineResult<i64> {
         let mut canceled = 0;
         for value in values {
@@ -126,17 +126,145 @@ impl Engine {
                     grants.len() - 1
                 }
             };
+            let change = value.raw - at_mut(grants, index, "scheduled influence grant")?.raw;
+            let accepted = if change > 0 {
+                safe_integer(
+                    self.omen_before_gain(Some(&value.source), &value.seat, change as f64, true, None)?,
+                    "omenBeforeGain",
+                )?
+            } else {
+                0
+            };
+            let source = self.card_mut(&value.source)?;
+            let grants = source.omen_direct_providers.get_or_insert_with(Vec::new);
             let grant = at_mut(grants, index, "scheduled influence grant")?;
-            let change = value.raw - grant.raw;
             if change < 0 {
                 grant.canceled = (grant.canceled + change).max(0);
             } else if change > 0 {
-                return Err(EngineError::Unsupported("omenBeforeGain"));
+                grant.canceled += change - accepted;
             }
             grant.raw = value.raw;
             canceled += grant.canceled;
         }
         Ok(canceled)
+    }
+
+    // ts: Engine.omenSources
+    pub(crate) fn omen_sources(&self, kind: ContinuityCardPolicy) -> EngineResult<Vec<String>> {
+        let mut sources = Vec::new();
+        for card in self.state.instances.values() {
+            if self.in_play(card)
+                && card.face_down
+                && !self.host_text_blanked(card)?
+                && self.continuity_kind(card)? == Some(kind)
+                && self.contingency_host_live(card).is_some()
+                && self.payment_spendable(faction(&self.state, &card.controller_seat)?)?
+                    >= self.agenda_round_fee(&card.controller_seat)?
+            {
+                sources.push(card.id.clone());
+            }
+        }
+        Ok(sources)
+    }
+
+    // ts: Engine.omenSecondary
+    /// The operations a revealed omen makes are final and belong to no conflict or aftermath.
+    fn omen_secondary(&mut self, run: impl FnOnce(&mut Self) -> EngineResult<()>) -> EngineResult<()> {
+        let start = self.state.operations.len();
+        let result = run(self);
+        for operation in self.state.operations.iter_mut().skip(start) {
+            operation.reversible = false;
+            operation.conflict_id = None;
+            operation.aftermath_play_id = None;
+        }
+        result
+    }
+
+    // ts: Engine.omenReveal
+    fn omen_reveal(&mut self, source_id: &str) -> EngineResult<()> {
+        let controller = self.instance(source_id)?.controller_seat.clone();
+        self.agenda_round_reveal(source_id, &controller)?;
+        self.instance_mut(source_id)?.face_down = false;
+        let name = self.def(self.instance(source_id)?)?.name.clone();
+        self.log("public", &format!("{} reveals {name}.", self.name(&controller)), None)?;
+        if self.continuity_kind(self.instance(source_id)?)? == Some(ContinuityCardPolicy::Zog) {
+            return Err(EngineError::Unsupported("omenReveal: Zog!"));
+        }
+        self.remove_instance(source_id, ZoneName::Discard)
+    }
+
+    // ts: Engine.omenBeforeGain
+    /// Outfoxed may cancel an influence increase from an event, contingency or non-race agenda
+    /// outside a conflict; the amount accepted, 0 when cancelled.
+    pub(crate) fn omen_before_gain(
+        &mut self,
+        source_id: Option<&str>,
+        recipient: &str,
+        amount: f64,
+        direct: bool,
+        conflict_id: Option<&str>,
+    ) -> EngineResult<f64> {
+        let Some(source) = source_id.and_then(|id| self.state.instances.get(id)) else {
+            return Ok(amount);
+        };
+        if amount <= 0.0
+            || conflict_id.is_some()
+            || (self.context.conflict_reward_context_id.is_some()
+                && self.context.aftermath_play_context_id.is_none())
+        {
+            return Ok(amount);
+        }
+        let definition = self.def(source)?;
+        let eligible = match source.converted_card_type {
+            Some(converted) => converted == EnhancementOrContingencyOrAftermath::Contingency,
+            None => match definition.primary_type {
+                CardType::Event | CardType::Contingency => true,
+                CardType::Agenda => definition.printed_race.as_deref().is_none_or(|race| race == "Neutral"),
+                _ => false,
+            },
+        };
+        if !eligible {
+            return Ok(amount);
+        }
+        let (source_id, generation) = (source.id.clone(), source.entry_generation);
+        for fox_id in self.omen_sources(ContinuityCardPolicy::Outfoxed)? {
+            let fox = self.instance(&fox_id)?;
+            let actor = fox.controller_seat.clone();
+            let Some(host_id) = self.contingency_host_live(fox).map(|host| host.id.clone()) else {
+                continue;
+            };
+            if actor == recipient {
+                continue;
+            }
+            let key = vec![
+                json!(source_id), json!(generation), json!(recipient),
+                json!(safe_integer(amount, "omenBeforeGain")?), json!(direct),
+                json!(self.state.operations.len()), json!(self.state.turn),
+            ];
+            let options = vec![
+                json!({"id": "decline", "label": "Allow the influence increase"}),
+                json!({"id": "reveal", "label": "Reveal Outfoxed to cancel this increase"}),
+            ];
+            let answer = self.continuity_rule_decision(&actor, &fox_id, "omen-outfoxed", key.clone(), options, false)?;
+            if answer.as_deref() != Some("reveal") {
+                continue;
+            }
+            self.omen_secondary(|engine| {
+                engine.omen_reveal(&fox_id)?;
+                let marks = ["destiny", "conspiracy", "strife"]
+                    .iter()
+                    .map(|id| json!({"id": id, "label": format!("Gain a {id} Mark")}))
+                    .collect();
+                let mark = engine.continuity_rule_decision(&actor, &fox_id, "omen-outfoxed-mark", key, marks, false)?;
+                if let Some(mark) = mark {
+                    let op = literal(json!({"op": "addMark", "mark": mark, "amount": 1}))?;
+                    engine.apply_ops(&actor, &fox_id, &[op], &[host_id])?;
+                }
+                Ok(())
+            })?;
+            return Ok(0.0);
+        }
+        Ok(amount)
     }
 
     // ts: Engine.reconcileServiceAttachments

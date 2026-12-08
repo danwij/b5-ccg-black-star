@@ -1709,6 +1709,9 @@ impl Engine {
         if flow == Some("global-paid-draw") {
             return self.finish_global_draw(actor, first, pending);
         }
+        if flow == Some("pressure-hand-discard") {
+            return self.finish_pressure_hand_discard(actor, pending, first);
+        }
         if flow == Some("group-effect-race") {
             return self.finish_group_effect_race(actor, first, pending);
         }

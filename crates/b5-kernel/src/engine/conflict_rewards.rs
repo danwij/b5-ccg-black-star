@@ -6378,13 +6378,7 @@ impl Engine {
             })
         });
         let source_id = source_id.filter(|id| self.state.instances.contains_key(id));
-        // `omenAcceptedGain`: Outfoxed only answers a gain from outside a conflict.
-        guard(
-            amount > 0.0
-                && conflict_id.is_none()
-                && self.face_down_continuity(ContinuityCardPolicy::Outfoxed)?,
-            "omenBeforeGain",
-        )?;
+        let amount = self.omen_accepted_gain(source_id.as_deref(), seat, amount, conflict_id, printed_reward)?;
         let start = self.state.operations.len();
         self.gain_influence(seat, amount, conflict_id, printed_reward)?;
         let turn = self.state.turn;
@@ -6429,6 +6423,40 @@ impl Engine {
                 })?,
             "agendaRoundAfterInfluenceGain: Full Mobilization",
         )
+    }
+
+    // ts: Engine.omenAcceptedGain
+    /// The gain is previewed on a copy of the state to find its actual recipient and amount.
+    /// Outfoxed only answers a gain outside a conflict, so the preview is skipped otherwise.
+    fn omen_accepted_gain(
+        &mut self,
+        source_id: Option<&str>,
+        seat: &str,
+        amount: f64,
+        conflict_id: Option<&str>,
+        printed_reward: bool,
+    ) -> EngineResult<f64> {
+        if amount <= 0.0
+            || conflict_id.is_some()
+            || source_id.is_none()
+            || self.omen_sources(ContinuityCardPolicy::Outfoxed)?.is_empty()
+        {
+            return Ok(amount);
+        }
+        let saved = self.state.clone();
+        let start = self.state.operations.len();
+        let preview = self.gain_influence(seat, amount, conflict_id, printed_reward);
+        let actual = self.state.operations.iter().skip(start).find_map(|operation| {
+            (operation_kind(operation).ok().as_deref() == Some("gainInfluence") && operation.amount > 0)
+                .then(|| (operation.seat_id.clone(), operation.amount))
+        });
+        self.state = saved;
+        preview?;
+        let Some((recipient, actual)) = actual else {
+            return Ok(amount);
+        };
+        let accepted = self.omen_before_gain(source_id, &recipient, actual as f64, false, conflict_id)?;
+        Ok(if accepted == 0.0 { 0.0 } else { amount })
     }
 
     /// A face-down card of this continuity kind is in play.
@@ -7818,28 +7846,90 @@ impl Engine {
                     .is_empty(),
             "agendaRoundSeedsOccurrence",
         )?;
-        guard(
-            raising
-                && self.state.phase == PhaseName::Action
-                && current == 1.0
-                && actor != seat
-                && self.face_down_continuity(ContinuityCardPolicy::Unity)?,
-            "setUnrest: Unity",
-        )?;
-        guard(
-            raising
-                && current < 5.0
-                && !self
-                    .continuity_sources(ContinuityCardPolicy::Connections, false)?
-                    .is_empty(),
-            "setUnrest: Connections",
-        )?;
+        // Unity: a face-down Unity on an inner-circle host may prevent the first raise.
+        let unity_actor = self
+            .context
+            .conditional_effect_actor
+            .clone()
+            .or_else(|| self.context.executing_command.as_ref().map(|command| command.actor.clone()));
+        if raising && current == 1.0 && self.state.phase == PhaseName::Action
+            && let Some(unity_actor) = unity_actor.filter(|unity_actor| unity_actor != seat)
+        {
+            let mut unity = Vec::new();
+            for card in self.state.instances.values() {
+                if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Unity)
+                    && card.controller_seat == seat
+                    && card.face_down
+                    && self.in_play(card)
+                    && !self.host_text_blanked(card)?
+                {
+                    unity.push(card.id.clone());
+                }
+            }
+            for unity_id in unity {
+                let Some(host) = self.contingency_host_live(self.instance(&unity_id)?) else {
+                    continue;
+                };
+                if host.zone != ZoneName::InnerCircle {
+                    continue;
+                }
+                let draw = self.loyal_to(host, Some("Drakh"))? || self.is_species_member(host, "Gaim")?;
+                let mut options = vec![json!({"id": "decline", "label": "Allow the unrest increase"})];
+                if self.payment_spendable(faction(&self.state, seat)?)? >= self.agenda_round_fee(seat)? {
+                    options.push(json!({"id": "reveal", "label": "Reveal Unity to prevent the unrest increase"}));
+                }
+                let parts = vec![json!(seat), json!(safe_integer(proposed, "unrest")?), json!(self.state.turn)];
+                let answer = self.continuity_rule_decision(seat, &unity_id, "unity", parts, options, false)?;
+                if answer.as_deref() != Some("reveal") {
+                    continue;
+                }
+                self.agenda_round_reveal(&unity_id, seat)?;
+                self.instance_mut(&unity_id)?.face_down = false;
+                self.remove_instance(&unity_id, ZoneName::Discard)?;
+                // ts: the damage source; here the effect's source.
+                let event = self.state.instances.get(source_id).map_or(Ok(false), |event| {
+                    Ok::<_, EngineError>(self.def(event)?.primary_type == CardType::Event && event.converted_card_type.is_none())
+                })?;
+                if event {
+                    let before = faction(&self.state, &unity_actor)?.unrest;
+                    self.set_unrest(&unity_actor, before as f64 + 1.0, source_id, actor)?;
+                    let after = faction(&self.state, &unity_actor)?.unrest;
+                    self.record_unrest_change(&unity_actor, after - before)?;
+                }
+                if draw {
+                    let op = literal(json!({"op": "drawCards", "amount": 2}))?;
+                    self.apply_ops(seat, &unity_id, &[op], &[])?;
+                }
+                return Ok(());
+            }
+        }
+        if raising && current < 5.0 {
+            let connections = self
+                .continuity_sources(ContinuityCardPolicy::Connections, false)?
+                .into_iter()
+                .find(|card| card.controller_seat == seat)
+                .map(|card| card.id.clone());
+            if let Some(connections) = connections {
+                let mut options = vec![json!({"id": "decline", "label": "Allow the unrest increase"})];
+                if self.payment_spendable(faction(&self.state, seat)?)? >= 7.0 {
+                    options.push(json!({"id": "pay", "label": "Apply 7 influence to prevent the increase"}));
+                }
+                let parts = vec![json!(seat), json!(safe_integer(proposed, "unrest")?), json!(self.state.turn)];
+                let answer = self.continuity_rule_decision(seat, &connections, "connections", parts, options, false)?;
+                if answer.as_deref() == Some("pay") {
+                    if let Some(error) = self.pay_influence(seat, 7.0)? {
+                        return Err(EngineError::Rejected(error));
+                    }
+                    return Ok(());
+                }
+            }
+        }
         let source = self.state.instances.get(source_id);
         if let Some(source) = source
-            && self.def(source)?.primary_type == CardType::Event && actor != seat
+            && self.def(source)?.primary_type == CardType::Event
+            && source.converted_card_type.is_none()
+            && actor != seat
         {
-            guard(!self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.spread-unrest"),
-                "setUnrest: an event against another faction")?;
             for agenda in controlled(&self.state.instances, seat) {
                 if agenda.zone == ZoneName::Agenda && !agenda.face_down && !self.host_text_blanked(agenda)?
                     && self.behavior(agenda)?.is_some_and(|behavior| {
@@ -7852,14 +7942,30 @@ impl Engine {
             }
         }
         if raising && proposed > 5.0 {
+            // ts: Engine.pressureSources("insurrection")
+            let mut sources = 0;
             for source in self.state.instances.values() {
                 if self.in_play(source) && self.behavior(source)?.is_some_and(|behavior| {
                     behavior.enhancement.as_ref().is_some_and(|rule| rule.insurrection == Some(true))
                 }) && !self.host_text_blanked(source)? {
-                    return Err(EngineError::Unsupported("setUnrest: Insurrection pressure"));
+                    sources += 1;
                 }
             }
+            for _ in 0..sources {
+                let own = self.state.phase == PhaseName::Action && {
+                    let order = self.turn_order();
+                    let current_seat = match self.state.action_opportunity_seat.clone() {
+                        Some(opportunity) => Some(opportunity),
+                        None if order.is_empty() => None,
+                        None => order.get(self.state.cursor as usize % order.len()).cloned(),
+                    };
+                    current_seat.as_deref() == Some(seat)
+                };
+                // The loss is caused by this enhancement, never by the unrest-producing conflict.
+                self.lose_rating_from(seat, if own { 2.0 } else { 1.0 }, 3.0, Some(None))?;
+            }
         }
+        let entry = faction(&self.state, seat)?;
         let maximum = self.politics_maximum_unrest(entry)? as f64;
         let floor = js::min(5.0, 1.0 + self.continuity_culture_count(entry)?);
         // ts: clampTension
