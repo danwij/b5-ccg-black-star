@@ -5000,6 +5000,9 @@ impl Engine {
             "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("oblivion") => {
                 self.begin_oblivion(actor, source_id)
             }
+            "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("reprisal") => {
+                self.apply_reprisal(actor, source_id, targets)
+            }
             "timeJumpWin" => self.time_jump_win(actor, source_id),
             "cosmicConflict" => {
                 let kind = op.get("kind").and_then(Value::as_str).unwrap_or_default().to_owned();
