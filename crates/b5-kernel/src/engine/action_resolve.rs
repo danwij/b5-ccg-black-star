@@ -449,7 +449,7 @@ impl Engine {
         }
         if let Some(card_id) = option.strip_prefix("drakh:") {
             self.action_answer_preamble(actor, option)?;
-            return self.sponsor_drakh(actor, card_id);
+            return self.sponsor_drakh(actor, card_id, None);
         }
         if option.starts_with("duplicate-drakh-search:") {
             guard(self.state.substep == "mercenary", "duplicateDrakhSearchLegal")?;

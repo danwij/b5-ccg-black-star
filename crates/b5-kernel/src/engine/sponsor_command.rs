@@ -574,7 +574,14 @@ impl Engine {
         }
         match resume.get("mode").and_then(Value::as_str) {
             Some("promote") => return self.finish_promote(actor, &instance_id, option),
-            Some("drakh") => return unsupported("sponsorDrakh"),
+            Some("drakh") => {
+                if resume.get("sourceKey").and_then(Value::as_str)
+                    != self.state.instances.get(&instance_id).map(|entering| entering.secret_key.as_str())
+                {
+                    return rejected("That Drakh hand entry changed.");
+                }
+                return self.sponsor_drakh(actor, &instance_id, Some(option));
+            }
             _ => {}
         }
         let destination = resume
@@ -2001,7 +2008,7 @@ impl Engine {
     }
 
     // ts: Engine.sponsorDrakh, for a single legal sponsor
-    pub(super) fn sponsor_drakh(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
+    pub(super) fn sponsor_drakh(&mut self, actor: &str, instance_id: &str, chosen: Option<&str>) -> EngineResult<()> {
         let card = self.must_control_hand(actor, instance_id)?;
         let Some((cost, sponsors)) = self.drakh_sponsorship_plan(actor, card)? else {
             return Err(EngineError::Rejected(
@@ -2009,11 +2016,34 @@ impl Engine {
                     .to_owned(),
             ));
         };
-        let sponsor_ids: Vec<String> = sponsors.iter().map(|source| source.id.clone()).collect();
-        let [sponsor_id] = sponsor_ids.as_slice() else {
-            return Err(EngineError::Unsupported("sponsorDrakh: a sponsor choice"));
+        if chosen.is_none() && sponsors.len() > 1 {
+            let mut options = Vec::new();
+            let mut generations = Map::new();
+            for source in &sponsors {
+                options.push(json!({"id": source.id, "label": self.def(source)?.name}));
+                generations.insert(source.id.clone(), json!(source.entry_generation));
+            }
+            let resume = literal(json!({
+                "flow": "sponsor-pick", "mode": "drakh", "instanceId": instance_id,
+                "sourceGeneration": card.entry_generation, "sourceKey": card.secret_key,
+                "sponsorGenerations": generations,
+            }))?;
+            let choice = self.choice(json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Choose a sponsor for your first Drakh Ambassador.",
+                "publicPrompt": format!("{} is choosing a Drakh sponsor.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        let sponsor = match chosen {
+            Some(chosen) => sponsors.iter().find(|source| source.id == chosen),
+            None => sponsors.first(),
         };
-        let sponsor_id = sponsor_id.clone();
+        let Some(sponsor_id) = sponsor.map(|source| source.id.clone()) else {
+            return Err(EngineError::Rejected("That Drakh sponsor changed.".to_owned()));
+        };
         if let Some(error) = self.reaction_card_payment(actor, instance_id, cost)? {
             return Err(EngineError::Rejected(error));
         }
