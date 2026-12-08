@@ -5823,7 +5823,9 @@ impl Engine {
                 self.adjust_all_tensions(actor, toward, amount()?)
             }
             other => {
-                if self.apply_combat_reward_op(actor, source_id, op, targets)? {
+                if self.apply_simple_reward_op(actor, source_id, other, op, targets)?
+                    || self.apply_combat_reward_op(actor, source_id, op, targets)?
+                {
                     Ok(())
                 } else {
                     Err(reward_op_unsupported(other))

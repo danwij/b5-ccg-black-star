@@ -99,7 +99,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaDiscardProtected
-    fn agenda_discard_protected(&self, card: &crate::model::CardInstance) -> EngineResult<bool> {
+    pub(crate) fn agenda_discard_protected(&self, card: &crate::model::CardInstance) -> EngineResult<bool> {
         Ok(self.reader().card_irrevocable(card)?
             || card.zone == ZoneName::Agenda
                 && !card.face_down
