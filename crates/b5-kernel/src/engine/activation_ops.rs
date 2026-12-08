@@ -127,13 +127,28 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.finishFilteredSearch, the reveal through Engine.agendaRoundInformationPrefix
+    /// Each revealed card pays the agenda round's information fee; the reveal stops at the first unpaid one.
+    pub(crate) fn reveal_filtered_search(&mut self, actor: &str, ids: &[String]) -> EngineResult<()> {
+        let mut names = Vec::new();
+        for id in ids {
+            let fee = self.agenda_round_fee(actor)?;
+            if fee != 0.0 && !fee.is_nan() && self.pay_influence(actor, fee)?.is_some() {
+                break;
+            }
+            names.push(self.def(self.instance(id)?)?.name.clone());
+        }
+        if names.is_empty() {
+            return Ok(());
+        }
+        self.log("public", &format!("{} reveals {}.", self.name(actor), names.join(", ")), None)
+    }
+
     pub(super) fn finish_shadow_medallion_search(
         &mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice,
     ) -> EngineResult<()> {
         let source = pending.question_source_id.as_deref().and_then(|id| self.state.instances.get(id));
-        if pending.resume.get("reveal").and_then(Value::as_bool) == Some(true)
-            || source.is_none()
-        {
+        if source.is_none() {
             return unsupported("filtered-deck-search: a different source or filter");
         }
         let card = self.instance(option)?;
@@ -150,6 +165,9 @@ impl Engine {
             return rejected("That search entry changed.");
         }
         let entry = crate::model::IdGeneration { id:option.to_owned(), generation:card.entry_generation };
+        if pending.resume.get("reveal").and_then(Value::as_bool) == Some(true) {
+            self.reveal_filtered_search(actor, &[option.to_owned()])?;
+        }
         self.finish_recovery_deck_search(actor, &[entry])?;
         if let Some(Value::Object(trace)) = pending.resume.get("trace") {
             let mut row = trace.clone();
