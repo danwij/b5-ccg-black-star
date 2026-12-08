@@ -934,10 +934,15 @@ impl Engine {
                 {
                     continue;
                 }
-                guard(
-                    yes(behavior.require_unrestricted_conflict),
-                    "conflictParticipationUnrestricted",
-                )?;
+                if yes(behavior.require_unrestricted_conflict)
+                    && (self.state.conflicts.iter()
+                        .filter(|conflict| conflict.card_instance_id.as_deref() == Some(host.id.as_str()))
+                        .count() != 1
+                        || !conflicts.first().map(|conflict| self.conflict_participation_unrestricted(conflict))
+                            .transpose()?.unwrap_or(false))
+                {
+                    continue;
+                }
             }
             if let Some(forbidden) = behavior
                 .forbidden_host_behavior

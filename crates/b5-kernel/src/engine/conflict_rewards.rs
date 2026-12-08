@@ -100,7 +100,6 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "takeControl" => "applyOps: takeControl",
         "convertMark" => "applyOps: convertMark",
         "drawCards" => "applyOps: drawCards",
-        "cosmicConflict" => "applyOps: cosmicConflict",
         "conditionConflict" => "applyOps: conditionConflict",
         "councilOutcome" => "applyOps: councilOutcome",
         "warDiplomacy" => "applyOps: warDiplomacy",
@@ -4689,6 +4688,10 @@ impl Engine {
                 self.begin_oblivion(actor, source_id)
             }
             "timeJumpWin" => self.time_jump_win(actor, source_id),
+            "cosmicConflict" => {
+                let kind = op.get("kind").and_then(Value::as_str).unwrap_or_default().to_owned();
+                self.apply_cosmic_conflict(source_id, &kind)
+            }
             "removeMark" => self.purge_mark(source_id, op, targets),
             "purgeMark" => {
                 let source = self.instance(source_id)?;
