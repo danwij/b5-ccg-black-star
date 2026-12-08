@@ -5594,57 +5594,26 @@ impl Engine {
                 rule.play_id.clone_from(&last_play);
             }
         }
-        let state = &self.state;
-        guard(
-            state
-                .condition_rules
-                .iter()
-                .flatten()
-                .any(|rule| rule.source_id == card_id)
-                || state
-                    .deferred_political_rules
-                    .iter()
-                    .flatten()
-                    .any(|rule| {
-                        rule.source_id == card_id
-                            && !rule.event_play_id.as_ref().is_some_and(|id| {
-                                state.event_plays.iter().any(|play| play.id == *id
-                                    && play.definition_id == political_rule_event(rule.kind)
-                                    && play.source_instance_id.as_deref() == Some(card_id))
-                            })
-                    })
-                || state
-                    .recovery_recycle
-                    .as_ref()
-                    .is_some_and(|recycle| recycle.source_id == card_id && recycle.play_id.is_none())
-                || state
-                    .council_vote_effect
-                    .as_ref()
-                    .is_some_and(|effect| {
-                        if effect.source_id != card_id {
-                            return false;
-                        }
-                        let linked_spirit = effect.after_conflict_id.is_none()
-                            && effect.aftermath_play_id.is_none()
-                            && effect.source_snapshot.as_ref().is_some_and(|source| {
-                                source.id == card_id
-                                    && state.instances.get(card_id).is_some_and(|live| {
-                                        live.definition_id == source.definition_id
-                                            && live.entry_generation == source.entry_generation
-                                    })
-                            })
-                            && effect.event_play_id.as_ref().is_some_and(|play_id| {
-                                state.event_plays.iter().any(|play| {
-                                    play.id == *play_id
-                                        && effect.source_snapshot.as_ref().is_some_and(|source| source.definition_id == play.definition_id)
-                                        && play.source_instance_id.as_deref() == Some(card_id)
-                                        && play.player_seat == effect.actor_seat
-                                })
-                            });
-                        !linked_spirit
-                    }),
-            "finishPlay: a rule the event left",
-        )?;
+        for rule in self.state.condition_rules.iter_mut().flatten() {
+            if rule.source_id == card_id && rule.play_id.as_deref().is_none_or(str::is_empty) {
+                rule.play_id.clone_from(&last_play);
+            }
+        }
+        for effect in self.state.deferred_political_rules.iter_mut().flatten() {
+            if effect.source_id == card_id && effect.event_play_id.as_deref().is_none_or(str::is_empty) {
+                effect.event_play_id.clone_from(&last_play);
+            }
+        }
+        let generation = self.instance(card_id)?.entry_generation;
+        if let Some(recycle) = self.state.recovery_recycle.as_mut().filter(|recycle| recycle.source_id == card_id) {
+            recycle.generation = generation;
+            recycle.play_id.clone_from(&last_play);
+        }
+        if let Some(effect) = self.state.council_vote_effect.as_mut()
+            .filter(|effect| effect.source_id == card_id && effect.aftermath_play_id.as_deref().is_none_or(str::is_empty))
+        {
+            effect.event_play_id.clone_from(&last_play);
+        }
         // ts: the restoration choice of Engine.finishPlay
         let record = self.state.event_plays.last().map(|play| play.id.clone());
         if let (Some(pending), Some(record)) = (self.state.pending.as_mut(), record)
