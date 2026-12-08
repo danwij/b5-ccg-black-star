@@ -787,10 +787,6 @@ impl Engine {
         pending: &PendingChoice,
     ) -> EngineResult<()> {
         let resume = &pending.resume;
-        guard(
-            resume.get("grant").is_some(),
-            "participation-ability: a participation grant",
-        )?;
         let field = |name: &str| resume.get(name).and_then(Value::as_str).unwrap_or("");
         let generation = resume.get("generation").and_then(Value::as_i64);
         if self

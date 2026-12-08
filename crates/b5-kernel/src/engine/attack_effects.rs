@@ -28,7 +28,6 @@ impl Engine {
             "character-ability-use" if resume_text(pending, "mode") == "attack" => {
                 self.finish_attack_source(actor, option, pending)
             }
-            "character-ability-use" => Err(EngineError::Unsupported("character-ability-use: a participation")),
             "combat-return-ability" => self.finish_return_ability(actor, option, pending),
             "optional-half-fleet" => self.finish_optional_half(actor, option, pending),
             "special-attack-discard" => self.finish_attack_hand_cost(actor, option_ids, pending),
