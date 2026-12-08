@@ -1943,6 +1943,7 @@ impl Engine {
                     | "filter"
                     | "consumed-choice"
                     | "resolution-service"
+                    | "influence-loss-response"
                     | "condition-choice"
                     | "attachment-action"
                     | "united-fleet"
@@ -2831,6 +2832,9 @@ impl Engine {
         if matches!(flow, Some("participant-tactic-target" | "participant-tactic-ability")) {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_at_any_cost(actor, pending, option);
+        }
+        if flow == Some("influence-loss-response") {
+            return self.finish_influence_loss_response(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("resolution-service") {
             return self.finish_resolution_service(actor, option_ids.first().map_or("", String::as_str), pending);

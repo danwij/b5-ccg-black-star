@@ -834,6 +834,122 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.lossResponseCandidates
+    fn loss_response_candidates(&self, event: &crate::model::InfluenceLossResponses) -> EngineResult<Vec<&CardInstance>> {
+        let mut cards = Vec::new();
+        for entry in &event.entries {
+            let Some(card) = self.state.instances.get(&entry.id) else { continue };
+            let Some(host) = self.contingency_host_live(card) else { continue };
+            if self.reveal_affordable(card)?
+                && host.uncontrolled_global != Some(true)
+                && host.id == entry.host_id
+                && host.entry_generation == entry.host_generation
+                && card.entry_generation == entry.generation
+                && card.face_down
+                && card.controller_seat == event.seat_id
+                && !self.host_text_blanked(card)?
+                && self.behavior(card)?.and_then(|b| b.contingency.as_ref().map(|c| c.trigger))
+                    == Some(ContingencyTrigger::LoseInfluenceNotYourAction)
+                && !event.revealed.contains(&card.definition_id)
+            {
+                cards.push(card);
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.promptInfluenceLossResponse
+    pub(super) fn prompt_influence_loss_response(&mut self) -> EngineResult<bool> {
+        if self.pending_flow() == Some("influence-loss-response") {
+            return Ok(true);
+        }
+        while let Some(event) = self.state.influence_loss_responses.as_ref().and_then(|queue| queue.first()).cloned() {
+            let cards: Vec<(String, i64, String)> = self.loss_response_candidates(&event)?.into_iter()
+                .map(|card| Ok((card.id.clone(), card.entry_generation, self.def(card)?.name.clone())))
+                .collect::<EngineResult<_>>()?;
+            if cards.is_empty() {
+                if let Some(queue) = self.state.influence_loss_responses.as_mut() {
+                    queue.remove(0);
+                }
+                continue;
+            }
+            if self.state.influence_loss_resume.is_none() {
+                self.state.influence_loss_resume = Some(crate::model::InfluenceLossResume {
+                    pending: self.state.pending.clone(),
+                    active_seat: self.state.active_seat.clone(),
+                    refresh_action: None,
+                });
+            }
+            let mut options = vec![json!({"id": "decline", "label": "Decline to reveal"})];
+            let mut entries = serde_json::Map::new();
+            for (id, generation, name) in &cards {
+                options.push(json!({"id": id, "label": format!("Reveal {name}")}));
+                entries.insert(id.clone(), json!(generation));
+            }
+            let mut partial = json!({
+                "chooserSeat": event.seat_id, "kind": "response", "optional": true, "visibility": "chooser",
+                "prompt": "You lost influence outside your action. Reveal a contingency?",
+                "publicPrompt": format!("{} may respond to influence loss.", self.name(&event.seat_id)),
+                "options": options, "min": 1, "max": 1,
+            });
+            // ts: Engine.singleQuestionSource
+            if let [(id, _, _)] = cards.as_slice()
+                && let Some(fields) = partial.as_object_mut()
+            {
+                fields.insert("questionSourceId".to_owned(), json!(id));
+            }
+            let resume = literal(json!({"flow": "influence-loss-response", "eventId": event.id, "entries": entries}))?;
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        if let Some(resume) = self.state.influence_loss_resume.take() {
+            self.state.pending = resume.pending;
+            self.state.active_seat = resume.active_seat;
+            if resume.refresh_action == Some(true) && self.pending_flow() == Some("action") {
+                let mercenary = self.state.substep == "mercenary";
+                self.prompt_action(mercenary)?;
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.finishInfluenceLossResponse
+    pub(super) fn finish_influence_loss_response(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let event = self.state.influence_loss_responses.as_ref().and_then(|queue| queue.first()).cloned()
+            .filter(|event| pending.resume.get("eventId").and_then(Value::as_str) == Some(event.id.as_str())
+                && event.seat_id == actor)
+            .ok_or_else(|| EngineError::Rejected("That influence-loss occurrence changed.".to_owned()))?;
+        if option == "decline" {
+            if let Some(queue) = self.state.influence_loss_responses.as_mut() {
+                queue.remove(0);
+            }
+        } else {
+            let entry = pending.resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+            let source = self.loss_response_candidates(&event)?.into_iter()
+                .find(|card| card.id == option && Some(card.entry_generation) == entry)
+                .ok_or_else(|| EngineError::Rejected("That response source or host changed.".to_owned()))?;
+            let definition_id = source.definition_id.clone();
+            let ops = self.behavior(source)?.and_then(|b| b.contingency.as_ref().map(|c| c.ops.clone()))
+                .ok_or(EngineError::Invariant("finishInfluenceLossResponse: a contingency"))?;
+            if let Some(event) = self.state.influence_loss_responses.as_mut().and_then(|queue| queue.first_mut()) {
+                event.revealed.push(definition_id);
+            }
+            if let Some(resume) = self.state.influence_loss_resume.as_mut() {
+                resume.refresh_action = Some(true);
+            }
+            self.agenda_round_reveal(option, actor)?;
+            self.instance_mut(option)?.face_down = false;
+            self.remove_instance(option, ZoneName::Discard)?;
+            self.instance_mut(option)?.attached_to = None;
+            self.apply_ops(actor, option, &ops, &[])?;
+            let name = self.def(self.instance(option)?)?.name.clone();
+            self.log("public", &format!("{} reveals {name}.", self.name(actor)), None)?;
+        }
+        self.prompt_influence_loss_response()?;
+        Ok(())
+    }
+
     // ts: Engine.promptResolutionService
     fn prompt_resolution_service(&mut self) -> EngineResult<bool> {
         if self.pending_flow() == Some("resolution-service") || self.state.phase != PhaseName::Resolution {
@@ -1107,20 +1223,8 @@ impl Engine {
         if !continuing && self.state.attack_damage_batch.is_none() && self.prompt_resolution_service()? {
             return Ok(true);
         }
-        // ts: Engine.promptInfluenceLossResponse
-        if !continuing {
-            if self.pending_flow() == Some("influence-loss-response") {
-                return Ok(true);
-            }
-            if self
-                .state
-                .influence_loss_responses
-                .as_ref()
-                .is_some_and(|q| !q.is_empty())
-                || self.state.influence_loss_resume.is_some()
-            {
-                return unsupported("promptInfluenceLossResponse");
-            }
+        if !continuing && self.prompt_influence_loss_response()? {
+            return Ok(true);
         }
         self.prompt_verdict_tension()?;
         self.pump_board_reconciles()?;
