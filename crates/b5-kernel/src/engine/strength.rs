@@ -52,7 +52,7 @@ fn elder_name(elder: ShadowOrVorlon) -> &'static str {
 }
 
 impl Engine {
-    fn resolution_psi_applies(
+    pub(super) fn resolution_psi_applies(
         &self,
         entry: &Commitment,
         conflict: &ConflictState,

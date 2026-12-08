@@ -14,6 +14,7 @@ mod ranked_resolution;
 mod control_transfer;
 mod targeted_ops;
 mod targeted_resolution;
+mod civic_outcome;
 mod discard_responses;
 mod abilities;
 mod ability_actions;

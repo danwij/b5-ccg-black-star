@@ -358,6 +358,7 @@ impl Engine {
         self.late_conflict_rewards(id)?;
         self.recurring_rewards(id)?;
         self.agenda_victory_rewards(id)?;
+        self.apply_civic_outcome(id)?;
         let (inspection, verdict) = self.conflict_reward_guards(id)?;
         self.apply_requested_conflict_rewards(id)?;
         self.apply_vital_interests(id)?;
@@ -367,8 +368,6 @@ impl Engine {
         self.settle_location_rebellion(id)?;
         self.settle_psi_lock(id)?;
         self.settle_printed_source(id)?;
-        self.settle_agitation(id)?;
-        self.settle_euphrates(id)?;
         self.prompt_well_hand(id)?;
         match verdict {
             Some(crate::model::ConflictBehaviorInspectionVerdict::DeepScan) => self.begin_deep_scan(id)?,
@@ -613,7 +612,7 @@ impl Engine {
     }
 
     // ts: Engine.applyCivicOutcome, Agitation
-    fn settle_agitation(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn settle_agitation(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         if truthy(conflict.civic_reward_done) || truthy(conflict.declaration_blanked_at_reveal)
             || conflict.status == ConflictStateStatus::Canceled || conflict.won.is_none()
@@ -652,14 +651,7 @@ impl Engine {
                         engine.begin_agitation_war(&actor, a, b)?;
                     }
                     if keys.iter().all(|key| engine.state.tensions.get(key) == Some(&5)) {
-                        for relation in &engine.state.relations {
-                            if relation.kind != "war" && engine.reader().diplomatic_state_active(relation) {
-                                let races = relation.parties.iter().map(|seat| {
-                                    Ok(engine.political_race(faction(&engine.state, seat)?))
-                                }).collect::<EngineResult<Vec<_>>>()?;
-                                guard(races.contains(a) && races.contains(b), "Agitation: remove diplomatic states")?;
-                            }
-                        }
+                        engine.civic_remove_states(&[a.as_str(), b.as_str()])?;
                     }
                     Ok(())
                 })?;
@@ -670,12 +662,12 @@ impl Engine {
     }
 
     // ts: Engine.civicMembers
-    fn civic_members(&self, endpoint: &str) -> Vec<String> {
+    pub(super) fn civic_members(&self, endpoint: &str) -> Vec<String> {
         active_factions(&self.state).filter(|seat| self.political_race(seat) == endpoint).map(|seat| seat.seat_id.clone()).collect()
     }
 
     // ts: Engine.civicEndpoints
-    fn civic_endpoints(&self) -> Vec<String> {
+    pub(super) fn civic_endpoints(&self) -> Vec<String> {
         let mut endpoints: Vec<String> = active_factions(&self.state).map(|seat| self.political_race(seat)).collect();
         endpoints.sort();
         endpoints.dedup();
@@ -698,7 +690,7 @@ impl Engine {
     }
 
     // ts: Engine.civicTension
-    fn civic_tension(&mut self, from: &str, to: &str, amount: i64, actor: &str) -> EngineResult<()> {
+    pub(super) fn civic_tension(&mut self, from: &str, to: &str, amount: i64, actor: &str) -> EngineResult<()> {
         if from == to {
             return Ok(());
         }
@@ -917,9 +909,6 @@ impl Engine {
         let mut inspection = None;
         let mut verdict = None;
         if let Some(rule) = rule {
-            guard(rule.civic_outcome.is_some_and(|kind| !matches!(kind,
-                    crate::model::ConflictBehaviorCivicOutcome::Agitation | crate::model::ConflictBehaviorCivicOutcome::Euphrates)),
-                "applyCivicOutcome")?;
             guard(
                 rule.resolution_policy.is_some() && won,
                 "applyResolutionPolicy",
