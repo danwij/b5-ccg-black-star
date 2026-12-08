@@ -421,11 +421,19 @@ impl Engine {
         if native || ordinary.contains(&ability) {
             return Ok(());
         }
+        let turn = self.state.turn;
+        let trace = self.state.ability_admissions.iter().flatten().position(|entry| {
+            entry.kind == crate::model::AbilityAdmissionsKind::Trace && entry.turn == turn
+                && entry.target_id == card.id && entry.generation == card.entry_generation
+                && entry.conflict_id.is_none() && action_active(&self.state, Some(entry.action_id.as_str()))
+        });
+        if let Some(entry) = trace.and_then(|at| self.state.ability_admissions.as_mut()?.get_mut(at)) {
+            entry.conflict_id = Some(conflict.id.clone());
+        }
         let media = ability.source == AbilityName::Diplomacy
             && !ordinary.iter().any(|o| {
                 o.source == AbilityName::Diplomacy && o.counts_as == AbilityName::Diplomacy
             });
-        let turn = self.state.turn;
         // The first live permission of each kind still waiting for its conflict.
         let waiting: Vec<(ParticipationPolicyKind, usize)> = [
             Some(ParticipationPolicyKind::Highest),

@@ -220,10 +220,6 @@ impl Engine {
             "participation: conflict policies",
         )?;
         guard(
-            filled(&state.kemmer_admissions) || filled(&state.ability_admissions),
-            "participation: admissions",
-        )?;
-        guard(
             conflict.modifiers.iter().flatten().any(|modifier| {
                 !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost
                     | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
@@ -879,7 +875,9 @@ impl Engine {
                 if !self.conflict_targets_controller(conflict, &card.controller_seat)? {
                     return Ok(false);
                 }
-            } else if conflict.target_location_id.as_deref() != Some(card.id.as_str()) {
+            } else if conflict.target_location_id.as_deref() != Some(card.id.as_str())
+                && !self.kemmer_admission(card, conflict, role)?
+            {
                 return Ok(false);
             }
         }
@@ -2052,9 +2050,31 @@ impl Engine {
         Ok(Chosen::plain(fallback))
     }
 
+    // ts: Engine.kemmerAdmission
+    fn kemmer_admission(&self, card: &CardInstance, conflict: &ConflictState, role: SupportOrOppose) -> EngineResult<bool> {
+        Ok(role == SupportOrOppose::Oppose
+            && self.def(card)?.primary_type == CardType::Location
+            && self.state.kemmer_admissions.iter().flatten().any(|entry| {
+                entry.target_id == card.id && entry.generation == card.entry_generation
+                    && entry.conflict_id == conflict.id && entry.turn == self.state.turn
+                    && action_active(&self.state, Some(entry.action_id.as_str()))
+            }))
+    }
+
+    // ts: Engine.conditionAbilityAdmission
+    fn condition_ability_admission(&self, card: &CardInstance, conflict: &ConflictState, role: SupportOrOppose) -> bool {
+        self.state.ability_admissions.iter().flatten().any(|entry| {
+            entry.turn == self.state.turn && entry.target_id == card.id && entry.generation == card.entry_generation
+                && entry.conflict_id.as_deref().is_none_or(|id| id == conflict.id)
+                && action_active(&self.state, Some(entry.action_id.as_str()))
+                && (entry.kind == crate::model::AbilityAdmissionsKind::Trace
+                    || (role == SupportOrOppose::Oppose && conflict.r#type == "psi"))
+        })
+    }
+
     // ts: Engine.contextualParticipationOptions
     /// The ordinary choices, with the raid's own fleet using Military and the participant
-    /// policies. The other additions come from mechanisms the scope guard refuses.
+    /// policies, the admissions and the mage Military.
     pub(crate) fn contextual_participation_options(
         &self,
         card: &CardInstance,
@@ -2062,6 +2082,24 @@ impl Engine {
         role: SupportOrOppose,
     ) -> EngineResult<Vec<Chosen>> {
         let mut options = self.ordinary_participation_options(card, conflict, role)?;
+        let military = AbilityName::Military;
+        if self.kemmer_admission(card, conflict, role)?
+            && self.participation_ability_value(card, conflict, role, military)? > 0.0
+            && self.ability_use_allowed(card, military, role, conflict, military)?
+            && !options.iter().any(|o| o.source == military && o.counts_as == military)
+        {
+            options.push(Chosen::plain(military));
+        }
+        if self.condition_ability_admission(card, conflict, role) {
+            for source in ABILITIES {
+                if self.participation_ability_value(card, conflict, role, source)? > 0.0
+                    && self.ability_use_allowed(card, source, role, conflict, source)?
+                    && !options.iter().any(|o| o.source == source && o.counts_as == source)
+                {
+                    options.push(Chosen::plain(source));
+                }
+            }
+        }
         if !truthy(conflict.declaration_blanked_at_reveal)
             && conflict_part(&self.conflict_behavior_for(conflict, card)?).is_some_and(|rule| {
                 rule.civic_outcome == Some(crate::model::ConflictBehaviorCivicOutcome::Agitation)

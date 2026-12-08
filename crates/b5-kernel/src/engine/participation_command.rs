@@ -212,8 +212,6 @@ impl Engine {
         } else if selected_side.is_some() {
             return rejected("Choose an active supported player.");
         }
-        // The trace binding of an extraordinary ability needs ability admissions, which
-        // `canParticipate` refused.
         self.bind_participant_policies(&card, &conflict, role, ability)?;
         let support_cost = self.host_rotate_influence_cost(&card)?
             + self.futility_participation_cost(&card, ability.source)?
