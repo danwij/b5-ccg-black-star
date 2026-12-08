@@ -1059,16 +1059,6 @@ impl Engine {
             }))
     }
 
-    /// For the payments that do not yet ask where the doubled marks come from.
-    pub(super) fn fate_awaits_guard(&self) -> EngineResult<()> {
-        for card in self.state.instances.values() {
-            if self.fate_awaits(card)? {
-                return Err(EngineError::Unsupported("requiredPurgeAmount: Fate Awaits"));
-            }
-        }
-        Ok(())
-    }
-
     // ts: Engine.resolveDeclareWithBudgetQuote, the motive payment prompt
     pub(crate) fn prompt_motive_payment(
         &mut self,

@@ -28,7 +28,7 @@ impl Engine {
         conflict: &ConflictState,
         role: SupportOrOppose,
     ) -> EngineResult<f64> {
-        if !self.calculate_participation(card, conflict, role, &card.controller_seat)? {
+        if !self.calculate_participation(card, conflict, role, &card.controller_seat, None)? {
             return Ok(0.0);
         }
         self.eligible_public_participation_strength(card, conflict, role)

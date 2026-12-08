@@ -144,18 +144,9 @@ impl Engine {
                 let available = match capacity {
                     Some(value) => value,
                     None => {
-                        self.fate_awaits_guard()?;
-                        let mut value = 0.0;
-                        if !self.purge_mark_blocked(mark)? {
-                            for holder in controlled(&self.state.instances, actor).filter(|card| self.in_play(card)) {
-                                let kind = self.def(holder)?.primary_type;
-                                if matches!(kind, CardType::Character | CardType::Fleet | CardType::Location) {
-                                    value += self.simple_purgeable_total(holder, mark)?;
-                                }
-                            }
-                        }
-                        capacity = Some(value.floor());
-                        value.floor()
+                        let value = self.recovery_purge_capacity(actor, &[mark])?;
+                        capacity = Some(value);
+                        value
                     }
                 };
                 if marks as f64 <= available
@@ -214,21 +205,8 @@ impl Engine {
                 continue;
             }
             if can_purge.is_none() {
-                self.fate_awaits_guard()?;
-                let mut available = false;
-                for mark in [MarkName::Destiny, MarkName::Conspiracy, MarkName::Shadow, MarkName::Vorlon] {
-                    if self.purge_mark_blocked(mark)? {
-                        continue;
-                    }
-                    let mut total = 0.0;
-                    for holder in controlled(&self.state.instances, actor).filter(|holder| self.in_play(holder)) {
-                        if matches!(self.def(holder)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {
-                            total += self.simple_purgeable_total(holder, mark)?;
-                        }
-                    }
-                    available |= total >= 1.0;
-                }
-                can_purge = Some(available);
+                let marks = [MarkName::Destiny, MarkName::Conspiracy, MarkName::Shadow, MarkName::Vorlon];
+                can_purge = Some(self.recovery_purge_capacity(actor, &marks)? > 0.0);
             }
             if can_purge == Some(true) {
                 plans.push(RecoveryEventPlan {
@@ -348,6 +326,19 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.recoveryPurgeCapacity
+    fn recovery_purge_capacity(&self, actor: &str, marks: &[crate::model::MarkName]) -> EngineResult<f64> {
+        let mut capacity = 0.0;
+        for &mark in marks {
+            let mut total = 0.0;
+            for holder in self.purge_payment_holders(actor, mark)? {
+                total += self.simple_purgeable_total(holder, mark)?;
+            }
+            capacity += (total / self.required_purge(actor, 1.0)?).floor();
+        }
+        Ok(capacity)
+    }
+
     pub(super) fn offer_not_dead_yet_recycle(&mut self) -> EngineResult<bool> {
         use crate::model::{MarkName, ZoneName};
         let Some(recycle) = self.state.recovery_recycle.clone() else { return Ok(false); };
@@ -361,16 +352,8 @@ impl Engine {
             self.state.recovery_recycle = None;
             return Ok(false);
         }
-        self.fate_awaits_guard()?;
-        let mut capacity = 0.0;
-        for holder in controlled(&self.state.instances, &recycle.actor).filter(|card| self.in_play(card)) {
-            if matches!(self.def(holder)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {
-                for mark in [MarkName::Destiny, MarkName::Conspiracy, MarkName::Shadow, MarkName::Vorlon] {
-                    capacity += self.simple_purgeable_total(holder, mark)?.floor();
-                }
-            }
-        }
-        if capacity < 3.0 {
+        let marks = [MarkName::Destiny, MarkName::Conspiracy, MarkName::Shadow, MarkName::Vorlon];
+        if self.recovery_purge_capacity(&recycle.actor, &marks)? < 3.0 {
             self.state.recovery_recycle = None;
             return Ok(false);
         }
@@ -436,7 +419,6 @@ impl Engine {
 
     fn not_dead_yet_recycle_tokens(&self, actor: &str) -> EngineResult<Vec<crate::model::CardInstanceRecoveryEventChoiceMarks>> {
         use crate::model::{CardInstanceRecoveryEventChoiceMarks, MarkName};
-        self.fate_awaits_guard()?;
         let mut tokens = Vec::new();
         for holder in controlled(&self.state.instances, actor).filter(|card| self.in_play(card)) {
             if !matches!(self.def(holder)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {
@@ -616,7 +598,6 @@ impl Engine {
     fn paid_recovery_conspiracy_tokens(&self, actor: &str) -> EngineResult<Vec<crate::model::CardInstanceRecoveryEventChoiceMarks>> {
         use crate::model::{CardInstanceRecoveryEventChoiceMarks, MarkName};
         let mark = MarkName::Conspiracy;
-        self.fate_awaits_guard()?;
         if self.purge_mark_blocked(mark)? {
             return Ok(Vec::new());
         }

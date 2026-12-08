@@ -220,8 +220,7 @@ fn ability_value(ability: &ActivatedBehavior) -> EngineResult<Value> {
         .map_err(|error| EngineError::Unrepresentable(format!("an activated ability: {error}")))
 }
 
-/// The condition-card activations other than the quest; Kemmer's location prompt stops by name
-/// in applyConditionAction until it is ported.
+/// The condition-card activations other than the quest.
 pub(super) fn condition_activation(ability: &ActivatedBehavior) -> bool {
     super::sponsor_costs::js_name(&ability.condition_action).is_some_and(|kind| kind != "quest")
 }
@@ -1884,7 +1883,6 @@ impl Engine {
         actor: &str,
         mark: MarkName,
     ) -> EngineResult<Vec<(&CardInstance, i64)>> {
-        self.fate_awaits_guard()?;
         let mut holders = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if !self.in_play(card)
@@ -2246,7 +2244,7 @@ impl Engine {
             for (_, count) in self.mark_cost_holders(actor, cost.mark)? {
                 total += count as f64;
             }
-            if self.purge_mark_blocked(cost.mark)? || total < cost.amount as f64 {
+            if self.purge_mark_blocked(cost.mark)? || total < self.required_purge(actor, cost.amount as f64)? {
                 return Ok(false);
             }
         }
@@ -3890,7 +3888,10 @@ impl Engine {
         if self.purge_mark_blocked(MarkName::Conspiracy)? {
             return Ok(Vec::new());
         }
-        self.fate_awaits_guard()?;
+        // This flow pays one mark; Fate Awaits doubling it is not translated.
+        if self.required_purge(actor, 1.0)? > 1.0 {
+            return Err(EngineError::Unsupported("Master of Manipulation: a doubled mark cost"));
+        }
         let mut holders = Vec::new();
         for card in controlled(&self.state.instances,actor) {
             if self.in_play(card) && matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {
@@ -3909,7 +3910,10 @@ impl Engine {
         if self.purge_mark_blocked(MarkName::Vorlon)? {
             return Ok(Vec::new());
         }
-        self.fate_awaits_guard()?;
+        // This flow pays one mark; Fate Awaits doubling it is not translated.
+        if self.required_purge(actor, 1.0)? > 1.0 {
+            return Err(EngineError::Unsupported("Servants of Order: a doubled mark cost"));
+        }
         let mut holders = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if self.in_play(card) && matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {

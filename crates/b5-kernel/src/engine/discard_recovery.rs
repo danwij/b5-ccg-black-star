@@ -332,7 +332,6 @@ impl Engine {
     fn mark_discard_recovery_holders(&self, actor: &str, source: &CardInstance, behavior_id: &str)
         -> EngineResult<Vec<Value>>
     {
-        self.fate_awaits_guard()?;
         let mut options = Vec::new();
         let (payers, marks): (Vec<_>, &[MarkName]) = match behavior_id {
             "character.shai-alyt-neroon" => (vec![source],
@@ -348,9 +347,12 @@ impl Engine {
             }
             _ => return Err(EngineError::Unsupported("recoveryActionLegal: another mark source")),
         };
-        for payer in payers {
+        for payer in &payers {
             for mark in marks {
-                if self.purge_mark_blocked(*mark)? || self.simple_purgeable_total(payer, *mark)? < 1.0 {
+                // ts: `purgePaymentAvailable(actor, mark, 1, payers)`, which Fate Awaits doubles.
+                if self.simple_purgeable_total(payer, *mark)? < 1.0
+                    || !self.purge_payment_available(actor, *mark, 1.0, &payers)?
+                {
                     continue;
                 }
                 let mark_text = super::sponsor_costs::js_name(mark)

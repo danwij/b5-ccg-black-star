@@ -319,6 +319,18 @@ impl Engine {
         role: SupportOrOppose,
         rotation_payer: &str,
     ) -> EngineResult<bool> {
+        self.can_participate_with(card, conflict, role, rotation_payer, None)
+    }
+
+    // ts: Engine.canParticipate
+    pub(crate) fn can_participate_with(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+        rotation_payer: &str,
+        override_ability: Option<(AbilityName, AbilityName)>,
+    ) -> EngineResult<bool> {
         self.with_character_action_quote(rotation_payer, &card.id, NativeCharacterActionKind::Participate, |engine| {
             if !engine.messiah_action_allowed(
                 card,
@@ -327,7 +339,7 @@ impl Engine {
             )? {
                 return Ok(false);
             }
-            engine.participation_offer_for_recipient(card, conflict, role, rotation_payer)
+            engine.participation_offer_for_recipient(card, conflict, role, rotation_payer, override_ability)
         })
     }
 
@@ -338,6 +350,7 @@ impl Engine {
         conflict: &ConflictState,
         role: SupportOrOppose,
         rotation_payer: &str,
+        override_ability: Option<(AbilityName, AbilityName)>,
     ) -> EngineResult<bool> {
         // A supply-only character does not enter, so calculateParticipation answers for it before the entry ban.
         if unstuck_placeholder(Some(card)) || self.council_entry_banned() && !self.supply_only(card)? {
@@ -413,13 +426,14 @@ impl Engine {
         {
             return Ok(false);
         }
-        if self.character_action_rotated(card)?
-            || card.neutralized
-            || card.neutralized_at_turn == Some(turn)
+        if override_ability.is_none()
+            && (self.character_action_rotated(card)?
+                || card.neutralized
+                || card.neutralized_at_turn == Some(turn))
         {
             return Ok(false);
         }
-        self.calculate_participation(card, conflict, role, rotation_payer)
+        self.calculate_participation(card, conflict, role, rotation_payer, override_ability)
     }
 
     // ts: Engine.unitedFleetBlocksElder
@@ -566,13 +580,14 @@ impl Engine {
         Ok(false)
     }
 
-    // ts: Engine.calculateParticipation, without an override ability
+    // ts: Engine.calculateParticipation
     pub(super) fn calculate_participation(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
         role: SupportOrOppose,
         rotation_payer: &str,
+        override_ability: Option<(AbilityName, AbilityName)>,
     ) -> EngineResult<bool> {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
@@ -632,7 +647,7 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if self.supply_only(card)? {
+        if override_ability.is_none() && self.supply_only(card)? {
             return self.supply_only_participation(card, conflict, role, rotation_payer);
         }
         if role == SupportOrOppose::Oppose {
@@ -676,9 +691,9 @@ impl Engine {
         {
             return Ok(false);
         }
-        if self.action_banned(card, role_text(role))?
+        if override_ability.is_none() && self.action_banned(card, role_text(role))?
             || !self.participation_text_allows(card, conflict, false)?
-            || !self.can_rotate_to_join(card, conflict, role, rotation_payer)?
+            || override_ability.is_none() && !self.can_rotate_to_join(card, conflict, role, rotation_payer)?
         {
             return Ok(false);
         }
@@ -711,7 +726,10 @@ impl Engine {
                 {
                     return Ok(false);
                 }
-                if !support && truthy(fleet.rotation_only_attack_repair_or_marked_support) {
+                if override_ability.is_none()
+                    && !support
+                    && truthy(fleet.rotation_only_attack_repair_or_marked_support)
+                {
                     return Ok(false);
                 }
                 if support && truthy(fleet.cannot_support) {
@@ -743,7 +761,8 @@ impl Engine {
             }
         }
         let rotate_cost = self.host_rotate_influence_cost(card)?;
-        if rotate_cost > 0.0
+        if override_ability.is_none()
+            && rotate_cost > 0.0
             && self.payment_spendable(faction(&self.state, rotation_payer)?)? < rotate_cost
         {
             return Ok(false);
@@ -815,6 +834,9 @@ impl Engine {
             )?
         {
             return Ok(false);
+        }
+        if let Some((source, effective)) = override_ability {
+            return self.ability_use_allowed(card, source, role, conflict, effective);
         }
         if definition.primary_type == CardType::Character && conflict.r#type == "military" {
             // Characters have no Military; they may join only via an alternate ability.

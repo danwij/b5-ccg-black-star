@@ -2180,6 +2180,8 @@ impl Engine {
                     | "mandatory-fleet-opposition"
                     | "influence-loss-response"
                     | "condition-choice"
+                    | "kemmer-location"
+                    | "move-enhancement"
                     | "attachment-action"
                     | "united-fleet"
                     | "participation-ability"
@@ -2335,6 +2337,7 @@ impl Engine {
                     | "conscript-entry"
                     | "event-mode"
                     | "event-participant-role"
+                    | "after-attack-role"
                     | "sortie-conflict"
                     | "event-ambassador-conversion"
                     | "event-mark-conversion"
@@ -2459,6 +2462,12 @@ impl Engine {
         }
         if flow == Some("conflict-declaration-tension") {
             return self.finish_verdict_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("move-enhancement") {
+            return self.answer_move_enhancement(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("kemmer-location") {
+            return self.answer_kemmer_location(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("null-field-fleets") {
             return self.answer_null_field_fleets(actor, pending, option_ids);
@@ -2587,6 +2596,10 @@ impl Engine {
         if matches!(flow, Some("event-ambassador-conversion" | "event-mark-conversion")) {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_event_conversion(actor, pending, option);
+        }
+        if flow == Some("after-attack-role") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_after_attack_role(actor, pending, option);
         }
         if flow == Some("event-participant-role") {
             let option = option_ids.first().map_or("", String::as_str);

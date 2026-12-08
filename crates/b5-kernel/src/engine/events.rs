@@ -2431,7 +2431,6 @@ impl Engine {
         actor: &str,
         card: &CardInstance,
     ) -> EngineResult<bool> {
-        let unsupported = |name: &'static str| Err(EngineError::Unsupported(name));
         let full = self.behavior(card)?;
         if full.as_ref().and_then(|b| b.final_event_copy_kind)
             == Some(CoincidenceOrPremonition::Coincidence)
@@ -2991,8 +2990,10 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if behavior.after_attack_participation.unwrap_or(false) {
-            return unsupported("afterAttackChoices");
+        if behavior.after_attack_participation.unwrap_or(false)
+            && self.after_attack_choices(actor, None)?.is_empty()
+        {
+            return Ok(false);
         }
         if behavior.require_war_or_shadow_military.unwrap_or(false) {
             let mut legal = false;
@@ -4536,8 +4537,26 @@ impl Engine {
         };
         let applications = c.cost + rotation;
         if kind == Some(Kind::Defector) {
-            // finishReplace with the `defector` permission is not translated yet.
-            return Err(EngineError::Unsupported("entryPromotionExecuteEvent: the defector replacement"));
+            let fee = c.cost - self.agenda_round_fee(actor)?;
+            if let Some(error) = self.reaction_card_payment(actor, &c.incoming.0, fee)? {
+                return Err(EngineError::Rejected(error));
+            }
+            let opts = super::replacement::ReplaceOptions {
+                free: true,
+                transfer_marks: false,
+                permission: Some(super::replacement::ReplacePermission::Defector),
+                ..Default::default()
+            };
+            self.finish_replace(actor, &c.target.0, &c.incoming.0, &opts)?;
+            let source = self.instance_mut(source_id)?;
+            source.event_irreversible_reason =
+                Some("A Disaffected character was removed by replacement (R2:p29:e2-e4).".to_owned());
+            source.entry_promotion_applications = Some(Box::new(crate::model::CardInstanceEntryPromotionApplications {
+                generation: js::JsNumber(source.entry_generation as f64),
+                amount: js::JsNumber(applications),
+            }));
+            source.entry_promotion_choice = None;
+            return Ok(());
         }
         let incoming_id = c.incoming.0.clone();
         if let Some(error) = self.reaction_card_payment(actor, &incoming_id, c.cost)? {
@@ -4604,5 +4623,299 @@ impl Engine {
         }));
         source.entry_promotion_choice = None;
         Ok(())
+    }
+}
+
+impl Engine {
+    // ts: Engine.afterAttackChoices
+    /// Each choice is its option id with the participation it selects.
+    pub(crate) fn after_attack_choices(
+        &self,
+        actor: &str,
+        target_id: Option<&str>,
+    ) -> EngineResult<Vec<(String, crate::model::CardInstanceSelectedParticipation)>> {
+        use crate::model::SupportOrOppose;
+        let mut choices = Vec::new();
+        for history in self.state.attack_history.iter().flatten() {
+            let target = self.state.instances.get(&history.attacker_id);
+            let conflict = self
+                .state
+                .conflicts
+                .iter()
+                .find(|c| Some(&c.id) == history.conflict_id.as_ref());
+            let (Some(target), Some(conflict), Some(source), Some(as_ability)) =
+                (target, conflict, history.source_ability, history.as_ability)
+            else {
+                continue;
+            };
+            if !history.completed
+                || history.turn != self.state.turn
+                || history.attacker_seat.as_deref() != Some(actor)
+                || target_id.is_some_and(|id| !id.is_empty() && id != history.attacker_id)
+                || !self.in_play(target)
+                || target.controller_seat != actor
+                || target.entry_generation != history.attacker_generation
+                || conflict.status != ConflictStateStatus::Initiated
+                || conflict.commitments.iter().any(|e| {
+                    e.instance_id == target.id
+                        && matches!(e.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                })
+            {
+                continue;
+            }
+            let mut unrotated = target.clone();
+            unrotated.rotated = false;
+            for role in [SupportOrOppose::Support, SupportOrOppose::Oppose] {
+                if role == SupportOrOppose::Oppose && conflict.multi_side {
+                    continue;
+                }
+                if !self.can_participate_with(&unrotated, conflict, role, actor, Some((source, as_ability)))? {
+                    continue;
+                }
+                let name = if role == SupportOrOppose::Support { "support" } else { "oppose" };
+                let side_seat = if role == SupportOrOppose::Support {
+                    conflict.initiator_seat.clone()
+                } else {
+                    actor.to_owned()
+                };
+                choices.push((
+                    format!("{}-{name}", history.id),
+                    crate::model::CardInstanceSelectedParticipation {
+                        history_id: history.id.clone(),
+                        role,
+                        side_seat,
+                    },
+                ));
+            }
+        }
+        Ok(choices)
+    }
+
+    // ts: Engine.applyOps, the afterAttackParticipation op
+    pub(crate) fn after_attack_participation(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        use crate::model::{Commitment, CommitmentMonitoredCause, SupportOrOppose, VoluntaryOrMandatoryOrReversal};
+        let changed = || EngineError::Rejected("That attack participation changed.".to_owned());
+        let choice = self.instance(source_id)?.selected_participation.clone().ok_or_else(changed)?;
+        let target = targets
+            .first()
+            .and_then(|id| self.state.instances.get(id))
+            .cloned()
+            .ok_or_else(changed)?;
+        let history = self
+            .state
+            .attack_history
+            .iter()
+            .flatten()
+            .find(|h| h.id == choice.history_id)
+            .cloned()
+            .ok_or_else(changed)?;
+        let index = self
+            .state
+            .conflicts
+            .iter()
+            .position(|c| Some(&c.id) == history.conflict_id.as_ref())
+            .ok_or_else(changed)?;
+        if !self
+            .after_attack_choices(actor, Some(&target.id))?
+            .iter()
+            .any(|(_, c)| c.history_id == choice.history_id && c.role == choice.role)
+        {
+            return Err(changed());
+        }
+        let (Some(source_ability), Some(as_ability)) = (history.source_ability, history.as_ability) else {
+            return Err(changed());
+        };
+        let conflict_id = self.state.conflicts.get(index).ok_or(EngineError::Invariant("the attacked conflict"))?.id.clone();
+        if choice.role == SupportOrOppose::Oppose {
+            self.monitored_opposition(actor, &conflict_id, VoluntaryOrMandatoryOrReversal::Voluntary)?;
+        }
+        let commitments = &self.state.conflicts.get(index).ok_or(EngineError::Invariant("the attacked conflict"))?.commitments;
+        let was_participant = commitments.iter().any(|e| e.instance_id == target.id);
+        let mut prior = Vec::new();
+        for entry in commitments
+            .iter()
+            .filter(|e| e.instance_id == target.id && e.role == CommitmentRole::Attack)
+        {
+            let entry = serde_json::to_value(entry)
+                .map_err(|error| EngineError::Unrepresentable(format!("a commitment: {error}")))?;
+            prior.push(json!({"conflictId": conflict_id, "entry": entry}));
+        }
+        let id = format!("participation-change-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let responsible = self.monitored_responsible_actor(actor, None);
+        let role = match choice.role {
+            SupportOrOppose::Support => CommitmentRole::Support,
+            SupportOrOppose::Oppose => CommitmentRole::Oppose,
+        };
+        let conflict = self
+            .state
+            .conflicts
+            .get_mut(index)
+            .ok_or(EngineError::Invariant("the attacked conflict"))?;
+        conflict
+            .commitments
+            .retain(|e| e.instance_id != target.id || e.role != CommitmentRole::Attack);
+        let existing = conflict.commitments.len();
+        conflict.commitments.push(Commitment {
+            monitored_cause: Some(CommitmentMonitoredCause {
+                actor: responsible,
+                origin: VoluntaryOrMandatoryOrReversal::Voluntary,
+            }),
+            unpaid_conflict_modifiers: None,
+            used_own_psi: None,
+            attacked_during_conflict: Some(true),
+            participation_change_id: Some(id.clone()),
+            contest_suppressed_by: None,
+            highest_trait_ability: None,
+            card_action_id: None,
+            leading_fleet_id: None,
+            entry_generation: Some(target.entry_generation),
+            instance_id: target.id.clone(),
+            seat_id: actor.to_owned(),
+            side_seat: choice.side_seat.clone(),
+            role,
+            source_ability,
+            as_ability,
+            half_contribution: None,
+        });
+        if !was_participant {
+            self.apply_participation_entry(index, &target.id, false, None)?;
+        } else {
+            let action = self
+                .latest_card_action(&target.id, target.entry_generation)
+                .map(|action| action.id.clone());
+            let conflict = self
+                .state
+                .conflicts
+                .get_mut(index)
+                .ok_or(EngineError::Invariant("the attacked conflict"))?;
+            if let Some(entry) = conflict
+                .commitments
+                .iter_mut()
+                .find(|e| e.participation_change_id.as_deref() == Some(id.as_str()))
+            {
+                entry.card_action_id = action;
+            }
+        }
+        let supported = self.state.conflicts.get(index).ok_or(EngineError::Invariant("the attacked conflict"))?.commitments.iter().any(|e| {
+            e.instance_id == target.id
+                && e.role == CommitmentRole::Support
+                && e.entry_generation.is_none_or(|g| g == target.entry_generation)
+        });
+        self.note_participation_history(&target.id, target.entry_generation, &conflict_id, supported)?;
+        self.join_fleet_leaders(index, &target.id)?;
+        let conflict = self
+            .state
+            .conflicts
+            .get_mut(index)
+            .ok_or(EngineError::Invariant("the attacked conflict"))?;
+        for entry in conflict.commitments.iter_mut().skip(existing) {
+            entry.participation_change_id = Some(id.clone());
+        }
+        let turn = self.state.turn;
+        self.record_benefit(json!({
+            "kind": "participationWithdrawal", "seatId": actor, "amount": 1, "targetInstanceId": target.id,
+            "targetEntryGeneration": target.entry_generation, "effectTurn": turn,
+            "withdrawnCommitments": prior, "addedParticipationId": id,
+        }))?;
+        self.instance_mut(source_id)?.selected_participation = None;
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, the moveEnhancement op
+    pub(crate) fn prompt_move_enhancement(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let moved = targets.first().and_then(|id| self.state.instances.get(id)).cloned();
+        let hosts = match &moved {
+            Some(moved) => self.enhancement_move_hosts(actor, moved)?,
+            None => Vec::new(),
+        };
+        let Some(moved) = moved.filter(|_| !hosts.is_empty()) else {
+            return Err(EngineError::Rejected("Choose an attached enhancement with a valid new host.".to_owned()));
+        };
+        let old = self.instance(moved.attached_to.as_deref().unwrap_or_default())?;
+        let (old_id, old_generation) = (old.id.clone(), old.entry_generation);
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        for id in &hosts {
+            let host = self.instance(id)?;
+            options.push(json!({"id": host.id, "label": self.def(host)?.name}));
+            entries.insert(host.id.clone(), json!(host.entry_generation));
+        }
+        let resume = json!({
+            "flow": "move-enhancement", "sourceId": source_id, "movedId": moved.id,
+            "generation": moved.entry_generation, "oldHostId": old_id, "oldHostGeneration": old_generation,
+            "hosts": entries, "turn": self.state.turn,
+        });
+        let choice = self.choice(
+            json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "target", "optional": false,
+                "visibility": "public", "prompt": "Choose the enhancement's new host.",
+                "publicPrompt": format!("{} is moving an enhancement.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            super::helpers::literal(resume)?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the move-enhancement answer
+    pub(crate) fn answer_move_enhancement(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let data = &pending.resume;
+        let id = |key: &str| match data.get(key) {
+            Some(Value::String(text)) => text.clone(),
+            Some(other) => other.to_string(),
+            None => "undefined".to_owned(),
+        };
+        let (source_id, moved_id, old_id) = (id("sourceId"), id("movedId"), id("oldHostId"));
+        let changed = || EngineError::Rejected("That attachment move changed.".to_owned());
+        let (Some(_), Some(moved), Some(old), Some(host)) = (
+            self.state.instances.get(&source_id),
+            self.state.instances.get(&moved_id),
+            self.state.instances.get(&old_id),
+            self.state.instances.get(option),
+        ) else {
+            return Err(changed());
+        };
+        if data.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || data.get("generation").and_then(Value::as_i64) != Some(moved.entry_generation)
+            || data.get("oldHostGeneration").and_then(Value::as_i64) != Some(old.entry_generation)
+            || moved.attached_to.as_deref() != Some(old.id.as_str())
+            || data.get("hosts").and_then(|h| h.get(&host.id)).and_then(Value::as_i64) != Some(host.entry_generation)
+            || !self.enhancement_move_hosts(actor, moved)?.contains(&host.id)
+        {
+            return Err(changed());
+        }
+        let (old_generation, host_id) = (old.entry_generation, host.id.clone());
+        self.record_intervention(&source_id, |engine| {
+            engine.attach_with_mark_gain(&moved_id, &host_id)?;
+            let moved = engine.instance(&moved_id)?;
+            let host = engine.instance(&host_id)?;
+            let benefit = json!({
+                "kind": "attachmentMove", "seatId": actor, "amount": 1,
+                "targetInstanceId": moved.id, "targetEntryGeneration": moved.entry_generation,
+                "attachmentMove": {"from": old_id, "fromGeneration": old_generation,
+                    "to": host.id, "toGeneration": host.entry_generation},
+            });
+            engine.record_benefit(benefit)?;
+            engine.reconcile_attached_mark_purges()?;
+            engine.check_neutralization(&old_id)?;
+            engine.check_neutralization(&host_id)
+        })
     }
 }
