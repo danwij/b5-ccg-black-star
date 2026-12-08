@@ -621,14 +621,7 @@ impl Engine {
         self.ability_action_options(actor, &mut collected)?;
         self.character_recovery_plans_guard(actor, &mut collected)?;
         let recovery_start = collected.options.len();
-        for source in self.character_action_sources(actor, None)? {
-            if self.natchok_var_source(source)? && self.natchok_var_ready(actor, source)? {
-                self.character_action_offer(&mut collected, source, json!({
-                    "id":format!("recovery-service:{}:{}", source.id, source.entry_generation),
-                    "label":format!("Rotate {}: find the first ability-increasing event", self.def(source)?.name),
-                }), NativeCharacterActionKind::Effect, None)?;
-            }
-        }
+        self.recovery_actions(actor, &mut collected)?;
         collected.options.extend(self.self_discard_recovery_options(actor)?);
         collected.options.extend(self.empire_builder_options(actor)?);
         collected.options.extend(self.mother_ship_options(actor)?);
@@ -1174,7 +1167,7 @@ impl Engine {
     }
 
     /// The families from `ongoingCounterActions` to `canReturnHostEnhancement`.
-    fn board_action_guards(&self, actor: &str) -> EngineResult<()> {
+    fn board_action_guards(&self, _actor: &str) -> EngineResult<()> {
         let turn = self.state.turn;
         // martialLawActions, shadowwatchActions and the reactionActions continuity sources
         for (kind, name) in [
@@ -1193,38 +1186,6 @@ impl Engine {
             }),
             "sanctityActions",
         )?;
-        // recoveryActions filters serviceSourceReady before inspecting service kinds.
-        if self.state.phase == PhaseName::Action {
-            for source in self
-                .character_action_sources(actor, None)?
-                .into_iter()
-                .filter(|source| self.in_play(source))
-            {
-                guard(
-                    self.behaves(source, |b| {
-                        b.character
-                            .as_ref()
-                            .is_some_and(|c| c.recovery_service.is_some())
-                            && b.id != "character.natchok-var"
-                            || b.enhancement
-                                .as_ref()
-                                .is_some_and(|e| e.recovery_service.is_some_and(|service| {
-                                    service != crate::model::EnhancementBehaviorRecoveryService::Luxuries
-                                }))
-                            || b.aftermath
-                                .as_ref()
-                                .is_some_and(|a| a.recovery_service.is_some())
-                            || b.agenda
-                                .as_ref()
-                                .is_some_and(|a| a.faction_service.is_some())
-                            || b.group
-                                .as_ref()
-                                .is_some_and(|g| g.recovery_service.is_some())
-                    })?,
-                    "recoveryActions",
-                )?;
-            }
-        }
         Ok(())
     }
 

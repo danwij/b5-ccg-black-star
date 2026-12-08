@@ -346,7 +346,7 @@ impl Engine {
         }
         if option.starts_with("recovery-service:") {
             self.action_answer_preamble(actor, option)?;
-            return self.natchok_var_recovery(actor, option);
+            return self.begin_service_action(actor, option);
         }
         if let Some(source) = option.strip_prefix("persist-oblivion:") {
             self.action_answer_preamble(actor, option)?;

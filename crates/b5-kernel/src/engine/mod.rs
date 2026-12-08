@@ -167,6 +167,7 @@ mod special_attack;
 mod pump;
 mod queries;
 mod raid_search;
+mod recovery_services;
 mod random;
 mod ratings;
 mod ready;

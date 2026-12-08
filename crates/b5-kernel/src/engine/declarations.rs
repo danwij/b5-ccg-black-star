@@ -1727,6 +1727,12 @@ impl Engine {
         if flow == Some("event-conflict-order") {
             return self.finish_event_conflict_order(actor, pending, first);
         }
+        if flow == Some("faction-service") {
+            return self.finish_faction_service(actor, first, pending);
+        }
+        if flow == Some("recovery-service") {
+            return self.finish_recovery_choice(actor, first, pending);
+        }
         if flow == Some("pressure-hand-discard") {
             return self.finish_pressure_hand_discard(actor, pending, first);
         }
