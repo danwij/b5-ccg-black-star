@@ -968,8 +968,9 @@ impl Engine {
             let mut value = serde_json::to_value(grant)
                 .map_err(|error| EngineError::Unrepresentable(format!("a contextual mark grant: {error}")))?;
             if let Some(fields) = value.as_object_mut() {
-                fields.remove("gainPending");
-                fields.remove("gainWasActive");
+                // `remove` would move the last key into the gap and change the signature.
+                fields.shift_remove("gainPending");
+                fields.shift_remove("gainWasActive");
             }
             context.push(value);
         }
