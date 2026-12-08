@@ -1943,6 +1943,7 @@ impl Engine {
                     | "filter"
                     | "consumed-choice"
                     | "resolution-service"
+                    | "rangers-transfer"
                     | "influence-loss-response"
                     | "condition-choice"
                     | "attachment-action"
@@ -2835,6 +2836,9 @@ impl Engine {
         }
         if flow == Some("influence-loss-response") {
             return self.finish_influence_loss_response(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("rangers-transfer") {
+            return self.finish_rangers_transfer(actor, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("resolution-service") {
             return self.finish_resolution_service(actor, option_ids.first().map_or("", String::as_str), pending);

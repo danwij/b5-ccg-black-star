@@ -2143,13 +2143,8 @@ impl Engine {
     // ts: Engine.promptRangersTransfer
     /// `rangersTransferCandidate`: a fleet outside the ISA that must move, or that active
     /// Rangers can hand to a member, is not translated yet.
-    fn rangers_transfer_guard(&self) -> EngineResult<()> {
-        if self.state.isa_fleet_transfer.is_some()
-            || self.state.damage_command_continuation.is_some()
-            || self.state.discard_command_continuation.is_some()
-        {
-            return Ok(());
-        }
+    // ts: Engine.rangersTransferCandidate
+    fn rangers_transfer_candidate(&self) -> EngineResult<Option<(String, Vec<String>)>> {
         let rangers = self.reader().active_rangers()?;
         let members = self.active_isa_members();
         for fleet in self.state.instances.values() {
@@ -2159,15 +2154,82 @@ impl Engine {
             {
                 continue;
             }
-            let must_move = self.behavior(fleet)?.is_some_and(|b| {
+            let discard_if_no_recipient = self.behavior(fleet)?.is_some_and(|b| {
                 b.fleet
                     .as_ref()
                     .is_some_and(|f| f.require_isa_controller_or_transfer_discard == Some(true))
             }) && !self.host_text_blanked(fleet)?;
-            if must_move || rangers && !members.is_empty() && babylon5_fleet(&*self.def(fleet)?) {
-                return unsupported("promptRangersTransfer");
+            if !discard_if_no_recipient && !(rangers && babylon5_fleet(&*self.def(fleet)?)) {
+                continue;
+            }
+            let mut targets = Vec::new();
+            for member in &members {
+                if self.flagship_control_allowed(fleet, member)? {
+                    targets.push(member.clone());
+                }
+            }
+            if !targets.is_empty() || discard_if_no_recipient {
+                return Ok(Some((fleet.id.clone(), targets)));
             }
         }
+        Ok(None)
+    }
+
+    // ts: Engine.promptRangersTransfer
+    fn prompt_rangers_transfer(&mut self) -> EngineResult<bool> {
+        if self.state.isa_fleet_transfer.is_some()
+            || self.state.damage_command_continuation.is_some()
+            || self.state.discard_command_continuation.is_some()
+        {
+            return Ok(false);
+        }
+        let Some((fleet_id, targets)) = self.rangers_transfer_candidate()? else {
+            return Ok(false);
+        };
+        if targets.is_empty() {
+            self.remove_instance(&fleet_id, ZoneName::Discard)?;
+            return Ok(true);
+        }
+        let fleet = self.instance(&fleet_id)?;
+        let controller = fleet.controller_seat.clone();
+        let name = self.def(fleet)?.name.clone();
+        self.state.isa_fleet_transfer = Some(crate::model::IsaFleetTransfer {
+            fleet_id: fleet_id.clone(),
+            generation: fleet.entry_generation,
+            prior_pending: self.state.pending.clone(),
+        });
+        let options: Vec<Value> = targets.iter().map(|id| json!({"id": id, "label": self.name(id)})).collect();
+        let choice = self.choice(json!({
+            "questionSourceId": fleet_id, "chooserSeat": controller, "kind": "list", "optional": false,
+            "visibility": "public", "prompt": format!("Choose an ISA member to receive {name}."),
+            "publicPrompt": format!("{} must transfer a Babylon 5 fleet.", self.name(&controller)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(json!({"flow": "rangers-transfer"}))?)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.resolveOptionNative, rangers-transfer
+    pub(super) fn finish_rangers_transfer(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let frame = self.state.isa_fleet_transfer.clone();
+        let live = frame.as_ref().and_then(|frame| {
+            self.state.instances.get(&frame.fleet_id)
+                .filter(|fleet| fleet.entry_generation == frame.generation && fleet.controller_seat == actor)
+        });
+        let (Some(frame), Some(_)) = (frame.as_ref(), live) else {
+            return Err(EngineError::Rejected("That transfer source changed.".to_owned()));
+        };
+        if let Some((candidate, targets)) = self.rangers_transfer_candidate()?
+            && candidate == frame.fleet_id
+        {
+            if !targets.iter().any(|target| target == option) {
+                return Err(EngineError::Rejected("That ISA recipient is no longer legal.".to_owned()));
+            }
+            self.transfer_control(&frame.fleet_id, option, &super::control_transfer::ControlTransfer::default())?;
+            self.move_zone(&frame.fleet_id, ZoneName::Support)?;
+        }
+        self.state.pending = frame.prior_pending.clone();
+        self.state.isa_fleet_transfer = None;
         Ok(())
     }
 
@@ -2196,7 +2258,9 @@ impl Engine {
     }
 
     fn pump_tail(&mut self) -> EngineResult<bool> {
-        self.rangers_transfer_guard()?;
+        if self.prompt_rangers_transfer()? && self.state.isa_fleet_transfer.is_none() {
+            return Ok(false);
+        }
         if self.state.mandatory_fleet_opposition.is_none()
             && self.state.isa_fleet_transfer.is_none()
             && self.state.damage_command_continuation.is_none()
