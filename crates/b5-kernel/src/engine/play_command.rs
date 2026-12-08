@@ -24,7 +24,7 @@ use crate::model::{
     EventBehaviorChooseInfluence, EventBehaviorDamageEvent, EventBehaviorTarget, EventPlayRecord,
     FactionStateRestrictedRestorations, IdAmount, IdentityClass, MarkName, OngoingCardPolicy, SupportOrOppose,
     PremonitionReplaysResumeStackType,
-    ResponseCardPolicy, VariableInfluenceSpec, ZoneName, js,
+    VariableInfluenceSpec, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -1005,6 +1005,10 @@ impl Engine {
         if !self.round_event_legal(actor, card)? {
             return rejected("That event has no current legal timing opportunity.");
         }
+        if self.prepare_response_event(actor, card_id)? {
+            return Ok(None);
+        }
+        let card = self.instance(card_id)?;
         if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism) {
             if !self.schism_selection_legal(actor, card.event_treatment_targets.as_deref().unwrap_or(&[]))? {
                 return rejected("The Schism selection changed.");
@@ -1012,13 +1016,6 @@ impl Engine {
         } else {
             guard(event.condition_event.is_some(), "finishPlay: a condition event")?;
         }
-        guard(
-            matches!(
-                self.response_kind(Some(card))?,
-                Some(ResponseCardPolicy::Priorities | ResponseCardPolicy::RoundTable)
-            ),
-            "prepareResponseEvent",
-        )?;
         guard(card.copied_application.is_some(), "finishPlay: a copied event")?;
         guard(
             event.choose_influence == Some(EventBehaviorChooseInfluence::Retributive),

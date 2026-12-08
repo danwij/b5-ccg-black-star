@@ -11,7 +11,7 @@ use super::{
 };
 use crate::model::{
     CardInstance, CardType, ConflictStateStatus, DirectedChangeRecordKind, DrawRecordKind,
-    ZoneName,
+    ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -777,6 +777,213 @@ impl Engine {
         Ok(())
     }
 
+    /// `responseEntries` of these cards, with their prompt options.
+    fn response_options(&self, ids: &[String]) -> EngineResult<(Vec<Value>, Map<String, Value>)> {
+        let (mut options, mut entries) = (Vec::new(), Map::new());
+        for id in ids {
+            let card = self.instance(id)?;
+            options.push(json!({"id": id, "label": self.def(card)?.name}));
+            entries.insert(id.clone(), json!(card.entry_generation));
+        }
+        Ok((options, entries))
+    }
+
+    // ts: Engine.prepareResponseEvent
+    /// True once it has asked for the New Priorities sacrifice or the Round Table character.
+    pub(crate) fn prepare_response_event(&mut self, actor: &str, source_id: &str) -> EngineResult<bool> {
+        let source = self.instance(source_id)?;
+        let kind = match self.response_kind(Some(source))? {
+            Some(ResponseCardPolicy::Priorities) => "priorities",
+            Some(ResponseCardPolicy::RoundTable) => "round-table",
+            _ => return Ok(false),
+        };
+        if !self.response_event_legal(actor, source)? {
+            return rejected("The printed event requirements are not met.");
+        }
+        if let Some(saved) = source.response_selection.as_deref().cloned() {
+            if saved.kind != kind
+                || saved.turn != self.state.turn
+                || saved.generation != source.entry_generation
+                || saved.ids.iter().any(|id| {
+                    self.state.instances.get(id).map(|card| card.entry_generation) != saved.entries.get(id).copied()
+                })
+            {
+                return rejected("That event selection changed.");
+            }
+            if kind == "round-table" {
+                let [own, other, ..] = saved.ids.as_slice() else {
+                    return rejected("Those Inner Circle targets changed.");
+                };
+                if !self.response_round_characters(actor, true)?.contains(own)
+                    || !self.response_round_characters(actor, false)?.contains(other)
+                {
+                    return rejected("Those Inner Circle targets changed.");
+                }
+                let mut targets = Vec::new();
+                for id in &saved.ids {
+                    let generation = saved.entries.get(id).copied()
+                        .ok_or(EngineError::Invariant("Round Table: a saved entry"))?;
+                    targets.push(crate::model::IdGeneration { id: id.clone(), generation });
+                }
+                self.instance_mut(source_id)?.event_treatment_targets = Some(targets);
+            } else if !saved.ids.first().is_some_and(|id| {
+                self.response_priorities_payers(actor, source).is_ok_and(|payers| payers.contains(id))
+            }) {
+                return rejected("That sacrifice changed.");
+            }
+            return Ok(false);
+        }
+        let (cards, prompt_kind) = if kind == "priorities" {
+            (self.response_priorities_payers(actor, source)?, "priorities-cost")
+        } else {
+            (self.response_round_characters(actor, true)?, "round-own")
+        };
+        let (options, entries) = self.response_options(&cards)?;
+        let mut data = Map::new();
+        data.insert("entries".to_owned(), Value::Object(entries));
+        self.response_prompt(actor, source_id, prompt_kind, options, data, false, false)?;
+        Ok(true)
+    }
+
+    // ts: Engine.finishResponseZone, for New Priorities and Round Table
+    fn finish_response_zone(
+        &mut self,
+        actor: &str,
+        kind: &str,
+        option: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let number = |key: &str| resume.get(key).and_then(Value::as_i64);
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source_id = text("sourceId");
+        let source = match self.state.instances.get(&source_id) {
+            Some(source) if number("generation") == Some(source.entry_generation)
+                && number("turn") == Some(self.state.turn) => source,
+            _ => return rejected("The selected card entry changed."),
+        };
+        let selected = || {
+            let entry = resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+            match self.state.instances.get(option) {
+                Some(card) if Some(card.entry_generation) == entry => Ok(card),
+                _ => rejected("That selected entry changed."),
+            }
+        };
+        match kind {
+            "priorities-cost" => {
+                let card = selected()?;
+                if !self.response_priorities_payers(actor, source)?.contains(&card.id) {
+                    return rejected("That supporting sacrifice changed.");
+                }
+                let previous = self.printed_or_converted_type(card)?;
+                let options: Vec<Value> = ["character", "fleet", "location", "group"]
+                    .into_iter()
+                    .filter(|kind| *kind != previous)
+                    .map(|kind| json!({"id": kind, "label": kind}))
+                    .collect();
+                let mut data = Map::new();
+                data.insert("payerId".to_owned(), json!(card.id));
+                data.insert("payerGeneration".to_owned(), json!(card.entry_generation));
+                self.response_prompt(actor, &source_id, "priorities-type", options, data, false, false)
+            }
+            "priorities-type" => {
+                let payer_id = text("payerId");
+                let legal = match self.state.instances.get(&payer_id) {
+                    Some(cost) if Some(cost.entry_generation) == number("payerGeneration") => {
+                        self.response_priorities_payers(actor, source)?.contains(&payer_id)
+                            && matches!(option, "character" | "fleet" | "location" | "group")
+                            && option != self.printed_or_converted_type(cost)?
+                    }
+                    _ => false,
+                };
+                if !legal {
+                    return rejected("Choose a different printed type.");
+                }
+                let generation = source.entry_generation;
+                let selection = literal(json!({
+                    "kind": "priorities", "generation": generation, "turn": self.state.turn, "ids": [payer_id],
+                    "entries": { payer_id.clone(): number("payerGeneration") }, "cardType": option,
+                }))?;
+                self.instance_mut(&source_id)?.response_selection = Some(Box::new(selection));
+                self.finish_play(actor, &source_id, None)
+            }
+            "round-own" => {
+                let own = selected()?;
+                if !self.response_round_characters(actor, true)?.contains(&own.id) {
+                    return rejected("Choose a non-ambassador Inner Circle character.");
+                }
+                let (own_id, own_generation) = (own.id.clone(), own.entry_generation);
+                let cards = self.response_round_characters(actor, false)?;
+                let (options, entries) = self.response_options(&cards)?;
+                let mut data = Map::new();
+                data.insert("ownId".to_owned(), json!(own_id));
+                data.insert("ownGeneration".to_owned(), json!(own_generation));
+                data.insert("entries".to_owned(), Value::Object(entries));
+                self.response_prompt(actor, &source_id, "round-other", options, data, false, false)
+            }
+            "round-other" => {
+                let other = selected()?;
+                let own_id = text("ownId");
+                let legal = match self.state.instances.get(&own_id) {
+                    Some(own) if Some(own.entry_generation) == number("ownGeneration") => {
+                        self.response_round_characters(actor, true)?.contains(&own_id)
+                            && self.response_round_characters(actor, false)?.contains(&other.id)
+                    }
+                    _ => false,
+                };
+                if !legal {
+                    return rejected("Those exchange targets changed.");
+                }
+                let own_generation = self.instance(&own_id)?.entry_generation;
+                let (other_id, other_generation, other_seat) =
+                    (other.id.clone(), other.entry_generation, other.controller_seat.clone());
+                let selection = literal(json!({
+                    "kind": "round-table", "turn": self.state.turn, "generation": source.entry_generation,
+                    "ids": [own_id, other_id],
+                    "entries": { own_id.clone(): own_generation, other_id.clone(): other_generation },
+                }))?;
+                self.instance_mut(&source_id)?.response_selection = Some(Box::new(selection));
+                let options = vec![
+                    json!({"id": "yes", "label": "Agree to exchange"}),
+                    json!({"id": "no", "label": "Decline exchange"}),
+                ];
+                let mut data = Map::new();
+                data.insert("eventActor".to_owned(), json!(actor));
+                self.response_prompt(&other_seat, &source_id, "round-agree", options, data, false, false)
+            }
+            _ => {
+                let agreed = source.response_selection.as_deref().is_some_and(|saved| {
+                    saved.ids.get(1).and_then(|id| self.state.instances.get(id))
+                        .is_some_and(|other| other.controller_seat == actor)
+                });
+                if !agreed || !matches!(option, "yes" | "no") {
+                    return rejected("That agreement changed.");
+                }
+                if let Some(saved) = self.instance_mut(&source_id)?.response_selection.as_deref_mut() {
+                    saved.agreed = Some(option == "yes");
+                }
+                let event_actor = match resume.get("eventActor") {
+                    Some(Value::String(seat)) => seat.clone(),
+                    Some(other) => other.to_string(),
+                    None => "undefined".to_owned(),
+                };
+                self.finish_play(&event_actor, &source_id, None)
+            }
+        }
+    }
+
+    /// `card.convertedCardType ?? this.def(card).primaryType`, as its wire name.
+    fn printed_or_converted_type(&self, card: &CardInstance) -> EngineResult<String> {
+        let value = match card.converted_card_type {
+            Some(kind) => serde_json::to_value(kind),
+            None => serde_json::to_value(self.def(card)?.primary_type),
+        };
+        value
+            .ok()
+            .and_then(|value| value.as_str().map(str::to_owned))
+            .ok_or(EngineError::Invariant("a card type name"))
+    }
+
     // ts: Engine.responsePrompt
     #[allow(clippy::too_many_arguments)]
     fn response_prompt(
@@ -861,8 +1068,7 @@ impl Engine {
         Ok(amount <= (ordinary + budget).min(limit))
     }
 
-    // ts: Engine.applyResponseCard, for `kulan`, `why-here`, `ivanova`, `terror`, `steal-b4`, `recalled`
-    // and `prohibited`
+    // ts: Engine.applyResponseCard, all kinds but `hope`, `power-supreme` and `toast`
     pub(super) fn apply_response_card(
         &mut self,
         actor: &str,
@@ -900,6 +1106,55 @@ impl Engine {
                 if let Some(id) = target.map(|target| target.id.clone()) {
                     self.instance_mut(&id)?.uncontrolled_global = Some(true);
                 }
+                Ok(())
+            }
+            Some("priorities") => {
+                let choice = self.instance(source_id)?.response_selection.as_deref().cloned()
+                    .ok_or(EngineError::Invariant("New Priorities: the selection"))?;
+                let cost_id = choice.ids.first().cloned().unwrap_or_default();
+                let limit = self.def(self.instance(&cost_id)?)?.printed_cost
+                    .ok_or(EngineError::Invariant("New Priorities: the sacrifice's cost"))?;
+                self.remove_instance(&cost_id, ZoneName::Discard)?;
+                let seat = faction(&self.state, actor)?;
+                let mut found = None;
+                for id in self.deck(actor) {
+                    let card = self.instance(&id)?;
+                    let definition = self.def(card)?;
+                    let kind = serde_json::to_value(definition.primary_type).ok();
+                    if kind.as_ref().and_then(Value::as_str) == choice.card_type.as_deref()
+                        && definition.printed_cost.is_some_and(|cost| cost <= limit)
+                        && definition.undefined_influence_cost != Some(true)
+                    {
+                        let mut in_hand = card.clone();
+                        in_hand.zone = ZoneName::Hand;
+                        if self.can_sponsor(seat, &in_hand, false, true)? {
+                            found = Some((id, definition.name.clone()));
+                            break;
+                        }
+                    }
+                }
+                if let Some((id, name)) = found {
+                    self.enter_play_by(&id, ZoneName::Support, actor, actor, super::entry::EntryMethod::PutIntoPlay)?;
+                    let summary = format!("{} puts {name} into play.", self.name(actor));
+                    self.log("public", &summary, None)?;
+                }
+                self.shuffle_owned_deck(actor, "new-priorities")?;
+                self.instance_mut(source_id)?.response_selection = None;
+                Ok(())
+            }
+            Some("round-table") => {
+                let choice = self.instance(source_id)?.response_selection.as_deref().cloned()
+                    .ok_or(EngineError::Invariant("Round Table: the selection"))?;
+                if choice.agreed == Some(true) {
+                    let [own, other, ..] = choice.ids.as_slice() else {
+                        return Err(EngineError::Invariant("Round Table: the exchanged pair"));
+                    };
+                    let other_seat = self.instance(other)?.controller_seat.clone();
+                    let take = literal(json!({"op": "takeControl"}))?;
+                    self.apply_ops(&other_seat, source_id, std::slice::from_ref(&take), std::slice::from_ref(own))?;
+                    self.apply_ops(actor, source_id, &[take], std::slice::from_ref(other))?;
+                }
+                self.instance_mut(source_id)?.response_selection = None;
                 Ok(())
             }
             Some("steal-b4") => {
@@ -1620,6 +1875,9 @@ impl Engine {
         }
         if kind == "carnage" {
             return self.answer_mass_carnage(actor, option, pending);
+        }
+        if matches!(kind, "priorities-cost" | "priorities-type" | "round-own" | "round-other" | "round-agree") {
+            return self.finish_response_zone(actor, kind, option, pending);
         }
         if matches!(kind, "steal-search" | "ivanova-enter") {
             return self.finish_response_deck_entry(actor, kind, option, pending);
