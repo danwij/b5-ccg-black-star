@@ -389,7 +389,7 @@ impl Engine {
         self.begin_pci_conflict_inspection(id)?;
         self.apply_elder_target_reward(id)?;
         self.record_conflict_victory(id)?;
-        self.generated_reward_guard(id)?;
+        self.settle_generated_reward(id)?;
         let conflict = self.conflict(id)?;
         let Some(card_id) = conflict.card_instance_id.clone() else {
             return Ok(());
@@ -1040,29 +1040,6 @@ impl Engine {
         Ok(())
     }
 
-    /// The branches of `applyConflictCardRewards` for a conflict with no card.
-    fn generated_reward_guard(&self, id: &str) -> EngineResult<()> {
-        let conflict = self.conflict(id)?;
-        if conflict.card_instance_id.is_some() {
-            return Ok(());
-        }
-        if conflict.behavior_id == "conflict.come-join-us"
-            || self.printed_conflict_is(id, |rule| {
-                truthy(rule.pawn_conflict)
-                    || rule.continuity_policy.is_some()
-                    || rule.ongoing_policy.is_some()
-                    || rule.condition_conflict.is_some()
-                    || rule.faction_service.is_some()
-            })?
-        {
-            return Err(EngineError::unsupported_named(
-                "applyConflictCardRewards: a generated conflict's service",
-                &conflict.behavior_id,
-            ));
-        }
-        Ok(())
-    }
-
     /// The part of `applyConflictCardRewards` that reads the printed card's behavior.
     fn printed_reward(&mut self, id: &str, card_id: &str) -> EngineResult<()> {
         guard(self.printed_conflict_is_copy(id)?, "copyConflictReward")?;
@@ -1387,7 +1364,12 @@ impl Engine {
             match kind {
                 CompleteSupport => self.begin_complete_support_reward(id, card_id)?,
                 ArrestDissidents => self.begin_arrest_dissidents_reward(id, card_id)?,
-                MicroHelper | MakeAngry | StopHostilities => return Err(EngineError::Unsupported("beginResolutionPackage")),
+                MicroHelper => {}
+                MakeAngry => self.begin_make_angry_reward(id, card_id)?,
+                StopHostilities => {
+                    let spec = json!({"pass": [{"kind": "endTargetWarUnderBabylon"}], "fail": []});
+                    self.open_named_council_vote(actor, card_id, &spec, &[])?;
+                }
             }
         }
         guard(
@@ -1542,20 +1524,7 @@ impl Engine {
                 .filter(|key| allowed.iter().any(|known| known == *key)).ok_or_else(invalid)?;
             let [level] = answers else { return Err(invalid()) };
             let level = level.parse::<i32>().ok().filter(|level| (1..=5).contains(level)).ok_or_else(invalid)?;
-            self.with_conflict_benefit(id, |engine| {
-                let start = engine.state.change_log.len();
-                let before = engine.state.tensions.get(key).copied().unwrap_or(2);
-                let after = engine.set_tension(key, f64::from(level), Some(actor))?;
-                engine.record_tension_change(key, (after - before) as f64)?;
-                let changes: Vec<_> = engine.state.change_log.iter().skip(start)
-                    .map(|change| (change.id.clone(), change.amount)).collect();
-                for (id, amount) in changes {
-                    engine.record_benefit(json!({
-                        "kind":"directedChange","seatId":actor,"amount":amount,"ruleEffectId":id,
-                    }))?;
-                }
-                Ok(())
-            })?;
+            self.set_resolution_tension(id, key, i64::from(level))?;
             return self.continue_resolved_conflict(id);
         }
         let [answer] = answers else {
@@ -2275,6 +2244,14 @@ impl Engine {
                 }
                 continue;
             }
+            if matches!(op.op(), "grantPawn" | "redirectConflictIncome") {
+                self.grant_conflict_permission(actor, op.op() == "grantPawn")?;
+                continue;
+            }
+            if op.op() == "joinUsMark" {
+                self.join_us_mark()?;
+                continue;
+            }
             if reduces {
                 let seat = self.target_seat(&borrowed(targets), actor);
                 self.begin_duplicate_event_inspection(actor, source_id, &seat)?;
@@ -2307,10 +2284,7 @@ impl Engine {
             {
                 continue;
             }
-            if op.op() == "councilVote" && (affirmation
-                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954"
-                    | "owner:604" | "owner:1425" | "owner:1554" | "owner:712"))
-            {
+            if op.op() == "councilVote" {
                 let spec = value.get("spec").ok_or(EngineError::Invariant("a named Council vote spec"))?;
                 self.open_named_council_vote(actor, source_id, spec, targets)?;
                 continue;

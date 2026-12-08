@@ -137,12 +137,9 @@ impl Engine {
             if let Some(option) = self.drakh_pawn_conflict_option(actor, source)? {
                 options.push(option);
             }
-        }
-        // pawnRotationLegal needs a live pawn permission.
-        if self.state.pawn_permissions.iter().flatten()
-            .any(|grant| grant.actor == actor && !grant.canceled.unwrap_or(false))
-        {
-            return Err(EngineError::Unsupported("drakhBatchActions: a pawn"));
+            if self.pawn_rotation_legal(actor, source)? {
+                self.push_pawn_options(actor, source, &mut options)?;
+            }
         }
         options.extend(self.drakh_first_conflict_options(actor)?);
         Ok(options)

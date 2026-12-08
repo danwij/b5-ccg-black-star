@@ -83,6 +83,12 @@ impl Engine {
         if !option.starts_with("loyalty-bid:") && !option.starts_with("weakness-aid:") {
             self.feint_option_allowed(actor, option)?;
         }
+        if self.state.substep != "mercenary" && !option.starts_with("loyalty-bid:") && !option.starts_with("weakness-aid:")
+            && let Some(conflict) = self.war_crimes_conflict(actor)
+            && option != format!("war-crimes-vote:{}", conflict.id)
+        {
+            return Err(EngineError::Rejected("Your next action must call the War Crimes Trial vote.".to_owned()));
+        }
         let duties = self.krantz_duties(actor)?;
         if !duties.is_empty() {
             self.next_action_duties_guard(actor)?;
@@ -91,6 +97,16 @@ impl Engine {
                     "Major Krantz must oppose a Babylon 4 conflict as your first action.".to_owned(),
                 ));
             }
+        }
+        if let Some(conflict) = option.strip_prefix("war-crimes-vote:") {
+            self.activate_participation_bans(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected("That canceled action cannot be repeated this turn.".to_owned()));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
+            }
+            return self.call_war_crimes_vote(actor, conflict);
         }
         if option.starts_with("attack:") {
             self.next_action_duties_guard(actor)?;
@@ -348,6 +364,10 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.begin_drakh_exchange(actor, option);
         }
+        if option.starts_with("pawn-action:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_pawn_action(actor, option);
+        }
         if option.starts_with("drakh-pawn-conflict:") {
             self.action_answer_preamble(actor, option)?;
             return self.begin_drakh_pawn_conflict(actor, option);
@@ -526,6 +546,7 @@ impl Engine {
         let turn = self.state.turn;
         guard(
             acting
+                && !self.bogged_down(actor)
                 && self.state.conflicts.iter().any(|conflict| {
                     conflict.initiator_seat == actor
                         && conflict.status == ConflictStateStatus::Initiated
@@ -573,9 +594,19 @@ impl Engine {
         let director = self.foreign_director(actor);
         let actor = director.as_deref().unwrap_or(actor);
         guard(
-            self.state.tactical_attack.is_some()
-                || self.state.coordinated_attack.is_some()
-                || waiting(&self.state.attack_interruptions),
+            self.state.tactical_attack.is_some(),
+            "noteChance: a tactical attack",
+        )?;
+        if self
+            .state
+            .coordinated_attack
+            .as_ref()
+            .is_some_and(|joint| joint.phase != crate::model::CoordinatedAttackPhase::Event)
+        {
+            return Ok(());
+        }
+        guard(
+            waiting(&self.state.attack_interruptions),
             "noteChance: an attack in progress",
         )?;
         if self
@@ -958,10 +989,11 @@ impl Engine {
         if self.prompt_air_restoration(actor, substantive)? {
             return Ok(());
         }
+        if self.state.coordinated_attack.is_some() && self.state.attack_context.is_none() {
+            return self.continue_coordinated_attack();
+        }
         guard(
-            self.state.attack_context.is_none()
-                && (self.state.coordinated_attack.is_some()
-                    || waiting(&self.state.attack_interruptions)),
+            self.state.attack_context.is_none() && waiting(&self.state.attack_interruptions),
             "afterAction: an attack to resume",
         )?;
         if substantive {

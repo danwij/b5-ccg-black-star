@@ -7,6 +7,7 @@
 //! enum its TypeScript string. [`METHODS`] lists the methods a probe can call; the harness probes
 //! the methods both sides know.
 
+use super::abilities::StatAbility;
 use super::activation_options::supported;
 use super::casualty_probes::CasualtySetup;
 use super::declare_admission::DeclaredKind;
@@ -34,6 +35,8 @@ pub const METHODS: &[&str] = &[
     "actionDutyAnswer",
     "actionOpportunityControlMeasure",
     "coordinatedFireMeasure",
+    "coordinatedFirePreviews",
+    "coordinatedOptions",
     "drawServiceOptions",
     "reactionCardBudget",
     "readyActionControlPreviews",
@@ -76,6 +79,7 @@ pub const METHODS: &[&str] = &[
     "alytLegal",
     "ambassadorAbility",
     "ambassadorAftermathRedirects",
+    "ambassadorOfferPreviews",
     "ancientSponsorshipAvailable",
     "ancientTargetDiscount",
     "anyContingencyMatches",
@@ -3117,7 +3121,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(arguments.error(args.len(), "unsupported argument count"));
             }
             let opponent = arguments.optional_text(2)?.map(|_| arguments.card(2)).transpose()?;
-            let ability = arguments.optional_text(3)?.map(|_| arguments.parsed(3)).transpose()?;
+            let ability = arguments.optional_text(3)?.map(StatAbility::of_type);
             json(JsNumber(engine.dynamic_attack_resistance(
                 arguments.card(0)?,
                 arguments.parsed(1)?,
@@ -3991,7 +3995,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.reader().base_ability(
                 card,
                 &definition,
-                arguments.parsed(1)?,
+                StatAbility::of_type(arguments.text(1)?),
             )?))
         }
         "stats.characterMarkCount" => json(JsNumber(
@@ -4007,7 +4011,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.reader().current_ability(
                 card,
                 &definition,
-                arguments.parsed(1)?,
+                StatAbility::of_type(arguments.text(1)?),
             )?))
         }
         "stats.effectiveBabylonInfluence" => {
@@ -4026,7 +4030,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.reader().effective_printed_ability(
                 card,
                 &definition,
-                arguments.parsed(1)?,
+                StatAbility::of_type(arguments.text(1)?),
             )?))
         }
         "stats.factionMarkCount" => json(JsNumber(
@@ -4062,7 +4066,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.reader().pre_damage_ability(
                 card,
                 &definition,
-                arguments.parsed(1)?,
+                StatAbility::of_type(arguments.text(1)?),
                 &[],
             )?))
         }
@@ -4381,6 +4385,31 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "drawServiceOptions" if args.len() == 1 => {
             json(engine.draw_service_options(arguments.text(0)?)?)
         }
+        "ambassadorOfferPreviews" if (2..=4).contains(&args.len()) => {
+            let existing: Option<Value> = arguments.optional_parsed(2)?;
+            json(engine.ambassador_offer_previews(
+                arguments.text(0)?,
+                arguments.card(1)?,
+                existing.as_ref(),
+                arguments.optional_parsed(3)?,
+            )?)
+        }
+        "coordinatedFirePreviews" if (2..=5).contains(&args.len()) => {
+            let selection: Option<Vec<String>> = arguments.optional_parsed(2)?;
+            json(engine.coordinated_fire_previews(
+                arguments.text(0)?,
+                arguments.card(1)?,
+                selection.as_deref(),
+                arguments.optional_text(3)?,
+                arguments.optional_text(4)?,
+            )?)
+        }
+        "coordinatedOptions" if args.len() == 1 => {
+            let options = engine.coordinated_options(arguments.text(0)?)?;
+            json(options.iter().map(|option| {
+                serde_json::json!({"ids": option.ids, "targetId": option.target_id, "conflictId": option.conflict_id})
+            }).collect::<Vec<_>>())
+        }
         "coordinatedFireMeasure" if args.len() == 1 => {
             let actor = arguments.text(0)?;
             mutate(engine, |copy| copy.control_measure(actor, false))
@@ -4437,7 +4466,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             let opponent = arguments.optional_text(1)?.map(|id| engine.instance(id)).transpose()?;
             let ability = match arguments.optional_text(2)? {
-                Some(_) => Some(arguments.parsed(2)?),
+                Some(_) => Some(StatAbility::of_type(arguments.text(2)?)),
                 None => None,
             };
             let outgoing = match arguments.text(4)? {
@@ -4606,7 +4635,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             })
         }
         "resist" => {
-            let attack_ability = arguments.optional_parsed(2)?;
+            let attack_ability = arguments.optional_text(2)?.map(StatAbility::of_type);
             let force_half = arguments.optional_parsed(3)?.unwrap_or(false);
             let opponent = arguments.optional_text(4)?.map(|_| arguments.card(4)).transpose()?;
             let was_attacked = arguments.optional_parsed(5)?.unwrap_or(false);
@@ -4693,7 +4722,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             engine.simple_purgeable_total(arguments.card(0)?, arguments.parsed(1)?)?,
         )),
         "outgoingDamage" => json(JsNumber(
-            engine.outgoing_damage(arguments.card(0)?, arguments.parsed(1)?)?,
+            engine.outgoing_damage(arguments.card(0)?, StatAbility::of_type(arguments.text(1)?))?,
         )),
         "strifeAttackDamage" => {
             if !(1..=2).contains(&args.len()) {

@@ -42,10 +42,41 @@ use serde_json::Value;
 /// `{ key, value }` pairs of an ability survey, in survey order.
 type Survey = Vec<(AbilityName, f64)>;
 
+/// What TypeScript reads an ability value with: an ability, or the type of an attacked conflict,
+/// which may name none. Such a type matches no ability, and each term decides for itself.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct StatAbility(Option<AbilityName>);
+
+impl StatAbility {
+    /// `conflict.type as AbilityName`
+    pub(crate) fn of_type(conflict_type: &str) -> Self {
+        Self(super::participation::ability_named(conflict_type))
+    }
+}
+
+impl From<AbilityName> for StatAbility {
+    fn from(ability: AbilityName) -> Self {
+        Self(Some(ability))
+    }
+}
+
+impl PartialEq<AbilityName> for StatAbility {
+    fn eq(&self, other: &AbilityName) -> bool {
+        self.0 == Some(*other)
+    }
+}
+
+impl PartialEq<StatAbility> for AbilityName {
+    fn eq(&self, other: &StatAbility) -> bool {
+        other == self
+    }
+}
+
 /// `(map[ability] ?? 0)` for an optional abilities record.
-fn ability_of(abilities: Option<&crate::model::PublicCardAbilities>, ability: AbilityName) -> f64 {
+fn ability_of(abilities: Option<&crate::model::PublicCardAbilities>, ability: impl Into<StatAbility>) -> f64 {
     abilities
-        .and_then(|abilities| abilities.get(ability))
+        .zip(ability.into().0)
+        .and_then(|(abilities, ability)| abilities.get(ability))
         .unwrap_or(0) as f64
 }
 
@@ -283,8 +314,9 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
         definition: &CardDefinition,
-        ability: AbilityName,
+        ability: impl Into<StatAbility>,
     ) -> EngineResult<f64> {
+        let ability = ability.into();
         let state = self.state;
         let abandoned = state
             .abandoned_sources
@@ -425,7 +457,7 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
         definition: &CardDefinition,
-        ability: AbilityName,
+        ability: StatAbility,
     ) -> EngineResult<bool> {
         let definition = self.effective_instance_definition(card, definition)?;
         let mut zeroing = false;
@@ -467,9 +499,10 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
         definition: &CardDefinition,
-        ability: AbilityName,
+        ability: impl Into<StatAbility>,
         checking: &[String],
     ) -> EngineResult<f64> {
+        let ability = ability.into();
         let abandoned = self
             .state
             .abandoned_sources
@@ -495,7 +528,7 @@ impl<'a> Reader<'a> {
         &self,
         card: &CardInstance,
         definition: &CardDefinition,
-        ability: AbilityName,
+        ability: StatAbility,
         suppress: impl Fn(&crate::model::Behavior) -> bool,
     ) -> EngineResult<f64> {
         let mut copy: MatchState = self.state.clone();
@@ -531,7 +564,7 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
         bonus: &AbilityWhileBonus,
-        ability: AbilityName,
+        ability: StatAbility,
     ) -> EngineResult<f64> {
         if bonus.ability != ability {
             return Ok(0.0);
@@ -564,7 +597,7 @@ impl<'a> Reader<'a> {
     /// Possible providers only; resolution still checks every live restriction.
     fn ability_modifier_sources(
         &self,
-        ability: AbilityName,
+        ability: StatAbility,
         kind: SourceKind,
     ) -> EngineResult<Vec<&'a CardInstance>> {
         let mut sources = Vec::new();
@@ -613,7 +646,7 @@ impl<'a> Reader<'a> {
                                 .character_ability_auras
                                 .iter()
                                 .flatten()
-                                .any(|aura| aura.abilities.contains(&ability))
+                                .any(|aura| aura.abilities.iter().any(|entry| *entry == ability))
                                 || group.family_zathras.unwrap_or(false)
                                 || (ability == AbilityName::Psi
                                     && group.psi_per_mark_aura.is_some())
@@ -658,7 +691,7 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
         source_id: &str,
-        ability: AbilityName,
+        ability: StatAbility,
         amount: f64,
     ) -> EngineResult<f64> {
         if ability != AbilityName::Psi
@@ -866,8 +899,9 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
         definition: &CardDefinition,
-        ability: AbilityName,
+        ability: impl Into<StatAbility>,
     ) -> EngineResult<f64> {
+        let ability = ability.into();
         let definition = self.effective_instance_definition(card, definition)?;
         if card.zeroed {
             return Ok(0.0);
@@ -956,8 +990,9 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
         definition: &CardDefinition,
-        ability: AbilityName,
+        ability: impl Into<StatAbility>,
     ) -> EngineResult<f64> {
+        let ability = ability.into();
         let state = self.state;
         let abandoned = state
             .abandoned_sources
@@ -1016,7 +1051,7 @@ impl<'a> Reader<'a> {
                     || operation.reversed
                     || operation.target_instance_id.as_deref() != Some(card.id.as_str())
                     || operation.target_entry_generation != Some(card.entry_generation)
-                    || operation.ability != Some(ability)
+                    || operation.ability.is_none_or(|entry| entry != ability)
                 {
                     continue;
                 }
@@ -1198,7 +1233,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn marked_supporter_opposition_bonus(
         &self,
         card: &'a CardInstance,
-        ability: AbilityName,
+        ability: StatAbility,
     ) -> EngineResult<f64> {
         let state = self.state;
         let definition = self.definition_of(card)?;
@@ -1394,7 +1429,7 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
         definition: &CardDefinition,
-        ability: AbilityName,
+        ability: StatAbility,
         checking: &[String],
     ) -> EngineResult<f64> {
         let state = self.state;
@@ -1406,7 +1441,8 @@ impl<'a> Reader<'a> {
         if card
             .ability_zero_until_turn
             .as_ref()
-            .and_then(|turns| turns.get(ability))
+            .zip(ability.0)
+            .and_then(|(turns, ability)| turns.get(ability))
             .is_some_and(|turn| turn == state.turn)
         {
             return Ok(0.0);
@@ -1479,7 +1515,7 @@ impl<'a> Reader<'a> {
             copy.neutralized = false;
             copy.normal_damage = 0;
             let reader = self.shorten();
-            if reader.uncached_pre_damage_ability(&copy, definition, AbilityName::Psi, &guard)?
+            if reader.uncached_pre_damage_ability(&copy, definition, AbilityName::Psi.into(), &guard)?
                 > 0.0
             {
                 let mut count = 0usize;
@@ -1499,7 +1535,7 @@ impl<'a> Reader<'a> {
                     if reader.uncached_pre_damage_ability(
                         &other_copy,
                         &other_definition,
-                        AbilityName::Psi,
+                        AbilityName::Psi.into(),
                         &guard,
                     )? > 0.0
                     {
@@ -1726,7 +1762,7 @@ impl<'a> Reader<'a> {
         if !blocks && is_character && active(card) {
             for (_, effect) in self.table_enhancements()? {
                 if let Some(aura) = effect.character_trait_aura.as_ref()
-                    && aura.abilities.contains(&ability)
+                    && aura.abilities.iter().any(|entry| *entry == ability)
                     && self.has_character_trait(Some(card), definition, &aura.r#trait)?
                 {
                     total += aura.amount.0;
@@ -1869,7 +1905,7 @@ impl<'a> Reader<'a> {
         }
         if let Some(target_bonus) =
             character.and_then(|character| character.bonus_while_targeting_non_corps_teep.as_ref())
-            && target_bonus.abilities.contains(&ability)
+            && target_bonus.abilities.iter().any(|entry| *entry == ability)
             && active(card)
             && !blocks
             && !self.card_text_blanked(card)?
@@ -1955,7 +1991,7 @@ impl<'a> Reader<'a> {
             .is_some_and(|character| character.destiny_to_diplomacy_leadership.unwrap_or(false))
             || reborn)
             && !self.card_text_blanked(card)?
-            && matches!(ability, AbilityName::Diplomacy | AbilityName::Leadership)
+            && (ability == AbilityName::Diplomacy || ability == AbilityName::Leadership)
         {
             total += self.character_mark_count(card, MarkName::Destiny)?;
         }
@@ -2121,7 +2157,7 @@ impl<'a> Reader<'a> {
             }
             let mut council = 0.0;
             for rule in self.council_ambassador_policies(card)? {
-                council += if rule.ability == Some(ability) {
+                council += if rule.ability.is_some_and(|entry| entry == ability) {
                     rule.amount.map_or(0.0, |amount| amount.0)
                 } else {
                     0.0
@@ -2428,7 +2464,7 @@ impl<'a> Reader<'a> {
                 })
                 && let Some(development) = other.aftermath_development.as_ref()
                 && development.host_generation == card.entry_generation
-                && development.ability == Some(ability)
+                && development.ability.is_some_and(|entry| entry == ability)
                 && !blocks
                 && !self.card_text_blanked(other)?
             {
@@ -2469,7 +2505,7 @@ impl<'a> Reader<'a> {
                         if (blocks && aura.amount.0 > 0.0)
                             || (aura.scope.is_none()
                                 && other.controller_seat != card.controller_seat)
-                            || !aura.abilities.contains(&ability)
+                            || !aura.abilities.iter().any(|entry| *entry == ability)
                         {
                             continue;
                         }
@@ -2714,7 +2750,7 @@ impl<'a> Reader<'a> {
             };
             if !blocks
                 && enhancement.response_policy == Some(ResponseCardPolicy::WhyHere)
-                && (!matches!(ability, AbilityName::Psi | AbilityName::Military) || total > 0.0)
+                && (!(ability == AbilityName::Psi || ability == AbilityName::Military) || total > 0.0)
             {
                 total += self.attached_ability_amount(card, &attached.id, ability, 5.0)?;
             }
@@ -3676,7 +3712,7 @@ impl<'a> Reader<'a> {
         mut total: f64,
     ) -> EngineResult<f64> {
         let state = self.state;
-        let ability = AbilityName::Military;
+        let ability = StatAbility::from(AbilityName::Military);
         let counted_trait = if self.card_text_blanked(card)? {
             None
         } else {

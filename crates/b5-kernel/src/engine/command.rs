@@ -559,7 +559,7 @@ fn resolution_reward_choice(command: &MatchCommand, state: &crate::model::MatchS
         match pending.flow() {
             Some("resolution-package") => {
                 matches!(pending.resume.get("kind").and_then(Value::as_str),
-                    Some("complete-support" | "arrest-dissidents"))
+                    Some("complete-support" | "arrest-dissidents" | "make-angry"))
             }
             Some("resolution-character-opposition" | "settlement-reward" | "conference-outcome" | "resolution-location-opposition" | "fleet-resolution-support") => true,
             Some("continuity-card") => pending.resume.get("kind").and_then(Value::as_str) == Some("mistaken-target"),

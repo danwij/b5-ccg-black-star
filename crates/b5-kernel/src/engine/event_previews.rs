@@ -1264,8 +1264,8 @@ impl Engine {
                 .unwrap_or(Value::Null);
             json!({"kind": kind, "influenceCost": 0, "before": [], "cases": [], "responses": responses})
         };
-        let mut nodes = 0;
-        self.public_play_response_walk(actor, world, &mut nodes, measure, &combine)
+        let nodes = std::cell::Cell::new(0);
+        self.public_play_response_walk(actor, world, &nodes, measure, &combine)
     }
 
     // ts: Engine.publicPlayResponsePreview
@@ -1274,7 +1274,7 @@ impl Engine {
         &self,
         actor: &str,
         world: Engine,
-        nodes: &mut usize,
+        nodes: &std::cell::Cell<usize>,
         measure: &mut dyn FnMut(&mut Engine) -> EngineResult<Option<Value>>,
         combine: &dyn Fn(Value, &[Value]) -> Value,
     ) -> EngineResult<Option<Value>> {
@@ -1286,12 +1286,12 @@ impl Engine {
         actor: &str,
         mut query: Engine,
         depth: usize,
-        nodes: &mut usize,
+        nodes: &std::cell::Cell<usize>,
         measure: &mut dyn FnMut(&mut Engine) -> EngineResult<Option<Value>>,
         combine: &dyn Fn(Value, &[Value]) -> Value,
     ) -> EngineResult<Option<Value>> {
-        *nodes += 1;
-        if *nodes > 64 || depth > 8 {
+        nodes.set(nodes.get() + 1);
+        if nodes.get() > 64 || depth > 8 {
             return Ok(None);
         }
         let Some(pending) = query.state.pending.clone().filter(|p| p.flow() == Some("card-play-negation")) else {

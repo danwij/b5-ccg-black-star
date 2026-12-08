@@ -391,7 +391,9 @@ impl Engine {
         // Only an untyped conflict's subject names its card.
         let name = match physical {
             Some(card) if !card.face_down => self.def(card)?.name.clone(),
-            _ if untyped => return unsupported("generatedConflictCard"),
+            _ if untyped => self.generated_conflict_card(self.conflict(&id)?, None, false)?
+                .and_then(|card| card.get("name").and_then(Value::as_str).map(str::to_owned))
+                .unwrap_or_default(),
             _ => String::new(),
         };
         let turn = self.state.turn;

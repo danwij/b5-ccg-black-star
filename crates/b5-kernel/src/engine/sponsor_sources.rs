@@ -826,7 +826,7 @@ impl Engine {
         self.can_rotate_card(card, &card.controller_seat, RotationPurpose::Effect)
     }
 
-    fn can_rotate_card(&self, card: &CardInstance, actor: &str, purpose: RotationPurpose) -> EngineResult<bool> {
+    pub(super) fn can_rotate_card(&self, card: &CardInstance, actor: &str, purpose: RotationPurpose) -> EngineResult<bool> {
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }

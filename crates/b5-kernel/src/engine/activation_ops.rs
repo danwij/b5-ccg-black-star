@@ -1068,7 +1068,7 @@ impl Engine {
         Ok(amount <= (ordinary + budget).min(limit))
     }
 
-    // ts: Engine.applyResponseCard, all kinds but `hope`, `power-supreme` and `toast`
+    // ts: Engine.applyResponseCard, all kinds but `power-supreme` and `toast`
     pub(super) fn apply_response_card(
         &mut self,
         actor: &str,
@@ -1211,6 +1211,7 @@ impl Engine {
                 }
                 self.card_effect_prompt(actor, source_id, "response-card", "why-search", &cards, true)
             }
+            Some("hope") => self.call_last_hope_vote(actor, source_id),
             _ => unsupported("applyResponseCard: another kind"),
         }
     }

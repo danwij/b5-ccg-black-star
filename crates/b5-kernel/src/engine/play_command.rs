@@ -1157,10 +1157,12 @@ impl Engine {
             Some(plan) => self.validate_event_selection(actor, self.must_control_hand(actor, card_id)?, plan)?,
             None => 0.0,
         };
-        guard(
-            event.selection == Some(crate::model::EventBehaviorSelection::CoordinatedFire),
-            "finishPlay: a coordinated-fire target",
-        )?;
+        if event.selection == Some(crate::model::EventBehaviorSelection::CoordinatedFire)
+            && let Some(plan) = choices.selection.as_ref().filter(|plan| plan.get("coordinatedTarget").is_none())
+        {
+            self.prompt_coordinated_target(actor, card_id, plan)?;
+            return Ok(None);
+        }
         // ts: Engine.damageEventTargetLegal
         if event.damage_event.is_some() && !self.damage_event_target_legal(actor, event, target_id)?
         {
@@ -5239,7 +5241,7 @@ impl Engine {
             recycled_hand_key: None,
         };
         if let Some(effect) = self.state.council_vote_effect.as_mut()
-            && effect.source_id == card_id && matches!(play.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954")
+            && effect.source_id == card_id && effect.aftermath_play_id.is_none()
         {
             effect.event_play_id = Some(play.id.clone());
         }
@@ -5321,7 +5323,7 @@ impl Engine {
                         let linked_spirit = effect.after_conflict_id.is_none()
                             && effect.aftermath_play_id.is_none()
                             && effect.source_snapshot.as_ref().is_some_and(|source| {
-                                source.id == card_id && matches!(source.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954")
+                                source.id == card_id
                                     && state.instances.get(card_id).is_some_and(|live| {
                                         live.definition_id == source.definition_id
                                             && live.entry_generation == source.entry_generation

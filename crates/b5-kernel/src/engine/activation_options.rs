@@ -3684,7 +3684,7 @@ impl Engine {
     }
 
     // ts: Engine.sharedEnhancementHosts, as a membership test
-    fn shared_enhancement_host_listed(
+    pub(super) fn shared_enhancement_host_listed(
         &self,
         source: &CardInstance,
         target: &CardInstance,

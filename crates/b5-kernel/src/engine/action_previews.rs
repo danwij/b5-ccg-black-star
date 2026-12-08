@@ -11,7 +11,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardType, ContinuousMod, ContinuousModUntil, JsNumber, MarkName, ShadowOrVorlon,
-    CardInstance, ContinuityCardPolicy, EffectOp, EventBehavior, EventBehaviorSelection,
+    CardInstance, ContinuityCardPolicy, EffectOp, EventBehavior,
     EventBehaviorTarget, VariableInfluenceSpec, ZoneName,
 };
 use serde_json::{Value, json};
@@ -301,11 +301,7 @@ impl Engine {
             return Ok(());
         };
         let id = behavior.id.as_str();
-        let safe = self.public_development_quote_safe();
-        // coordinatedFirePreviews
-        if event.selection == Some(EventBehaviorSelection::CoordinatedFire) && safe {
-            return unsupported("coordinatedFirePreviews");
-        }
+        // coordinatedFirePreviews: action_options.rs adds it.
         // ambassadorOfferPreviews: action_options.rs adds it.
         // nextConflictPreview: action_options.rs adds it.
         // Emergency Repairs has its own read-only quote.

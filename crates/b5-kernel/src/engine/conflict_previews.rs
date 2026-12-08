@@ -458,7 +458,7 @@ impl Engine {
             "influenceCost": 0, "additionalSlot": false, "baselineSlots": 1, "blocked": false,
             "candidates": [], "responses": responses,
         });
-        let mut nodes = 0;
-        self.public_play_response_walk(actor, q, &mut nodes, &mut measure, &combine)
+        let nodes = std::cell::Cell::new(0);
+        self.public_play_response_walk(actor, q, &nodes, &mut measure, &combine)
     }
 }

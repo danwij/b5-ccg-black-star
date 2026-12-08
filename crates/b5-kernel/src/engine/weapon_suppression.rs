@@ -201,7 +201,7 @@ fn returned_damage(q: &mut Engine, conflict_id: &str, attacker: &str, victim: &s
     let amount = (if half { (base / 2.0).ceil() } else { base })
         + q.strife_attack_damage(t, Some(a))?
         + q.attack_outgoing_bonus(t)?
-        + q.character_attack_modifier(t, Some(a), Some(kind), false, true)?;
+        + q.character_attack_modifier(t, Some(a), Some(kind.into()), false, true)?;
     let proposal = q.attack_damage_proposal(victim, attacker, amount, kind, false, false)?;
     let (a, t) = (q.instance(attacker)?, q.instance(victim)?);
     q.attack_packet_amount(Packet::of(&proposal), a, Some(t))

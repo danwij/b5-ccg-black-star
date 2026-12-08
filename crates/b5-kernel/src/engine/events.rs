@@ -186,13 +186,17 @@ impl Engine {
             return Ok(Vec::new());
         };
         let mut cards = Vec::new();
+        let pairs = if selection == EventBehaviorSelection::CoordinatedFire {
+            self.coordinated_options(actor)?
+        } else {
+            Vec::new()
+        };
         for target in self.state.instances.values() {
             if !self.in_play(target) {
                 continue;
             }
             if selection == EventBehaviorSelection::CoordinatedFire {
-                if self
-                    .coordinated_options(actor)?
+                if pairs
                     .iter()
                     .any(|option| option.ids.contains(&target.id))
                 {
@@ -3718,6 +3722,8 @@ impl Engine {
 /// A pair of fleets that may attack one target in one conflict together.
 pub(crate) struct CoordinatedOption {
     pub(crate) ids: [String; 2],
+    pub(crate) target_id: String,
+    pub(crate) conflict_id: String,
 }
 
 impl Engine {
@@ -3828,6 +3834,8 @@ impl Engine {
                         {
                             out.push(CoordinatedOption {
                                 ids: [first.id.clone(), second.id.clone()],
+                                target_id: target.id.clone(),
+                                conflict_id: conflict.id.clone(),
                             });
                         }
                     }

@@ -1,7 +1,8 @@
 //! The Action Round's `attack:` answer: `attack`, `beginAttackDamage`, `resolveAttackDamage` and
 //! the damage batch, for an attack on a participant of an initiated conflict or an ordinary,
-//! special or granted attack outside a conflict. Ability and conversion choices, damage
-//! protections, interruptions, led attacking fleets and the card effects on this path are reported
+//! special or granted attack outside a conflict, alone or within a joint attack
+//! (`coordinated_fire.rs`). Ability and conversion choices, damage
+//! protections, interruptions and the card effects on this path are reported
 //! as untranslated. The window before the damage opens in `response_window.rs`; other response
 //! windows are untranslated.
 //!
@@ -50,6 +51,15 @@ fn text<T: serde::Serialize>(value: T) -> EngineResult<Value> {
     serde_json::to_value(value)
         .map_err(|error| EngineError::Unrepresentable(format!("an attack record: {error}")))
 }
+
+/// The marks an attacked character may purge from its attacker.
+const PURGED_ATTACKER_MARKS: [crate::model::MarkName; 5] = [
+    crate::model::MarkName::Destiny,
+    crate::model::MarkName::Conspiracy,
+    crate::model::MarkName::Strife,
+    crate::model::MarkName::Shadow,
+    crate::model::MarkName::Vorlon,
+];
 
 /// The attacker, the attacked card and the conflict (or `outside`) named by an `attack:` option.
 #[derive(Debug, Clone)]
@@ -285,15 +295,10 @@ impl Engine {
             "attack: an interrupting attack",
         )?;
         guard(
-            attacker.controller_seat != actor
-                || self.state.pawn_action.is_some()
+            (attacker.controller_seat != actor && !self.pawn_attack_authority(actor, attacker))
                 || !self.foreign_character_frames().is_empty()
                 || super::blanking::unstuck_placeholder(Some(attacker)),
             "attack: another controller",
-        )?;
-        guard(
-            self.state.coordinated_attack.is_some(),
-            "coordinatedRegistration",
         )?;
         let conflict = self
             .attacked_conflict(&attack)?
@@ -301,7 +306,13 @@ impl Engine {
             .transpose()?;
         let target = self.attack_card(&attack.target)?;
         let targets = match conflict {
-            Some(conflict) => self.attack_targets(attacker, conflict, actor)?,
+            Some(conflict) => self.calculate_attack_targets(
+                attacker,
+                conflict,
+                actor,
+                self.coordinated_registration(attacker, target),
+                None,
+            )?,
             None => self.outside_targets_of(attacker, actor, attack.special())?,
         };
         if !targets.iter().any(|entry| entry.id == target.id) {
@@ -455,30 +466,6 @@ impl Engine {
             source
         };
         let target = self.attack_card(&attack.target)?;
-        guard(
-            !self.host_text_blanked(target)?
-                && self.behavior(target)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.attacker_unrest_on_attacked.is_some())
-                }),
-            "beginAttackDamage: attacker unrest",
-        )?;
-        // `ledFleetAttackPermissions` raise tensions outside a conflict.
-        if attack.outside() && attacker_type == CardType::Fleet && target_type == CardType::Fleet {
-            for fleet in [&attack.attacker, &attack.target] {
-                for leader in leaders_for_fleet(&self.state, fleet) {
-                    guard(
-                        self.behavior(leader)?.is_some_and(|b| {
-                            b.character
-                                .as_ref()
-                                .is_some_and(|c| c.led_fleet_reciprocal_attack.is_some())
-                        }),
-                        "beginAttackDamage: led fleet tension",
-                    )?;
-                }
-            }
-        }
         // `ongoingParticipationFee`
         if index.is_some() {
             for card in self.state.instances.values() {
@@ -489,20 +476,6 @@ impl Engine {
                 )?;
             }
         }
-        guard(
-            attacker_type == CardType::Fleet
-                && !leaders_for_fleet(&self.state, &attack.attacker).is_empty(),
-            "beginAttackDamage: a led attacking fleet",
-        )?;
-        // `applyFleetEntryHazards`
-        guard(
-            index.is_some() && attacker_type == CardType::Fleet
-                && self.state.conflict_entry_policies.iter().flatten().any(|policy| !matches!(
-                    policy.kind, crate::model::ConflictEntryPoliciesKind::Gravity
-                        | crate::model::ConflictEntryPoliciesKind::Intervention
-                )),
-            "applyFleetEntryHazards",
-        )?;
         let target_controller = target.controller_seat.clone();
         // ts: Engine.noteTrapAttack, before rotation or damage
         if attacker_type == CardType::Fleet && target_type == CardType::Fleet {
@@ -527,15 +500,22 @@ impl Engine {
                 }
             }
         }
+        self.raise_attacker_unrest(attack)?;
         if let Some(granted) = attack.special() {
             self.pay_special_attack(attack, granted, ability)?;
         }
-        self.rotate_attacker(&attack.attacker)?;
-        if attacker_type == CardType::Fleet && let Some(index) = index {
-            let conflict = self.conflict_at(index)?.clone();
-            self.apply_gravity_wells(&conflict, &attack.attacker)?;
-            if conflict.war {
-                self.apply_participation_minefields(&conflict, &attack.attacker)?;
+        if attack.outside() && attacker_type == CardType::Fleet && target_type == CardType::Fleet {
+            self.raise_led_fleet_tension(attack)?;
+        }
+        // The event that starts a joint attack has already rotated both fleets.
+        if !self.coordinated_registration(
+            self.attack_card(&attack.attacker)?,
+            self.attack_card(&attack.target)?,
+        ) {
+            self.rotate_attacker(&attack.attacker)?;
+            if attacker_type == CardType::Fleet && let Some(index) = index {
+                let conflict = self.conflict_at(index)?.clone();
+                self.apply_fleet_entry_hazards(&conflict, &attack.attacker)?;
             }
         }
         let attacker = self.attack_card(&attack.attacker)?;
@@ -635,13 +615,24 @@ impl Engine {
         }
         let mut prior = Vec::new();
         if let Some(index) = index {
-            prior = self.conflict_at(index)?.commitments.clone();
+            let conflict = self.conflict_at(index)?;
+            prior = conflict.commitments.clone();
+            let skirmish = conflict.declaration_blanked_at_reveal != Some(true)
+                && get_behavior(Some(&conflict.behavior_id))?
+                    .and_then(|b| b.conflict.as_ref().and_then(|c| c.racial_fleet_skirmish))
+                    == Some(true)
+                && self.skirmish_role_allowed(
+                    self.attack_card(&attack.attacker)?,
+                    conflict,
+                    crate::model::SupportOrOppose::Support,
+                )?;
+            let side = if skirmish { conflict.initiator_seat.clone() } else { controller.clone() };
             let commitment = record(
                 "an attack commitment",
                 json!({
                     "instanceId": attack.attacker,
                     "seatId": controller,
-                    "sideSeat": controller,
+                    "sideSeat": side,
                     "role": "attack",
                     "sourceAbility": text(source)?,
                     "asAbility": text(ability)?,
@@ -649,9 +640,9 @@ impl Engine {
             )?;
             self.conflict_at_mut(index)?.commitments.push(commitment);
             self.apply_participation_entry(index, &attack.attacker, Some(CommitmentRole::Attack))?;
+            self.join_fleet_leaders(index, &attack.attacker)?;
         }
         let attacker = self.attack_card(&attack.attacker)?;
-        // `joinFleetLeaders`: a led attacking fleet is guarded above.
         if attacker.neutralized {
             self.note_chance(actor, true)?;
             return self.after_action(actor, true);
@@ -678,7 +669,7 @@ impl Engine {
             target_type == CardType::Location && attacker_type == CardType::Fleet,
             "applyMassDriversUse",
         )?;
-        if self.prompt_fleet_withdrawal()? {
+        if self.register_joint_attack()? || self.prompt_fleet_withdrawal()? {
             return Ok(());
         }
         let about = AboutToAttack {
@@ -690,6 +681,177 @@ impl Engine {
             return self.open_pre_attack_responses();
         }
         self.resolve_attack_damage(attack, AttackStage::Initial)
+    }
+
+    /// ts: `beginAttackDamage`, `attackerUnrestOnAttacked`
+    fn raise_attacker_unrest(&mut self, attack: &Attack) -> EngineResult<()> {
+        let target = self.attack_card(&attack.target)?;
+        if self.host_text_blanked(target)? {
+            return Ok(());
+        }
+        let Some(unrest) = self
+            .behavior(target)?
+            .and_then(|b| b.character.as_ref().and_then(|c| c.attacker_unrest_on_attacked))
+            .filter(|unrest| unrest.0 != 0.0)
+        else {
+            return Ok(());
+        };
+        let seat = self.attack_card(&attack.attacker)?.controller_seat.clone();
+        let before = faction(&self.state, &seat)?.unrest;
+        self.set_unrest(&seat, before as f64 + unrest.0, "", &attack.actor)?;
+        let after = faction(&self.state, &seat)?.unrest;
+        self.record_unrest_change(&seat, after - before)
+    }
+
+    /// ts: `beginAttackDamage`, the tensions a led fleet's permission raises outside a conflict
+    fn raise_led_fleet_tension(&mut self, attack: &Attack) -> EngineResult<()> {
+        let mut pairs: Vec<(String, String)> = Vec::new();
+        for (led, other) in [(&attack.attacker, &attack.target), (&attack.target, &attack.attacker)] {
+            for leader in leaders_for_fleet(&self.state, led) {
+                if !self.in_play(leader) || self.host_text_blanked(leader)? {
+                    continue;
+                }
+                if let Some(permission) = self
+                    .behavior(leader)?
+                    .and_then(|b| b.character.as_ref()?.led_fleet_reciprocal_attack.clone())
+                    && self.loyal_to(self.attack_card(other)?, Some(&permission.race))?
+                    && !pairs.contains(&permission.tension_races)
+                {
+                    pairs.push(permission.tension_races);
+                }
+            }
+        }
+        let causer = self.attack_card(&attack.attacker)?.controller_seat.clone();
+        for (first, second) in pairs {
+            for (from, to) in [(&first, &second), (&second, &first)] {
+                let key = super::sponsor_costs::tension_key(from, to);
+                let before = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
+                let after = self.set_tension(&key, before + 1.0, Some(&causer))?;
+                self.record_tension_change(&key, after as f64 - before)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.resolveAttackDamage, `afterAttackedPurgeMark`
+    /// Whether the attacked character's controller was asked to purge a mark of the attacker.
+    fn prompt_attacked_purge(&mut self, attack: &Attack) -> EngineResult<bool> {
+        let (attacker, target) = (self.attack_card(&attack.attacker)?, self.attack_card(&attack.target)?);
+        if self.state.attack_context.as_ref().is_some_and(|context| context.wush_purge_done == Some(true))
+            || !self.purges_attacker(target)?
+            || self.def(attacker)?.primary_type != CardType::Character
+            || !self.in_play(attacker)
+        {
+            return Ok(false);
+        }
+        let mut options = vec![json!({"id": "decline", "label": "Purge no mark"})];
+        for mark in PURGED_ATTACKER_MARKS {
+            if !self.purge_mark_blocked(mark)?
+                && self.simple_purgeable_total(attacker, mark)? >= self.required_purge(1.0)?
+            {
+                let id = text(mark)?;
+                let label = format!("Purge one {} Mark", id.as_str().unwrap_or_default());
+                options.push(json!({"id": id, "label": label}));
+            }
+        }
+        let resume = super::helpers::literal(json!({
+            "flow": "wush-purge", "actor": attack.actor, "option": attack.option, "forceHalfOnTarget": false,
+            "attackerId": attacker.id, "attackerGeneration": attacker.entry_generation,
+            "targetId": target.id, "targetGeneration": target.entry_generation,
+        }))?;
+        let partial = json!({
+            "questionSourceId": target.id, "chooserSeat": target.controller_seat, "kind": "list",
+            "optional": true, "visibility": "public",
+            "prompt": "Purge a non-Doom mark from the attacker?",
+            "publicPrompt": format!("{} may purge an attacker's mark.", self.def(target)?.name),
+            "options": options, "min": 1, "max": 1,
+        });
+        if let Some(context) = self.state.attack_context.as_mut() {
+            context.wush_purge_done = Some(true);
+        }
+        if options.len() == 1 {
+            return Ok(false);
+        }
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    fn purges_attacker(&self, target: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(target)
+            && !self.host_text_blanked(target)?
+            && self.behavior(target)?.is_some_and(|b| {
+                b.character.as_ref().is_some_and(|c| c.after_attacked_purge_mark == Some(true))
+            }))
+    }
+
+    // ts: Engine.resolveOption, the wush-purge flow
+    pub(super) fn finish_attacked_purge(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let field = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let generation = |key: &str| pending.resume.get(key).and_then(Value::as_i64);
+        let (attacker_id, target_id) = (field("attackerId"), field("targetId"));
+        let current = match (self.state.instances.get(&attacker_id), self.state.instances.get(&target_id)) {
+            (Some(attacker), Some(target)) => {
+                Some(attacker.entry_generation) == generation("attackerGeneration")
+                    && Some(target.entry_generation) == generation("targetGeneration")
+                    && self.in_play(attacker)
+                    && self.purges_attacker(target)?
+                    && target.controller_seat == actor
+                    && self.state.attack_context.as_ref().is_some_and(|c| c.attacker_id == attacker_id)
+            }
+            _ => false,
+        };
+        if !current {
+            return rejected("The attacked character or attacker changed.");
+        }
+        if option != "decline" {
+            let mut legal = false;
+            for mark in PURGED_ATTACKER_MARKS {
+                legal |= text(mark)?.as_str() == Some(option)
+                    && !self.purge_mark_blocked(mark)?
+                    && self.simple_purgeable_total(self.attack_card(&attacker_id)?, mark)? > 0.0;
+            }
+            if !legal {
+                return rejected("That mark cannot be purged.");
+            }
+            let op = json!({"op": "removeMark", "mark": option, "amount": 1});
+            self.purge_mark(&target_id, &op, &[attacker_id])?;
+        }
+        self.finish_attack_damage(&field("actor"), &field("option"))
+    }
+
+    /// ts: `resolveAttackDamage`, `afterSurvivingAttackAbility`
+    fn gain_survivor_ability(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.attack_card(id)?;
+        if self.host_text_blanked(card)? {
+            return Ok(());
+        }
+        let Some(gain) = self
+            .behavior(card)?
+            .and_then(|b| b.character.as_ref()?.after_surviving_attack_ability.clone())
+        else {
+            return Ok(());
+        };
+        if card.neutralized
+            || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+            || self.host_blocks_ability_increases(card)?
+        {
+            return Ok(());
+        }
+        let effect = record(
+            "a survivor's ability",
+            json!({
+                "sourceId": id, "ability": gain.ability, "amount": gain.amount,
+                "until": "permanent", "createsPsi": false,
+            }),
+        )?;
+        self.attack_card_mut(id)?.continuous.push(effect);
+        Ok(())
     }
 
     // ts: the special attack costs of Engine.beginAttackDamage
@@ -870,7 +1032,7 @@ impl Engine {
     }
 
     // ts: Engine.unitedFleetAttackBonus
-    fn united_fleet_attack_bonus(
+    pub(super) fn united_fleet_attack_bonus(
         &self,
         attacker: &CardInstance,
         target: &CardInstance,
@@ -1219,7 +1381,7 @@ impl Engine {
         let attacker_definition = self.def(attacker)?;
         let target_definition = self.def(target)?;
         guard(
-            self.state.coordinated_attack.is_some() || self.state.attack_context.is_some(),
+            self.state.attack_context.is_some(),
             "beginAttackDamage: an attack within an attack",
         )?;
         let mut collar_qualifier = false;
@@ -1332,22 +1494,38 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.resolveAttackDamage, without a special attack
+    /// `resolveAttackDamage` from its last stage, for one attack of a joint attack.
+    pub(super) fn finish_attack_damage(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        self.resolve_attack_damage(&Attack::parse(actor, option), AttackStage::Finish)
+    }
+
+    /// The shared damage batch of a joint attack.
+    pub(super) fn start_joint_damage_batch(&mut self, batch: AttackDamageBatch) -> EngineResult<()> {
+        let attack = Attack::parse(&batch.actor, &batch.option);
+        self.state.attack_damage_batch = Some(batch);
+        self.continue_attack_damage_batch(&attack, AttackStage::Coordinated)
+    }
+
     /// `resolveAttackDamage` from the start, for an attack a prompt interrupted.
     pub(crate) fn resume_attack_damage(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         self.resolve_attack_damage(&Attack::parse(actor, option), AttackStage::Initial)
     }
 
+    // ts: Engine.resolveAttackDamage
     fn resolve_attack_damage(&mut self, attack: &Attack, stage: AttackStage) -> EngineResult<()> {
         self.observe_contextual_mark_gains()?;
         let actor = attack.actor.as_str();
-        guard(
-            self.state
-                .attack_context
-                .as_ref()
-                .is_none_or(|context| context.response_canceled == Some(true)),
-            "resolveAttackDamage: a canceled attack",
-        )?;
+        let canceled = self
+            .state
+            .attack_context
+            .as_ref()
+            .ok_or(EngineError::Unsupported("resolveAttackDamage: no attack context"))?
+            .response_canceled;
+        if canceled == Some(true) {
+            self.state.attack_context = None;
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
+        }
         let attacker = self.attack_card(&attack.attacker)?;
         if self.action_banned(attacker, "attack")? {
             return rejected("That canceled attack cannot repeat.");
@@ -1401,9 +1579,14 @@ impl Engine {
             }
         }
         .ok_or(EngineError::Unsupported("participationAbility: an attack"))?;
+        if self.store_joint_context()? {
+            return Ok(());
+        }
         if stage == AttackStage::Initial {
             return self.attack_prelude(attack, attack_ability);
         }
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
         let both_ready = !attacker.neutralized
             && !target.neutralized
             && self.in_play(attacker)
@@ -1440,29 +1623,11 @@ impl Engine {
         }
         self.check_neutralization(&attack.target)?;
         self.check_neutralization(&attack.attacker)?;
-        let attacker = self.attack_card(&attack.attacker)?;
-        let target = self.attack_card(&attack.target)?;
-        guard(
-            self.in_play(target)
-                && !self.host_text_blanked(target)?
-                && self.behavior(target)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.after_attacked_purge_mark == Some(true))
-                }),
-            "resolveAttackDamage: purge after an attack",
-        )?;
-        for survivor in [attacker, target] {
-            guard(
-                !self.host_text_blanked(survivor)?
-                    && self.behavior(survivor)?.is_some_and(|b| {
-                        b.character
-                            .as_ref()
-                            .is_some_and(|c| c.after_surviving_attack_ability.is_some())
-                    }),
-                "resolveAttackDamage: an ability after surviving",
-            )?;
+        if self.prompt_attacked_purge(attack)? {
+            return Ok(());
         }
+        self.gain_survivor_ability(&attack.attacker)?;
+        self.gain_survivor_ability(&attack.target)?;
         let history_id = context.as_ref().and_then(|c| c.history_id.clone());
         let finished = self
             .state
@@ -1888,6 +2053,49 @@ impl Engine {
         }
     }
 
+    /// `agendaFleetAttackBonus`, `rabbleAttackBonus` and `raceFleetDamageBonus`.
+    pub(super) fn untranslated_attack_bonuses(
+        &self,
+        attacker: &CardInstance,
+        target: &CardInstance,
+    ) -> EngineResult<()> {
+        if self.def(attacker)?.primary_type == CardType::Fleet
+            && self.def(target)?.primary_type == CardType::Fleet
+        {
+            for source in controlled(&self.state.instances, &attacker.controller_seat) {
+                guard(
+                    source.zone == ZoneName::Agenda
+                        && !source.face_down
+                        && !self.host_text_blanked(source)?
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.agenda
+                                .as_ref()
+                                .is_some_and(|a| a.fleet_outgoing_against_races.is_some())
+                        }),
+                    "agendaFleetAttackBonus",
+                )?;
+            }
+        }
+        guard(
+            self.state
+                .rabble_bonuses
+                .as_ref()
+                .is_some_and(|b| !b.is_empty()),
+            "rabbleAttackBonus",
+        )?;
+        self.race_fleet_damage_guard()
+    }
+
+    /// `raceFleetDamageBonus`: only a converted enhancement grants it.
+    pub(super) fn race_fleet_damage_guard(&self) -> EngineResult<()> {
+        guard(
+            self.state.instances.values().any(|source| {
+                source.converted_card_type.is_some() && source.designated_race.is_some()
+            }),
+            "raceFleetDamageBonus",
+        )
+    }
+
     // ts: Engine.currentAttackStrengths
     fn current_attack_strengths(&self) -> EngineResult<(f64, f64)> {
         let context = self
@@ -1931,32 +2139,8 @@ impl Engine {
             + self.united_fleet_attack_bonus(attacker, target)?;
         let attacker_definition = self.def(attacker)?;
         let target_definition = self.def(target)?;
-        let fleets = attacker_definition.primary_type == CardType::Fleet
-            && target_definition.primary_type == CardType::Fleet;
-        // `agendaFleetAttackBonus` and `unitedFleetAttackBonus`
-        if fleets {
-            for source in controlled(&self.state.instances, &attacker.controller_seat) {
-                guard(
-                    source.zone == ZoneName::Agenda
-                        && !source.face_down
-                        && !self.host_text_blanked(source)?
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.agenda
-                                .as_ref()
-                                .is_some_and(|a| a.fleet_outgoing_against_races.is_some())
-                        }),
-                    "agendaFleetAttackBonus",
-                )?;
-            }
-        }
+        self.untranslated_attack_bonuses(attacker, target)?;
         outgoing += self.same_race_attack_bonus(attacker, target)?;
-        guard(
-            self.state
-                .rabble_bonuses
-                .as_ref()
-                .is_some_and(|b| !b.is_empty()),
-            "rabbleAttackBonus",
-        )?;
         for effect in self.active_host_enhancements(attacker)? {
             outgoing += effect.host_attack_outgoing_bonus.map_or(0.0, |n| n.0);
         }
@@ -2006,7 +2190,7 @@ impl Engine {
             + self.character_attack_modifier(
                 attacker,
                 Some(target),
-                Some(attack_ability),
+                Some(attack_ability.into()),
                 true,
                 true,
             )?;
@@ -2014,7 +2198,7 @@ impl Engine {
             returned += self.character_attack_modifier(
                 target,
                 Some(attacker),
-                Some(attack_ability),
+                Some(attack_ability.into()),
                 false,
                 true,
             )?;
@@ -2022,13 +2206,7 @@ impl Engine {
         if context.revenge == Some(true) {
             returned += (self.outgoing_damage(target, AbilityName::Psi)? / 2.0).ceil();
         }
-        // `raceFleetDamageBonus`: only a converted enhancement grants it.
-        guard(
-            self.state.instances.values().any(|source| {
-                source.converted_card_type.is_some() && source.designated_race.is_some()
-            }),
-            "raceFleetDamageBonus",
-        )?;
+        self.race_fleet_damage_guard()?;
         let protection = context.reaction_protection.unwrap_or(0) as f64;
         outgoing = 0f64.max(outgoing - protection);
         returned = 0f64.max(returned - protection);
@@ -2484,15 +2662,12 @@ impl Engine {
             };
             amounts.push(amount);
         }
-        let history_id = self
-            .state
-            .attack_context
-            .as_ref()
-            .and_then(|context| context.history_id.clone());
         for (proposal, amount) in batch.proposals.iter().zip(&amounts) {
             if *amount <= 0.0 {
                 continue;
             }
+            let history_id =
+                self.packet_history_id(proposal.source_id.as_deref(), &proposal.original_target_id);
             let before = self.attack_card(&proposal.recipient_id)?.normal_damage;
             self.add_attack_damage(&proposal.recipient_id, *amount)?;
             let recipient = self.attack_card(&proposal.recipient_id)?;
@@ -2522,8 +2697,33 @@ impl Engine {
                 self.rotate_for_cost(&rotation.id, &rotation.seat_id)?;
             }
         }
+        let joint = self.joint_damage();
         for (proposal, amount) in batch.proposals.iter().zip(&amounts) {
+            let id = proposal.recipient_id.as_str();
+            let ready = joint
+                && self.state.instances.get(id).is_some_and(|card| {
+                    card.entry_generation == proposal.recipient_generation
+                        && self.in_play(card)
+                        && !card.neutralized
+                });
+            let history_id =
+                self.packet_history_id(proposal.source_id.as_deref(), &proposal.original_target_id);
             self.apply_neutralization(proposal, *amount, history_id.as_deref())?;
+            if ready && self.attack_card(id)?.neutralized {
+                let hits: Vec<String> = batch
+                    .proposals
+                    .iter()
+                    .zip(&amounts)
+                    .filter(|(packet, dealt)| {
+                        packet.recipient_id == id
+                            && packet.attack == Some(true)
+                            && packet.was_attacked
+                            && **dealt > 0.0
+                    })
+                    .filter_map(|(packet, _)| packet.source_id.clone())
+                    .collect();
+                self.credit_joint_neutralization(id, &hits)?;
+            }
         }
         self.state.attack_damage_batch = None;
         let attacker = self.state.instances.get(&attack.attacker);
@@ -2534,6 +2734,9 @@ impl Engine {
             self.state.attack_context = None;
             self.note_chance(&batch.actor, true)?;
             return self.after_action(&batch.actor, true);
+        }
+        if next == AttackStage::Coordinated {
+            return self.continue_coordinated_attack();
         }
         self.resolve_attack_damage(attack, next)
     }
@@ -2762,7 +2965,9 @@ impl Engine {
             .flatten()
             .find(|history| Some(history.id.as_str()) == history_id);
         let (Some(source), Some(history)) = (source, history) else {
-            guard(source.is_some() && amount > 0.0, "agendaRoundNeutralization")?;
+            // The shared target's return damage belongs to no attack of its own.
+            let returned = self.joint_damage() && self.def(card)?.primary_type != CardType::Character;
+            guard(source.is_some() && amount > 0.0 && !returned, "agendaRoundNeutralization")?;
             return Ok(());
         };
         let attacking = source.id == history.attacker_id
@@ -2835,7 +3040,7 @@ impl Engine {
                     "attackerSeat": source.controller_seat,
                 })
             });
-        let note_history = proposal.was_attacked && attacking;
+        let note_history = proposal.was_attacked && attacking && !self.joint_damage();
         let history_id = history.id.clone();
         let was_target = card_id == history.target_id && generation == history.target_generation;
         let conflict_id = self
@@ -3607,6 +3812,8 @@ enum AttackStage {
     ReturnFromTarget,
     ReturnFromAttacker,
     Finish,
+    /// The next stage of a joint attack.
+    Coordinated,
 }
 
 impl AttackStage {
@@ -3617,7 +3824,7 @@ impl AttackStage {
             AttackDamageStage::ReturnFromTarget => Ok(Self::ReturnFromTarget),
             AttackDamageStage::ReturnFromAttacker => Ok(Self::ReturnFromAttacker),
             AttackDamageStage::Finish => Ok(Self::Finish),
-            AttackDamageStage::Coordinated => unsupported("damage-protection: coordinated batch"),
+            AttackDamageStage::Coordinated => Ok(Self::Coordinated),
         }
     }
 
@@ -3630,6 +3837,7 @@ impl AttackStage {
                 Self::ReturnFromTarget => "return-from-target",
                 Self::ReturnFromAttacker => "return-from-attacker",
                 Self::Finish => "finish",
+                Self::Coordinated => "coordinated",
             }),
         )
     }

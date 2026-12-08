@@ -1949,6 +1949,9 @@ impl Engine {
                     | "settlement-partner"
                     | "conference-outcome"
                     | "event-selection"
+                    | "coordinated-target"
+                    | "coordinated-return"
+                    | "wush-purge"
                     | "strength-participation"
                     | "civic-counterpart"
                     | "participant-tension-benefit"
@@ -2050,7 +2053,7 @@ impl Engine {
             return self.answer_political_pair(actor, pending, option_ids);
         }
         if flow == Some("council-discard") {
-            return self.answer_spirit_discard(actor, pending, option_ids);
+            return self.answer_council_discard(actor, pending, option_ids);
         }
         if flow == Some("card-play-negation") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -2207,6 +2210,9 @@ impl Engine {
         if flow == Some("resolution-package") {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("arrest-dissidents") {
                 return self.finish_arrest_dissidents_reward(actor, option_ids, pending);
+            }
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("make-angry") {
+                return self.finish_make_angry_reward(actor, option_ids, pending);
             }
             return self.finish_complete_support_reward(actor, option_ids, pending);
         }
@@ -2385,6 +2391,15 @@ impl Engine {
         match flow {
             Some("special-attack-ability") => {
                 return self.finish_special_attack_ability(actor, &option, pending);
+            }
+            Some("wush-purge") => {
+                return self.finish_attacked_purge(actor, &option, pending);
+            }
+            Some("coordinated-target") => {
+                return self.finish_coordinated_target(actor, pending, &option);
+            }
+            Some("coordinated-return") => {
+                return self.finish_coordinated_return(actor, &option);
             }
             Some("fleet-withdrawal") => {
                 return self.finish_fleet_withdrawal(actor, pending, &option);

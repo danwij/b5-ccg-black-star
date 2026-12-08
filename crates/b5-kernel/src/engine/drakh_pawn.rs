@@ -1,6 +1,8 @@
-//! The Secret Masters' generated Pawn conflict, before Pawn rewards or actions.
-use super::{Engine, content::get_behavior, error::{EngineError, EngineResult}, helpers::faction};
-use crate::model::{ABILITIES, AbilityName, CardInstance, CardType, ConflictState, PendingChoice, TurnRuleKind};
+//! The Secret Masters' generated Pawn conflict and the actions a Pawn takes.
+use super::{
+    Engine, content::get_behavior, error::{EngineError, EngineResult}, helpers::faction, sponsor_sources::RotationPurpose,
+};
+use crate::model::{ABILITIES, AbilityName, CardInstance, CardType, ConflictState, JsNumber, PawnAction, PendingChoice, TurnRuleKind};
 use serde_json::{Map, Value, json};
 
 const PAWN_CONFLICT: &str = "conflict.secret-masters-pawn";
@@ -47,6 +49,88 @@ impl Engine {
             grant.actor == actor && !grant.canceled.unwrap_or(false)
                 && grant.target_id == target.id && grant.generation == target.entry_generation
         })
+    }
+
+    // ts: Engine.pawnRotationLegal
+    pub(super) fn pawn_rotation_legal(&self, actor: &str, target: &CardInstance) -> EngineResult<bool> {
+        Ok(self.pawn_live(actor, target)
+            && !target.rotated
+            && !target.neutralized
+            && target.neutralized_at_turn != Some(self.state.turn)
+            && self.can_rotate_card(target, actor, RotationPurpose::Cost)?
+            && !self.action_banned(target, "rotate")?
+            && self.payment_spendable(faction(&self.state, actor)?)? >= self.host_rotate_influence_cost(target)?)
+    }
+
+    // ts: Engine.drakhBatchActions, the actions of one Pawn
+    pub(super) fn push_pawn_options(
+        &self, actor: &str, source: &CardInstance, options: &mut Vec<Value>,
+    ) -> EngineResult<()> {
+        let name = &self.def(source)?.name;
+        let prefix = format!("pawn-action:{}:{}", source.id, source.entry_generation);
+        options.push(json!({"id": format!("{prefix}:rotate"), "label": format!("Rotate Pawn {name} for no effect")}));
+        for conflict in &self.state.conflicts {
+            for target in self.attack_targets(source, conflict, actor)? {
+                options.push(json!({
+                    "id": format!("{prefix}:attack:{}:{}", target.id, conflict.id),
+                    "label": format!("Pawn {name} attacks {}", self.def(target)?.name),
+                }));
+            }
+        }
+        for (kind, special) in [("outside", None), ("special", Some(false)), ("granted", Some(true))] {
+            let cost = match special {
+                Some(granted) => self.special_attack_spec(source, granted)?
+                    .and_then(|spec| spec.cost).map_or(0.0, |cost| cost.0),
+                None => 0.0,
+            };
+            if self.payment_spendable(faction(&self.state, actor)?)? < cost + self.host_rotate_influence_cost(source)? {
+                continue;
+            }
+            for target in self.outside_targets_of(source, actor, special)? {
+                options.push(json!({
+                    "id": format!("{prefix}:attack:{}:{kind}", target.id),
+                    "label": format!("Pawn {name} attacks {} ({kind})", self.def(target)?.name),
+                }));
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.beginDrakhBatchAction, for a Pawn
+    pub(super) fn begin_pawn_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if !self.drakh_batch_actions(actor, false)?.iter()
+            .any(|entry| entry.get("id").and_then(Value::as_str) == Some(option))
+        {
+            return Err(EngineError::Rejected("That Drakh/Pawn action is no longer legal.".to_owned()));
+        }
+        let mut parts = option.split(':').skip(1);
+        let source = self.instance(parts.next().unwrap_or_default())?;
+        let (id, generation, controller) =
+            (source.id.clone(), source.entry_generation, source.controller_seat.clone());
+        if parts.nth(1) == Some("rotate") {
+            let cost = self.host_rotate_influence_cost(source)?;
+            if cost > 0.0 && let Some(error) = self.pay_influence(actor, cost)? {
+                return Err(EngineError::Rejected(error));
+            }
+            self.mark_rotated_for_cost(&id)?;
+            self.begin_card_action(&id, "pawn-rotate")?;
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
+        }
+        let (target, conflict) = (parts.next().unwrap_or_default(), parts.next().unwrap_or_default());
+        // A Pawn grants an action, not ownership. Native attacks retain the card's faction.
+        self.state.pawn_action = Some(PawnAction {
+            actor: actor.to_owned(), target_id: id.clone(), generation: JsNumber(generation as f64), controller,
+        });
+        self.attack_with(actor, &format!("attack:{id}:{target}:{conflict}"), None)
+    }
+
+    /// `state.pawnAction` lets the actor attack with this card.
+    pub(super) fn pawn_attack_authority(&self, actor: &str, card: &CardInstance) -> bool {
+        self.state.pawn_action.as_ref().is_some_and(|pawn| {
+            pawn.actor == actor && pawn.target_id == card.id && pawn.generation.0 == card.entry_generation as f64
+                && pawn.controller == card.controller_seat
+        }) && self.pawn_live(actor, card)
     }
 
     pub(crate) fn pawn_conflict_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
