@@ -6,6 +6,7 @@
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
 mod race_stats;
+mod discard_responses;
 mod abilities;
 mod ability_actions;
 mod action_end;
@@ -301,6 +302,8 @@ pub(crate) struct CommandContext {
     pub(crate) unstuck_transition: bool,
     /// ts: Engine.discardBatch: discards collected to settle together.
     pub(crate) discard_batch: Option<Vec<String>>,
+    /// ts: Engine.discardOrigins: the discard-response facts of the cards in the current batch.
+    pub(crate) discard_origins: Option<HashMap<String, crate::model::DiscardOrigin>>,
     /// ts: Engine.replayingCommand: the paused command being replayed with its answers.
     pub(crate) replaying_command: Option<Box<crate::model::DiscardCommandContinuation>>,
     /// ts: Engine.discardAnswerCursor: the replayed discard orders used so far.

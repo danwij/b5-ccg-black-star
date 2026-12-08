@@ -1709,6 +1709,12 @@ impl Engine {
         if flow == Some("global-paid-draw") {
             return self.finish_global_draw(actor, first, pending);
         }
+        if flow == Some("discard-response") {
+            return self.finish_discard_response(actor, pending, first);
+        }
+        if flow == Some("venlesh-prevention") {
+            return self.finish_venlesh_prevention(actor, pending, first);
+        }
         if flow == Some("pressure-hand-discard") {
             return self.finish_pressure_hand_discard(actor, pending, first);
         }

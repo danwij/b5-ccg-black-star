@@ -175,8 +175,8 @@ impl Engine {
     }
 
     // ts: Engine.withDiscardBatch
-    /// Collect the discards `operation` makes and settle them together. A board with
-    /// discard-response sources needs the discard service.
+    /// Collect the discards `operation` makes and settle them together, then queue the
+    /// discard responses their pre-discard origins allow.
     pub(crate) fn with_discard_batch<T>(
         &mut self,
         operation: impl FnOnce(&mut Self) -> EngineResult<T>,
@@ -187,70 +187,16 @@ impl Engine {
         if self.context.command_checkpoint.is_none() {
             self.reconcile_discard_ledger()?;
         }
-        for source in self.state.instances.values() {
-            if self
-                .behavior(source)?
-                .is_some_and(|behavior| behavior.discard_response.is_some())
-                && self.in_play(source)
-                && !source.face_down
-                && !self.host_text_blanked(source)?
-            {
-                return unsupported("discardService().sources");
-            }
-        }
+        // Capture pre-discard facts, so simultaneous departures retain their origins.
+        let origins = self.discard_batch_origins()?;
         self.context.discard_batch = Some(Vec::new());
+        let prior = self.context.discard_origins.replace(origins);
         let result = operation(self);
         let ids = self.context.discard_batch.take().unwrap_or_default();
+        let origins = std::mem::replace(&mut self.context.discard_origins, prior);
         let result = result?;
-        self.settle_discard_batch(&ids)?;
+        self.settle_discard_batch_with(&ids, origins.as_ref())?;
         Ok(result)
-    }
-
-    // ts: DiscardResponses.process (discard-responses.ts)
-    /// Offer queued discard responses. Outside play the queue is dropped; a saved choice resumes.
-    pub(crate) fn discard_service_process(&mut self) -> EngineResult<bool> {
-        if self.state.damage_command_continuation.is_some()
-            || self.state.discard_command_continuation.is_some()
-            || self.state.attack_damage_batch.is_some()
-        {
-            return Ok(false);
-        }
-        if matches!(
-            self.pending_flow(),
-            Some("discard-response" | "venlesh-prevention")
-        ) {
-            return Ok(true);
-        }
-        if self
-            .state
-            .discard_responses
-            .as_ref()
-            .is_some_and(|queue| !queue.is_empty())
-        {
-            if self.state.status != crate::model::Status::Playing {
-                self.state.discard_responses = Some(Vec::new());
-            } else {
-                return unsupported("discard response offers");
-            }
-        }
-        if let Some(resume) = self.state.discard_response_resume.take() {
-            match resume.pending {
-                Some(pending) => {
-                    if matches!(
-                        pending.flow(),
-                        Some("discard" | "buy" | "action" | "aftermath")
-                    ) {
-                        return unsupported("discard response resume prompt");
-                    }
-                    self.prompt(pending);
-                }
-                None => {
-                    self.state.pending = None;
-                    self.state.active_seat = resume.active_seat;
-                }
-            }
-        }
-        Ok(false)
     }
 
     /// The pump's guards before its loop: timing enhancements, settlement partners, promotion
