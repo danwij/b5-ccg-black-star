@@ -1705,6 +1705,9 @@ impl Engine {
         if flow == Some("monitored-deal-start") {
             return self.finish_monitored_opening(actor, first, pending);
         }
+        if flow == Some("surrender-negation") {
+            return self.finish_surrender_negation(actor, first, pending);
+        }
         if flow == Some("aftermath-learn") {
             return self.finish_aftermath_learn(actor, first, pending);
         }

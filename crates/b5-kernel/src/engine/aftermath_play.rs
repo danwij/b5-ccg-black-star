@@ -566,6 +566,69 @@ impl Engine {
         self.apply_ops(actor, source_id, &[doom], std::slice::from_ref(&ambassador_id))
     }
 
+    // ts: Engine.promptSurrenderNegation
+    fn prompt_surrender_negation(&mut self, actor: &str, card_id: &str, conflict_id: &str, queue: &[String]) -> EngineResult<()> {
+        let babylon = self.effective_babylon_influence()?.0;
+        let mut eligible = Vec::new();
+        for seat in queue {
+            if self.reader().effective_influence_rating(faction(&self.state, seat)?)? > babylon {
+                eligible.push(seat.clone());
+            }
+        }
+        let Some((chooser, rest)) = eligible.split_first() else {
+            let choice = CasualtyChoice { chosen: Some("allow".to_owned()), ..CasualtyChoice::default() };
+            return self.finish_aftermath_play(actor, card_id, conflict_id, &[], choice);
+        };
+        let generation = self.instance(card_id)?.entry_generation;
+        let choice = self.choice(
+            json!({
+                "chooserSeat": chooser, "kind": "list", "optional": true, "visibility": "public",
+                "prompt": "Negate Negotiated Surrender, or allow it?",
+                "publicPrompt": format!("{} may negate Negotiated Surrender.", self.name(chooser)),
+                "options": [{"id": "decline", "label": "Allow surrender"}, {"id": "negate", "label": "Negate surrender"}],
+                "min": 1, "max": 1,
+            }),
+            literal(json!({
+                "flow": "surrender-negation", "actor": actor, "sourceId": card_id, "generation": generation,
+                "conflictId": conflict_id, "queue": rest,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, surrender-negation
+    pub(crate) fn finish_surrender_negation(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let data = &pending.resume;
+        let source_id = super::zones::js_string(data.get("sourceId"))?;
+        let conflict_id = data.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let current = self.state.instances.get(&source_id)
+            .is_some_and(|source| Some(source.entry_generation) == data.get("generation").and_then(Value::as_i64))
+            && self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id)
+                .is_some_and(|conflict| self.surrender_pair(conflict).is_some());
+        if !current {
+            return rejected("That surrender changed.");
+        }
+        let player = super::zones::js_string(data.get("actor"))?;
+        match option {
+            "negate" => {
+                let rating = self.reader().effective_influence_rating(faction(&self.state, actor)?)?;
+                if rating <= self.effective_babylon_influence()?.0 {
+                    return rejected("Only a party above Babylon 5 may negate.");
+                }
+                let summary = format!("{} negates Negotiated Surrender.", self.name(actor));
+                self.log("public", &summary, None)?;
+                let choice = CasualtyChoice { chosen: Some("negated".to_owned()), ..CasualtyChoice::default() };
+                self.finish_aftermath_play(&player, &source_id, &conflict_id, &[], choice)
+            }
+            "decline" => {
+                let queue: Vec<String> = literal(data.get("queue").cloned().unwrap_or_else(|| json!([])))?;
+                self.prompt_surrender_negation(&player, &source_id, &conflict_id, &queue)
+            }
+            _ => rejected("Choose a surrender response."),
+        }
+    }
+
     // ts: Engine.finishAftermathPlay, the payment choice of a resolution change
     fn prompt_aftermath_resolution(
         &mut self,
@@ -698,7 +761,6 @@ impl Engine {
     /// The clauses of `finishAftermathPlay` that need a further choice or a special effect.
     fn aftermath_play_guards(effect: &AftermathBehavior) -> EngineResult<()> {
         guard(truthy(effect.cultural_connections), "culturalConnectionRaces")?;
-        guard(truthy(effect.war_surrender), "finishAftermathPlay: a surrender")?;
         // Rules bug 7: Focus Your Efforts and News of Defeat change the ability while they are in play
         // (`continuousAbility`, `whileSourceInPlay`), and Focus cannot raise Psi from zero (R2:p43:e3).
         guard(
@@ -780,7 +842,7 @@ impl Engine {
             ))?
             .clone();
         let behavior_id = behavior.map(|b| b.id.clone()).unwrap_or_default();
-        self.aftermath_protection(actor, targets, &effect)?;
+        self.aftermath_protection(actor, conflict_id, targets, &effect)?;
         self.aftermath_target_recheck(actor, card_id, conflict_id, targets, &effect)?;
         Self::aftermath_play_guards(&effect)?;
         if effect.ops.iter().any(|op| op.op() == "discardSupportingFleetLeadersOnePerSeat") {
@@ -852,6 +914,12 @@ impl Engine {
             {
                 return rejected("Choose current legal aftermath payments.");
             }
+        }
+        if truthy(effect.war_surrender) && choice.chosen.is_none() {
+            let pair = self.surrender_pair(self.conflict(conflict_id)?)
+                .ok_or(EngineError::Invariant("a surrender without its pair"))?;
+            let queue: Vec<String> = self.turn_order().into_iter().filter(|seat| pair.contains(seat)).collect();
+            return self.prompt_surrender_negation(actor, card_id, conflict_id, &queue);
         }
         if let Some(kind) = effect.benefit_settlement
             && self.prepare_benefit_settlement(actor, card_id, conflict_id, targets, kind, &choice)?
@@ -932,7 +1000,11 @@ impl Engine {
         self.state.next_serial += 1;
         let play_id = format!("aftermath-play-{serial}");
         let mut start = self.state.operations.len();
-        let mut ops: Vec<EffectOp> = effect.ops.clone();
+        let mut ops: Vec<EffectOp> = if truthy(effect.war_surrender) && choice.chosen.as_deref() == Some("negated") {
+            Vec::new()
+        } else {
+            effect.ops.clone()
+        };
         let benefit_op = match effect.benefit_settlement {
             Some(kind) => {
                 let payer = choice.payer.as_ref().ok_or(EngineError::Invariant("aftermathBenefit: the payer"))?;
@@ -1574,11 +1646,15 @@ impl Engine {
     fn aftermath_protection(
         &self,
         actor: &str,
+        conflict_id: &str,
         targets: &[String],
         effect: &AftermathBehavior,
     ) -> EngineResult<()> {
-        guard(truthy(effect.war_surrender), "finishAftermathPlay: a surrender")?;
-        let protected = if targets.is_empty() {
+        let protected = if truthy(effect.war_surrender) {
+            let conflict = self.conflict(conflict_id)?;
+            let pair = self.surrender_pair(conflict).ok_or(EngineError::Invariant("a surrender without its pair"))?;
+            pair.iter().any(|seat| self.aftermath_protected(seat))
+        } else if targets.is_empty() {
             self.aftermath_protected(actor)
                 && effect
                     .resolution_change
