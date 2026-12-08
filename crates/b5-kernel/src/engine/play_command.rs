@@ -2141,7 +2141,7 @@ impl Engine {
         let mut result = Ok(());
         for row in &costs {
             let purge = literal(json!({"op": "purgeMark", "mark": "conspiracy", "amount": row.amount, "exactQuantity": true}));
-            result = purge.and_then(|op| self.apply_ops(&controller, card_id, &[op], &[row.id.clone()]));
+            result = purge.and_then(|op| self.apply_ops(&controller, card_id, &[op], std::slice::from_ref(&row.id)));
             if result.is_err() {
                 break;
             }
