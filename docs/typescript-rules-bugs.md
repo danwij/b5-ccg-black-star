@@ -2,7 +2,7 @@
 
 Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expect each one there too. Mistakes that were only in Rust do not belong here.
 
-**Fixed: 1-9, 27 and 28**, on branch `rules-fixes`. **The review is paused** until the Rust port is done. Bugs 10-26 are open, and 29-32 still have to be reproduced. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
+**Fixed: 1-9, 27 and 28**, on branch `rules-fixes`. **The review is paused** until the Rust port is done. Bugs 10-26 are open, and 29-33 still have to be reproduced. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
 
 | # | Fixed in | Rust |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ The sections below describe the engine before the fixes.
 - Bugs 1-24 and questions A-D come from a review against the rulebook on 7 December 2026, at commit `be20ab42`. The code for 1, 3, 4, 5, 9 and 16 was read again separately and matches the description.
 - Bugs 25-26 and the observation come from the Rust port and its self-play games.
 - Bug 27 was found while writing the cases for bug 6, and bug 28 while fixing bug 8.
-- Possible bugs 31 and 32 were reported by the Rust port on 8 December 2026 and read again in the code at `3e0e0eac`.
+- Possible bugs 31 and 32 were reported by the Rust port on 8 December 2026 and read again in the code at `3e0e0eac`. Possible bug 33 was reported by the port the same day and read again in the code.
 
 ## How to read this
 
