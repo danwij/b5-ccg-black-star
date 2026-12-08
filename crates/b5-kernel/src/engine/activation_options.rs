@@ -1578,13 +1578,10 @@ impl Engine {
     /// `otherPlayerInfluenceCost` and the discount fields are not supported fields.
     pub(super) fn activation_cost(
         &self,
+        actor: &str,
         source: &CardInstance,
         ability: Supported<'_>,
     ) -> EngineResult<f64> {
-        guard(
-            self.continuity_kind(source)? == Some(ContinuityCardPolicy::Within),
-            "activatedInfluenceCost: a continuity card",
-        )?;
         // ts: Engine.activatedInfluenceCost, an incarnation costs its host's printed cost
         if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Incarnate) {
             return Ok(self.incarnate_host_cost(source)?.unwrap_or(9_007_199_254_740_991.0));
@@ -1601,7 +1598,25 @@ impl Engine {
             return Ok(cheapest);
         }
         let base = ability.ability.influence_cost.map_or(0.0, |cost| cost.0);
-        Ok(js::max(0.0, if sniper_activation(ability.ability) { base - 2.0 } else { base }))
+        let mut cost = if sniper_activation(ability.ability) { base - 2.0 } else { base };
+        // ts: Engine.activatedInfluenceCost, Within's Accident search: 3 less when its host rotates
+        if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Within)
+            && ability.ability.choice_id.as_deref() == Some("accident")
+        {
+            let paid = source.continuity_within_payment.as_ref().filter(|payment| {
+                payment.turn.0 == self.state.turn as f64 && payment.generation.0 == source.entry_generation as f64
+            });
+            if let Some(payment) = paid {
+                if payment.use_host {
+                    cost -= 3.0;
+                }
+            } else if let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.character_service_ready(actor, host, "within-search")?
+            {
+                cost = js::min(cost, js::max(0.0, cost - 3.0) + self.host_rotate_influence_cost(host)?);
+            }
+        }
+        Ok(js::max(0.0, cost))
     }
 
     /// `canRotateCard(card, actor)` inside the card's own quoted effect action.
@@ -3147,7 +3162,7 @@ impl Engine {
             // ts: Engine.activatedTargetLegal, the healing points the target's controller can pay
             if self.healing_influence_cost(target, 1.0)? != 0.0 {
                 use crate::model::ActivatedBehaviorHealing as Healing;
-                let reserve = self.activation_cost(source, activated)?
+                let reserve = self.activation_cost(actor, source, activated)?
                     + if ability.rotate { self.host_rotate_influence_cost(source)? } else { 0.0 };
                 let normal = (target.normal_damage as f64 - self.normal_damage_floor(target)?).max(0.0);
                 let healed = if ability.choose_normal_healing.is_some()
@@ -4556,7 +4571,7 @@ impl Engine {
         }
         let activated = supported(choice)?;
         if self.activation_spendable(actor, source)?
-            < self.activation_cost(source, activated)?
+            < self.activation_cost(actor, source, activated)?
         {
             return Ok(false);
         }
@@ -4828,7 +4843,7 @@ impl Engine {
             return Ok(None);
         };
         let checked = supported(activated)?;
-        let price = self.activation_cost(source, checked)? + self.host_rotate_influence_cost(source)?;
+        let price = self.activation_cost(actor, source, checked)? + self.host_rotate_influence_cost(source)?;
         if amount <= 0.0 {
             return Ok(None);
         }
@@ -4992,7 +5007,7 @@ impl Engine {
                 "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original")
             && let Some(ability) = activated_of(behavior)
         {
-            let cost = self.activation_cost(card, supported(ability)?)?
+            let cost = self.activation_cost(actor, card, supported(ability)?)?
                 + self.host_rotate_influence_cost(card)?;
             if let Some(fields) = option.as_object_mut() {
                 fields.insert("influenceCost".to_owned(), super::participation::number(cost)?);
@@ -5286,7 +5301,7 @@ impl Engine {
             }
             let activated = supported(ability)?;
             if self.activation_spendable(actor, card)?
-                < self.activation_cost(card, activated)?
+                < self.activation_cost(actor, card, activated)?
             {
                 return Ok(());
             }
@@ -5375,7 +5390,7 @@ impl Engine {
                 }
                 let activated = supported(choice)?;
                 if self.activation_spendable(actor, card)?
-                    < self.activation_cost(card, activated)?
+                    < self.activation_cost(actor, card, activated)?
                 {
                     continue;
                 }

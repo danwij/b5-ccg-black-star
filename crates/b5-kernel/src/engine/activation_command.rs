@@ -645,7 +645,7 @@ impl Engine {
         let mut options = Vec::new();
         for (index, (choice, supported)) in open.iter().zip(checked).enumerate() {
             if (rotated && !flag(choice.allow_rotated))
-                || spendable < self.activation_cost(card, supported)?
+                || spendable < self.activation_cost(actor, card, supported)?
                 || (flag(choice.require_crusade_pile) && !crusade)
                 || ((grouped || super::activation_options::abbut_conversion(choice))
                     && !self.activation_has_target(actor, card, choice)?)
@@ -2999,7 +2999,7 @@ fields
                 let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
                 self.sniper_target_cost(actor, self.instance(target)?)?
             } else {
-                self.activation_cost(self.instance(instance_id)?, supported)?
+                self.activation_cost(actor, self.instance(instance_id)?, supported)?
             };
             let ready_cost = if let Some(spec) = super::activation_options::sector_90_ready(activated) {
                 let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;

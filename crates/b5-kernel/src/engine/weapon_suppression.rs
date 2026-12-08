@@ -90,7 +90,7 @@ impl Engine {
         candidates: &[String],
     ) -> EngineResult<Vec<Value>> {
         let base = self.planning_world(actor)?;
-        let ability_cost = self.activation_cost(source, ability)?;
+        let ability_cost = self.activation_cost(actor, source, ability)?;
         let mut payments = Vec::new();
         if source.zone == ZoneName::Hand {
             let seat = faction(&self.state, actor)?;
