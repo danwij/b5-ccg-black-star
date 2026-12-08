@@ -84,17 +84,6 @@ impl Engine {
         }
     }
 
-    pub(super) fn milashi_participation_effect(&self, effect: &crate::model::ParticipationEffect) -> bool {
-        effect.kind == crate::model::ParticipationEffectKind::SuppressOpposition
-            && effect.source_id.as_deref().and_then(|id| self.state.instances.get(id))
-                .is_some_and(|source| source.definition_id == "owner:901")
-            && effect.source_generation.is_some() && effect.target_id.is_some()
-            && effect.generation.is_some() && effect.action_id.is_some()
-            && effect.active == Some(true) && effect.conflict_id.is_none()
-            && effect.immediate.is_none() && effect.ability.is_none()
-            && effect.trigger_action_id.is_none() && effect.consumed.is_none()
-    }
-
     /// State, conflict and board mechanisms that change strength and are not translated.
     pub(super) fn strength_scope_guard(&self, _conflict: &ConflictState) -> EngineResult<()> {
         let state = &self.state;

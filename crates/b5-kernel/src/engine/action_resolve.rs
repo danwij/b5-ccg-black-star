@@ -1287,17 +1287,7 @@ impl Engine {
     // ts: Engine.activateParticipationBans. No effect recipient is in scope when an action
     // starts, so activeParticipationEffects is this turn's effects with a live action.
     pub(crate) fn activate_participation_bans(&mut self, actor: &str) -> EngineResult<()> {
-        // shortcut: the seat's other participation effects (a global participant-entry ban in
-        // phase4-participation-controls-five, 554 R2:p76:e6) then fail participation legality;
-        // lift this stop once participation reads them as TypeScript does.
-        if self.state.participation_effects.iter().flatten().any(|effect| {
-            effect.source_seat == actor
-                && !matches!(effect.kind, crate::model::ParticipationEffectKind::BanAbility
-                    | crate::model::ParticipationEffectKind::BlockEntry | crate::model::ParticipationEffectKind::SupplyOnly)
-                && !self.milashi_participation_effect(effect)
-        }) {
-            return Err(EngineError::Unsupported("activateParticipationBans: another participation effect"));
-        }
+        // The participation and strength scope guards stop on the effect kinds they do not read yet.
         let turn = self.state.turn;
         let live: Vec<bool> = self.state.participation_effects.iter().flatten().map(|effect| {
             effect.turn == turn
