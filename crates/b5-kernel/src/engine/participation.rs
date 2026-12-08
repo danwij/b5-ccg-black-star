@@ -201,9 +201,10 @@ impl Engine {
         let state = &self.state;
         let mut effect_kind = None;
         for effect in state.participation_effects.iter().flatten() {
-            if effect.turn == state.turn && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect)
+            if effect.turn == state.turn && !sourceless_entry_ban(effect)
                 && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry
-                    | ParticipationEffectKind::SupplyOnly)
+                    | ParticipationEffectKind::SupplyOnly | ParticipationEffectKind::SuppressSupport
+                    | ParticipationEffectKind::SuppressOpposition)
             {
                 effect_kind = Some(super::sponsor_costs::js_name(&effect.kind).unwrap_or_default());
                 break;
@@ -1849,11 +1850,12 @@ impl Engine {
                 .participation_effects
                 .iter()
                 .flatten()
-                .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)
+                .any(|effect| effect.turn == turn
                     && !sourceless_entry_ban(effect)
                     && effect.kind != ParticipationEffectKind::ResolutionPsi
                     && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry
-                    | ParticipationEffectKind::SupplyOnly)),
+                    | ParticipationEffectKind::SupplyOnly | ParticipationEffectKind::SuppressSupport
+                    | ParticipationEffectKind::SuppressOpposition)),
             "participation: participation effects",
         )
     }

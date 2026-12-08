@@ -31,15 +31,6 @@ fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
 }
 
-fn treachery_support_effect(effect: &crate::model::ParticipationEffect) -> bool {
-    effect.kind == crate::model::ParticipationEffectKind::SuppressSupport
-        && effect.source_id.is_some() && effect.source_generation.is_some()
-        && effect.target_id.is_none() && effect.generation.is_none()
-        && effect.conflict_id.is_some() && effect.action_id.is_none()
-        && effect.immediate.is_none() && effect.active.is_none()
-        && effect.ability.is_none() && effect.trigger_action_id.is_none() && effect.consumed.is_none()
-}
-
 fn filled<T>(list: &Option<Vec<T>>) -> bool {
     list.as_ref().is_some_and(|entries| !entries.is_empty())
 }
@@ -117,12 +108,12 @@ impl Engine {
                 .flatten()
                 .any(|effect| effect.turn == state.turn
                     && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi
-                    && !self.milashi_participation_effect(effect)
                     && !super::participation::sourceless_entry_ban(effect)
-                    && !treachery_support_effect(effect)
                     && !matches!(effect.kind, crate::model::ParticipationEffectKind::BanAbility
                         | crate::model::ParticipationEffectKind::BlockEntry
-                        | crate::model::ParticipationEffectKind::SupplyOnly)),
+                        | crate::model::ParticipationEffectKind::SupplyOnly
+                        | crate::model::ParticipationEffectKind::SuppressSupport
+                        | crate::model::ParticipationEffectKind::SuppressOpposition)),
             "conflictStrength: participation effects",
         )?;
         guard(
@@ -213,6 +204,40 @@ impl Engine {
             )?;
         }
         Ok(())
+    }
+
+    /// The suppress-support and suppress-opposition effects that take a commitment's
+    /// contribution to 0: TypeScript's resolutionParticipantSuppressed, the Resolution
+    /// suppress-support and the immediate suppressions of `contribution`.
+    // ts: Engine.resolutionParticipantSuppressed, its suppress-opposition effect
+    fn participation_effect_suppresses(&self, commitment: &Commitment, conflict: &ConflictState) -> EngineResult<bool> {
+        let resolution = self.state.phase == PhaseName::Resolution;
+        let generation = self.state.instances.get(&commitment.instance_id).map(|card| card.entry_generation);
+        let targets = |effect: &crate::model::ParticipationEffect| {
+            effect.target_id.as_deref() == Some(commitment.instance_id.as_str()) && effect.generation == generation
+        };
+        let in_conflict = |effect: &crate::model::ParticipationEffect| effect.conflict_id.as_deref() == Some(conflict.id.as_str());
+        let listed = conflict.commitments.iter().any(|entry| std::ptr::eq(entry, commitment));
+        let suppressed = self.active_participation_effects().any(|effect| {
+            use crate::model::ParticipationEffectKind::{SuppressOpposition, SuppressSupport};
+            let opposition = resolution && commitment.role == CommitmentRole::Oppose && effect.kind == SuppressOpposition
+                && effect.conflict_id.as_deref().is_none_or(|id| id.is_empty() || id == conflict.id)
+                && targets(effect);
+            let support = resolution && commitment.role == CommitmentRole::Support && effect.kind == SuppressSupport
+                && in_conflict(effect)
+                && match effect.target_id.as_deref().filter(|id| !id.is_empty()) {
+                    Some(_) => targets(effect),
+                    None => listed && effect.source_seat == commitment.seat_id,
+                };
+            let immediate = effect.immediate == Some(true) && in_conflict(effect) && targets(effect)
+                && effect.kind == if commitment.role == CommitmentRole::Oppose { SuppressOpposition } else { SuppressSupport };
+            opposition || support || immediate
+        });
+        if suppressed {
+            guard(self.state.abandoned_sources.iter().flatten().next().is_some(),
+                "conflictStrength: a scoped participation effect")?;
+        }
+        Ok(suppressed)
     }
 
     fn momentum_suppresses(&self, conflict: &ConflictState, commitment: &Commitment) -> bool {
@@ -670,16 +695,7 @@ impl Engine {
         {
             return Ok(0.0);
         }
-        if self.state.phase == PhaseName::Resolution && commitment.role == CommitmentRole::Support
-            && conflict.commitments.iter().any(|entry| std::ptr::eq(entry, commitment))
-            && self.state.participation_effects.iter().flatten().any(|effect| {
-                treachery_support_effect(effect) && effect.turn == self.state.turn
-                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
-                    && effect.source_seat == commitment.seat_id
-            })
-        {
-            guard(self.state.abandoned_sources.iter().flatten().next().is_some(),
-                "conflictStrength: a scoped Treachery effect")?;
+        if self.participation_effect_suppresses(commitment, conflict)? {
             return Ok(0.0);
         }
         let Some(card) = self.state.instances.get(&commitment.instance_id) else {
@@ -691,18 +707,6 @@ impl Engine {
                 .entry_generation
                 .is_some_and(|generation| generation != card.entry_generation)
         {
-            return Ok(0.0);
-        }
-        if self.state.phase == PhaseName::Resolution && commitment.role == CommitmentRole::Oppose
-            && self.state.participation_effects.iter().flatten().any(|effect| {
-                effect.turn == self.state.turn && self.milashi_participation_effect(effect)
-                    && effect.target_id.as_deref() == Some(card.id.as_str())
-                    && effect.generation == Some(card.entry_generation)
-                    && action_active(&self.state, effect.action_id.as_deref())
-            })
-        {
-            guard(self.state.abandoned_sources.iter().flatten().next().is_some(),
-                "conflictStrength: a scoped Milashi effect")?;
             return Ok(0.0);
         }
         let definition = self.def(card)?;
