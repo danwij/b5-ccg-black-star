@@ -12,8 +12,8 @@ use super::{
     sponsor_costs::js_name,
 };
 use crate::model::{IdentityClass, 
-    AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance, CardInstanceLastEntryMethod,
-    CardType, MarkName, TurnRuleKind, ZoneName, js,
+    AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance, CardInstanceFleetMode,
+    CardInstanceLastEntryMethod, CardType, MarkName, PendingChoice, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -1053,7 +1053,7 @@ impl Engine {
         &mut self,
         actor: &str,
         option: &str,
-        pending: &crate::model::PendingChoice,
+        pending: &PendingChoice,
     ) -> EngineResult<()> {
         let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
         let valid = self.state.instances.get(&source_id).is_some_and(|source| {
@@ -1163,6 +1163,39 @@ impl Engine {
         resume.insert("openResponses".to_owned(), Value::Bool(false));
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the fleet-mode flow
+    pub(super) fn finish_fleet_mode(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let id = resume.get("instanceId").and_then(Value::as_str).unwrap_or_default();
+        let mode = match option {
+            "pre-attack" => Some(CardInstanceFleetMode::PreAttack),
+            "leadership" => Some(CardInstanceFleetMode::Leadership),
+            "opposition" => Some(CardInstanceFleetMode::Opposition),
+            _ => None,
+        };
+        let mut name = None;
+        if let Some(card) = self.state.instances.get(id)
+            && self.in_play(card)
+            && card.controller_seat == actor
+            && resume.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+            && self.behavior(card)?.is_some_and(|b| b.fleet.as_ref().is_some_and(|fleet| yes(fleet.sponsor_mode_choice)))
+        {
+            name = Some(self.def(card)?.name.clone());
+        }
+        let (Some(name), Some(mode)) = (name, mode) else {
+            return Err(EngineError::Rejected("That sponsored fleet entry changed.".to_owned()));
+        };
+        self.instance_mut(id)?.fleet_mode = Some(mode);
+        self.log("public", &format!("{name} selects {option}."), None)?;
+        if resume.contains_key("armsRaceOrigin") {
+            return Err(EngineError::Unsupported("promptArmsRaceResponse"));
+        }
+        if resume.get("openResponses").and_then(Value::as_bool) == Some(true) {
+            self.open_character_sponsored_responses()?;
+        }
         Ok(())
     }
 

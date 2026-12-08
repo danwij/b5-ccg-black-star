@@ -1861,6 +1861,18 @@ impl Engine {
             flow,
             Some(
                 "declare"
+                    | "attack-ability"
+                    | "attack-interruption"
+                    | "character-ability-use"
+                    | "combat-return-ability"
+                    | "conquest-response"
+                    | "fleet-mode"
+                    | "gestalt-allocation"
+                    | "mage-attack-reaction"
+                    | "ongoing-consent"
+                    | "optional-half-fleet"
+                    | "special-attack-discard"
+                    | "tension-fleet-support"
                     | "conflict-verdict-ability"
                     | "declare-psi-inspection"
                     | "civic-targets"
@@ -2273,9 +2285,6 @@ impl Engine {
             }
             return result;
         }
-        if let Some(result) = self.answer_attack_choice(actor, pending, option_ids) {
-            return result;
-        }
         if flow == Some("conscript-entry") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_conscript_entry(actor, pending, option);
@@ -2343,6 +2352,9 @@ impl Engine {
         }
         if self.ongoing_consent(actor, pending, option_ids)? {
             return Ok(());
+        }
+        if let Some(result) = self.answer_attack_choice(actor, pending, option_ids) {
+            return result;
         }
         if flow == Some("united-fleet") {
             return self.finish_united_fleet(actor, pending, option_ids);
@@ -2565,6 +2577,9 @@ impl Engine {
         }
         if flow == Some("jacob-version") {
             return self.finish_jacob_search(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("fleet-mode") {
+            return self.finish_fleet_mode(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("tualakh-ability") {
             return self.finish_tualakh_ability(pending, option_ids.first().map_or("", String::as_str));
