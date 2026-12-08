@@ -1817,15 +1817,7 @@ impl Engine {
         let turn = self.state.turn;
         self.reconcile_source_allowances()?;
         self.agenda_victory_home_allowances()?;
-        if self
-            .state
-            .action_controls
-            .iter()
-            .flatten()
-            .any(|control| control.turn == turn)
-        {
-            return unsupported("action controls");
-        }
+        self.reconcile_action_controls()?;
         self.pump_live_board_discards()?;
         self.end_sustained_abilities()?;
         self.pump_neutralized_location_removals()?;
