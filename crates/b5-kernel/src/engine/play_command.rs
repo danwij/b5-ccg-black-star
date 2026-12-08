@@ -449,7 +449,10 @@ impl Engine {
             let card_id = card.id.clone();
             return self.prompt_event_selection(actor, &card_id, None);
         }
-        guard(set(event.choose_species), "beginPlay: a species choice")?;
+        if set(event.choose_species) {
+            let card_id = card.id.clone();
+            return self.prompt_species(actor, &card_id);
+        }
         let card_id = card.id.clone();
         match event.target {
             EventBehaviorTarget::ReversibleEvent => self.play_reversal_target(actor, &card_id),
@@ -1281,7 +1284,14 @@ impl Engine {
         } else {
             guard(event.conflict_control.is_some(), "conflictControlTargetLegal")?;
         }
-        guard(set(event.choose_species), "finishPlay: a species choice")?;
+        if set(event.choose_species)
+            && !self
+                .non_aligned_species()
+                .iter()
+                .any(|name| target_id == Some(format!("species:{name}").as_str()))
+        {
+            return rejected("Choose a Non-Aligned species.");
+        }
         if set(event.pushed_to_war) {
             let legal = match target_id {
                 Some(id) => self.pushed_war_legal(actor, &self.target_seat(&[id], actor))?,
@@ -4539,6 +4549,74 @@ impl Engine {
             "op": "dealDamage", "amount": damage.saturating_add(1).div_euclid(2), "attack": false,
         }))?;
         self.apply_ops(actor, source_id, &[op], &[attacker])
+    }
+
+    // ts: Engine.beginPlayWithBudgetQuote, its chooseSpecies prompt
+    fn prompt_species(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+        let options: Vec<Value> = self
+            .non_aligned_species()
+            .into_iter()
+            .map(|name| json!({"id": format!("species:{name}"), "label": name}))
+            .collect();
+        let generation = self.instance(card_id)?.entry_generation;
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "target", "optional": false, "visibility": "public",
+                "prompt": "Choose a Non-Aligned species.",
+                "publicPrompt": format!("{} is choosing a Non-Aligned species.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            literal(json!({"flow": "target", "instanceId": card_id, "mode": "event", "sourceGeneration": generation}))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.canRotateCard(card, actor, "effect")
+    /// A foreign character takes its controller's cost checks; a foreign fleet or location the
+    /// shared forced-rotation checks.
+    fn can_rotate_for_effect_by(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        if card.controller_seat == actor {
+            return self.can_rotate_card_for_effect(card);
+        }
+        if self.def(card)?.primary_type == CardType::Character {
+            return self.can_rotate_card_for_cost(card);
+        }
+        self.can_effect_rotate_fleet(actor, card)
+    }
+
+    // ts: Engine.applyOps, the rotateSpecies op
+    pub(crate) fn rotate_species(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
+        let species = targets
+            .first()
+            .map(|target| target.strip_prefix("species:").unwrap_or(target))
+            .unwrap_or_default()
+            .to_owned();
+        if !self.non_aligned_species().contains(&species.as_str()) {
+            return rejected("Choose a Non-Aligned species.");
+        }
+        let mut recipients = Vec::new();
+        for target in self.state.instances.values() {
+            if self.in_play(target) && self.is_species_member(target, &species)? {
+                recipients.push(target.id.clone());
+            }
+        }
+        for id in recipients {
+            let target = self.instance(&id)?;
+            if target.rotated || target.neutralized || !self.can_rotate_for_effect_by(actor, target)? {
+                continue;
+            }
+            if self.effect_application_allows(&id)? {
+                self.rotate_location_for_effect(&id, actor)?;
+            }
+            let target = self.instance(&id)?;
+            self.record_benefit(json!({
+                "kind": "forcedRotation", "seatId": target.controller_seat, "amount": 1,
+                "targetInstanceId": id, "targetEntryGeneration": target.entry_generation,
+                "effectSequence": target.rotation_sequence, "effectTurn": self.state.turn,
+            }))?;
+        }
+        Ok(())
     }
 
     // ts: Engine.finishPlayWithBudgetQuote, its chooseParticipantRole prompt
