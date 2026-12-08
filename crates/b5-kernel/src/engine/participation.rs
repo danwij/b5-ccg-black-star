@@ -231,10 +231,6 @@ impl Engine {
             filled(&state.abandoned_sources),
             "participation: abandoned sources",
         )?;
-        guard(
-            self.foreign_seat_frame(),
-            "participation: foreign character frames",
-        )?;
         for card in state.instances.values() {
             if !self.in_play(card) {
                 continue;
