@@ -54,7 +54,7 @@ fn unsupported<T>(message: impl Into<String>) -> Step<T> {
 /// Probe methods that answer with card IDs where the TypeScript method returns the cards, as
 /// `tools/kernel-parity/shadow-probes.ts` maps them: (method, field). An empty field means the
 /// list's elements are the cards; otherwise that field of each element (or of the one object) is.
-const CARD_ID_RESULTS: [(&str, &str); 16] = [
+const CARD_ID_RESULTS: [(&str, &str); 17] = [
     ("sponsorshipSponsors", ""),
     ("ordinaryEventTargets", ""),
     ("recurringLocationTargets", ""),
@@ -69,6 +69,7 @@ const CARD_ID_RESULTS: [(&str, &str); 16] = [
     ("targetsFor", ""),
     ("alternatePricingPlans", "card"),
     ("copiedEventPayment", "source"),
+    ("omenDirectValues", "source"),
     ("settlementEntries", ""),
     ("resolutionAftermathPayers", ""),
 ];
@@ -639,6 +640,8 @@ struct Run<'s> {
     live_source_actions: HashMap<String, (String, String)>,
     /// Live resolutionParticipantEntries results write through to the conflict's commitments: (slot, conflict ID).
     live_entries: HashMap<String, (String, String)>,
+    /// Live `hand` results write through to the cards of their slot; reads stay as they were bound.
+    live_hands: HashMap<String, String>,
     /// Bindings of a live `getBehavior`: TypeScript shares the catalog object, a copy here cannot.
     live_behaviors: HashSet<String>,
     saved: HashMap<String, Value>,
@@ -654,11 +657,13 @@ impl Run<'_> {
         self.live_conflicts.remove(&name);
         self.live_source_actions.remove(&name);
         self.live_entries.remove(&name);
+        self.live_hands.remove(&name);
         self.bindings.insert(name, value);
     }
 
     fn detach_live_conflicts(&mut self, slot_name: &str) -> Step<()> {
         self.live_entries.retain(|_, (slot, _)| slot != slot_name);
+        self.live_hands.retain(|_, slot| slot != slot_name);
         let names: Vec<_> = self.live_conflicts.iter()
             .filter(|(_, (slot, _))| slot == slot_name)
             .map(|(name, _)| name.clone())
@@ -1069,6 +1074,14 @@ impl Run<'_> {
                         action.get("id").and_then(Value::as_str) == Some(id.as_str())
                     }))
                     .ok_or_else(|| Stop::Unsupported(format!("live beginCardAction binding {root} left its creating slot")))?
+            } else if let Some(slot_name) = self.live_hands.get(name) {
+                let Some((segment, fields)) = rest.split_first() else {
+                    return unsupported(format!("writing the live hand {root}"));
+                };
+                let id = self.bindings.get(name).and_then(|cards| descend(cards, segment)?.get("id")?.as_str());
+                rest = fields;
+                id.and_then(|id| self.slots.get_mut(slot_name)?.state.get_mut("instances")?.get_mut(id))
+                    .ok_or_else(|| Stop::Failed(format!("no card at {segment} in {}", parts.join("."))))?
             } else if let Some((slot_name, id)) = self.live_entries.get(name) {
                 let Some((segment, fields)) = rest.split_first() else {
                     return unsupported(format!("writing the live entry list {root}"));
@@ -2590,7 +2603,20 @@ impl Run<'_> {
             }
         }
         let throws = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?;
-        let outcome = probe::call(&self.engine()?, function, &given);
+        // These read only their arguments, so a case can call them before it has an engine: any state will do.
+        let plain = ["deckKnowledgeFor", "drawPairProbabilities", "firstEligibleProbabilities", "remainingDeckKnowledge"];
+        let engine = if self.slots.is_empty() && plain.contains(&function) {
+            let base = self.shared.base("action/human-narn.json").map_err(|error| Stop::Failed(error.to_string()))?;
+            let content = match &self.shared.reference_content {
+                Some(content) => content.clone(),
+                None => Arc::new(Content::from_catalog(&self.shared.reference).map_err(|error| Stop::Failed(error.to_string()))?),
+            };
+            self.shared.reference_content.get_or_insert(content.clone());
+            Engine::new(typed_state(base.get("state").unwrap_or(&Value::Null))?, content)
+        } else {
+            self.engine()?
+        };
+        let outcome = probe::call(&engine, function, &given);
         let result = match (outcome, throws) {
             (Ok(_), Some(pattern)) => {
                 self.expectations.push((index, Some(format!("expected {function} to throw /{}/, it returned", as_text(&pattern)))));
@@ -3063,6 +3089,9 @@ impl Run<'_> {
                     {
                         self.live_entries.insert(name.to_owned(), (self.current.clone(), id.to_owned()));
                     }
+                    if method == "hand" && step.get("live") == Some(&Value::Bool(true)) {
+                        self.live_hands.insert(name.to_owned(), self.current.clone());
+                    }
                     if let Some(id) = live_id {
                         self.live_conflicts.insert(name.to_owned(), (self.current.clone(), id));
                     }
@@ -3383,7 +3412,7 @@ fn run_file(shared: &mut Shared, name: &str, case: &Value, mut targets: Option<&
             continue;
         }
         let mut run = Run {
-            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_entries: HashMap::new(), live_behaviors: HashSet::new(),
+            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_entries: HashMap::new(), live_hands: HashMap::new(), live_behaviors: HashSet::new(),
             saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
         };
         let mut stop = None;

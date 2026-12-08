@@ -372,13 +372,21 @@ impl Engine {
         self.capture_public_state_from(recipient, &self.project(recipient)?)
     }
 
-    /// The packet from a view already projected; only its visible cards are read.
+    /// The packet from a view this state projected for `recipient`; another seat's or an older view is refused.
     pub fn capture_public_state_from(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
         self.read_cache.enter(|| self.scoped_capture(recipient, view))
     }
 
     fn scoped_capture(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
         let state = &self.state;
+        if view.get("recipient").and_then(Value::as_str) != Some(recipient)
+            || view.get("version").and_then(Value::as_i64) != Some(state.version)
+            || view.pointer("/manifest/manifestHash").and_then(Value::as_str) != Some(state.manifest.manifest_hash.as_str())
+            || view.pointer("/pending/decisionId").and_then(Value::as_str)
+                != state.pending.as_ref().map(|pending| pending.decision_id.as_str())
+        {
+            return reject("Stale or incompatible native reconstruction view.");
+        }
         if !state.factions.iter().any(|seat| seat.seat_id == recipient) {
             return reject("Unknown reconstruction recipient.");
         }
@@ -695,6 +703,16 @@ mod tests {
         let kept: OperationRecord = read_reconstruction(operation(json!("inst-3")))?;
         assert_eq!(kept.source_instance_id.as_deref(), Some("inst-3"));
         Ok(())
+    }
+
+    #[test]
+    fn an_unreviewed_card_field_is_refused() {
+        // The typed state cannot hold such a field, so no case reaches this check.
+        let copied = Redactor::default().copy(&json!({"unreviewed": "not-approved"}), "CardInstance");
+        assert!(
+            matches!(&copied, Err(EngineError::Rejected(message)) if message == "Unreviewed public field at CardInstance.unreviewed."),
+            "{copied:?}"
+        );
     }
 
     #[test]
