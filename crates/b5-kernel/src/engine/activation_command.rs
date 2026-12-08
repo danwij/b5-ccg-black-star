@@ -256,6 +256,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "addConflictSupport" && super::activation_options::aide_support(ability))
                 && !(name == "loseInfluence" && super::activation_options::kullenbrak_event_gain(ability))
                 && !(name == "skipNextReady" && ability.supplied_participation == Some(true))
+                && !matches!(name, "joinUsConflict" | "ignoreFateAwaits")
                 && !(name == "readyAction" && (super::activation_options::sector_90_ready(ability).is_some()
                     || super::activation_options::repeating_lasers_ready(ability).is_some()
                     || super::activation_options::katai_ready(ability).is_some()
@@ -871,6 +872,7 @@ fields
                     || (key == "requireFactionEnhancement"
                         && super::activation_options::looking_ahead_inspection(ability))
                     || key == "suppliedParticipation"
+                    || key == "joinUsConflict"
                     || (key == "multiConflictParticipation" && super::activation_options::cynthia_participation(ability))
                     || (key == "negateFreeTradeChaos" && super::activation_options::free_trade_negation(ability))
                     || (key == "withdrawHostConflictType" && super::activation_options::deception_withdrawal(ability))

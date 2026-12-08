@@ -2090,6 +2090,63 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.joinUsTarget
+    pub(crate) fn join_us_target(&self, actor: &str, source: &CardInstance, target: &CardInstance) -> EngineResult<bool> {
+        Ok(target.id != source.id
+            && target.zone == ZoneName::Agenda
+            && !target.face_down
+            && !self.effect_untargetable(target)?
+            && !self.agenda_conflict_blocked(&source.id)?
+            && self.active_turn_rules(crate::model::TurnRuleKind::NoConflicts).is_empty()
+            && self.isa_declaration_allowed(actor, "psi", "conflict.come-join-us", Some(&target.controller_seat), Some(&target.id))?)
+    }
+
+    // ts: Engine.applyOps, joinUsConflict
+    pub(crate) fn apply_join_us_conflict(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let target = targets.first().and_then(|id| self.state.instances.get(id));
+        let legal = match target {
+            Some(target) => self.join_us_target(actor, source, target)?,
+            None => false,
+        };
+        let Some(target) = target.filter(|_| legal) else {
+            return rejected("Choose another visible agenda in play.");
+        };
+        let (target_id, target_generation, target_seat) =
+            (target.id.clone(), target.entry_generation, target.controller_seat.clone());
+        let generated = self.conflict_source(source)?;
+        let partial: Map<String, Value> = literal(json!({
+            "origin": "agenda", "generatedSource": generated, "cardInstanceId": null, "initiatorSeat": actor,
+            "type": "psi", "alternateOppositionAbilities": ["intrigue"], "behaviorId": "conflict.come-join-us",
+            "status": "initiated", "faceDown": false, "resolveFirst": false, "rewardMargin": null, "multiSide": false,
+            "war": false, "automaticOpposition": 0,
+        }))?;
+        let id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&id)?;
+        conflict.target_card_id = Some(target_id);
+        conflict.target_card_generation = Some(target_generation);
+        conflict.target_faction_seat = Some(target_seat);
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, ignoreFateAwaits
+    pub(crate) fn apply_ignore_fate_awaits(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let fate = self.behavior(source)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.fate_awaits == Some(true)));
+        if !fate || !self.in_play(source) || self.host_text_blanked(source)? {
+            return rejected("Fate Awaits is no longer active.");
+        }
+        let ignore = crate::model::FateIgnores {
+            source_id: source.id.clone(),
+            generation: source.entry_generation,
+            actor: actor.to_owned(),
+            turn: self.state.turn,
+            action_id: self.ongoing_action_id(source_id)?,
+        };
+        self.state.fate_ignores.get_or_insert_with(Vec::new).push(ignore);
+        Ok(())
+    }
+
     // ts: Engine.reactionOperation, nexus
     fn continuity_nexus(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let target = targets.first().and_then(|id| self.state.instances.get(id));
