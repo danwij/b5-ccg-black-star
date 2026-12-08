@@ -966,11 +966,6 @@ impl Engine {
                 } else {
                     crate::model::ConflictStateStatus::Canceled
                 };
-                if (!discard && receipt.card_id.is_some())
-                    || receipt.negated.iter().flatten().next().is_some()
-                {
-                    return Err(EngineError::Unsupported("reverseBenefit: another conflict control"));
-                }
                 let restorable = receipt.card_id.as_deref().is_some_and(|id| {
                     self.state.instances.get(id).is_some_and(|card| {
                         card.zone == ZoneName::Discard && Some(card.entry_generation) == receipt.generation
@@ -986,10 +981,13 @@ impl Engine {
                     conflict.status = receipt.status;
                     conflict.control_revision = Some(receipt.revision.checked_add(1)
                         .ok_or(EngineError::Invariant("a conflict control revision overflowed"))?);
-                    if let Some((id, zone)) = receipt.card_id.as_deref().zip(receipt.zone) {
+                    if let Some((id, zone)) = receipt.card_id.as_deref().zip(receipt.zone)
+                        && self.state.instances.contains_key(id)
+                    {
                         self.move_zone(id, zone)?;
                         self.instance_mut(id)?.face_down = false;
                     }
+                    self.restore_negated_initiation(receipt.negated.as_deref().unwrap_or_default())?;
                 }
             }
             OperationKind::EntryPolicy => {
@@ -1547,6 +1545,55 @@ impl Engine {
 
     // ts: Engine.reverseBenefit, the record kinds that cancel or remove one rule or grant
     /// Returns false for a kind this port does not translate.
+    /// TS reverseBenefit conflictControl: restore the initiation effects This Was a Mistake negated.
+    fn restore_negated_initiation(
+        &mut self, negated: &[crate::model::ConflictStateInitiationOperations],
+    ) -> EngineResult<()> {
+        use crate::model::ConflictStateInitiationOperations as Effect;
+        for effect in negated {
+            match effect {
+                Effect::Mark(mark) => {
+                    if let Some(card) = self.state.instances.get_mut(&mark.target_id)
+                        .filter(|card| card.entry_generation == mark.generation)
+                    {
+                        let current = super::declare_choices::mark_value(&card.marks, mark.mark).unwrap_or(0);
+                        set_mark(&mut card.marks, mark.mark, current + mark.amount);
+                    }
+                }
+                Effect::Tension(tension) => {
+                    let before = self.state.tensions.get(&tension.key).copied().unwrap_or(2);
+                    let after = self.set_tension(&tension.key, (before + tension.amount) as f64, None)?;
+                    self.record_tension_change(&tension.key, (after - before) as f64)?;
+                }
+                Effect::War(war) => {
+                    if !self.state.relations.iter().any(|relation| relation.id == war.relation_id) {
+                        self.state.relations.push(crate::model::Relations {
+                            question_source_id: None, id: war.relation_id.clone(), kind: "war".to_owned(),
+                            parties: war.parties.clone(), during_civil_war: Some(war.during_civil_war.unwrap_or(false)),
+                            civil_war_races_at_creation: Some(war.civil_war_races_at_creation.clone().unwrap_or_default()),
+                            treaty: None, rating_bonus: None,
+                        });
+                    }
+                }
+                Effect::Babylon(babylon) => {
+                    self.state.babylon5_influence = (self.state.babylon5_influence + babylon.amount).max(0);
+                }
+                Effect::CivilWar(civil) => {
+                    if !self.state.civil_war_races.contains(&civil.race) {
+                        self.state.civil_war_races.push(civil.race.clone());
+                    }
+                }
+                Effect::Unrest(unrest) => {
+                    let before = faction(&self.state, &unrest.seat_id)?.unrest;
+                    self.set_unrest(&unrest.seat_id, (before + unrest.amount) as f64, "", &unrest.seat_id)?;
+                    let after = faction(&self.state, &unrest.seat_id)?.unrest;
+                    self.record_unrest_change(&unrest.seat_id, after - before)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn reverse_benefit_record(&mut self, op: &OperationRecord, grant: Option<&str>) -> EngineResult<bool> {
         use crate::model::{ActionBans, CommitmentRole, ConflictStateStatus, DeckOrHand, JsNumber};
         let turn = self.state.turn;

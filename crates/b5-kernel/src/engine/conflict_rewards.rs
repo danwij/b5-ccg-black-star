@@ -4174,12 +4174,16 @@ impl Engine {
         let id = card.id.clone();
         let revision = conflict.control_revision.unwrap_or(0).checked_add(1)
             .ok_or(EngineError::Invariant("a conflict control revision overflowed"))?;
-        let receipt = json!({
+        let mut receipt = json!({
             "id": target, "revision": revision, "turn": self.state.turn, "status": conflict.status,
             "target": conflict.target_faction_seat, "afterTarget": conflict.target_faction_seat,
             "mode": "discard-empty", "cardId": id, "generation": card.entry_generation,
-            "zone": card.zone, "negated": [],
+            "zone": card.zone,
         });
+        let negated = self.negate_initiation_operations(actor, source, target)?;
+        if let Some(receipt) = receipt.as_object_mut() {
+            receipt.insert("negated".to_owned(), negated);
+        }
         self.move_zone(&id, ZoneName::Discard)?;
         self.instance_mut(&id)?.face_down = false;
         let conflict = self.conflict_mut(target)?;
@@ -4191,19 +4195,78 @@ impl Engine {
         }))
     }
 
+    /// The discard-empty part of TS controlConflict: undo the conflict's recorded initiation effects.
+    fn negate_initiation_operations(&mut self, actor: &str, source: &str, target: &str) -> EngineResult<Value> {
+        use crate::model::ConflictStateInitiationOperations as Effect;
+        let effects = self.conflict(target)?.initiation_operations.clone().unwrap_or_default();
+        let civil_start = effects.iter().find_map(|effect| match effect {
+            Effect::CivilWar(start) => Some(start.race.clone()),
+            _ => None,
+        });
+        let civil_still_active = civil_start.is_none_or(|race| {
+            self.state.civil_war_races.contains(&race) && effects.iter().any(|effect| matches!(effect,
+                Effect::War(war) if self.state.relations.iter().any(|relation| relation.id == war.relation_id)))
+        });
+        let mut negated = Vec::new();
+        for effect in effects {
+            if !civil_still_active && matches!(effect, Effect::CivilWar(_) | Effect::War(_) | Effect::Unrest(_)) {
+                continue;
+            }
+            match effect {
+                Effect::Mark(mut mark) => {
+                    let Some(card) = self.state.instances.get(&mark.target_id)
+                        .filter(|card| card.entry_generation == mark.generation) else { continue };
+                    let current = super::declare_choices::mark_value(&card.marks, mark.mark).unwrap_or(0);
+                    let amount = mark.amount.min(current);
+                    let marks = &mut self.instance_mut(&mark.target_id)?.marks;
+                    super::declare_choices::set_mark(marks, mark.mark, current - amount);
+                    mark.amount = amount;
+                    negated.push(Effect::Mark(mark));
+                }
+                Effect::Tension(mut tension) => {
+                    let before = self.state.tensions.get(&tension.key).copied().unwrap_or(2);
+                    let after = self.set_tension(&tension.key, (before - tension.amount) as f64, None)?;
+                    self.record_tension_change(&tension.key, (after - before) as f64)?;
+                    tension.amount = before - after;
+                    negated.push(Effect::Tension(tension));
+                }
+                Effect::War(war) => {
+                    if self.state.relations.iter().any(|relation| relation.id == war.relation_id) {
+                        self.state.relations.retain(|relation| relation.id != war.relation_id);
+                        negated.push(Effect::War(war));
+                    }
+                }
+                Effect::Babylon(babylon) => {
+                    self.state.babylon5_influence = (self.state.babylon5_influence - babylon.amount).max(0);
+                    negated.push(Effect::Babylon(babylon));
+                }
+                Effect::CivilWar(civil) => {
+                    if self.state.civil_war_races.contains(&civil.race) {
+                        self.state.civil_war_races.retain(|race| *race != civil.race);
+                        negated.push(Effect::CivilWar(civil));
+                    }
+                }
+                Effect::Unrest(mut unrest) => {
+                    let before = faction(&self.state, &unrest.seat_id)?.unrest;
+                    self.set_unrest(&unrest.seat_id, (before - unrest.amount) as f64, source, actor)?;
+                    let after = faction(&self.state, &unrest.seat_id)?.unrest;
+                    self.record_unrest_change(&unrest.seat_id, after - before)?;
+                    unrest.amount = before - after;
+                    negated.push(Effect::Unrest(unrest));
+                }
+            }
+        }
+        serde_json::to_value(negated)
+            .map_err(|error| EngineError::InvalidContent(format!("initiation operations: {error}")))
+    }
+
     fn apply_conflict_control_cancel(
         &mut self,
         actor: &str,
         source: &str,
         targets: &[String],
     ) -> EngineResult<()> {
-        let behavior = self.behavior(self.instance(source)?)?;
-        let control = match behavior.as_ref().map(|behavior| behavior.id.as_str()) {
-            Some("event.too-predictable") => crate::model::EventBehaviorConflictControl::GeneratedCancel,
-            Some("event.you-didnt-mean-that") => crate::model::EventBehaviorConflictControl::EmptyMutualPeace,
-            Some("event.a-dying-people") => crate::model::EventBehaviorConflictControl::EarlyRacialCancel,
-            _ => return Err(EngineError::Unsupported("controlConflict: another cancellation")),
-        };
+        let control = self.source_conflict_control(source)?;
         let target = targets.first().ok_or_else(|| EngineError::Rejected("That conflict changed.".to_owned()))?;
         let conflict = self.conflict(target)?;
         if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
