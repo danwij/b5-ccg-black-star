@@ -3402,9 +3402,8 @@ impl Engine {
                 if marks <= 0.0 {
                     continue;
                 }
-                self.fate_awaits_guard()?;
                 let price = (marks / 2.0).ceil();
-                if self.simple_purgeable_total(host, Destiny)? >= price {
+                if self.purge_payment_available(actor, Destiny, price, &[host])? {
                     let price = number_to_string(price);
                     let definition = self.def(source)?;
                     let name = &definition.name;

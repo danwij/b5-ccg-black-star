@@ -3000,9 +3000,11 @@ fields
         // ts: Engine.finishActivate, the payment of purgeFactionMarkCost
         let mut mark_payment: Vec<String> = Vec::new();
         if let Some(cost) = super::activation_options::generic_mark_cost(activated) {
+            // ts: `requiredPurgeAmount(actor, mark, amount)`, which Fate Awaits doubles.
+            let amount = super::helpers::safe_integer(self.required_purge(actor, cost.amount as f64)?, "a mark cost")?;
             let holders = self.mark_cost_holders(actor, cost.mark)?;
             let available: i64 = holders.iter().map(|(_, count)| count).sum();
-            if self.purge_mark_blocked(cost.mark)? || (available as f64) < cost.amount as f64 {
+            if self.purge_mark_blocked(cost.mark)? || available < amount {
                 return rejected("Not enough removable marks for this action.");
             }
             let name = serde_json::to_value(cost.mark)
@@ -3023,9 +3025,9 @@ fields
                 let target_generation = target_id.and_then(|id| self.state.instances.get(id)).map(|card| card.entry_generation);
                 let choice = self.choice(json!({
                     "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
-                    "prompt": format!("Choose {} {name} marks to purge.", cost.amount),
+                    "prompt": format!("Choose {} {name} marks to purge.", amount),
                     "publicPrompt": format!("{} is choosing mark payment.", self.name(actor)),
-                    "options": options, "min": cost.amount, "max": cost.amount,
+                    "options": options, "min": amount, "max": amount,
                 }), super::helpers::literal(json!({
                     "flow": "activated-mark-payment", "choiceId": activated.choice_id, "sourceId": instance_id,
                     "generation": generation, "targetId": target_id, "targetGeneration": target_generation,
@@ -3035,7 +3037,7 @@ fields
                 return Ok(());
             };
             mark_payment = selected.split(',').map(str::to_owned).collect();
-            if mark_payment.len() as f64 != cost.amount as f64
+            if i64::try_from(mark_payment.len()).map_or(true, |len| len != amount)
                 || mark_payment.iter().any(|id| !holders.iter().any(|(holder, _)| holder.id == *id))
                 || holders.iter().any(|(holder, count)| {
                     i64::try_from(mark_payment.iter().filter(|id| **id == holder.id).count()).map_or(true, |held| held > *count)
