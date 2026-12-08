@@ -1368,7 +1368,7 @@ impl Engine {
                 {
                     continue;
                 }
-                if self.context.entry_promotion_heart_identity.as_deref()
+                if self.context.entry_promotion_heart_identity.borrow().as_deref()
                     == Some(definition.identity_key.as_str())
                     && other.identity_key == definition.identity_key
                 {
@@ -2398,8 +2398,10 @@ impl Engine {
         {
             return Ok(false);
         }
-        if event.is_some_and(|e| e.entry_promotion_event.is_some()) {
-            return unsupported("entryPromotionEventCandidates");
+        if event.is_some_and(|e| e.entry_promotion_event.is_some())
+            && self.entry_promotion_event_candidates(actor, card, false)?.is_empty()
+        {
+            return Ok(false);
         }
         if !self.round_event_legal(actor, card)? || !self.round_play_allowed(actor, card)? {
             return Ok(false);
@@ -4073,5 +4075,215 @@ impl Engine {
             .unwrap_or(f64::INFINITY);
         Ok(ordinary_reserved <= ordinary
             && amount + ordinary_reserved <= (ordinary + budget).min(limit))
+    }
+}
+
+/// One Change of Heart or Defector entry: the replaced or copied target, the incoming character
+/// in hand, Change of Heart's sponsor and the entry price.
+#[derive(Debug, Clone)]
+pub(crate) struct EntryPromotionCandidate {
+    pub(crate) id: String,
+    pub(crate) target: (String, i64),
+    pub(crate) incoming: (String, i64),
+    pub(crate) sponsor: Option<(String, i64)>,
+    pub(crate) cost: f64,
+}
+
+impl Engine {
+    // ts: Engine.entryPromotionHeartScope
+    fn entry_promotion_heart_scope<T>(
+        &self,
+        incoming: &CardInstance,
+        run: impl FnOnce(&Self) -> EngineResult<T>,
+    ) -> EngineResult<T> {
+        let key = self.def(incoming)?.identity_key.clone();
+        let old = self.context.entry_promotion_heart_identity.replace(Some(key));
+        let result = run(self);
+        self.context.entry_promotion_heart_identity.replace(old);
+        result
+    }
+
+    // ts: Engine.entryPromotionDefectorAllowed
+    fn entry_promotion_defector_allowed(
+        &self,
+        actor: &str,
+        target: &CardInstance,
+        incoming: &CardInstance,
+    ) -> EngineResult<bool> {
+        let seat = faction(&self.state, actor)?;
+        let Some(race) = self
+            .behavior(target)?
+            .and_then(|b| b.character.as_ref()?.disaffected_sponsor_race.clone())
+        else {
+            return Ok(false);
+        };
+        let incoming_def = self.def(incoming)?;
+        Ok(target.controller_seat == actor
+            && self.in_play(target)
+            && self.zone_seat(incoming) == actor
+            && incoming.zone == ZoneName::Hand
+            && incoming_def.primary_type == CardType::Character
+            && self.def(target)?.printed_cost.is_some()
+            && incoming_def.printed_cost.is_some()
+            && !incoming_def.undefined_influence_cost.unwrap_or(false)
+            && self.loyal_to(incoming, Some(&race))?
+            && !(self.promotion_restriction(incoming)? && !self.promotion_permission(incoming)?)
+            && self.can_sponsor(seat, incoming, false, true)?
+            // ts: Engine.replacementIdentityAllows, without moving the target
+            && self.identity_allows_without(&incoming_def, None, Some(&target.id))?)
+    }
+
+    // ts: Engine.entryPromotionEntryPrice
+    pub(crate) fn entry_promotion_entry_price(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target: &CardInstance,
+        incoming: &CardInstance,
+    ) -> EngineResult<f64> {
+        let seat = faction(&self.state, actor)?;
+        let kind = self.behavior(source)?.and_then(|b| b.event.as_ref()?.entry_promotion_event);
+        let incoming_def = self.def(incoming)?;
+        let price = if kind == Some(crate::model::EventBehaviorEntryPromotionEvent::Heart) {
+            (1.5 * self.loyalty_substituted_cost(seat, &incoming_def, false)?).ceil()
+        } else {
+            let printed = incoming_def.printed_cost.unwrap_or(0) - self.def(target)?.printed_cost.unwrap_or(0);
+            (printed.max(0) as f64) + self.shadow_card_surcharge(seat, &incoming_def)?
+        };
+        Ok(price + self.aid_entry_fee(actor, &incoming_def, None)? + self.agenda_round_fee(actor)?)
+    }
+
+    // ts: Engine.entryPromotionEventCandidates
+    pub(crate) fn entry_promotion_event_candidates(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        event_paid: bool,
+    ) -> EngineResult<Vec<EntryPromotionCandidate>> {
+        use crate::model::EventBehaviorEntryPromotionEvent as Kind;
+        let seat = faction(&self.state, actor)?;
+        let kind = self.behavior(source)?.and_then(|b| b.event.as_ref()?.entry_promotion_event);
+        let mut out = Vec::new();
+        for incoming in self.hand(actor)? {
+            let incoming_def = self.def(incoming)?;
+            if incoming_def.primary_type != CardType::Character
+                || incoming_def.printed_cost.is_none()
+                || incoming_def.undefined_influence_cost.unwrap_or(false)
+            {
+                continue;
+            }
+            for target in self.state.instances.values() {
+                let legal = match kind {
+                    Some(Kind::Defector) => self.entry_promotion_defector_allowed(actor, target, incoming)?,
+                    Some(Kind::Heart) => {
+                        target.zone == ZoneName::Support
+                            && target.controller_seat != actor
+                            && self.def(target)?.identity_key == incoming_def.identity_key
+                            && incoming_def.identity_class == IdentityClass::Limited
+                            && self.loyal_to(incoming, Some(&seat.race))?
+                            && self.entry_promotion_heart_scope(incoming, |engine| {
+                                engine.can_sponsor(seat, incoming, false, true)
+                            })?
+                    }
+                    None => false,
+                };
+                if !legal {
+                    continue;
+                }
+                let cost = self.entry_promotion_entry_price(actor, source, target, incoming)?;
+                let event_cost = if event_paid { 0.0 } else { self.event_influence_cost(actor, source, None)? };
+                let mut unquoted = seat.clone();
+                unquoted.reaction_budget_quote = None;
+                let ordinary = self.payment_spendable(&unquoted)?;
+                let budget = self.reaction_card_budget(actor, Some(incoming))?;
+                let mut quoted = seat.clone();
+                quoted.reaction_budget_quote = Some(crate::model::FactionStateReactionBudgetQuote {
+                    card_id: incoming.id.clone(),
+                    amount: js::JsNumber(budget),
+                    active: true,
+                });
+                let total = self.payment_spendable(&quoted)?;
+                let sponsors: Vec<Option<&CardInstance>> = if kind == Some(Kind::Heart) {
+                    self.sponsorship_sponsors(seat, incoming)?.into_iter().map(Some).collect()
+                } else {
+                    vec![None]
+                };
+                for sponsor in sponsors {
+                    let rotation = match sponsor {
+                        Some(sponsor) => self.host_rotate_influence_cost(sponsor)?,
+                        None => 0.0,
+                    };
+                    if ordinary >= event_cost + rotation && total >= event_cost + rotation + cost {
+                        out.push(EntryPromotionCandidate {
+                            id: format!(
+                                "{}|{}|{}",
+                                target.id,
+                                incoming.id,
+                                sponsor.map_or("replace", |s| s.id.as_str())
+                            ),
+                            target: (target.id.clone(), target.entry_generation),
+                            incoming: (incoming.id.clone(), incoming.entry_generation),
+                            sponsor: sponsor.map(|s| (s.id.clone(), s.entry_generation)),
+                            cost,
+                        });
+                    }
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.entryPromotionPrepareEvent
+    pub(crate) fn entry_promotion_prepare_event(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+    ) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let choices = self.entry_promotion_event_candidates(actor, source, false)?;
+        if choices.is_empty() {
+            return Err(EngineError::Rejected(
+                "There is no eligible affordable character entry.".to_owned(),
+            ));
+        }
+        let generation = source.entry_generation;
+        let rows: Vec<Value> = choices
+            .iter()
+            .map(|c| json!([c.id, c.target.1, c.incoming.1, js::JsNumber(c.cost)]))
+            .collect();
+        let mut options = Vec::new();
+        for c in &choices {
+            let incoming = self.def(self.instance(&c.incoming.0)?)?.name.clone();
+            let sponsor = match c.sponsor.as_ref() {
+                Some((id, _)) => format!("; rotate {}", self.def(self.instance(id)?)?.name),
+                None => String::new(),
+            };
+            options.push(json!({
+                "id": c.id,
+                "label": format!("{incoming}: apply {}{sponsor}", js::number_to_string(c.cost)),
+            }));
+        }
+        let parts = vec![json!(generation), Value::Array(rows)];
+        let Some(id) =
+            self.continuity_rule_decision(actor, source_id, "entry-promotion-event", parts, options, true)?
+        else {
+            return Ok(());
+        };
+        let chosen = choices
+            .into_iter()
+            .find(|c| c.id == id)
+            .ok_or(EngineError::Invariant("entryPromotionPrepareEvent: the chosen entry"))?;
+        let (sponsor_id, sponsor_generation) = chosen.sponsor.map_or((None, None), |(id, g)| (Some(id), Some(g)));
+        self.instance_mut(source_id)?.entry_promotion_choice =
+            Some(Box::new(crate::model::CardInstanceEntryPromotionChoice {
+                generation,
+                target_id: chosen.target.0,
+                target_generation: chosen.target.1,
+                incoming_id: chosen.incoming.0,
+                incoming_generation: chosen.incoming.1,
+                sponsor_id,
+                sponsor_generation,
+            }));
+        Ok(())
     }
 }

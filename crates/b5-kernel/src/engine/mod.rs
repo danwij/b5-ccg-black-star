@@ -379,7 +379,7 @@ pub(crate) struct CommandContext {
     /// ts: Engine.loyaltySponsorTarget: the card a loyalty sponsorship is replacing.
     pub(crate) loyalty_sponsor_target: RefCell<Option<IdGeneration>>,
     /// ts: Engine.entryPromotionHeartIdentity: the identity a Heart promotion is entering.
-    pub(crate) entry_promotion_heart_identity: Option<String>,
+    pub(crate) entry_promotion_heart_identity: RefCell<Option<String>>,
     /// ts: Engine.aidQuotedFees: the aid entry fee last quoted per `actor:definition`. TypeScript
     /// keeps it for the engine's lifetime and writes it from quotes, so a cell under `&self`.
     pub(crate) aid_quoted_fees: RefCell<HashMap<String, f64>>,

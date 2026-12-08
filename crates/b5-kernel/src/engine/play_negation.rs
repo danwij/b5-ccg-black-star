@@ -121,7 +121,7 @@ impl Engine {
         if self.def(card)?.irrevocable.unwrap_or(false) || event.irrevocable.unwrap_or(false) {
             return Ok(false);
         }
-        let targets: Vec<String> = match card.event_treatment_targets.as_ref() {
+        let mut targets: Vec<String> = match card.event_treatment_targets.as_ref() {
             Some(entries) => entries.iter().map(|entry| entry.id.clone()).collect(),
             None => declared
                 .target_id
@@ -136,12 +136,27 @@ impl Engine {
                 .into_iter()
                 .collect(),
         };
+        let promotion = card
+            .entry_promotion_choice
+            .as_ref()
+            .filter(|_| event.entry_promotion_event.is_some());
+        if let Some(choice) = promotion
+            && !targets.contains(&choice.target_id)
+        {
+            targets.push(choice.target_id.clone());
+        }
         let args = declared_args(&declared);
         let generation = card.entry_generation;
         let mut references = JsRecord::new();
         references.insert(card_id.to_owned(), generation)?;
         for arg in &args {
             self.collect_references(arg, &mut references)?;
+        }
+        if let Some(choice) = promotion {
+            let ids = [Some(&choice.target_id), Some(&choice.incoming_id), choice.sponsor_id.as_ref()];
+            for id in ids.into_iter().flatten() {
+                self.collect_references(&json!(id), &mut references)?;
+            }
         }
         let faction_targets = if event.target == EventBehaviorTarget::Faction {
             self.declared_play_targets(&targets)
@@ -361,7 +376,45 @@ impl Engine {
             copy.influence_rating -= 2;
             reconcile_restricted_influence(&mut copy);
         }
-        // `entryPromotionHeart` events are refused before they are declared.
+        let heart = self
+            .state
+            .instances
+            .get(&frame.source_id)
+            .filter(|_| frame.actor == actor)
+            .and_then(|declared| Some((declared, declared.entry_promotion_choice.as_deref()?)));
+        if let Some((declared, heart)) = heart
+            && self.behavior(declared)?.and_then(|b| b.event.as_ref()?.entry_promotion_event)
+                == Some(crate::model::EventBehaviorEntryPromotionEvent::Heart)
+        {
+            let incoming = self.state.instances.get(&heart.incoming_id)
+                .filter(|card| card.entry_generation == heart.incoming_generation);
+            let target = self.state.instances.get(&heart.target_id)
+                .filter(|card| card.entry_generation == heart.target_generation);
+            let sponsor = heart.sponsor_id.as_ref().and_then(|id| self.state.instances.get(id))
+                .filter(|card| Some(card.entry_generation) == heart.sponsor_generation);
+            let (Some(incoming), Some(target), Some(sponsor)) = (incoming, target, sponsor) else {
+                return Ok(-1.0);
+            };
+            let amount = self.entry_promotion_entry_price(actor, declared, target, incoming)?;
+            let restricted = js::min(amount, self.reaction_card_budget(actor, Some(incoming))?);
+            if copy
+                .continuity_application
+                .as_ref()
+                .and_then(|row| row.limit.map(|limit| (limit - row.applied).max(0) as f64))
+                .is_some_and(|room| amount > room)
+            {
+                return Ok(-1.0);
+            }
+            if apply_influence(&mut copy, amount - restricted)?.is_some() {
+                return Ok(-1.0);
+            }
+            if let Some(application) = copy.continuity_application.as_mut() {
+                application.applied += whole(restricted)?;
+            }
+            if apply_influence(&mut copy, self.host_rotate_influence_cost(sponsor)?)?.is_some() {
+                return Ok(-1.0);
+            }
+        }
         // ts: Engine.roundSneakReserved
         let reserved = self
             .state

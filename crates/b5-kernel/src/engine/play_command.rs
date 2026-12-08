@@ -412,7 +412,15 @@ impl Engine {
         if event.remaining_tactics.is_some() && !self.remaining_tactics_event_allowed(actor, card)? {
             return rejected("This event has no legal current use.");
         }
-        guard(event.entry_promotion_event.is_some(), "entryPromotionPrepareEvent")?;
+        if event.entry_promotion_event.is_some() {
+            self.entry_promotion_prepare_event(actor, instance_id)?;
+        }
+        // The prepared choice is stored on the card: read it again.
+        let card = self.must_control_hand(actor, instance_id)?;
+        let full = self.behavior(card)?;
+        let Some(event) = full.as_ref().and_then(|b| b.event.as_ref()) else {
+            return rejected("That card is not an event.");
+        };
         if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism)
             && card.event_treatment_targets.is_none()
         {
