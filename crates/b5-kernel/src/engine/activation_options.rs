@@ -1625,6 +1625,161 @@ impl Engine {
         self.rotation_allowed(card, actor, super::sponsor_sources::RotationPurpose::Cost)
     }
 
+    // ts: Engine.agendaVictoryActionLegal
+    /// None for a source that is not a feast, onslaught or search-home agenda.
+    pub(crate) fn agenda_victory_action_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target: Option<&CardInstance>,
+    ) -> EngineResult<Option<bool>> {
+        Ok(match self.continuity_kind(source)? {
+            Some(ContinuityCardPolicy::Feast) => Some(!self.agenda_victory_feast_pairs()?.is_empty()),
+            Some(ContinuityCardPolicy::Onslaught) => Some(
+                self.agenda_victory_ready_military(actor)? >= 50.0
+                    && !self.agenda_conflict_blocked(&source.id)?
+                    && !self.no_conflicts_rule()
+                    && self.isa_declaration_allowed(actor, "military", "conflict.onslaught", None, None)?
+                    && self.agenda_victory_standstill_allowed(actor)?,
+            ),
+            Some(ContinuityCardPolicy::SearchHome) => Some(self.agenda_victory_home_legal(actor, source, target)?),
+            _ => None,
+        })
+    }
+
+    // ts: Engine.agendaVictoryFeastPairs
+    /// The (from, to) seat pairs that may declare war, one per political tension key.
+    pub(crate) fn agenda_victory_feast_pairs(&self) -> EngineResult<Vec<(String, String)>> {
+        let mut out = Vec::new();
+        let mut seen = Vec::new();
+        for from in active_factions(&self.state) {
+            for to in active_factions(&self.state) {
+                if from.seat_id == to.seat_id
+                    || from.drakh
+                    || to.drakh
+                    || self.tension_toward_seat(&from.seat_id, &to.seat_id)? < 5.0
+                    || self.war_enemy_seats(&from.seat_id).contains(&to.seat_id.as_str())
+                {
+                    continue;
+                }
+                let key = super::sponsor_costs::tension_key(&self.political_race(from), &self.political_race(to));
+                if seen.contains(&key) {
+                    continue;
+                }
+                seen.push(key);
+                out.push((from.seat_id.clone(), to.seat_id.clone()));
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.agendaVictoryStandstillAllowed
+    pub(crate) fn agenda_victory_standstill_allowed(&self, actor: &str) -> EngineResult<bool> {
+        let Some(ambassador) = self.ambassador_card(faction(&self.state, actor)?) else {
+            return Ok(true);
+        };
+        let mut gated = false;
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() == Some(ambassador.id.as_str())
+                && !card.neutralized
+                && self.in_play(card)
+                && self.behavior(card)?.is_some_and(|behavior| behavior.aftermath.as_ref()
+                    .is_some_and(|aftermath| aftermath.host_faction_must_rotate_ic_to_initiate == Some(true)))
+            {
+                gated = true;
+                break;
+            }
+        }
+        if !gated {
+            return Ok(true);
+        }
+        for card in controlled(&self.state.instances, actor) {
+            if card.zone == ZoneName::InnerCircle
+                && !card.rotated
+                && !card.neutralized
+                && self.def(card)?.primary_type == CardType::Character
+                && self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Cost)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.agendaVictoryHomeLegal
+    pub(crate) fn agenda_victory_home_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target: Option<&CardInstance>,
+    ) -> EngineResult<bool> {
+        let Some(target) = target else { return Ok(false) };
+        if !self.in_play(target)
+            || (target.face_down && !target.neutralized)
+            || !self.is_homeworld(target)?
+            || self.effect_untargetable(target)?
+            || !self.round_control_allowed(actor, target)?
+            || !self.flagship_control_allowed(target, actor)?
+        {
+            return Ok(false);
+        }
+        if self.state.instances.values().any(|card| {
+            self.in_play(card)
+                && card.controller_seat == actor
+                && card.agenda_victory_home.iter().flatten().any(|grant| {
+                    grant.actor == actor && grant.generation == card.entry_generation
+                })
+        }) {
+            return Ok(false);
+        }
+        let definition = self.def(target)?;
+        let military = self.reader().effective_printed_ability(target, &definition, AbilityName::Military)?;
+        if (source.chaos as f64) < military {
+            return Ok(false);
+        }
+        let seat = faction(&self.state, actor)?;
+        for mark in [MarkName::Shadow, MarkName::Vorlon] {
+            if !(self.mark_compatible(seat, mark)?
+                || self.mark_total(target, mark)? == 0.0
+                || !self.purge_mark_blocked(mark)?)
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.politicsColonyTarget
+    pub(crate) fn politics_colony_target(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.in_play(target)
+            || target.face_down
+            || target.controller_seat == actor
+            || self.def(target)?.primary_type != CardType::Location
+            || self.effect_untargetable(target)?
+            || self.agenda_conflict_blocked(&source.id)?
+            || self.no_conflicts_rule()
+        {
+            return Ok(false);
+        }
+        let behavior = super::content::get_behavior(Some("conflict.telepath-colony"))?;
+        let Some(spec) = behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref()) else {
+            return Err(EngineError::InvalidContent("conflict.telepath-colony has no conflict behavior".to_owned()));
+        };
+        Ok(self.reviewed_conflict_target_legal(actor, spec, &target.id)?
+            && self.isa_declaration_allowed(
+                actor,
+                "diplomacy",
+                "conflict.telepath-colony",
+                Some(&target.controller_seat),
+                Some(&target.id),
+            )?)
+    }
+
     // ts: Engine.isaAdmissionAllowed
     pub(super) fn isa_admission_allowed(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
         Ok(self.in_play(source)
@@ -2329,18 +2484,18 @@ impl Engine {
             }
         }
         let continuity = self.continuity_kind(source)?;
-        guard(
-            matches!(
-                continuity,
-                Some(
-                    ContinuityCardPolicy::Feast
-                        | ContinuityCardPolicy::Onslaught
-                        | ContinuityCardPolicy::SearchHome
-                        | ContinuityCardPolicy::Colony
-                )
-            ),
-            "activatedTargetLegal: a continuity card",
-        )?;
+        if self.agenda_victory_action_legal(actor, source, target)? == Some(false) {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, a colony agenda needs a legal location target
+        if continuity == Some(ContinuityCardPolicy::Colony)
+            && !match target {
+                Some(target) => self.politics_colony_target(actor, source, target)?,
+                None => false,
+            }
+        {
+            return Ok(false);
+        }
         // ts: Engine.activatedTargetLegal, an incarnation needs a priced host in play
         if continuity == Some(ContinuityCardPolicy::Incarnate) && self.incarnate_host_cost(source)?.is_none() {
             return Ok(false);

@@ -1649,7 +1649,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaConflictBlocked
-    fn agenda_conflict_blocked(&self, source_id: &str) -> EngineResult<bool> {
+    pub(super) fn agenda_conflict_blocked(&self, source_id: &str) -> EngineResult<bool> {
         for aftermath in self.state.instances.values() {
             if aftermath.attached_to.as_deref() != Some(source_id)
                 || !self.in_play(aftermath)
