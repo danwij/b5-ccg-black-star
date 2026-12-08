@@ -1833,10 +1833,11 @@ impl Engine {
         if self.finish_copied_event_choice(actor)? {
             return Ok(());
         }
-        self.after_action_sources_guard()?;
+        self.recurring_thirdspace_guard()?;
         if self.state.status == Status::Finished {
             return Ok(());
         }
+        self.trade_windfall_gains()?;
         if self.prompt_queued_holo(&json!({"kind": "action", "actor": actor, "substantive": substantive}))? {
             return Ok(());
         }
@@ -2035,23 +2036,37 @@ impl Engine {
         self.after_action(action_actor, substantive)
     }
 
-    fn after_action_sources_guard(&self) -> EngineResult<()> {
-        self.recurring_thirdspace_guard()?;
-        let mut monopoly = false;
-        for card in self.state.instances.values() {
-            if !self.in_play(card) {
-                continue;
+    // ts: Engine.afterAction, Trade Windfall
+    /// Each Monopoly enhancement entered before a Trade Windfall that does not target its player
+    /// gains its controller 2 once per play.
+    fn trade_windfall_gains(&mut self) -> EngineResult<()> {
+        let plays: Vec<(String, String, i64, bool)> = self.state.event_plays.iter()
+            .filter(|play| self.content.definition(&play.definition_id).is_some_and(|definition| definition.name == "Trade Windfall"))
+            .map(|play| (play.id.clone(), play.player_seat.clone(), play.sequence, play.reversed))
+            .collect();
+        for (play_id, player, sequence, reversed) in plays {
+            let key = format!("windfall:{play_id}");
+            let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+            for id in ids {
+                let source = self.instance(&id)?;
+                let counter = |name: &str| source.effect_counters.as_ref().and_then(|counters| counters.get(name)).map(|value| *value as f64);
+                if !self.in_play(source)
+                    || source.converted_card_type != Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement)
+                    || self.ongoing_kind(source)? != Some(OngoingCardPolicy::Monopoly)
+                    || self.faction_enhancement_targets(source)?.contains(&player)
+                    || counter(&key).is_some_and(js::truthy_number)
+                    || (sequence as f64) < counter("monopolySequence").unwrap_or(js::MAX_SAFE_INTEGER)
+                {
+                    continue;
+                }
+                let live = !reversed && !source.face_down && !source.neutralized && !self.host_text_blanked(source)?;
+                let controller = source.controller_seat.clone();
+                self.instance_mut(&id)?.effect_counters.get_or_insert_default().insert(key.clone(), 1)?;
+                if live {
+                    self.gain_from_source(&id, &controller, 2.0)?;
+                }
             }
-            monopoly |= self.ongoing_kind(card)? == Some(OngoingCardPolicy::Monopoly);
         }
-        guard(
-            monopoly
-                && self.state.event_plays.iter().any(|play| {
-                    self.content
-                        .definition(&play.definition_id)
-                        .is_some_and(|definition| definition.name == "Trade Windfall")
-                }),
-            "afterAction: Trade Windfall",
-        )
+        Ok(())
     }
 }
