@@ -1066,8 +1066,7 @@ impl Engine {
             return Ok(None);
         }
         if let Some(tactic) = event.participant_tactic {
-            guard(tactic != crate::model::ParticipantTacticKind::Cost, "prepareParticipantTactic")?;
-            if self.prepare_at_any_cost(actor, card_id)? {
+            if self.prepare_participant_tactic(actor, card_id, tactic)? {
                 return Ok(None);
             }
         }

@@ -2521,13 +2521,10 @@ impl Engine {
                 }
             }
         }
-        if let Some(tactic) = behavior.participant_tactic {
-            if tactic != crate::model::ParticipantTacticKind::Cost {
-                return unsupported("participantTacticPlans");
-            }
-            if self.at_any_cost_plans(actor)?.is_empty() {
-                return Ok(false);
-            }
+        if let Some(tactic) = behavior.participant_tactic
+            && self.participant_tactic_plans(actor, tactic)?.is_empty()
+        {
+            return Ok(false);
         }
         if let Some(kind) = behavior.conflict_modifier {
             let mut legal_target = false;

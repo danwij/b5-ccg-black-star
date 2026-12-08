@@ -1725,6 +1725,7 @@ impl Engine {
                     | "printed-conflict-target"
                     | "requested-agenda-target"
                     | "participant-tactic-target"
+                    | "participant-tactic-ability"
                     | "conflict-modifier-payment"
                     | "queued-holo-payment"
                     | "crusade-pile"
@@ -2557,7 +2558,7 @@ impl Engine {
         if flow == Some("conflict-modifier-payment") {
             return self.finish_holo_payment(actor, &option, pending);
         }
-        if flow == Some("participant-tactic-target") {
+        if matches!(flow, Some("participant-tactic-target" | "participant-tactic-ability")) {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_at_any_cost(actor, pending, option);
         }

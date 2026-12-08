@@ -330,6 +330,11 @@ impl Engine {
         self.after_participation(actor, &card.id, index, role, ability, supplying, silent)
     }
 
+    /// `participate(actor, option, undefined, permission, undefined, false, true)`: a silent directed join.
+    pub(super) fn participate_silently(&mut self, actor: &str, option: &str, ability: Chosen) -> EngineResult<()> {
+        self.participate_with(actor, option, Some(ability), &Map::new(), None, false, true)
+    }
+
     pub(super) fn commit_resolution_join(
         &mut self, actor: &str, action: &str, ability: Chosen,
     ) -> EngineResult<()> {
@@ -623,7 +628,7 @@ impl Engine {
     }
 
     /// `requestMediaPermission`: only a source that grants it asks the initiator.
-    fn media_permission_guard(&self, actor: &str, conflict: &ConflictState) -> EngineResult<()> {
+    pub(super) fn media_permission_guard(&self, actor: &str, conflict: &ConflictState) -> EngineResult<()> {
         if actor == conflict.initiator_seat {
             return Ok(());
         }
