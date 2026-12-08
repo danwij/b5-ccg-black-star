@@ -1507,10 +1507,11 @@ impl Engine {
         {
             return Ok(None);
         }
-        guard(
-            set(event.require_conflict_target_character),
-            "finishPlay: the event-target-conflict prompt",
-        )?;
+        if set(event.require_conflict_target_character)
+            && !self.conflict_target_character_stage(actor, card_id, target_id, choices)?
+        {
+            return Ok(None);
+        }
         if set(event.sortie) && self.prompt_sortie_conflict(actor, card_id, target_id)? {
             return Ok(None);
         }
@@ -5858,7 +5859,80 @@ impl Engine {
         }
     }
 
-    // ts: the "event-target-conflict" flow of Engine.resolveOptionNative, without a rotation cost
+    // ts: Engine.finishPlay, the requireConflictTargetCharacter conflict prompt
+    /// False after prompting for the conflict.
+    fn conflict_target_character_stage(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        target_id: Option<&str>,
+        choices: &PlayChoices,
+    ) -> EngineResult<bool> {
+        // ts: Engine.targetConflicts
+        let target = target_id.and_then(|id| self.state.instances.get(id));
+        let conflicts: Vec<&crate::model::ConflictState> = match target {
+            Some(target) => self.state.conflicts.iter().filter(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.target_card_id.as_deref() == Some(target.id.as_str())
+                    && conflict.target_card_generation.is_none_or(|generation| generation == target.entry_generation)
+            }).collect(),
+            None => Vec::new(),
+        };
+        let Some(target) = target.filter(|_| !conflicts.is_empty()) else {
+            return rejected("Choose a current conflict target character.");
+        };
+        if let Some(selected) = choices.selected_conflict_id.as_deref().filter(|id| !id.is_empty()) {
+            if !conflicts.iter().any(|conflict| conflict.id == selected) {
+                return rejected("That conflict no longer targets the character.");
+            }
+            return Ok(true);
+        }
+        let card = self.instance(card_id)?;
+        let rotation = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty());
+        let tactics = self.participation_tactic_previews(actor, card, target_id, rotation, None)?;
+        let mut options = Vec::with_capacity(conflicts.len());
+        for conflict in &conflicts {
+            let named = conflict.card_instance_id.as_deref().filter(|id| !id.is_empty() && !conflict.face_down);
+            let title = match named {
+                Some(id) => self.def(self.instance(id)?)?.name.clone(),
+                None => conflict.r#type.clone(),
+            };
+            let mut option = Map::new();
+            option.insert("id".to_owned(), json!(conflict.id));
+            if let Some(quotes) = &tactics {
+                let mine: Vec<Value> = quotes.iter()
+                    .filter(|quote| quote.get("conflictId").and_then(Value::as_str) == Some(conflict.id.as_str()))
+                    .cloned().collect();
+                option.insert("participationTactics".to_owned(), Value::Array(mine));
+            }
+            option.insert("label".to_owned(), json!(format!("{title} ({})", self.name(&conflict.initiator_seat))));
+            options.push(Value::Object(option));
+        }
+        let mut resume = Map::from_iter([
+            ("flow".to_owned(), json!("event-target-conflict")),
+            ("instanceId".to_owned(), json!(card_id)),
+            ("sourceGeneration".to_owned(), json!(card.entry_generation)),
+            ("targetId".to_owned(), json!(target.id)),
+            ("targetGeneration".to_owned(), json!(target.entry_generation)),
+        ]);
+        if let Some(rotation) = choices.rotation_cost_id.as_deref() {
+            resume.insert("rotationCostId".to_owned(), json!(rotation));
+            if let Some(payer) = self.state.instances.get(rotation).filter(|_| !rotation.is_empty()) {
+                resume.insert("rotationGeneration".to_owned(), json!(payer.entry_generation));
+            }
+        }
+        let partial = json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose which conflict prevents further participation.",
+            "publicPrompt": format!("{} is choosing a conflict.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(false)
+    }
+
+    // ts: the "event-target-conflict" flow of Engine.resolveOptionNative
     pub(crate) fn finish_event_target_conflict(
         &mut self,
         actor: &str,
@@ -5869,18 +5943,23 @@ impl Engine {
         let string = |field| pending.resume.get(field).and_then(Value::as_str);
         let source = self.instance(string("instanceId").ok_or_else(changed)?)?;
         let target = self.instance(string("targetId").ok_or_else(changed)?)?;
-        if pending.resume.get("rotationCostId").is_some_and(|v| !v.is_null())
-            || Some(source.entry_generation) != pending.resume.get("sourceGeneration").and_then(Value::as_i64)
+        let rotation = string("rotationCostId").filter(|id| !id.is_empty());
+        let payer = rotation.and_then(|id| self.state.instances.get(id));
+        if Some(source.entry_generation) != pending.resume.get("sourceGeneration").and_then(Value::as_i64)
             || Some(target.entry_generation) != pending.resume.get("targetGeneration").and_then(Value::as_i64)
+            || rotation.is_some() && payer.is_none_or(|payer| {
+                Some(payer.entry_generation) != pending.resume.get("rotationGeneration").and_then(Value::as_i64)
+            })
         {
             return Err(changed());
         }
         let (source_id, target_id) = (source.id.clone(), target.id.clone());
+        let rotation_cost_id = payer.map(|payer| payer.id.clone());
         self.finish_play_with(
             actor,
             &source_id,
             Some(&target_id),
-            &PlayChoices { selected_conflict_id: Some(option.to_owned()), ..PlayChoices::default() },
+            &PlayChoices { selected_conflict_id: Some(option.to_owned()), rotation_cost_id, ..PlayChoices::default() },
         )
     }
 }
