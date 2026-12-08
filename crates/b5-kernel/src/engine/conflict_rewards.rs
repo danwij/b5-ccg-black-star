@@ -3327,17 +3327,6 @@ impl Engine {
         self.record_benefit(record)
     }
 
-    // ts: Engine.ignoreFirstAttackPoints
-    pub(super) fn ignore_first_attack_points(&self, card: &CardInstance, amount: f64) -> EngineResult<f64> {
-        let ignored = if self.host_text_blanked(card)? {
-            0.0
-        } else {
-            self.behavior(card)?.and_then(|behavior| behavior.fleet.as_ref()?.ignore_attack_damage_points)
-                .map_or(0.0, |points| points.0)
-        };
-        Ok(0f64.max(amount - ignored))
-    }
-
     // ts: Engine.applyApplicableOps, dealDamage
     fn deal_effect_damage(
         &mut self,
