@@ -951,7 +951,7 @@ impl Engine {
         Ok(states)
     }
 
-    // ts: the sever and surrender kinds of the warDiplomacy op of Engine.applyOps
+    // ts: the sever and surrender kinds of the warDiplomacy op of Engine.applyOps (the caller dispatches the others)
     pub(super) fn apply_war_diplomacy(&mut self, actor: &str, source_id: &str, kind: &str) -> EngineResult<()> {
         let id = self.context.conflict_reward_context_id.as_deref()
             .or(self.state.resolving_conflict_id.as_deref())
@@ -986,9 +986,6 @@ impl Engine {
             let choice = self.choice(partial, resume)?;
             self.prompt(choice);
             return Ok(());
-        }
-        if kind != "surrender" {
-            return Err(EngineError::Unsupported("applyOps: warDiplomacy"));
         }
         let [first, second] = self.surrender_pair(conflict).ok_or_else(no_pair)?;
         let won = conflict.won == Some(true);

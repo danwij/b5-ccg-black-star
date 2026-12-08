@@ -2136,6 +2136,7 @@ impl Engine {
                     | "inspection-hand-top"
                     | "host-tool-choice"
                     | "filter"
+                    | "destined-filter"
                     | "consumed-choice"
                     | "resolution-service"
                     | "rangers-transfer"
@@ -2940,6 +2941,7 @@ impl Engine {
                 return self.finish_shadow_assault_win(actor, &option, pending);
             }
             Some("filter") => return self.answer_aftermath_filter(pending, &option),
+            Some("destined-filter") => return self.answer_destined_filter(pending, &option),
             Some("enhancement-highest-ability") => {
                 return self.answer_enhancement_ability(actor, pending, &option);
             }

@@ -108,7 +108,6 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "stealInitiatorNonInfluenceBenefits" => "applyOps: stealInitiatorNonInfluenceBenefits",
         "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",
         "initiatorPowerBonusRotatingMedia" => "applyOps: initiatorPowerBonusRotatingMedia",
-        "transferInfluence" => "applyOps: transferInfluence",
         _ => return EngineError::unsupported_named("applyOps: another reward op", op),
     })
 }
@@ -1918,11 +1917,11 @@ impl Engine {
                     continue;
                 }
                 if value.get("kind").and_then(Value::as_str) == Some("cease-fire") {
-                    self.apply_cease_fire(actor, source_id)?;
+                    self.apply_cease_fire(actor)?;
                     continue;
                 }
                 if value.get("kind").and_then(Value::as_str) == Some("war-cost") {
-                    self.apply_war_protesters(actor, source_id)?;
+                    self.apply_war_protesters(actor)?;
                     continue;
                 }
                 if let Some(kind @ ("sever" | "surrender")) = value.get("kind").and_then(Value::as_str) {
@@ -2289,6 +2288,7 @@ impl Engine {
                             || kind == "gainInfluenceIfRatingBelow"
                             || kind == "loseInfluence"
                             || kind == "transferInfluenceFromTarget"
+                            || kind == "transferInfluence"
                             || kind == "adjustUnrest"
                             || kind == "gainBabylonInfluence"
                             || kind == "loseBabylonInfluence"
@@ -2327,9 +2327,13 @@ impl Engine {
                             || kind == "neutralizeTarget"
                             || kind == "neutralizeWithSevereFromMarks"
                             || kind == "grantTrait"
-                            || (kind == "temporaryMark"
-                                && value.get("mark").and_then(Value::as_str) == Some("strife")
-                                && value.get("amount").and_then(Value::as_f64) == Some(1.0))
+                            || kind == "temporaryMark"
+                            || kind == "neutralizeAttackerIfReady"
+                            || (kind == "recoveryService"
+                                && matches!(value.get("kind").and_then(Value::as_str), Some("starfire" | "oblivion")))
+                            || kind == "freeTrade"
+                            || kind == "replaceLimited"
+                            || kind == "takeConflictTargetFromDiscardToSupportIfMarginGeCost"
                             || kind == "neutralizeReversibly"
                             || kind == "demoteReversibly"
                             || kind == "takeControl"
@@ -2565,13 +2569,18 @@ impl Engine {
                 continue;
             }
             if conspiracy {
-                self.prompt_conspiracy_inspection(actor, source_id)?;
+                self.prompt_conspiracy_inspection(actor, source_id, 1.0)?;
                 self.check_shadow_war_threshold()?;
                 continue;
             }
             if minds_eye {
                 let seat = self.target_seat(&borrowed(targets), actor);
                 self.begin_event_inspection(actor, source_id, &seat, crate::model::DeckOrHand::Hand)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
+            if let EffectOp::Object120(inspection) = op {
+                self.inspect_cards(actor, source_id, inspection, targets)?;
                 self.check_shadow_war_threshold()?;
                 continue;
             }
@@ -2589,7 +2598,7 @@ impl Engine {
                 self.apply_condition_effect(actor, source_id, kind, targets)?;
                 continue;
             }
-            if op.op() == "transferInfluenceFromTarget"
+            if matches!(op.op(), "transferInfluenceFromTarget" | "transferInfluence")
                 && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
             {
                 continue;
@@ -3475,12 +3484,6 @@ impl Engine {
             .or(self.state.resolving_conflict_id.as_deref())
             .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?;
         let conflict = self.conflict(id)?;
-        if conflict.behavior_id != "conflict.peacekeeping"
-            || conflict.card_instance_id.as_deref() != Some(source)
-            || conflict.initiator_seat != actor
-        {
-            return Err(EngineError::Unsupported("applyOps: another peace-win conflict"));
-        }
         let (first, second) = conflict.pair_targets.clone()
             .ok_or_else(|| EngineError::Rejected("That conflict has no faction pair.".to_owned()))?;
         let loss: EffectOp = literal(json!({ "op": "loseInfluence", "amount": 2 }))?;
@@ -3491,16 +3494,11 @@ impl Engine {
         Ok(())
     }
 
-    fn apply_cease_fire(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+    fn apply_cease_fire(&mut self, actor: &str) -> EngineResult<()> {
         let id = self.context.conflict_reward_context_id.as_deref()
             .or(self.state.resolving_conflict_id.as_deref())
             .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?;
         let conflict = self.conflict(id)?;
-        if conflict.behavior_id != "conflict.cease-fire" || conflict.card_instance_id.as_deref() != Some(source)
-            || conflict.initiator_seat != actor
-        {
-            return Err(EngineError::Unsupported("applyOps: another cease-fire conflict"));
-        }
         let target = conflict.target_faction_seat.clone()
             .ok_or_else(|| EngineError::Rejected("That conflict has no faction pair.".to_owned()))?;
         let duration = safe_integer((((conflict.support as f64) - (conflict.opposition as f64)).max(0.0) / 10.0).floor(),
@@ -3517,16 +3515,11 @@ impl Engine {
         }))
     }
 
-    fn apply_war_protesters(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+    fn apply_war_protesters(&mut self, actor: &str) -> EngineResult<()> {
         let id = self.context.conflict_reward_context_id.as_deref()
             .or(self.state.resolving_conflict_id.as_deref())
             .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?;
         let conflict = self.conflict(id)?;
-        if conflict.behavior_id != "conflict.war-protesters" || conflict.card_instance_id.as_deref() != Some(source)
-            || conflict.initiator_seat != actor
-        {
-            return Err(EngineError::Unsupported("applyOps: another war-cost conflict"));
-        }
         let pair = conflict.pair_targets.as_ref()
             .ok_or_else(|| EngineError::Rejected("That conflict has no faction pair.".to_owned()))?
             .clone();
@@ -5073,6 +5066,9 @@ impl Engine {
             "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("retribution") => {
                 self.apply_retribution(actor, source_id)
             }
+            "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("starfire") => {
+                self.apply_starfire(actor, source_id)
+            }
             "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("reprisal") => {
                 self.apply_reprisal(actor, source_id, targets)
             }
@@ -5330,6 +5326,14 @@ impl Engine {
             "transferInfluenceFromTarget" => {
                 let donor = self.target_seat(&borrowed(targets), actor);
                 self.transfer_influence_from_target(actor, source_id, &donor, amount()?)
+            }
+            "transferInfluence" => {
+                let recipient = match targets.first().filter(|id| !id.is_empty()) {
+                    Some(id) => self.state.instances.get(id).map(|card| card.controller_seat.clone()),
+                    None => self.turn_order().into_iter().find(|id| id != actor),
+                }
+                .ok_or_else(|| EngineError::Rejected("Choose a faction that can receive influence.".to_owned()))?;
+                self.transfer_influence(actor, source_id, &recipient, amount()?)
             }
             "loseInfluencePerFactionDoomMarks" | "purgeAllFactionMarks" => {
                 let recipient = if who == Some("actor") {
@@ -5831,7 +5835,9 @@ impl Engine {
                 self.adjust_all_tensions(actor, toward, amount()?)
             }
             other => {
-                if self.apply_combat_reward_op(actor, source_id, op, targets)? {
+                if self.apply_simple_reward_op(actor, source_id, other, op, targets)?
+                    || self.apply_combat_reward_op(actor, source_id, op, targets)?
+                {
                     Ok(())
                 } else {
                     Err(reward_op_unsupported(other))
@@ -7686,9 +7692,20 @@ impl Engine {
         };
         let primary = |wanted: CardType| definition.primary_type == wanted;
         let enhances = |kind: &str| {
-            primary(CardType::Enhancement) && definition.subtypes.iter().any(|name| name.to_lowercase().contains(kind))
+            primary(CardType::Enhancement) && definition.subtypes.iter().any(|name| name.to_lowercase() == kind)
         };
         Ok(match filter {
+            // ts: directMilitaryLeadershipEvent (card-behaviors ability-search)
+            "military-leadership-event" => {
+                use crate::card_rules::CardRulePack;
+                use std::sync::OnceLock;
+                static RULE_PACK: OnceLock<Result<CardRulePack, String>> = OnceLock::new();
+                let pack = RULE_PACK.get_or_init(|| CardRulePack::builtin().map_err(|error| error.to_string()))
+                    .as_ref().map_err(|error| EngineError::Unrepresentable(error.clone()))?;
+                let normalized = text.unwrap_or(&definition.printed_text).split(super::traits::js_whitespace)
+                    .filter(|chunk| !chunk.is_empty()).collect::<Vec<_>>().join(" ");
+                primary(CardType::Event) && pack.search_lists().direct_military_leadership.contains(&normalized)
+            }
             "wife-text" => {
                 let text = text.unwrap_or(&definition.printed_text).to_ascii_lowercase();
                 format!("{text} {traits}").contains("wife of londo")
@@ -7714,8 +7731,8 @@ impl Engine {
             }
             "conspiracy-requirement" => requires_marks(text.map_or("", String::as_str), "conspiracy", true),
             "brakiri-ambassador" => primary(CardType::Character) && traits.contains("brakiri ambassador"),
-            "brakiri-card" => (primary(CardType::Character) || primary(CardType::Fleet)) && has_word(&traits, "brakiri"),
-            _ => return Err(EngineError::Unsupported("filteredDeckSearch: another filter")),
+            // brakiri-character-or-fleet, TypeScript's fallthrough
+            _ => (primary(CardType::Character) || primary(CardType::Fleet)) && has_word(&traits, "brakiri"),
         })
     }
 
@@ -8308,6 +8325,90 @@ impl Engine {
             }
         }
         self.recurring_thirdspace_guard()
+    }
+
+    // ts: Engine.applyApplicableOps, the inspectCards op
+    fn inspect_cards(
+        &mut self, actor: &str, source_id: &str, op: &crate::model::EffectOpObject120, targets: &[String],
+    ) -> EngineResult<()> {
+        use crate::model::{ActorOrTarget, DeckOrHand, EffectOpObject120DeckEnd};
+        if op.optional_other_player == Some(true) {
+            return self.prompt_conspiracy_inspection(actor, source_id, op.amount.map_or(1.0, |amount| amount.0));
+        }
+        let ids: Vec<String> = if op.zone == DeckOrHand::Deck {
+            let deck_seat = if op.deck_owner == Some(ActorOrTarget::Target) {
+                self.target_seat(&borrowed(targets), actor)
+            } else {
+                actor.to_owned()
+            };
+            let ordered: Vec<String> = self.state.deck_order.get(&deck_seat).into_iter().flatten()
+                .filter(|id| self.state.instances.get(*id)
+                    .is_some_and(|card| card.zone == ZoneName::Deck && card.owner_seat == deck_seat))
+                .cloned().collect();
+            let length = ordered.len() as f64;
+            // Array.prototype.slice's integer and negative-index clamping
+            let clamp = |index: f64| -> EngineResult<usize> {
+                let index = if index < 0.0 { (length + index).max(0.0) } else { index.min(length) };
+                usize::try_from(safe_integer(index, "inspectCards amount")?)
+                    .map_err(|_| EngineError::Invariant("inspectCards: a slice index"))
+            };
+            match op.amount.map(|amount| amount.0.trunc()) {
+                Some(amount) if op.deck_end == Some(EffectOpObject120DeckEnd::Bottom) => {
+                    if amount > 0.0 { ordered.into_iter().skip(clamp(-amount)?).collect() } else { Vec::new() }
+                }
+                Some(amount) => ordered.into_iter().take(clamp(amount)?).collect(),
+                None => ordered,
+            }
+        } else {
+            let seat = self.target_seat(&borrowed(targets), actor);
+            self.hand(&seat)?.into_iter().filter(|card| card.id != source_id).map(|card| card.id.clone()).collect()
+        };
+        let mut cards = Vec::new();
+        let mut names = Vec::new();
+        for id in ids {
+            let card = self.instance(&id)?;
+            names.push(self.def(card)?.name.clone());
+            cards.push(crate::model::IdGenerationKey { id, key: card.secret_key.clone(), generation: card.entry_generation });
+        }
+        self.begin_inspection_review(actor, source_id, &cards, &names, op.zone)
+    }
+
+    // ts: Engine.applyApplicableOps, the transferInfluence op
+    fn transfer_influence(&mut self, actor: &str, source_id: &str, recipient: &str, amount: f64) -> EngineResult<()> {
+        let applied_before = faction(&self.state, actor)?.applied_influence;
+        let rating_before = faction(&self.state, recipient)?.influence_rating;
+        let operation_start = self.state.operations.len();
+        self.transfer_rating(actor, recipient, amount, Some(source_id))?;
+        if self.def(self.instance(source_id)?)?.primary_type != CardType::Event {
+            return Ok(());
+        }
+        let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+        let result: EngineResult<()> = (|| {
+            let applied_after = faction(&self.state, actor)?.applied_influence;
+            self.record_benefit(json!({
+                "kind": "loseInfluence", "seatId": actor, "amount": safe_integer(amount, "transferInfluence.amount")?,
+                "ordinaryApplied": applied_before - applied_after,
+            }))?;
+            let turn = self.state.turn;
+            let mut has_gain = false;
+            for gain in self.state.operations.iter_mut().skip(operation_start) {
+                if gain.seat_id == recipient && operation_kind(gain)? == "gainInfluence" {
+                    gain.source_instance_id = Some(source_id.to_owned());
+                    gain.effect_turn = Some(turn);
+                    has_gain = true;
+                }
+            }
+            let rating_after = faction(&self.state, recipient)?.influence_rating;
+            if !has_gain && rating_after > rating_before {
+                self.record_benefit(json!({
+                    "kind": "gainInfluence", "seatId": recipient, "amount": rating_after - rating_before,
+                    "sourceInstanceId": source_id, "effectTurn": turn,
+                }))?;
+            }
+            Ok(())
+        })();
+        self.context.recording_event_effects = previous;
+        result
     }
 
     // ts: Engine.applyApplicableOps and Engine.transferRating, for transferInfluenceFromTarget
