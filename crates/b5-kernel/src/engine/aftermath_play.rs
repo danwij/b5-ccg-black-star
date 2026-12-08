@@ -848,6 +848,47 @@ impl Engine {
         self.log("public", &message, None)
     }
 
+    // ts: Engine.finishAftermathPlay, the cultural-connection prompt
+    fn prompt_cultural_connection(
+        &mut self, actor: &str, source: &str, conflict: &str, targets: &[String], races: &[String],
+    ) -> EngineResult<()> {
+        let options: Vec<Value> = races.iter().map(|race| json!({"id": race, "label": race})).collect();
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("cultural-connection"));
+        resume.insert("sourceId".to_owned(), json!(source));
+        resume.insert("generation".to_owned(), json!(self.instance(source)?.entry_generation));
+        if let Some(host) = targets.first() {
+            resume.insert("hostId".to_owned(), json!(host));
+            if let Some(card) = self.state.instances.get(host) {
+                resume.insert("hostGeneration".to_owned(), json!(card.entry_generation));
+            }
+        }
+        resume.insert("conflictId".to_owned(), json!(conflict));
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose the supporting race whose characters your ambassador may sponsor at two less influence.",
+            "publicPrompt": format!("{} is choosing a cultural connection.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the cultural-connection flow of Engine.resolveChoice
+    pub(super) fn finish_cultural_connection(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let word = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source, host, conflict) = (word("sourceId"), word("hostId"), word("conflictId"));
+        let number = |key: &str| pending.resume.get(key).and_then(Value::as_i64);
+        let current = self.state.instances.get(&source).is_some_and(|card| Some(card.entry_generation) == number("generation"))
+            && self.state.instances.get(&host).is_some_and(|card| Some(card.entry_generation) == number("hostGeneration"))
+            && self.state.conflicts.iter().any(|c| c.id == conflict);
+        if !current {
+            return rejected("That cultural connection changed.");
+        }
+        let choice = CasualtyChoice { chosen: Some(option.to_owned()), ..CasualtyChoice::default() };
+        self.finish_aftermath_play(actor, &source, &conflict, &[host], choice)
+    }
+
     // ts: Engine.redTapePayers
     fn red_tape_payers(&self, actor: &str) -> EngineResult<Vec<&crate::model::CardInstance>> {
         let mut payers = Vec::new();
@@ -951,7 +992,6 @@ impl Engine {
 
     /// The clauses of `finishAftermathPlay` that need a further choice or a special effect.
     fn aftermath_play_guards(effect: &AftermathBehavior) -> EngineResult<()> {
-        guard(truthy(effect.cultural_connections), "culturalConnectionRaces")?;
         // Rules bug 7: Focus Your Efforts and News of Defeat change the ability while they are in play
         // (`continuousAbility`, `whileSourceInPlay`), and Focus cannot raise Psi from zero (R2:p43:e3).
         guard(
@@ -1034,6 +1074,15 @@ impl Engine {
         self.aftermath_protection(actor, conflict_id, targets, &effect)?;
         self.aftermath_target_recheck(actor, card_id, conflict_id, targets, &effect)?;
         Self::aftermath_play_guards(&effect)?;
+        if truthy(effect.cultural_connections) {
+            let races = self.cultural_connection_races(actor, self.conflict(conflict_id)?)?;
+            let Some(chosen) = choice.chosen.as_deref() else {
+                return self.prompt_cultural_connection(actor, card_id, conflict_id, targets, &races);
+            };
+            if !races.iter().any(|race| race == chosen) {
+                return rejected("That supporting race is no longer eligible.");
+            }
+        }
         if effect.ops.iter().any(|op| op.op() == "discardSupportingFleetLeadersOnePerSeat") {
             self.casualty_report_singletons(self.conflict(conflict_id)?)?;
         }
@@ -1443,6 +1492,9 @@ impl Engine {
             self.instance_mut(card_id)?.aftermath_control = Some(Box::new(control));
         }
         self.state.aftermath_marks = Vec::new();
+        if truthy(effect.cultural_connections) {
+            self.instance_mut(card_id)?.designated_race = choice.chosen.clone();
+        }
         if let Some(bonus) = effect
             .host_ability_bonuses
             .as_ref()

@@ -2127,6 +2127,7 @@ impl Engine {
                     | "timing-resolution"
                     | "rose-killer"
                     | "red-tape"
+                    | "cultural-connection"
                     | "nug-destiny"
                     | "generated-discard-type"
                     | "plague-species"
@@ -2448,6 +2449,9 @@ impl Engine {
         }
         if flow == Some("timing-resolution") {
             return self.finish_timing_resolution(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("cultural-connection") {
+            return self.finish_cultural_connection(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("red-tape") {
             return self.finish_red_tape(actor, option_ids.first().map_or("", String::as_str), pending);
