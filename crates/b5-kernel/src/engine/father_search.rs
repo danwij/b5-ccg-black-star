@@ -160,10 +160,7 @@ impl Engine {
                 return rejected("That agenda is no longer legal.");
             }
             self.enter_play_by(id, ZoneName::Agenda, actor, actor, EntryMethod::PutIntoPlay)?;
-            let marks = &self.def(self.instance(id)?)?.marks_granted;
-            if marks.shadow.unwrap_or(0) != 0 || marks.vorlon.unwrap_or(0) != 0 {
-                return Err(EngineError::Unsupported("giveMarks"));
-            }
+            self.give_granted_marks(actor, id)?;
             return self.prompt_father_search(actor, "cop", &source);
         }
         if !self.father_stage_match(&stage, self.instance(id)?)? {

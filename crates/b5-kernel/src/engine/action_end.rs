@@ -522,7 +522,7 @@ impl Engine {
     }
 
     // ts: Engine.mobilizationPeaceRound
-    fn mobilization_peace_round(&mut self) -> EngineResult<()> {
+    pub(super) fn mobilization_peace_round(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         let mut sources = Vec::new();
         for source in self.continuity_sources(ContinuityCardPolicy::Maintain, false)? {

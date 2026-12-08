@@ -3181,7 +3181,7 @@ impl Engine {
     }
 
     // ts: Engine.responseChaos
-    fn response_chaos(&self, actor: &str) -> Vec<&CardInstance> {
+    pub(super) fn response_chaos(&self, actor: &str) -> Vec<&CardInstance> {
         super::helpers::controlled(&self.state.instances, actor)
             .filter(|card| self.in_play(card) && card.uncontrolled_global != Some(true) && card.chaos > 0)
             .collect()

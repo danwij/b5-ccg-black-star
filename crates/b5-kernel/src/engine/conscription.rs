@@ -208,13 +208,8 @@ impl Engine {
         if let Some(host) = host_id {
             self.apply_attach_enhancement(actor, card_id, host, false)?;
         }
-        let definition = self.def(self.instance(card_id)?)?;
-        if definition.marks_granted.shadow.unwrap_or(0) != 0
-            || definition.marks_granted.vorlon.unwrap_or(0) != 0
-        {
-            return Err(EngineError::Unsupported("giveMarks"));
-        }
-        let name = definition.name.clone();
+        self.give_granted_marks(actor, card_id)?;
+        let name = self.def(self.instance(card_id)?)?.name.clone();
         let seat = self.name(actor);
         self.log(
             "public",

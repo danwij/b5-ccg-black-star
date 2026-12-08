@@ -102,10 +102,39 @@ const READ_SCOPE_FIELDS: [&str; 3] = ["participationReadScope", "ambassadorOffer
 
 /// Properties a case hangs on the engine object that no engine code reads: they show that it is still the
 /// same engine after a restore (`resolvingConflictId` belongs to the state, the case sets it on the engine).
-const ENGINE_MARKERS: [&str; 6] = [
+const ENGINE_MARKERS: [&str; 7] = [
     "matrixRepeatEngineIdentity", "propertyPolicyIdentity", "matrixTimingPropertyOriginal", "matrixPaymentIdentity",
-    "targetPropertyIdentity", "resolvingConflictId",
+    "targetPropertyIdentity", "matrixCasePolicyIdentity", "resolvingConflictId",
 ];
+
+/// Whole numbers as integers. A probe answers some numbers as `3.0`, which JavaScript writes as `3`, and the
+/// typed state takes only `3` for its integer fields.
+fn integers(value: &mut Value) {
+    match value {
+        Value::Number(number) if !number.is_i64() && !number.is_u64() => {
+            if let Some(float) = number.as_f64().filter(|float| float.fract() == 0.0 && float.abs() < 9_007_199_254_740_992.0)
+                && let Ok(whole) = format!("{float:.0}").parse::<i64>()
+            {
+                *value = json!(whole);
+            }
+        }
+        Value::Array(items) => items.iter_mut().for_each(integers),
+        Value::Object(fields) => fields.values_mut().for_each(integers),
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
+    }
+}
+
+/// JavaScript's `Boolean(value)`.
+fn truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(flag) => *flag,
+        Value::Number(number) => number.as_f64().is_some_and(|number| number != 0.0),
+        Value::String(text) => !text.is_empty(),
+        Value::Array(_) => true,
+        Value::Object(_) => value.get("$undefined").is_none(),
+    }
+}
 
 /// Whether a step (its nested steps aside) names one of those bindings, as `$name` or `${name}`.
 fn mentions(step: &Value, names: &HashSet<String>) -> bool {
@@ -691,6 +720,8 @@ struct Run<'s> {
     live_behaviors: HashSet<String>,
     /// Bindings of a `spy` or `watch` in `RECORDER_TESTS`, and what was bound from them.
     recorders: HashSet<String>,
+    /// Bindings of the engine itself (`engine.valueOf()`), to hang an `ENGINE_MARKERS` property on.
+    engine_names: HashSet<String>,
     saved: HashMap<String, Value>,
     result: Value,
     serial: u64,
@@ -700,7 +731,8 @@ struct Run<'s> {
 }
 
 impl Run<'_> {
-    fn bind_value(&mut self, name: String, value: Value) {
+    fn bind_value(&mut self, name: String, mut value: Value) {
+        integers(&mut value);
         self.live_conflicts.remove(&name);
         self.live_source_actions.remove(&name);
         self.live_entries.remove(&name);
@@ -1107,6 +1139,16 @@ impl Run<'_> {
         let Some((root, mut rest)) = parts.split_first() else { return failed("empty path") };
         let mut current = if root == "state" {
             &mut self.slot_mut()?.state
+        } else if root == "catalog" {
+            let Some((id, fields)) = rest.split_first() else { return unsupported("writing the whole catalog") };
+            rest = fields;
+            let id = id.strip_prefix("[\"").and_then(|inner| inner.strip_suffix("\"]")).unwrap_or(id);
+            let slot = self.slot_mut()?;
+            slot.content = None;
+            match Arc::make_mut(&mut slot.catalog).get_mut(id) {
+                Some(definition) => definition,
+                None => return failed(format!("no card {id} in {}", parts.join("."))),
+            }
         } else if let Some(name) = root.strip_prefix('$') {
             if let Some((slot_name, id)) = self.live_conflicts.get(name) {
                 let slot_name = slot_name.clone();
@@ -1361,6 +1403,29 @@ impl Run<'_> {
         if let Some(path) = arg.get("$jsonCopy").and_then(Value::as_str) {
             return self.value(path);
         }
+        // Predicates over arguments.
+        if let Some(term) = arg.get("$not") {
+            return Ok(Value::Bool(!truthy(&self.argument(term)?)));
+        }
+        for (key, wanted) in [("$and", false), ("$or", true)] {
+            if let Some(terms) = arg.get(key).and_then(Value::as_array) {
+                for term in terms {
+                    if truthy(&self.argument(term)?) == wanted {
+                        return Ok(Value::Bool(wanted));
+                    }
+                }
+                return Ok(Value::Bool(!wanted));
+            }
+        }
+        if let Some([needle, list]) = arg.get("$in").and_then(Value::as_array).map(Vec::as_slice)
+            && needle.get("$invoke").is_some()
+        {
+            let needle = as_text(&self.argument(needle)?);
+            return match self.argument(list)? {
+                Value::Array(items) => Ok(Value::Bool(items.iter().any(|item| as_text(item) == needle))),
+                other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_)) => failed(format!("$in: no list, got {other}")),
+            };
+        }
         // This fixture expression is intentionally limited to the pure lookups used by authored
         // cases; arbitrary mutating engine invocations remain guarded.
         if let Some(spec) = arg.get("$invoke") {
@@ -1614,7 +1679,19 @@ impl Run<'_> {
                 }
                 let mut parts = self.segments(path)?;
                 let Some(last) = parts.pop() else { return failed("empty path") };
-                let value = if op == "set" { Some(self.substitute(&field("value"))?) } else { None };
+                let mut value = if op == "set" { Some(self.substitute(&field("value"))?) } else { None };
+                if let Some(value) = &mut value {
+                    integers(value);
+                }
+                if root.is_some_and(|name| self.engine_names.contains(name)) {
+                    if parts.len() != 1 || !ENGINE_MARKERS.contains(&last.as_str()) {
+                        return unsupported(format!("`{op}` of the engine field {last}"));
+                    }
+                    let flags = &mut self.slot_mut()?.flags;
+                    flags.retain(|(known, _)| *known != last);
+                    flags.extend(value.map(|value| (last, value)));
+                    return Ok(());
+                }
                 let parent = self.target(&parts)?;
                 match (position(parent, &last), value) {
                     (Some(Position::Key(key)), Some(value)) => match parent.as_object_mut() {
@@ -1736,10 +1813,21 @@ impl Run<'_> {
                     self.bind_value(text("as")?, value);
                     return Ok(());
                 }
-                if step.get("where").is_some() {
-                    return unsupported("`bind` with `where` (a TypeScript predicate)");
-                }
                 let found = self.value(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
+                // `where`: the elements for which that argument is truthy, each bound as `param` first.
+                if let Some(condition) = step.get("where") {
+                    let Value::Array(items) = found else { return failed("bind where: the path is not a list") };
+                    let param = text("param")?;
+                    let mut kept = Vec::new();
+                    for item in items {
+                        self.bind_value(param.clone(), item.clone());
+                        if truthy(&self.argument(condition)?) {
+                            kept.push(item);
+                        }
+                    }
+                    self.bind_value(text("as")?, Value::Array(kept));
+                    return Ok(());
+                }
                 let value = match step.get("default") {
                     Some(default) if found.get("$undefined").is_some() => self.substitute(default)?,
                     _ => found,
@@ -2760,6 +2848,39 @@ impl Run<'_> {
 
     /// An engine method through the probe registry, which maps TypeScript names to the translation.
     fn invoke(&mut self, index: usize, step: &Value) -> Step<()> {
+        match step.get("method").and_then(Value::as_str) {
+            Some("valueOf") if step.get("live") == Some(&Value::Bool(true)) => {
+                let name = step.get("as").map(as_text).unwrap_or_default();
+                self.engine_names.insert(name);
+                return Ok(());
+            }
+            // `engine.withParticipationReadScope(() => argument)`: a read cache around one read.
+            Some("withParticipationReadScope") if step.pointer("/args/0/$fn").is_some() && step.get("throws").is_none() => {
+                let body = step.pointer("/args/0/$fn").cloned().unwrap_or(Value::Null);
+                let value = self.argument(&body)?;
+                if let Some(name) = step.get("as") {
+                    self.bind_value(as_text(name), value);
+                }
+                return Ok(());
+            }
+            // `exportPublicHealing(this, recipient, catalog)`.
+            Some("exportPlanningState") => {
+                let mut call = step.clone();
+                if let Some(fields) = call.as_object_mut() {
+                    fields.shift_remove("method");
+                    fields.insert("op".to_owned(), json!("call"));
+                    fields.insert("function".to_owned(), json!("public-action-sandbox.exportPublicHealing"));
+                    fields.insert("args".to_owned(), json!([{"$engine": true}, step.pointer("/args/0"), {"$catalog": true}]));
+                }
+                return self.call_helper(index, &call);
+            }
+            // `{"$out": name}`: the array the method fills, which the probe answers with.
+            Some("lateConflictExtraBallots") if step.pointer("/args/0/$out").is_some() => {
+                let name = step.pointer("/args/0/$out").cloned().unwrap_or(Value::Null);
+                return self.invoke_now(index, &json!({"op": "invoke", "method": "lateConflictExtraBallots", "args": [], "as": name}));
+            }
+            _ => {}
+        }
         // `flags`: engine context fields set for this call only (`Object.assign(engine, flags)`, then restored).
         let Some(flags) = step.get("flags").and_then(Value::as_object).filter(|flags| !flags.is_empty()) else {
             return self.invoke_now(index, step);
@@ -3510,7 +3631,7 @@ fn run_file(shared: &mut Shared, name: &str, case: &Value, mut targets: Option<&
             continue;
         }
         let mut run = Run {
-            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_entries: HashMap::new(), live_behaviors: HashSet::new(), recorders: HashSet::new(),
+            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_entries: HashMap::new(), live_behaviors: HashSet::new(), recorders: HashSet::new(), engine_names: HashSet::new(),
             saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
         };
         let mut stop = None;

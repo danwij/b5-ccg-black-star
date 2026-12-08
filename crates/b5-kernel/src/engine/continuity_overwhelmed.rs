@@ -15,7 +15,7 @@ use serde_json::{Map, Value, json};
 
 impl Engine {
     // ts: Engine.overwhelmedTargets
-    fn overwhelmed_targets(&self, conflict: &ConflictState) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn overwhelmed_targets(&self, conflict: &ConflictState) -> EngineResult<Vec<&CardInstance>> {
         let Some(seat) = conflict.target_faction_seat.as_deref().filter(|seat| !seat.is_empty()) else {
             return Ok(Vec::new());
         };

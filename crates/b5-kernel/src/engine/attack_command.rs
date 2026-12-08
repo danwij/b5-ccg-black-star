@@ -1466,7 +1466,7 @@ impl Engine {
     }
 
     // ts: Engine.queuePropagandaDraws with Engine.propagandaWarActive, for an attack between two fleets
-    fn queue_propaganda_draws(&mut self, attacker: &str, target: &str, neutralized: bool) -> EngineResult<()> {
+    pub(super) fn queue_propaganda_draws(&mut self, attacker: &str, target: &str, neutralized: bool) -> EngineResult<()> {
         let (attacker, target) = (self.attack_card(attacker)?, self.attack_card(target)?);
         let mut draws = Vec::new();
         for source in self.timing_enhancements()? {

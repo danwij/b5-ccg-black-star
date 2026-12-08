@@ -21,7 +21,7 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
 impl Engine {
     // ts: Engine.searchReactionMeddleTargets
     /// The players whose play this turn skips a round of the next turn.
-    fn search_reaction_meddle_targets(&self, source: &CardInstance) -> EngineResult<Vec<String>> {
+    pub(super) fn search_reaction_meddle_targets(&self, source: &CardInstance) -> EngineResult<Vec<String>> {
         if self.state.phase != PhaseName::Draw
             || !source.face_down
             || !self.in_play(source)

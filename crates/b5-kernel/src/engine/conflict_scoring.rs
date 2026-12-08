@@ -4208,7 +4208,7 @@ impl Engine {
     }
 
     // ts: Engine.reactionThomasEnd
-    fn reaction_thomas_end(&mut self) -> EngineResult<bool> {
+    pub(super) fn reaction_thomas_end(&mut self) -> EngineResult<bool> {
         let turn = self.state.turn;
         let mut unrestricted = false;
         for conflict in &self.state.conflicts {

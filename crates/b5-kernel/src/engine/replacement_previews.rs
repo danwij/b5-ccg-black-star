@@ -16,6 +16,8 @@ use crate::model::{
 use serde_json::Value;
 
 /// One seat's `replacementFeatures` row.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct Features {
     seat_id: String,
     power: i64,

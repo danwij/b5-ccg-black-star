@@ -4,13 +4,14 @@
 use super::{
     Engine,
     blanking::unstuck_placeholder,
-    error::EngineResult,
+    error::{EngineError, EngineResult},
     helpers::{controlled, faction},
     participation::ABILITIES,
     sponsor_costs::js_name,
 };
-use crate::model::{FactionState, 
-    CardInstance, CardType, ContinuityCardPolicy, EnhancementBehavior, MarkName, ZoneName, js,
+use crate::model::{
+    CardInstance, CardType, ContinuityCardPolicy, EffectOp, EnhancementBehavior, FactionState, MarkName, PublicCardMarks,
+    ZoneName, js,
 };
 
 const MARKS: [MarkName; 6] = [
@@ -596,6 +597,38 @@ impl Engine {
         Ok(!self.faction_mark_gain_blocked(&seat.seat_id, mark)?
             && !(mark == MarkName::Shadow && self.faction_has_mark(seat, MarkName::Vorlon)?)
             && !(mark == MarkName::Vorlon && self.faction_has_mark(seat, MarkName::Shadow)?))
+    }
+
+    // ts: Engine.giveMarks
+    /// The marks a source gives its faction, on the ambassador.
+    pub(crate) fn give_marks(&mut self, seat_id: &str, marks: &PublicCardMarks, source_id: &str, ongoing: bool) -> EngineResult<()> {
+        let Some(host) = self.ambassador_card(faction(&self.state, seat_id)?).map(|host| host.id.clone()) else {
+            return Ok(());
+        };
+        for mark in [MarkName::Shadow, MarkName::Vorlon, MarkName::Destiny, MarkName::Doom, MarkName::Strife, MarkName::Conspiracy] {
+            let amount = marks.get(mark).unwrap_or(0);
+            if amount == 0 || !self.mark_gain_allowed(self.instance(&host)?, mark)? {
+                continue;
+            }
+            if !self.mark_compatible(faction(&self.state, seat_id)?, mark)? {
+                return Err(EngineError::Rejected("That mark source is incompatible with the faction.".to_owned()));
+            }
+            if self.state.instances.contains_key(source_id) {
+                let op: EffectOp = serde_json::from_value(serde_json::json!({"op": "addMark", "mark": mark, "amount": amount, "ongoing": ongoing}))
+                    .map_err(|_| EngineError::Invariant("giveMarks: the operation"))?;
+                self.apply_ops(seat_id, source_id, &[op], std::slice::from_ref(&host))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// `giveMarks` of a card that just entered play, when its printing grants Shadow or Vorlon marks.
+    pub(crate) fn give_granted_marks(&mut self, seat_id: &str, id: &str) -> EngineResult<()> {
+        let marks = self.def(self.instance(id)?)?.marks_granted.clone();
+        if marks.shadow.unwrap_or(0) == 0 && marks.vorlon.unwrap_or(0) == 0 {
+            return Ok(());
+        }
+        self.give_marks(seat_id, &marks, id, true)
     }
 
     // ts: Engine.markGainAmount

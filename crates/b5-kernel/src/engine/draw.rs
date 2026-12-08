@@ -1067,12 +1067,14 @@ impl Engine {
             self.instance_mut(&top_id)?.face_down = false;
             return Ok(());
         }
-        guard(definition.marks_granted.shadow.unwrap_or(0) != 0
-            || definition.marks_granted.vorlon.unwrap_or(0) != 0, "Ranger Operations: sponsored marks")?;
         if let Some(error) = self.reaction_card_payment(target, &top_id, fee)? {
             return Err(EngineError::Rejected(error));
         }
-        self.enter_play_sponsored(&top_id, ZoneName::Support, target, target, None)
+        self.enter_play_sponsored(&top_id, ZoneName::Support, target, target, None)?;
+        if definition.marks_granted.shadow.unwrap_or(0) != 0 || definition.marks_granted.vorlon.unwrap_or(0) != 0 {
+            self.give_marks(target, &definition.marks_granted, &top_id, true)?;
+        }
+        Ok(())
     }
 
     // ts: Engine.drawThenBottomHand, Imperial Telepaths

@@ -399,7 +399,7 @@ impl Engine {
 
     // ts: Engine.lateConflictExtraBallots
     /// Each recognized race's character casts a ballot of its own.
-    fn add_legitimacy_ballots(&mut self, order: &mut Vec<String>) -> EngineResult<()> {
+    pub(super) fn add_legitimacy_ballots(&mut self, order: &mut Vec<String>) -> EngineResult<()> {
         let mut ballots = Vec::new();
         for source in self.late_conflict_converted(crate::model::ConflictBehaviorLateConflictKind::Legitimacy)? {
             let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))

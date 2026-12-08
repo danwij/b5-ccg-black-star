@@ -187,10 +187,6 @@ impl Engine {
             else {
                 return Err(rejected("That agenda has no legal play cost."));
             };
-            let marks = &self.def(self.instance(id)?)?.marks_granted;
-            if marks.shadow.is_some() || marks.vorlon.is_some() {
-                return Err(EngineError::Unsupported("finishInspectedHandEntry: granted marks"));
-            }
             if let Some(error) = self.reaction_card_payment(&seat_id, id, cost)? {
                 return Err(EngineError::Rejected(error));
             }
@@ -202,6 +198,7 @@ impl Engine {
             for attachment in &transfers {
                 self.instance_mut(attachment)?.attached_to = Some(id.to_owned());
             }
+            self.give_granted_marks(&seat_id, id)?;
         } else {
             self.enter_play_by(id, ZoneName::Support, &seat_id, &seat_id, EntryMethod::PutIntoPlay)?;
         }

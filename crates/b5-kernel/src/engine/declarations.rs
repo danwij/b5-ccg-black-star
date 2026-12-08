@@ -159,7 +159,7 @@ impl Engine {
     }
 
     // ts: Engine.finishPrintedConflict
-    fn finish_printed_conflict(
+    pub(super) fn finish_printed_conflict(
         &mut self, actor: &str, source_id: &str, target: Option<&str>,
     ) -> EngineResult<()> {
         let changed = || EngineError::Rejected("That additional conflict source changed.".to_owned());

@@ -328,7 +328,7 @@ impl Engine {
 
     // ts: Engine.settleLoyaltyContests
     /// The one highest bidder keeps the entered card; the other entries are discarded.
-    fn settle_loyalty_contests(&mut self) -> EngineResult<()> {
+    pub(super) fn settle_loyalty_contests(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         for index in 0..self.state.loyalty_contests.as_ref().map_or(0, Vec::len) {
             let Some(contest) = self.state.loyalty_contests.as_mut().and_then(|list| list.get_mut(index)) else {
