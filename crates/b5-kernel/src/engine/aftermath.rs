@@ -1734,7 +1734,7 @@ impl Engine {
         if spelled(&self.conflict(id)?.status).as_deref() == Some("postponed") {
             return Ok(());
         }
-        self.learn_from_conflict_guard(id)?;
+        self.learn_from_conflict(id)?;
         let card = self.conflict(id)?.card_instance_id.clone();
         let sources: Vec<String> = self.state.instances.keys().cloned().collect();
         for source_id in sources {
@@ -1807,22 +1807,73 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.learnFromConflict; a Fast Learner that could learn is not translated.
-    fn learn_from_conflict_guard(&self, id: &str) -> EngineResult<()> {
-        if self.conflict(id)?.status != ConflictStateStatus::Resolved {
+    // ts: Engine.learnFromConflict
+    /// A Fast Learner's host gains +1 printed in each ability it used to participate, below 5.
+    fn learn_from_conflict(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?.clone();
+        if conflict.status != ConflictStateStatus::Resolved {
             return Ok(());
         }
-        for source in self.state.instances.values() {
-            guard(
-                self.in_play(source)
-                    && text_is(&source.attached_to).is_some()
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.enhancement
-                            .as_ref()
-                            .is_some_and(|e| truthy(e.fast_learner))
-                    }),
-                "learnFromConflict",
-            )?;
+        let sources: Vec<String> = self.state.instances.keys().cloned().collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            if !self.in_play(source) || self.host_text_blanked(source)?
+                || !self.behavior(source)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| truthy(e.fast_learner)))
+            {
+                continue;
+            }
+            let Some(host) = text_is(&source.attached_to).and_then(|host| self.state.instances.get(host)) else { continue };
+            let definition = self.def(host)?;
+            if !self.in_play(host) || definition.primary_type != CardType::Character || host.neutralized
+                || host.neutralized_at_turn == Some(self.state.turn)
+            {
+                continue;
+            }
+            let key = format!("learned:{}:{}:{}", conflict.id, host.id, host.entry_generation);
+            if source.effect_counters.as_ref().and_then(|counters| counters.get(&key)).is_some_and(|n| *n != 0) {
+                continue;
+            }
+            let mut abilities: Vec<AbilityName> = Vec::new();
+            let mut any = false;
+            for entry in self.resolution_participant_entries(&conflict) {
+                if entry.instance_id != host.id
+                    || entry.entry_generation.is_some_and(|at| at != host.entry_generation)
+                    || !super::helpers::action_active(&self.state, entry.card_action_id.as_deref())
+                {
+                    continue;
+                }
+                any = true;
+                let ability = if entry.role == CommitmentRole::Leader { AbilityName::Leadership } else { entry.source_ability };
+                if !abilities.contains(&ability) {
+                    abilities.push(ability);
+                }
+            }
+            let host_id = host.id.clone();
+            for ability in abilities {
+                let host = self.instance(&host_id)?;
+                let definition = self.def(host)?;
+                let printed = self.reader().effective_printed_ability(host, &definition, ability)?;
+                if printed >= 5.0 || self.host_blocks_ability_increases(host)? {
+                    continue;
+                }
+                // Materialize a granted printed floor (Hand of Valen) before the permanent +1.
+                let mut next = host.clone();
+                let mut delta = next.printed_delta.get(ability).unwrap_or(0) + 1;
+                set_printed_delta(&mut next, ability, delta);
+                let mut steps = 0;
+                while self.reader().effective_printed_ability(&next, &definition, ability)? < printed + 1.0 {
+                    steps += 1;
+                    if steps > 100 {
+                        return Err(EngineError::Invariant("learnFromConflict: the printed floor never rises"));
+                    }
+                    delta += 1;
+                    set_printed_delta(&mut next, ability, delta);
+                }
+                set_printed_delta(self.instance_mut(&host_id)?, ability, delta);
+            }
+            if any {
+                self.instance_mut(&source_id)?.effect_counters.get_or_insert_default().insert(key, 1)?;
+            }
         }
         Ok(())
     }
@@ -1920,4 +1971,15 @@ impl Engine {
             .face_down = false;
         Ok(())
     }
+}
+
+fn set_printed_delta(card: &mut CardInstance, ability: AbilityName, value: i64) {
+    let slot = match ability {
+        AbilityName::Diplomacy => &mut card.printed_delta.diplomacy,
+        AbilityName::Intrigue => &mut card.printed_delta.intrigue,
+        AbilityName::Military => &mut card.printed_delta.military,
+        AbilityName::Psi => &mut card.printed_delta.psi,
+        AbilityName::Leadership => &mut card.printed_delta.leadership,
+    };
+    *slot = Some(value);
 }
