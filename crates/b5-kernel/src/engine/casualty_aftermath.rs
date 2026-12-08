@@ -822,6 +822,38 @@ impl Engine {
         self.finish_play(actor, &source_id, target_id.as_deref())
     }
 
+    // ts: Engine.applyFleetRecovery
+    pub(crate) fn apply_fleet_recovery(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target_id = targets.first().cloned().unwrap_or_default();
+        let face_down = self.instance(&target_id)?.face_down;
+        self.set_direct_neutralization(actor, source_id, &target_id, false)?;
+        if face_down {
+            let target = self.instance(&target_id)?;
+            let (seat, generation) = (target.controller_seat.clone(), target.entry_generation);
+            self.record_benefit(json!({"kind": "medicalFaceUp", "seatId": seat, "amount": 1,
+                "targetInstanceId": target_id, "targetEntryGeneration": generation}))?;
+        }
+        let heal = [
+            literal(json!({"op": "removeDamage", "kind": "normal", "amount": crate::model::js::MAX_SAFE_INTEGER}))?,
+            literal(json!({"op": "removeDamage", "kind": "severe", "amount": crate::model::js::MAX_SAFE_INTEGER}))?,
+        ];
+        self.apply_ops(actor, source_id, &heal, std::slice::from_ref(&target_id))?;
+        let target = self.instance(&target_id)?;
+        let military = self.reader().current_ability(target, &*self.def(target)?, AbilityName::Military)?;
+        let damage = safe_integer((military - 1.0).max(0.0), "fleet recovery damage")?;
+        let turn = self.state.turn;
+        let target = self.instance_mut(&target_id)?;
+        target.normal_damage = damage;
+        if damage != 0 {
+            target.last_damage_turn = Some(turn);
+            target.last_normal_damage_turn = Some(turn);
+        }
+        let (seat, generation) = (target.controller_seat.clone(), target.entry_generation);
+        self.record_benefit(json!({"kind": "damage", "seatId": seat, "amount": damage,
+            "targetInstanceId": target_id, "targetEntryGeneration": generation}))?;
+        self.check_neutralization(&target_id)
+    }
+
     // ts: Engine.setDirectNeutralization
     pub(crate) fn set_direct_neutralization(
         &mut self,

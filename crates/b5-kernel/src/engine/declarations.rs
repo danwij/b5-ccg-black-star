@@ -1943,6 +1943,9 @@ impl Engine {
         if flow == Some("aftermath-learn") {
             return self.finish_aftermath_learn(actor, first, pending);
         }
+        if matches!(flow, Some("purge-mark-aftermath" | "news-of-defeat-ability" | "focus-efforts-reduce" | "focus-efforts-raise")) {
+            return self.answer_aftermath_pick(actor, first, pending);
+        }
         if flow == Some("development-ability") {
             return self.finish_development_ability(actor, first, pending);
         }
@@ -2264,6 +2267,10 @@ impl Engine {
                     | "free-draw-count"
                     | "flagship-transfer"
                     | "tension-destination"
+                    | "purge-mark-aftermath"
+                    | "news-of-defeat-ability"
+                    | "focus-efforts-reduce"
+                    | "focus-efforts-raise"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "activated-service-restore"
                     | "activate-purge-mark"
@@ -2926,6 +2933,9 @@ impl Engine {
             if flow == Some("signed-delta") && pending.resume.get("mode").and_then(Value::as_str) == Some("event") {
                 return self.answer_event_signed_amount(actor, pending, &option);
             }
+            if flow == Some("tension-destination") {
+                return self.answer_event_tension_destination(actor, pending, &option);
+            }
             return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", flow.unwrap_or("none")));
         }
         if flow == Some("initiate-conflict-extra") {
@@ -3142,6 +3152,12 @@ impl Engine {
             && pending.resume.get("recycle").and_then(Value::as_bool) == Some(true)
         {
             return self.finish_not_dead_yet_recycle(actor, option_ids, pending);
+        }
+        if flow == Some("recovery-marks")
+            && let Some(source) = pending.resume.get("sourceId").and_then(Value::as_str).and_then(|id| self.state.instances.get(id))
+            && self.behavior(source)?.is_some_and(|b| b.id == "event.not-dead-yet")
+        {
+            return self.finish_not_dead_yet_marks(actor, pending, option_ids);
         }
         if matches!(flow, Some("recovery-payment" | "recovery-marks")) {
             return self.finish_paid_recovery_selection(actor, pending, option_ids);

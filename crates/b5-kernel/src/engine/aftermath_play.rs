@@ -38,6 +38,14 @@ fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
 }
 
+/// The `chosenMark`, `reduceAbility` and `raiseAbility` answers of `finishAftermathPlay`.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct AftermathPicks {
+    pub(crate) mark: Option<MarkName>,
+    pub(crate) reduce: Option<AbilityName>,
+    pub(crate) raise: Option<AbilityName>,
+}
+
 fn text<T: serde::Serialize>(value: &T) -> EngineResult<String> {
     match serde_json::to_value(value) {
         Ok(Value::String(text)) => Ok(text),
@@ -161,14 +169,12 @@ impl Engine {
         if !self.aftermath_legal(actor, card_id, conflict_id)? {
             return rejected("That aftermath is not legal.");
         }
+        if self.prepare_response_toast(actor, card_id, conflict_id)? {
+            return Ok(());
+        }
         let card = self.instance(card_id)?;
         let behavior = self.behavior(card)?;
         let effect = behavior.as_ref().and_then(|b| b.aftermath.as_ref());
-        // ts: Engine.prepareResponseToast
-        guard(
-            self.response_kind(Some(card))? == Some(ResponseCardPolicy::Toast),
-            "prepareResponseToast",
-        )?;
         let target = effect
             .and_then(|e| e.target.as_ref())
             .map(text)
@@ -369,6 +375,7 @@ impl Engine {
             None,
             Some(option),
             None,
+            AftermathPicks::default(),
         )
     }
 
@@ -968,6 +975,192 @@ impl Engine {
         self.advance_aftermath_round()
     }
 
+    // ts: Engine.resolveOptionNative, the purge-mark-aftermath, news-of-defeat-ability, focus-efforts-reduce and focus-efforts-raise answers
+    pub(crate) fn answer_aftermath_pick(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let flow = pending.flow().unwrap_or_default().to_owned();
+        let resume = |key: &str| pending.resume.get(key).and_then(Value::as_str).map(str::to_owned);
+        let conflict = resume("conflictId").filter(|id| self.state.conflicts.iter().any(|conflict| &conflict.id == id));
+        let card = resume("instanceId").filter(|id| self.state.instances.contains_key(id));
+        let target = resume("targetId").filter(|id| !id.is_empty());
+        let mark = flow == "purge-mark-aftermath";
+        let prefix = if mark { "mark:" } else { "ability:" };
+        let (Some(conflict), Some(card), Some(target), Some(picked)) = (conflict, card, target, option.strip_prefix(prefix)) else {
+            return rejected(if mark { "That mark choice is not legal." } else { "That ability choice is not legal." });
+        };
+        let ability = |text: &str, message: &str| -> EngineResult<AbilityName> {
+            serde_json::from_value(json!(text)).map_err(|_| EngineError::Rejected(message.to_owned()))
+        };
+        let picks = match flow.as_str() {
+            "purge-mark-aftermath" => AftermathPicks {
+                mark: Some(serde_json::from_value(json!(picked))
+                    .map_err(|_| EngineError::Rejected("That mark is not on the target.".to_owned()))?),
+                ..AftermathPicks::default()
+            },
+            "news-of-defeat-ability" => AftermathPicks {
+                reduce: Some(ability(picked, "That ability choice is not legal.")?),
+                ..AftermathPicks::default()
+            },
+            "focus-efforts-reduce" => AftermathPicks {
+                reduce: Some(ability(picked, "That ability cannot be reduced.")?),
+                ..AftermathPicks::default()
+            },
+            _ => AftermathPicks {
+                reduce: resume("reduceAbility").map(|text| ability(&text, "That ability cannot be reduced.")).transpose()?,
+                raise: Some(ability(picked, "That ability cannot be raised.")?),
+                ..AftermathPicks::default()
+            },
+        };
+        self.finish_aftermath_play_with_recovery(actor, &card, &conflict, &[target], CasualtyChoice::default(), None, None, None, picks)
+    }
+
+    // ts: Engine.prepareResponseToast
+    fn prepare_response_toast(&mut self, actor: &str, card_id: &str, conflict_id: &str) -> EngineResult<bool> {
+        let card = self.instance(card_id)?;
+        if self.response_kind(Some(card))? != Some(ResponseCardPolicy::Toast) || card.response_selection.is_some() {
+            return Ok(false);
+        }
+        let seats = self.response_toast_seats(self.conflict(conflict_id)?)?;
+        if seats.len() < 2 {
+            return rejected("Two players must have gained actual influence.");
+        }
+        let mut options = Vec::new();
+        for (index, first) in seats.iter().enumerate() {
+            for second in &seats[index + 1..] {
+                options.push(json!({"id": format!("{first}|{second}"), "label": format!("{} and {}", self.name(first), self.name(second))}));
+            }
+        }
+        let mut data = Map::new();
+        data.insert("conflictId".to_owned(), json!(conflict_id));
+        self.response_prompt(actor, card_id, "toast-seats", options, data, false, false)?;
+        Ok(true)
+    }
+
+    // ts: Engine.responseToastCharacters
+    fn response_toast_characters(&self, conflict: &crate::model::ConflictState, seat: &str) -> EngineResult<Vec<String>> {
+        let mut found: Vec<String> = Vec::new();
+        for entry in self.resolution_participant_entries(conflict) {
+            let Some(card) = self.state.instances.get(&entry.instance_id) else { continue };
+            if !found.contains(&card.id)
+                && card.zone == ZoneName::Support
+                && !card.neutralized
+                && self.def(card)?.primary_type == CardType::Character
+                && card.controller_seat == seat
+                && (!self.promotion_restriction(card)? || self.promotion_permission(card)?)
+            {
+                found.push(card.id.clone());
+            }
+        }
+        Ok(found)
+    }
+
+    // ts: Engine.continueResponseToast
+    fn continue_response_toast(&mut self, source_id: &str, conflict_id: &str, seats: &[String], index: usize) -> EngineResult<()> {
+        for n in index..2 {
+            let (Some(chooser), Some(other)) = (seats.get(n), seats.get(1 - n)) else {
+                return Err(EngineError::Invariant("Toast: the chosen pair"));
+            };
+            let candidates = self.response_toast_characters(self.conflict(conflict_id)?, other)?;
+            if candidates.is_empty() {
+                continue;
+            }
+            let (mut options, mut entries) = (Vec::new(), Map::new());
+            for id in &candidates {
+                let card = self.instance(id)?;
+                options.push(json!({"id": id, "label": format!("Promote {}", self.def(card)?.name)}));
+                entries.insert(id.clone(), json!(card.entry_generation));
+            }
+            let mut data = Map::new();
+            data.insert("conflictId".to_owned(), json!(conflict_id));
+            data.insert("seats".to_owned(), json!(seats));
+            data.insert("index".to_owned(), json!(n));
+            data.insert("entries".to_owned(), Value::Object(entries));
+            return self.response_prompt(chooser, source_id, "toast-character", options, data, false, false);
+        }
+        self.advance_aftermath_round()
+    }
+
+    // ts: Engine.applyResponseCard, the `toast` kind
+    pub(crate) fn apply_response_toast(&mut self, source_id: &str) -> EngineResult<()> {
+        let conflict = self.current_resolving()?.map(|conflict| conflict.id.clone());
+        let seats = self.instance(source_id)?.response_selection.as_ref().map(|selection| selection.ids.clone());
+        let (Some(conflict), Some(seats)) = (conflict, seats) else {
+            return rejected("That Toast opportunity changed.");
+        };
+        self.continue_response_toast(source_id, &conflict, &seats, 0)?;
+        self.instance_mut(source_id)?.response_selection = None;
+        Ok(())
+    }
+
+    // ts: Engine.responseReceipt
+    fn response_receipt(&mut self, source_id: &str, run: impl FnOnce(&mut Self) -> EngineResult<()>) -> EngineResult<()> {
+        let start = self.state.operations.len();
+        let record = std::mem::replace(&mut self.context.recording_event_effects, true);
+        let result = run(self);
+        self.context.recording_event_effects = record;
+        result?;
+        let ids: Vec<String> = self.state.operations[start..].iter().map(|op| op.id.clone()).collect();
+        let definition = self.instance(source_id)?.definition_id.clone();
+        if let Some(play) = self.state.event_plays.iter_mut().rev()
+            .find(|play| play.source_instance_id.as_deref() == Some(source_id))
+        {
+            play.operation_ids.extend(ids);
+        } else if let Some(play) = self.state.aftermath_plays.iter_mut().rev().find(|play| play.definition_id == definition) {
+            play.operation_ids.extend(ids);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.finishResponseZone, for Toast to Victory
+    pub(crate) fn finish_response_toast(&mut self, actor: &str, kind: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let number = |key: &str| resume.get(key).and_then(Value::as_i64);
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        match self.state.instances.get(&source_id) {
+            Some(source) if number("generation") == Some(source.entry_generation)
+                && number("turn") == Some(self.state.turn) => {}
+            _ => return rejected("The selected card entry changed."),
+        }
+        let conflict_id = resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let Some(conflict) = self.state.conflicts.iter()
+            .find(|conflict| conflict.id == conflict_id && conflict.status == ConflictStateStatus::Resolved)
+        else {
+            return rejected("That aftermath window changed.");
+        };
+        if kind == "toast-seats" {
+            let seats: Vec<String> = option.split('|').map(str::to_owned).collect();
+            let eligible = self.response_toast_seats(conflict)?;
+            if seats.len() != 2 || seats[0] == seats[1] || seats.iter().any(|seat| !eligible.contains(seat)) {
+                return rejected("Choose two actual influence recipients.");
+            }
+            let generation = self.instance(&source_id)?.entry_generation;
+            let selection = literal(json!({
+                "kind": "toast", "turn": self.state.turn, "generation": generation, "ids": seats, "entries": {},
+            }))?;
+            self.instance_mut(&source_id)?.response_selection = Some(Box::new(selection));
+            return self.finish_aftermath_play(actor, &source_id, &conflict_id, &[], CasualtyChoice::default());
+        }
+        let seats: Vec<String> = resume.get("seats").and_then(Value::as_array)
+            .map(|seats| seats.iter().filter_map(Value::as_str).map(str::to_owned).collect())
+            .unwrap_or_default();
+        let index = resume.get("index").and_then(Value::as_u64).and_then(|index| usize::try_from(index).ok())
+            .filter(|index| *index < 2 && seats.len() == 2)
+            .ok_or(EngineError::Invariant("Toast: the promoting seat"))?;
+        let entry = resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+        let card = match self.state.instances.get(option) {
+            Some(card) if Some(card.entry_generation) == entry => card,
+            _ => return rejected("That selected entry changed."),
+        };
+        if actor != seats[index] || !self.response_toast_characters(conflict, &seats[1 - index])?.contains(&card.id) {
+            return rejected("That supporting participant is not eligible.");
+        }
+        let (card_id, controller) = (card.id.clone(), card.controller_seat.clone());
+        self.response_receipt(&source_id, |engine| {
+            let promote = literal(json!({"op": "promoteReversibly"}))?;
+            engine.apply_ops(&controller, &source_id, &[promote], &[card_id])
+        })?;
+        self.continue_response_toast(&source_id, &conflict_id, &seats, index + 1)
+    }
+
     // ts: Engine.reconcileSanctuaries
     pub(super) fn reconcile_sanctuaries(&mut self) -> EngineResult<()> {
         let mut spent = Vec::new();
@@ -987,29 +1180,6 @@ impl Engine {
         for id in spent {
             self.remove_instance(&id, ZoneName::Discard)?;
         }
-        Ok(())
-    }
-
-    /// The clauses of `finishAftermathPlay` that need a further choice or a special effect.
-    fn aftermath_play_guards(effect: &AftermathBehavior) -> EngineResult<()> {
-        // Rules bug 7: Focus Your Efforts and News of Defeat change the ability while they are in play
-        // (`continuousAbility`, `whileSourceInPlay`), and Focus cannot raise Psi from zero (R2:p43:e3).
-        guard(
-            effect.ops.iter().any(|op| {
-                matches!(
-                    op.op(),
-                    "purgeChosenMarkFromTarget"
-                        | "reduceAmbassadorPrintedAbilityChosen"
-                        | "swapAbilitiesFocusEfforts"
-                )
-            }),
-            "finishAftermathPlay: a chosen mark or ability",
-        )?;
-        // Rules bug 7: Secondary Experience stays on its target; its row in matrix/rules-aftermath-lasting.json checks it.
-        guard(
-            effect.boost_ability_used_in_conflict.is_some(),
-            "finishAftermathPlay: a used ability boost",
-        )?;
         Ok(())
     }
 
@@ -1038,7 +1208,7 @@ impl Engine {
         targets: &[String],
         choice: CasualtyChoice,
     ) -> EngineResult<()> {
-        self.finish_aftermath_play_with_recovery(actor, card_id, conflict_id, targets, choice, None, None, None)
+        self.finish_aftermath_play_with_recovery(actor, card_id, conflict_id, targets, choice, None, None, None, AftermathPicks::default())
     }
 
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
@@ -1052,6 +1222,7 @@ impl Engine {
         recovery: Option<Vec<IdGeneration>>,
         attack_mark: Option<&str>,
         development: Option<AbilityName>,
+        picks: AftermathPicks,
     ) -> EngineResult<()> {
         // ts: Engine.aftermathConflictContext; a recorded outcome change is not translated.
         guard(
@@ -1073,7 +1244,6 @@ impl Engine {
         let behavior_id = behavior.map(|b| b.id.clone()).unwrap_or_default();
         self.aftermath_protection(actor, conflict_id, targets, &effect)?;
         self.aftermath_target_recheck(actor, card_id, conflict_id, targets, &effect)?;
-        Self::aftermath_play_guards(&effect)?;
         if truthy(effect.cultural_connections) {
             let races = self.cultural_connection_races(actor, self.conflict(conflict_id)?)?;
             let Some(chosen) = choice.chosen.as_deref() else {
@@ -1200,37 +1370,6 @@ impl Engine {
             }
             None => None,
         };
-        let development = if truthy(effect.learned_participation) {
-            match self.learned_participation_ability(actor, card_id, conflict_id, targets, development)? {
-                Some(ability) => Some(ability),
-                None => return Ok(()),
-            }
-        } else {
-            development
-        };
-        if truthy(effect.choose_ability_per_supporting_faction)
-            && !self.choose_aftermath_development(actor, card_id, conflict_id, targets, development)?
-        {
-            return Ok(());
-        }
-        if let Some(reduction) = effect.losing_led_fleet_threshold_reduction {
-            let host = targets
-                .first()
-                .and_then(|id| self.state.instances.get(id))
-                .ok_or_else(|| EngineError::Rejected("Missing aftermath host.".to_owned()))?;
-            let conflict = self.conflict(conflict_id)?;
-            let won = conflict.won == Some(true);
-            let losing = self.led_participant_commitments(host, conflict).iter().any(|entry| {
-                (entry.role == crate::model::CommitmentRole::Support && !won) || (entry.role == crate::model::CommitmentRole::Oppose && won)
-            });
-            let development = crate::model::CardInstanceAftermathDevelopment {
-                host_generation: crate::model::JsNumber(host.entry_generation as f64),
-                ability: None,
-                amount: None,
-                threshold_reduction: Some(if losing { reduction } else { crate::model::JsNumber(0.0) }),
-            };
-            self.instance_mut(card_id)?.aftermath_development = Some(Box::new(development));
-        }
         let serial = self.state.next_serial;
         self.state.next_serial += 1;
         let play_id = format!("aftermath-play-{serial}");
@@ -1320,7 +1459,194 @@ impl Engine {
         if let Some(settlement) = &settlement {
             ops.extend(Self::settlement_ops(settlement)?);
         }
-        let effect_targets = settlement.as_ref().map_or_else(|| targets.to_vec(), |s| s.targets.clone());
+        let mut effect_targets = settlement.as_ref().map_or_else(|| targets.to_vec(), |s| s.targets.clone());
+        if ops.iter().any(|op| op.op() == "purgeChosenMarkFromTarget") {
+            let Some(target) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+                return rejected("Choose a character.");
+            };
+            let mut marks = Vec::new();
+            for mark in [MarkName::Conspiracy, MarkName::Destiny, MarkName::Doom, MarkName::Strife, MarkName::Shadow, MarkName::Vorlon] {
+                if self.mark_total(target, mark)? > 0.0 {
+                    marks.push(mark);
+                }
+            }
+            if marks.is_empty() {
+                return rejected("That character has no marks to purge.");
+            }
+            let Some(mark) = picks.mark.or_else(|| (marks.len() == 1).then(|| marks[0])) else {
+                let options: Vec<Value> = marks.iter()
+                    .map(|mark| Ok(json!({"id": format!("mark:{}", text(mark)?), "label": text(mark)?})))
+                    .collect::<EngineResult<_>>()?;
+                let target_id = target.id.clone();
+                let name = self.def(target)?.name.clone();
+                let choice = self.choice(
+                    json!({
+                        "chooserSeat": actor, "kind": "purge-mark-aftermath", "optional": false, "visibility": "public",
+                        "prompt": format!("Choose a mark to purge from {name}."),
+                        "publicPrompt": format!("{} is choosing a mark to purge.", self.name(actor)),
+                        "options": options, "min": 1, "max": 1,
+                    }),
+                    literal(json!({"flow": "purge-mark-aftermath", "instanceId": card_id, "conflictId": conflict_id, "targetId": target_id}))?,
+                )?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if !marks.contains(&mark) {
+                return rejected("That mark is not on the target.");
+            }
+            let purge: EffectOp = literal(json!({"op": "purgeMark", "mark": mark, "amount": 1}))?;
+            for op in &mut ops {
+                if op.op() == "purgeChosenMarkFromTarget" {
+                    *op = purge.clone();
+                }
+            }
+        }
+        if let Some(penalty) = ops.iter().find(|op| op.op() == "reduceAmbassadorPrintedAbilityChosen") {
+            let token = effect_targets.first().cloned().unwrap_or_default();
+            let seat_id = token.strip_prefix("seat:").unwrap_or(&token).to_owned();
+            let Some(ambassador) = self.ambassador_card(faction(&self.state, &seat_id)?) else {
+                return rejected("That faction has no ambassador.");
+            };
+            let amount = serde_json::to_value(penalty)
+                .map_err(|error| EngineError::Unrepresentable(error.to_string()))?
+                .get("amount").and_then(Value::as_f64).map_or(-1.0, |amount| -amount.abs());
+            let Some(ability) = picks.reduce else {
+                let options: Vec<Value> = crate::model::ABILITIES.iter()
+                    .map(|ability| Ok(json!({"id": format!("ability:{}", text(ability)?), "label": text(ability)?})))
+                    .collect::<EngineResult<_>>()?;
+                let name = self.def(ambassador)?.name.clone();
+                let target = if token.starts_with("seat:") { token.clone() } else { format!("seat:{seat_id}") };
+                let choice = self.choice(
+                    json!({
+                        "chooserSeat": actor, "kind": "news-of-defeat-ability", "optional": false, "visibility": "public",
+                        "prompt": format!("Choose an ability of {name} to reduce."),
+                        "publicPrompt": format!("{} is choosing an ability to reduce.", self.name(actor)),
+                        "options": options, "min": 1, "max": 1,
+                    }),
+                    literal(json!({"flow": "news-of-defeat-ability", "instanceId": card_id, "conflictId": conflict_id, "targetId": target}))?,
+                )?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            let ambassador_id = ambassador.id.clone();
+            let reduced: EffectOp = literal(json!({
+                "op": "continuousAbility", "ability": ability, "amount": crate::model::JsNumber(amount),
+                "until": "whileSourceInPlay", "requiresExistingPsi": ability == AbilityName::Psi,
+            }))?;
+            for op in &mut ops {
+                if op.op() == "reduceAmbassadorPrintedAbilityChosen" {
+                    *op = reduced.clone();
+                }
+            }
+            effect_targets = vec![ambassador_id];
+        }
+        if ops.iter().any(|op| op.op() == "swapAbilitiesFocusEfforts") {
+            let Some(target) = effect_targets.first().and_then(|id| self.state.instances.get(id)) else {
+                return rejected("Choose a character.");
+            };
+            let definition = self.def(target)?.into_owned();
+            let reader = self.reader();
+            let mut reducible = Vec::new();
+            for ability in crate::model::ABILITIES {
+                if reader.current_ability(target, &definition, ability)? >= 2.0 {
+                    reducible.push(ability);
+                }
+            }
+            if reducible.is_empty() {
+                return rejected("That character has no ability of 2 or more.");
+            }
+            let target_id = target.id.clone();
+            let ability_options = |abilities: &[AbilityName]| -> EngineResult<Vec<Value>> {
+                abilities.iter()
+                    .map(|ability| Ok(json!({"id": format!("ability:{}", text(ability)?), "label": text(ability)?})))
+                    .collect()
+            };
+            let Some(reduce) = picks.reduce.or_else(|| (reducible.len() == 1).then(|| reducible[0])) else {
+                let options = ability_options(&reducible)?;
+                let choice = self.choice(
+                    json!({
+                        "chooserSeat": actor, "kind": "focus-efforts-reduce", "optional": false, "visibility": "public",
+                        "prompt": format!("Choose an ability of {} to reduce by 2.", definition.name),
+                        "publicPrompt": format!("{} is focusing efforts (reduce).", self.name(actor)),
+                        "options": options, "min": 1, "max": 1,
+                    }),
+                    literal(json!({"flow": "focus-efforts-reduce", "instanceId": card_id, "conflictId": conflict_id, "targetId": target_id}))?,
+                )?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if !reducible.contains(&reduce) {
+                return rejected("That ability cannot be reduced.");
+            }
+            // Nothing raises Psi from zero unless it says so (R2:p43:e3).
+            let psi = reader.current_ability(target, &definition, AbilityName::Psi)?;
+            let raisable: Vec<AbilityName> = crate::model::ABILITIES.into_iter()
+                .filter(|ability| *ability != reduce && (*ability != AbilityName::Psi || psi > 0.0))
+                .collect();
+            let Some(raise) = picks.raise.or_else(|| (raisable.len() == 1).then(|| raisable[0])) else {
+                let options = ability_options(&raisable)?;
+                let choice = self.choice(
+                    json!({
+                        "chooserSeat": actor, "kind": "focus-efforts-raise", "optional": false, "visibility": "public",
+                        "prompt": format!("Choose an ability of {} to raise by 2.", definition.name),
+                        "publicPrompt": format!("{} is focusing efforts (raise).", self.name(actor)),
+                        "options": options, "min": 1, "max": 1,
+                    }),
+                    literal(json!({
+                        "flow": "focus-efforts-raise", "instanceId": card_id, "conflictId": conflict_id,
+                        "targetId": target_id, "reduceAbility": reduce,
+                    }))?,
+                )?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if raise == reduce || !raisable.contains(&raise) {
+                return rejected("That ability cannot be raised.");
+            }
+            let mut swapped = Vec::with_capacity(ops.len() + 1);
+            for op in ops {
+                if op.op() == "swapAbilitiesFocusEfforts" {
+                    swapped.push(literal(json!({"op": "continuousAbility", "ability": reduce, "amount": -2,
+                        "until": "whileSourceInPlay", "requiresExistingPsi": reduce == AbilityName::Psi}))?);
+                    swapped.push(literal(json!({"op": "continuousAbility", "ability": raise, "amount": 2,
+                        "until": "whileSourceInPlay", "requiresExistingPsi": raise == AbilityName::Psi}))?);
+                } else {
+                    swapped.push(op);
+                }
+            }
+            ops = swapped;
+        }
+        let development = if truthy(effect.learned_participation) {
+            match self.learned_participation_ability(actor, card_id, conflict_id, targets, development)? {
+                Some(ability) => Some(ability),
+                None => return Ok(()),
+            }
+        } else {
+            development
+        };
+        if truthy(effect.choose_ability_per_supporting_faction)
+            && !self.choose_aftermath_development(actor, card_id, conflict_id, targets, development)?
+        {
+            return Ok(());
+        }
+        if let Some(reduction) = effect.losing_led_fleet_threshold_reduction {
+            let host = targets
+                .first()
+                .and_then(|id| self.state.instances.get(id))
+                .ok_or_else(|| EngineError::Rejected("Missing aftermath host.".to_owned()))?;
+            let conflict = self.conflict(conflict_id)?;
+            let won = conflict.won == Some(true);
+            let losing = self.led_participant_commitments(host, conflict).iter().any(|entry| {
+                (entry.role == crate::model::CommitmentRole::Support && !won) || (entry.role == crate::model::CommitmentRole::Oppose && won)
+            });
+            let development = crate::model::CardInstanceAftermathDevelopment {
+                host_generation: crate::model::JsNumber(host.entry_generation as f64),
+                ability: None,
+                amount: None,
+                threshold_reduction: Some(if losing { reduction } else { crate::model::JsNumber(0.0) }),
+            };
+            self.instance_mut(card_id)?.aftermath_development = Some(Box::new(development));
+        }
         let banned_seats = if !targets.is_empty() {
             self.declared_play_seats(targets)
         } else if resolution.as_deref() == Some("alone") {
@@ -1337,7 +1663,7 @@ impl Engine {
             return rejected("That aftermath cannot target this faction for the rest of the turn.");
         }
         let args = vec![
-            json!(actor), json!(card_id), json!(conflict_id), json!(targets), Value::Null, Value::Null, Value::Null,
+            json!(actor), json!(card_id), json!(conflict_id), json!(targets), json!(picks.mark), json!(picks.reduce), json!(picks.raise),
             json!(development), json!(attack_mark), json!(recovery),
             serde_json::to_value(&choice).map_err(|error| EngineError::Unrepresentable(format!("a settlement choice: {error}")))?,
         ];
@@ -1400,6 +1726,30 @@ impl Engine {
                 .special_card_play_history
                 .get_or_insert_default()
                 .push(entry);
+        }
+        if let Some(boost) = effect.boost_ability_used_in_conflict
+            && let Some(host_id) = effect_targets.first().filter(|id| !id.is_empty()).cloned()
+        {
+            let conflict = self.conflict(conflict_id)?;
+            let ability = conflict.commitments.iter()
+                .find(|entry| entry.instance_id == host_id && entry.role != crate::model::CommitmentRole::Leader)
+                .map(|entry| if self.resolution_psi_applies(entry, conflict) { AbilityName::Psi } else { entry.as_ability });
+            if let (Some(ability), true) = (ability, self.state.instances.contains_key(&host_id)) {
+                let modifier = serde_json::from_value(json!({
+                    "ability": ability, "amount": boost, "until": "whileSourceInPlay", "sourceId": card_id, "createsPsi": false,
+                }))
+                .map_err(|error| EngineError::Unrepresentable(format!("a used ability boost: {error}")))?;
+                self.instance_mut(&host_id)?.continuous.push(modifier);
+                if ability == AbilityName::Diplomacy {
+                    self.aftermath_diplomacy_gain(card_id, Some(&host_id), boost.0)?;
+                }
+                let seat = self.instance(&host_id)?.controller_seat.clone();
+                self.record_benefit(json!({
+                    "kind": "continuousAbility", "seatId": seat, "amount": boost, "ability": ability,
+                    "targetInstanceId": host_id, "sourceInstanceId": card_id, "until": "whileSourceInPlay",
+                    "createsPsi": false, "conflictId": conflict_id,
+                }))?;
+            }
         }
         if universal_ability.is_some() {
             self.instance_mut(card_id)?.universal_ability = universal_ability;
@@ -1850,7 +2200,7 @@ impl Engine {
                 return rejected("Those recoveries exceed the conflict's type-specific limits.");
             }
         }
-        self.finish_aftermath_play_with_recovery(actor, &id, conflict, &targets, CasualtyChoice::default(), Some(entries), None, None)
+        self.finish_aftermath_play_with_recovery(actor, &id, conflict, &targets, CasualtyChoice::default(), Some(entries), None, None, AftermathPicks::default())
     }
 
     pub(super) fn continue_aftermath_discard_recovery(&mut self) -> EngineResult<()> {
@@ -2221,6 +2571,7 @@ impl Engine {
         };
         self.finish_aftermath_play_with_recovery(
             actor, &source_id, &conflict_id, &[host_id], CasualtyChoice::default(), None, None, Some(ability),
+            AftermathPicks::default(),
         )
     }
 
@@ -2248,6 +2599,7 @@ impl Engine {
         };
         self.finish_aftermath_play_with_recovery(
             actor, &source_id, &conflict_id, &[host_id], CasualtyChoice::default(), None, None, Some(ability),
+            AftermathPicks::default(),
         )
     }
 

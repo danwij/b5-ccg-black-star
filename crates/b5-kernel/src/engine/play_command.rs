@@ -78,6 +78,8 @@ pub(crate) struct PlayChoices {
     pub(crate) selection: Option<Value>,
     /// ts: `signedAmount`, the chosen sign of a `signedDelta` event's amount.
     pub(crate) signed_amount: Option<i64>,
+    /// ts: `destinationRace`, the race a `pickTensionDestinationRace` event directs tension toward.
+    pub(crate) destination_race: Option<String>,
     /// ts: `participantRole`, the side a `chooseParticipantRole` event boosts.
     pub(crate) participant_role: Option<SupportOrOppose>,
     /// ts: `conversionTo`, the mark a conversion event converts to.
@@ -1363,12 +1365,45 @@ impl Engine {
         {
             return rejected("That event play cannot be reversed.");
         }
-        guard(
-            set(event.pick_tension_destination_race) && target_id.is_some(),
-            "finishPlay: a tension destination",
-        )?;
+        if set(event.pick_tension_destination_race)
+            && !js::truthy_str(choices.destination_race.as_deref())
+            && let Some(target) = target_id
+        {
+            let from_race = faction(&self.state, &self.target_seat(&[target], actor))?.race.clone();
+            let mut races: Vec<String> = Vec::new();
+            for seat in &self.state.factions {
+                if seat.race != from_race && !races.contains(&seat.race) {
+                    races.push(seat.race.clone());
+                }
+            }
+            match races.as_slice() {
+                [] => return rejected("There is no legal destination race."),
+                [race] => {
+                    let again = PlayChoices {
+                        signed_amount: choices.signed_amount,
+                        destination_race: Some(race.clone()),
+                        ..PlayChoices::default()
+                    };
+                    self.finish_play_with(actor, card_id, target_id, &again)?;
+                    return Ok(None);
+                }
+                _ => {}
+            }
+            let options: Vec<Value> = races.iter().map(|race| json!({"id": format!("race:{race}"), "label": race})).collect();
+            let choice = self.choice(
+                json!({
+                    "chooserSeat": actor, "kind": "tension-destination", "optional": false, "visibility": "public",
+                    "prompt": "Choose the race that tension is directed toward.",
+                    "publicPrompt": format!("{} is choosing a tension destination.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                literal(json!({"flow": "tension-destination", "instanceId": card_id, "targetId": target}))?,
+            )?;
+            self.prompt(choice);
+            return Ok(None);
+        }
         if set(event.signed_delta) && choices.signed_amount.is_none() {
-            self.prompt_event_signed_amount(actor, card_id, event, target_id)?;
+            self.prompt_event_signed_amount(actor, card_id, event, target_id, choices.destination_race.as_deref())?;
             return Ok(None);
         }
         if !self.event_play_legal(actor, card)? {
@@ -4373,10 +4408,15 @@ impl Engine {
         if let Some(conflict_id) = choices.selected_conflict_id.as_deref().filter(|id| !id.is_empty()) {
             targets.push(conflict_id.to_owned());
         }
+        if let Some(cost) = rotation
+            && event.ongoing_policy == Some(OngoingCardPolicy::Bureaucratic)
+        {
+            targets.push(cost.to_owned());
+        }
+        if let Some(race) = choices.destination_race.as_deref().filter(|race| !race.is_empty()) {
+            targets.push(format!("race:{race}"));
+        }
         if let Some(cost) = rotation {
-            if event.ongoing_policy == Some(OngoingCardPolicy::Bureaucratic) {
-                targets.push(cost.to_owned());
-            }
             if set(event.monitored_deal)
                 || event.ops.iter().any(|op| {
                     matches!(
@@ -5227,6 +5267,7 @@ impl Engine {
         card_id: &str,
         event: &EventBehavior,
         target_id: Option<&str>,
+        destination_race: Option<&str>,
     ) -> EngineResult<()> {
         let mut magnitude = 1.0;
         for op in &event.ops {
@@ -5253,7 +5294,7 @@ impl Engine {
             }),
             literal(json!({
                 "flow": "signed-delta", "instanceId": card_id, "targetId": target_id.unwrap_or(""),
-                "mode": "event", "destinationRace": "",
+                "mode": "event", "destinationRace": destination_race.unwrap_or(""),
             }))?,
         )?;
         self.prompt(choice);
@@ -5305,7 +5346,6 @@ impl Engine {
         option: &str,
     ) -> EngineResult<()> {
         let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
-        guard(!text("destinationRace").is_empty(), "finishPlay: a signed amount with a tension destination")?;
         // ts: `/^delta:([+-]?\d+)$/`, else 0.
         let amount = option
             .strip_prefix("delta:")
@@ -5316,7 +5356,26 @@ impl Engine {
             .and_then(|digits| digits.parse::<i64>().ok())
             .unwrap_or(0);
         let (instance, target) = (text("instanceId"), text("targetId"));
-        let choices = PlayChoices { signed_amount: Some(amount), ..PlayChoices::default() };
+        let race = text("destinationRace");
+        let choices = PlayChoices {
+            signed_amount: Some(amount),
+            destination_race: (!race.is_empty()).then_some(race),
+            ..PlayChoices::default()
+        };
+        self.finish_play_with(actor, &instance, (!target.is_empty()).then_some(target.as_str()), &choices)
+    }
+
+    // ts: Engine.resolveOptionNative, the tension-destination answer of an event
+    pub(crate) fn answer_event_tension_destination(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let race = option.strip_prefix("race:").unwrap_or(option).to_owned();
+        let (instance, target) = (text("instanceId"), text("targetId"));
+        let choices = PlayChoices { destination_race: Some(race), ..PlayChoices::default() };
         self.finish_play_with(actor, &instance, (!target.is_empty()).then_some(target.as_str()), &choices)
     }
 
@@ -5971,10 +6030,8 @@ impl Engine {
                 "searchDeck" | "filteredDeckSearch" | "conscriptFirstOwnRace"
             )
         });
-        guard(
-            set(event.irrevocable_if_initiator_marked),
-            "finishPlay: an initiator's marks",
-        )?;
+        let initiator_marked = set(event.irrevocable_if_initiator_marked)
+            && self.initiator_marked(&targets.iter().take(1).map(String::as_str).collect::<Vec<_>>())?;
         let card = self.instance(card_id)?;
         let hand_inspection = self.state.pending.as_ref().is_some_and(|pending| {
             pending.resume.get("flow").and_then(Value::as_str) == Some("hand-inspection")
@@ -6003,6 +6060,11 @@ impl Engine {
             .or_else(|| {
                 removal.then(|| {
                     "Removing a card from the game cannot be reversed (R2:p2:e2).".to_owned()
+                })
+            })
+            .or_else(|| {
+                initiator_marked.then(|| {
+                    "Irrevocable: the conflict initiator has Doom or Shadow Marks.".to_owned()
                 })
             })
             .or_else(|| {
