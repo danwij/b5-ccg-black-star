@@ -1,6 +1,6 @@
 //! Activated abilities that supply strength to a conflict without making the card a
 //! participant (`suppliedParticipation`, Number One): the role prompt and its answer.
-//! The multi-conflict variant keeps a named stop.
+//! The multi-conflict variant (Cynthia Torqueman) commits the card to each chosen conflict.
 
 use super::{
     Engine,
@@ -80,7 +80,15 @@ impl Engine {
         Ok(self.behavior(card)?.and_then(|behavior| super::action_options::activated_of(&behavior).cloned()))
     }
 
-    // ts: Engine.strengthParticipation, for suppliedParticipation
+    // ts: Engine.supplyOnly, without the recipient-scope check of activeParticipationEffects
+    fn supply_only_effect(&self, card: &CardInstance) -> bool {
+        self.state.participation_effects.iter().flatten().any(|effect| {
+            effect.kind == crate::model::ParticipationEffectKind::SupplyOnly
+                && effect.target_id.as_deref() == Some(card.id.as_str())
+        })
+    }
+
+    // ts: Engine.strengthParticipation
     pub(crate) fn strength_participation(
         &mut self,
         actor: &str,
@@ -92,13 +100,12 @@ impl Engine {
         let card = self.instance(card_id)?;
         let spec = self.supplied_spec(card)?;
         let one_conflict = spec.as_ref().is_some_and(|spec| spec.supplied_participation == Some(true));
-        guard(
-            spec.as_ref().is_some_and(|spec| spec.multi_conflict_participation == Some(true)) && !one_conflict,
-            "strengthParticipation: multiple conflicts",
-        )?;
-        let Some(spec) = spec.filter(|_| one_conflict) else {
+        let multi = spec.as_ref().is_some_and(|spec| spec.multi_conflict_participation == Some(true));
+        let Some(spec) = spec.filter(|_| one_conflict || multi) else {
             return rejected("That participation action is not legal.");
         };
+        guard(!one_conflict && self.supply_only_effect(card), "strengthParticipation: a supply-only character")?;
+        let supplying = one_conflict;
         if !self.character_action_authority(actor, card)?
             || !self.in_play(card)
             || self.character_action_rotated(card)?
@@ -109,14 +116,15 @@ impl Engine {
         {
             return rejected("That participation action is not legal.");
         }
-        let Some(target) = supplied_target else {
+        if one_conflict && supplied_target.is_none() {
             return rejected("Choose an active conflict.");
-        };
-        let available = self.strength_participation_options(card, &[], Some(&target))?;
+        }
+        let target = supplied_target.as_deref();
+        let available = self.strength_participation_options(card, &[], target)?;
         let mut ids: Vec<&str> = plans.iter().map(|plan| text(plan, "conflictId")).collect();
         ids.sort_unstable();
         ids.dedup();
-        if ids.len() != plans.len() || plans.len() > 1 || plans.iter().any(|plan| !available.contains(plan)) {
+        if ids.len() != plans.len() || (one_conflict && plans.len() > 1) || plans.iter().any(|plan| !available.contains(plan)) {
             return rejected("A selected conflict role is no longer legal.");
         }
         let mut extra = 0.0;
@@ -132,16 +140,19 @@ impl Engine {
         if !finish {
             let excluded: Vec<String> = plans.iter().map(|plan| text(plan, "conflictId").to_owned()).collect();
             let mut choices = Vec::new();
-            for plan in self.strength_participation_options(card, &excluded, Some(&target))? {
+            for plan in self.strength_participation_options(card, &excluded, target)? {
                 if spendable >= cost + self.futility_participation_cost(card, ability_of(&plan, "source")?)? {
                     choices.push(plan);
                 }
             }
-            if choices.is_empty() {
+            if one_conflict && choices.is_empty() {
                 return rejected("That conflict no longer permits this ability.");
             }
             let name = self.def(card)?.name.clone();
             let mut options = Vec::new();
+            if !one_conflict {
+                options.push(json!({"id": "finish", "label": format!("Finish: {} conflicts", plans.len())}));
+            }
             for (index, plan) in choices.iter().enumerate() {
                 let conflict = self.conflict(text(plan, "conflictId"))?;
                 let side = if text(plan, "role") == "oppose" {
@@ -174,14 +185,23 @@ impl Engine {
                 }));
             }
             let generation = card.entry_generation;
-            let resume = literal(json!({
+            let mut resume = json!({
                 "flow": "strength-participation", "sourceId": card_id, "generation": generation,
-                "turn": self.state.turn, "plans": plans, "plansAvailable": choices, "suppliedTarget": target,
-            }))?;
+                "turn": self.state.turn, "plans": plans, "plansAvailable": choices,
+            });
+            if let (Some(target), Some(fields)) = (target, resume.as_object_mut()) {
+                fields.insert("suppliedTarget".to_owned(), json!(target));
+            }
+            let resume = literal(resume)?;
+            let prompt = if one_conflict {
+                format!("Choose the ability and side {name} supplies. This does not make it a participant.")
+            } else {
+                format!("Choose another conflict role for {name}, or finish and rotate once.")
+            };
             let choice = self.choice(
                 json!({
                     "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
-                    "prompt": format!("Choose the ability and side {name} supplies. This does not make it a participant."),
+                    "prompt": prompt,
                     "publicPrompt": format!("{} is choosing conflict roles for {name}.", self.name(actor)),
                     "options": options, "min": 1, "max": 1,
                 }),
@@ -190,11 +210,11 @@ impl Engine {
             self.prompt(choice);
             return Ok(());
         }
-        let [plan] = plans.as_slice() else {
+        if one_conflict && plans.len() != 1 {
             return rejected("Choose one conflict role.");
-        };
+        }
         guard(
-            text(plan, "role") == "oppose" && self.state.monitored_deals.is_some(),
+            plans.iter().any(|plan| text(plan, "role") == "oppose") && self.state.monitored_deals.is_some(),
             "strengthParticipation: monitored opposition",
         )?;
         if (base != 0.0 || extra != 0.0)
@@ -202,10 +222,26 @@ impl Engine {
         {
             return Err(EngineError::Rejected(error));
         }
-        self.rotate_for_cost(card_id, actor)?;
+        match plans.first().filter(|_| !supplying) {
+            Some(first) => {
+                let role: SupportOrOppose = serde_json::from_value(json!(text(first, "role")))
+                    .map_err(|_| EngineError::Invariant("strengthParticipation: a plan role"))?;
+                let conflict = self.conflict(text(first, "conflictId"))?.clone();
+                self.rotate_participant(card_id, actor, role, &conflict)?;
+            }
+            None => self.rotate_for_cost(card_id, actor)?,
+        }
         let action = self.begin_card_action(card_id, "activate:default")?;
         let previous = self.context.current_source_action_id.replace(action.clone());
-        let result = self.supply_strength(actor, card_id, plan, &action, &spec);
+        let result: EngineResult<()> = (|| {
+            for plan in &plans {
+                self.supply_strength(actor, card_id, plan, &action, supplying)?;
+            }
+            if one_conflict {
+                self.apply_ops(actor, card_id, &spec.ops, &[card_id.to_owned()])?;
+            }
+            Ok(())
+        })();
         self.context.current_source_action_id = previous;
         result?;
         self.note_chance(actor, true)?;
@@ -218,7 +254,7 @@ impl Engine {
         card_id: &str,
         plan: &Value,
         action: &str,
-        spec: &ActivatedBehavior,
+        supplying: bool,
     ) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         let responsible = self.monitored_responsible_actor(actor, Some(card));
@@ -240,15 +276,19 @@ impl Engine {
             .iter()
             .position(|conflict| conflict.id == conflict_id)
             .ok_or(EngineError::Invariant("strengthParticipation: the conflict"))?;
-        let entry = literal(entry)?;
-        self.state
+        let entry: crate::model::Commitment = literal(entry)?;
+        let role = entry.role;
+        let conflict = self
+            .state
             .conflicts
             .get_mut(index)
-            .ok_or(EngineError::Invariant("strengthParticipation: the conflict"))?
-            .supplied_strength
-            .get_or_insert_default()
-            .push(entry);
-        self.apply_ops(actor, card_id, &spec.ops, &[card_id.to_owned()])
+            .ok_or(EngineError::Invariant("strengthParticipation: the conflict"))?;
+        if supplying {
+            conflict.supplied_strength.get_or_insert_default().push(entry);
+            return Ok(());
+        }
+        conflict.commitments.push(entry);
+        self.apply_participation_entry(index, card_id, Some(role))
     }
 
     // ts: Engine.resolveOption, the strength-participation flow

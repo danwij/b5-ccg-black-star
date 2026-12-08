@@ -1666,4 +1666,59 @@ impl Engine {
         self.record_doomed_search(actor, &chosen, pending)?;
         self.after_action(actor, true)
     }
+
+    // ts: Engine.applyOps, the discardHalfTargetHand op (Far-Reaching Schemes)
+    pub(crate) fn discard_half_target_hand(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let borrowed: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let target = self.target_seat(&borrowed, actor);
+        let hand = self.hand(&target)?;
+        let amount = hand.len().div_ceil(2);
+        if amount == 0 {
+            return Ok(());
+        }
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in hand {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!({"generation": card.entry_generation, "key": card.secret_key}));
+        }
+        let choice = self.choice(json!({
+            "chooserSeat": target, "kind": "hand-discard", "optional": false, "visibility": "chooser",
+            "prompt": format!("Choose {amount} cards to discard."),
+            "publicPrompt": format!("{} must discard half their hand.", self.name(&target)),
+            "options": options, "min": amount, "max": amount,
+        }), literal(json!({"flow": "half-hand-discard", "sourceId": source_id, "amount": amount, "entries": entries}))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, flow "half-hand-discard"
+    pub(crate) fn finish_half_hand_discard(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        options: &[String],
+    ) -> EngineResult<()> {
+        let entries = pending.resume.get("entries");
+        let amount = pending.resume.get("amount").and_then(Value::as_u64);
+        if amount != Some(options.len() as u64)
+            || options.iter().any(|id| {
+                let entry = entries.and_then(|entries| entries.get(id));
+                self.state.instances.get(id).is_none_or(|card| {
+                    card.zone != ZoneName::Hand
+                        || self.zone_seat(card) != actor
+                        || entry.and_then(|entry| entry.get("generation")).and_then(Value::as_i64) != Some(card.entry_generation)
+                        || entry.and_then(|entry| entry.get("key")).and_then(Value::as_str) != Some(card.secret_key.as_str())
+                })
+            })
+        {
+            return rejected("Those hand entries changed.");
+        }
+        self.with_discard_batch(|engine| {
+            for id in options {
+                engine.remove_instance(id, ZoneName::Discard)?;
+            }
+            Ok(())
+        })
+    }
 }

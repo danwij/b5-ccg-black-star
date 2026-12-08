@@ -687,7 +687,7 @@ impl Engine {
     }
 
     // ts: Engine.rotateCard and Engine.markRotated, for a participant
-    fn rotate_participant(
+    pub(crate) fn rotate_participant(
         &mut self,
         id: &str,
         actor: &str,

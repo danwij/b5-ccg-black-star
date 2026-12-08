@@ -114,7 +114,8 @@ const SUPPORTED_KEYS: [&str; 82] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 61] = [
+const SUPPORTED_OPS: [&str; 62] = [
+    "discardHalfTargetHand",
     "dealSevereDamage",
     "neutralizeTarget",
     "gainShadowInfluence",
@@ -615,6 +616,18 @@ pub(super) fn ranger_strike(ability: &ActivatedBehavior) -> bool {
         && ability.ops.is_empty()
         && ability.influence_cost.is_none()
         && ability.choice_id.is_none()
+}
+
+/// Cynthia Torqueman: rotate to join several conflicts at once.
+pub(super) fn cynthia_participation(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.multi_conflict_participation == Some(true)
+        && ability.validate_targets == Some(true)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+        && ability.supplied_participation.is_none()
 }
 
 /// You Have a Destiny: rotate to purge a destiny or conspiracy mark and suppress a supporter.
@@ -1299,6 +1312,7 @@ fields.keys().find(|&key| {
                 || (key == "requireLeadingFleet" && lennan_repair(ability))
                 || (key == "requireFactionEnhancement" && looking_ahead_inspection(ability))
                 || key == "suppliedParticipation"
+                || key == "multiConflictParticipation" && cynthia_participation(ability)
                 || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
                     && super::drakh_activations::shivkala_unrest(ability)
                 || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf") && abbut_conversion(ability)

@@ -112,7 +112,8 @@ const COMMAND_KEYS: [&str; 73] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 59] = [
+const COMMAND_OPS: [&str; 60] = [
+    "discardHalfTargetHand",
     "dealSevereDamage",
     "neutralizeTarget",
     "gainShadowInfluence",
@@ -851,6 +852,7 @@ fields
                     || (key == "requireFactionEnhancement"
                         && super::activation_options::looking_ahead_inspection(ability))
                     || key == "suppliedParticipation"
+                    || (key == "multiConflictParticipation" && super::activation_options::cynthia_participation(ability))
                     || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
                         && super::drakh_activations::shivkala_unrest(ability)
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
@@ -1950,7 +1952,8 @@ fields
             self.prompt(pending);
             return Ok(());
         }
-        if activated.supplied_participation == Some(true) {
+        if activated.supplied_participation == Some(true) || super::activation_options::cynthia_participation(activated) {
+            let target_id = target_id.filter(|_| activated.supplied_participation == Some(true));
             return self.strength_participation(actor, instance_id, Vec::new(), false, target_id.map(str::to_owned));
         }
         if activated.peace_tension == Some(true) && self.prepare_peace_tension(actor, instance_id)? {
