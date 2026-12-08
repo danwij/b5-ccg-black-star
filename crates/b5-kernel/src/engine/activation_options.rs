@@ -618,6 +618,18 @@ pub(super) fn ranger_strike(ability: &ActivatedBehavior) -> bool {
         && ability.choice_id.is_none()
 }
 
+/// Conquest Fleet: spend Chaos to negate an active Free Trade this turn.
+pub(super) fn free_trade_negation(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate
+        && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::State
+        && ability.negate_free_trade_chaos.is_some()
+        && ability.validate_targets == Some(true)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
 /// Cynthia Torqueman: rotate to join several conflicts at once.
 pub(super) fn cynthia_participation(ability: &ActivatedBehavior) -> bool {
     ability.rotate
@@ -1089,7 +1101,7 @@ pub(super) fn lise_mercenary_bid(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::AnyInPlay
         && ability.choice_id.as_deref() == Some("bid") && ability.validate_targets == Some(true)
         && ability.require_target_trait.as_deref() == Some("Mercenary")
-        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object111(op)] if op.amount.0 == 2.0)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object111(op)] if matches!(op.amount.0, 2.0 | 4.0))
 }
 
 pub(super) fn shelah_ability_penalty(ability: &ActivatedBehavior) -> bool {
@@ -1313,6 +1325,7 @@ fields.keys().find(|&key| {
                 || (key == "requireFactionEnhancement" && looking_ahead_inspection(ability))
                 || key == "suppliedParticipation"
                 || key == "multiConflictParticipation" && cynthia_participation(ability)
+                || key == "negateFreeTradeChaos" && free_trade_negation(ability)
                 || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
                     && super::drakh_activations::shivkala_unrest(ability)
                 || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf") && abbut_conversion(ability)
@@ -2019,7 +2032,9 @@ impl Engine {
             return Ok(false);
         }
         if lise_mercenary_bid(ability)
-            && !self.behavior(source)?.is_some_and(|rule| rule.id == "character.lise-hampton-edgars")
+            && !self.behavior(source)?.is_some_and(|rule| {
+                matches!(rule.id.as_str(), "character.lise-hampton-edgars" | "character.william-edgars")
+            })
         {
             return Ok(false);
         }
@@ -2832,10 +2847,20 @@ impl Engine {
         if !self.activation_actor_allowed(actor, source, ability)? {
             return Ok(false);
         }
-        guard(
-            ability.target == ActivatedBehaviorTarget::State,
-            "activatedTargetLegal: a state target",
-        )?;
+        // ts: Engine.activatedTargetLegal, a free-trade state target
+        if ability.target == ActivatedBehaviorTarget::State {
+            guard(!free_trade_negation(ability), "activatedTargetLegal: a state target")?;
+            let Some(relation) = self.state.relations.iter()
+                .find(|relation| Some(relation.id.as_str()) == target_id && relation.kind == "free-trade")
+            else {
+                return Ok(false);
+            };
+            let cost = ability.negate_free_trade_chaos.map_or(0.0, |cost| cost.0);
+            return Ok(self.reader().active_free_trade(relation)?
+                && source.chaos as f64 >= cost
+                && !self.state.state_negations.iter().flatten()
+                    .any(|negation| negation.turn == self.state.turn && negation.relation_id == relation.id));
+        }
         if let Some(target) = target
             && self.def(source)?.primary_type == CardType::Enhancement
             && !self.host_text_blanked(target)?
@@ -5078,9 +5103,18 @@ impl Engine {
                     }
                 }
                 ActivatedBehaviorTarget::State => {
-                    return Err(EngineError::Unsupported(
-                        "activatedTargetLegal: a state target",
-                    ));
+                    if !another {
+                        let mut found = false;
+                        for relation in &self.state.relations {
+                            if self.activation_target_legal(actor, card, activated, None, Some(&relation.id))? {
+                                found = true;
+                                break;
+                            }
+                        }
+                        if !found {
+                            return Ok(());
+                        }
+                    }
                 }
                 ActivatedBehaviorTarget::Conflict => {
                     if !another {

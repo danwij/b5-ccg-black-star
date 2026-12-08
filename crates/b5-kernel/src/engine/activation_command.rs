@@ -853,6 +853,7 @@ fields
                         && super::activation_options::looking_ahead_inspection(ability))
                     || key == "suppliedParticipation"
                     || (key == "multiConflictParticipation" && super::activation_options::cynthia_participation(ability))
+                    || (key == "negateFreeTradeChaos" && super::activation_options::free_trade_negation(ability))
                     || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
                         && super::drakh_activations::shivkala_unrest(ability)
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
@@ -1402,9 +1403,17 @@ fields
                 options = self.inspection_activation_faction_options(actor, source, activated)?;
                 options.retain(|(id, _)| self.target_seat(&[id.as_str()], actor) != actor);
             }
+            // ts: Engine.beginActivateWithChoice, a state target
+            ActivatedBehaviorTarget::State => {
+                for relation in &self.state.relations {
+                    if self.activation_target_legal(actor, source, activated, None, Some(&relation.id))? {
+                        let names: Vec<String> = relation.parties.iter().map(|seat| self.name(seat).to_string()).collect();
+                        options.push((relation.id.clone(), format!("Negate Free Trade: {}", names.join(" / "))));
+                    }
+                }
+            }
             ActivatedBehaviorTarget::NoneValue
             | ActivatedBehaviorTarget::Faction
-            | ActivatedBehaviorTarget::State
             | ActivatedBehaviorTarget::DiscardFleet
             | ActivatedBehaviorTarget::DiscardLocationOther
             | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
@@ -2562,6 +2571,18 @@ fields
             }
             if let Some(kind) = policy {
                 self.apply_policy_action(actor, instance_id, kind, target_id, tension_destination)?;
+            }
+            // ts: Engine.finishActivate, negateFreeTradeChaos
+            if let (Some(cost), Some(relation)) = (activated.negate_free_trade_chaos, target_id)
+                && super::activation_options::free_trade_negation(activated)
+            {
+                let cost = super::helpers::safe_integer(cost.0, "a Free Trade negation cost")?;
+                let card = self.instance_mut(instance_id)?;
+                card.chaos -= cost;
+                let negation = super::helpers::literal(json!({
+                    "relationId": relation, "turn": self.state.turn, "sourceId": instance_id,
+                }))?;
+                self.state.state_negations.get_or_insert_default().push(negation);
             }
             if activated.rotate_target_and_purge_mark == Some(true)
                 && let (Some(mark), Some(target)) = (named_payer, target_id)

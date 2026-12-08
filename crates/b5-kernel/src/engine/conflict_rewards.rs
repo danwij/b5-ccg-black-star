@@ -1899,8 +1899,7 @@ impl Engine {
                                 || kind == "factionEvent"
                             || kind == "grantCombatRestriction"
                             || kind == "grantCannotBeAttacked"
-                            || (kind == "mercenaryBidBonus"
-                                && value.get("amount").and_then(Value::as_f64) == Some(2.0))
+                            || kind == "mercenaryBidBonus"
                             || kind == "grantHalfDamageWhenAttacked"
                             || (kind == "grantActionAttackResistance"
                                 && value.get("amount").and_then(Value::as_f64) == Some(2.0))
@@ -4490,11 +4489,7 @@ impl Engine {
             "addMark" => self.add_mark_op(actor, source_id, op, targets, amount()?),
             "addConstructionToken" => self.add_construction_token(source_id),
             "mercenaryBidBonus" => {
-                if amount()? != 2.0 || !self.behavior(self.instance(source_id)?)?
-                    .is_some_and(|rule| rule.id == "character.lise-hampton-edgars")
-                {
-                    return Err(EngineError::Unsupported("mercenaryBidBonus: another effect"));
-                }
+                let bonus = safe_integer(amount()?, "a mercenary bid bonus")?;
                 let target = targets.first().and_then(|id| self.state.instances.get(id)).ok_or_else(|| {
                     EngineError::Rejected("Choose an in-play Mercenary.".to_owned())
                 })?;
@@ -4505,7 +4500,7 @@ impl Engine {
                 }
                 let id = target.id.clone();
                 let seat = self.faction_mut(actor)?;
-                let bid = seat.mercenary_bids.get(&id).copied().unwrap_or(0).checked_add(2)
+                let bid = seat.mercenary_bids.get(&id).copied().unwrap_or(0).checked_add(bonus)
                     .ok_or(EngineError::Unsupported("mercenaryBidBonus: a bid outside native range"))?;
                 seat.mercenary_bids.insert(id, bid)?;
                 Ok(())
