@@ -1,7 +1,7 @@
 //! The card play negation window of an event (gameplay spine, milestone 39): the offers, the
 //! prompt, a declined response and the resumed play, and (milestone 41) the negations: declared
 //! costs, the settlement, the Masters confirmation and the Premonition replay offer. Playing the
-//! stored copy is not translated.
+//! stored copy is in `event_copy.rs`.
 
 use super::{
     Engine,
@@ -181,6 +181,7 @@ impl Engine {
             }),
             _ => None,
         };
+        let copied = card.copied_application.as_ref().is_some_and(|copy| copy.generation == generation);
         let frame = CardPlayWindow {
             actor: actor.to_owned(),
             source_id: card_id.to_owned(),
@@ -193,9 +194,9 @@ impl Engine {
             requires_shadow,
             requires_elder,
             marks: whole(declared.marks)?.max(purged),
-            influence: whole(declared.influence)?,
-            native_application_influence: None,
-            copied_rotation_application: None,
+            influence: whole(self.copied_declared_cost(actor, card_id, declared.influence)?)?,
+            native_application_influence: copied.then_some(JsNumber(declared.influence)),
+            copied_rotation_application: copied.then_some(true),
             rotations,
             declined: Vec::new(),
             used_names: Vec::new(),
@@ -1029,11 +1030,7 @@ impl Engine {
         amount: i64,
         context: &Value,
     ) -> EngineResult<bool> {
-        let mut trial = self.clone();
-        trial.context.event_payment_source = None;
-        trial.context.character_payment_context = None;
-        trial.context.native_character_actor = None;
-        trial.context.command_checkpoint = None;
+        let mut trial = self.copy_trial();
         let legal = (|| {
             trial.move_zone(card_id, ZoneName::Hand)?;
             let card = trial.instance_mut(card_id)?;
@@ -1062,9 +1059,9 @@ impl Engine {
     }
 
     // ts: the `final-premonition-replay` answer of Engine.finishFinalEventChoice
-    /// Playing the stored copy is not translated.
     pub(crate) fn finish_premonition_replay(
         &mut self,
+        actor: &str,
         pending: &PendingChoice,
         option: &str,
     ) -> EngineResult<()> {
@@ -1078,9 +1075,7 @@ impl Engine {
             return rejected("The stored event entry changed.");
         }
         if option == "play" {
-            return Err(EngineError::Unsupported(
-                "finishFinalEventChoice: play the stored copy",
-            ));
+            return self.play_premonition_copy(actor, pending, id);
         }
         if option != "discard" {
             return rejected("Choose whether to play the stored copy.");

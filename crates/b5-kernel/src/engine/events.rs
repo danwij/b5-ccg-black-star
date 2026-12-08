@@ -2374,7 +2374,7 @@ impl Engine {
         if full.as_ref().and_then(|b| b.final_event_copy_kind)
             == Some(CoincidenceOrPremonition::Coincidence)
         {
-            return unsupported("coincidenceChoices");
+            return Ok(!self.coincidence_choices(actor, &card.id)?.is_empty());
         }
         let event = full.as_ref().and_then(|b| b.event.as_ref());
         if event.is_some_and(|e| e.loyalty_contest.unwrap_or(false))

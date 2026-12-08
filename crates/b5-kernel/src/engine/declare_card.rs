@@ -557,6 +557,11 @@ impl Engine {
             if !is_event {
                 engine.context.character_payment_context = character;
             }
+            if !engine.context.copied_payment_bypass
+                && engine.copied_event_payment().is_some_and(|active| active.copy.actor == actor)
+            {
+                return engine.apply_copied_application(actor, amount, Some(card_id));
+            }
             let before = engine.state.payment_receipts.as_ref().map_or(0, Vec::len);
             let entry = engine.card_entry_application(actor, engine.instance(card_id)?, None)?;
             let bypass = std::mem::replace(&mut engine.context.copied_payment_bypass, true);
@@ -605,7 +610,7 @@ impl Engine {
     // ts: Engine.reactionCardPaymentNative
     /// The part covered by the card's Shadow reaction budget is drawn from the Morden purses
     /// instead of influence; the reversible part is recorded as a refundable reactionPurse.
-    fn reaction_card_payment_native(
+    pub(super) fn reaction_card_payment_native(
         &mut self,
         actor: &str,
         card_id: &str,

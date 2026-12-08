@@ -3999,11 +3999,9 @@ fields
         if self.context.copied_payment_bypass {
             return self.pay_activation_with_policy(actor, amount, development);
         }
-        guard(
-            self.copied_event_payment()
-                .is_some_and(|active| active.copy.actor == actor),
-            "applyCopiedApplication",
-        )?;
+        if self.copied_event_payment().is_some_and(|active| active.copy.actor == actor) {
+            return self.apply_copied_application(actor, amount, None);
+        }
         let before = self.state.payment_receipts.as_ref().map_or(0, Vec::len);
         let error = self.pay_activation_with_policy(actor, amount, development)?;
         if error.is_none() {

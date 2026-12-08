@@ -398,11 +398,11 @@ impl Engine {
         }
         let card = self.must_control_hand(actor, instance_id)?;
         let full = self.behavior(card)?;
-        guard(
-            full.as_ref().and_then(|b| b.final_event_copy_kind)
-                == Some(crate::model::CoincidenceOrPremonition::Coincidence),
-            "promptCoincidence",
-        )?;
+        if full.as_ref().and_then(|b| b.final_event_copy_kind)
+            == Some(crate::model::CoincidenceOrPremonition::Coincidence)
+        {
+            return self.prompt_coincidence(actor, instance_id);
+        }
         let Some(event) = full.as_ref().and_then(|b| b.event.as_ref()) else {
             return rejected("That card is not an event.");
         };
@@ -967,11 +967,12 @@ impl Engine {
     ) -> EngineResult<Option<PlayPrice>> {
         let card = self.must_control_hand(actor, card_id)?;
         let full = self.behavior(card)?;
-        guard(
-            full.as_ref().and_then(|b| b.final_event_copy_kind)
-                == Some(crate::model::CoincidenceOrPremonition::Coincidence),
-            "promptCoincidence",
-        )?;
+        if full.as_ref().and_then(|b| b.final_event_copy_kind)
+            == Some(crate::model::CoincidenceOrPremonition::Coincidence)
+        {
+            self.prompt_coincidence(actor, card_id)?;
+            return Ok(None);
+        }
         let Some(event) = full.as_ref().and_then(|b| b.event.as_ref()) else {
             return rejected("That card is not an event.");
         };
@@ -987,7 +988,6 @@ impl Engine {
         {
             return rejected("The Schism selection changed.");
         }
-        guard(card.copied_application.is_some(), "finishPlay: a copied event")?;
         guard(
             event.choose_influence == Some(EventBehaviorChooseInfluence::Retributive),
             "retributionPrepared",
@@ -3563,6 +3563,15 @@ impl Engine {
         };
         let legends = legends.then(|| PlayChoices { mark_source_id: target_id.map(str::to_owned), ..choices.clone() });
         let choices = legends.as_ref().unwrap_or(choices);
+        // A copied application replays the original's chosen amount.
+        let copied = self
+            .state
+            .instances
+            .get(instance_id)
+            .and_then(|card| card.copied_application.as_ref().filter(|copy| copy.generation == card.entry_generation))
+            .and_then(|copy| copy.context.variable_amount)
+            .map(|amount| PlayChoices { variable_amount: Some(amount as f64), ..choices.clone() });
+        let choices = copied.as_ref().unwrap_or(choices);
         self.with_event_payment_source(actor, instance_id, target_id, |engine| {
             engine.with_reaction_budget(actor, Some(instance_id), |engine| {
                 if let Some(reached) = engine.context.spatial_preview.as_mut() {
@@ -3613,7 +3622,11 @@ impl Engine {
                 .map(|amount| whole(amount, "a variable amount"))
                 .transpose()?,
             mode: card.event_mode.clone(),
-            copied_from: None,
+            copied_from: card
+                .copied_application
+                .as_ref()
+                .and_then(|copy| copy.original_play_id.clone())
+                .filter(|id| !id.is_empty()),
         };
         let card = self.instance_mut(card_id)?;
         card.event_definition_snapshot = Some(Box::new(definition.clone()));
@@ -3761,6 +3774,15 @@ impl Engine {
         if let Some(error) = payment_error {
             return rejected(error);
         }
+        // A copied application records what was actually applied.
+        let card = self.instance(card_id)?;
+        let (influence, effect_text) = if card.copied_application.as_ref().is_some_and(|copy| copy.generation == card.entry_generation) {
+            let actual = card.event_application_actual.as_ref();
+            let paid = actual.map_or(0, |actual| actual.amount) as f64;
+            (paid, js::max(0.0, paid - actual.map_or(0, |actual| actual.entry_amount) as f64))
+        } else {
+            (influence, effect_text)
+        };
         let restricted_after = faction(&self.state, actor)?.restricted_restorations.as_deref()
             .unwrap_or_default();
         let restricted_applied = restricted_before.into_iter().flatten().filter_map(|grant| {

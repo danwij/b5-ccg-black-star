@@ -2002,6 +2002,7 @@ impl Engine {
                     | "attack-hand-discard"
                     | "attack-mark-choice"
                     | "final-premonition-replay"
+                    | "final-event-copy"
                     | "conflict-verdict"
                     | "conflict-benefit"
                     | "conflict-character-penalty"
@@ -2225,7 +2226,10 @@ impl Engine {
         }
         if flow == Some("final-premonition-replay") {
             let option = option_ids.first().map_or("", String::as_str);
-            return self.finish_premonition_replay(pending, option);
+            return self.finish_premonition_replay(actor, pending, option);
+        }
+        if flow == Some("final-event-copy") {
+            return self.finish_final_event_copy(actor, pending, option_ids);
         }
         if flow == Some("crusade-pile") {
             return self.finish_crusade_pile(actor, &pending.resume, option_ids);

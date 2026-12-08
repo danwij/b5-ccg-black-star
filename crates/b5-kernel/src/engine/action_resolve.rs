@@ -847,18 +847,6 @@ impl Engine {
         Ok(())
     }
 
-    /// `finishCopiedEventChoice`: only a stored event replay of this seat does anything.
-    pub(super) fn copied_event_choice_guard(&self, actor: &str) -> EngineResult<()> {
-        guard(
-            self.state
-                .premonition_replays
-                .as_ref()
-                .and_then(|frames| frames.last())
-                .is_some_and(|frame| frame.actor == actor),
-            "finishCopiedEventChoice",
-        )
-    }
-
     // ts: Engine.defer
     pub(crate) fn defer(
         &mut self,
@@ -866,7 +854,9 @@ impl Engine {
         substantive: bool,
         kind: PremonitionReplaysResumeStackType,
     ) -> EngineResult<()> {
-        self.copied_event_choice_guard(actor)?;
+        if self.finish_copied_event_choice(actor)? {
+            return Ok(());
+        }
         self.state.resume_stack.push(PremonitionReplaysResumeStack {
             r#type: kind,
             actor: actor.to_owned(),
@@ -1268,7 +1258,9 @@ impl Engine {
 
     // ts: Engine.afterAction
     pub(crate) fn after_action(&mut self, actor: &str, substantive: bool) -> EngineResult<()> {
-        self.copied_event_choice_guard(actor)?;
+        if self.finish_copied_event_choice(actor)? {
+            return Ok(());
+        }
         self.after_action_sources_guard()?;
         if self.state.status == Status::Finished {
             return Ok(());
@@ -1359,7 +1351,9 @@ impl Engine {
                 .and_then(|frame| frame.parent.map(|parent| *parent));
         }
         let actor = director.as_deref().unwrap_or(actor);
-        self.copied_event_choice_guard(actor)?;
+        if self.finish_copied_event_choice(actor)? {
+            return Ok(());
+        }
         if self.state.phase == PhaseName::Action && self.state.substep == "mercenary" {
             return self.after_mercenary();
         }

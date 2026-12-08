@@ -88,6 +88,7 @@ mod enhancement_attach;
 mod entry;
 pub mod error;
 mod event_costs;
+mod event_copy;
 mod event_previews;
 mod event_selection;
 mod supplied_participation;

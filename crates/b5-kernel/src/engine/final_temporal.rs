@@ -197,7 +197,9 @@ impl Engine {
             .ok_or(EngineError::Invariant("the third age entries are missing"))?;
         self.finish_third_age_return(actor, entries, selected)?;
         self.state.pending = None;
-        self.copied_event_choice_guard(actor)?;
+        if self.finish_copied_event_choice(actor)? {
+            return Ok(());
+        }
         self.prompt_action(false)
     }
 }
