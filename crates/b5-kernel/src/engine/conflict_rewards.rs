@@ -5783,6 +5783,10 @@ impl Engine {
                     "sourceInstanceId": source_id,
                 }))
             }
+            "adjustAllTensions" => {
+                let toward = op.get("towardRace").and_then(Value::as_str).filter(|race| !race.is_empty());
+                self.adjust_all_tensions(actor, toward, amount()?)
+            }
             other => {
                 if self.apply_combat_reward_op(actor, source_id, op, targets)? {
                     Ok(())
@@ -7240,6 +7244,44 @@ impl Engine {
             }
         }
         Ok(recipient)
+    }
+
+    // ts: Engine.applyOps, the adjustAllTensions op
+    fn adjust_all_tensions(&mut self, actor: &str, toward: Option<&str>, amount: f64) -> EngineResult<()> {
+        let start = self.state.change_log.len();
+        let race = |engine: &Self, value: &str| {
+            engine
+                .state
+                .factions
+                .iter()
+                .find(|seat| seat.faction_id == value)
+                .map_or_else(|| value.to_owned(), |seat| seat.race.clone())
+        };
+        let entries: Vec<(String, i64)> =
+            self.state.tensions.iter().map(|(key, before)| (key.clone(), *before)).collect();
+        for (key, before) in entries {
+            let (from, to) = key.split_once("->").unwrap_or((key.as_str(), ""));
+            if let Some(toward) = toward
+                && (race(self, to) != toward || race(self, from) == toward)
+            {
+                continue;
+            }
+            let after = self.set_tension(&key, before as f64 + amount, None)?;
+            self.record_tension_change(&key, (after - before) as f64)?;
+        }
+        let changes: Vec<(String, i64)> = self
+            .state
+            .change_log
+            .iter()
+            .skip(start)
+            .map(|change| (change.id.clone(), change.amount))
+            .collect();
+        for (id, amount) in changes {
+            self.record_benefit(json!({
+                "kind": "directedChange", "seatId": actor, "amount": amount, "ruleEffectId": id,
+            }))?;
+        }
+        Ok(())
     }
 
     // ts: Engine.applyOps, the zathrasEffect op
