@@ -2321,6 +2321,38 @@ fields
         )
     }
 
+    // ts: Engine.replaceWithSheridanReborn
+    fn replace_with_sheridan_reborn(&mut self, actor: &str) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
+        let ambassador = self.ambassador_card(seat)
+            .filter(|card| self.def(card).is_ok_and(|definition| definition.personality_key.as_deref() == Some("john-sheridan")));
+        let Some(ambassador) = ambassador else {
+            return rejected("Lorien requires John Sheridan as your ambassador.");
+        };
+        let Some(reborn) = self.hand(actor)?.into_iter().find(|card| card.definition_id == "published.sheridan-reborn") else {
+            return rejected("Sheridan Reborn must be in your hand.");
+        };
+        let (ambassador_id, reborn_id, marks) = (ambassador.id.clone(), reborn.id.clone(), ambassador.marks.clone());
+        let attachments: Vec<String> = self.state.instances.values()
+            .filter(|card| card.attached_to.as_deref() == Some(ambassador_id.as_str()))
+            .map(|card| card.id.clone()).collect();
+        // Same personality key: remove John without permanently barring the reborn printing.
+        self.move_zone(&ambassador_id, ZoneName::Removed)?;
+        let john = self.instance_mut(&ambassador_id)?;
+        john.attached_to = None;
+        john.leader_of = None;
+        john.additional_leader_of = None;
+        self.enter_play_by(&reborn_id, ZoneName::InnerCircle, actor, actor, super::entry::EntryMethod::Replace { explicit: false })?;
+        self.instance_mut(&reborn_id)?.marks = marks;
+        for id in attachments {
+            self.instance_mut(&id)?.attached_to = Some(reborn_id.clone());
+            self.move_zone(&id, ZoneName::Support)?;
+        }
+        self.assign_ambassador(actor, &reborn_id)?;
+        let text = format!("{} replaces John Sheridan with Sheridan Reborn (authorized transfer).", self.name(actor));
+        self.log("public", &text, None)
+    }
+
     /// The conflict cards Sheridan Reborn may initiate.
     fn extra_conflict_cards(&self, actor: &str) -> EngineResult<Vec<String>> {
         let mut out = Vec::new();
@@ -2952,14 +2984,6 @@ fields
             .get(instance_id)
             .ok_or(EngineError::Invariant("an activation: the source"))?;
         let behavior = self.behavior(card)?;
-        guard(
-            behavior.as_deref().is_some_and(|b| {
-                b.character
-                    .as_ref()
-                    .is_some_and(|c| flag(c.replace_sheridan_reborn))
-            }),
-            "replaceWithSheridanReborn",
-        )?;
         if super::activation_options::quest_activation(activated)
             && let Some(target_id) = target_id
         {
@@ -4162,7 +4186,12 @@ fields
         } else {
             None
         };
-        if super::activation_options::justin_mark_doubling(activated) {
+        let replaces_sheridan = self.behavior(self.instance(instance_id)?)?.as_deref()
+            .and_then(|behavior| behavior.character.as_ref())
+            .is_some_and(|character| flag(character.replace_sheridan_reborn));
+        if replaces_sheridan {
+            self.replace_with_sheridan_reborn(actor)?;
+        } else if super::activation_options::justin_mark_doubling(activated) {
             let marks = variable_amount.ok_or(EngineError::Invariant("Justin: a mark snapshot"))?;
             let op = super::helpers::literal(json!({"op":"addMark","mark":"shadow","amount":marks}))?;
             self.apply_ops(actor,instance_id,&[op],&targets)?;
