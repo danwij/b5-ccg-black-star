@@ -453,10 +453,7 @@ impl Engine {
                 )?;
             }
         }
-        loop {
-            let Some(event) = self.state.conquest_responses.as_ref().and_then(|queue| queue.first()) else {
-                break;
-            };
+        while let Some(event) = self.state.conquest_responses.as_ref().and_then(|queue| queue.first()) {
             let Some(entry) = event.sources.first() else {
                 if let Some(queue) = self.state.conquest_responses.as_mut() {
                     queue.remove(0);
