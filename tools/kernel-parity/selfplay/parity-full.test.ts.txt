@@ -1,6 +1,7 @@
 // Full-game parity: the TS turn planner against the decisions the Rust self-play loop recorded.
 // B5_SELFPLAY_JSONL: selfplay output (run with --trace N). B5_PARITY_OUT: report path.
 // B5_PARITY_ONLY: substring of the game name. B5_PARITY_LIMIT: games to check. B5_PARITY_MAX: decisions per game.
+// B5_PARITY_GAMES: comma-separated game names, checked in that order (one list per parallel process).
 // Per game: every decision's command kind and args, then the winners when both sides finish. Compares until the first difference.
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { catalogMap } from "@b5/card-catalog";
@@ -11,6 +12,8 @@ import { createPracticeEngine } from "./practice-decks";
 const only = process.env.B5_PARITY_ONLY ?? "", max = Number(process.env.B5_PARITY_MAX ?? 400);
 const lines = readFileSync(process.env.B5_SELFPLAY_JSONL!, "utf8").trim().split("\n").map(l => JSON.parse(l))
   .filter(l => l.game.includes(only)).slice(0, Number(process.env.B5_PARITY_LIMIT ?? 1e9));
+const games = process.env.B5_PARITY_GAMES?.split(",");
+if (games) lines.splice(0, lines.length, ...games.map(name => lines.find(l => l.game === name)).filter(l => l));
 const report: any[] = [];
 
 it("compares the games", async () => {

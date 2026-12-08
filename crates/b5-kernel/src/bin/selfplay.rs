@@ -385,6 +385,19 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         ran += 1;
         let setup: Value = serde_json::from_slice(&fs::read(file.path())?)?;
+        // `B5_SELFPLAY_CHECK_FRESH=1` compares Engine::fresh_match_state with the setup's TypeScript
+        // baseline (createMatchState for the same factions) instead of playing.
+        if std::env::var_os("B5_SELFPLAY_CHECK_FRESH").is_some() {
+            let state = field(&setup, "state");
+            let seats: Vec<Value> = field(state, "factions").as_array().into_iter().flatten().cloned().collect();
+            let fresh = Engine::fresh_match_state(field(state, "matchId").as_str().unwrap_or_default(), field(state, "manifest"), &seats, 1.0)?;
+            let made = serde_json::to_value(&fresh)?;
+            let expected = field(&setup, "baseline");
+            let keys: BTreeSet<&String> = made.as_object().into_iter().flatten().chain(expected.as_object().into_iter().flatten()).map(|(k, _)| k).collect();
+            let differing: Vec<&&String> = keys.iter().filter(|k| made.get(k.as_str()) != expected.get(k.as_str())).collect();
+            eprintln!("{name}: {}", if differing.is_empty() { "fresh state equal".to_owned() } else { format!("differs at {differing:?}") });
+            continue;
+        }
         let started = Instant::now();
         let played = play(&setup, &content, &options)?;
         let wall = started.elapsed().as_secs_f64() * 1000.0;

@@ -856,7 +856,7 @@ export interface OperationRecord {
   priorController?: string;
   zoneChange?: "promote" | "discard";
   restoredHostGeneration?: number;
-  retrievalHandKey?: string;
+  retrievalHandKey?: string | null; // the redactor nulls this hand key in a public reconstruction; null never matches a card
   cardReturn?: {before:CardInstance;afterGeneration:number;afterZone:CardInstance["zone"];handKey:string;children:CardInstance[];links:MatchState["grantLinks"]};
   removedRelation?:MatchState["relations"][number];
   ruleEffectId?: string;

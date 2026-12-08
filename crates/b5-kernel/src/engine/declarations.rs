@@ -869,10 +869,6 @@ impl Engine {
             if !controlled_here {
                 continue;
             }
-            // teamPlayerSources
-            if enhancement.is_some_and(|e| e.team_player == Some(true)) && self.in_play(source) {
-                return unsupported("teamPlayerSources");
-            }
             // canDeclareRecapture
             if phase_conflict
                 && enhancement.is_some_and(|e| e.recapture_location_conflict == Some(true))
@@ -1310,6 +1306,13 @@ impl Engine {
         self.recurring_plague_choices_guard(&seat_id)?;
         self.card_declaration_sources_guard(&seat_id, first && unrestricted)?;
         let mut options = vec![json!({ "id": "decline", "label": "Decline to declare a conflict" })];
+        for source in self.team_player_sources(&seat_id)? {
+            let host = source.attached_to.as_deref().unwrap_or_default();
+            options.push(json!({
+                "id": format!("team-player:{}:{}", source.id, source.entry_generation),
+                "label": format!("Rotate your ambassador to reduce {}'s conflict cost", self.def(self.instance(host)?)?.name),
+            }));
+        }
         for source in controlled(&self.state.instances, &seat_id) {
             if self.can_declare_from_deck(&seat_id, source)? {
                 options.push(json!({

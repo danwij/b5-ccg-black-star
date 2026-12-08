@@ -320,117 +320,34 @@ impl Engine {
     }
 
     // ts: replacementPlanningState (public-state-reconstruction.ts)
-    /// The match as `viewer` may see it, quiet, for what-if reads. Only what the translated
-    /// previews read is reconstructed: hidden cards and conflicts are removed, and the records
-    /// the public packet omits start empty, as in a new engine.
+    /// The match as `viewer` may see it, quiet, for what-if reads: the public packet of a quiet copy,
+    /// rebuilt on a fresh state of the packet's factions, as TypeScript's `nativePublicState`.
     pub(super) fn planning_world(&self, viewer: &str) -> EngineResult<Engine> {
-        let hand: BTreeSet<String> = self
-            .hand(viewer)?
-            .iter()
-            .map(|card| card.id.clone())
+        let mut quiet = Engine::new(self.state.clone(), self.content.clone());
+        quiet.state.pending = None;
+        quiet.state.observed_marked_plays.get_or_insert_with(Vec::new);
+        let view = quiet.project_reconstruction_visibility(viewer)?;
+        let packet = quiet.capture_public_state_from(viewer, &view)?;
+        let binding = packet.get("binding").cloned().unwrap_or(Value::Null);
+        let manifest = packet.get("manifest").cloned().unwrap_or(Value::Null);
+        let seats: Vec<Value> = packet
+            .get("factions")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .map(|seat| {
+                let mut setup = Map::new();
+                for key in ["seatId", "factionId", "race", "displayName", "designations"] {
+                    setup.insert(key.to_owned(), seat.get(key).cloned().unwrap_or(Value::Null));
+                }
+                Value::Object(setup)
+            })
             .collect();
-        let visible: BTreeSet<String> = self
-            .state
-            .instances
-            .values()
-            .filter(|card| hand.contains(&card.id) || self.publicly_known(card, viewer))
-            .map(|card| card.id.clone())
-            .collect();
-        let mut world = Engine::new(self.state.clone(), self.content.clone());
+        let fresh = Engine::fresh_match_state("public-state-analysis", &manifest, &seats, 1.0)?;
+        let state = Engine::new(fresh, self.content.clone()).reconstruct_public_state(&packet, &binding)?;
+        let mut world = Engine::new(state, self.content.clone());
         world.context.planning_actor = Some(viewer.to_owned());
-        let state = &mut world.state;
-        let removed: Vec<String> = state
-            .instances
-            .keys()
-            .filter(|id| !visible.contains(*id))
-            .cloned()
-            .collect();
-        for id in removed {
-            state.instances.remove(&id);
-        }
-        for card in state.instances.values_mut() {
-            card.stored_instance_ids = Vec::new();
-        }
-        state
-            .conflicts
-            .retain(|conflict| !conflict.face_down || conflict.initiator_seat == viewer);
-        // TypeScript's public packet redacts a reference to a hidden card to null.
-        for conflict in &mut state.conflicts {
-            if conflict.card_instance_id.as_ref().is_some_and(|id| !state.instances.contains_key(id)) {
-                conflict.card_instance_id = None;
-            }
-        }
-        for order in state.deck_order.values_mut() {
-            order.clear();
-        }
-        state.pending = None;
-        state.events = Vec::new();
-        state.private_random = None;
-        state.random_state = 1;
-        state.random_log = Vec::new();
-        state.response_queue = Vec::new();
-        state.foreign_character_action = None;
-        state.immediate_action_burst = None;
-        state.tactical_attack = None;
-        state.attack_interruptions = None;
-        state.pawn_action = None;
-        state.mage_ready_offers = None;
-        state.holo_payment_queue = None;
-        state.event_ready_queue = None;
-        state.recovery_recycle = None;
-        state.enhancement_draw_queue = None;
-        state.premonition_replays = None;
-        state.character_payments = None;
-        state.payment_receipts = None;
-        state.native_character_actions = None;
-        state.native_character_rotations = None;
         Ok(world)
-    }
-
-    /// `projectionAccess`'s `visible` and `reveal` for a quiet state: no inspection is open.
-    fn publicly_known(&self, card: &CardInstance, viewer: &str) -> bool {
-        let shown = card.revealed_hand_key.as_deref() == Some(card.secret_key.as_str())
-            || card.public_declaration_key.as_deref() == Some(card.secret_key.as_str());
-        let recalled = card.zone == ZoneName::Outside
-            && card
-                .response_recalled
-                .as_ref()
-                .is_some_and(|recall| recall.generation == card.entry_generation);
-        let visible = if recalled {
-            true
-        } else if card.zone == ZoneName::Deck {
-            false
-        } else if card.zone == ZoneName::Submitted {
-            self.state
-                .discard_event_play
-                .as_ref()
-                .is_some_and(|play| play.event_id == card.id && play.committed == Some(true))
-        } else if card.zone == ZoneName::Hand {
-            self.zone_seat(card) == viewer || shown
-        } else if card.face_down && card.attached_to.is_some() {
-            card.controller_seat == viewer
-        } else {
-            let hidden_conflict = (card.face_down && card.zone != ZoneName::Discard)
-                .then(|| {
-                    self.state.conflicts.iter().find(|conflict| {
-                        conflict.card_instance_id.as_deref() == Some(card.id.as_str())
-                    })
-                })
-                .flatten()
-                .filter(|conflict| conflict.face_down);
-            match hidden_conflict {
-                Some(conflict) => conflict.initiator_seat == viewer,
-                None => matches!(
-                    card.zone,
-                    ZoneName::InnerCircle
-                        | ZoneName::Support
-                        | ZoneName::Discard
-                        | ZoneName::Removed
-                        | ZoneName::Agenda
-                ),
-            }
-        };
-        visible && (shown || !card.face_down || card.controller_seat == viewer || card.neutralized)
     }
 
     // ts: Engine.handFilteringPreviews, a paid in-play activation on an owner-visible world.

@@ -78,6 +78,7 @@ mod supplied_participation;
 mod fleet_recovery;
 mod search_sponsorship;
 mod what_if;
+mod fresh_state;
 mod deck_priority;
 mod asset_previews;
 mod events;
