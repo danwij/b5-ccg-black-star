@@ -1,9 +1,5 @@
 //! Foreign character actions (gameplay spine, milestone 37): the Draal, Racial Ties and Sworn to
 //! Shadows permissions as action options, the start of a permission, and the director's answer.
-//!
-//! A frame whose acting seat is the card's controller (Draal) leaves every controller-based read
-//! exact. A frame that hands a card to another seat (`foreign_seat_frame`) is guarded where the
-//! code reads `controller_seat` for the acting seat.
 
 use super::{
     CharacterPaymentContext, Engine, IdGeneration,
@@ -13,7 +9,7 @@ use super::{
 };
 use crate::model::{
     CardInstance, CardType, CharacterBehaviorForeignAction, EnhancementBehaviorForeignAction,
-    ForeignCharacterAction, ForeignCharacterActionKind, PendingChoice,
+    ForeignCharacterAction, ForeignCharacterActionKind, NativeCharacterActionKind, PendingChoice,
 };
 use serde_json::{Map, Value, json};
 
@@ -41,13 +37,6 @@ fn permission_id(frame: &ForeignCharacterAction) -> EngineResult<String> {
 }
 
 impl Engine {
-    /// A live frame gives some card to a seat other than its controller.
-    pub(crate) fn foreign_seat_frame(&self) -> bool {
-        self.foreign_character_frames()
-            .iter()
-            .any(|frame| frame.action_faction != frame.controller)
-    }
-
     // ts: Engine.characterActionAuthority
     pub(crate) fn character_action_authority(
         &self,
@@ -287,9 +276,11 @@ impl Engine {
                 if target.rotated || !self.can_rotate_foreign_character(target)? {
                     continue;
                 }
-                self.character_quote_guard()?;
                 reserved = 5.0 + self.host_rotate_influence_cost(target)?;
-                if self.payment_spendable(faction(&self.state, actor)?)? < reserved {
+                let affordable = self.with_character_action_quote(actor, &target.id, NativeCharacterActionKind::Effect, |quote| {
+                    Ok(quote.payment_spendable(faction(&quote.state, actor)?)? >= reserved)
+                })?;
+                if !affordable {
                     continue;
                 }
             }

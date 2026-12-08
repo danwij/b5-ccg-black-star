@@ -482,9 +482,9 @@ impl Engine {
     }
 
     // ts: Engine.vorlonDreamPaymentSaving
-    /// A live Vorlon Dreams payment frame for this card needs the untranslated holder checks.
-    fn vorlon_dream_payment_saving(
+    pub(crate) fn vorlon_dream_payment_saving(
         &self,
+        seat: &FactionState,
         card: &CardInstance,
         action: SponsorOrPromote,
     ) -> EngineResult<f64> {
@@ -500,7 +500,22 @@ impl Engine {
         {
             return Ok(0.0);
         }
-        Err(EngineError::Unsupported("vorlonDreamLegal"))
+        let source = self.state.instances.get(&frame.source_id);
+        let holder = frame.holder_id.as_deref().and_then(|id| self.state.instances.get(id));
+        let changed = || Err(EngineError::Rejected("That Vorlon Dreams cost changed.".to_owned()));
+        let Some(source) = source.filter(|source| source.entry_generation as f64 == frame.source_generation.0) else {
+            return changed();
+        };
+        if !self.vorlon_dream_legal(&seat.seat_id, source)? {
+            return changed();
+        }
+        let Some(holder) = holder.filter(|holder| Some(holder.entry_generation as f64) == frame.holder_generation.map(|g| g.0)) else {
+            return changed();
+        };
+        if !self.vorlon_mark_holders(&seat.seat_id)?.contains(&holder.id) {
+            return changed();
+        }
+        Ok(js::max(0.0, self.faction_mark_total(seat, crate::model::MarkName::Vorlon)? - 1.0))
     }
 
     // ts: Engine.appliedSponsorshipDiscount
@@ -558,7 +573,7 @@ impl Engine {
             } else {
                 SponsorOrPromote::Sponsor
             };
-            total += self.vorlon_dream_payment_saving(paid, action)?;
+            total += self.vorlon_dream_payment_saving(seat, paid, action)?;
         }
         Ok(total)
     }

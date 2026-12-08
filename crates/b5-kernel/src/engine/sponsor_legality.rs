@@ -408,7 +408,7 @@ impl Engine {
     }
 
     // ts: Engine.vorlonDreamLegal
-    fn vorlon_dream_legal(&self, seat_id: &str, source: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn vorlon_dream_legal(&self, seat_id: &str, source: &CardInstance) -> EngineResult<bool> {
         let purge = self.behavior(source)?.is_some_and(|b| {
             flag(
                 b.enhancement
@@ -786,8 +786,38 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.valariusCandidate
+    pub(crate) fn valarius_candidate(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        if card.zone != ZoneName::Hand
+            || self.zone_seat(card) != actor
+            || definition.primary_type != CardType::Enhancement
+            || definition.printed_cost.is_none()
+            || definition.undefined_influence_cost == Some(true)
+            || !self.definition_behavior(&definition)?.is_some_and(|behavior| {
+                behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                    js_name(&enhancement.attach_to).as_deref() == Some("fleet")
+                        && enhancement.cannot_become_faction_enhancement != Some(true)
+                })
+            })
+        {
+            return Ok(false);
+        }
+        for other in self.state.instances.values() {
+            if self.in_play(other)
+                && other.valarius_faction.as_ref().is_some_and(|grant| {
+                    grant.generation == other.entry_generation && grant.seat_id == actor
+                })
+                && self.def(other)?.identity_key == definition.identity_key
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     // ts: Engine.valariusSources
-    fn valarius_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(crate) fn valarius_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut result = Vec::new();
         for source in controlled(&self.state.instances, actor) {
             if self.in_play(source)
@@ -2638,5 +2668,205 @@ impl Engine {
             .get(card_id)
             .ok_or_else(|| EngineError::Rejected(format!("Missing card {card_id}")))?;
         trial.can_promote(faction(&trial.state, actor)?, held, false)
+    }
+}
+
+// ts: Engine.offerVorlonDreamPayment, finishVorlonDreamChoice, consumeVorlonDreamPayment
+impl Engine {
+    // ts: Engine.vorlonMarkHolders
+    pub(crate) fn vorlon_mark_holders(&self, seat_id: &str) -> EngineResult<Vec<String>> {
+        if self.purge_mark_blocked(MarkName::Vorlon)? {
+            return Ok(Vec::new());
+        }
+        self.mark_cost_sources(seat_id, MarkName::Vorlon)
+    }
+
+    // ts: Engine.offerVorlonDreamPayment
+    /// Ask which Vorlon Mark to purge for the discount, or to pay without it.
+    pub(crate) fn offer_vorlon_dream_payment(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        sponsor_id: &str,
+        destination: &str,
+        action: SponsorOrPromote,
+    ) -> EngineResult<bool> {
+        let seat = faction(&self.state, actor)?;
+        let card = self.instance(card_id)?;
+        if let Some(frame) = self.state.vorlon_dream_payment.as_ref()
+            && frame.subject_id == card.id
+            && frame.subject_generation.0 == card.entry_generation as f64
+            && frame.action == action
+        {
+            return Ok(false);
+        }
+        let definition = self.def(card)?;
+        if card.alternate_price.is_some()
+            || card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::Seductive)
+            || self.other_race(seat, definition.as_ref(), Some(card))?.is_none()
+        {
+            return Ok(false);
+        }
+        let mut source = None;
+        for entry in self.sponsorship_discount_sources(actor)? {
+            if self.vorlon_dream_legal(actor, entry)? {
+                source = Some((entry.id.clone(), entry.entry_generation));
+                break;
+            }
+        }
+        let Some((source_id, source_generation)) = source else {
+            return Ok(false);
+        };
+        let holders = self.vorlon_mark_holders(actor)?;
+        let sponsor_generation = self.state.instances.get(sponsor_id).map(|sponsor| sponsor.entry_generation);
+        let (payable, available) = match action {
+            SponsorOrPromote::Sponsor => {
+                let Price::Cost(cost) = self.sponsor_action_cost(actor, card, Some(sponsor_id))? else {
+                    return Err(EngineError::Rejected("That character payment is unavailable.".to_owned()));
+                };
+                (self.sponsor_payable(seat, &definition, cost)?, self.payment_spendable(seat)?)
+            }
+            SponsorOrPromote::Promote => (
+                self.promotion_action_cost(actor, card, Some(sponsor_id))?,
+                self.payment_development_spendable(seat, &self.final_payment_hooks(), None)?,
+            ),
+        };
+        let amount = js::max(0.0, self.faction_mark_total(seat, MarkName::Vorlon)? - 1.0);
+        let mut options = Vec::new();
+        if available >= payable {
+            options.push(serde_json::json!({"id": "decline", "label": "Do not use Vorlon Dreams"}));
+        }
+        let mut generations = serde_json::Map::new();
+        for holder_id in &holders {
+            let holder = self.instance(holder_id)?;
+            generations.insert(holder_id.clone(), serde_json::json!(holder.entry_generation));
+            if available >= js::max(0.0, payable - amount) {
+                options.push(serde_json::json!({
+                    "id": holder_id,
+                    "label": format!("Purge a mark from {}: reduce this cost by {}", self.def(holder)?.name, js::number_to_string(amount)),
+                }));
+            }
+        }
+        let mut resume = serde_json::Map::new();
+        resume.insert("flow".to_owned(), serde_json::json!("vorlon-dream-mark"));
+        resume.insert("actor".to_owned(), serde_json::json!(actor));
+        resume.insert("turn".to_owned(), serde_json::json!(self.state.turn));
+        resume.insert("sourceId".to_owned(), serde_json::json!(source_id));
+        resume.insert("generation".to_owned(), serde_json::json!(source_generation));
+        resume.insert("subjectId".to_owned(), serde_json::json!(card.id));
+        resume.insert("subjectGeneration".to_owned(), serde_json::json!(card.entry_generation));
+        resume.insert("action".to_owned(), serde_json::json!(action));
+        resume.insert("sponsorId".to_owned(), serde_json::json!(sponsor_id));
+        if let Some(generation) = sponsor_generation {
+            resume.insert("sponsorGeneration".to_owned(), serde_json::json!(generation));
+        }
+        resume.insert("destination".to_owned(), serde_json::json!(destination));
+        resume.insert("holders".to_owned(), serde_json::Value::Object(generations));
+        let choice = self.choice(serde_json::json!({
+            "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "chooser",
+            "prompt": "Purge one Vorlon Mark to reduce this character's cost, or pay without Vorlon Dreams.",
+            "publicPrompt": format!("{} is choosing a character cost reduction.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), super::helpers::literal(serde_json::Value::Object(resume))?)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.finishVorlonDreamChoice
+    pub(crate) fn finish_vorlon_dream_choice(
+        &mut self,
+        actor: &str,
+        holder_id: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let changed = || Err(EngineError::Rejected("That Vorlon Dreams payment changed.".to_owned()));
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(serde_json::Value::as_str).unwrap_or_default().to_owned();
+        let number = |key: &str| resume.get(key).and_then(serde_json::Value::as_i64);
+        let (source_id, subject_id, sponsor_id) = (text("sourceId"), text("subjectId"), text("sponsorId"));
+        if resume.get("actor").and_then(serde_json::Value::as_str) != Some(actor) || number("turn") != Some(self.state.turn) {
+            return changed();
+        }
+        let Some(source) = self.state.instances.get(&source_id) else { return changed() };
+        if Some(source.entry_generation) != number("generation") || !self.vorlon_dream_legal(actor, source)? {
+            return changed();
+        }
+        let source_generation = source.entry_generation;
+        let Some(card) = self.state.instances.get(&subject_id) else { return changed() };
+        if Some(card.entry_generation) != number("subjectGeneration") {
+            return changed();
+        }
+        let card_generation = card.entry_generation;
+        if resume.get("sponsorGeneration").is_some()
+            && self.state.instances.get(&sponsor_id).map(|sponsor| sponsor.entry_generation) != number("sponsorGeneration")
+        {
+            return changed();
+        }
+        let holder = self.state.instances.get(holder_id);
+        if holder_id != "decline" {
+            let offered = resume.get("holders").and_then(|holders| holders.get(holder_id)).and_then(serde_json::Value::as_i64);
+            if holder.is_none_or(|holder| Some(holder.entry_generation) != offered)
+                || !self.vorlon_mark_holders(actor)?.iter().any(|id| id == holder_id)
+            {
+                return changed();
+            }
+        }
+        let action: SponsorOrPromote = super::helpers::literal(resume.get("action").cloned().unwrap_or_default())?;
+        self.state.vorlon_dream_payment = Some(crate::model::VorlonDreamPayment {
+            subject_id: subject_id.clone(),
+            subject_generation: crate::model::JsNumber(card_generation as f64),
+            source_id,
+            source_generation: crate::model::JsNumber(source_generation as f64),
+            holder_id: (holder_id != "decline").then(|| holder_id.to_owned()),
+            holder_generation: holder.map(|holder| crate::model::JsNumber(holder.entry_generation as f64)),
+            turn: crate::model::JsNumber(self.state.turn as f64),
+            action,
+        });
+        match action {
+            SponsorOrPromote::Promote => self.finish_promote(actor, &subject_id, &sponsor_id),
+            SponsorOrPromote::Sponsor => self.finish_sponsor_phased(actor, &subject_id, &sponsor_id, &text("destination"), false),
+        }
+    }
+
+    // ts: Engine.consumeVorlonDreamPayment
+    /// Purge the chosen Vorlon Mark outside any event or reward record, and spend the source for the turn.
+    pub(crate) fn consume_vorlon_dream_payment(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        action: SponsorOrPromote,
+    ) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        let Some(frame) = self.state.vorlon_dream_payment.as_ref().filter(|frame| {
+            frame.subject_id == card.id
+                && frame.subject_generation.0 == card.entry_generation as f64
+                && frame.action == action
+                && present(frame.holder_id.as_deref()).is_some()
+        }) else {
+            return Ok(());
+        };
+        let (source_id, holder_id) = (frame.source_id.clone(), frame.holder_id.clone().unwrap_or_default());
+        let amount = self.vorlon_dream_payment_saving(faction(&self.state, actor)?, card, action)?;
+        let recording = std::mem::replace(&mut self.context.recording_event_effects, false);
+        let conflict = self.context.conflict_reward_context_id.take();
+        let aftermath = self.context.aftermath_play_context_id.take();
+        let paid = self.vorlon_mark_holders(actor).and_then(|holders| {
+            self.pay_purge_cost(actor, &source_id, MarkName::Vorlon, &holders, Some(&holder_id))
+        });
+        self.context.recording_event_effects = recording;
+        self.context.conflict_reward_context_id = conflict;
+        self.context.aftermath_play_context_id = aftermath;
+        paid?;
+        let turn = self.state.turn;
+        let amount = super::helpers::safe_integer(amount, "a Vorlon Dreams discount")?;
+        let source = self.instance_mut(&source_id)?;
+        source.turn_sponsor_discount = Some(Box::new(crate::model::CardInstanceTurnSponsorDiscount {
+            turn,
+            generation: source.entry_generation,
+            amount,
+        }));
+        self.state.vorlon_dream_payment = None;
+        Ok(())
     }
 }

@@ -104,8 +104,8 @@ impl Engine {
     // ts: Engine.expireEndOfTurn
     pub(crate) fn expire_end_of_turn(&mut self) -> EngineResult<()> {
         self.settle_world_gone_mad()?;
-        self.end_turn_duty_guards()?;
         self.settle_doomed_returns()?;
+        self.continuity_end_turn()?;
         self.expire_ongoing_cards()?;
         self.expire_promotions()?;
         self.expire_conflict_cost_modifiers()?;
@@ -117,18 +117,30 @@ impl Engine {
         self.expire_turn_records()
     }
 
-    /// `settleWorldGoneMad` and `continuityEndTurn`, which act only on a
-    /// duty due this turn.
-    fn end_turn_duty_guards(&self) -> EngineResult<()> {
-        let turn = self.state.turn;
-        guard(
-            self.state.instances.values().any(|card| {
-                card.continuity_return
-                    .as_ref()
-                    .is_some_and(|lease| lease.turn.0 == turn as f64)
-            }),
-            "continuityEndTurn",
-        )
+    // ts: Engine.continuityEndTurn
+    fn continuity_end_turn(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn as f64;
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let card = self.instance_mut(&id)?;
+            let Some(lease) = card.continuity_return.take_if(|lease| lease.turn.0 == turn) else {
+                continue;
+            };
+            if card.entry_generation as f64 != lease.generation.0 || !self.in_play(self.instance(&id)?) {
+                continue;
+            }
+            if lease.kind == crate::model::CardInstanceContinuityReturnKind::Government {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            } else if !self.instance(&id)?.neutralized {
+                let card = self.instance_mut(&id)?;
+                card.controller_seat.clone_from(&card.owner_seat);
+                let owner = card.owner_seat.clone();
+                self.move_zone(&id, ZoneName::Deck)?;
+                self.instance_mut(&id)?.face_down = true;
+                self.shuffle_owned_deck(&owner, "quadrant-37")?;
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.expireOngoingCards

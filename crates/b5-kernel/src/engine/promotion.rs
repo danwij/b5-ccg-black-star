@@ -700,7 +700,7 @@ impl Engine {
     }
 
     // ts: Engine.actualPromotionRestriction
-    fn actual_promotion_restriction(&self, host: &CardInstance, allow_starting: bool) -> EngineResult<bool> {
+    pub(crate) fn actual_promotion_restriction(&self, host: &CardInstance, allow_starting: bool) -> EngineResult<bool> {
         if self.alien_promotion_blocked(host)?
             || host.asylum_exile == Some(true)
             || self.take_over_blocks(&host.id)?
@@ -728,7 +728,11 @@ impl Engine {
         if self.loyalty_bid_for(host).is_none() && self.loyalty_promotion_blocked(host) {
             return Ok(false);
         }
-        // ts: Engine.actualPromotionPermission
+        self.actual_promotion_permission(host)
+    }
+
+    // ts: Engine.actualPromotionPermission
+    pub(crate) fn actual_promotion_permission(&self, host: &CardInstance) -> EngineResult<bool> {
         if self.alien_promotion_blocked(host)? || host.asylum_exile == Some(true) {
             return Ok(false);
         }
@@ -751,12 +755,8 @@ impl Engine {
     }
 
     // ts: Engine.loyaltyBidFor
-    /// Whether the card's promotion would be a bid in an open loyalty contest.
-    pub(crate) fn has_loyalty_bid(&self, card: &CardInstance) -> bool {
-        self.loyalty_bid_for(card).is_some()
-    }
-
-    fn loyalty_bid_for(&self, card: &CardInstance) -> Option<&str> {
+    /// The open loyalty contest the card's promotion would bid in.
+    pub(crate) fn loyalty_bid_for(&self, card: &CardInstance) -> Option<&str> {
         let marker = card.loyalty_pending_bid.as_ref()?;
         if marker.generation != card.entry_generation
             || marker.actor != card.controller_seat

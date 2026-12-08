@@ -603,10 +603,14 @@ impl Engine {
         self.entry_and_special_actions_guard(actor)?;
         self.fast_transport_options(actor, &mut collected)?;
         if !mercenary {
+            collected.options.extend(self.unstuck_replacement_actions(actor)?);
             collected.options.extend(self.valarius_sponsorship_options(actor)?);
         }
         if !mercenary && self.state.substep != "mercenary" {
             collected.options.extend(self.delenn_entry_promotion_options(actor)?);
+        }
+        if !mercenary {
+            collected.options.extend(self.loyalty_bid_options(actor)?);
         }
         if !mercenary {
             collected.options.extend(self.weakness_actions(actor)?);
@@ -993,23 +997,92 @@ impl Engine {
                 })?,
             "Psi Corps Intelligence action conflict",
         )?;
-        // unstuckReplacementActions
-        guard(
-            self.state.instances.values().any(|card| {
-                card.controller_seat == actor && super::blanking::unstuck_placeholder(Some(card))
-            }),
-            "unstuckReplacementActions",
-        )?;
-        // loyaltyBidOptions
-        guard(
-            self.state
-                .loyalty_contests
-                .iter()
-                .flatten()
-                .any(|contest| !contest.settled.unwrap_or(false) && contest.due_turn == turn),
-            "loyaltyBidOptions",
-        )?;
         Ok(())
+    }
+
+    // ts: Engine.unstuckReplacementActions
+    pub(crate) fn unstuck_replacement_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let mut options = Vec::new();
+        for placeholder in self.state.instances.values() {
+            if !super::blanking::unstuck_placeholder(Some(placeholder)) || placeholder.controller_seat != actor {
+                continue;
+            }
+            for card in self.hand(actor)? {
+                if self.unstuck_replacement_allowed(actor, &placeholder.id, &card.id)? {
+                    options.push(json!({
+                        "id": format!("unstuck-replace:{}:{}:{}:{}", placeholder.id, placeholder.entry_generation, card.id, card.entry_generation),
+                        "label": format!("Replace Unstuck in Time with {}", self.def(card)?.name),
+                    }));
+                }
+            }
+        }
+        Ok(options)
+    }
+
+    // ts: Engine.unstuckReplacementAllowed
+    /// The ordinary entry checks run on an isolated copy.
+    pub(crate) fn unstuck_replacement_allowed(&self, actor: &str, placeholder_id: &str, incoming_id: &str) -> EngineResult<bool> {
+        let placeholder = self.instance(placeholder_id)?;
+        let incoming = self.instance(incoming_id)?;
+        let Some(receipt) = placeholder.unstuck_in_time.as_ref() else { return Ok(false) };
+        if !super::blanking::unstuck_placeholder(Some(placeholder))
+            || placeholder.controller_seat != actor
+            || incoming.zone != ZoneName::Hand
+            || self.zone_seat(incoming) != actor
+            || incoming.definition_id != receipt.definition_id
+        {
+            return Ok(false);
+        }
+        if self.payment_spendable(faction(&self.state, actor)?)? < self.agenda_round_fee(actor)? {
+            return Ok(false);
+        }
+        match self.clone().commit_unstuck_replacement(actor, placeholder_id, incoming_id) {
+            Ok(()) => Ok(true),
+            Err(EngineError::Rejected(_)) => Ok(false),
+            Err(error) => Err(error),
+        }
+    }
+
+    // ts: Engine.loyaltyBidOptions
+    pub(crate) fn loyalty_bid_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let seat = faction(&self.state, actor)?;
+        let turn = self.state.turn;
+        let mut options = Vec::new();
+        for contest in self.state.loyalty_contests.iter().flatten() {
+            if contest.settled.unwrap_or(false) || contest.due_turn != turn || contest.bids.get(actor).is_some() {
+                continue;
+            }
+            for entry in contest.entries.iter().filter(|entry| entry.seat == actor) {
+                let Some(card) = self.state.instances.get(&entry.id) else { continue };
+                let definition = self.def(card)?;
+                if card.zone != ZoneName::Support
+                    || card.entry_generation != entry.generation
+                    || card.controller_seat != actor
+                    || card.rotated
+                    || card.neutralized
+                    || card.neutralized_at_turn == Some(turn)
+                    || definition.printed_cost.is_none()
+                    || definition.undefined_influence_cost == Some(true)
+                {
+                    continue;
+                }
+                let spendable = self.payment_development_spendable(seat, &self.final_payment_hooks(), None)?;
+                let mut affordable = false;
+                for sponsor in self.legal_sponsors(seat, Some("promote"))? {
+                    if self.promotion_cost(seat, card, Some(&sponsor.id))? <= spendable {
+                        affordable = true;
+                        break;
+                    }
+                }
+                if affordable {
+                    options.push(json!({
+                        "id": format!("loyalty-bid:{}:{}:{}", contest.id, card.id, card.entry_generation),
+                        "label": format!("Apply influence to promote {} for Conflicting Loyalties", definition.name),
+                    }));
+                }
+            }
+        }
+        Ok(options)
     }
 
     // ts: Engine.martialLawActions
@@ -1503,7 +1576,7 @@ impl Engine {
     }
 
     // ts: Engine.canUseVulnerable
-    fn can_use_vulnerable(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn can_use_vulnerable(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
         if self.state.phase != PhaseName::Action
             || !self.in_play(source)
             || self.host_text_blanked(source)?
@@ -1551,7 +1624,7 @@ impl Engine {
     }
 
     // ts: Engine.canBankSourceChaos
-    fn can_bank_source_chaos(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn can_bank_source_chaos(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
         Ok(source.controller_seat == actor
             && self.in_play(source)
             && !source.neutralized
@@ -1597,7 +1670,7 @@ impl Engine {
     }
 
     // ts: Engine.canReturnHostEnhancement
-    fn can_return_host_enhancement(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn can_return_host_enhancement(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
         if !self.in_play(source)
             || source.neutralized
             || !self.behaves(source, |b| {
@@ -2385,10 +2458,12 @@ impl Engine {
 
     /// `legalSponsors(seat, "build")` that can pay the build, under each one's action quote.
     pub(crate) fn builders(&self, seat: &FactionState) -> EngineResult<Vec<&CardInstance>> {
-        self.character_quote_guard()?;
         let mut builders = Vec::new();
         for source in self.legal_sponsors(seat, Some("build"))? {
-            if self.payment_spendable(seat)? >= 3.0 + self.host_rotate_influence_cost(source)? {
+            let cost = 3.0 + self.host_rotate_influence_cost(source)?;
+            if self.with_character_action_quote(&seat.seat_id, &source.id, NativeCharacterActionKind::Build, |quote| {
+                Ok(quote.payment_spendable(faction(&quote.state, &seat.seat_id)?)? >= cost)
+            })? {
                 builders.push(source);
             }
         }
@@ -2549,7 +2624,6 @@ impl Engine {
         if !damaged && !tends_inner && !card.neutralized {
             return Ok(false);
         }
-        self.character_quote_guard()?;
         let floor = self.normal_damage_floor(card)?;
         let normal = card.normal_damage as f64;
         let amount = if card.neutralized && card.severe_damage > 0 {
@@ -2559,8 +2633,11 @@ impl Engine {
         };
         let healing = self.healing_influence_cost(card, amount)?;
         let cost = self.host_rotate_influence_cost(card)? + healing;
-        let seat = faction(&self.state, self.character_action_seat(card)?)?;
-        if cost > 0.0 && self.payment_spendable(seat)? < cost {
+        let payer = self.character_action_seat(card)?;
+        let affordable = self.with_character_action_quote(payer, &card.id, NativeCharacterActionKind::Heal, |quote| {
+            Ok(quote.payment_spendable(faction(&quote.state, payer)?)? >= cost)
+        })?;
+        if cost > 0.0 && !affordable {
             return Ok(false);
         }
         let organelle = |holder: &CardInstance, mode: &str| {

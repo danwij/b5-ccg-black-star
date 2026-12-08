@@ -574,7 +574,14 @@ impl Engine {
         }
         match resume.get("mode").and_then(Value::as_str) {
             Some("promote") => return self.finish_promote(actor, &instance_id, option),
-            Some("drakh") => return unsupported("sponsorDrakh"),
+            Some("drakh") => {
+                if resume.get("sourceKey").and_then(Value::as_str)
+                    != self.state.instances.get(&instance_id).map(|entering| entering.secret_key.as_str())
+                {
+                    return rejected("That Drakh hand entry changed.");
+                }
+                return self.sponsor_drakh(actor, &instance_id, Some(option));
+            }
             _ => {}
         }
         let destination = resume
@@ -1018,25 +1025,6 @@ impl Engine {
         self.finish_sponsor(actor, id, sponsor_id, destination)
     }
 
-    /// What follows the Acolyte offer: a Vorlon Dream payment and an OQM payment.
-    fn sponsor_payment_offers(
-        &self,
-        actor: &str,
-        card: &CardInstance,
-    ) -> EngineResult<()> {
-        let seat = faction(&self.state, actor)?;
-        // `offerVorlonDreamPayment` and `consumeVorlonDreamPayment`
-        guard(
-            self.vorlon_dream_potential(seat, card, SponsorOrPromote::Sponsor)? > 0.0,
-            "offerVorlonDreamPayment",
-        )?;
-        guard(
-            self.state.vorlon_dream_payment.is_some(),
-            "consumeVorlonDreamPayment",
-        )?;
-        Ok(())
-    }
-
     // ts: Engine.prepareOqmPayment
     /// Ask each Oqmrritkz source how much damage it takes to cut the sponsorship by half that.
     fn prepare_oqm_payment(&mut self, actor: &str, instance_id: &str, sponsor_id: &str) -> EngineResult<()> {
@@ -1153,12 +1141,16 @@ impl Engine {
         }
         let talia = policy.as_deref() == Some("talia");
         guard(talia && card.definition_id != "owner:1448", "finishSponsor: Talia")?;
-        guard(
-            card.valarius_faction
-                .as_ref()
-                .is_some_and(|shared| shared.generation == card.entry_generation),
-            "finishSponsor: a shared fleet",
-        )?;
+        // TypeScript keeps the grant object, which enterPlay advances with the card.
+        let shared_fleet = card.valarius_faction.as_deref().cloned();
+        if let Some(shared) = shared_fleet.as_ref().filter(|shared| shared.generation == card.entry_generation)
+            && (!self.valarius_candidate(actor, card)?
+                || !self.valarius_sources(actor)?.iter().any(|source| {
+                    source.id == shared.source_id && source.entry_generation == shared.source_generation
+                }))
+        {
+            return rejected("The Valarius permission changed before sponsorship.");
+        }
         let something_in_air = enhancement.is_some_and(|e| e.something_in_air == Some(true));
         let mode = card.sponsor_action_mode;
         guard(free_agenda_entry && (mode.is_some() || card.sponsorship_host_id.is_some()
@@ -1281,8 +1273,11 @@ impl Engine {
             }
         }
         if !free_entry && !burn {
-            let card = self.must_control_hand(actor, instance_id)?;
-            self.sponsor_payment_offers(actor, card)?;
+            self.must_control_hand(actor, instance_id)?;
+            let cost_source = if faction_sponsor { "faction" } else { sponsor_id };
+            if self.offer_vorlon_dream_payment(actor, instance_id, cost_source, destination, SponsorOrPromote::Sponsor)? {
+                return Ok(());
+            }
             self.prepare_oqm_payment(actor, instance_id, if faction_sponsor { "faction" } else { sponsor_id })?;
         }
         let seat = faction(&self.state, actor)?;
@@ -1380,6 +1375,7 @@ impl Engine {
                     rule.discount_used = Some(true);
                 }
             }
+            self.consume_vorlon_dream_payment(actor, instance_id, SponsorOrPromote::Sponsor)?;
         }
         let uses = if free_entry || burn { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };
         let (acolyte_rotations, discards) = self.apply_acolyte_uses(actor, &uses)?;
@@ -1447,6 +1443,17 @@ impl Engine {
         );
         self.context.preserve_sponsor_discounts = false;
         entered?;
+        if let Some(shared) = shared_fleet.as_ref() {
+            let card = self.instance_mut(instance_id)?;
+            card.valarius_faction = Some(Box::new(crate::model::CardInstanceValariusFaction {
+                generation: card.entry_generation,
+                ..shared.clone()
+            }));
+            card.converted_card_type = Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement);
+            card.converted_subtypes = Some(vec!["Faction".to_owned()]);
+            card.enhanced_faction_seat = Some(actor.to_owned());
+            card.attached_to = None;
+        }
         self.copy_entry_drone_commit(instance_id)?;
         if variable {
             let card = self.instance_mut(instance_id)?;
@@ -1514,7 +1521,27 @@ impl Engine {
         if self.state.pending.as_ref().and_then(|p| p.flow()) == Some("group-effect-race") {
             return Ok(());
         }
-        self.after_sponsorship(actor, instance_id, destination, faction_destination, host_id)
+        if shared_fleet.is_some() {
+            let card = self.instance(instance_id)?;
+            let generation = card.entry_generation;
+            if self.behavior(card)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.council_host_penalty.is_some()))
+                && card.effect_counters.as_ref().and_then(|counters| counters.get("councilEntry").copied()) != Some(generation)
+            {
+                self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
+                    .insert("councilEntry".to_owned(), generation)?;
+                let op = literal(json!({"op": "councilVote", "spec": {
+                    "pass": [{"kind": "babylon", "amount": 1}, {"kind": "activateHostPenalty"}], "fail": [],
+                }}))?;
+                self.apply_ops(actor, instance_id, &[op], &[format!("seat:{actor}")])?;
+                if let Some(round) = self.state.vote_round.as_mut() {
+                    round.sponsored = Some(crate::model::VoteRoundSponsored {
+                        actor: actor.to_owned(), id: instance_id.to_owned(), generation,
+                    });
+                }
+                return Ok(());
+            }
+        }
+        self.after_sponsorship(actor, instance_id, destination, faction_destination, host_id, shared_fleet.is_some())
     }
 
     pub(super) fn finish_air_partner(
@@ -1555,6 +1582,7 @@ impl Engine {
         destination: &str,
         faction_destination: Option<CardInstanceSponsorshipFactionDestination>,
         host_id: Option<String>,
+        shared_fleet: bool,
     ) -> EngineResult<()> {
         let card = self
             .state
@@ -1569,6 +1597,9 @@ impl Engine {
                 actor: actor.to_owned(), id: instance_id.to_owned(), generation: card.entry_generation,
             });
             return Ok(());
+        }
+        if shared_fleet {
+            return self.open_character_sponsored_responses();
         }
         let behavior = self.behavior(card)?;
         let generation = card.entry_generation;
@@ -1977,7 +2008,7 @@ impl Engine {
     }
 
     // ts: Engine.sponsorDrakh, for a single legal sponsor
-    pub(super) fn sponsor_drakh(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
+    pub(super) fn sponsor_drakh(&mut self, actor: &str, instance_id: &str, chosen: Option<&str>) -> EngineResult<()> {
         let card = self.must_control_hand(actor, instance_id)?;
         let Some((cost, sponsors)) = self.drakh_sponsorship_plan(actor, card)? else {
             return Err(EngineError::Rejected(
@@ -1985,11 +2016,34 @@ impl Engine {
                     .to_owned(),
             ));
         };
-        let sponsor_ids: Vec<String> = sponsors.iter().map(|source| source.id.clone()).collect();
-        let [sponsor_id] = sponsor_ids.as_slice() else {
-            return Err(EngineError::Unsupported("sponsorDrakh: a sponsor choice"));
+        if chosen.is_none() && sponsors.len() > 1 {
+            let mut options = Vec::new();
+            let mut generations = Map::new();
+            for source in &sponsors {
+                options.push(json!({"id": source.id, "label": self.def(source)?.name}));
+                generations.insert(source.id.clone(), json!(source.entry_generation));
+            }
+            let resume = literal(json!({
+                "flow": "sponsor-pick", "mode": "drakh", "instanceId": instance_id,
+                "sourceGeneration": card.entry_generation, "sourceKey": card.secret_key,
+                "sponsorGenerations": generations,
+            }))?;
+            let choice = self.choice(json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Choose a sponsor for your first Drakh Ambassador.",
+                "publicPrompt": format!("{} is choosing a Drakh sponsor.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        let sponsor = match chosen {
+            Some(chosen) => sponsors.iter().find(|source| source.id == chosen),
+            None => sponsors.first(),
         };
-        let sponsor_id = sponsor_id.clone();
+        let Some(sponsor_id) = sponsor.map(|source| source.id.clone()) else {
+            return Err(EngineError::Rejected("That Drakh sponsor changed.".to_owned()));
+        };
         if let Some(error) = self.reaction_card_payment(actor, instance_id, cost)? {
             return Err(EngineError::Rejected(error));
         }

@@ -15,6 +15,14 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
+/// `ABILITIES` of stats.ts, in its order: Left Vulnerable stores an index into it.
+const VULNERABLE_ABILITIES: [&str; 5] = ["diplomacy", "intrigue", "psi", "military", "leadership"];
+
+/// `String(value)` of a resume field.
+fn value_string(value: &Value) -> String {
+    value.as_str().map_or_else(|| value.to_string(), str::to_owned)
+}
+
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
 }
@@ -101,16 +109,130 @@ impl Engine {
         self.begin_sponsor(actor, &card_id, None)
     }
 
+    // ts: Engine.finishUnstuckReplacement
+    fn finish_unstuck_replacement(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let parts: Vec<&str> = option.split(':').collect();
+        let part = |index: usize| parts.get(index).copied().unwrap_or_default();
+        // TypeScript's Number(text): blank is 0, a missing part never matches.
+        let number = |index: usize| parts.get(index).and_then(|text| {
+            let text = text.trim();
+            if text.is_empty() { Some(0.0) } else { text.parse::<f64>().ok() }
+        });
+        let (id, incoming_id) = (part(1), part(3));
+        let exact = match (self.state.instances.get(id), self.state.instances.get(incoming_id)) {
+            (Some(placeholder), Some(incoming)) => {
+                number(2) == Some(placeholder.entry_generation as f64)
+                    && number(4) == Some(incoming.entry_generation as f64)
+                    && self.unstuck_replacement_allowed(actor, id, incoming_id)?
+            }
+            _ => false,
+        };
+        if !exact {
+            return Err(EngineError::Rejected("That exact replacement is not available.".to_owned()));
+        }
+        self.commit_unstuck_replacement(actor, id, incoming_id)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.commitUnstuckReplacement
+    pub(crate) fn commit_unstuck_replacement(&mut self, actor: &str, placeholder_id: &str, incoming_id: &str) -> EngineResult<()> {
+        let placeholder = self.instance(placeholder_id)?;
+        let incoming = self.instance(incoming_id)?;
+        let Some(receipt) = placeholder.unstuck_in_time.as_deref().filter(|receipt| {
+            super::blanking::unstuck_placeholder(Some(placeholder))
+                && placeholder.controller_seat == actor
+                && incoming.zone == ZoneName::Hand
+                && self.zone_seat(incoming) == actor
+                && incoming.definition_id == receipt.definition_id
+        }) else {
+            return Err(EngineError::Rejected("That exact Unstuck in Time replacement changed.".to_owned()));
+        };
+        let zone: ZoneName = literal(json!(receipt.zone))?;
+        if let Some(need) = self.behavior(incoming)?.and_then(|rule| rule.character.as_ref().and_then(|c| c.entry_faction_marks_required.clone()))
+            && !self.entry_mark_requirement_met(actor, &need, None)?
+        {
+            return Err(EngineError::Rejected("The replacement still needs its printed marks.".to_owned()));
+        }
+        let definition = self.def(incoming)?;
+        // As if the placeholder had already left play.
+        if !self.identity_allows_without(&definition, Some(actor), Some(placeholder_id))?
+            || !self.round_control_allowed(actor, incoming)?
+            || self.entry_mark_gain_prohibited(&definition, actor)?
+        {
+            return Err(EngineError::Rejected("That exact copy cannot enter this faction.".to_owned()));
+        }
+        let fee = self.agenda_round_fee(actor)?;
+        if let Some(error) = self.reaction_card_payment(actor, incoming_id, fee)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let attachments: Vec<String> = self.reader().attached_cards(placeholder_id).into_iter()
+            .filter(|card| self.in_play(card))
+            .map(|card| card.id.clone())
+            .collect();
+        let transition = std::mem::replace(&mut self.context.unstuck_transition, true);
+        let moved = self.move_zone(placeholder_id, ZoneName::Removed);
+        self.context.unstuck_transition = transition;
+        moved?;
+        self.instance_mut(incoming_id)?.marks = literal(json!({}))?;
+        let entry = std::mem::replace(&mut self.context.unstuck_entry, true);
+        let entered = self.enter_play_by(incoming_id, zone, actor, actor, super::entry::EntryMethod::Replace { explicit: true });
+        self.context.unstuck_entry = entry;
+        entered?;
+        let generation = self.instance(incoming_id)?.entry_generation;
+        for attachment_id in attachments {
+            let contingency = self.def(self.instance(&attachment_id)?)?.primary_type == crate::model::CardType::Contingency;
+            let attachment = self.instance_mut(&attachment_id)?;
+            attachment.attached_to = Some(incoming_id.to_owned());
+            if contingency {
+                attachment.contingency_host_generation = Some(generation);
+            }
+            if let Some(selection) = attachment.host_ability_selection.as_mut() {
+                selection.host_generation = generation;
+            }
+            if let Some(snapshot) = attachment.host_ability_snapshot.as_mut() {
+                snapshot.host_generation = generation;
+            }
+            if let Some(control) = attachment.aftermath_control.as_mut() {
+                control.host_generation = generation;
+            }
+        }
+        let summary = format!(
+            "{} replaces the Unstuck in Time placeholder with an exact {}.",
+            self.name(actor),
+            self.def(self.instance(incoming_id)?)?.name
+        );
+        self.log("public", &summary, None)
+    }
+
+    // ts: Engine.bidLoyalty
+    fn bid_loyalty(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if !self.loyalty_bid_options(actor)?.iter().any(|choice| choice.get("id").and_then(Value::as_str) == Some(option)) {
+            return Err(EngineError::Rejected("That Conflicting Loyalties promotion is unavailable.".to_owned()));
+        }
+        let mut parts = option.split(':').skip(1);
+        let contest_id = parts.next().unwrap_or_default().to_owned();
+        let card_id = parts.next().unwrap_or_default().to_owned();
+        let turn = self.state.turn;
+        let card = self.instance_mut(&card_id)?;
+        card.loyalty_pending_bid = Some(Box::new(crate::model::CardInstanceLoyaltyPendingBid {
+            contest_id,
+            generation: card.entry_generation,
+            actor: actor.to_owned(),
+            turn,
+        }));
+        self.begin_promote(actor, &card_id)
+    }
+
     // ts: Engine.resolveAction
     /// The performer records decide whose credit the action gets.
     pub(crate) fn resolve_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         if option.starts_with("valarius-sponsor:") {
             return self.begin_valarius_sponsorship(actor, option);
         }
-        guard(
-            option.starts_with("unstuck-replace:"),
-            "finishUnstuckReplacement",
-        )?;
+        if option.starts_with("unstuck-replace:") {
+            return self.finish_unstuck_replacement(actor, option);
+        }
         if option.starts_with("play:") || option.starts_with("release-recovery:") {
             return self.resolve_action_native(actor, option);
         }
@@ -148,6 +270,9 @@ impl Engine {
         actor: &str,
         option: &str,
     ) -> EngineResult<()> {
+        if self.state.substep != "mercenary" && option.starts_with("loyalty-bid:") {
+            return self.bid_loyalty(actor, option);
+        }
         if self.state.substep != "mercenary" && option.starts_with("weakness-aid:") {
             return self.use_weakness(actor, option);
         }
@@ -419,7 +544,7 @@ impl Engine {
         }
         if let Some(card_id) = option.strip_prefix("drakh:") {
             self.action_answer_preamble(actor, option)?;
-            return self.sponsor_drakh(actor, card_id);
+            return self.sponsor_drakh(actor, card_id, None);
         }
         if option.starts_with("duplicate-drakh-search:") {
             guard(self.state.substep == "mercenary", "duplicateDrakhSearchLegal")?;
@@ -617,6 +742,35 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.replace_option(actor, option, false);
         }
+        if let Some(id) = option.strip_prefix("return-enhancement:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.return_host_enhancement(actor, id);
+        }
+        if option.starts_with("free-repair:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.free_repair(actor, option);
+        }
+        if let Some(id) = option.strip_prefix("bid:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.mercenary_bid(actor, id);
+        }
+        if let Some(id) = option.strip_prefix("bank-source-chaos:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_source_chaos_bank(actor, id);
+        }
+        if let Some(id) = option.strip_prefix("vulnerable:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_vulnerable(actor, id);
+        }
+        if let Some(id) = option.strip_prefix("babylon-transfer:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.babylon_transfer(actor, id);
+        }
+        // TypeScript has no action branch for a conflict declaration: it falls through to the end.
+        if option.starts_with("declare:") {
+            self.action_answer_preamble(actor, option)?;
+            return Err(EngineError::Rejected("That action is not implemented.".to_owned()));
+        }
         for (prefix, whole, answer) in answers {
             if let Some(rest) = option.strip_prefix(prefix) {
                 self.action_answer_preamble(actor, option)?;
@@ -627,6 +781,333 @@ impl Engine {
             "resolveActionNative: an action other than pass",
             option.split(':').next().unwrap_or(option),
         ))
+    }
+
+    // ts: Engine.resolveActionNative, "return-enhancement:"
+    fn return_host_enhancement(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let legal = match self.state.instances.get(id) {
+            Some(source) => self.can_return_host_enhancement(actor, source)?,
+            None => false,
+        };
+        if !legal {
+            return Err(EngineError::Rejected("That enhancement cannot be returned by you.".to_owned()));
+        }
+        let hosts = self.shared_enhancement_hosts(self.instance(id)?)?;
+        self.remove_instance(id, ZoneName::Discard)?;
+        self.move_zone(id, ZoneName::Hand)?;
+        let card = self.instance_mut(id)?;
+        card.face_down = true;
+        card.controller_seat.clone_from(&card.owner_seat);
+        for host in hosts {
+            self.check_neutralization(&host)?;
+        }
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.sharedEnhancementHosts
+    fn shared_enhancement_hosts(&self, source: &CardInstance) -> EngineResult<Vec<String>> {
+        let grant = source
+            .valarius_faction
+            .as_ref()
+            .filter(|grant| grant.generation == source.entry_generation);
+        let Some(grant) = grant else {
+            return Ok(source
+                .attached_to
+                .as_deref()
+                .and_then(|host| self.state.instances.get(host))
+                .filter(|host| self.in_play(host))
+                .map(|host| vec![host.id.clone()])
+                .unwrap_or_default());
+        };
+        let mut hosts = Vec::new();
+        for host in controlled(&self.state.instances, &grant.seat_id) {
+            if self.in_play(host)
+                && self.def(host)?.primary_type == crate::model::CardType::Fleet
+                && self.loyal_to(host, Some("Centauri"))?
+                && self.effect_source_applies(source, host, None, &[])?
+            {
+                hosts.push(host.id.clone());
+            }
+        }
+        Ok(hosts)
+    }
+
+    // ts: Engine.beginSourceChaosBank
+    fn begin_source_chaos_bank(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let legal = match self.state.instances.get(id) {
+            Some(source) => self.can_bank_source_chaos(actor, source)?,
+            None => false,
+        };
+        if !legal {
+            return Err(EngineError::Rejected("That Chaos discount is unavailable.".to_owned()));
+        }
+        let source = self.instance(id)?;
+        let options: Vec<Value> = (0..=source.chaos)
+            .map(|amount| {
+                json!({"id": amount.to_string(), "label": if amount == 0 {
+                    "Remove no Chaos Tokens".to_owned()
+                } else {
+                    format!("Remove {amount} Chaos Tokens for -{amount}")
+                }})
+            })
+            .collect();
+        let resume = Map::from_iter([
+            ("flow".to_owned(), json!("source-chaos-bank")),
+            ("sourceId".to_owned(), json!(source.id)),
+            ("generation".to_owned(), json!(source.entry_generation)),
+        ]);
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose how many of this character's Chaos Tokens to remove.",
+            "publicPrompt": format!("{} is choosing a Chaos discount.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the source-chaos-bank flow
+    pub(crate) fn finish_source_chaos_bank(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let amount = option.parse::<i64>().ok().filter(|amount| amount.to_string() == option);
+        let legal = match self.state.instances.get(&id) {
+            Some(source) => {
+                pending.resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+                    && self.can_bank_source_chaos(actor, source)?
+                    && amount.is_some_and(|amount| amount >= 0 && amount <= source.chaos)
+            }
+            None => false,
+        };
+        let Some(amount) = amount.filter(|_| legal) else {
+            return Err(EngineError::Rejected("That Chaos payment changed.".to_owned()));
+        };
+        let turn = self.state.turn;
+        let action = self.begin_card_action(&id, "bank-source-chaos")?;
+        let source = self.instance_mut(&id)?;
+        let prior = source.source_chaos_discount.take().filter(|prior| prior.turn == turn);
+        source.chaos -= amount;
+        let mut grants = prior.as_ref().and_then(|prior| prior.grants.clone()).unwrap_or_default();
+        grants.push(crate::model::CardInstanceSourceChaosDiscountGrants { amount, action_id: action });
+        source.source_chaos_discount = Some(Box::new(crate::model::CardInstanceSourceChaosDiscount {
+            amount: prior.map_or(0, |prior| prior.amount) + amount,
+            turn,
+            grants: Some(grants),
+        }));
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.beginVulnerable
+    fn begin_vulnerable(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let legal = match self.state.instances.get(id) {
+            Some(source) => self.can_use_vulnerable(actor, source)?,
+            None => false,
+        };
+        if !legal {
+            return Err(EngineError::Rejected("That aftermath action is unavailable.".to_owned()));
+        }
+        let source = self.instance(id)?;
+        let chosen = source
+            .effect_counters
+            .as_ref()
+            .and_then(|counters| counters.get(&format!("vulnerable-choice:{actor}:{}", self.state.turn)).copied());
+        let abilities: Vec<&str> = match chosen {
+            None => VULNERABLE_ABILITIES.to_vec(),
+            Some(index) => usize::try_from(index)
+                .ok()
+                .and_then(|index| VULNERABLE_ABILITIES.get(index))
+                .copied()
+                .into_iter()
+                .collect(),
+        };
+        let target_id = source.attached_to.clone().ok_or(EngineError::Invariant("Left Vulnerable without a host"))?;
+        let target_generation = self.instance(&target_id)?.entry_generation;
+        let options: Vec<Value> = abilities.iter().map(|ability| json!({"id": ability, "label": ability})).collect();
+        let resume = Map::from_iter([
+            ("flow".to_owned(), json!("vulnerable-ability")),
+            ("sourceId".to_owned(), json!(id)),
+            ("generation".to_owned(), json!(source.entry_generation)),
+            ("targetId".to_owned(), json!(target_id)),
+            ("targetGeneration".to_owned(), json!(target_generation)),
+        ]);
+        let choice = self.choice(json!({
+            "questionSourceId": id, "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose an ambassador ability to lower this turn.",
+            "publicPrompt": format!("{} is choosing an ability.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the vulnerable-ability and vulnerable-amount flows
+    pub(crate) fn finish_vulnerable(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").map(value_string).unwrap_or_default();
+        let target_id = resume.get("targetId").map(value_string).unwrap_or_default();
+        let unchanged = match (self.state.instances.get(&source_id), self.state.instances.get(&target_id)) {
+            (Some(source), Some(target)) => {
+                self.can_use_vulnerable(actor, source)?
+                    && resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+                    && resume.get("targetGeneration").and_then(Value::as_i64) == Some(target.entry_generation)
+                    && source.attached_to.as_deref() == Some(target.id.as_str())
+            }
+            _ => false,
+        };
+        if !unchanged {
+            return Err(EngineError::Rejected("That Left Vulnerable entry changed.".to_owned()));
+        }
+        let key = format!("vulnerable-choice:{actor}:{}", self.state.turn);
+        let chosen = self
+            .instance(&source_id)?
+            .effect_counters
+            .as_ref()
+            .and_then(|counters| counters.get(&key).copied());
+        let same = |ability: &str| {
+            VULNERABLE_ABILITIES.contains(&ability)
+                && chosen.is_none_or(|index| {
+                    usize::try_from(index).ok().and_then(|index| VULNERABLE_ABILITIES.get(index)) == Some(&ability)
+                })
+        };
+        if resume.get("flow").and_then(Value::as_str) == Some("vulnerable-ability") {
+            if !same(option) {
+                return Err(EngineError::Rejected("Choose the same ability for this turn.".to_owned()));
+            }
+            let maximum = super::helpers::safe_integer(
+                (self.payment_spendable(faction(&self.state, actor)?)? / 3.0).floor(),
+                "a Left Vulnerable maximum",
+            )?;
+            let options: Vec<Value> = (1..=maximum)
+                .map(|n| json!({"id": n.to_string(), "label": format!("Apply {}; lower {option} by {n}", n * 3)}))
+                .collect();
+            let mut next: Map<String, Value> = resume.iter().map(|(key, value)| (key.clone(), value.clone())).collect();
+            next.insert("flow".to_owned(), json!("vulnerable-amount"));
+            next.insert("ability".to_owned(), json!(option));
+            let choice = self.choice(json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "amount", "optional": false,
+                "visibility": "public", "prompt": "Apply 3 influence per point of reduction.",
+                "publicPrompt": format!("{} is choosing an influence payment.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }), next)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        let ability = resume.get("ability").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let amount = option.parse::<i64>().ok().filter(|amount| amount.to_string() == option && *amount >= 1);
+        let Some(amount) = amount.filter(|_| same(&ability)) else {
+            return Err(EngineError::Rejected("Choose a legal reduction.".to_owned()));
+        };
+        if let Some(error) = self.pay_influence(actor, (amount * 3) as f64)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let index = VULNERABLE_ABILITIES
+            .iter()
+            .position(|entry| *entry == ability)
+            .ok_or(EngineError::Invariant("a Left Vulnerable ability"))?;
+        let index = i64::try_from(index).map_err(|_| EngineError::Invariant("a Left Vulnerable ability index"))?;
+        let source = self.instance_mut(&source_id)?;
+        source.effect_counters.get_or_insert_with(Default::default).insert(key, index)?;
+        let source_generation = source.entry_generation;
+        let action = self.begin_card_action(&source_id, &format!("vulnerable:{actor}"))?;
+        let modifier = serde_json::from_value(json!({
+            "ability": ability, "amount": -amount, "sourceId": source_id, "sourceGeneration": source_generation,
+            "cardActionId": action, "until": "endOfTurn", "createsPsi": false,
+        }))
+        .map_err(|error| EngineError::Unrepresentable(format!("a Left Vulnerable modifier: {error}")))?;
+        self.instance_mut(&target_id)?.continuous.push(modifier);
+        self.check_neutralization(&target_id)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.freeRepair
+    fn free_repair(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let mut fields = option.split(':').skip(1);
+        let target_id = fields.next().unwrap_or_default().to_owned();
+        let source_id = fields.next().unwrap_or_default().to_owned();
+        let amount = match self.state.instances.get(&target_id) {
+            Some(target) => match self
+                .free_repair_sources(actor, target)?
+                .into_iter()
+                .find(|source| source.id == source_id)
+            {
+                Some(source) => Some(
+                    self.behavior(source)?
+                        .and_then(|b| b.fleet.as_ref()?.free_small_drakh_repair.as_ref().map(|repair| repair.amount))
+                        .ok_or(EngineError::Invariant("a free repair source without an amount"))?,
+                ),
+                None => None,
+            },
+            None => None,
+        };
+        let Some(amount) = amount else {
+            return Err(EngineError::Rejected("That free fleet repair is not legal.".to_owned()));
+        };
+        self.rotate_for_cost(&target_id, actor)?;
+        let op = literal(json!({"op": "removeDamage", "kind": "normal", "amount": amount, "repair": true}))?;
+        self.apply_ops(actor, &source_id, &[op], std::slice::from_ref(&target_id))?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.bid
+    fn mercenary_bid(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let mercenary = match self.state.instances.get(id) {
+            Some(source) => {
+                self.in_play(source)
+                    && self.effective_bold_traits(source)?.iter().any(|name| {
+                        name.eq_ignore_ascii_case("Mercenary") || name.eq_ignore_ascii_case("Mercenary.")
+                    })
+            }
+            None => false,
+        };
+        if !mercenary {
+            return Err(EngineError::Rejected("Choose an in-play Mercenary.".to_owned()));
+        }
+        if let Some(error) = self.pay_influence(actor, 1.0)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let seat = self.faction_mut(actor)?;
+        let bid = seat
+            .mercenary_bids
+            .get(id)
+            .copied()
+            .unwrap_or(0)
+            .checked_add(1)
+            .ok_or(EngineError::Unsupported("bid: a bid outside native range"))?;
+        seat.mercenary_bids.insert(id.to_owned(), bid)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.resolveActionNative, "babylon-transfer:"
+    fn babylon_transfer(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let legal = match self.state.instances.get(id) {
+            Some(source) => self.can_transfer_to_babylon(actor, source)?,
+            None => false,
+        };
+        if !legal {
+            return Err(EngineError::Rejected("That Babylon transfer is not legal.".to_owned()));
+        }
+        let source = self.instance(id)?;
+        let amount = self
+            .behavior(source)?
+            .and_then(|b| b.agenda.as_ref()?.transfer_influence_to_babylon_per_turn)
+            .ok_or(EngineError::Invariant("a Babylon transfer without an amount"))?
+            .0;
+        let identity_key = self.def(source)?.identity_key.clone();
+        self.lose_rating(actor, amount, 3.0)?;
+        let turn = self.state.turn;
+        self.state
+            .babylon_transfer_usage
+            .get_or_insert_with(Vec::new)
+            .push(crate::model::BabylonTransferUsage { seat_id: actor.to_owned(), turn, identity_key });
+        self.begin_card_action(id, "babylon-transfer")?;
+        let op = literal(json!({"op": "gainBabylonInfluence", "amount": crate::model::JsNumber(amount)}))?;
+        self.apply_ops(actor, id, &[op], &[])?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
     }
 
     // ts: Engine.supportSideLabel
@@ -1418,15 +1899,13 @@ impl Engine {
         if self.context.planning_actor.is_some() {
             return Ok(());
         }
-        guard(
-            self.state
-                .round_final_action
-                .as_ref()
-                .is_some_and(|final_action| {
-                    final_action.actor == actor && final_action.turn == turn
-                }),
-            "afterAction: a final action",
-        )?;
+        if self.state.round_final_action.as_ref()
+            .is_some_and(|final_action| final_action.actor == actor && final_action.turn == turn)
+        {
+            self.state.round_final_action = None;
+            self.collective_heal()?;
+            return self.begin_resolution();
+        }
         if self.state.round_forced_end.as_ref().is_some_and(|forced| forced.actor == actor && forced.turn == turn) {
             self.state.round_forced_end = None;
             self.state.pass_marks = self.turn_order();

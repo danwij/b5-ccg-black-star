@@ -254,13 +254,36 @@ impl Engine {
 
     // ts: Engine.reactionThomasGrants
     pub(crate) fn reaction_thomas_grants(&mut self) -> EngineResult<()> {
-        if self
-            .continuity_sources(ContinuityCardPolicy::Thomas, false)?
-            .is_empty()
-        {
-            return Ok(());
+        let sources: Vec<(String, i64, String)> = self.continuity_sources(ContinuityCardPolicy::Thomas, false)?
+            .into_iter()
+            .map(|source| (source.id.clone(), source.entry_generation, source.controller_seat.clone()))
+            .collect();
+        for (source_id, source_generation, seat) in sources {
+            let hosts: Vec<String> = super::helpers::controlled(&self.state.instances, &seat)
+                .map(|host| host.id.clone())
+                .collect();
+            for host_id in hosts {
+                let host = self.instance(&host_id)?;
+                let definition = self.def(host)?;
+                if self.in_play(host)
+                    && definition.primary_type == crate::model::CardType::Character
+                    && self.loyal_to(host, Some("Neutral"))?
+                    && self.is_teep(host)?
+                    && self.reader().effective_printed_ability(host, &definition, crate::model::AbilityName::Psi)? <= 8.0
+                    && self.mark_gain_allowed(host, MarkName::Strife)?
+                {
+                    let generation = host.entry_generation;
+                    self.add_attack_mark(&host_id, serde_json::json!({
+                        "id": format!("thomas:{source_id}:{source_generation}:{host_id}:{generation}"),
+                        "mark": "strife",
+                        "amount": 1,
+                        "source": {"id": source_id, "generation": source_generation},
+                        "thomas": true,
+                    }))?;
+                }
+            }
         }
-        Err(EngineError::Unsupported("reactionThomasGrants"))
+        Ok(())
     }
 
     // ts: Engine.reactionReconcile

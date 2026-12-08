@@ -49,8 +49,8 @@ impl Engine {
     // ts: Engine.endAction
     pub(crate) fn end_action(&mut self) -> EngineResult<()> {
         self.settle_ongoing_duties()?;
-        self.round_end_healing_guards()?;
-        self.collective_organelle_heal()?;
+        self.collective_heal()?;
+        self.prompt_ngrath_guard()?;
         let (winner, tie) = self.highest_bid()?;
         if tie {
             self.state.mercenary_tie = true;
@@ -84,8 +84,9 @@ impl Engine {
         })
     }
 
-    /// `collectiveHeal` and `promptNGrath`.
-    fn round_end_healing_guards(&self) -> EngineResult<()> {
+    // ts: Engine.collectiveHeal
+    /// The healing of ambassadors is guarded.
+    pub(crate) fn collective_heal(&mut self) -> EngineResult<()> {
         for seat in &self.state.factions {
             let mut others = super::helpers::controlled(&self.state.instances, &seat.seat_id)
                 .filter(|card| {
@@ -99,7 +100,7 @@ impl Engine {
                 "collectiveHeal: an ambassador to heal",
             )?;
         }
-        self.prompt_ngrath_guard()
+        self.collective_organelle_heal()
     }
 
     // ts: Engine.collectiveHeal, the Organelle Transfer grant.
@@ -184,11 +185,9 @@ impl Engine {
 
     // ts: Engine.beginResolution
     pub(crate) fn begin_resolution(&mut self) -> EngineResult<()> {
-        guard(
-            self.state.phase == PhaseName::Action
-                && !self.active_turn_rules(TurnRuleKind::FinalAction).is_empty(),
-            "promptRoundFinalAction",
-        )?;
+        if self.prompt_round_final_action()? {
+            return Ok(());
+        }
         self.monitored_closing_action()?;
         self.state.phase = PhaseName::Resolution;
         let turn = self.state.turn;
@@ -200,12 +199,21 @@ impl Engine {
                 }
             }
         }
-        guard(
-            !self
-                .continuity_sources(ContinuityCardPolicy::Shadowwatch, false)?
-                .is_empty(),
-            "beginResolution: Shadow watch",
-        )?;
+        let shadowwatch_turn = self.state.turn as f64;
+        let sources: Vec<String> = self.continuity_sources(ContinuityCardPolicy::Shadowwatch, false)?
+            .into_iter().map(|source| source.id.clone()).collect();
+        // Each pass reads the state the earlier discards left, as TypeScript does.
+        for id in sources {
+            let supported = self.instance(&id)?.shadowwatch_support.iter().flatten().any(|grant| {
+                grant.turn.0 == shadowwatch_turn
+                    && self.state.instances.get(&grant.id)
+                        .is_some_and(|card| card.entry_generation as f64 == grant.generation.0)
+                    && super::helpers::action_active(&self.state, Some(&grant.action_id))
+            });
+            if !supported {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            }
+        }
         for card in self.state.instances.values() {
             guard(
                 self.in_play(card)
@@ -225,6 +233,56 @@ impl Engine {
         })?;
         "order".clone_into(&mut self.state.substep);
         self.queue_conflicts()
+    }
+
+    // ts: Engine.promptRoundFinalAction
+    fn prompt_round_final_action(&mut self) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Action {
+            return Ok(false);
+        }
+        let turn = self.state.turn;
+        let used = self.state.round_final_used.as_ref()
+            .filter(|used| used.turn == turn)
+            .map(|used| used.actors.clone())
+            .unwrap_or_default();
+        let order = self.turn_order();
+        for (index, actor) in order.iter().enumerate() {
+            let active = self.active_turn_rules(TurnRuleKind::FinalAction);
+            let grants: Vec<usize> = self.state.turn_rules.iter().flatten().enumerate()
+                .filter(|(_, rule)| active.iter().any(|live| std::ptr::eq(*live, *rule))
+                    && rule.actor_seat.as_deref() == Some(actor.as_str())
+                    && !rule.passed_seats.contains(actor))
+                .map(|(position, _)| position)
+                .collect();
+            if grants.is_empty() || used.contains(actor) {
+                continue;
+            }
+            let record = self.state.round_final_used.get_or_insert_with(|| crate::model::RoundFinalUsed { turn, actors: Vec::new() });
+            if record.turn != turn {
+                *record = crate::model::RoundFinalUsed { turn, actors: Vec::new() };
+            }
+            record.actors.push(actor.clone());
+            for position in grants {
+                let rule = self.state.turn_rules.iter_mut().flatten().nth(position)
+                    .ok_or(EngineError::Invariant("a final-action rule"))?;
+                rule.passed_seats.push(actor.clone());
+                let rule_id = rule.id.clone();
+                let operations = &self.state.operations;
+                if let Some(play) = self.state.event_plays.iter_mut().find(|play| play.operation_ids.iter().any(|id| {
+                    operations.iter().find(|operation| operation.id == *id)
+                        .and_then(|operation| operation.rule_effect_id.as_deref()) == Some(rule_id.as_str())
+                })) {
+                    play.irreversible_reason = Some("The granted final-action opportunity has been consumed.".to_owned());
+                }
+            }
+            self.state.round_final_action = Some(crate::model::ActorTurn { actor: actor.clone(), turn });
+            "final-action".clone_into(&mut self.state.substep);
+            self.state.cursor = i64::try_from(index).map_err(|_| EngineError::Invariant("a turn order index"))?;
+            self.state.pass_marks = Vec::new();
+            self.prompt_action(false)?;
+            return Ok(true);
+        }
+        Ok(false)
     }
 
     pub(super) fn apply_intervention_policies(&mut self) -> EngineResult<()> {
@@ -455,17 +513,39 @@ impl Engine {
             hand_sizes.insert(seat, count)?;
         }
         self.state.draw_round_start = Some(DrawRoundStart { turn, hand_sizes });
-        for source in self.continuity_sources(ContinuityCardPolicy::Maintain, false)? {
-            guard(
-                self.def(source)?.primary_type == crate::model::CardType::Agenda,
-                "mobilizationPeaceRound",
-            )?;
-        }
+        self.mobilization_peace_round()?;
         self.state.phase = PhaseName::Draw;
         if self.open_draw_responses()? {
             return Ok(());
         }
         self.search_reaction_finish_draw_start()
+    }
+
+    // ts: Engine.mobilizationPeaceRound
+    fn mobilization_peace_round(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let mut sources = Vec::new();
+        for source in self.continuity_sources(ContinuityCardPolicy::Maintain, false)? {
+            if self.def(source)?.primary_type == crate::model::CardType::Agenda
+                && source.effect_counters.as_ref().and_then(|counters| counters.get("peaceRound").copied()) != Some(turn)
+            {
+                sources.push(source.id.clone());
+            }
+        }
+        let peace = !self.state.conflicts.iter().any(|conflict| {
+            conflict.status == crate::model::ConflictStateStatus::Resolved
+                && conflict.r#type == "military"
+                && conflict.resolved_turn.or(conflict.declared_turn).unwrap_or(turn) == turn
+        });
+        for id in sources {
+            let counters = self.instance_mut(&id)?.effect_counters.get_or_insert_default();
+            counters.insert("peaceRound".to_owned(), turn)?;
+            if peace {
+                let rounds = counters.get("peace").copied().unwrap_or(0) + 1;
+                counters.insert("peace".to_owned(), rounds)?;
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.applyTableDrawLosses

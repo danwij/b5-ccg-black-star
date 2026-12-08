@@ -12,7 +12,6 @@ use super::error::guard_named;
 use super::{
     CharacterPaymentContext, Engine,
     action_options::{Collected, activation_choices, activated_of, character_activated_choices},
-    blanking::unstuck_placeholder,
     stat_reads::{conflict_can_change_babylon, conflict_targets_seat, led_fleet_ids},
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction},
@@ -1835,7 +1834,7 @@ impl Engine {
         {
             return Ok(false);
         }
-        let own = !unstuck_placeholder(Some(source)) && source.controller_seat == actor;
+        let own = self.character_action_authority(actor, source)?;
         if own || (flag(ability.any_player) && self.in_play(source) && !source.face_down) {
             return Ok(true);
         }
@@ -5137,13 +5136,9 @@ impl Engine {
         actor: &str,
         collected: &mut Collected,
     ) -> EngineResult<()> {
-        guard(
-            self.state.foreign_character_action.is_some(),
-            "characterActionAuthority: a foreign frame",
-        )?;
         let mut cards = Vec::new();
         for card in self.state.instances.values() {
-            let own = card.controller_seat == actor && !unstuck_placeholder(Some(card));
+            let own = self.character_action_authority(actor, card)?;
             let behavior = self.behavior(card)?;
             let shared = self.in_play(card)
                 && !card.face_down
@@ -5156,9 +5151,114 @@ impl Engine {
                 cards.push(card);
             }
         }
-        for card in cards {
-            self.activation_option(actor, card, collected)?;
+        // Each card is quoted under `withCharacterActionQuote(actor, card, "effect")`. The quote only
+        // changes what a read answers through payment chips, final-payment cards or a recorded
+        // character payment; with any of those the loop runs on a detached copy of the engine whose
+        // payment context is the card's, as TypeScript's fields are while it quotes.
+        if !self.character_quote_sensitive()? {
+            for card in cards {
+                self.activation_option(actor, card, collected)?;
+            }
+            return Ok(());
         }
+        let ids: Vec<String> = cards.iter().map(|card| card.id.clone()).collect();
+        let mut quote = self.clone();
+        for id in ids {
+            quote.enter_character_action_quote(actor, &id, NativeCharacterActionKind::Effect, &self.context)?;
+            let card = quote.instance(&id)?;
+            quote.activation_option(actor, card, collected)?;
+        }
+        Ok(())
+    }
+
+    /// A payment chip, a final-payment card or a recorded character payment can make a character
+    /// action's quote differ from the plain evaluation.
+    pub(crate) fn character_quote_sensitive(&self) -> EngineResult<bool> {
+        if self.state.character_payments.as_ref().is_some_and(|rows| !rows.is_empty()) {
+            return Ok(true);
+        }
+        for card in self.state.instances.values() {
+            if self.in_play(card) && self.payment_hook_kind(card)?.is_some() {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.withCharacterActionQuote
+    /// `run` sees the engine as TypeScript's quote does: on a detached copy whose payment context
+    /// is the character's when that can change a read, else on this engine.
+    pub(crate) fn with_character_action_quote<T>(
+        &self,
+        actor: &str,
+        id: &str,
+        kind: NativeCharacterActionKind,
+        run: impl FnOnce(&Engine) -> EngineResult<T>,
+    ) -> EngineResult<T> {
+        if !self.character_quote_sensitive()? {
+            return run(self);
+        }
+        let mut quote = self.clone();
+        quote.enter_character_action_quote(actor, id, kind, &self.context)?;
+        run(&quote)
+    }
+
+    // ts: Engine.withCharacterActionQuote, with Engine.withCharacterPaymentActor(freshQuote)
+    /// Sets the quote's native actor and payment context from the `outer` context, as TypeScript's
+    /// fields are inside the quote; the engine is a detached copy, so nothing is restored.
+    fn enter_character_action_quote(
+        &mut self,
+        actor: &str,
+        id: &str,
+        kind: NativeCharacterActionKind,
+        outer: &super::CommandContext,
+    ) -> EngineResult<()> {
+        let character = self.instance(id)?;
+        let generation = character.entry_generation;
+        let frame_key = self
+            .foreign_character_frames()
+            .iter()
+            .find(|frame| {
+                frame.target_id == id
+                    && frame.target_generation == generation
+                    && frame.action_faction == actor
+            })
+            .and_then(|frame| frame.payment_key.clone());
+        // The outer native action's key, kept by TypeScript on the native actor, is its payment
+        // context's key in Rust.
+        let outer_key = outer
+            .native_character_actor
+            .as_ref()
+            .filter(|native| native.id == id && native.generation == generation && native.actor == actor)
+            .and(outer.character_payment_context.as_ref())
+            .filter(|context| context.card_id == id && context.generation == generation && context.actor == actor)
+            .map(|context| context.key.clone());
+        let key = match frame_key.or(outer_key) {
+            Some(key) => key,
+            None => serde_json::to_string(&(
+                self.state.turn,
+                actor,
+                self.action_chance_ordinal(actor),
+                &character.id,
+                generation,
+                character.rotation_sequence.unwrap_or(0),
+                self.latest_card_action(&character.id, generation).map(|action| action.id.clone()),
+                kind,
+            ))
+            .map_err(|error| EngineError::Unrepresentable(format!("a payment key: {error}")))?,
+        };
+        self.context.native_character_actor = Some(super::NativeCharacterActor {
+            actor: actor.to_owned(),
+            id: id.to_owned(),
+            generation,
+            kind,
+        });
+        self.context.character_payment_context = Some(CharacterPaymentContext {
+            actor: actor.to_owned(),
+            card_id: id.to_owned(),
+            generation,
+            key,
+        });
         Ok(())
     }
 

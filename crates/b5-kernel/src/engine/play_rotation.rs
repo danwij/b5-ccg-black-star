@@ -14,19 +14,12 @@ use crate::model::{
 
 impl Engine {
     // ts: Engine.searchCostCharacterReady
-    /// A foreign action's authority over another seat's character is not translated.
     pub(crate) fn search_cost_character_ready(
         &self,
         actor: &str,
         card: &CardInstance,
     ) -> EngineResult<bool> {
-        if self.foreign_seat_frame() {
-            return Err(EngineError::Unsupported(
-                "characterActionAuthority: a foreign frame",
-            ));
-        }
-        Ok(!super::blanking::unstuck_placeholder(Some(card))
-            && card.controller_seat == actor
+        Ok(self.character_action_authority(actor, card)?
             && self.in_play(card)
             && self.def(card)?.primary_type == CardType::Character
             && !self.character_action_rotated(card)?

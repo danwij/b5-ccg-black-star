@@ -210,7 +210,7 @@ impl Engine {
         }
         let seat = faction(&self.state, controller)?;
         if character.is_some_and(|c| yes(c.drakh_ambassador))
-            && ((!method.sponsored() && !self.context.expendable_entry) || !seat.drakh)
+            && ((!method.sponsored() && !self.context.expendable_entry && !self.context.unstuck_entry) || !seat.drakh)
         {
             return rejected("Drakh Ambassador cards must be sponsored into a Drakh faction.");
         }

@@ -877,7 +877,7 @@ impl Engine {
     }
 
     // ts: Engine.completeMuddyDeclaration
-    fn complete_muddy_declaration(&self) -> EngineResult<bool> {
+    fn complete_muddy_declaration(&mut self) -> EngineResult<bool> {
         let Some(frame) = self.state.muddy_exchange.as_ref() else {
             return Ok(false);
         };
@@ -888,10 +888,32 @@ impl Engine {
             !frame.before_ids.contains(&conflict.id)
                 && conflict.card_instance_id.as_deref() == Some(frame.new_card_id.as_str())
         });
-        if replaced {
-            return unsupported("completeMuddyDeclaration");
+        if !replaced {
+            return Ok(false);
         }
-        Ok(false)
+        let live = match self.state.instances.get(&frame.source_id) {
+            Some(source) => {
+                source.entry_generation as f64 == frame.source_generation.0
+                    && self.in_play(source)
+                    && !self.host_text_blanked(source)?
+            }
+            None => false,
+        };
+        if !live {
+            return Err(EngineError::Rejected("The exchanging source changed during declaration.".to_owned()));
+        }
+        let source_id = frame.source_id.clone();
+        let actor = frame.actor.clone();
+        let cursor = super::helpers::safe_integer(frame.cursor.0, "a Muddy the Waters cursor")?;
+        let turn = self.state.turn;
+        self.instance_mut(&source_id)?.effect_counters.get_or_insert_default()
+            .insert("muddyExchangeTurn".to_owned(), turn)?;
+        self.state.cursor = cursor;
+        self.state.muddy_exchange = None;
+        let summary = format!("{} exchanges a conflict through Muddy the Waters.", self.name(&actor));
+        self.log("public", &summary, None)?;
+        self.reveal_conflicts()?;
+        Ok(true)
     }
 
     // ts: Engine.timeJumpGrant
@@ -1379,6 +1401,13 @@ impl Engine {
             .collect();
         for id in unchecked {
             self.finalize_isa_declaration(&id)?;
+        }
+        if self.context.muddy_quote
+            && self.state.muddy_exchange.as_ref().is_some_and(|frame| {
+                self.state.conflicts.iter().any(|conflict| !frame.before_ids.contains(&conflict.id))
+            })
+        {
+            return Ok(());
         }
         if self.complete_muddy_declaration()? {
             return Ok(());
@@ -2142,6 +2171,7 @@ impl Engine {
                     | "rangers-transfer"
                     | "faction-enhancement-destination"
                     | "good-press-saving"
+                    | "vorlon-dream-mark"
                     | "mandatory-fleet-opposition"
                     | "influence-loss-response"
                     | "condition-choice"
@@ -2360,6 +2390,10 @@ impl Engine {
                     | "contingency-action-target"
                     | "directed-participation"
                     | "racial-command"
+                    | "source-chaos-bank"
+                    | "muddy-exchange"
+                    | "vulnerable-ability"
+                    | "vulnerable-amount"
                     | "resolution-package"
                     | "fleet-resolution-support"
                     | "resolution-location-opposition"
@@ -2728,6 +2762,15 @@ impl Engine {
         }
         if flow == Some("settlement-reward") {
             return self.finish_settlement_reward(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("muddy-exchange") {
+            return self.finish_muddy_choice(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("source-chaos-bank") {
+            return self.finish_source_chaos_bank(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if matches!(flow, Some("vulnerable-ability" | "vulnerable-amount")) {
+            return self.finish_vulnerable(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("racial-command") {
             return self.finish_racial_command(actor, option_ids.first().map_or("", String::as_str));
@@ -3118,6 +3161,9 @@ impl Engine {
         }
         if flow == Some("mandatory-fleet-opposition") {
             return self.finish_mandatory_fleet_opposition(actor, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("vorlon-dream-mark") {
+            return self.finish_vorlon_dream_choice(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("good-press-saving") {
             return self.finish_good_press_saving(actor, option_ids.first().map_or("", String::as_str), pending);

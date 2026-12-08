@@ -333,28 +333,22 @@ impl Engine {
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
-        if self
-            .state
-            .abandoned_sources
-            .as_ref()
-            .is_some_and(|sources| !sources.is_empty())
-        {
-            return Err(EngineError::Unsupported("withEffectRecipient"));
-        }
-        let blocked = self
-            .state
-            .immediate_action_burst
-            .as_ref()
-            .is_some_and(|burst| {
-                burst
-                    .blocked
-                    .iter()
-                    .any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
-            });
-        if unstuck_placeholder(Some(card)) || blocked {
-            return Ok(false);
-        }
-        Ok(!self.host_has_aftermath_flag(card, AftermathFlag::HostCannotAct)?)
+        self.as_effect_recipient(card, || {
+            let blocked = self
+                .state
+                .immediate_action_burst
+                .as_ref()
+                .is_some_and(|burst| {
+                    burst
+                        .blocked
+                        .iter()
+                        .any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
+                });
+            if unstuck_placeholder(Some(card)) || blocked {
+                return Ok(false);
+            }
+            Ok(!self.host_has_aftermath_flag(card, AftermathFlag::HostCannotAct)?)
+        })
     }
 
     // ts: Engine.grantElderInfluence, with Engine.elderGain for one influence
