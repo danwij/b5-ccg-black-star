@@ -1368,6 +1368,7 @@ impl Engine {
 
     // ts: Engine.reverseControlBenefit
     /// Returns false for a kind it does not handle; `grant` is TypeScript's `grantToSeat`.
+    #[expect(clippy::wildcard_enum_match_arm, reason = "every other kind is not a control benefit")]
     fn reverse_control_benefit(&mut self, op: &OperationRecord, grant: Option<&str>) -> EngineResult<bool> {
         let target = op.target_instance_id.as_deref().unwrap_or("");
         let live = |engine: &Self| {
