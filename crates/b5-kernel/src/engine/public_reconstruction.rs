@@ -344,6 +344,12 @@ fn blank_omitted_keys(base: &mut Value) {
     for operation in base.get_mut("operations").and_then(Value::as_array_mut).into_iter().flatten() {
         blank(operation.pointer_mut("/sponsorActionReceipt/discards"));
     }
+    // A turn rule whose source this view hides has a `null` source; an empty ID finds no card either.
+    for rule in base.get_mut("turnRules").and_then(Value::as_array_mut).into_iter().flatten() {
+        if let Some(source) = rule.get_mut("sourceId").filter(|source| source.is_null()) {
+            *source = json!("");
+        }
+    }
 }
 
 /// A reconstructed world, read with redacted `null`s missing from optional fields that cannot

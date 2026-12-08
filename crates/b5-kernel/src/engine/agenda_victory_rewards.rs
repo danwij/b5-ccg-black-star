@@ -7,25 +7,63 @@ use super::{
     helpers::{faction, literal},
 };
 use crate::model::{
-    CardType, ConflictStateAgendaVictoryWin, ConflictStateAgendaVictoryWinKind, ContinuityCardPolicy,
-    ZoneName,
+    CardInstance, CardType, ConflictStateAgendaVictoryWin, ConflictStateAgendaVictoryWinKind, ContinuityCardPolicy,
+    EffectOp, ZoneName,
 };
 use serde_json::json;
 
 impl Engine {
     // ts: Engine.agendaVictoryConflictSource
-    /// The live generated source; TypeScript's synthetic copy of another card is not translated.
-    fn agenda_victory_conflict_source(&self, id: &str) -> EngineResult<Option<String>> {
+    /// The live generated source, or TypeScript's copy of the later entry (else the initiator's
+    /// ambassador) that stands in for a source that left.
+    fn agenda_victory_conflict_source(&self, id: &str) -> EngineResult<Option<CardInstance>> {
         let conflict = self.conflict(id)?;
         let Some(generated) = conflict.generated_source.as_ref() else {
             return Ok(None);
         };
-        if let Some(entry) = generated.entry.as_ref()
-            && self.state.instances.get(&entry.id).is_some_and(|source| source.entry_generation == entry.generation)
+        let entry = generated.entry.as_ref();
+        let source = entry.and_then(|entry| self.state.instances.get(&entry.id));
+        if let (Some(entry), Some(source)) = (entry, source)
+            && source.entry_generation == entry.generation
         {
-            return Ok(Some(entry.id.clone()));
+            return Ok(Some(source.clone()));
         }
-        Err(EngineError::Unsupported("agendaVictoryConflictSource: a synthetic source"))
+        let base = match source {
+            Some(source) => Some(source),
+            None => self.ambassador_card(faction(&self.state, &conflict.initiator_seat)?),
+        };
+        Ok(base.cloned().map(|mut copy| {
+            if let Some(entry) = entry {
+                copy.id.clone_from(&entry.id);
+                copy.entry_generation = entry.generation;
+            }
+            copy.definition_id.clone_from(&generated.definition_id);
+            copy.controller_seat.clone_from(&conflict.initiator_seat);
+            copy
+        }))
+    }
+
+    /// `applyOps` with a source that may be a stand-in: the stand-in is in the table only while
+    /// the effects apply to other cards.
+    fn apply_ops_from_copy(
+        &mut self, actor: &str, source: CardInstance, ops: &[EffectOp], target: String,
+    ) -> EngineResult<()> {
+        let id = source.id.clone();
+        let live = self.state.instances.get(&id).cloned();
+        if live.as_ref() == Some(&source) || id == target {
+            return self.apply_ops(actor, &id, ops, &[target]);
+        }
+        self.state.instances.insert(id.clone(), source)?;
+        let result = self.apply_ops(actor, &id, ops, &[target]);
+        match live {
+            Some(live) => {
+                self.state.instances.insert(id, live)?;
+            }
+            None => {
+                self.state.instances.remove(&id);
+            }
+        }
+        result
     }
 
     // ts: Engine.agendaVictoryRewards
@@ -59,7 +97,7 @@ impl Engine {
                 };
                 if let (Some(target), Some(source)) = (target, source) {
                     let op = literal(json!({"op": "grantTrait", "trait": "Nightwatch", "allowFleet": true}))?;
-                    self.with_conflict_benefit(id, |engine| engine.apply_ops(&actor, &source, &[op], &[target]))?;
+                    self.with_conflict_benefit(id, |engine| engine.apply_ops_from_copy(&actor, source, &[op], target))?;
                 }
             }
             if kind == Some(ContinuityCardPolicy::OnslaughtConflict) {
