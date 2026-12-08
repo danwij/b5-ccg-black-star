@@ -2266,7 +2266,7 @@ impl Run<'_> {
                         Value::String(id) => conflict = Some(id),
                         Value::Null => {}
                         value if value.get("$undefined") == Some(&Value::Bool(true)) => {}
-                        _ => return unsupported("gainInfluence: expected a conflict ID"),
+                        Value::Bool(_) | Value::Number(_) | Value::Array(_) | Value::Object(_) => return unsupported("gainInfluence: expected a conflict ID"),
                     },
                     "printedReward" => printed = self.argument(value)? == Value::Bool(true),
                     _ => return unsupported(format!("gainInfluence: the option {key}")),
