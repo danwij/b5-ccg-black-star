@@ -1428,16 +1428,7 @@ impl Engine {
                 }
             }
         }
-        // ts: Engine.responseVictories
-        if !self
-            .response_sources(ResponseCardPolicy::PowerSupreme)?
-            .is_empty()
-            || !self
-                .response_sources(ResponseCardPolicy::StealB4)?
-                .is_empty()
-        {
-            return unsupported("responseVictories");
-        }
+        self.response_victories(&active, &mut winners)?;
         for entry in &mut winners {
             if entry.method != "standard" && entry.method != "babylon-5" {
                 continue;
@@ -1923,5 +1914,85 @@ impl Engine {
                         .copied()
                         == Some(source.entry_generation)
             }))
+    }
+}
+
+impl Engine {
+    // ts: Engine.responseVictoryPenalty
+    pub(crate) fn response_victory_penalty(&self, actor: &str) -> f64 {
+        let isa = &self.state.isa;
+        if isa.exists && !isa.members.iter().any(|member| member == actor) {
+            2.0 * isa.members.len() as f64
+        } else {
+            0.0
+        }
+    }
+
+    // ts: Engine.responseVictories
+    /// Power Supreme's major victory, then Steal Babylon 4's victory with its Won aftermaths.
+    fn response_victories(&self, active: &[&FactionState], winners: &mut Vec<OngoingVictoryCheckpoint>) -> EngineResult<()> {
+        let power = |seat_id: &str| -> EngineResult<f64> { self.power_of(faction(&self.state, seat_id)?) };
+        let initial: Vec<String> = winners.iter().map(|w| w.seat_id.clone()).collect();
+        for source in self.response_sources(ResponseCardPolicy::PowerSupreme)? {
+            let actor = source.controller_seat.as_str();
+            if self.victory_check_blocked(faction(&self.state, actor)?)? {
+                continue;
+            }
+            let mut highest: f64 = 0.0;
+            for other in active.iter().filter(|other| other.seat_id != actor) {
+                highest = js::max(highest, power(&other.seat_id)?);
+            }
+            let threshold = js::max(15.0, 2.0 * highest) + self.response_victory_penalty(actor);
+            if power(actor)? >= threshold {
+                set_method(winners, actor, "major-power-supreme");
+            }
+        }
+        let supreme: Vec<String> = self
+            .response_sources(ResponseCardPolicy::PowerSupreme)?
+            .iter()
+            .map(|card| card.controller_seat.clone())
+            .collect();
+        for source in self.response_sources(ResponseCardPolicy::StealB4)? {
+            let actor = source.controller_seat.as_str();
+            let seat = faction(&self.state, actor)?;
+            if self.state.shadow_war
+                || !seat.standard_victory_eligible
+                || self.victory_check_blocked(seat)?
+                || !initial.iter().any(|id| id != actor)
+                || winners.iter().any(|w| w.seat_id == actor)
+            {
+                continue;
+            }
+            let discount = self.response_steal_count(actor)?;
+            let effective = power(actor)? + discount;
+            let others: Vec<&FactionState> = active
+                .iter()
+                .filter(|other| other.seat_id != actor && !supreme.iter().any(|seat| *seat == other.seat_id))
+                .copied()
+                .collect();
+            let threshold = self.state.manifest.victory_power as f64 - seat.threshold_reduction as f64
+                + self.response_victory_penalty(actor);
+            let mut beaten = false;
+            for other in &others {
+                if effective <= power(&other.seat_id)? {
+                    beaten = true;
+                    break;
+                }
+            }
+            if discount == 0.0 || effective < threshold || beaten {
+                continue;
+            }
+            let mut major = true;
+            for other in &others {
+                if effective < power(&other.seat_id)? + self.state.manifest.major_margin as f64 {
+                    major = false;
+                    break;
+                }
+            }
+            if major || !self.standard_victory_blocked(seat)? {
+                winners.push(winner(actor, if major { "major-steal-babylon4" } else { "standard" }));
+            }
+        }
+        Ok(())
     }
 }
