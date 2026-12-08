@@ -62,7 +62,6 @@ impl Engine {
     }
 
     // ts: Engine.monitoredResponsibleActor
-    /// `participationGrant` is set only inside flows the port has not reached.
     pub(crate) fn monitored_responsible_actor(&self, actor: &str, card: Option<&CardInstance>) -> String {
         self.foreign_character_frames()
             .into_iter()
@@ -73,7 +72,9 @@ impl Engine {
                             && frame.target_generation == card.entry_generation
                     })
             })
-            .map_or_else(|| actor.to_owned(), |frame| frame.director.clone())
+            .map(|frame| frame.director.clone())
+            .or_else(|| self.participation_grant().map(|grant| grant.director))
+            .unwrap_or_else(|| actor.to_owned())
     }
 
     // ts: Engine.monitoredTargetSeats

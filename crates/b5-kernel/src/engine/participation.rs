@@ -10,9 +10,8 @@
 //! `Unsupported` whenever a source of that mechanism is present at all, which is stricter than
 //! TypeScript, never looser.
 //!
-//! The TypeScript engine's `participationGrant` is set only inside flows the port has not reached,
-//! so it is absent here, and the read-scope caches only memoize, so these translations compute
-//! directly.
+//! The TypeScript engine's `participationGrant` lives in `participation_grant.rs`; the read-scope
+//! caches only memoize, so these translations compute directly.
 
 use super::content::BehaviorCow;
 use super::error::guard_named;
@@ -417,6 +416,8 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             }),
             "participation: N'Grath",
         )?;
+        // `favorRestricted(participationAdmissionSeat(card), conflict)`
+        let admission = self.participation_admission_seat(card)?;
         if role == SupportOrOppose::Oppose
             && self
                 .state
@@ -424,7 +425,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
                 .iter()
                 .flatten()
                 .any(|grant| {
-                    grant.recipient == card.controller_seat
+                    grant.recipient == admission
                         && grant.conflict_id.as_deref() == Some(conflict.id.as_str())
                 })
         {
@@ -701,11 +702,11 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         }
         let ignore_race =
             self.citizen_permission(card)? || self.mobilization_president(card, conflict)?
-                || self.ongoing_mothership_grant(card, conflict)?;
+                || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race();
         if !ignore_race
             && declared
             && rule.is_some_and(|r| truthy(r.limited_strike))
-            && !self.limited_strike_seat_allowed(self.character_action_seat(card)?, conflict)
+            && !self.limited_strike_seat_allowed(&self.participation_admission_seat(card)?, conflict)
         {
             return Ok(false);
         }
@@ -1100,8 +1101,8 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
 
     // ts: Engine.skirmishRoleAllowed
     /// The racial fleet skirmish admits one fleet a side, of the initiator's or the target's
-    /// race. A participation grant and an `allow` conflict modifier are excluded by the scope
-    /// guard, so there is no exception.
+    /// race. An `allow` conflict modifier is excluded by the scope guard; a participation grant
+    /// that ignores race and faction is the exception.
     pub(super) fn skirmish_role_allowed(
         &self,
         card: &CardInstance,
@@ -1123,8 +1124,9 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         } else {
             target
         };
-        if seat.race != faction(&self.state, required)?.race
-            || self.state.civil_war_races.contains(&seat.race) && actor != required
+        if !self.grant_ignores_race()
+            && (seat.race != faction(&self.state, required)?.race
+                || self.state.civil_war_races.contains(&seat.race) && actor != required)
         {
             return Ok(false);
         }
@@ -1274,7 +1276,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         }
         let ignore_race =
             self.citizen_permission(card)? || self.mobilization_president(card, conflict)?
-                || self.ongoing_mothership_grant(card, conflict)?;
+                || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race();
         if !truthy(conflict.declaration_blanked_at_reveal)
             && rule.is_some_and(|rule| truthy(rule.original_race_characters_only))
         {
@@ -1295,7 +1297,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         let limited = !ignore_race
             && !truthy(conflict.declaration_blanked_at_reveal)
             && rule.is_some_and(|r| truthy(r.limited_strike));
-        if limited && !self.limited_strike_seat_allowed(self.character_action_seat(card)?, conflict) {
+        if limited && !self.limited_strike_seat_allowed(&self.participation_admission_seat(card)?, conflict) {
             return Ok(false);
         }
         if !truthy(conflict.declaration_blanked_at_reveal)

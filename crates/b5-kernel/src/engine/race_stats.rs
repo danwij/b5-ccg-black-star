@@ -25,9 +25,9 @@ pub(crate) struct RestoreRaceStatPlan {
     pub id: String,
     pub label: String,
     pub source: String,
-    kind: Kind,
-    key: String,
-    before: i64,
+    pub(crate) kind: Kind,
+    pub(crate) key: String,
+    pub(crate) before: i64,
 }
 
 impl Engine {

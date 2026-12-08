@@ -1065,11 +1065,10 @@ impl Engine {
         {
             return Ok(None);
         }
-        if let Some(tactic) = event.participant_tactic {
-            guard(tactic != crate::model::ParticipantTacticKind::Cost, "prepareParticipantTactic")?;
-            if self.prepare_at_any_cost(actor, card_id)? {
-                return Ok(None);
-            }
+        if let Some(tactic) = event.participant_tactic
+            && self.prepare_participant_tactic(actor, card_id, tactic)?
+        {
+            return Ok(None);
         }
         let popular_war = full.as_ref().is_some_and(|behavior| behavior.id == "event.war-by-popular-decree")
             && event.political_intervention == Some(crate::model::EventBehaviorPoliticalIntervention::PopularWar);
@@ -1482,8 +1481,12 @@ impl Engine {
             return rejected("Choose an active player.");
         }
         if event.target == EventBehaviorTarget::Faction {
-            guard(set(event.call_for_help), "finishPlay: a call for help")?;
             let named = target_id.ok_or(EngineError::Unsupported("finishPlay: no faction"))?;
+            if set(event.call_for_help)
+                && self.unique_fewest_inner_circle_seat()? != Some(self.target_seat(&[named], actor).as_str())
+            {
+                return rejected("That player does not have the single fewest Inner Circle characters.");
+            }
             if let Some(minimum) = event.min_target_unrest {
                 let seat = self.target_seat(&[named], actor);
                 if (faction(&self.state, &seat)?.unrest as f64) < minimum.0 {
@@ -3570,10 +3573,10 @@ impl Engine {
         } else {
             None
         };
-        guard(
-            set(event.call_for_help) || set(event.hidden_pressures),
-            "finishPlay: a directed participation",
-        )?;
+        guard(set(event.hidden_pressures), "finishPlay: Hidden Pressures")?;
+        if set(event.call_for_help) && self.prepare_call_for_help(actor, card_id, target_id)? {
+            return Ok(());
+        }
         // ts: Engine.monitoredPreflightEvent
         guard(
             self.state.monitored_deals.is_some()
@@ -3822,7 +3825,12 @@ impl Engine {
             (strength.as_ref(), choices),
             repair,
             &trade,
-        );
+        )
+        .and_then(|()| {
+            let joins = set(event.call_for_help)
+                && self.context.directed_completion.as_ref().is_some_and(|choice| choice.decline != Some(true));
+            if joins { self.apply_directed_join(actor, card_id) } else { Ok(()) }
+        });
         self.context.recording_event_effects = false;
         self.context.committed_search_event = prior_search_event;
         effects?;
@@ -3884,6 +3892,11 @@ impl Engine {
             }
         }
         self.finish_play_cleanup(card_id)?;
+        if set(event.call_for_help)
+            && super::participation_grant::participation_choice_flow(self.state.pending.as_ref().and_then(|pending| pending.flow()))
+        {
+            return Ok(());
+        }
         guard(self.state.round_sneak.is_some(), "continueRoundSneak")?;
         guard(event.foreign_action.is_some(), "promptForeignCharacterAction")?;
         self.note_chance(actor, true)?;

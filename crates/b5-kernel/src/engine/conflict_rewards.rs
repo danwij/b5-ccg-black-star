@@ -2267,10 +2267,8 @@ impl Engine {
                 self.check_shadow_war_threshold()?;
                 continue;
             }
-            if let EffectOp::Object102(tactic) = op
-                && tactic.kind == crate::model::ParticipantTacticKind::Cost
-            {
-                self.apply_at_any_cost(actor, source_id)?;
+            if let EffectOp::Object102(tactic) = op {
+                self.apply_participant_tactic(actor, source_id, tactic.kind)?;
                 continue;
             }
             if op.op() == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism") {
