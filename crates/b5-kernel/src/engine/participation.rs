@@ -223,7 +223,8 @@ impl Engine {
             conflict.modifiers.iter().flatten().any(|modifier| {
                 !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost
                     | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
-                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons | ConflictModifierKind::Duel)
+                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons | ConflictModifierKind::Duel
+                    | ConflictModifierKind::Allow | ConflictModifierKind::Change)
             }),
             "participation: conflict modifiers",
         )?;
@@ -677,7 +678,8 @@ impl Engine {
         }
         let ignore_race =
             self.master_permission(card, conflict)? || self.mobilization_president(card, conflict)?
-                || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race();
+                || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race()
+                || self.allow_modifier_admits(conflict, &card.controller_seat);
         if !ignore_race
             && declared
             && rule.is_some_and(|r| truthy(r.limited_strike))
@@ -1082,6 +1084,13 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.conflictModifiers(c).some(m=>m.kind==="allow"&&m.actor===actor)
+    /// We Can't Allow That: the modifier's actor joins ignoring race and faction.
+    pub(crate) fn allow_modifier_admits(&self, conflict: &ConflictState, actor: &str) -> bool {
+        conflict.modifiers.iter().flatten().any(|modifier| modifier.kind == ConflictModifierKind::Allow
+            && modifier.actor == actor && modifier.canceled != Some(true) && modifier.turn == self.state.turn)
+    }
+
     // ts: Engine.skirmishRoleAllowed
     /// The racial fleet skirmish admits one fleet a side, of the initiator's or the target's
     /// race. An `allow` conflict modifier is excluded by the scope guard; a participation grant
@@ -1107,7 +1116,8 @@ impl Engine {
         } else {
             target
         };
-        if !self.grant_ignores_race()
+        let exception = self.grant_ignores_race() || self.allow_modifier_admits(conflict, actor);
+        if !exception
             && (seat.race != faction(&self.state, required)?.race
                 || self.state.civil_war_races.contains(&seat.race) && actor != required)
         {
@@ -1144,6 +1154,7 @@ impl Engine {
         }
         for (e, member) in &active {
             if e.instance_id != card.id
+                && (!exception || e.seat_id == actor)
                 && self.def(member)?.primary_type == CardType::Fleet
                 && (e.role == CommitmentRole::Support
                     || e.role == CommitmentRole::Attack && initiating(e))
@@ -1259,7 +1270,8 @@ impl Engine {
         }
         let ignore_race =
             self.master_permission(card, conflict)? || self.mobilization_president(card, conflict)?
-                || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race();
+                || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race()
+                || self.allow_modifier_admits(conflict, &card.controller_seat);
         if !truthy(conflict.declaration_blanked_at_reveal)
             && rule.is_some_and(|rule| truthy(rule.original_race_characters_only))
         {

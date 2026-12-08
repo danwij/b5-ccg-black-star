@@ -163,7 +163,8 @@ impl Engine {
             conflict.modifiers.iter().flatten().any(|modifier| {
                 !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost
                     | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
-                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons | ConflictModifierKind::Duel)
+                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons | ConflictModifierKind::Duel
+                    | ConflictModifierKind::Allow | ConflictModifierKind::Change)
             }),
             "conflictStrength: conflict modifiers",
         )?;
