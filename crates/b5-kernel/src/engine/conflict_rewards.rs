@@ -8088,18 +8088,41 @@ impl Engine {
                 .is_ok_and(|c| c.response_terror.as_ref().is_some_and(|t| !t.is_empty())),
             "responseTerrorTransfer",
         )?;
-        let mut blocks = false;
+        let mut sources = Vec::new();
         for source in self.state.instances.values() {
-            blocks |= self.in_play(source)
+            if self.in_play(source)
                 && !source.neutralized
+                && !self.host_text_blanked(source)?
                 && self.behavior(source)?.is_some_and(|behavior| {
                     behavior.enhancement.as_ref().is_some_and(|enhancement| {
                         truthy(enhancement.conflict_loss_blocks_next_build)
                     })
                 })
-                && !self.host_text_blanked(source)?;
+            {
+                sources.push((source.id.clone(), source.entry_generation));
+            }
         }
-        guard(blocks, "noteConflictLoss: a build ban")
+        let turn = JsNumber((self.state.turn + 1) as f64);
+        let faction = self
+            .state
+            .factions
+            .iter_mut()
+            .find(|faction| faction.seat_id == seat)
+            .ok_or(EngineError::Invariant("a seat is missing"))?;
+        for (source_id, generation) in sources {
+            let bans = faction.build_influence_bans.get_or_insert_with(Vec::new);
+            if !bans.iter().any(|ban| {
+                ban.turn == turn && ban.source_id == source_id && ban.source_generation.0 == generation as f64
+            }) {
+                bans.push(crate::model::FactionStateBuildInfluenceBans {
+                    turn,
+                    source_id,
+                    source_generation: JsNumber(generation as f64),
+                    conflict_id: conflict_id.to_owned(),
+                });
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.recordBenefit
