@@ -1448,7 +1448,36 @@ impl Engine {
                 }
             }
             Some(EventBehaviorParticipationEvent::SacrificePlay) => {
-                return Err(EngineError::unsupported_named("finishPlay: a participation event", "sacrifice-play"));
+                let target = target_id
+                    .and_then(|id| self.state.instances.get(id))
+                    .ok_or(EngineError::Invariant("a sacrifice play without its target"))?;
+                let conflicts = self.sacrifice_conflicts(target);
+                let Some(selected) = choices.selected_conflict_id.as_deref() else {
+                    let mut options = Vec::with_capacity(conflicts.len());
+                    for id in &conflicts {
+                        let label = self.conflict_title(self.conflict(id)?, actor)?;
+                        options.push(json!({"id": id, "label": label}));
+                    }
+                    let resume = json!({
+                        "flow": "event-target-conflict", "instanceId": card_id,
+                        "sourceGeneration": self.instance(card_id)?.entry_generation,
+                        "targetId": target.id, "targetGeneration": target.entry_generation,
+                    });
+                    let choice = self.choice(
+                        json!({
+                            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                            "prompt": "Choose the fleet's conflict.",
+                            "publicPrompt": format!("{} is choosing a conflict.", self.name(actor)),
+                            "options": options, "min": 1, "max": 1,
+                        }),
+                        literal(resume)?,
+                    )?;
+                    self.prompt(choice);
+                    return Ok(None);
+                };
+                if !conflicts.iter().any(|id| id == selected) {
+                    return rejected("That leader no longer participates in the selected conflict.");
+                }
             }
             _ => {}
         }
@@ -3154,6 +3183,72 @@ impl Engine {
                 && self.mark_total(card, MarkName::Vorlon)? < 2.0))
     }
 
+    // ts: Engine.sacrificeConflicts
+    fn sacrifice_conflicts(&self, card: &CardInstance) -> Vec<String> {
+        if led_fleet_ids(&self.state, card).is_empty() {
+            return Vec::new();
+        }
+        self.state
+            .conflicts
+            .iter()
+            .filter(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && self.resolution_participant_entries(conflict).iter().any(|entry| entry.instance_id == card.id)
+            })
+            .map(|conflict| conflict.id.clone())
+            .collect()
+    }
+
+    // ts: Engine.settleSacrificePlays
+    pub(crate) fn settle_sacrifice_plays(&mut self, conflict_id: &str) -> EngineResult<()> {
+        let due: Vec<String> = self
+            .active_participant_policies()
+            .into_iter()
+            .filter(|policy| {
+                policy.kind == crate::model::ParticipationPolicyKind::SacrificePlay
+                    && policy.conflict_id.as_deref() == Some(conflict_id)
+                    && !set(policy.settled)
+            })
+            .map(|policy| policy.id.clone())
+            .collect();
+        for id in due {
+            let Some(policy) = self.state.participation_policies.iter_mut().flatten().find(|policy| policy.id == id) else {
+                continue;
+            };
+            policy.settled = Some(true);
+            let (actor, source_id, generation) = (policy.actor_seat.clone(), policy.source_id.clone(), policy.generation);
+            let target_id = policy.target_id.clone().unwrap_or_default();
+            let Some(target) = self.state.instances.get(&target_id) else { continue };
+            if !self.state.instances.contains_key(&source_id) || !self.in_play(target) || Some(target.entry_generation) != generation {
+                continue;
+            }
+            let definition = self.def(target)?;
+            let severe = self.reader().effective_printed_ability(target, &definition, AbilityName::Leadership)?;
+            let ops = [
+                literal(json!({"op": "neutralizeReversibly"}))?,
+                literal(json!({"op": "dealSevereDamage", "amount": crate::model::JsNumber(severe)}))?,
+            ];
+            let start = self.state.operations.len();
+            let record = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let context = self.context.conflict_reward_context_id.take();
+            let result = self.apply_ops(&actor, &source_id, &ops, &[target_id]);
+            self.context.recording_event_effects = record;
+            self.context.conflict_reward_context_id = context;
+            result?;
+            let state = &mut self.state;
+            let added: Vec<String> = state.operations.iter().skip(start).map(|op| op.id.clone()).collect();
+            let operations = &state.operations;
+            if let Some(play) = state.event_plays.iter_mut().find(|play| {
+                play.operation_ids.iter().any(|op_id| {
+                    operations.iter().any(|op| op.id == *op_id && op.rule_effect_id.as_deref() == Some(id.as_str()))
+                })
+            }) {
+                play.operation_ids.extend(added);
+            }
+        }
+        Ok(())
+    }
+
     // ts: Engine.sacrificeConflicts, as "is there one"
     fn has_sacrifice_conflict(&self, card: &CardInstance) -> bool {
         !led_fleet_ids(&self.state, card).is_empty()
@@ -4854,7 +4949,14 @@ impl Engine {
             };
             self.add_participation_event_policy(actor, card_id, wire(kind)?.as_str(), target, conflict)?;
             if kind == EventBehaviorParticipationEvent::SacrificePlay {
-                return Err(EngineError::unsupported_named("finishPlay: a participation event", "sacrifice-play"));
+                let target = target.ok_or(EngineError::Invariant("a sacrifice play without its target"))?.to_owned();
+                let card = self.instance(&target)?;
+                let definition = self.def(card)?;
+                let amount = self.reader().current_ability(card, &definition, AbilityName::Leadership)?;
+                let grant = literal(json!({
+                    "op": "continuousAbility", "ability": "leadership", "amount": crate::model::JsNumber(amount), "until": "endOfTurn",
+                }))?;
+                self.apply_ops(actor, card_id, &[grant], &[target])?;
             }
         }
         if let Some(kind) = event.damage_event {
@@ -4874,7 +4976,7 @@ impl Engine {
                     MarkName::Doom
                 };
                 let amount = choices.conversion_amount.unwrap_or(1.0);
-                Some(literal::<EffectOp>(json!({"op": "convertMark", "from": from, "to": to, "amount": amount}))?)
+                Some(literal::<EffectOp>(json!({"op": "convertMark", "from": from, "to": to, "amount": crate::model::JsNumber(amount)}))?)
             }
             None => None,
         };

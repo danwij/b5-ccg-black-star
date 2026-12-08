@@ -1913,14 +1913,11 @@ impl Engine {
         self.settle_council_conflict_penalties(id)?;
         guard(
             self.active_participant_policies().iter().any(|policy| {
-                matches!(
-                    policy.kind,
-                    crate::model::ParticipationPolicyKind::LeadershipRisk
-                        | crate::model::ParticipationPolicyKind::SacrificePlay
-                )
+                policy.kind == crate::model::ParticipationPolicyKind::LeadershipRisk
             }),
             "settleLeadershipRisk",
         )?;
+        self.settle_sacrifice_plays(id)?;
         self.bump_war_tension(id)?;
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
