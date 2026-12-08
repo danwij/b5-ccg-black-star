@@ -1186,6 +1186,29 @@ impl Engine {
                     }));
                 }
             }
+            for source in self.continuity_sources(ContinuityCardPolicy::Misdirection, false)? {
+                if source.controller_seat != actor {
+                    continue;
+                }
+                let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+                    continue;
+                };
+                if !self.in_play(host) || host.controller_seat != actor {
+                    continue;
+                }
+                let mut marked = 0;
+                for id in self.reaction_rotators(actor, Some("conspiracy"))? {
+                    if self.instance(&id)?.zone == ZoneName::InnerCircle {
+                        marked += 1;
+                    }
+                }
+                if marked >= 3 && !self.reaction_retargets()?.is_empty() {
+                    collected.options.push(json!({
+                        "id": format!("reaction-action:misdirection:{}:{}", source.id, source.entry_generation),
+                        "label": "Discard Misdirection and rotate three marked Inner Circle characters to change a conflict target",
+                    }));
+                }
+            }
         }
         Ok(())
     }
@@ -1268,14 +1291,6 @@ impl Engine {
     /// The families from `ongoingCounterActions` to `canReturnHostEnhancement`.
     fn board_action_guards(&self, _actor: &str) -> EngineResult<()> {
         let turn = self.state.turn;
-        // martialLawActions, shadowwatchActions and the reactionActions continuity sources
-        for (kind, name) in [
-            (ContinuityCardPolicy::Misdirection, "misdirection"),
-        ] {
-            if self.any_continuity_source(&[kind])? {
-                return Err(EngineError::unsupported_named("continuity actions", name));
-            }
-        }
         // sanctityActions
         guard(
             self.state.condition_rules.iter().flatten().any(|rule| {

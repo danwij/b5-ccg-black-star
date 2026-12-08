@@ -1504,6 +1504,221 @@ impl Engine {
         self.log("public", &format!("{} is at war with {} (forced).", self.name(from), self.name(to)), None)
     }
 
+    // ts: Engine.reactionRetargets
+    /// Each option: `{id, label, conflictId, key, targetId, generation?}`.
+    pub(crate) fn reaction_retargets(&self) -> EngineResult<Vec<Value>> {
+        let mut out = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated || conflict.face_down {
+                continue;
+            }
+            let behavior = super::content::get_behavior(Some(&conflict.behavior_id))?;
+            let Some(rule) = behavior.as_deref().and_then(|behavior| behavior.conflict.as_ref()) else { continue };
+            let name = |id: Option<&str>, kind: &str| -> EngineResult<String> {
+                Ok(match id {
+                    Some(id) => self.def(self.instance(id)?)?.name.clone(),
+                    None => kind.to_owned(),
+                })
+            };
+            let mut targets: Vec<(String, Option<i64>, String)> = Vec::new();
+            let (key, current) = if let Some(current) = conflict.target_conflict_id.as_deref() {
+                if rule.continuity_policy == Some(crate::model::ContinuityCardPolicy::Defuse) {
+                    return unsupported("reactionRetargets: defuseTargets");
+                }
+                if rule.target_conflict_income == Some(true) {
+                    return unsupported("reactionRetargets: takingCreditTargets");
+                }
+                for other in &self.state.conflicts {
+                    if other.id != conflict.id && other.status == ConflictStateStatus::Initiated && other.r#type == "military" {
+                        targets.push((other.id.clone(), None, name(other.card_instance_id.as_deref(), &other.r#type)?));
+                    }
+                }
+                ("targetConflictId", current.to_owned())
+            } else if let Some(current) = conflict.target_location_id.as_deref() {
+                for card in self.state.instances.values() {
+                    if self.def(card)?.primary_type == CardType::Location && self.in_play(card)
+                        && !self.effect_untargetable(card)?
+                        && self.reviewed_conflict_target_legal(&conflict.initiator_seat, rule, &card.id)?
+                    {
+                        targets.push((card.id.clone(), Some(card.entry_generation), self.def(card)?.name.clone()));
+                    }
+                }
+                ("targetLocationId", current.to_owned())
+            } else if let Some(current) = conflict.target_card_id.as_deref() {
+                if rule.time_jump == Some(true) {
+                    for id in self.time_jump_candidates(&conflict.initiator_seat)? {
+                        let card = self.instance(&id)?;
+                        targets.push((id.clone(), Some(card.entry_generation), self.def(card)?.name.clone()));
+                    }
+                } else {
+                    for card in self.state.instances.values() {
+                        if !self.in_play(card) || card.face_down || self.effect_untargetable(card)? {
+                            continue;
+                        }
+                        let legal = if rule.target_any_in_play == Some(true) {
+                            self.conflict_asset_legal(&conflict.initiator_seat, card, &conflict.behavior_id, Some(rule))?
+                        } else {
+                            self.reviewed_conflict_target_legal(&conflict.initiator_seat, rule, &card.id)?
+                        };
+                        if legal {
+                            targets.push((card.id.clone(), Some(card.entry_generation), self.def(card)?.name.clone()));
+                        }
+                    }
+                }
+                ("targetCardId", current.to_owned())
+            } else if let Some(current) = conflict.target_faction_seat.as_deref() {
+                if let Some(gate) = rule.target_faction.as_ref() {
+                    let kind = super::declare_admission::DeclaredKind {
+                        conflict_type: &conflict.r#type, behavior_id: &conflict.behavior_id,
+                    };
+                    for seat in active_factions(&self.state) {
+                        if self.faction_conflict_target_legal(&conflict.initiator_seat, seat, gate, &kind)? {
+                            targets.push((seat.seat_id.clone(), None, seat.display_name.clone()));
+                        }
+                    }
+                }
+                ("targetFactionSeat", current.to_owned())
+            } else if let Some(current) = conflict.target_race.as_deref() {
+                let kind = super::declare_admission::DeclaredKind {
+                    conflict_type: &conflict.r#type, behavior_id: &conflict.behavior_id,
+                };
+                for race in self.civic_endpoints() {
+                    if race == current {
+                        continue;
+                    }
+                    let allowed = match rule.target_faction.as_ref() {
+                        None => true,
+                        Some(gate) => {
+                            let mut any = false;
+                            for seat in active_factions(&self.state) {
+                                if self.political_race(seat) == race
+                                    && self.faction_conflict_target_legal(&conflict.initiator_seat, seat, gate, &kind)?
+                                {
+                                    any = true;
+                                    break;
+                                }
+                            }
+                            any
+                        }
+                    };
+                    if allowed {
+                        targets.push((race.clone(), None, race));
+                    }
+                }
+                ("targetRace", current.to_owned())
+            } else {
+                continue;
+            };
+            let conflict_name = name(conflict.card_instance_id.as_deref(), &conflict.r#type)?;
+            for (target, generation, label) in targets {
+                if target == current {
+                    continue;
+                }
+                let mut option = Map::new();
+                option.insert("id".to_owned(), json!(format!("{}|{target}", conflict.id)));
+                option.insert("label".to_owned(), json!(format!("{conflict_name}: {label}")));
+                option.insert("conflictId".to_owned(), json!(conflict.id));
+                option.insert("key".to_owned(), json!(key));
+                option.insert("targetId".to_owned(), json!(target));
+                if let Some(generation) = generation {
+                    option.insert("generation".to_owned(), json!(generation));
+                }
+                out.push(Value::Object(option));
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.reactionChoice, react-misdirection-cost
+    pub(super) fn answer_misdirection_cost(&mut self, actor: &str, options: &[String], pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        let source_id = self.continuity_answer_source(pending)?;
+        let changed = || EngineError::Rejected("Those rotation costs changed.".to_owned());
+        let mut unique = options.to_vec();
+        unique.sort();
+        unique.dedup();
+        if options.len() != 3 || unique.len() != 3 {
+            return Err(changed());
+        }
+        let rotators = self.reaction_rotators(actor, Some("conspiracy"))?;
+        for id in options {
+            let card = self.state.instances.get(id).ok_or_else(changed)?;
+            if pending.resume.get("entries").and_then(|entries| entries.get(id)).and_then(Value::as_i64)
+                != Some(card.entry_generation)
+                || !rotators.contains(id)
+                || card.zone != ZoneName::InnerCircle
+            {
+                return Err(changed());
+            }
+        }
+        for id in options {
+            self.rotate_for_cost(id, actor)?;
+            self.begin_card_action(id, "misdirection-cost")?;
+        }
+        let retargets = self.reaction_retargets()?;
+        if retargets.is_empty() {
+            return rejected("No conflict has another legal target.");
+        }
+        self.remove_instance(&source_id, ZoneName::Discard)?;
+        let choices: Vec<Value> = retargets.iter()
+            .map(|option| json!({"id": option.get("id"), "label": option.get("label")})).collect();
+        let mut data = Map::new();
+        data.insert("options".to_owned(), Value::Array(retargets));
+        self.continuity_prompt_with(actor, &source_id, "react-retarget", choices, data)
+    }
+
+    // ts: Engine.reactionChoice, react-retarget
+    fn answer_retarget(&mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        self.continuity_answer_source(pending)?;
+        let changed = || EngineError::Rejected("That conflict target changed.".to_owned());
+        let chosen = self.reaction_retargets()?.into_iter()
+            .find(|candidate| candidate.get("id").and_then(Value::as_str) == Some(option)).ok_or_else(changed)?;
+        let old = pending.resume.get("options").and_then(Value::as_array)
+            .and_then(|list| list.iter().find(|candidate| candidate.get("id").and_then(Value::as_str) == Some(option)))
+            .ok_or_else(changed)?;
+        if old.get("key") != chosen.get("key") || old.get("generation") != chosen.get("generation") {
+            return Err(changed());
+        }
+        let text = |field: &str| chosen.get(field).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (conflict_id, key, target) = (text("conflictId"), text("key"), text("targetId"));
+        let generation = chosen.get("generation").and_then(Value::as_i64);
+        let conflict = self.conflict_mut(&conflict_id)?;
+        let revision = conflict.control_revision.unwrap_or(0) + 1;
+        conflict.control_revision = Some(revision);
+        let (before, before_generation) = match key.as_str() {
+            "targetCardId" => {
+                let before = conflict.target_card_id.replace(target.clone());
+                let before_generation = conflict.target_card_generation;
+                conflict.target_card_generation = generation;
+                (before, before_generation)
+            }
+            "targetLocationId" => {
+                let before = conflict.target_location_id.replace(target.clone());
+                let before_generation = conflict.target_location_generation;
+                conflict.target_location_generation = generation;
+                (before, before_generation)
+            }
+            "targetFactionSeat" => (conflict.target_faction_seat.replace(target.clone()), None),
+            "targetRace" => (conflict.target_race.replace(target.clone()), None),
+            _ => (conflict.target_conflict_id.replace(target.clone()), None),
+        };
+        let mut retarget = Map::new();
+        retarget.insert("id".to_owned(), json!(conflict_id));
+        retarget.insert("revision".to_owned(), json!(revision));
+        retarget.insert("key".to_owned(), json!(key));
+        retarget.insert("before".to_owned(), json!(before));
+        retarget.insert("after".to_owned(), json!(target));
+        if let Some(before_generation) = before_generation {
+            retarget.insert("beforeGeneration".to_owned(), json!(before_generation));
+        }
+        if let Some(generation) = generation {
+            retarget.insert("afterGeneration".to_owned(), json!(generation));
+        }
+        self.record_benefit(json!({"kind":"reactionChange","seatId":actor,"amount":1,"reactionRetarget":retarget}))?;
+        self.state.pending = None;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     // ts: Engine.beginMindwalkers
     fn begin_mindwalkers(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         let mut probe = super::action_options::Collected::default();
@@ -2014,6 +2229,21 @@ impl Engine {
             self.note_chance(actor, true)?;
             return self.after_action(actor, true);
         }
+        if kind == "misdirection" {
+            let mut cards = Vec::new();
+            for id in self.reaction_rotators(actor, Some("conspiracy"))? {
+                let card = self.instance(&id)?;
+                if card.zone == ZoneName::InnerCircle {
+                    cards.push((id.clone(), self.def(card)?.name.clone()));
+                }
+            }
+            self.card_effect_prompt(actor, &source_id, "continuity-card", "react-misdirection-cost", &cards, false)?;
+            if let Some(pending) = self.state.pending.as_mut() {
+                pending.min = 3;
+                pending.max = 3;
+            }
+            return Ok(());
+        }
         // master-plan: pay a ready Teep
         let mut cards = Vec::new();
         for id in self.reaction_rotators(actor, None)? {
@@ -2466,6 +2696,9 @@ impl Engine {
         }
         if kind == "react-prediction" {
             return self.answer_prediction(actor, option, pending);
+        }
+        if kind == "react-retarget" {
+            return self.answer_retarget(actor, option, pending);
         }
         if kind == "react-mindwalkers" {
             return self.answer_mindwalkers(actor, option, pending);
