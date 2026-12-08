@@ -1560,8 +1560,6 @@ impl Engine {
         if actor == card.controller_seat {
             return self.can_rotate_card_for_cost(card);
         }
-        // Another seat's rotation: the tyrant check reads fleets, the location ban only the
-        // controller's own rotations.
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
@@ -1572,27 +1570,7 @@ impl Engine {
                 .is_some_and(|sources| !sources.is_empty()),
             "withEffectRecipient",
         )?;
-        if unstuck_placeholder(Some(card)) {
-            return Ok(false);
-        }
-        guard(
-            self.def(card)?.primary_type == CardType::Fleet,
-            "canRotateCard: another seat's fleet",
-        )?;
-        if self
-            .state
-            .immediate_action_burst
-            .as_ref()
-            .is_some_and(|burst| {
-                burst
-                    .blocked
-                    .iter()
-                    .any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
-            })
-        {
-            return Ok(false);
-        }
-        Ok(!self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotAct)?)
+        self.rotation_allowed(card, actor, super::sponsor_sources::RotationPurpose::Cost)
     }
 
     // ts: Engine.activationActorAllowed, without ISA, beneficiary and actor conditions
@@ -4863,153 +4841,6 @@ impl Engine {
             NativeCharacterActionKind::Effect,
             None,
         )
-    }
-
-    // ts: Engine.canSustainAbility, for the validated all-ability boost branch
-    /// Revalidate a live Hump-style sustained ability action against its current target.
-    pub(crate) fn can_sustain_ability(&self, source: &CardInstance) -> EngineResult<bool> {
-        let Some(action) = source.sustained_ability.as_deref() else {
-            return Ok(false);
-        };
-        if action.generation != source.entry_generation
-            || !source.rotated
-            || (source.neutralized && action.spec.works_while_neutralized != Some(true))
-            || !self.in_play(source)
-            || ((!action.spec.ready_lock.unwrap_or(false)
-                && action.spec.pacification.is_none()
-                && action.spec.assistant != Some(true))
-                && self.host_text_blanked(source)?)
-            || self.state.source_actions.iter().flatten().any(|record| {
-                record.boost.as_ref().is_some_and(|boost| boost.id == action.id)
-                    && (record.canceled || record.stopped.unwrap_or(false))
-            })
-        {
-            return Ok(false);
-        }
-        if action.spec.kind != SustainedBoostSpecKind::All
-            || action.spec.pacification.is_some()
-            || action.spec.mindwalkers == Some(true)
-            || action.spec.ready_lock == Some(true)
-            || action.spec.assistant == Some(true)
-            || action.spec.kind == SustainedBoostSpecKind::SheridanMarks
-            || action.spec.kind == SustainedBoostSpecKind::SuppressStrife
-        {
-            return Err(EngineError::Unsupported(
-                "canSustainAbility: a non-all sustained action",
-            ));
-        }
-        for control in self.state.instances.values() {
-            let Some(data) = control.aftermath_control.as_deref() else {
-                continue;
-            };
-            if self
-                .behavior(control)?
-                .as_ref()
-                .and_then(|behavior| behavior.aftermath.as_ref())
-                .is_some_and(|aftermath| aftermath.walkabout == Some(true))
-                && data.host_generation == source.entry_generation
-                && control.attached_to.as_deref() == Some(source.id.as_str())
-                && self.in_play(control)
-                && !control.neutralized
-                && !self.host_text_blanked(control)?
-                && data.start_turn.is_some_and(|turn| {
-                    let current_turn = self.state.turn as f64;
-                    current_turn == turn.0
-                })
-            {
-                return Ok(false);
-            }
-        }
-        let behavior = self.behavior(source)?;
-        let Some(behavior) = behavior.as_deref() else {
-            return Ok(false);
-        };
-        let activated = activation_choices(behavior)
-            .into_iter()
-            .find(|choice| {
-                choice.sustained_boost.as_ref().is_some_and(|boost| {
-                    boost.kind == action.spec.kind && boost.ability == action.spec.ability
-                })
-            })
-            .or_else(|| {
-                activated_of(behavior).filter(|choice| {
-                    choice.sustained_boost.as_ref().is_some_and(|boost| {
-                        boost.kind == action.spec.kind && boost.ability == action.spec.ability
-                    })
-                })
-            });
-        let Some(activated) = activated.filter(|choice| {
-            choice.sustained_boost.is_some()
-                && choice.influence_cost.is_none()
-                && choice.discard_self != Some(true)
-                && choice.printed_payment.is_none()
-        }) else {
-            return Ok(false);
-        };
-        let supported = supported(activated)?;
-        for reference in &action.targets {
-            let Some(target) = self.state.instances.get(&reference.id) else {
-                continue;
-            };
-            if target.entry_generation != reference.generation || !self.in_play(target) {
-                continue;
-            }
-            let target_is_legal = if action.spec.actor_ambassador == Some(true) {
-                faction(&self.state, &source.controller_seat)?
-                    .ambassador_instance_id
-                    .as_deref()
-                    == Some(target.id.as_str())
-                    && self.activation_target_legal(
-                        &source.controller_seat,
-                        source,
-                        supported,
-                        None,
-                        None,
-                    )?
-            } else if let Some(name) = action
-                .spec
-                .all_named
-                .as_deref()
-                .filter(|name| !name.is_empty())
-            {
-                self.def(target)?.name == name
-            } else if activated.require_target_current_ability.is_some() {
-                let mut preview = target.clone();
-                preview.continuous.retain(|modifier| {
-                    modifier.sustain_action_id.as_deref() != Some(action.id.as_str())
-                });
-                self.activation_target_legal(
-                    &source.controller_seat,
-                    source,
-                    supported,
-                    Some(&preview),
-                    Some(&target.id),
-                )?
-            } else {
-                self.activation_target_legal(
-                    &source.controller_seat,
-                    source,
-                    supported,
-                    Some(target),
-                    Some(&target.id),
-                )?
-            };
-            let has_sustained_effect = action
-                .spec
-                .exclusive_target_key
-                .as_deref()
-                .is_some_and(|key| !key.is_empty())
-                || action.spec.damage_resist.is_some_and(|amount| amount != 0)
-                || action.spec.psi_contribution.is_some_and(|amount| amount != 0)
-                || target.continuous.iter().any(|modifier| {
-                    modifier.sustain_action_id.as_deref() == Some(action.id.as_str())
-                        && modifier.amount > 0
-                });
-            if target_is_legal && has_sustained_effect {
-                return Ok(true);
-            }
-        }
-        Ok(false)
     }
 
     // ts: Engine.collectActionOptions, the activation loop

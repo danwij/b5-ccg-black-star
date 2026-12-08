@@ -9,7 +9,9 @@ use super::{
     helpers::{controlled, faction, literal},
     payments::apply_influence,
     play_command::{PlayChoices, StrengthChoice},
+    post_dispatch::reconcile_restricted_influence,
 };
+use crate::model::js;
 use crate::model::{
     CardInstance, CardPlayWindow, CardPlayWindowEntry, CardPlayWindowMarkCost, CardPlayWindowKind, CardType,
     CharacterBehaviorEventNegation, CoincidenceOrPremonition, ContinuityCardPolicy,
@@ -45,6 +47,8 @@ struct Offer {
     source_id: String,
     generation: i64,
     kind: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    payment: Option<&'static str>,
 }
 
 /// What `finishPlay` declares of an event before anyone may answer it.
@@ -280,11 +284,24 @@ impl Engine {
         Ok(None)
     }
 
+    // ts: Engine.declaredRotationCost
+    fn declared_rotation_cost(&self, frame: &CardPlayWindow) -> EngineResult<f64> {
+        let mut cost = 0.0;
+        if frame.copied_rotation_application != Some(true) {
+            for rotation in &frame.rotations {
+                cost += self.host_rotate_influence_cost(self.instance(&rotation.id)?)?;
+            }
+        }
+        Ok(cost)
+    }
+
     // ts: Engine.roundNegationRemaining
+    /// With `lose`, what is left after the actor also loses two influence; -1 when it cannot.
     fn round_negation_remaining(
         &mut self,
         frame: &CardPlayWindow,
         actor: &str,
+        lose: bool,
     ) -> EngineResult<f64> {
         let mut copy = faction(&self.state, actor)?.clone();
         copy.reaction_budget_quote = None;
@@ -292,10 +309,8 @@ impl Engine {
             let Some(source) = self.state.instances.get(&frame.source_id) else {
                 return Ok(-1.0);
             };
-            guard(
-                !self.reaction_card_budget_is_zero(source)?,
-                "roundNegationRemaining: a reaction budget",
-            )?;
+            let restricted =
+                js::min(frame.influence as f64, self.reaction_card_budget(actor, Some(source))?);
             if copy
                 .continuity_application
                 .as_ref()
@@ -304,8 +319,11 @@ impl Engine {
             {
                 return Ok(-1.0);
             }
-            if apply_influence(&mut copy, frame.influence as f64)?.is_some() {
+            if apply_influence(&mut copy, frame.influence as f64 - restricted)?.is_some() {
                 return Ok(-1.0);
+            }
+            if let Some(application) = copy.continuity_application.as_mut() {
+                application.applied += whole(restricted)?;
             }
             for rotation in &frame.rotations {
                 let Some(card) = self
@@ -321,20 +339,30 @@ impl Engine {
                     return Ok(-1.0);
                 }
             }
-            // ts: Engine.roundSneakReserved
-            let reserved = self
-                .state
-                .round_sneak
-                .as_ref()
-                .filter(|sneak| {
-                    sneak.actor == actor && sneak.event_id.as_ref() == Some(&frame.source_id)
-                })
-                .and_then(|sneak| sneak.support_cost)
-                .unwrap_or(0);
-            if apply_influence(&mut copy, reserved as f64)?.is_some() {
+            self.note_event_application(actor, 0, 0);
+        }
+        if lose {
+            if copy.influence_rating < 5 {
                 return Ok(-1.0);
             }
-            self.note_event_application(actor, 0, 0);
+            // ts: loseInfluence (stats.ts), of 2 with a floor of 3: at 5 or more it is always 2.
+            copy.applied_influence -= copy.applied_influence.min(2);
+            copy.influence_rating -= 2;
+            reconcile_restricted_influence(&mut copy);
+        }
+        // `entryPromotionHeart` events are refused before they are declared.
+        // ts: Engine.roundSneakReserved
+        let reserved = self
+            .state
+            .round_sneak
+            .as_ref()
+            .filter(|sneak| {
+                sneak.actor == actor && sneak.event_id.as_ref() == Some(&frame.source_id)
+            })
+            .and_then(|sneak| sneak.support_cost)
+            .unwrap_or(0);
+        if apply_influence(&mut copy, reserved as f64)?.is_some() {
+            return Ok(-1.0);
         }
         self.payment_spendable(&copy)
     }
@@ -345,7 +373,8 @@ impl Engine {
         frame: &CardPlayWindow,
         actor: &str,
     ) -> EngineResult<Vec<Offer>> {
-        let remaining = self.round_negation_remaining(frame, actor)?;
+        let remaining = self.round_negation_remaining(frame, actor, false)?;
+        let after_loss = self.round_negation_remaining(frame, actor, true)?;
         let fee = self.agenda_round_fee(actor)?;
         let mut offers = Vec::new();
         for source in controlled(&self.state.instances, actor) {
@@ -363,6 +392,7 @@ impl Engine {
                     source_id: source.id.clone(),
                     generation: source.entry_generation,
                     kind,
+                    payment: kind.strip_prefix("sharrukin-"),
                 });
             };
             let ready = !source.rotated
@@ -382,13 +412,27 @@ impl Engine {
                 Some(CharacterBehaviorEventNegation::Jadoc) if ready => push("jadoc"),
                 Some(CharacterBehaviorEventNegation::Sharrukin) if ready => push("sharrukin"),
                 Some(CharacterBehaviorEventNegation::Sharrukin) => {
-                    return Err(EngineError::Unsupported("playNegationOffers: a rotated Sharrukin"));
+                    if after_loss >= 0.0 {
+                        push("sharrukin-lose");
+                    }
+                    if remaining >= frame.influence as f64 + self.declared_rotation_cost(frame)? {
+                        push("sharrukin-apply");
+                    }
                 }
                 Some(CharacterBehaviorEventNegation::Senator)
                     if frame.requires_shadow
                         && frame.faction_targets.iter().any(|seat| seat == actor) =>
                 {
-                    return Err(EngineError::Unsupported("playNegationOffers: senator"));
+                    let required = self.required_purge(1.0)?;
+                    let declared = frame.actor == actor
+                        && frame.mark_cost.as_ref().is_some_and(|cost| {
+                            cost.id == source.id && cost.mark == MarkName::Shadow
+                        });
+                    let held = self.simple_purgeable_total(source, MarkName::Shadow)?
+                        - if declared { required } else { 0.0 };
+                    if held >= required && !self.purge_mark_blocked(MarkName::Shadow)? {
+                        push("senator");
+                    }
                 }
                 _ => {}
             }
@@ -461,7 +505,16 @@ impl Engine {
             let label = if matches!(offer.kind, "masters" | "rumors" | "zog") {
                 format!("Reveal {source}")
             } else {
-                format!("{source}: discard to negate")
+                let cost = match (offer.payment, offer.kind) {
+                    (Some("lose"), _) => "lose 2 influence and discard".to_owned(),
+                    (Some("apply"), _) => format!(
+                        "apply {} influence and discard",
+                        frame.influence + whole(self.declared_rotation_cost(&frame)?)?
+                    ),
+                    (_, "senator") => "purge one Shadow Mark".to_owned(),
+                    _ => "discard".to_owned(),
+                };
+                format!("{source}: {cost} to negate")
             };
             options.push(json!({ "id": offer.id, "label": label }));
         }
@@ -601,8 +654,23 @@ impl Engine {
                 self.prompt(choice);
                 Ok(())
             }
-            kind @ ("jadoc" | "sharrukin") => {
+            kind @ ("jadoc" | "sharrukin" | "sharrukin-lose" | "sharrukin-apply" | "senator") => {
                 self.commit_declared_costs()?;
+                match offer.payment {
+                    Some("lose") => {
+                        if faction(&self.state, actor)?.influence_rating < 5 {
+                            return rejected("Cannot lose two influence below the floor.");
+                        }
+                        self.lose_rating(actor, 2.0, 3.0)?;
+                    }
+                    Some("apply") => {
+                        let amount = frame.influence as f64 + self.declared_rotation_cost(&frame)?;
+                        if let Some(error) = self.pay_influence(actor, amount)? {
+                            return Err(EngineError::Rejected(error));
+                        }
+                    }
+                    _ => {}
+                }
                 if kind == "jadoc" {
                     // ts: Engine.entryPromotionJaDocNegation
                     let event = self.instance(&frame.source_id)?;
@@ -611,7 +679,18 @@ impl Engine {
                         "entryPromotionJaDocNegation",
                     )?;
                 }
-                self.remove_instance(source, ZoneName::Discard)?;
+                if kind == "senator" {
+                    // ts: Engine.payPurgeCost, of one mark from the senator
+                    let blocked = self.purge_mark_blocked(MarkName::Shadow)?;
+                    let held = self.simple_purgeable_total(self.instance(source)?, MarkName::Shadow)?;
+                    if blocked || held < self.required_purge(1.0)? {
+                        return rejected("The Shadow Mark cannot be purged.");
+                    }
+                    let op = json!({ "op": "purgeMark", "mark": "shadow", "amount": 1, "exactQuantity": true });
+                    self.purge_mark(source, &op, &[source.to_owned()])?;
+                } else {
+                    self.remove_instance(source, ZoneName::Discard)?;
+                }
                 self.settle_negated_play()
             }
             _ => Err(EngineError::Unsupported(

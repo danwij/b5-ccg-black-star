@@ -502,10 +502,7 @@ impl Engine {
     // ts: Engine.replayRuleCommand
     /// Run the paused command again from its checkpoint with the answers collected so far, then
     /// settle: the answering command does nothing after it.
-    fn replay_rule_command(&mut self, frame: Box<DiscardCommandContinuation>) -> EngineResult<()> {
-        if !frame.answers.is_empty() {
-            return Err(EngineError::Unsupported("replayRuleCommand: damage answers"));
-        }
+    pub(super) fn replay_rule_command(&mut self, frame: Box<DiscardCommandContinuation>) -> EngineResult<()> {
         // `monitoredNegotiationTransport` carries nothing without monitored deals.
         if self.state.monitored_deals.is_some() {
             return Err(EngineError::Unsupported(
@@ -521,9 +518,12 @@ impl Engine {
         let command = frame.command.clone();
         let answers = frame.discard_answers.as_ref().map_or(0, Vec::len);
         let guard_answers = frame.guard_answers.as_ref().map_or(0, Vec::len);
+        let damage_answers = frame.answers.len();
         self.context.replaying_command = Some(frame);
         self.context.discard_answer_cursor = 0;
         self.context.guard_answer_cursor = 0;
+        self.context.damage_answer_cursor = 0;
+        self.context.damage_packet_serial = 0;
         self.context.discard_batch_serial = 0;
         let outcome = self.execute_command_body(&actor, &command);
         // `finally`: the transport fields survive the replay.
@@ -534,7 +534,9 @@ impl Engine {
         if let Some(error) = outcome? {
             return Err(EngineError::Rejected(error.message));
         }
-        if self.context.discard_answer_cursor != answers || self.context.guard_answer_cursor != guard_answers {
+        if self.context.discard_answer_cursor != answers || self.context.guard_answer_cursor != guard_answers
+            || self.context.damage_answer_cursor != damage_answers
+        {
             return rejected("The rule decision trace no longer matches this command.");
         }
         Err(EngineError::Settled)

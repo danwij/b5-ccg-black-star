@@ -789,7 +789,7 @@ impl Engine {
     }
 
     // ts: Engine.requiredPurgeAmount
-    fn required_purge(&self, base: f64) -> EngineResult<f64> {
+    pub(super) fn required_purge(&self, base: f64) -> EngineResult<f64> {
         self.fate_awaits_guard()?;
         Ok(base.max(0.0))
     }

@@ -274,10 +274,9 @@ impl Engine {
             return Ok(false);
         }
         let definition = self.def(card)?;
-        guard(
-            definition.primary_type == CardType::Fleet && actor != card.controller_seat,
-            "lateConflictTyrant",
-        )?;
+        if self.tyrant_forbids_rotation(card, actor)? {
+            return Ok(false);
+        }
         if self
             .state
             .immediate_action_burst
@@ -291,16 +290,10 @@ impl Engine {
         {
             return Ok(false);
         }
-        // An attack is one of the two rotations a marked-support fleet may always make; its
-        // marked-support duty is not translated.
-        guard(
-            self.behavior(card)?.is_some_and(|b| {
-                b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.marked_support_priority == Some(true))
-            }) && !self.host_text_blanked(card)?,
-            "markedFleetDuty",
-        )?;
+        // An attack is one of the two rotations a marked-support fleet may always make.
+        if self.marked_fleet_duty(card)? {
+            return Ok(false);
+        }
         if self.host_has_aftermath_flag(card, AftermathFlag::HostCannotAct)? {
             return Ok(false);
         }

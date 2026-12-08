@@ -323,6 +323,8 @@ impl Engine {
         self.context.replaying_command = None;
         self.context.discard_answer_cursor = 0;
         self.context.guard_answer_cursor = 0;
+        self.context.damage_answer_cursor = 0;
+        self.context.damage_packet_serial = 0;
         self.context.discard_batch_serial = 0;
         let outcome = self.run_command(actor, command);
         let foreign_sponsor_unrest_started =
@@ -434,7 +436,7 @@ impl Engine {
             }))
             || (command.kind == "submitChoice"
                 && matches!(self.state.pending.as_ref().and_then(|pending| pending.flow()),
-                    Some("guarded-discard" | "continuity-rule-choice")))
+                    Some("guarded-discard" | "continuity-rule-choice" | "damage-command-protection")))
             || (command.kind == "submitChoice"
                 && matches!(
                     self.state.pending.as_ref().and_then(|pending| pending.flow()),

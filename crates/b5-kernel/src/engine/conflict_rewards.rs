@@ -1867,6 +1867,7 @@ impl Engine {
                             kind == "convertConflict"
                                 || kind == "timeJumpWin"
                                 || (kind == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism"))
+                                || kind == "declareWarState"
                                 || kind == "purgeMark"
                                 || kind == "purgeFactionMark"
                                 || (kind == "turnRule"
@@ -2628,6 +2629,7 @@ impl Engine {
     /// Damage of an attack, which resistance reduces, is not translated.
     fn deal_effect_damage(
         &mut self,
+        source_id: &str,
         op: &Value,
         targets: &[String],
         amount: f64,
@@ -2642,7 +2644,7 @@ impl Engine {
         let id = card.id.clone();
         let amount = if card.neutralized { 0.0 } else { amount };
         let before = card.normal_damage;
-        self.add_direct_damage(&id, amount)?;
+        self.add_damage_from(Some(source_id), &id, amount)?;
         let card = self.instance(&id)?;
         let record = json!({
             "kind": "damage",
@@ -3709,7 +3711,7 @@ impl Engine {
                 }
                 Ok(())
             }
-            "dealDamage" => self.deal_effect_damage(op, targets, amount()?),
+            "dealDamage" => self.deal_effect_damage(source_id, op, targets, amount()?),
             "scheduleFactionAllowances" => {
                 let eligibility = op.get("eligibility").and_then(Value::as_str);
                 let mut recipients = Vec::new();
@@ -4372,7 +4374,7 @@ impl Engine {
                     if self.effect_application_allows(id)?
                         && self.effect_source_applies(self.instance(source_id)?, card, None, &[])?
                     {
-                        self.add_direct_damage(id, amount)?;
+                        self.add_damage_from(Some(source_id), id, amount)?;
                     }
                     let card = self.instance(id)?;
                     self.record_benefit(json!({

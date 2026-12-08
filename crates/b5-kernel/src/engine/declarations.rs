@@ -1821,6 +1821,7 @@ impl Engine {
                     | "first-free-type"
                     | "damage-protection"
                     | "discard-command-order"
+                    | "damage-command-protection"
                     | "guarded-discard"
                     | "continuity-rule-choice"
                     | "ordered-discard-ready"
@@ -2140,6 +2141,10 @@ impl Engine {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_continuity_rule_choice(actor, pending, option);
         }
+        if flow == Some("damage-command-protection") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_damage_command_protection(actor, pending, option);
+        }
         if flow == Some("discard-command-order") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_discard_command_order(actor, pending, option);
@@ -2386,10 +2391,10 @@ impl Engine {
                 return self.answer_bottom_hand(actor, pending, &option);
             }
             Some("ready-round-fee") => {
-                return self.answer_fame_ready_fee(actor, pending, &option);
+                return self.answer_ready_round_fee(actor, pending, &option);
             }
             Some("sustain") => {
-                return self.answer_assistant_sustain(actor, pending, option_ids);
+                return self.finish_sustain(actor, pending, option_ids);
             }
             Some("inspection-hand-top") => {
                 return self.answer_centauri_hand_top(actor, pending, &option);

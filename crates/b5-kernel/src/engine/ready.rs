@@ -5,27 +5,50 @@
 
 use super::{
     Engine,
-    action_options::activated_of,
+    action_options::{activated_of, activation_choices},
+    activation_options::supported,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction, literal, safe_integer},
+    helpers::{action_active, active_factions, controlled, faction, literal, safe_integer},
     sponsor_costs::js_name,
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    AbilityName, AftermathBehaviorRecoveryConstraint, CardInstance, CardInstanceBeginningTurnPsi,
+    ABILITIES, AbilityName, AftermathBehaviorRecoveryConstraint, BehaviorCopyEntryKind,
+    CardActionRecord, CardActionRecordBoost, CardInstance, CardInstanceBeginningTurnPsi,
     CardType, ConflictStateStatus, ContinuityCardPolicy, DeferredPoliticalRulesKind,
-    EnhancementOrContingencyOrAftermath, FactionStateBeginningTurnRating, JsRecord, PhaseName,
-    PendingChoice, ReadyOrEndReady, ResponseCardPolicy, ZoneName,
+    EnhancementOrContingencyOrAftermath, FactionStateBeginningTurnRating, JsNumber, JsRecord, MarkName,
+    MatchState, PhaseName,
+    PendingChoice, ReadyOrEndReady, ResponseCardPolicy, SustainedBoostSpecKind, ZoneName, js,
 };
 
-use serde_json::json;
+use serde_json::{Value, json};
 
 #[derive(serde::Serialize, serde::Deserialize)]
-struct FameReadyFee {
+struct ReadyFee {
     id: String,
     generation: i64,
     controller: String,
-    cost: crate::model::JsNumber,
+    cost: JsNumber,
+}
+
+/// The fleet an action leads (ts: a truthy `leadingFleetId`).
+fn led_fleet(action: &CardActionRecord) -> Option<&str> {
+    action.leading_fleet_id.as_deref().filter(|id| !id.is_empty())
+}
+
+/// Adds an ID to a set kept in insertion order.
+fn include(ids: &mut Vec<String>, id: &str) {
+    if !ids.iter().any(|held| held == id) {
+        ids.push(id.to_owned());
+    }
+}
+
+fn unique(ids: Vec<String>) -> Vec<String> {
+    let mut kept = Vec::with_capacity(ids.len());
+    for id in ids {
+        include(&mut kept, &id);
+    }
+    kept
 }
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
@@ -495,8 +518,8 @@ impl Engine {
         let mut options = vec![json!({"id": "done", "label": "Finish moving enhancements"})];
         let mut sources: Vec<&str> = Vec::new();
         for (index, entry) in moves.iter().enumerate() {
-            let source = entry.get("sourceId").and_then(serde_json::Value::as_str).unwrap_or_default();
-            let host = entry.get("hostId").and_then(serde_json::Value::as_str).unwrap_or_default();
+            let source = entry.get("sourceId").and_then(Value::as_str).unwrap_or_default();
+            let host = entry.get("hostId").and_then(Value::as_str).unwrap_or_default();
             if !sources.contains(&source) {
                 sources.push(source);
             }
@@ -535,7 +558,7 @@ impl Engine {
 
     /// The Flagship moves `actor` may make in this window: each transferable enhancement to each
     /// other legal host the actor controls.
-    fn flagship_moves(&self, timing: TransferTiming, actor: &str) -> EngineResult<Vec<serde_json::Value>> {
+    fn flagship_moves(&self, timing: TransferTiming, actor: &str) -> EngineResult<Vec<Value>> {
         let turn = self.state.turn;
         let mut moves = Vec::new();
         for source in controlled(&self.state.instances, actor) {
@@ -590,7 +613,7 @@ impl Engine {
         pending: &PendingChoice,
     ) -> EngineResult<()> {
         let resume = &pending.resume;
-        let timing = match resume.get("timing").and_then(serde_json::Value::as_str) {
+        let timing = match resume.get("timing").and_then(Value::as_str) {
             Some("readyStart") => TransferTiming::ReadyStart,
             Some("ready") => TransferTiming::Ready,
             _ => TransferTiming::EndReady,
@@ -603,10 +626,10 @@ impl Engine {
             return self.prompt_flagship_transfers(timing, seats.get(1..).unwrap_or_default());
         }
         let entry = option.strip_prefix("move:").and_then(|index| index.parse::<usize>().ok())
-            .and_then(|index| resume.get("moves").and_then(serde_json::Value::as_array).and_then(|moves| moves.get(index)))
+            .and_then(|index| resume.get("moves").and_then(Value::as_array).and_then(|moves| moves.get(index)))
             .ok_or_else(|| EngineError::Rejected("Choose a valid Flagship destination.".to_owned()))?;
-        let text = |key: &str| entry.get(key).and_then(serde_json::Value::as_str).unwrap_or_default().to_owned();
-        let number = |key: &str| entry.get(key).and_then(serde_json::Value::as_i64);
+        let text = |key: &str| entry.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let number = |key: &str| entry.get(key).and_then(Value::as_i64);
         let (source_id, host_id, old_id) = (text("sourceId"), text("hostId"), text("oldHostId"));
         let changed = || EngineError::Rejected("That Flagship destination is no longer legal.".to_owned());
         let source = self.state.instances.get(&source_id);
@@ -723,7 +746,7 @@ impl Engine {
             if self.effect_application_allows(&target)?
                 && self.effect_source_applies(self.instance(&source)?, self.instance(&target)?, None, &[])?
             {
-                self.add_direct_damage(&target, 4.0)?;
+                self.add_damage_from(Some(&source), &target, 4.0)?;
                 self.check_neutralization(&target)?;
             }
         }
@@ -928,387 +951,740 @@ impl Engine {
             .is_some_and(|until| self.state.turn <= until)
     }
 
-    // ts: Engine.continueReadySustain, for one ordinary assistant.
+    // ts: Engine.walkaboutRestriction
+    /// Whether an attached Walkabout keeps the host from readying or, with `sustain`, sustaining.
+    pub(crate) fn walkabout_restriction(&self, host: &CardInstance, sustain: bool) -> EngineResult<bool> {
+        let turn = self.state.turn as f64;
+        for source in self.state.instances.values() {
+            let Some(data) = source.aftermath_control.as_deref() else {
+                continue;
+            };
+            let Some(start) = data.start_turn else {
+                continue;
+            };
+            let end = if sustain { Some(start) } else { data.ready_until };
+            if data.host_generation == host.entry_generation
+                && source.attached_to.as_deref() == Some(host.id.as_str())
+                && turn >= start.0
+                && end.is_some_and(|end| turn <= end.0)
+                && self.in_play(source)
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.aftermath.as_ref().is_some_and(|aftermath| aftermath.walkabout == Some(true))
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.canSustainLeadership
+    pub(crate) fn can_sustain_leadership(&self, card: &CardInstance, fleet_id: Option<&str>) -> EngineResult<bool> {
+        if card.neutralized || !self.in_play(card) || self.walkabout_restriction(card, true)? {
+            return Ok(false);
+        }
+        for id in led_fleet_ids(&self.state, card) {
+            if fleet_id.is_some_and(|wanted| wanted != id) {
+                continue;
+            }
+            let fleet = self.ready_card(id)?;
+            let half = self.state.source_actions.iter().flatten().any(|action| {
+                action.source_id == card.id
+                    && action.generation == card.entry_generation
+                    && action.leading_fleet_id.as_deref() == Some(id)
+                    && action.half_leadership == Some(true)
+                    && action.stopped != Some(true)
+                    && !action.canceled
+            });
+            if half && !self.alyt_legal(card, fleet, true)? || !self.fleet_leader_allowed(card, fleet)? {
+                continue;
+            }
+            if fleet.normal_damage == 0 && fleet.severe_damage == 0
+                || self.host_text_blanked(card)?
+                || !self.behavior(card)?.is_some_and(|behavior| {
+                    behavior.character.as_ref().is_some_and(|character| {
+                        character.cannot_sustain_leading_damaged_fleet == Some(true)
+                    })
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.canSustainAbility, of the card's own sustained ability
+    pub(crate) fn can_sustain_ability(&self, source: &CardInstance) -> EngineResult<bool> {
+        match source.sustained_ability.as_deref() {
+            Some(action) => self.can_sustain_action(source, action),
+            None => Ok(false),
+        }
+    }
+
+    // ts: Engine.canSustainAbility
+    pub(crate) fn can_sustain_action(&self, source: &CardInstance, action: &CardActionRecordBoost) -> EngineResult<bool> {
+        let spec = &action.spec;
+        if action.generation != source.entry_generation
+            || !source.rotated
+            || !self.in_play(source)
+            || self.walkabout_restriction(source, true)?
+            || source.neutralized
+                && spec.works_while_neutralized != Some(true)
+                && !self.leaders_world_theo_sustained(source, action)
+            || spec.ready_lock != Some(true)
+                && spec.pacification.is_none()
+                && spec.assistant != Some(true)
+                && self.host_text_blanked(source)?
+            || self.state.source_actions.iter().flatten().any(|record| {
+                record.boost.as_ref().is_some_and(|boost| boost.id == action.id)
+                    && (record.canceled || record.stopped == Some(true))
+            })
+        {
+            return Ok(false);
+        }
+        // The boosted cards that are still the entries in play the action chose.
+        let targets = || {
+            action.targets.iter().filter_map(|entry| {
+                self.state
+                    .instances
+                    .get(&entry.id)
+                    .filter(|target| target.entry_generation == entry.generation && self.in_play(target))
+            })
+        };
+        let boosted = |target: &CardInstance| {
+            target.continuous.iter().any(|modifier| {
+                modifier.sustain_action_id.as_deref() == Some(action.id.as_str()) && modifier.amount > 0
+            })
+        };
+        // ts: Engine.politicsCanSustain
+        if let Some(pacification) = spec.pacification.as_ref() {
+            if !self.is_teep(source)? {
+                return Ok(false);
+            }
+            let active = self.state.source_actions.iter().flatten().filter(|record| {
+                record.boost.as_ref().and_then(|boost| boost.spec.pacification.as_ref())
+                    .is_some_and(|other| other.conflict_id == pacification.conflict_id)
+                    && record.source_id != source.id
+                    && record.stopped != Some(true)
+                    && !record.canceled
+                    && record.boost_until_turn.unwrap_or(-1) >= self.state.turn
+                    && self.state.instances.get(&record.source_id).is_some_and(|card| card.rotated)
+            }).count();
+            return Ok((active as f64) < pacification.limit as f64);
+        }
+        if spec.mindwalkers == Some(true) {
+            let provider = spec.permission_source_id.as_ref().and_then(|id| self.state.instances.get(id));
+            let Some(provider) = provider else {
+                return Ok(false);
+            };
+            if Some(provider.entry_generation) != spec.permission_source_generation
+                || !self.in_play(provider)
+                || self.host_text_blanked(provider)?
+            {
+                return Ok(false);
+            }
+            for target in targets() {
+                if self.reaction_mindwalker_target(source, target)? {
+                    return Ok(true);
+                }
+            }
+            return Ok(false);
+        }
+        if spec.kind == SustainedBoostSpecKind::SheridanMarks || spec.ready_lock == Some(true) {
+            return Ok(targets().next().is_some());
+        }
+        if spec.kind == SustainedBoostSpecKind::SuppressStrife {
+            return Ok(targets().any(|target| {
+                self.state.action_grants.iter().flatten().any(|grant| {
+                    grant.sustain_action_id.as_deref() == Some(action.id.as_str())
+                        && grant.target_id == target.id
+                        && grant.generation == target.entry_generation
+                        && grant.turn >= self.state.turn
+                        && action_active(&self.state, Some(grant.action_id.as_str()))
+                })
+            }));
+        }
+        if spec.assistant == Some(true) {
+            return Ok(targets().any(boosted));
+        }
+        let Some(behavior) = self.behavior(source)? else {
+            return Ok(false);
+        };
+        let activated = activation_choices(&behavior)
+            .into_iter()
+            .find(|choice| {
+                choice.sustained_boost.as_ref().is_some_and(|boost| {
+                    boost.kind == spec.kind && boost.ability == spec.ability
+                })
+            })
+            .or_else(|| activated_of(&behavior));
+        let Some(activated) = activated.filter(|choice| {
+            choice.sustained_boost.is_some()
+                && choice.influence_cost.is_none_or(|cost| cost.0 == 0.0)
+                && choice.discard_self != Some(true)
+                && choice.printed_payment.is_none()
+        }) else {
+            return Ok(false);
+        };
+        let own = spec.exclusive_target_key.as_deref().is_some_and(|key| !key.is_empty())
+            || spec.damage_resist.is_some_and(|amount| amount != 0)
+            || spec.psi_contribution.is_some_and(|amount| amount != 0);
+        let seat = source.controller_seat.as_str();
+        for target in targets() {
+            if !own && !boosted(target) {
+                continue;
+            }
+            let legal = if spec.actor_ambassador == Some(true) {
+                faction(&self.state, seat)?.ambassador_instance_id.as_deref() == Some(target.id.as_str())
+                    && self.activation_target_legal(seat, source, supported(activated)?, None, None)?
+            } else if let Some(name) = spec.all_named.as_deref().filter(|name| !name.is_empty()) {
+                self.def(target)?.name == name
+            } else if activated.require_target_current_ability.is_some() {
+                let mut unboosted = target.clone();
+                unboosted.continuous.retain(|modifier| {
+                    modifier.sustain_action_id.as_deref() != Some(action.id.as_str())
+                });
+                self.activation_target_legal(seat, source, supported(activated)?, Some(&unboosted), Some(&target.id))?
+            } else {
+                self.activation_target_legal(seat, source, supported(activated)?, Some(target), Some(&target.id))?
+            };
+            if legal {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.leadersWorldTheoSustained
+    fn leaders_world_theo_sustained(&self, source: &CardInstance, action: &CardActionRecordBoost) -> bool {
+        let record = self.state.source_actions.iter().flatten().find(|record| {
+            record.source_id == source.id
+                && record.generation == source.entry_generation
+                && record.boost.as_ref().is_some_and(|boost| boost.id == action.id)
+        });
+        self.reader().theo_action_neutralization_allowed(source, record.map(|record| record.id.as_str()))
+    }
+
+    // ts: Engine.reactionMindwalkerTarget
+    fn reaction_mindwalker_target(&self, teep: &CardInstance, target: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(target)?;
+        let Some(cost) = definition.printed_cost else {
+            return Ok(false);
+        };
+        if !self.in_play(target)
+            || definition.primary_type != CardType::Character
+            || definition.undefined_influence_cost == Some(true)
+            || self.effect_untargetable(target)?
+            || self.mark_total(target, MarkName::Shadow)? <= 0.0
+        {
+            return Ok(false);
+        }
+        let loyalties = self.reader().effective_loyalties(target, &definition)?;
+        Ok(loyalties.iter().flatten().any(|race| race == "Neutral" || race == "Shadow")
+            && (cost as f64) < self.reader().current_ability(teep, self.def(teep)?.as_ref(), AbilityName::Psi)?)
+    }
+
+    // ts: Engine.martialLawRecord
+    /// The card's latest martial-law action that still holds, or `record` when it is one.
+    fn martial_law_record<'a>(
+        &'a self, card: &CardInstance, record: Option<&'a CardActionRecord>,
+    ) -> EngineResult<Option<&'a CardActionRecord>> {
+        let candidates: Vec<&CardActionRecord> = match record {
+            Some(record) => vec![record],
+            None => self.state.source_actions.iter().flatten().rev().collect(),
+        };
+        for action in candidates {
+            let Some(grant) = action.martial_law.as_ref() else {
+                continue;
+            };
+            if action.source_id != card.id
+                || action.generation != card.entry_generation
+                || action.canceled
+                || action.stopped == Some(true)
+                || card.controller_seat != grant.actor
+                || card.neutralized
+                || !self.in_play(card)
+                || !(action.preserved || card.rotated && card.rotation_sequence == action.rotation_sequence)
+            {
+                continue;
+            }
+            if let Some(source) = self.state.instances.get(&grant.source_id)
+                && source.entry_generation == grant.source_generation
+                && self.in_play(source)
+                && source.enhanced_faction_seat.as_deref() == Some(grant.actor.as_str())
+                && !self.host_text_blanked(source)?
+            {
+                return Ok(Some(action));
+            }
+        }
+        Ok(None)
+    }
+
+    // ts: Engine.copyEntryNetCanSustain, with Engine.copyEntryNetHost
+    fn copy_entry_net_can_sustain(&self, source: &CardInstance) -> EngineResult<bool> {
+        let Some(saved) = source.changeling_net.as_ref() else {
+            return Ok(false);
+        };
+        if !source.rotated || !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
+            return Ok(false);
+        }
+        let physical = match self.content.definition(&source.definition_id) {
+            Some(definition) => self.definition_behavior(definition)?.and_then(|behavior| behavior.copy_entry_kind),
+            None => None,
+        };
+        let host = source.attached_to.as_ref().and_then(|id| self.state.instances.get(id));
+        let Some(host) = host.filter(|_| physical == Some(BehaviorCopyEntryKind::Changeling)) else {
+            return Ok(false);
+        };
+        Ok(self.in_play(host)
+            && self.def(host)?.primary_type == CardType::Character
+            && saved.generation == source.entry_generation
+            && saved.host_id == host.id
+            && saved.host_generation == host.entry_generation
+            && !saved.host_action_id.is_empty()
+            && action_active(&self.state, Some(saved.host_action_id.as_str()))
+            && action_active(&self.state, Some(saved.action_id.as_str())))
+    }
+
+    /// Whether any action of the rotated card may be sustained.
+    fn can_sustain(&self, card: &CardInstance) -> EngineResult<bool> {
+        if card.sustain_leadership && self.can_sustain_leadership(card, None)? {
+            return Ok(true);
+        }
+        for boost in self.sustained_actions(card) {
+            if self.can_sustain_action(card, boost)? {
+                return Ok(true);
+            }
+        }
+        Ok(self.martial_law_record(card, None)?.is_some() || self.copy_entry_net_can_sustain(card)?)
+    }
+
+    fn skips_ready(&self, card: &CardInstance) -> bool {
+        card.ready_skips
+            .iter()
+            .flatten()
+            .any(|skip| skip.generation == card.entry_generation && skip.turn == self.state.turn)
+    }
+
+    // ts: Engine.continueReadySustain
     fn continue_ready_sustain(&mut self) -> EngineResult<()> {
         if self.sustain_forbidden() {
-            return self.finish_ready(false, None);
+            return self.finish_ready(Vec::new(), None, false);
         }
-        if self.prompt_two_fleet_sustain()? {
-            return Ok(());
+        let (mut offered, mut forced) = (Vec::new(), Vec::new());
+        for card in self.state.instances.values() {
+            if self.reaction_card_ready_skip(card) || !card.rotated || !self.can_sustain(card)? {
+                continue;
+            }
+            let mut refreshed = faction(&self.state, &card.controller_seat)?.clone();
+            refreshed.applied_influence = 0;
+            if self.skips_ready(card)
+                || self.host_ready_influence_cost(card)? > self.payment_spendable(&refreshed)?
+            {
+                forced.push(card.id.clone());
+            } else {
+                offered.push(card.id.clone());
+            }
         }
-        let Some((source, _, label)) = self.single_assistant_sustain()? else {
-            return self.finish_ready(true, None);
+        self.prompt_sustain_sources(&offered, forced, None)
+    }
+
+    // ts: Engine.sustainRecordOptions
+    fn sustain_record_options(&self, source: &CardInstance) -> EngineResult<Vec<&CardActionRecord>> {
+        let led = led_fleet_ids(&self.state, source);
+        let mut records = Vec::new();
+        for action in self.state.source_actions.iter().flatten() {
+            if action.source_id != source.id
+                || action.generation != source.entry_generation
+                || action.canceled
+                || action.stopped == Some(true)
+            {
+                continue;
+            }
+            let mut sustained = action.key == "copy-entry:changeling" && self.copy_entry_net_can_sustain(source)?
+                || action.martial_law.is_some() && self.martial_law_record(source, Some(action))?.is_some();
+            if !sustained && let Some(boost) = action.boost.as_ref() {
+                sustained = self.can_sustain_action(source, boost)?;
+            }
+            if !sustained && let Some(fleet) = led_fleet(action) {
+                sustained = led.contains(&fleet) && self.can_sustain_leadership(source, Some(fleet))?;
+            }
+            if sustained {
+                records.push(action);
+            }
+        }
+        Ok(records)
+    }
+
+    // ts: Engine.leadershipSustainPreview
+    fn leadership_sustain_preview(&self, source: &CardInstance, fleet_id: Option<&str>) -> EngineResult<Option<Value>> {
+        let led: Vec<&str> = led_fleet_ids(&self.state, source)
+            .into_iter()
+            .filter(|id| fleet_id.is_none_or(|wanted| wanted == *id))
+            .collect();
+        if led.is_empty() || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        let mut position = self.state.clone();
+        for card in position.instances.values_mut() {
+            card.leader_of = None;
+        }
+        for action in position.source_actions.iter_mut().flatten() {
+            if led_fleet(action).is_some() {
+                action.stopped = Some(true);
+            }
+        }
+        let leadership = self.reader().current_ability(source, self.def(source)?.as_ref(), AbilityName::Leadership)?;
+        let mut fleets = Vec::new();
+        for id in led {
+            let Some(target) = self.state.instances.get(id).filter(|card| !card.face_down && !card.neutralized) else {
+                continue;
+            };
+            let baseline = self.greatest_pre_damage_over(&position, target)?;
+            let current = self.greatest_pre_damage_over(&self.state, target)?;
+            // Preserve every eligible leader when their combined removal threatens the fleet.
+            let adjustment = current - self.neutralization_threshold(target)?;
+            let damage = target.normal_damage as f64;
+            fleets.push(json!({
+                "targetRef": id,
+                "atRiskWithoutLeadership": damage >= js::max(1.0, baseline - adjustment)
+                    && damage < js::max(1.0, current - adjustment),
+                "leadership": JsNumber(leadership),
+            }));
+        }
+        Ok((!fleets.is_empty()).then(|| json!({ "sourceRef": source.id, "fleets": fleets })))
+    }
+
+    // ts: greatestPreDamage (stats.ts)
+    fn greatest_pre_damage_over(&self, state: &MatchState, card: &CardInstance) -> EngineResult<f64> {
+        let base = self.def(card)?;
+        let reader = self.reader_over(state);
+        let definition = reader.effective_instance_definition(card, &base)?;
+        let mut greatest: f64 = 0.0;
+        for ability in ABILITIES {
+            greatest = js::max(greatest, reader.pre_damage_ability(card, &definition, ability, &[])?);
+        }
+        Ok(greatest)
+    }
+
+    // ts: Engine.sustainedSupportPreview
+    fn sustained_support_preview(&self, source: &CardInstance, action_id: Option<&str>) -> EngineResult<Option<Value>> {
+        let quoted = self.behavior(source)?.is_some_and(|behavior| {
+            matches!(behavior.id.as_str(), "character.narn-agitator" | "enhancement.drop-your-barriers")
+                || behavior.group.as_ref().and_then(|group| group.activated.as_ref())
+                    .and_then(|activated| activated.sustained_boost.as_ref())
+                    .is_some_and(|boost| boost.target_half_psi == Some(true))
+        });
+        if !quoted || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        let mut targets = Vec::new();
+        for boost in self.sustained_actions(source) {
+            let other = action_id.is_some_and(|id| {
+                !self.state.source_actions.iter().flatten().any(|action| {
+                    action.id == id && action.boost.as_ref().is_some_and(|saved| saved.id == boost.id)
+                })
+            });
+            if other || !self.can_sustain_action(source, boost)? {
+                continue;
+            }
+            for entry in &boost.targets {
+                let Some(target) = self.state.instances.get(&entry.id)
+                    .filter(|target| target.entry_generation == entry.generation)
+                else {
+                    continue;
+                };
+                if let Some(amount) = boost.spec.psi_contribution.filter(|amount| *amount != 0) {
+                    let capacity = self.neutralization_threshold(target)? - target.normal_damage as f64;
+                    targets.push(json!({
+                        "targetRef": target.id, "ability": "psi", "amount": amount, "atRisk": false,
+                        "incomingPsiPenalty": boost.spec.psi_attacked_penalty.unwrap_or(0),
+                        "remainingCapacity": JsNumber(js::max(0.0, capacity)),
+                    }));
+                    continue;
+                }
+                let abilities: Vec<AbilityName> = if boost.spec.kind == SustainedBoostSpecKind::Nonzero {
+                    ABILITIES.into_iter().filter(|ability| {
+                        target.continuous.iter().any(|modifier| {
+                            modifier.sustain_action_id.as_deref() == Some(boost.id.as_str())
+                                && modifier.ability == *ability
+                        })
+                    }).collect()
+                } else {
+                    boost.spec.ability.into_iter().collect()
+                };
+                let mut without = self.clone();
+                without.ready_card_mut(&target.id)?.continuous.retain(|modifier| {
+                    modifier.sustain_action_id.as_deref() != Some(boost.id.as_str())
+                });
+                let copy = without.ready_card(&target.id)?;
+                let mut risk = !target.neutralized
+                    && target.normal_damage > 0
+                    && target.normal_damage as f64 >= without.neutralization_threshold(copy)?;
+                for ability in abilities {
+                    let amount = self.reader().current_ability(target, self.def(target)?.as_ref(), ability)?
+                        - without.reader().current_ability(copy, without.def(copy)?.as_ref(), ability)?;
+                    targets.push(json!({
+                        "targetRef": target.id, "ability": ability,
+                        "amount": JsNumber(js::max(0.0, amount)), "atRisk": risk,
+                    }));
+                    risk = false;
+                }
+            }
+        }
+        Ok(Some(json!({ "sourceRef": source.id, "targets": targets })))
+    }
+
+    // ts: Engine.sustainOptionLabel
+    fn sustain_option_label(&self, source: &CardInstance, action: Option<&CardActionRecord>) -> EngineResult<String> {
+        let card_name = |card: &CardInstance| -> EngineResult<String> {
+            Ok(if card.face_down { "a face-down card".to_owned() } else { self.def(card)?.name.clone() })
         };
-        let chooser = self.instance(&source)?.controller_seat.clone();
+        let name = self.def(source)?.name.clone();
+        let fleets: Vec<&str> = match action {
+            Some(action) => led_fleet(action).into_iter().collect(),
+            None => led_fleet_ids(&self.state, source),
+        };
+        if !fleets.is_empty() {
+            let mut names = Vec::new();
+            for fleet in fleets.iter().filter_map(|id| self.state.instances.get(*id)) {
+                names.push(card_name(fleet)?);
+            }
+            return Ok(format!("{name}\nLead {}", names.join(", ")));
+        }
+        if action.is_some_and(|action| action.martial_law.is_some()) {
+            return Ok(format!("{name}\nMaintain martial law"));
+        }
+        if action.is_some_and(|action| action.key == "copy-entry:changeling") {
+            return Ok(format!("{name}\nContinue the copied action"));
+        }
+        let boost = action.and_then(|action| action.boost.as_ref()).or(source.sustained_ability.as_deref());
+        let Some(boost) = boost else {
+            return Ok(name);
+        };
+        let mut lines = vec![name];
+        for entry in &boost.targets {
+            let Some(target) = self.state.instances.get(&entry.id)
+                .filter(|target| target.entry_generation == entry.generation && self.in_play(target))
+            else {
+                continue;
+            };
+            let target_name = card_name(target)?;
+            if boost.spec.ready_lock == Some(true) {
+                lines.push(format!("Keep {target_name} from readying"));
+                continue;
+            }
+            let mut bonuses = Vec::new();
+            for bonus in target.continuous.iter().filter(|bonus| {
+                bonus.sustain_action_id.as_deref() == Some(boost.id.as_str()) && bonus.amount > 0
+            }) {
+                let ability = js_name(&bonus.ability).ok_or(EngineError::Invariant("a sustained bonus ability"))?;
+                let mut letters = ability.chars();
+                let first = letters.next().ok_or(EngineError::Invariant("an empty ability name"))?;
+                bonuses.push(format!("+{} {}{}", bonus.amount, first.to_ascii_uppercase(), letters.as_str()));
+            }
+            lines.push(if bonuses.is_empty() {
+                format!("Continue effect on {target_name}")
+            } else {
+                format!("{} for {target_name}", bonuses.join(", "))
+            });
+        }
+        Ok(lines.join("\n"))
+    }
+
+    // ts: Engine.promptSustainSources
+    pub(super) fn prompt_sustain_sources(
+        &mut self, ids: &[String], keep: Vec<String>, kept_actions: Option<Vec<String>>,
+    ) -> EngineResult<()> {
+        let selected = if let Some(selected) = kept_actions {
+            selected
+        } else {
+            let mut selected = Vec::new();
+            for id in &keep {
+                let records = self.sustain_record_options(self.ready_card(id)?)?;
+                selected.extend(records.into_iter().map(|action| action.id.clone()));
+            }
+            selected
+        };
+        let Some(first) = ids.first() else {
+            return self.finish_ready(keep, Some(selected), false);
+        };
+        let chooser = self.ready_card(first)?.controller_seat.clone();
+        let mut remaining = Vec::new();
+        let mut options = vec![json!({ "id": "sustain:none", "label": "Sustain nothing" })];
+        for id in ids {
+            let source = self.ready_card(id)?;
+            if source.controller_seat != chooser {
+                remaining.push(id);
+                continue;
+            }
+            let records = self.sustain_record_options(source)?;
+            if records.len() <= 1 {
+                options.push(self.sustain_option(
+                    source, format!("sustain:{id}"), records.first().copied(), false,
+                )?);
+            } else {
+                for action in records {
+                    let option_id = format!("sustain-action:{}", action.id);
+                    options.push(self.sustain_option(source, option_id, Some(action), true)?);
+                }
+            }
+        }
         let resume = literal(json!({
-            "flow": "sustain", "remaining": [], "keep": [], "keptActions": [],
+            "flow": "sustain", "remaining": remaining, "keep": keep, "keptActions": selected,
         }))?;
         let choice = self.choice(json!({
             "chooserSeat": chooser, "kind": "sustain", "optional": true, "visibility": "public",
             "prompt": "Check the actions you want to continue. Their cards stay rotated.",
             "publicPrompt": "Sustain decisions are being made.",
-            "options": [
-                {"id": "sustain:none", "label": "Sustain nothing"},
-                {"id": format!("sustain:{source}"), "label": label},
-            ],
-            "min": 1, "max": 1,
+            "min": 1, "max": options.len() - 1, "options": options,
         }), resume)?;
         self.prompt(choice);
         Ok(())
     }
 
-    // ts: Engine.sustainRecordOptions, one ordinary leader with two healthy led fleets.
-    #[expect(clippy::type_complexity, reason = "a local plan tuple")]
-    fn ordinary_two_fleet_sustain(
-        &self,
-    ) -> EngineResult<Option<(&CardInstance, Vec<(&crate::model::CardActionRecord, &CardInstance)>)>> {
-        let mut candidate = None;
-        for leader in self.state.instances.values() {
-            if self.reaction_card_ready_skip(leader) || !leader.rotated || !leader.sustain_leadership
-                || leader.neutralized || !self.in_play(leader)
-            {
-                continue;
-            }
-            let fleets = led_fleet_ids(&self.state, leader);
-            if fleets.is_empty() {
-                continue;
-            }
-            if candidate.is_some() || fleets.len() != 2 || leader.face_down
-                || leader.ready_skips.iter().flatten().any(|skip|
-                    skip.turn == self.state.turn && skip.generation == leader.entry_generation)
-            {
-                return unsupported("continueReadySustain: a different leadership source");
-            }
-            self.ready_cost_guard(leader)?;
-            guard(self.state.instances.values().any(|source| {
-                source.attached_to.as_deref() == Some(leader.id.as_str())
-                    && source.aftermath_control.is_some()
-            }), "continueReadySustain: a controlled leadership source")?;
-            let mut rows = Vec::new();
-            for fleet in fleets {
-                let target = self.instance(fleet)?;
-                let action = self.state.source_actions.iter().flatten().rev().find(|action|
-                    action.source_id == leader.id && action.generation == leader.entry_generation
-                        && action.leading_fleet_id.as_deref() == Some(fleet)
-                ).ok_or(EngineError::Unsupported("continueReadySustain: unrecorded leadership"))?;
-                if action.key != "lead" || !self.fleet_leader_allowed(leader, target)? || target.normal_damage != 0
-                    || target.severe_damage != 0 || target.face_down || target.neutralized
-                    || action.half_leadership == Some(true) || action.boost.is_some()
-                    || action.leading_fleet_generation != Some(target.entry_generation)
-                {
-                    return unsupported("continueReadySustain: a different leadership record");
-                }
-                rows.push((action, target));
-            }
-            rows.sort_by_key(|(record, _)| self.state.source_actions.iter().flatten()
-                .position(|action| action.id == record.id).unwrap_or(usize::MAX));
-            candidate = Some((leader, rows));
+    /// One option of `promptSustainSources`. Only an option for one of several records (`single`)
+    /// limits its quotes to that record.
+    fn sustain_option(
+        &self, source: &CardInstance, option_id: String, action: Option<&CardActionRecord>, single: bool,
+    ) -> EngineResult<Value> {
+        let mut option = serde_json::Map::new();
+        option.insert("id".to_owned(), Value::from(option_id));
+        option.insert("label".to_owned(), Value::from(self.sustain_option_label(source, action)?));
+        let quoted = action.filter(|_| single);
+        if let Some(quote) = self.sustained_support_preview(source, quoted.map(|action| action.id.as_str()))? {
+            option.insert("sustainedSupport".to_owned(), quote);
         }
-        if candidate.is_some() {
-            guard(self.state.instances.values().any(|card| {
-                card.rotated && !self.reaction_card_ready_skip(card)
-                    && (card.sustained_ability.is_some() || card.changeling_net.is_some())
-            }) || self.state.source_actions.iter().flatten().any(|action| {
-                action.martial_law.is_some() || (action.boost.is_some() && !action.canceled
-                    && action.stopped != Some(true))
-            }), "continueReadySustain: concurrent non-leadership actions")?;
+        let fleet = quoted.and_then(led_fleet);
+        if (!single || fleet.is_some())
+            && let Some(quote) = self.leadership_sustain_preview(source, fleet)?
+        {
+            option.insert("leadershipSustain".to_owned(), quote);
         }
-        Ok(candidate)
+        Ok(Value::Object(option))
     }
 
-    fn prompt_two_fleet_sustain(&mut self) -> EngineResult<bool> {
-        let Some((leader, rows)) = self.ordinary_two_fleet_sustain()? else {
-            return Ok(false);
-        };
-        let previews = !self.state.instances.values().any(|card| self.in_play(card) && card.face_down);
-        let definition = self.def(leader)?;
-        let leadership = self.reader().current_ability(leader, &definition, AbilityName::Leadership)?;
-        let mut options = vec![json!({"id":"sustain:none","label":"Sustain nothing"})];
-        for (action, fleet) in rows {
-            let mut option = literal::<serde_json::Map<String, serde_json::Value>>(json!({
-                "id":format!("sustain-action:{}",action.id),
-                "label":format!("{}\nLead {}",definition.name,self.def(fleet)?.name)
-            }))?;
-            if previews {
-                option.insert("leadershipSustain".to_owned(),json!({
-                    "sourceRef":leader.id,"fleets":[{
-                        "targetRef":fleet.id,"atRiskWithoutLeadership":false,
-                        "leadership":crate::model::JsNumber(leadership)
-                    }]
-                }));
-            }
-            options.push(serde_json::Value::Object(option));
-        }
-        let resume = literal(json!({"flow":"sustain","remaining":[],"keep":[],"keptActions":[]}))?;
-        let choice = self.choice(json!({
-            "chooserSeat":leader.controller_seat,"kind":"sustain","optional":true,"visibility":"public",
-            "prompt":"Check the actions you want to continue. Their cards stay rotated.",
-            "publicPrompt":"Sustain decisions are being made.",
-            "options":options,"min":1,"max":2
-        }),resume)?;
-        self.prompt(choice);
-        Ok(true)
-    }
-
-    fn single_assistant_sustain(&self) -> EngineResult<Option<(String, String, String)>> {
-        let mut candidate = None;
-        for card in self.state.instances.values() {
-            if self.reaction_card_ready_skip(card) || !card.rotated {
-                continue;
-            }
-            guard(
-                (card.sustain_leadership && !card.neutralized && self.in_play(card)
-                    && !led_fleet_ids(&self.state, card).is_empty())
-                    || card.changeling_net.is_some(),
-                "continueReadySustain: an action that might be sustained",
-            )?;
-            let records: Vec<_> = self.state.source_actions.iter().flatten().filter(|action| {
-                action.source_id == card.id && action.generation == card.entry_generation
-                    && ((action.boost.is_some() && !action.canceled && action.stopped != Some(true))
-                        || action.martial_law.is_some())
-            }).collect();
-            let Some(boost) = card.sustained_ability.as_deref() else {
-                guard(!records.is_empty(), "continueReadySustain: an action that might be sustained")?;
-                continue;
-            };
-            let [record] = records.as_slice() else {
-                return unsupported("continueReadySustain: a different sustained record");
-            };
-            guard(
-                candidate.is_some()
-                    || boost.spec.assistant != Some(true)
-                    || boost.spec.ready_lock == Some(true)
-                    || boost.spec.pacification.is_some()
-                    || boost.spec.mindwalkers == Some(true)
-                    || self.def(card)?.primary_type != CardType::Character
-                    || card.neutralized || !self.in_play(card)
-                    || boost.generation != card.entry_generation
-                    || record.boost.as_ref() != Some(boost)
-                    || record.rotation_sequence != card.rotation_sequence
-                    || record.key != "assist"
-                    || record.leading_fleet_id.is_some()
-                    || boost.spec.kind != crate::model::SustainedBoostSpecKind::All
-                    || record.martial_law.is_some()
-                    || !led_fleet_ids(&self.state, card).is_empty()
-                    || self.behavior(card)?.is_some_and(|b| b.id == "character.narn-agitator")
-                    || card.ready_skips.iter().flatten().any(|skip| {
-                        skip.turn == self.state.turn && skip.generation == card.entry_generation
-                    })
-                    || self.state.instances.values().any(|source| {
-                        source.aftermath_control.is_some()
-                            && source.attached_to.as_deref() == Some(card.id.as_str())
-                    }),
-                "continueReadySustain: a different sustained assistant",
-            )?;
-            self.ready_cost_guard(card)?;
-            let mut lines = vec![self.def(card)?.name.clone()];
-            let mut positive = false;
-            for entry in &boost.targets {
-                let Some(target) = self.state.instances.get(&entry.id).filter(|target| {
-                    self.in_play(target) && target.entry_generation == entry.generation
-                }) else {
-                    continue;
-                };
-                let name = if target.face_down { "a face-down card".to_owned() } else { self.def(target)?.name.clone() };
-                let mut bonuses = Vec::new();
-                for bonus in target.continuous.iter().filter(|bonus| {
-                    bonus.sustain_action_id.as_deref() == Some(boost.id.as_str()) && bonus.amount > 0
-                }) {
-                    let ability = js_name(&bonus.ability)
-                        .ok_or(EngineError::Invariant("an assistant bonus ability"))?;
-                    let mut letters = ability.chars();
-                    let first = letters.next().ok_or(EngineError::Invariant("an empty assistant ability"))?;
-                    bonuses.push(format!("+{} {}{}", bonus.amount, first.to_ascii_uppercase(), letters.as_str()));
-                }
-                positive |= !bonuses.is_empty();
-                lines.push(if bonuses.is_empty() {
-                    format!("Continue effect on {name}")
-                } else {
-                    format!("{} for {name}", bonuses.join(", "))
-                });
-            }
-            guard(!positive, "continueReadySustain: an assistant with no live bonus")?;
-            candidate = Some((card.id.clone(), record.id.clone(), lines.join("\n")));
-        }
-        Ok(candidate)
-    }
-
-    pub(super) fn answer_assistant_sustain(
+    // ts: Engine.finishSustain
+    pub(super) fn finish_sustain(
         &mut self, actor: &str, pending: &PendingChoice, options: &[String],
     ) -> EngineResult<()> {
-        guard(
-            !["remaining", "keep", "keptActions"].iter().all(|key| {
-                pending.resume.get(*key).and_then(|value| value.as_array()).is_some_and(Vec::is_empty)
-            }) || self.sustain_forbidden(),
-            "finishSustain: a different sustain choice",
-        )?;
-        if let Some((leader, rows)) = self.ordinary_two_fleet_sustain()? {
-            let changed = || EngineError::Rejected("That sustained action changed.".to_owned());
-            if leader.controller_seat != actor {
-                return Err(changed());
-            }
-            let source = leader.id.clone();
-            if matches!(options, [only] if only == "sustain:none") {
-                return self.finish_ready(true, None);
-            }
-            let mut selected = Vec::new();
-            for option in options {
-                let id = option.strip_prefix("sustain-action:").ok_or_else(changed)?;
-                if selected.iter().any(|old| old == id)
-                    || !rows.iter().any(|(record, _)| record.id == id)
-                {
-                    return Err(changed());
-                }
-                selected.push(id.to_owned());
-            }
-            if selected.is_empty() {
-                return Err(changed());
-            }
-            for record in self.state.source_actions.iter_mut().flatten()
-                .filter(|record| selected.contains(&record.id))
-            {
-                record.boost_until_turn = Some(self.state.turn);
-            }
-            return self.finish_ready_with_leadership(true, None, Some((&source, &selected)), false);
-        }
-        let [option] = options else {
-            return Err(EngineError::Rejected("Choose actions or sustain nothing.".to_owned()));
-        };
-        if option == "sustain:none" {
-            self.single_assistant_sustain()?;
-            return self.finish_ready(true, None);
-        }
-        let Some((source, record, _)) = self.single_assistant_sustain()? else {
-            return Err(EngineError::Rejected("That action cannot be sustained.".to_owned()));
-        };
-        if self.instance(&source)?.controller_seat != actor
-            || option.strip_prefix("sustain:") != Some(source.as_str())
-        {
-            return Err(EngineError::Rejected("That action cannot be sustained.".to_owned()));
-        }
-        let saved = self.state.source_actions.iter_mut().flatten()
-            .find(|action| action.id == record)
-            .ok_or(EngineError::Invariant("the selected assistant action"))?;
-        saved.boost_until_turn = Some(self.state.turn);
-        self.finish_ready(true, Some((&source, &record)))
-    }
-
-    // ts: Engine.finishReady, with an optional single preserved assistant.
-    fn finish_ready(&mut self, kept_actions: bool, assistant: Option<(&str, &str)>) -> EngineResult<()> {
-        if assistant.is_none() {
-            let mut special = None;
-            let mut keep = None;
-            for source in self.state.instances.values() {
-                if source.rotated && !self.host_text_blanked(source)?
-                    && self.behavior(source)?.is_some_and(|behavior| {
-                        behavior.character.as_ref().is_some_and(|character| {
-                            character.cannot_ready_if_led_fleet_would_neutralize == Some(true)
-                        })
-                    })
-                {
-                    guard(special.is_some(), "finishReady: multiple restricted leaders")?;
-                    special = Some(source.id.as_str());
-                    if self.led_fleet_ready_risk(source, true)? {
-                        let records: Vec<_> = self.state.source_actions.iter().flatten()
-                            .filter(|action| action.source_id == source.id && action.generation == source.entry_generation
-                                && action.leading_fleet_id.as_deref().is_some_and(|id| !id.is_empty())
-                                && !action.canceled && action.stopped != Some(true))
-                            .map(|action| action.id.clone()).collect();
-                        keep = Some((source.id.clone(), records));
-                    }
-                }
-            }
-            if special.is_some() {
-                return self.finish_ready_with_leadership(
-                    kept_actions, None, keep.as_ref().map(|(id, records)| (id.as_str(), records.as_slice())), true,
-                );
-            }
-        }
-        self.finish_ready_with_leadership(kept_actions, assistant, None, false)
-    }
-
-    pub(super) fn probe_finish_ordinary_ready(&mut self, kept_actions: bool) -> EngineResult<()> {
-        self.finish_ready(kept_actions, None)
-    }
-
-    fn finish_ready_with_leadership(
-        &mut self, kept_actions: bool, assistant: Option<(&str, &str)>,
-        leadership: Option<(&str, &[String])>, restricted_leadership_checked: bool,
-    ) -> EngineResult<()> {
-        let mut fees = Vec::new();
-        for host in self.state.instances.values() {
-            if host.rotated && self.in_play(host)
-                && let Some(cost) = self.fame_ready_fee(host)?.filter(|cost| *cost > 0.0)
-                && !self.host_readying_blocked(host)?
-            {
-                if leadership.is_some_and(|(source, _)| source == host.id) {
-                    continue;
-                }
-                guard(assistant.is_some() || leadership.is_some(), "promptReadyRoundFees: concurrent sustain")?;
-                fees.push(FameReadyFee {
-                    id: host.id.clone(),
-                    generation: host.entry_generation,
-                    controller: host.controller_seat.clone(),
-                    cost: crate::model::JsNumber(cost),
-                });
-            }
-        }
-        if !fees.is_empty() {
-            guard(restricted_leadership_checked, "finishReady: a restricted leader with Ready fees")?;
-            return self.prompt_fame_ready_fee(&fees, &[], kept_actions);
-        }
-        self.finish_ready_after_fees(kept_actions, assistant, &[], leadership, restricted_leadership_checked)
-    }
-
-    fn finish_ready_after_fees(
-        &mut self, kept_actions: bool, assistant: Option<(&str, &str)>, kept_fame: &[String],
-        leadership: Option<(&str, &[String])>, restricted_leadership_checked: bool,
-    ) -> EngineResult<()> {
         let turn = self.state.turn;
-        self.finish_ready_guards(restricted_leadership_checked)?;
-        if kept_actions {
-            let stopped: Vec<usize> = self
-                .state
-                .source_actions
-                .iter()
-                .flatten()
-                .enumerate()
-                .filter(|(_, action)| {
-                    assistant.is_none_or(|(_, record)| action.id != record)
-                        && leadership.is_none_or(|(_, records)| !records.contains(&action.id))
-                        && !self
-                        .state
-                        .instances
-                        .get(&action.source_id)
-                        .is_some_and(|source| self.reaction_card_ready_skip(source))
-                        && (action.boost.is_some()
-                            || action
-                                .leading_fleet_id
-                                .as_deref()
-                                .is_some_and(|fleet| !fleet.is_empty())
-                            || action.martial_law.is_some()
-                            || action.key == "copy-entry:changeling")
-                })
-                .map(|(index, _)| index)
-                .collect();
-            for index in stopped {
-                if let Some(action) = self
-                    .state
-                    .source_actions
-                    .as_mut()
-                    .and_then(|actions| actions.get_mut(index))
+        let mut chosen = Vec::new();
+        for action in self.state.source_actions.iter().flatten() {
+            chosen.push(options.iter().any(|option| match option.strip_prefix("sustain-action:") {
+                Some(id) => id == action.id,
+                None => {
+                    option.strip_prefix("sustain:") == Some(action.source_id.as_str())
+                        && action.boost.is_some()
+                        && action.stopped != Some(true)
+                        && !action.canceled
+                        && self.state.instances.get(&action.source_id)
+                            .is_some_and(|source| source.entry_generation == action.generation)
+                }
+            }));
+        }
+        for (action, chosen) in self.state.source_actions.iter_mut().flatten().zip(chosen) {
+            if chosen {
+                action.boost_until_turn = Some(turn);
+            }
+        }
+        if options.len() > 1 && options.iter().any(|option| option == "sustain:none") {
+            return Err(EngineError::Rejected("Choose actions or sustain nothing.".to_owned()));
+        }
+        let saved = |key: &str| -> EngineResult<Vec<String>> {
+            literal(pending.resume.get(key).cloned().unwrap_or_else(|| json!([])))
+        };
+        let (mut keep, mut actions) = (saved("keep")?, saved("keptActions")?);
+        for option in options.iter().filter(|option| *option != "sustain:none") {
+            let record = option.strip_prefix("sustain-action:").and_then(|id| {
+                self.state.source_actions.iter().flatten().find(|action| action.id == id)
+            });
+            let id = record.map(|record| record.source_id.as_str()).or_else(|| option.strip_prefix("sustain:"));
+            let source = id.and_then(|id| self.state.instances.get(id));
+            let refused = || EngineError::Rejected("That action cannot be sustained.".to_owned());
+            let source = source
+                .filter(|source| source.controller_seat == actor && source.rotated)
+                .ok_or_else(refused)?;
+            if !self.can_sustain(source)? {
+                return Err(refused());
+            }
+            let records = self.sustain_record_options(source)?;
+            match record {
+                Some(record) if !records.iter().any(|action| action.id == record.id) => {
+                    return Err(EngineError::Rejected("That sustained action changed.".to_owned()));
+                }
+                Some(record) => actions.push(record.id.clone()),
+                None => actions.extend(records.into_iter().map(|action| action.id.clone())),
+            }
+            keep.push(source.id.clone());
+        }
+        self.prompt_sustain_sources(&saved("remaining")?, keep, Some(actions))
+    }
+
+    // ts: Engine.finishReady
+    /// `keep` holds the cards that stay rotated, `kept_actions` the sustained actions when the
+    /// round asked for them.
+    pub(super) fn finish_ready(
+        &mut self, keep: Vec<String>, kept_actions: Option<Vec<String>>, fees_chosen: bool,
+    ) -> EngineResult<()> {
+        let mut keep = unique(keep);
+        let mut kept_actions = kept_actions.map(unique);
+        for id in self.instance_ids() {
+            let source = self.ready_card(&id)?;
+            if !source.rotated || !self.led_fleet_ready_risk(source, Some((&keep, kept_actions.as_deref())))? {
+                continue;
+            }
+            for action in self.state.source_actions.iter().flatten() {
+                if action.source_id == id
+                    && action.generation == source.entry_generation
+                    && led_fleet(action).is_some()
+                    && !action.canceled
+                    && action.stopped != Some(true)
+                    && let Some(kept) = kept_actions.as_mut()
                 {
+                    include(kept, &action.id);
+                }
+            }
+            include(&mut keep, &id);
+        }
+        if !fees_chosen {
+            let fees = self.ready_round_fees(&keep)?;
+            if !fees.is_empty() {
+                return self.prompt_ready_round_fees(&fees, keep, kept_actions);
+            }
+        }
+        if let Some(kept) = kept_actions.as_mut() {
+            // The enhancement sustains its host's performed action without rotating that host.
+            for source in self.state.instances.values() {
+                if let Some(net) = source.changeling_net.as_ref()
+                    && keep.contains(&source.id)
+                    && kept.contains(&net.action_id)
+                    && self.copy_entry_net_can_sustain(source)?
+                {
+                    include(kept, &net.host_action_id);
+                }
+            }
+            let ended: Vec<bool> = self.state.source_actions.iter().flatten().map(|action| {
+                (action.boost.is_some()
+                    || led_fleet(action).is_some()
+                    || action.martial_law.is_some()
+                    || action.key == "copy-entry:changeling")
+                    && !kept.contains(&action.id)
+                    && !self.state.instances.get(&action.source_id)
+                        .is_some_and(|source| self.reaction_card_ready_skip(source))
+            }).collect();
+            for (action, ended) in self.state.source_actions.iter_mut().flatten().zip(ended) {
+                if ended {
                     action.stopped = Some(true);
                 }
             }
         }
+        // Clear last turn's applied influence first, so ready costs stick for this turn.
         if self.state.ready_resources_open != Some(true) {
-            let skipping: Vec<bool> = self
-                .state
-                .factions
-                .iter()
-                .map(|seat| self.reaction_ready_skip(&seat.seat_id))
-                .collect();
+            let skipping: Vec<bool> =
+                self.state.factions.iter().map(|seat| self.reaction_ready_skip(&seat.seat_id)).collect();
             for (seat, skip) in self.state.factions.iter_mut().zip(skipping) {
                 if !skip {
                     seat.applied_influence = 0;
@@ -1318,68 +1694,29 @@ impl Engine {
         }
         self.collect_ready_payments(ReadyOrEndReady::Ready)?;
         for id in self.instance_ids() {
-            let keep = assistant.is_some_and(|(source, _)| id == source)
-                || leadership.is_some_and(|(source, _)| id == source) || kept_fame.contains(&id);
-            self.ready_one_card(&id, turn, keep)?;
+            self.ready_one_card(&id, &mut keep)?;
         }
-        if let Some((source, _)) = assistant {
-            // Other teardown may invalidate the selected source. Keep that mode guarded.
-            guard(
-                self.single_assistant_sustain()?.is_none(),
-                "finishReady: assistant sustain changed during readying",
-            )?;
-            guard(self.instance(source)?.sustained_ability.is_none(), "finishReady: a stale assistant")?;
+        // Declining one boost may neutralize another source which had elected to sustain.
+        for _ in 0..self.state.instances.len() {
+            let mut invalid = Vec::new();
+            for card in self.state.instances.values() {
+                if card.sustained_ability.is_some() && !self.can_sustain_ability(card)? {
+                    invalid.push(card.id.clone());
+                }
+            }
+            if invalid.is_empty() {
+                break;
+            }
+            for id in invalid {
+                self.stop_sustained_ability(&id)?;
+            }
         }
-        guard(
-            self.state.instances.values().any(|card| {
-                card.sustained_ability.is_some() && assistant.is_none_or(|(source, _)| card.id != source)
-            }),
-            "finishReady: a sustained ability",
-        )?;
         self.apply_automatic_ready_healing()?;
         for id in self.instance_ids() {
             self.check_neutralization(&id)?;
         }
         self.apply_ready_control_effects(true)?;
         self.begin_ready_healing()
-    }
-
-    /// A led fleet that would be neutralized keeps its leader rotated, and some cards charge to
-    /// ready; neither is translated.
-    fn finish_ready_guards(&self, restricted_leadership_checked: bool) -> EngineResult<()> {
-        for source in self.state.instances.values() {
-            if !restricted_leadership_checked && source.rotated
-                && self.behavior(source)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.cannot_ready_if_led_fleet_would_neutralize == Some(true))
-                })
-                && !self.host_text_blanked(source)?
-            {
-                return unsupported("ledFleetWouldNeutralizeOnReady");
-            }
-            if source.rotated && self.in_play(source) {
-                guard(
-                    self.reader().has_active_group_suppression(source),
-                    "promptReadyRoundFees: group suppression",
-                )?;
-                for attached in self.reader().attached_cards(&source.id) {
-                    guard(
-                        self.behavior(attached)?.is_some_and(|b| {
-                            b.enhancement
-                                .as_ref()
-                                .is_some_and(|e| e.host_ready_round_cost.is_some())
-                                || b.aftermath.as_ref().is_some_and(|a| {
-                                    a.recovery_constraint == Some(AftermathBehaviorRecoveryConstraint::Fame)
-                                        && b.id != "aftermath.the-price-of-fame"
-                                })
-                        }),
-                        "promptReadyRoundFees",
-                    )?;
-                }
-            }
-        }
-        Ok(())
     }
 
     // ts: Engine.collectReadyPayments
@@ -1406,59 +1743,61 @@ impl Engine {
     }
 
     /// The per-card step of `finishReady`: end what is not kept, then ready the card.
-    fn ready_one_card(&mut self, id: &str, turn: i64, keep: bool) -> EngineResult<()> {
+    fn ready_one_card(&mut self, id: &str, keep: &mut Vec<String>) -> EngineResult<()> {
+        let turn = self.state.turn;
         let card = self.ready_card(id)?;
         if self.reaction_card_ready_skip(card) {
             return Ok(());
         }
-        if keep {
-            let card = self.ready_card_mut(id)?;
-            let generation = card.entry_generation;
-            if let Some(skips) = card.ready_skips.as_mut() {
-                skips.retain(|skip| skip.turn > turn && skip.generation == generation);
+        let skips_ready = self.skips_ready(card);
+        let seat = card.controller_seat.clone();
+        if card.rotated && !keep.iter().any(|kept| kept == id) && !self.sustain_forbidden() {
+            let cost = self.host_ready_influence_cost(card)?;
+            if (skips_ready || cost > 0.0 && cost > self.payment_spendable(faction(&self.state, &seat)?)?)
+                && (self.can_sustain_ability(card)?
+                    || card.sustain_leadership && self.can_sustain_leadership(card, None)?)
+            {
+                keep.push(id.to_owned());
             }
-            return Ok(());
         }
-        if card.sustained_ability.is_some() {
+        let kept = keep.iter().any(|kept| kept == id);
+        if let Some(own) = card.sustained_ability.as_ref()
+            && (!kept
+                || self.state.source_actions.iter().flatten().any(|action| {
+                    action.stopped == Some(true) && action.boost.as_ref().is_some_and(|boost| boost.id == own.id)
+                }))
+        {
             self.stop_sustained_ability(id)?;
         }
-        let generation = self.ready_card(id)?.entry_generation;
-        for action in self.state.source_actions.iter_mut().flatten() {
-            if action.source_id == id
-                && action.generation == generation
-                && (action.boost.is_some()
-                    || action
-                        .leading_fleet_id
-                        .as_deref()
-                        .is_some_and(|fleet| !fleet.is_empty()))
-            {
-                action.stopped = Some(true);
-            }
-        }
-        let card = self.ready_card_mut(id)?;
-        card.leader_of = None;
-        card.additional_leader_of = None;
-        let card = self.ready_card(id)?;
-        let skips_ready = card
-            .ready_skips
-            .iter()
-            .flatten()
-            .any(|skip| skip.generation == card.entry_generation && skip.turn == turn);
-        if card.rotated && !skips_ready && !self.host_readying_blocked(card)? {
-            if let Some(cost) = self.fame_ready_fee(card)? {
-                let controller = card.controller_seat.clone();
-                let name = self.def(card)?.name.clone();
-                if self.payment_spendable(faction(&self.state, &controller)?)? < cost {
-                    self.log("public", &format!("{name} remains rotated (cannot pay ready cost)."), None)?;
-                } else if cost == 0.0 || self.pay_influence(&controller, cost)?.is_none() {
-                    self.ready_card_mut(id)?.rotated = false;
-                    if cost > 0.0 {
-                        self.log("public", &format!("{} pays {cost} to ready {name}.", self.name(&controller)), None)?;
-                    }
+        if !kept {
+            let generation = self.ready_card(id)?.entry_generation;
+            for action in self.state.source_actions.iter_mut().flatten() {
+                if action.source_id == id
+                    && action.generation == generation
+                    && (action.boost.is_some() || led_fleet(action).is_some())
+                {
+                    action.stopped = Some(true);
                 }
+            }
+            let card = self.ready_card_mut(id)?;
+            card.leader_of = None;
+            card.additional_leader_of = None;
+        }
+        let card = self.ready_card(id)?;
+        if card.rotated && !kept && !skips_ready && !self.host_readying_blocked(card)? {
+            let cost = self.host_ready_influence_cost(card)?;
+            let name = self.def(card)?.name.clone();
+            if cost > 0.0 && self.payment_spendable(faction(&self.state, &seat)?)? < cost {
+                self.log("public", &format!("{name} remains rotated (cannot pay ready cost)."), None)?;
             } else {
-                self.ready_cost_guard(card)?;
+                if cost > 0.0 && self.pay_influence(&seat, cost)?.is_some() {
+                    return Ok(());
+                }
                 self.ready_card_mut(id)?.rotated = false;
+                self.discard_paid_ready_aftermaths(id)?;
+                if cost > 0.0 {
+                    self.log("public", &format!("{} pays {cost} to ready {name}.", self.name(&seat)), None)?;
+                }
             }
         }
         let card = self.ready_card_mut(id)?;
@@ -1466,47 +1805,84 @@ impl Engine {
         if let Some(skips) = card.ready_skips.as_mut() {
             skips.retain(|skip| skip.turn > turn && skip.generation == generation);
         }
-        card.sustain_leadership = false;
+        if !kept {
+            card.sustain_leadership = false;
+        }
         Ok(())
     }
 
-    fn fame_ready_fee(&self, host: &CardInstance) -> EngineResult<Option<f64>> {
-        let mut sources = 0;
-        let mut other_cost = false;
-        for attached in self.reader().attached_cards(&host.id) {
-            if attached.neutralized || !in_play_zone(attached.zone) {
-                continue;
+    // ts: Engine.discardPaidReadyAftermaths
+    pub(crate) fn discard_paid_ready_aftermaths(&mut self, host_id: &str) -> EngineResult<()> {
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            if source.attached_to.as_deref() == Some(host_id)
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.aftermath.as_ref().is_some_and(|aftermath| {
+                        aftermath.host_ready_double_printed_cost_and_discard == Some(true)
+                    })
+                })
+            {
+                sources.push(source.id.clone());
             }
-            let Some(behavior) = self.behavior(attached)? else {
-                continue;
-            };
-            if let Some(aftermath) = behavior.aftermath.as_ref() {
-                if aftermath.recovery_constraint == Some(AftermathBehaviorRecoveryConstraint::Fame)
-                    && !self.host_text_blanked(attached)?
-                {
-                    guard(behavior.id != "aftermath.the-price-of-fame", "finishReady: another Fame source")?;
-                    sources += 1;
-                }
-                other_cost |= aftermath.host_ready_influence_cost.is_some()
-                    || aftermath.host_ready_double_printed_cost_and_discard == Some(true);
+        }
+        if sources.is_empty() {
+            return Ok(());
+        }
+        self.with_discard_batch(|engine| {
+            for id in &sources {
+                engine.remove_instance(id, ZoneName::Discard)?;
             }
-            other_cost |= behavior.enhancement.as_ref().is_some_and(|e| e.host_ready_round_cost.is_some());
-        }
-        if sources == 0 {
-            return Ok(None);
-        }
-        guard(other_cost || self.reader().has_active_group_suppression(host), "finishReady: combined Ready fees")?;
-        Ok(Some(self.mark_total(host, crate::model::MarkName::Destiny)? * f64::from(sources)))
+            Ok(())
+        })
     }
 
-    fn prompt_fame_ready_fee(
-        &mut self,
-        remaining: &[FameReadyFee],
-        keep: &[String],
-        kept_actions: bool,
+    /// The rotated cards whose controllers choose whether to pay a Ready-round cost.
+    fn ready_round_fees(&self, keep: &[String]) -> EngineResult<Vec<ReadyFee>> {
+        let mut fees = Vec::new();
+        for card in self.state.instances.values() {
+            if !card.rotated || !self.in_play(card) || keep.contains(&card.id) {
+                continue;
+            }
+            let mut charged = self.reader().has_active_group_suppression(card);
+            // ts: Engine.liveHostEnhancements
+            for source in self.reader().attached_cards(&card.id) {
+                if charged
+                    || source.attached_to.as_deref() != Some(card.id.as_str())
+                    || !self.in_play(source)
+                    || source.neutralized
+                    || self.host_text_blanked(source)?
+                {
+                    continue;
+                }
+                let Some(behavior) = self.behavior(source)? else {
+                    continue;
+                };
+                charged = behavior.enhancement.as_ref().and_then(|e| e.host_ready_round_cost)
+                    .is_some_and(|cost| cost.0 > 0.0)
+                    || behavior.aftermath.as_ref().and_then(|a| a.recovery_constraint)
+                        == Some(AftermathBehaviorRecoveryConstraint::Fame)
+                        && self.mark_total(card, MarkName::Destiny)? > 0.0;
+            }
+            if charged && !self.host_readying_blocked(card)? {
+                fees.push(ReadyFee {
+                    id: card.id.clone(),
+                    generation: card.entry_generation,
+                    controller: card.controller_seat.clone(),
+                    cost: JsNumber(self.host_ready_influence_cost(card)?),
+                });
+            }
+        }
+        Ok(fees)
+    }
+
+    // ts: Engine.promptReadyRoundFees
+    fn prompt_ready_round_fees(
+        &mut self, remaining: &[ReadyFee], keep: Vec<String>, kept_actions: Option<Vec<String>>,
     ) -> EngineResult<()> {
         let Some(entry) = remaining.first() else {
-            return self.finish_ready_after_fees(kept_actions, None, keep, None, false);
+            return self.finish_ready(keep, kept_actions, true);
         };
         let mut seat = faction(&self.state, &entry.controller)?.clone();
         seat.applied_influence = 0;
@@ -1515,11 +1891,11 @@ impl Engine {
             options.push(json!({"id": "pay", "label": format!("Apply {} and ready", entry.cost.0)}));
         }
         options.push(json!({"id": "decline", "label": "Do not pay; leave rotated"}));
-        let mut resume: serde_json::Map<String, serde_json::Value> = literal(json!({
+        let mut resume: serde_json::Map<String, Value> = literal(json!({
             "flow": "ready-round-fee", "remaining": remaining, "keep": keep,
         }))?;
-        if kept_actions {
-            resume.insert("keptActions".to_owned(), json!([]));
+        if let Some(kept) = kept_actions {
+            resume.insert("keptActions".to_owned(), json!(kept));
         }
         let choice = self.choice(json!({
             "questionSourceId": entry.id, "chooserSeat": entry.controller, "kind": "list",
@@ -1531,17 +1907,18 @@ impl Engine {
         Ok(())
     }
 
-    pub(super) fn answer_fame_ready_fee(
+    // ts: the ready-round-fee answer
+    pub(super) fn answer_ready_round_fee(
         &mut self, actor: &str, pending: &PendingChoice, option: &str,
     ) -> EngineResult<()> {
         let resume = &pending.resume;
         let changed = || EngineError::Rejected("That Ready payment changed.".to_owned());
-        let remaining: Vec<FameReadyFee> = literal(resume.get("remaining").cloned().ok_or_else(changed)?)?;
+        let remaining: Vec<ReadyFee> = literal(resume.get("remaining").cloned().ok_or_else(changed)?)?;
         let (entry, rest) = remaining.split_first().ok_or_else(changed)?;
         let host = self.instance(&entry.id)?;
         if entry.controller != actor || host.controller_seat != actor
             || host.entry_generation != entry.generation
-            || self.fame_ready_fee(host)? != Some(entry.cost.0)
+            || self.host_ready_influence_cost(host)? != entry.cost.0
         {
             return Err(changed());
         }
@@ -1551,19 +1928,23 @@ impl Engine {
         } else if option != "pay" {
             return Err(EngineError::Rejected("Choose whether to pay.".to_owned()));
         }
-        guard(
-            resume.get("keptActions").is_some_and(|ids| ids.as_array().is_none_or(|ids| !ids.is_empty())),
-            "ready-round-fee: sustained actions",
-        )?;
-        self.prompt_fame_ready_fee(rest, &keep, resume.get("keptActions").is_some())
+        let kept_actions = match resume.get("keptActions") {
+            Some(kept) => Some(literal(kept.clone())?),
+            None => None,
+        };
+        self.prompt_ready_round_fees(rest, keep, kept_actions)
     }
 
     /// `Engine.ledFleetWouldNeutralizeOnReady` for the one Ready target query.
     pub(crate) fn led_fleet_would_neutralize_on_ready(&self, host: &CardInstance) -> EngineResult<bool> {
-        self.led_fleet_ready_risk(host, false)
+        self.led_fleet_ready_risk(host, None)
     }
 
-    fn led_fleet_ready_risk(&self, host: &CardInstance, normal_ready: bool) -> EngineResult<bool> {
+    // ts: Engine.ledFleetWouldNeutralizeOnReady
+    /// With `ready`, the cards and actions the Ready Round keeps: every other one ends first.
+    fn led_fleet_ready_risk(
+        &self, host: &CardInstance, ready: Option<(&[String], Option<&[String]>)>,
+    ) -> EngineResult<bool> {
         if self.host_text_blanked(host)?
             || !self.behavior(host)?.is_some_and(|behavior| {
                 behavior.character.as_ref().is_some_and(|character| {
@@ -1577,18 +1958,20 @@ impl Engine {
         let fleet_ids = led_fleet_ids(&self.state, host);
         let mut simulated = self.state.clone();
         for card in simulated.instances.values_mut() {
-            if normal_ready || card.id == host.id {
+            if card.id == host.id || ready.is_some_and(|(keep, _)| !keep.contains(&card.id)) {
                 card.rotated = false;
                 card.leader_of = None;
                 card.additional_leader_of = None;
             }
         }
         for action in simulated.source_actions.iter_mut().flatten() {
-            if (action.source_id == host.id
-                && action.generation == host.entry_generation
-                && action.leading_fleet_id.as_deref().is_some_and(|id| !id.is_empty()))
-                || normal_ready && (action.boost.is_some()
-                    || action.leading_fleet_id.as_deref().is_some_and(|id| !id.is_empty()))
+            let leading = led_fleet(action).is_some();
+            let ends = ready.is_some_and(|(keep, kept_actions)| match kept_actions {
+                Some(kept) => !kept.contains(&action.id),
+                None => !keep.contains(&action.source_id),
+            });
+            if leading && action.source_id == host.id && action.generation == host.entry_generation
+                || ends && (leading || action.boost.is_some())
             {
                 action.stopped = Some(true);
             }
@@ -1601,14 +1984,10 @@ impl Engine {
             if !self.in_play(fleet) || fleet.neutralized || fleet.normal_damage <= 0 {
                 continue;
             }
-            let simulated_fleet = simulated
-                .instances
-                .get(fleet_id)
-                .ok_or(EngineError::Invariant("a led fleet in the ready simulation"))?;
             let definition = self.def(fleet)?;
             let ability = self
                 .reader_over(&simulated)
-                .pre_damage_ability(simulated_fleet, &definition, AbilityName::Military, &[])?;
+                .pre_damage_ability(fleet, &definition, AbilityName::Military, &[])?;
             if fleet.normal_damage as f64 >= ability {
                 return Ok(true);
             }
@@ -1643,22 +2022,18 @@ impl Engine {
         {
             return Ok(true);
         }
-        guard(
-            self.state.source_actions.iter().flatten().any(|action| {
-                action.boost.as_ref().is_some_and(|boost| {
-                    boost.spec.ready_lock == Some(true)
-                        && boost.targets.iter().any(|target| {
-                            target.id == host.id && target.generation == host.entry_generation
-                        })
-                })
-            }) || self.state.instances.values().any(|source| {
-                source
-                    .sustained_ability
-                    .as_ref()
-                    .is_some_and(|boost| boost.spec.ready_lock == Some(true))
-            }),
-            "hostReadyingBlocked: a ready lock",
-        )?;
+        for source in self.state.instances.values().filter(|source| source.rotated) {
+            for boost in self.sustained_actions(source) {
+                if boost.spec.ready_lock == Some(true)
+                    && boost.targets.iter().any(|target| {
+                        target.id == host.id && target.generation == host.entry_generation
+                    })
+                    && self.can_sustain_action(source, boost)?
+                {
+                    return Ok(true);
+                }
+            }
+        }
         let mut attached_cannot = false;
         // ts: Engine.liveHostEnhancements
         for source in self.reader().attached_cards(&host.id) {
@@ -1682,17 +2057,8 @@ impl Engine {
                 .as_ref()
                 .is_some_and(|e| e.host_cannot_ready == Some(true));
         }
-        for source in self.state.instances.values() {
-            guard(
-                source.aftermath_control.is_some()
-                    && source.attached_to.as_deref() == Some(host.id.as_str())
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.aftermath
-                            .as_ref()
-                            .is_some_and(|a| a.walkabout == Some(true))
-                    }),
-                "walkaboutRestriction",
-            )?;
+        if self.walkabout_restriction(host, false)? {
+            return Ok(true);
         }
         // R2: a character that readies only during the Ready round.
         if self.state.phase != PhaseName::Ready
@@ -1739,10 +2105,7 @@ impl Engine {
     /// Quotes the live Fame and host Ready fees supported by the native cost readers.
     pub(crate) fn host_ready_influence_cost(&self, card: &CardInstance) -> EngineResult<f64> {
         let ready_phase = self.state.phase == PhaseName::Ready;
-        if ready_phase && self.reader().has_active_group_suppression(card) {
-            return Err(EngineError::Unsupported("hostReadyInfluenceCost: group suppression"));
-        }
-        let mut cost = 0.0;
+        let mut cost = if ready_phase { self.reader().group_suppression_ready_cost(card) as f64 } else { 0.0 };
         for attached in self.reader().attached_cards(&card.id) {
             if attached.attached_to.as_deref() != Some(card.id.as_str())
                 || attached.neutralized
@@ -1759,14 +2122,14 @@ impl Engine {
                 continue;
             }
             if aftermath.is_some_and(|a| a.recovery_constraint == Some(AftermathBehaviorRecoveryConstraint::Fame)) {
-                cost += self.mark_total(card, crate::model::MarkName::Destiny)?;
+                cost += self.mark_total(card, MarkName::Destiny)?;
             }
             if ready_phase
                 && let Some(amount) = behavior.enhancement.as_ref().and_then(|e| e.host_ready_round_cost) {
                     cost += amount.0;
                 }
             if aftermath.is_some_and(|a| a.host_ready_double_printed_cost_and_discard == Some(true)) {
-                return Err(EngineError::Unsupported("hostReadyInfluenceCost: double printed cost"));
+                cost += self.def(card)?.printed_cost.map_or(f64::INFINITY, |printed| 2.0 * printed as f64);
             }
         }
         Ok(cost)
@@ -2061,7 +2424,7 @@ impl Engine {
     pub(super) fn answer_ordered_discard_ready(
         &mut self, actor: &str, pending: &PendingChoice, option: &str,
     ) -> EngineResult<()> {
-        let queue: Vec<crate::model::IdGeneration> = literal(pending.resume.get("queue").cloned().unwrap_or(serde_json::Value::Null))?;
+        let queue: Vec<crate::model::IdGeneration> = literal(pending.resume.get("queue").cloned().unwrap_or(Value::Null))?;
         let source = queue.first().ok_or(EngineError::Invariant("an empty Ready discard queue"))?;
         if option == "decline" {
             return self.prompt_ordered_discard_end_ready(Some(queue.iter().skip(1).cloned().collect()));
@@ -2135,7 +2498,7 @@ impl Engine {
             }));
             entries.push(serde_json::json!({"id": card.id, "generation": card.entry_generation, "owner": card.owner_seat}));
         }
-        let mut resume: serde_json::Map<String, serde_json::Value> = literal(serde_json::json!({
+        let mut resume: serde_json::Map<String, Value> = literal(serde_json::json!({
             "flow": "ordered-discard-target",
             "sourceId": source.id,
             "sourceGeneration": source.generation,
@@ -2165,9 +2528,9 @@ impl Engine {
             "ordered-discard-target: outside Action",
         )?;
         let source = crate::model::IdGeneration {
-            id: pending.resume.get("sourceId").and_then(serde_json::Value::as_str)
+            id: pending.resume.get("sourceId").and_then(Value::as_str)
                 .ok_or_else(changed)?.to_owned(),
-            generation: pending.resume.get("sourceGeneration").and_then(serde_json::Value::as_i64)
+            generation: pending.resume.get("sourceGeneration").and_then(Value::as_i64)
                 .ok_or_else(changed)?,
         };
         if queue.as_ref().is_some_and(|queue| queue.first() != Some(&source)) {
@@ -2181,11 +2544,11 @@ impl Engine {
         };
         let card = self.ordered_discard_candidates(actor, kind)?
             .into_iter().find(|card| card.id == target).ok_or_else(changed)?;
-        if !pending.resume.get("entries").and_then(serde_json::Value::as_array).is_some_and(|entries| {
+        if !pending.resume.get("entries").and_then(Value::as_array).is_some_and(|entries| {
             entries.iter().any(|entry| {
-                entry.get("id").and_then(serde_json::Value::as_str) == Some(target)
-                    && entry.get("generation").and_then(serde_json::Value::as_i64) == Some(card.entry_generation)
-                    && entry.get("owner").and_then(serde_json::Value::as_str) == Some(card.owner_seat.as_str())
+                entry.get("id").and_then(Value::as_str) == Some(target)
+                    && entry.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                    && entry.get("owner").and_then(Value::as_str) == Some(card.owner_seat.as_str())
             })
         }) {
             return Err(changed());

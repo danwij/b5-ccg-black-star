@@ -414,11 +414,12 @@ impl Engine {
                 self.record_tension_change(&key, (after - before) as f64)?;
             }
         }
-        self.declare_own_war(actor, &target)
+        self.declare_own_war(actor, &target, source_id)
     }
 
     // ts: Engine.declareWar with the cause "self", and Engine.addRelation for a war
-    pub(crate) fn declare_own_war(&mut self, from: &str, to: &str) -> EngineResult<()> {
+    /// `source_id` is the effect's source (ts: damageSourceId), which a civil war's unrest reads.
+    pub(crate) fn declare_own_war(&mut self, from: &str, to: &str, source_id: &str) -> EngineResult<()> {
         let parties = [from.to_owned(), to.to_owned()];
         let mut ended = Vec::new();
         for relation in &self.state.relations {
@@ -432,7 +433,7 @@ impl Engine {
         self.state
             .relations
             .retain(|relation| !ended.contains(&relation.id));
-        self.add_native_war(from, to)?;
+        self.add_native_war(from, to, from, source_id)?;
         let race = faction(&self.state, from)?.race.clone();
         if self.state.isa.exists
             && self.state.isa.members.iter().any(|seat| seat == from)
@@ -470,7 +471,7 @@ impl Engine {
                         && relation.parties.contains(from) && relation.parties.contains(to)
                 }).map(|relation| relation.id.clone()).collect::<Vec<_>>();
                 self.state.relations.retain(|relation| !free_trade.contains(&relation.id));
-                self.add_native_war(from, to)?;
+                self.add_native_war(from, to, actor, "")?;
                 if let Some(war) = self.state.relations.last() {
                     created.push(war.id.clone());
                 }
@@ -498,7 +499,8 @@ impl Engine {
         });
     }
 
-    fn add_native_war(&mut self, from: &str, to: &str) -> EngineResult<()> {
+    // ts: Engine.addRelation, for a war
+    fn add_native_war(&mut self, from: &str, to: &str, actor: &str, source_id: &str) -> EngineResult<()> {
         let parties = [from.to_owned(), to.to_owned()];
         let at_war = self.state.relations.iter().any(|relation| {
             relation.kind == "war"
@@ -512,7 +514,7 @@ impl Engine {
         let race = faction(&self.state, from)?.race.clone();
         let other_race = faction(&self.state, to)?.race.clone();
         if from != to && race == other_race && !self.state.civil_war_races.contains(&race) {
-            return unsupported("beginCivilWar");
+            return self.begin_civil_war(&race, actor, source_id);
         }
         self.state.war_observed_turn = Some(self.state.turn);
         self.end_treaties_for_war(from, to)?;
@@ -532,6 +534,29 @@ impl Engine {
         }))?;
         self.state.relations.push(relation);
         Ok(())
+    }
+
+    // ts: Engine.beginCivilWar
+    /// War between two factions of a race starts civil war for the whole race.
+    pub(crate) fn begin_civil_war(&mut self, race: &str, actor: &str, source_id: &str) -> EngineResult<()> {
+        if self.state.civil_war_races.iter().any(|entry| entry == race) {
+            return Ok(());
+        }
+        self.state.civil_war_races.push(race.to_owned());
+        let members: Vec<String> = active_factions(&self.state)
+            .filter(|seat| seat.race == race)
+            .map(|seat| seat.seat_id.clone())
+            .collect();
+        for seat in &members {
+            let unrest = faction(&self.state, seat)?.unrest;
+            self.set_unrest(seat, (unrest + 1) as f64, source_id, actor)?;
+        }
+        for (index, from) in members.iter().enumerate() {
+            for to in members.iter().skip(index + 1) {
+                self.add_native_war(from, to, actor, source_id)?;
+            }
+        }
+        self.log("public", &format!("{race} enters civil war."), None)
     }
 
     pub(super) fn apply_popular_war(&mut self, actor: &str, source: &str) -> EngineResult<()> {
@@ -563,7 +588,7 @@ impl Engine {
             }
         }
         next.state.relations.retain(|relation| !free_trade.contains(&relation.id));
-        next.declare_own_war(from, to)?;
+        next.declare_own_war(from, to, source)?;
         let seats: Vec<_> = active_factions(&next.state).map(|seat| {
             (seat.seat_id.clone(), next.political_race(seat))
         }).collect();
@@ -572,7 +597,7 @@ impl Engine {
                 if !next.state.relations.iter().any(|relation| {
                     relation.kind == "war" && relation.parties.contains(a) && relation.parties.contains(b)
                 }) {
-                    next.add_native_war(a, b)?;
+                    next.add_native_war(a, b, actor, source)?;
                 }
             }
         }

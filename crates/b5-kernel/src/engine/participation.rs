@@ -1015,10 +1015,9 @@ impl Engine {
             return Ok(false);
         }
         let definition = self.def(card)?;
-        guard(
-            definition.primary_type == CardType::Fleet && actor != card.controller_seat,
-            "lateConflictTyrant",
-        )?;
+        if self.tyrant_forbids_rotation(card, actor)? {
+            return Ok(false);
+        }
         if self
             .state
             .immediate_action_burst
