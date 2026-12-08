@@ -371,6 +371,7 @@ impl Engine {
         self.settle_subvert_nexus(id)?;
         self.settle_location_rebellion(id)?;
         self.settle_psi_lock(id)?;
+        self.settle_recapture(id)?;
         self.settle_printed_source(id)?;
         self.prompt_well_hand(id)?;
         match verdict {
@@ -968,16 +969,51 @@ impl Engine {
             }
         }
         guard(
-            conflict.recapture_source.is_some(),
-            "applyConflictCardRewards: a recapture",
-        )?;
-        guard(
             conflict.deck_inspection_reward.is_some()
                 && won
                 && conflict.behavior_id != "conflict.psi-corps-inspection",
             "applyConflictCardRewards: a deck inspection",
         )?;
         Ok((inspection, verdict))
+    }
+
+    // ts: Engine.applyConflictCardRewards, the recapture of an Armed Resistance conflict
+    fn settle_recapture(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let Some(recapture) = conflict.recapture_source.clone() else {
+            return Ok(());
+        };
+        if recapture.reward_applied == Some(true) || conflict.won.is_none() {
+            return Ok(());
+        }
+        if let Some(entry) = self.conflict_mut(id)?.recapture_source.as_mut() {
+            entry.reward_applied = Some(true);
+        }
+        let conflict = self.conflict(id)?;
+        let initiator = conflict.initiator_seat.clone();
+        let captured = conflict.status != ConflictStateStatus::Canceled
+            && conflict.won == Some(true)
+            && Self::conflict_outcome_margin(conflict) >= 10
+            && self.state.instances.get(&recapture.location_id).is_some_and(|location| {
+                self.in_play(location)
+                    && location.entry_generation as f64 == recapture.location_generation.0
+                    && location.controller_seat != initiator
+            });
+        if !captured {
+            return Ok(());
+        }
+        let transfer = super::control_transfer::ControlTransfer {
+            until_end_of_turn: false,
+            capture: Some(crate::model::WarOrEffect::Effect),
+            conflict: Some(id),
+        };
+        self.transfer_control(&recapture.location_id, &initiator, &transfer)?;
+        if self.state.instances.get(&recapture.id).is_some_and(|source| {
+            self.in_play(source) && source.entry_generation as f64 == recapture.generation.0
+        }) {
+            self.remove_instance(&recapture.id, ZoneName::Discard)?;
+        }
+        Ok(())
     }
 
     fn apply_vital_interests(&mut self, id: &str) -> EngineResult<()> {

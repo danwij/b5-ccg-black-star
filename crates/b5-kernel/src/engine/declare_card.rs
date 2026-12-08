@@ -845,12 +845,8 @@ impl Engine {
         if option.starts_with("declare-printed:") {
             return self.begin_printed_conflict(actor, option);
         }
-        for (prefix, path) in [
-            ("declare-recapture:", "resolveDeclare: a recapture"),
-        ] {
-            if option.starts_with(prefix) {
-                return unsupported(path);
-            }
+        if option.starts_with("declare-recapture:") {
+            return self.begin_recapture_conflict(actor, option);
         }
         if let Some(card_id) = self.feint_duty(actor).map(|duty| duty.card_id.clone())
             && self.state.phase == PhaseName::Conflict

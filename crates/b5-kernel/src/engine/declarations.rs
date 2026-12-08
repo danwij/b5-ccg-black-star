@@ -220,6 +220,50 @@ impl Engine {
         self.prompt_conflict()
     }
 
+    // ts: Engine.resolveDeclare, declare-recapture
+    pub(super) fn begin_recapture_conflict(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That recapture conflict source changed.".to_owned());
+        let mut parts = option.split(':').skip(1);
+        let id = parts.next().unwrap_or_default();
+        let generation = parts.next().unwrap_or_default();
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        if generation.parse::<f64>().ok() != Some(source.entry_generation as f64)
+            || !self.can_declare_recapture(actor, source)?
+        {
+            return Err(changed());
+        }
+        let location = self.instance(source.attached_to.as_deref().unwrap_or_default())?;
+        let (location_id, location_generation, location_seat) =
+            (location.id.clone(), location.entry_generation, location.controller_seat.clone());
+        let source_id = source.id.clone();
+        let source_generation = source.entry_generation;
+        self.pay_standstill_initiate_cost(actor)?;
+        let generated = self.conflict_source(self.instance(&source_id)?)?;
+        let partial: Map<String, Value> = super::helpers::literal(json!({
+            "generatedSource": generated,
+            "origin": "enhancement",
+            "initiatorSeat": actor,
+            "type": "intrigue",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.armed-resistance",
+            "faceDown": false, "status": "initiated", "resolveFirst": false, "rewardMargin": 10,
+            "multiSide": false, "war": false, "automaticOpposition": 0,
+            "alternateParticipationAbilities": [], "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [], "revealedCardId": null,
+            "recaptureSource": {
+                "id": source_id, "generation": source_generation,
+                "locationId": location_id, "locationGeneration": location_generation,
+            },
+        }))?;
+        let conflict_id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&conflict_id)?;
+        conflict.target_location_id = Some(location_id);
+        conflict.target_faction_seat = Some(location_seat);
+        self.state.repeat_conflict_seat = Some(actor.to_owned());
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
+
     // ts: Engine.printedConflictTargets
     fn printed_conflict_target_cards(&self, kind: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut found = Vec::new();
@@ -855,7 +899,6 @@ impl Engine {
         &self,
         seat_id: &str,
     ) -> EngineResult<()> {
-        let phase_conflict = self.state.phase == PhaseName::Conflict;
         for source in self.state.instances.values() {
             let Some(behavior) = self.behavior(source)? else {
                 continue;
@@ -865,13 +908,6 @@ impl Engine {
             let enhancement = behavior.enhancement.as_ref();
             if !controlled_here {
                 continue;
-            }
-            // canDeclareRecapture
-            if phase_conflict
-                && enhancement.is_some_and(|e| e.recapture_location_conflict == Some(true))
-                && self.in_play(source)
-            {
-                return unsupported("canDeclareRecapture");
             }
             // canDeclarePsiInspection
             let inspection = (behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection == Some(true))
@@ -1363,6 +1399,18 @@ impl Engine {
             }
         }
         options.extend(self.agenda_declaration_options(&seat_id, first, unrestricted)?);
+        for source in controlled(&self.state.instances, &seat_id) {
+            if self.can_declare_recapture(&seat_id, source)? {
+                let host = source.attached_to.as_deref().unwrap_or_default();
+                options.push(json!({
+                    "id": format!("declare-recapture:{}:{}", source.id, source.entry_generation),
+                    "label": format!(
+                        "Initiate an extra Intrigue conflict to reconquer {}",
+                        self.def(self.instance(host)?)?.name
+                    ),
+                }));
+            }
+        }
         let printed_ids: Vec<(String, i64)> = controlled(&self.state.instances, &seat_id)
             .map(|source| (source.id.clone(), source.entry_generation))
             .collect();
@@ -1481,9 +1529,8 @@ impl Engine {
             if source.controller_seat != previous || source.uncontrolled_global == Some(true) {
                 continue;
             }
-            if recapture && enhancement.is_some_and(|e| e.recapture_location_conflict == Some(true))
-            {
-                return unsupported("canDeclareRecapture");
+            if recapture && self.can_declare_recapture(previous, source)? {
+                return Ok(true);
             }
             let has_printed = behavior
                 .character
