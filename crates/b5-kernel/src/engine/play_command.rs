@@ -1065,10 +1065,10 @@ impl Engine {
         {
             return Ok(None);
         }
-        if let Some(tactic) = event.participant_tactic {
-            if self.prepare_participant_tactic(actor, card_id, tactic)? {
-                return Ok(None);
-            }
+        if let Some(tactic) = event.participant_tactic
+            && self.prepare_participant_tactic(actor, card_id, tactic)?
+        {
+            return Ok(None);
         }
         let popular_war = full.as_ref().is_some_and(|behavior| behavior.id == "event.war-by-popular-decree")
             && event.political_intervention == Some(crate::model::EventBehaviorPoliticalIntervention::PopularWar);

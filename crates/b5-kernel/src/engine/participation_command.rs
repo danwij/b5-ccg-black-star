@@ -67,6 +67,7 @@ impl Engine {
     }
 
     /// `participate`, with the ability a `participation-ability` answer selected.
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript participate parameters")]
     fn participate_with(
         &mut self,
         actor: &str,
@@ -1179,6 +1180,7 @@ impl Engine {
     }
 
     /// The reactions, the chance bookkeeping and the end of the action after a participation.
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript participate parameters")]
     fn after_participation(
         &mut self,
         actor: &str,
