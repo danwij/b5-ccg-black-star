@@ -587,15 +587,16 @@ impl Engine {
             self.batch_and_foreign_actions(actor, &mut collected)?;
         }
         collected.options.extend(foreign);
-        // messiahRemoval
-        guard(
-            !mercenary
-                && !self.bogged_down(actor)
-                && self.any_live_behavior(|card, behavior| {
-                    !card.face_down && self.is_foreign_action(behavior, "messiah")
-                })?,
-            "messiahRemoval",
-        )?;
+        if !mercenary && !self.bogged_down(actor) {
+            for source in self.state.instances.values() {
+                if self.messiah_removal(actor, source)?.is_some() {
+                    collected.options.push(json!({
+                        "id": format!("messiah-remove:{}:{}", source.id, source.entry_generation),
+                        "label": format!("Purge non-Doom marks to discard {}", self.def(source)?.name),
+                    }));
+                }
+            }
+        }
         if !mercenary && self.bogged_down(actor) {
             return self.filtered_options(collected, &[]);
         }
@@ -859,20 +860,6 @@ impl Engine {
     /// `hasTensionOppositionDuty` or `hasMarkedFleetDuty`: either hides Pass.
     pub(crate) fn has_pass_duty(&self, actor: &str) -> EngineResult<bool> {
         Ok(self.has_marked_fleet_duty(actor)? || self.has_tension_opposition_duty(actor)?)
-    }
-
-    fn is_foreign_action(&self, behavior: &Behavior, kind: &str) -> bool {
-        let character = behavior
-            .character
-            .as_ref()
-            .and_then(|c| c.foreign_action.as_ref())
-            .and_then(super::sponsor_costs::js_name);
-        let enhancement = behavior
-            .enhancement
-            .as_ref()
-            .and_then(|e| e.foreign_action.as_ref())
-            .and_then(super::sponsor_costs::js_name);
-        character.as_deref() == Some(kind) || enhancement.as_deref() == Some(kind)
     }
 
     /// `drakhBatchActions`, `foreignFleetActions`, `copyEntryNetActions` and
@@ -1192,6 +1179,43 @@ impl Engine {
             }
         }
         Ok(())
+    }
+
+    // ts: Engine.messiahRemoval
+    /// The host, the number of purges (twice the actor's unrest) and the purgeable marks.
+    pub(crate) fn messiah_removal(
+        &self, actor: &str, source: &CardInstance,
+    ) -> EngineResult<Option<(String, i64, Vec<crate::model::MarkName>)>> {
+        if !self.in_play(source) || self.host_text_blanked(source)? || source.face_down
+            || !self.behavior(source)?.is_some_and(|behavior| behavior.enhancement.as_ref()
+                .and_then(|enhancement| enhancement.foreign_action.as_ref())
+                .and_then(super::sponsor_costs::js_name).as_deref() == Some("messiah"))
+        {
+            return Ok(None);
+        }
+        let Some(target) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(None);
+        };
+        if !self.in_play(target) || target.controller_seat != actor || super::blanking::unstuck_placeholder(Some(target)) {
+            return Ok(None);
+        }
+        let base = 2 * faction(&self.state, actor)?.unrest;
+        let mut marks = Vec::new();
+        for mark in [crate::model::MarkName::Destiny, crate::model::MarkName::Conspiracy, crate::model::MarkName::Strife,
+            crate::model::MarkName::Shadow, crate::model::MarkName::Vorlon]
+        {
+            if !self.purge_mark_blocked(mark)? {
+                marks.push(mark);
+            }
+        }
+        let mut sum = 0.0;
+        for mark in &marks {
+            sum += (self.simple_purgeable_total(target, *mark)? / self.required_purge(1.0)?).floor();
+        }
+        if sum < base as f64 {
+            return Ok(None);
+        }
+        Ok(Some((target.id.clone(), base, marks)))
     }
 
     // ts: Engine.shadowwatchActions
