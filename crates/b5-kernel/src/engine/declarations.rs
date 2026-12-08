@@ -2132,6 +2132,7 @@ impl Engine {
                     | "condition-choice"
                     | "kemmer-location"
                     | "null-field-fleets"
+                    | "mercenary-action"
                     | "move-enhancement"
                     | "attachment-action"
                     | "united-fleet"
@@ -2367,13 +2368,10 @@ impl Engine {
                     | "resolution-character-opposition"
             )
         ) {
-            return Err(match flow {
-                Some("mercenary-action") => EngineError::Unsupported("resolveOptionNative: mercenary-action"),
-                other => EngineError::unsupported_named(
-                    "resolveOptionNative: an untranslated flow",
-                    other.unwrap_or("none"),
-                ),
-            });
+            return Err(EngineError::unsupported_named(
+                "resolveOptionNative: an untranslated flow",
+                flow.unwrap_or("none"),
+            ));
         }
         if flow == Some("hidden-title-guess") {
             return self.finish_hidden_title_guess(actor, pending, option_ids.first().map_or("", String::as_str));
@@ -3451,6 +3449,9 @@ impl Engine {
         }
         if flow == Some("action") {
             return self.resolve_action(actor, &option);
+        }
+        if flow == Some("mercenary-action") {
+            return self.resolve_action_as(actor, &option, true);
         }
         if flow == Some("aftermath") {
             return self.resolve_aftermath(actor, &option);

@@ -45,7 +45,7 @@ impl Engine {
         if self.action_option_banned(option)? {
             return rejected("That canceled action cannot be repeated this turn.");
         }
-        if self.bogged_down(actor) {
+        if self.state.substep != "mercenary" && self.bogged_down(actor) {
             return rejected("You can only pass for the rest of this turn (Bogged Down).");
         }
         Ok(())

@@ -398,7 +398,7 @@ impl Engine {
             ("turn", json!(self.state.turn)),
             ("kind", json!(kind)),
             ("option", json!(option)),
-            ("mercenary", json!(false)),
+            ("mercenary", json!(kind == "action" && self.state.substep == "mercenary")),
         ] {
             resume.insert(key.to_owned(), value);
         }
@@ -475,7 +475,7 @@ impl Engine {
                     .map_err(|_| EngineError::Invariant("unreadable sponsor arguments"))?;
                 self.begin_sponsor_hosted(actor, &args.0, args.1.as_deref(), args.2.as_deref())
             }
-            _ => self.resolve_action(actor, resumed),
+            _ => self.resolve_action_as(actor, resumed, pending.resume.get("mercenary").and_then(Value::as_bool).unwrap_or(false)),
         }
     }
 
