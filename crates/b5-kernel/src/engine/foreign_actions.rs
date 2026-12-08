@@ -1,9 +1,5 @@
 //! Foreign character actions (gameplay spine, milestone 37): the Draal, Racial Ties and Sworn to
 //! Shadows permissions as action options, the start of a permission, and the director's answer.
-//!
-//! A frame whose acting seat is the card's controller (Draal) leaves every controller-based read
-//! exact. A frame that hands a card to another seat (`foreign_seat_frame`) is guarded where the
-//! code reads `controller_seat` for the acting seat.
 
 use super::{
     CharacterPaymentContext, Engine, IdGeneration,
@@ -41,13 +37,6 @@ fn permission_id(frame: &ForeignCharacterAction) -> EngineResult<String> {
 }
 
 impl Engine {
-    /// A live frame gives some card to a seat other than its controller.
-    pub(crate) fn foreign_seat_frame(&self) -> bool {
-        self.foreign_character_frames()
-            .iter()
-            .any(|frame| frame.action_faction != frame.controller)
-    }
-
     // ts: Engine.characterActionAuthority
     pub(crate) fn character_action_authority(
         &self,

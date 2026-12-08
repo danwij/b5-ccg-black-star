@@ -4,7 +4,6 @@
 
 use super::{
     Engine,
-    blanking::unstuck_placeholder,
     error::{EngineError, EngineResult},
     helpers::{action_active, controlled, faction, literal, safe_integer},
     sponsor_costs::js_name,
@@ -189,13 +188,7 @@ impl Engine {
         let Some(card) = self.state.instances.get(instance_id) else {
             return rejected("That healing is not legal.");
         };
-        // ts: Engine.characterActionAuthority, without a foreign action
-        if !self.can_heal(card)? || unstuck_placeholder(Some(card)) || card.controller_seat != actor
-        {
-            guard(
-                self.foreign_seat_frame(),
-                "heal: a foreign action",
-            )?;
+        if !self.can_heal(card)? || !self.character_action_authority(actor, card)? {
             return rejected("That healing is not legal.");
         }
         let floor = self.normal_damage_floor(card)?;
@@ -205,7 +198,8 @@ impl Engine {
             js::max(0.0, card.normal_damage as f64 - floor)
         };
         let cost = self.healing_influence_cost(card, amount)?;
-        let controller = card.controller_seat.clone();
+        // ts: Engine.payHealingInfluence pays from characterActionSeat.
+        let controller = self.character_action_seat(card)?.to_owned();
         if js::truthy_number(cost)
             && let Some(error) = self.pay_influence(&controller, cost)?
         {
