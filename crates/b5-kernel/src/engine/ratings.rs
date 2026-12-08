@@ -169,7 +169,7 @@ impl Engine {
 
     // ts: Engine.omenSecondary
     /// The operations a revealed omen makes are final and belong to no conflict or aftermath.
-    fn omen_secondary(&mut self, run: impl FnOnce(&mut Self) -> EngineResult<()>) -> EngineResult<()> {
+    pub(super) fn omen_secondary(&mut self, run: impl FnOnce(&mut Self) -> EngineResult<()>) -> EngineResult<()> {
         let start = self.state.operations.len();
         let result = run(self);
         for operation in self.state.operations.iter_mut().skip(start) {
@@ -181,7 +181,7 @@ impl Engine {
     }
 
     // ts: Engine.omenReveal
-    fn omen_reveal(&mut self, source_id: &str) -> EngineResult<()> {
+    pub(super) fn omen_reveal(&mut self, source_id: &str) -> EngineResult<()> {
         let controller = self.instance(source_id)?.controller_seat.clone();
         self.agenda_round_reveal(source_id, &controller)?;
         self.instance_mut(source_id)?.face_down = false;
