@@ -203,6 +203,14 @@ impl Engine {
     fn translated_upkeep_cost(&self, source: &CardInstance, actor: &str) -> EngineResult<Option<i64>> {
         let Some(behavior) = self.behavior(source)? else { return Ok(None); };
         let Some(effect) = behavior.enhancement.as_ref() else { return Ok(None); };
+        // ts: Engine.enhancementUpkeepCost, the host's printed cost (Temptations)
+        if effect.host_printed_cost_upkeep == Some(true) {
+            let host = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
+            return match host.filter(|host| self.in_play(host)) {
+                Some(host) => Ok(Some(self.def(host)?.printed_cost.unwrap_or(-1))),
+                None => Ok(None),
+            };
+        }
         if effect.isolationism == Some(true) && effect.host_printed_cost_upkeep != Some(true) {
             let seat = faction(&self.state, actor)?;
             let political = format!("{}->", self.political_race(seat));
@@ -225,12 +233,33 @@ impl Engine {
         unsupported("promptEnhancementUpkeep")
     }
 
-    /// `promptEnhancementUpkeep` for Vital Interests and Isolationism.
+    /// The host whose printed cost an enhancement's upkeep is (Temptations).
+    fn upkeep_host(&self, source: &CardInstance) -> EngineResult<Option<&CardInstance>> {
+        let printed = self.behavior(source)?.is_some_and(|behavior| {
+            behavior.enhancement.as_ref().is_some_and(|effect| effect.host_printed_cost_upkeep == Some(true))
+        });
+        Ok(if printed {
+            source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+        } else {
+            None
+        })
+    }
+
+    // ts: Engine.enhancementUpkeepActor
+    fn enhancement_upkeep_actor(&self, source: &CardInstance) -> EngineResult<String> {
+        if let Some(host) = self.upkeep_host(source)? {
+            return Ok(host.owner_seat.clone());
+        }
+        Ok(self.faction_enhancement_targets(source)?.first().cloned()
+            .unwrap_or_else(|| source.controller_seat.clone()))
+    }
+
+    /// `promptEnhancementUpkeep` for Vital Interests, Isolationism and Temptations.
     pub(crate) fn prompt_enhancement_upkeep(&mut self) -> EngineResult<bool> {
         let turn = self.state.turn;
         let source_ids: Vec<String> = self.state.instances.values().map(|source| source.id.clone()).collect();
         for source_id in source_ids {
-            let (generation, actor, name, cost) = {
+            let (generation, actor, name, cost, host) = {
                 let source = self.instance(&source_id)?;
                 if !self.in_play(source)
                     || source.neutralized
@@ -242,16 +271,21 @@ impl Engine {
                 let upkeep = self.behavior(source)?.is_some_and(|behavior| {
                     behavior.enhancement.as_ref().is_some_and(|effect| {
                         effect.isolationism == Some(true) || effect.draw_upkeep_cost.is_some()
+                            || effect.host_printed_cost_upkeep == Some(true)
                     })
                 });
                 if !upkeep {
                     continue;
                 }
-                let actor = self.faction_enhancement_targets(source)?.first().cloned()
-                    .unwrap_or_else(|| source.controller_seat.clone());
+                let host = self.upkeep_host(source)?;
+                let actor = self.enhancement_upkeep_actor(source)?;
                 let Some(cost) = self.translated_upkeep_cost(source, &actor)? else { continue; };
                 let name = self.def(source)?.name.clone();
-                (source.entry_generation, actor, name, cost)
+                let host = match host {
+                    Some(host) => Some((host.id.clone(), host.entry_generation, self.def(host)?.name.clone())),
+                    None => None,
+                };
+                (source.entry_generation, actor, name, cost, host)
             };
             let can_pay = cost >= 0
                 && self.payment_spendable(faction(&self.state, &actor)?)? >= cost as f64;
@@ -259,17 +293,30 @@ impl Engine {
             if can_pay {
                 options.push(json!({"id":"pay","label":format!("Apply {cost} influence")}));
             }
-            options.push(json!({"id":"discard","label":"Discard enhancement"}));
+            let discard = match &host {
+                Some((_, _, host_name)) => format!("Discard {host_name}"),
+                None => "Discard enhancement".to_owned(),
+            };
+            options.push(json!({"id":"discard","label":discard}));
+            let prompt = match &host {
+                Some((_, _, host_name)) if cost < 0 => format!("The character has no defined cost; discard {host_name}."),
+                _ => format!("Apply {cost} influence to maintain {name}, or discard it."),
+            };
             let partial = json!({
                 "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
-                "prompt": format!("Apply {cost} influence to maintain {name}, or discard it."),
+                "prompt": prompt,
                 "publicPrompt": format!("{} is maintaining {name}.", self.name(&actor)),
                 "options": options, "min": 1, "max": 1,
             });
-            let resume = literal(json!({
+            let mut resume = json!({
                 "flow":"enhancement-draw-upkeep", "sourceId":source_id, "generation":generation,
                 "actor":actor, "turn":turn, "cost":cost,
-            }))?;
+            });
+            if let (Some((host_id, host_generation, _)), Some(fields)) = (&host, resume.as_object_mut()) {
+                fields.insert("hostId".to_owned(), json!(host_id));
+                fields.insert("hostGeneration".to_owned(), json!(host_generation));
+            }
+            let resume = literal(resume)?;
             let choice = self.choice(partial, resume)?;
             self.prompt(choice);
             return Ok(true);
@@ -299,16 +346,23 @@ impl Engine {
         {
             return Err(changed());
         }
-        let expected_actor = self.faction_enhancement_targets(source)?.first().cloned()
-            .unwrap_or_else(|| source.controller_seat.clone());
-        if actor != expected_actor {
+        let cost = self.translated_upkeep_cost(source, actor)?.ok_or_else(changed)?;
+        if actor != self.enhancement_upkeep_actor(source)? {
             return Err(changed());
         }
-        let cost = self.translated_upkeep_cost(source, actor)?.ok_or_else(changed)?;
+        let host = self.upkeep_host(source)?.map(|host| (host.id.clone(), host.entry_generation));
+        if let Some((host_id, host_generation)) = &host {
+            if resume.get("hostId").and_then(Value::as_str) != Some(host_id.as_str())
+                || resume.get("hostGeneration").and_then(Value::as_i64) != Some(*host_generation)
+                || cost != quoted
+            {
+                return Err(EngineError::Rejected("That upkeep host or cost changed.".to_owned()));
+            }
+        }
         let isolationism = self.behavior(source)?.is_some_and(|behavior| {
             behavior.enhancement.as_ref().is_some_and(|effect| effect.isolationism == Some(true))
         });
-        if !isolationism && cost != quoted {
+        if host.is_none() && !isolationism && cost != quoted {
             return Err(changed());
         }
         match option {
@@ -325,7 +379,10 @@ impl Engine {
                     return Err(EngineError::Rejected(error));
                 }
             }
-            "discard" => self.remove_instance(source_id, ZoneName::Discard)?,
+            "discard" => {
+                let discarded = host.map_or_else(|| source_id.to_owned(), |(host_id, _)| host_id);
+                self.remove_instance(&discarded, ZoneName::Discard)?;
+            }
             _ => {
                 return Err(EngineError::Rejected("Choose a current upkeep option.".to_owned()));
             }

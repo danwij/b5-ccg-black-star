@@ -184,11 +184,6 @@ impl Engine {
             return Ok(());
         }
         let conversion = rule.and_then(|r| r.target_conversion);
-        // Its converted upkeep prompt is not translated.
-        guard(
-            conversion == Some(ConflictBehaviorTargetConversion::Temptations),
-            "convertConflict: the Temptations upkeep",
-        )?;
         if conversion == Some(ConflictBehaviorTargetConversion::Suppressors) {
             let beaten = match host {
                 Some(host) => {
