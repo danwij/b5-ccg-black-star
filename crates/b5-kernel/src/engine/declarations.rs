@@ -1944,6 +1944,7 @@ impl Engine {
                     | "consumed-choice"
                     | "resolution-service"
                     | "rangers-transfer"
+                    | "mandatory-fleet-opposition"
                     | "influence-loss-response"
                     | "condition-choice"
                     | "attachment-action"
@@ -2836,6 +2837,9 @@ impl Engine {
         }
         if flow == Some("influence-loss-response") {
             return self.finish_influence_loss_response(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("mandatory-fleet-opposition") {
+            return self.finish_mandatory_fleet_opposition(actor, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("rangers-transfer") {
             return self.finish_rangers_transfer(actor, option_ids.first().map_or("", String::as_str));

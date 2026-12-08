@@ -15,7 +15,7 @@ use super::{
     traits::babylon5_fleet,
 };
 use crate::model::{
-    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, ConquestResponses, ConquestResponsesKind, ContingencyTrigger, InfluenceLossResponsesEntries, PendingChoice, ConflictStateStatus, MarkName,
+    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, ConquestResponses, ConquestResponsesKind, ContingencyTrigger, InfluenceLossResponsesEntries, PendingChoice, ConflictStateStatus, MarkName, SupportOrOppose,
     PhaseName, ZoneName, js,
 };
 
@@ -2162,6 +2162,117 @@ impl Engine {
     // ts: Engine.promptRangersTransfer
     /// `rangersTransferCandidate`: a fleet outside the ISA that must move, or that active
     /// Rangers can hand to a member, is not translated yet.
+    // ts: Engine.mandatoryOppositionConflicts
+    fn mandatory_opposition_conflicts(&self, source: &CardInstance) -> EngineResult<Vec<String>> {
+        if !self.in_play(source)
+            || !self.behavior(source)?.is_some_and(|b| {
+                b.fleet.as_ref().is_some_and(|f| f.must_oppose_military_location == Some(true))
+            })
+            || self.host_text_blanked(source)?
+        {
+            return Ok(Vec::new());
+        }
+        let mut conflicts = Vec::new();
+        for conflict in &self.state.conflicts {
+            let location_card = match conflict.target_card_id.as_deref().filter(|id| !id.is_empty()) {
+                Some(id) => match self.state.instances.get(id) {
+                    Some(card) => self.def(card)?.primary_type == crate::model::CardType::Location,
+                    None => false,
+                },
+                None => false,
+            };
+            if conflict.r#type == "military"
+                && (conflict.target_location_id.as_deref().is_some_and(|id| !id.is_empty()) || location_card)
+                && self.can_participate(source, conflict, SupportOrOppose::Oppose, &source.controller_seat)?
+                && self.ability_use_allowed(source, AbilityName::Military, SupportOrOppose::Oppose, conflict, AbilityName::Military)?
+            {
+                conflicts.push(conflict.id.clone());
+            }
+        }
+        Ok(conflicts)
+    }
+
+    // ts: Engine.promptMandatoryFleetOpposition
+    fn prompt_mandatory_fleet_opposition(&mut self) -> EngineResult<bool> {
+        if self.state.mandatory_fleet_opposition.is_some()
+            || self.state.isa_fleet_transfer.is_some()
+            || self.state.damage_command_continuation.is_some()
+            || self.state.discard_command_continuation.is_some()
+            || self.state.attack_damage_batch.is_some()
+        {
+            return Ok(false);
+        }
+        for source in self.state.instances.values() {
+            let conflicts = self.mandatory_opposition_conflicts(source)?;
+            if conflicts.is_empty() {
+                continue;
+            }
+            let name = self.def(source)?.name.clone();
+            let mut options = Vec::new();
+            for id in &conflicts {
+                let conflict = self.state.conflicts.iter().find(|c| &c.id == id)
+                    .ok_or(EngineError::Invariant("promptMandatoryFleetOpposition: the conflict"))?;
+                let label = match conflict.card_instance_id.as_deref().filter(|id| !id.is_empty()) {
+                    Some(card) if !conflict.face_down => self.def(self.instance(card)?)?.name.clone(),
+                    _ => format!("Military location conflict {id}"),
+                };
+                options.push(json!({"id": id, "label": label}));
+            }
+            let frame = crate::model::IsaFleetTransfer {
+                fleet_id: source.id.clone(),
+                generation: source.entry_generation,
+                prior_pending: self.state.pending.clone(),
+            };
+            let choice = self.choice(json!({
+                "questionSourceId": source.id, "chooserSeat": source.controller_seat, "kind": "list", "optional": false,
+                "visibility": "public", "prompt": format!("Choose a location conflict for {name} to oppose."),
+                "publicPrompt": format!("{name} must oppose a location conflict."),
+                "options": options, "min": 1, "max": 1,
+            }), literal(json!({"flow": "mandatory-fleet-opposition"}))?)?;
+            self.state.mandatory_fleet_opposition = Some(frame);
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.resolveOptionNative, mandatory-fleet-opposition
+    pub(super) fn finish_mandatory_fleet_opposition(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let frame = self.state.mandatory_fleet_opposition.clone();
+        let source = frame.as_ref().and_then(|frame| {
+            self.state.instances.get(&frame.fleet_id)
+                .filter(|source| source.entry_generation == frame.generation && source.controller_seat == actor)
+        });
+        let (Some(frame), Some(source)) = (frame.as_ref(), source) else {
+            return Err(EngineError::Rejected("That mandatory fleet entry changed.".to_owned()));
+        };
+        let eligible = self.mandatory_opposition_conflicts(source)?;
+        if !eligible.is_empty() {
+            if !eligible.iter().any(|id| id == option) {
+                return Err(EngineError::Rejected("That mandatory opposition is no longer legal.".to_owned()));
+            }
+            let id = frame.fleet_id.clone();
+            let controller = source.controller_seat.clone();
+            self.rotate_for_cost(&id, &controller)?;
+            self.begin_card_action(&id, "oppose")?;
+            self.monitored_opposition(actor, option, crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
+            let source = self.instance(&id)?;
+            let commitment: crate::model::Commitment = literal(json!({
+                "monitoredCause": {"actor": self.monitored_responsible_actor(actor, None), "origin": "voluntary"},
+                "instanceId": id, "entryGeneration": source.entry_generation, "seatId": actor, "sideSeat": actor,
+                "role": "oppose", "sourceAbility": "military", "asAbility": "military",
+            }))?;
+            let index = self.state.conflicts.iter().position(|c| c.id == option)
+                .ok_or(EngineError::Invariant("mandatory-fleet-opposition: the conflict"))?;
+            self.state.conflicts[index].commitments.push(commitment);
+            self.apply_participation_entry(index, &id, true, Some(crate::model::CommitmentRole::Oppose))?;
+            self.join_fleet_leaders(index, &id)?;
+        }
+        self.state.pending = frame.prior_pending.clone();
+        self.state.mandatory_fleet_opposition = None;
+        Ok(())
+    }
+
     // ts: Engine.rangersTransferCandidate
     fn rangers_transfer_candidate(&self) -> EngineResult<Option<(String, Vec<String>)>> {
         let rangers = self.reader().active_rangers()?;
@@ -2280,25 +2391,7 @@ impl Engine {
         if self.prompt_rangers_transfer()? && self.state.isa_fleet_transfer.is_none() {
             return Ok(false);
         }
-        if self.state.mandatory_fleet_opposition.is_none()
-            && self.state.isa_fleet_transfer.is_none()
-            && self.state.damage_command_continuation.is_none()
-            && self.state.discard_command_continuation.is_none()
-            && self.state.attack_damage_batch.is_none()
-        {
-            for source in self.state.instances.values() {
-                if self.in_play(source)
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.fleet
-                            .as_ref()
-                            .is_some_and(|f| f.must_oppose_military_location == Some(true))
-                    })
-                    && !self.host_text_blanked(source)?
-                {
-                    return unsupported("promptMandatoryFleetOpposition");
-                }
-            }
-        }
+        self.prompt_mandatory_fleet_opposition()?;
         if self
             .state
             .trait_benefits
