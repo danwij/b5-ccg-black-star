@@ -24,41 +24,6 @@ fn truthy(flag: Option<bool>) -> bool {
 }
 
 impl Engine {
-    pub(crate) fn transfer_ordinary_character(&mut self, id: &str, recipient: &str) -> EngineResult<()> {
-        faction(&self.state, recipient)?;
-        let card = self.instance(id)?;
-        if !self.effect_application_allows(id)? {
-            return Ok(());
-        }
-        guard(!self.in_play(card) || self.def(card)?.primary_type != CardType::Character,
-            "transferControl: outside the ordinary character path")?;
-        if !self.flagship_control_allowed(card, recipient)? {
-            let message = if self.behavior(card)?.is_some_and(|behavior| behavior.max_controlled_copies.is_some()) {
-                "This player may control only one copy of this card."
-            } else {
-                "You may only control one Flagship at a time."
-            };
-            return Err(EngineError::Rejected(message.to_owned()));
-        }
-        let prior = card.controller_seat.clone();
-        let name = self.def(card)?.name.clone();
-        guard(self.state.factions.iter().filter(|seat| seat.seat_id != recipient).any(|seat| {
-            seat.assistant_discounts.iter().flatten().any(|grant| {
-                grant.any_sponsor == Some(true)
-                    && grant.ambassador_id == id
-                    && grant.generation == card.entry_generation
-            })
-        }), "transferControl: a carried assistant discount")?;
-        self.instance_mut(id)?.control_until_eot_prior_seat = None;
-        self.remember_character_controllers()?;
-        self.instance_mut(id)?.controller_seat = recipient.to_owned();
-        self.remember_character_controllers()?;
-        if prior != recipient {
-            self.log("public", &format!("{} gains control of {name}.", self.name(recipient)), None)?;
-        }
-        Ok(())
-    }
-
     // ts: Engine.rememberCharacterControllers
     /// Record who has controlled each in-play character whose former controllers matter.
     pub(crate) fn remember_character_controllers(&mut self) -> EngineResult<()> {
@@ -535,7 +500,7 @@ impl Engine {
 
     // ts: Engine.notifyLinkedLocationLeft
     /// Seat of Power: discard the host when the linked location is captured or leaves play.
-    fn notify_linked_location_left(&mut self, location: &str) -> EngineResult<()> {
+    pub(super) fn notify_linked_location_left(&mut self, location: &str) -> EngineResult<()> {
         let ids: Vec<String> = self.state.instances.keys().cloned().collect();
         for id in ids {
             let enhancement = self.removal_card(&id)?;

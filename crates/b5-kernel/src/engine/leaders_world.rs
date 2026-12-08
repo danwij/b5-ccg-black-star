@@ -104,7 +104,7 @@ impl Engine {
     }
 
     // ts: Engine.leadersWorldBurnSources, for one controller
-    fn leaders_world_burn_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn leaders_world_burn_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut sources = Vec::new();
         for card in self.state.instances.values() {
             if card.zone == ZoneName::Agenda && !card.face_down && !self.host_text_blanked(card)?
