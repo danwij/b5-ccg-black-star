@@ -1333,3 +1333,153 @@ impl Engine {
         }
     }
 }
+
+impl Engine {
+    // ts: Engine.loyaltyCandidates
+    /// Each pair as the copy's and the target's ID and generation, in TypeScript's order.
+    fn loyalty_candidates(&self, actor: &str) -> EngineResult<Vec<[(String, i64); 2]>> {
+        let seat = faction(&self.state, actor)?;
+        let mut pairs = Vec::new();
+        for copy in self.hand(actor)? {
+            let copy_definition = self.def(copy)?;
+            if copy_definition.primary_type != CardType::Character
+                || copy_definition.identity_class != crate::model::IdentityClass::Limited
+            {
+                continue;
+            }
+            for target in self.state.instances.values() {
+                if !self.in_play(target)
+                    || target.controller_seat == actor
+                    || self.def(target)?.primary_type != CardType::Character
+                    || faction(&self.state, &target.controller_seat)?.ambassador_instance_id.as_deref()
+                        == Some(target.id.as_str())
+                    || self.def(target)?.identity_key != copy_definition.identity_key
+                {
+                    continue;
+                }
+                let prior = self.context.loyalty_sponsor_target.replace(Some(super::IdGeneration {
+                    id: target.id.clone(),
+                    generation: target.entry_generation,
+                }));
+                let sponsor = self.can_sponsor(seat, copy, false, true);
+                self.context.loyalty_sponsor_target.replace(prior);
+                if sponsor? {
+                    pairs.push([
+                        (copy.id.clone(), copy.entry_generation),
+                        (target.id.clone(), target.entry_generation),
+                    ]);
+                }
+            }
+        }
+        Ok(pairs)
+    }
+
+    // ts: Engine.playLoyaltyContest
+    pub(super) fn play_loyalty_contest(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let pairs = self.loyalty_candidates(actor)?;
+        let key = |[(copy, copy_generation), (target, target_generation)]: &[(String, i64); 2]| {
+            format!("{copy}|{copy_generation}|{target}|{target_generation}")
+        };
+        let mut options = Vec::new();
+        for pair in &pairs {
+            let [(copy, _), (target, _)] = pair;
+            let label = format!(
+                "Sponsor {}; contest {}'s copy",
+                self.def(self.instance(copy)?)?.name,
+                self.name(&self.instance(target)?.controller_seat)
+            );
+            options.push(json!({"id": key(pair), "label": label}));
+        }
+        let parts = vec![json!(self.state.turn)];
+        let selected = self.continuity_rule_decision(actor, source_id, "loyalty-copies", parts, options, true)?;
+        let Some([(copy, _), (target, target_generation)]) =
+            pairs.into_iter().find(|pair| selected.as_deref() == Some(key(pair).as_str()))
+        else {
+            return rejected("Choose a sponsor-eligible Limited character and the opponent's copy.");
+        };
+        let prior = self.context.loyalty_sponsor_target.replace(Some(super::IdGeneration {
+            id: target.clone(),
+            generation: target_generation,
+        }));
+        let entered = self.enter_play_sponsored(&copy, ZoneName::Support, actor, actor, None);
+        self.context.loyalty_sponsor_target.replace(prior);
+        entered?;
+        self.record_benefit(json!({
+            "kind": "eventEntry", "entryOrigin": "hand", "seatId": actor, "amount": 1,
+            "targetInstanceId": copy, "targetEntryGeneration": self.instance(&copy)?.entry_generation,
+            "sourceInstanceId": source_id,
+        }))?;
+        let demote: EffectOp = literal(json!({"op": "demoteReversibly"}))?;
+        let rotate: EffectOp = literal(json!({"op": "rotateTargetIfReady", "record": true}))?;
+        self.apply_ops(actor, source_id, &[demote.clone(), rotate.clone()], std::slice::from_ref(&target))?;
+        if self.instance(&copy)?.zone == ZoneName::InnerCircle {
+            self.apply_ops(actor, source_id, &[demote], std::slice::from_ref(&copy))?;
+        }
+        self.apply_ops(actor, source_id, &[rotate], std::slice::from_ref(&copy))?;
+        let id = format!("loyalty-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let source = self.instance(source_id)?;
+        let source_generation = source.entry_generation;
+        let mut entries = Vec::new();
+        for card_id in [&copy, &target] {
+            let card = self.instance(card_id)?;
+            entries.push(crate::model::LoyaltyContestsEntries {
+                id: card.id.clone(),
+                generation: card.entry_generation,
+                seat: card.controller_seat.clone(),
+            });
+        }
+        self.state.loyalty_contests.get_or_insert_with(Vec::new).push(crate::model::LoyaltyContests {
+            id: id.clone(),
+            source_id: source_id.to_owned(),
+            source_generation,
+            due_turn: self.state.turn + 1,
+            entries,
+            bids: js::JsRecord::new(),
+            settled: None,
+        });
+        self.record_benefit(json!({"kind": "loyaltyContest", "seatId": actor, "amount": 1, "ruleEffectId": id}))
+    }
+}
+
+impl Engine {
+    // ts: Engine.applyOps, the foreignCharacterAction op (Puppeteer)
+    pub(super) fn begin_puppeteer_action(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        target_id: Option<&String>,
+    ) -> EngineResult<()> {
+        const ILLEGAL: &str = "That Puppeteer target is no longer legal.";
+        let target = match target_id.map(|id| self.state.instances.get(id)) {
+            Some(Some(target)) => target,
+            _ => return rejected(ILLEGAL),
+        };
+        let source = self.instance(source_id)?;
+        let behavior = self.behavior(source)?;
+        let Some(event) = behavior.as_ref().and_then(|behavior| behavior.event.as_ref()) else {
+            return rejected(ILLEGAL);
+        };
+        if !self.event_additional_target_legal(actor, event, target, None)? {
+            return rejected(ILLEGAL);
+        }
+        let mut frame = self.foreign_action_frame(actor, source, target, crate::model::ForeignCharacterActionKind::Puppeteer);
+        let target_id = target.id.clone();
+        frame.event_sequence = Some(self.state.sequence);
+        self.state.foreign_character_action = Some(frame.clone());
+        if self.foreign_native_options(&frame, true)?.is_empty() {
+            return rejected("That character has no legal action for Puppeteer.");
+        }
+        self.rotate_by_controller(&target_id, actor, super::sponsor_sources::RotationPurpose::Effect)?;
+        let target = self.instance(&target_id)?;
+        let (sequence, generation) = (target.rotation_sequence, target.entry_generation);
+        if let Some(held) = self.state.foreign_character_action.as_mut() {
+            held.rotation_prepaid = true;
+            held.rotation_sequence = sequence;
+        }
+        self.record_benefit(json!({
+            "kind": "forcedRotation", "seatId": actor, "amount": 1, "targetInstanceId": target_id,
+            "targetEntryGeneration": generation, "effectSequence": sequence, "effectTurn": self.state.turn,
+        }))
+    }
+}

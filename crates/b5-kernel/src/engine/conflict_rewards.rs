@@ -1855,6 +1855,14 @@ impl Engine {
                 self.begin_not_alone(actor, source_id)?;
                 continue;
             }
+            if op.op() == "loyaltyContest" {
+                self.play_loyalty_contest(actor, source_id)?;
+                continue;
+            }
+            if op.op() == "foreignCharacterAction" {
+                self.begin_puppeteer_action(actor, source_id, targets.first())?;
+                continue;
+            }
             if op.op() == "playerVoteTakeOutsideIntoHand" {
                 self.open_secrets_of_success_vote(actor, source_id, targets)?;
                 return self.record_babylon_milestone();
