@@ -679,7 +679,7 @@ impl Engine {
         }
         let kind = self
             .behavior(self.instance(&source_id)?)?
-            .and_then(|b| b.aftermath.as_ref().and_then(|a| a.resolution_change.clone()))
+            .and_then(|b| b.aftermath.as_ref().and_then(|a| a.resolution_change))
             .ok_or(EngineError::Invariant("aftermath-resolution: a resolution change"))?;
         let kind = text(&kind)?;
         let entries = data.get("entries").and_then(Value::as_object);
