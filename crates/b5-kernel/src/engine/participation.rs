@@ -14,7 +14,6 @@
 //! caches only memoize, so these translations compute directly.
 
 use super::content::BehaviorCow;
-use super::error::guard_named;
 use super::{
     Engine,
     blanking::unstuck_placeholder,
@@ -129,11 +128,6 @@ pub(crate) fn conflict_part(
     behavior.as_ref().and_then(|b| b.conflict.as_ref())
 }
 
-pub(super) fn sourceless_entry_ban(effect: &crate::model::ParticipationEffect) -> bool {
-    effect.kind == ParticipationEffectKind::GlobalEntryBan
-        && effect.source_id.is_none() && effect.action_id.is_none()
-}
-
 impl Engine {
     // ts: Engine.conflictParticipationUnrestricted
     pub(crate) fn conflict_participation_unrestricted(
@@ -167,8 +161,8 @@ impl Engine {
     }
 
     pub(super) fn council_entry_banned(&self) -> bool {
-        self.state.participation_effects.iter().flatten()
-            .any(|effect| effect.turn == self.state.turn && sourceless_entry_ban(effect))
+        self.active_participation_effects()
+            .any(|effect| effect.kind == ParticipationEffectKind::GlobalEntryBan)
     }
 
     pub(super) fn ongoing_mothership_grant(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
@@ -195,30 +189,9 @@ impl Engine {
             && self.attack_ability_use_allowed(card,AbilityName::Military,AbilityName::Military)?)
     }
 
-    /// The state and conflict mechanisms the participation path does not translate. Each one
-    /// leaves TypeScript's answer unchanged when its list is empty.
+    /// The participation path does not translate abandoned-source recipient reads yet.
     pub(crate) fn participation_scope_guard(&self, _conflict: &ConflictState) -> EngineResult<()> {
         let state = &self.state;
-        let mut effect_kind = None;
-        for effect in state.participation_effects.iter().flatten() {
-            if effect.turn == state.turn && !sourceless_entry_ban(effect)
-                && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry
-                    | ParticipationEffectKind::SupplyOnly | ParticipationEffectKind::SuppressSupport
-                    | ParticipationEffectKind::SuppressOpposition | ParticipationEffectKind::NextFleetHalf
-                    | ParticipationEffectKind::ResolutionPsi)
-            {
-                effect_kind = Some(super::sponsor_costs::js_name(&effect.kind).unwrap_or_default());
-                break;
-            }
-        }
-        guard_named(effect_kind.as_deref(), "participation: participation effects")?;
-        guard_named(
-            state.conflict_policies.iter().flatten().find(|policy| {
-                !matches!(policy.kind, crate::model::ConflictPolicyKind::StakesMarks
-                    | crate::model::ConflictPolicyKind::DangerousGame | crate::model::ConflictPolicyKind::ExcludeNeutral | crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
-            }).and_then(|policy| super::sponsor_costs::js_name(&policy.kind)).as_deref(),
-            "participation: conflict policies",
-        )?;
         guard(
             filled(&state.abandoned_sources),
             "participation: abandoned sources",
@@ -1832,7 +1805,6 @@ impl Engine {
         {
             return Ok(false);
         }
-        self.participation_effects_guard()?;
         if self.participation_ability_banned(card, conflict, source, effective, true) {
             return Ok(false);
         }
@@ -1846,24 +1818,6 @@ impl Engine {
             (source != restriction.ability && effective != restriction.ability)
                 || (role == SupportOrOppose::Oppose
                     && conflict.r#type == restriction.conflict_type),
-        )
-    }
-
-    /// The participation effects whose reads are not translated yet.
-    pub(crate) fn participation_effects_guard(&self) -> EngineResult<()> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .participation_effects
-                .iter()
-                .flatten()
-                .any(|effect| effect.turn == turn
-                    && !sourceless_entry_ban(effect)
-                    && effect.kind != ParticipationEffectKind::ResolutionPsi
-                    && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry
-                    | ParticipationEffectKind::SupplyOnly | ParticipationEffectKind::SuppressSupport
-                    | ParticipationEffectKind::SuppressOpposition | ParticipationEffectKind::NextFleetHalf)),
-            "participation: participation effects",
         )
     }
 

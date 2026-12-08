@@ -1046,7 +1046,6 @@ impl Engine {
         {
             return Ok(false);
         }
-        self.participation_effects_guard()?;
         if self.host_text_blanked(card)? {
             return Ok(true);
         }

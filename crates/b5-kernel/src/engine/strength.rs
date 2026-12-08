@@ -84,36 +84,6 @@ impl Engine {
         }
     }
 
-    /// State, conflict and board mechanisms that change strength and are not translated.
-    pub(super) fn strength_scope_guard(&self, _conflict: &ConflictState) -> EngineResult<()> {
-        let state = &self.state;
-        guard(
-            state
-                .participation_effects
-                .iter()
-                .flatten()
-                .any(|effect| effect.turn == state.turn
-                    && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi
-                    && !super::participation::sourceless_entry_ban(effect)
-                    && !matches!(effect.kind, crate::model::ParticipationEffectKind::BanAbility
-                        | crate::model::ParticipationEffectKind::BlockEntry
-                        | crate::model::ParticipationEffectKind::SupplyOnly
-                        | crate::model::ParticipationEffectKind::SuppressSupport
-                        | crate::model::ParticipationEffectKind::SuppressOpposition
-                        | crate::model::ParticipationEffectKind::NextFleetHalf)),
-            "conflictStrength: participation effects",
-        )?;
-        guard(
-            state.conflict_policies.iter().flatten().any(|policy| {
-                !matches!(policy.kind, ConflictPolicyKind::StakesMarks | ConflictPolicyKind::DangerousGame | ConflictPolicyKind::ExcludeNeutral
-                    | ConflictPolicyKind::NoConflictGains | ConflictPolicyKind::ProtectAftermath | ConflictPolicyKind::NeutralSponsorCost | ConflictPolicyKind::InsufficientSupport | ConflictPolicyKind::IntrigueOpposition)
-            }),
-            "conflictStrength: conflict policies",
-        )?;
-
-        Ok(())
-    }
-
     // ts: Engine.ongoingManifestSupport
     fn ongoing_manifest_support(&self, conflict: &ConflictState) -> EngineResult<f64> {
         if self.state.phase != PhaseName::Resolution {
@@ -486,7 +456,6 @@ impl Engine {
     // ts: Engine.conflictStrength
     /// The support and opposition totals.
     pub(crate) fn conflict_strength(&self, conflict: &ConflictState) -> EngineResult<(f64, f64)> {
-        self.strength_scope_guard(conflict)?;
         let printed_support = match conflict.printed_source.as_deref() {
             Some(source) if source.kind == ConflictStatePrintedSourceKind::Sebastian => {
                 match conflict.target_card_id.as_deref().and_then(|id| self.state.instances.get(id)) {
@@ -708,7 +677,6 @@ impl Engine {
         commitment: &Commitment,
         conflict: &ConflictState,
     ) -> EngineResult<f64> {
-        self.strength_scope_guard(conflict)?;
         self.contribution(commitment, conflict)
     }
 
@@ -1177,7 +1145,6 @@ impl Engine {
     // ts: Engine.liveMultiSideTotals
     /// Side totals in JS insertion order. Manifest support is left to the scope guard.
     pub(crate) fn live_multi_side_totals(&self, conflict: &ConflictState) -> EngineResult<Vec<(String, f64)>> {
-        self.strength_scope_guard(conflict)?;
         fn add(sides: &mut Vec<(String, f64)>, seat: &str, amount: f64) {
             match sides.iter_mut().find(|(name, _)| name == seat) {
                 Some((_, total)) => *total += amount,
