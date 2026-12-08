@@ -906,7 +906,7 @@ impl Engine {
     }
 
     // ts: Engine.timingEnhancements
-    fn timing_enhancements(&self) -> EngineResult<Vec<&CardInstance>> {
+    pub(crate) fn timing_enhancements(&self) -> EngineResult<Vec<&CardInstance>> {
         let mut sources = Vec::new();
         for source in self.state.instances.values() {
             if self.in_play(source)
