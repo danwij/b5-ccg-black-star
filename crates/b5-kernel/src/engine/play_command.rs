@@ -398,11 +398,11 @@ impl Engine {
         }
         let card = self.must_control_hand(actor, instance_id)?;
         let full = self.behavior(card)?;
-        guard(
-            full.as_ref().and_then(|b| b.final_event_copy_kind)
-                == Some(crate::model::CoincidenceOrPremonition::Coincidence),
-            "promptCoincidence",
-        )?;
+        if full.as_ref().and_then(|b| b.final_event_copy_kind)
+            == Some(crate::model::CoincidenceOrPremonition::Coincidence)
+        {
+            return self.prompt_coincidence(actor, instance_id);
+        }
         let Some(event) = full.as_ref().and_then(|b| b.event.as_ref()) else {
             return rejected("That card is not an event.");
         };
@@ -412,7 +412,15 @@ impl Engine {
         if event.remaining_tactics.is_some() && !self.remaining_tactics_event_allowed(actor, card)? {
             return rejected("This event has no legal current use.");
         }
-        guard(event.entry_promotion_event.is_some(), "entryPromotionPrepareEvent")?;
+        if event.entry_promotion_event.is_some() {
+            self.entry_promotion_prepare_event(actor, instance_id)?;
+        }
+        // The prepared choice is stored on the card: read it again.
+        let card = self.must_control_hand(actor, instance_id)?;
+        let full = self.behavior(card)?;
+        let Some(event) = full.as_ref().and_then(|b| b.event.as_ref()) else {
+            return rejected("That card is not an event.");
+        };
         if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism)
             && card.event_treatment_targets.is_none()
         {
@@ -573,7 +581,8 @@ impl Engine {
                 | crate::model::EventBehaviorConflictControl::RetargetFaction
                 | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
                 | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-                | crate::model::EventBehaviorConflictControl::TargetedWarning)) = event.conflict_control
+                | crate::model::EventBehaviorConflictControl::TargetedWarning
+                | crate::model::EventBehaviorConflictControl::StrikeBack)) = event.conflict_control
             {
                 if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
                     continue;
@@ -967,11 +976,12 @@ impl Engine {
     ) -> EngineResult<Option<PlayPrice>> {
         let card = self.must_control_hand(actor, card_id)?;
         let full = self.behavior(card)?;
-        guard(
-            full.as_ref().and_then(|b| b.final_event_copy_kind)
-                == Some(crate::model::CoincidenceOrPremonition::Coincidence),
-            "promptCoincidence",
-        )?;
+        if full.as_ref().and_then(|b| b.final_event_copy_kind)
+            == Some(crate::model::CoincidenceOrPremonition::Coincidence)
+        {
+            self.prompt_coincidence(actor, card_id)?;
+            return Ok(None);
+        }
         let Some(event) = full.as_ref().and_then(|b| b.event.as_ref()) else {
             return rejected("That card is not an event.");
         };
@@ -987,7 +997,6 @@ impl Engine {
         {
             return rejected("The Schism selection changed.");
         }
-        guard(card.copied_application.is_some(), "finishPlay: a copied event")?;
         guard(
             event.choose_influence == Some(EventBehaviorChooseInfluence::Retributive),
             "retributionPrepared",
@@ -1246,7 +1255,8 @@ impl Engine {
             | crate::model::EventBehaviorConflictControl::RetargetFaction
             | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
             | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-            | crate::model::EventBehaviorConflictControl::TargetedWarning)) = event.conflict_control
+            | crate::model::EventBehaviorConflictControl::TargetedWarning
+            | crate::model::EventBehaviorConflictControl::StrikeBack)) = event.conflict_control
         {
             let Some(conflict) = target_id.and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id))
             else { return rejected("That conflict changed."); };
@@ -2583,7 +2593,9 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(set(event.hidden_pressures), "hiddenPressureOptions")?;
+        if set(event.hidden_pressures) && self.hidden_pressure_options(actor, target)?.is_empty() {
+            return Ok(false);
+        }
         if !self.event_tension_target_legal(actor, event, &target.controller_seat)? {
             return Ok(false);
         }
@@ -3564,6 +3576,15 @@ impl Engine {
         };
         let legends = legends.then(|| PlayChoices { mark_source_id: target_id.map(str::to_owned), ..choices.clone() });
         let choices = legends.as_ref().unwrap_or(choices);
+        // A copied application replays the original's chosen amount.
+        let copied = self
+            .state
+            .instances
+            .get(instance_id)
+            .and_then(|card| card.copied_application.as_ref().filter(|copy| copy.generation == card.entry_generation))
+            .and_then(|copy| copy.context.variable_amount)
+            .map(|amount| PlayChoices { variable_amount: Some(amount as f64), ..choices.clone() });
+        let choices = copied.as_ref().unwrap_or(choices);
         self.with_event_payment_source(actor, instance_id, target_id, |engine| {
             engine.with_reaction_budget(actor, Some(instance_id), |engine| {
                 if let Some(reached) = engine.context.spatial_preview.as_mut() {
@@ -3614,7 +3635,11 @@ impl Engine {
                 .map(|amount| whole(amount, "a variable amount"))
                 .transpose()?,
             mode: card.event_mode.clone(),
-            copied_from: None,
+            copied_from: card
+                .copied_application
+                .as_ref()
+                .and_then(|copy| copy.original_play_id.clone())
+                .filter(|id| !id.is_empty()),
         };
         let card = self.instance_mut(card_id)?;
         card.event_definition_snapshot = Some(Box::new(definition.clone()));
@@ -3638,7 +3663,9 @@ impl Engine {
         } else {
             None
         };
-        guard(set(event.hidden_pressures), "finishPlay: Hidden Pressures")?;
+        if set(event.hidden_pressures) && self.prepare_hidden_pressures(actor, card_id, target_id)? {
+            return Ok(());
+        }
         if set(event.call_for_help) && self.prepare_call_for_help(actor, card_id, target_id)? {
             return Ok(());
         }
@@ -3762,6 +3789,15 @@ impl Engine {
         if let Some(error) = payment_error {
             return rejected(error);
         }
+        // A copied application records what was actually applied.
+        let card = self.instance(card_id)?;
+        let (influence, effect_text) = if card.copied_application.as_ref().is_some_and(|copy| copy.generation == card.entry_generation) {
+            let actual = card.event_application_actual.as_ref();
+            let paid = actual.map_or(0, |actual| actual.amount) as f64;
+            (paid, js::max(0.0, paid - actual.map_or(0, |actual| actual.entry_amount) as f64))
+        } else {
+            (influence, effect_text)
+        };
         let restricted_after = faction(&self.state, actor)?.restricted_restorations.as_deref()
             .unwrap_or_default();
         let restricted_applied = restricted_before.into_iter().flatten().filter_map(|grant| {
@@ -3930,6 +3966,14 @@ impl Engine {
             let joins = set(event.call_for_help)
                 && self.context.directed_completion.as_ref().is_some_and(|choice| choice.decline != Some(true));
             if joins { self.apply_directed_join(actor, card_id) } else { Ok(()) }
+        })
+        .and_then(|()| {
+            if set(event.hidden_pressures) && self.context.directed_completion.is_some() {
+                let target = target_id.ok_or(EngineError::Invariant("Hidden Pressures: the target"))?;
+                self.apply_hidden_pressure(actor, target)
+            } else {
+                Ok(())
+            }
         });
         self.context.recording_event_effects = false;
         self.context.committed_search_event = prior_search_event;

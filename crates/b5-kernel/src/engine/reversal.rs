@@ -1136,7 +1136,9 @@ impl Engine {
             }
             _ => {
                 if !self.reverse_benefit_record(&op)? {
-                    return Err(EngineError::Unsupported("reverseBenefit: another operation"));
+                    let kind = serde_json::to_value(op.kind).ok();
+                    let kind = kind.as_ref().and_then(Value::as_str).unwrap_or("unknown");
+                    return Err(EngineError::unsupported_named("reverseBenefit: another operation", kind));
                 }
             }
         }

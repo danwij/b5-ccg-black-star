@@ -1301,7 +1301,7 @@ impl Engine {
         }
         self.state.monitored_opening = None;
         self.state.pending = None;
-        // `finishCopiedEventChoice`: only a stored event replay of this seat does anything.
-        self.copied_event_choice_guard(actor)
+        self.finish_copied_event_choice(actor)?;
+        Ok(())
     }
 }

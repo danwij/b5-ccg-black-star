@@ -1960,6 +1960,11 @@ impl Engine {
         actor: &str,
         amount: f64,
     ) -> EngineResult<Option<String>> {
+        if !self.context.copied_payment_bypass
+            && self.copied_event_payment().is_some_and(|active| active.copy.actor == actor)
+        {
+            return self.apply_copied_application(actor, amount, None);
+        }
         guard(
             self.state.phase == PhaseName::Action,
             "payInfluence: during the Action round",
@@ -1968,13 +1973,6 @@ impl Engine {
             self.context.character_payment_context.is_some()
                 || self.context.event_payment_source.is_some(),
             "payInfluence: a character or event payment",
-        )?;
-        guard(
-            self.state
-                .instances
-                .values()
-                .any(|card| card.copied_application.is_some()),
-            "payInfluence: a copied application",
         )?;
         // Outside a command no payment policy applies and nothing is recorded.
         if self.final_payment_hooks().current_actor.is_none() {
