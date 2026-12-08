@@ -3,6 +3,7 @@
 use super::{
     Engine,
     entry::EntryMethod,
+    replacement::ReplaceOptions,
     control_transfer::ControlTransfer,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, safe_integer},
@@ -10,7 +11,7 @@ use super::{
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    AbilityName, CardType, ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, Isa, PendingChoice, ZoneName,
+    AbilityName, CardInstanceLastEntryMethod, CardType, ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, Isa, PendingChoice, ZoneName,
 };
 use serde_json::{Value, json};
 
@@ -82,6 +83,15 @@ impl Engine {
                 self.end_civil_war(actor, source_id, &race)?
             }
             "denshaWin" => self.resolve_densha_win(actor)?,
+            "freeTrade" => {
+                let refs: Vec<&str> = targets.iter().map(String::as_str).collect();
+                let target = self.target_seat(&refs, actor);
+                self.add_relation("free-trade", [actor, &target], None)?
+            }
+            "replaceLimited" => self.replace_limited(actor, targets.first().map(String::as_str))?,
+            "takeConflictTargetFromDiscardToSupportIfMarginGeCost" => {
+                self.take_discarded_target_if_margin_covers_cost(actor, targets)?
+            }
             "selectAftermathFilter" => self.prompt_destined_filter(actor, source_id, targets)?,
             _ => return Ok(false),
         }
@@ -459,5 +469,94 @@ impl Engine {
         let result = parts.next().unwrap_or("undefined").to_owned();
         conflict.selected_filter = Some(ConflictStateSelectedFilter { r#type: kind.clone(), won: result == "won" });
         self.log("public", &format!("Destined to Be selects {kind}/{result}."), None)
+    }
+
+    // ts: Engine.replaceLimited
+    fn replace_limited(&mut self, actor: &str, target_id: Option<&str>) -> EngineResult<()> {
+        let Some(target) = target_id.and_then(|id| self.state.instances.get(id)).filter(|t| t.controller_seat == actor) else {
+            return rejected("Choose a character to replace.");
+        };
+        let target_id = target.id.clone();
+        let allowed: Vec<String> = self
+            .behavior(target)?
+            .and_then(|b| b.character.as_ref().and_then(|c| c.replaceable_by_names.clone()))
+            .unwrap_or_default();
+        let mut replacement = None;
+        for card in self.hand(actor)? {
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character || card.id == target.id {
+                continue;
+            }
+            // TypeScript also returns false for a listed name: only free or named replacements qualify then.
+            let fits = self.can_free_replace(target, card)? || self.can_named_replace(target, card)? || allowed.is_empty();
+            if fits {
+                replacement = Some(card.id.clone());
+                break;
+            }
+        }
+        if !allowed.is_empty() && replacement.is_none() {
+            return rejected(&format!("That character may only be replaced by {}.", allowed.join(" or ")));
+        }
+        if let Some(replacement_id) = replacement {
+            let free = self.can_free_replace(target, self.instance(&replacement_id)?)?;
+            let transfer_marks = target.free_replace_with_name.as_deref().is_some_and(|name| !name.is_empty());
+            let opts = ReplaceOptions { free, transfer_marks, ..ReplaceOptions::default() };
+            return self.finish_replace(actor, &target_id, &replacement_id, &opts);
+        }
+        let definition = self.def(target)?;
+        let personality = definition.personality_key.clone().filter(|key| !key.is_empty() && !self.is_zathras(&definition));
+        self.move_zone(&target_id, ZoneName::Removed)?;
+        if let Some(personality) = personality {
+            self.state.removed_personalities.push(personality);
+        }
+        let attached: Vec<String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| card.attached_to.as_deref() == Some(target_id.as_str()))
+            .map(|card| card.id.clone())
+            .collect();
+        self.with_discard_batch(|engine| {
+            for id in &attached {
+                for child in engine.attached_descendants(id)? {
+                    engine.move_zone(&child, ZoneName::Discard)?;
+                }
+                engine.move_zone(id, ZoneName::Discard)?;
+                engine.instance_mut(id)?.attached_to = None;
+            }
+            Ok(())
+        })
+    }
+
+    // ts: Engine.applyOps, the takeConflictTargetFromDiscardToSupportIfMarginGeCost op
+    fn take_discarded_target_if_margin_covers_cost(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
+        let Some(target) = targets.first().and_then(|id| self.state.instances.get(id)).filter(|t| t.zone == ZoneName::Discard) else {
+            return rejected("Choose a character in discard.");
+        };
+        let target_id = target.id.clone();
+        let reward = self.context.conflict_reward_context_id.as_deref();
+        let conflict = match self.state.conflicts.iter().find(|entry| Some(entry.id.as_str()) == reward) {
+            Some(conflict) => Some(conflict),
+            None => self.resolving_or_resolved()?,
+        };
+        let margin = conflict.map_or(0, |conflict| conflict.support - conflict.opposition).max(0);
+        let definition = self.def(target)?;
+        let cost = definition.printed_cost.unwrap_or(0);
+        let name = definition.name.clone();
+        if margin < cost {
+            return self.log("public", &format!("{name} stays in discard (margin {margin} < cost {cost})."), None);
+        }
+        self.move_zone(&target_id, ZoneName::Support)?;
+        let card = self.instance_mut(&target_id)?;
+        card.face_down = false;
+        card.controller_seat = actor.to_owned();
+        card.rotated = false;
+        card.neutralized = false;
+        card.neutralized_at_turn = None;
+        card.normal_damage = 0;
+        card.severe_damage = 0;
+        card.last_entry_method = Some(CardInstanceLastEntryMethod::PutIntoPlay);
+        let seat = self.name(actor);
+        self.log("public", &format!("{seat} brings {name} into support."), None)
     }
 }
