@@ -3511,11 +3511,11 @@ impl Engine {
         if !self.in_play(target) {
             return Err(missing());
         }
-        guard(
-            js::truthy_str(target.stored_on_instance_id.as_deref()),
-            "promoteReversibly: a stored card",
-        )?;
-        let host = target.attached_to.clone();
+        let host = if js::truthy_str(target.attached_to.as_deref()) {
+            target.attached_to.clone()
+        } else {
+            target.stored_on_instance_id.clone().filter(|stored| !stored.is_empty())
+        };
         let zone = target.zone;
         let mut children = Vec::new();
         for child in self.attached_descendants(id)? {
@@ -4408,9 +4408,6 @@ impl Engine {
             }
             "damageAttackingParticipantCharactersBeforeExchange" => {
                 let amount = safe_integer(amount()?, "attack prelude amount")?;
-                guard(amount != 1 || !self.behavior(self.instance(source_id)?)?
-                    .is_some_and(|behavior| behavior.id == "enhancement.biased-reporting"),
-                    "damageAttackingParticipantCharactersBeforeExchange: another effect")?;
                 let card_action_id = self.ongoing_action_id(source_id)?;
                 let conflict_id = targets.first().ok_or_else(|| {
                     EngineError::Rejected("Choose an active conflict.".to_owned())
@@ -4480,8 +4477,7 @@ impl Engine {
                 for seat in active_factions(&self.state) {
                     let eligible = match eligibility {
                         Some("vorlon") => self.faction_mark_total(seat, MarkName::Vorlon)? > 0.0,
-                        Some("isa") => self.state.isa.exists && self.state.isa.members.contains(&seat.seat_id),
-                        _ => return Err(EngineError::Unsupported("scheduleFactionAllowances: eligibility")),
+                        _ => self.state.isa.exists && self.state.isa.members.contains(&seat.seat_id),
                     };
                     if eligible {
                         recipients.push(seat.seat_id.clone());
@@ -6238,7 +6234,7 @@ impl Engine {
         let target = conflict
             .target_faction_seat
             .clone()
-            .ok_or(EngineError::Unsupported(
+            .ok_or(EngineError::Invariant(
                 "councilOutcome: Expelled without a target faction",
             ))?;
         let actor = conflict.initiator_seat.clone();
@@ -7272,13 +7268,12 @@ impl Engine {
     ) -> EngineResult<()> {
         let turn = self.state.turn;
         let gaining = amount > 0.0;
-        guard(
-            gaining
-                && catalog
-                && conflict_id.is_none()
-                && !self.ongoing_sources(OngoingCardPolicy::Worth)?.is_empty(),
-            "gainInfluence: a table policy",
-        )?;
+        if gaining && conflict_id.is_none() && catalog
+            && self.reader().table_enhancements()?.iter()
+                .any(|(_, effect)| effect.ongoing_policy == Some(OngoingCardPolicy::Worth))
+        {
+            return Ok(());
+        }
         if gaining
             && self.state.turn_rules.iter().flatten().any(|rule| {
                 rule.kind == TurnRuleKind::InfluenceGainBan
@@ -7337,12 +7332,6 @@ impl Engine {
             }) {
                 return Ok(());
             }
-            guard(
-                self.state.conflict_policies.iter().flatten().any(|policy| {
-                    !matches!(policy.kind, crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
-                }),
-                "gainInfluence: conflict policies",
-            )?;
             let no_income = |engine: &Self, seat: &str| {
                 engine.state.turn_rules.iter().flatten().any(|rule| {
                     rule.kind == TurnRuleKind::NoConflictIncome
@@ -7396,18 +7385,29 @@ impl Engine {
                 .sum();
             amount = amount.min(js::max(0.0, 1.0 - gained as f64));
         }
-        guard(
-            amount > 0.0
-                && catalog
-                && conflict_id.is_some()
-                && !self
-                    .reader()
-                    .continuity_cards(ContinuityCardPolicy::Heavy)?
-                    .is_empty(),
-            "gainInfluence: Heavy",
-        )?;
         let whole = safe_integer(amount, "influenceRating")?;
         let serial = self.state.next_serial;
+        let qualifies_heavy = amount > 0.0 && conflict_id.is_some() && catalog && {
+            let entry = self.state.factions.iter().find(|entry| entry.seat_id == seat)
+                .ok_or(EngineError::Invariant("a seat is missing"))?;
+            self.power_of(entry)? >= 19.0
+        };
+        if qualifies_heavy {
+            let heavy: Vec<String> = self.reader().continuity_cards(ContinuityCardPolicy::Heavy)?.into_iter()
+                .filter(|source| source.effect_counters.as_ref()
+                    .and_then(|counters| counters.get("heavyActive")).copied() == Some(1))
+                .map(|source| source.id.clone())
+                .collect();
+            for id in heavy {
+                let source = self.instance_mut(&id)?;
+                let generation = JsNumber(source.entry_generation as f64);
+                source.continuity_heavy_exempt.get_or_insert_default().push(
+                    crate::model::CardInstanceContinuityHeavyExempt {
+                        seat: seat.to_owned(), generation, operation_id: Some(format!("op-{serial}")),
+                    },
+                );
+            }
+        }
         let entry = self
             .state
             .factions
