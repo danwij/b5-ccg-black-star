@@ -109,6 +109,41 @@ fn reward_op_unsupported(op: &str) -> EngineError {
     })
 }
 
+/// `/requires?\s+\d*\s*(shadow|vorlon)\s+marks?/i` on lowercased text.
+fn requires_elder_marks_text(text: &str) -> bool {
+    let chars: Vec<char> = text.chars().collect();
+    let at = |index: usize| chars.get(index).copied();
+    let word = |mut index: usize, word: &str| {
+        for wanted in word.chars() {
+            if at(index) != Some(wanted) {
+                return None;
+            }
+            index += 1;
+        }
+        Some(index)
+    };
+    let skip = |mut index: usize, matches: fn(char) -> bool| {
+        while at(index).is_some_and(matches) {
+            index += 1;
+        }
+        index
+    };
+    (0..chars.len()).any(|start| {
+        let Some(mut index) = word(start, "require") else { return false; };
+        if at(index) == Some('s') {
+            index += 1;
+        }
+        let spaced = skip(index, char::is_whitespace);
+        if spaced == index {
+            return false;
+        }
+        let index = skip(skip(spaced, |c| c.is_ascii_digit()), char::is_whitespace);
+        let Some(index) = word(index, "shadow").or_else(|| word(index, "vorlon")) else { return false; };
+        let spaced = skip(index, char::is_whitespace);
+        spaced > index && word(spaced, "mark").is_some()
+    })
+}
+
 /// The "requires N <mark> Marks" patterns of Engine.matchesDeckSearch.
 fn requires_marks(text: &str, mark: &str, sentence_start: bool) -> bool {
     const NUMBERS: [&str; 10] = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -1898,6 +1933,147 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.definitionRequiresShadowOrVorlonMarks
+    /// `behavior` is the card's own behavior; without it the definition's is used.
+    pub(crate) fn definition_requires_shadow_or_vorlon_marks(
+        &self, definition_id: &str, behavior: Option<&Behavior>,
+    ) -> EngineResult<bool> {
+        let Some(definition) = self.content.definition(definition_id) else {
+            return Ok(false);
+        };
+        let effective = definition.effective_text_by_ruleset.get(&self.state.manifest.ruleset_id)
+            .map(String::as_str).unwrap_or_default();
+        let text = format!("{} {effective}", definition.printed_text).to_lowercase();
+        if requires_elder_marks_text(&text) {
+            return Ok(true);
+        }
+        let own;
+        let resolved = match behavior {
+            Some(behavior) => Some(behavior),
+            None => {
+                own = self.definition_behavior(definition)?;
+                own.as_deref().map(|behavior| &**behavior)
+            }
+        };
+        let Some(b) = resolved else {
+            return Ok(false);
+        };
+        if b.event.as_ref().and_then(|e| e.marks_required).is_some_and(|n| n.0 != 0.0 && !n.0.is_nan())
+            && (text.contains("shadow") || text.contains("vorlon"))
+        {
+            return Ok(true);
+        }
+        let gate = b.conflict.as_ref().and_then(|c| c.require_faction_marks.as_ref())
+            .or_else(|| b.character.as_ref().and_then(|c| c.sponsor_marks_required.as_ref()))
+            .or_else(|| b.fleet.as_ref().and_then(|f| f.sponsor_marks_required.as_ref()))
+            .or_else(|| b.group.as_ref().and_then(|g| g.sponsor_marks_required.as_ref()))
+            .or_else(|| b.enhancement.as_ref().and_then(|e| e.sponsor_marks_required.as_ref()))
+            .or_else(|| b.aftermath.as_ref().and_then(|a| a.require_faction_marks.as_ref()))
+            .or_else(|| b.location.as_ref().and_then(|l| l.sponsor_marks_required.as_ref()))
+            .or_else(|| b.location.as_ref().and_then(|l| l.sponsor_min_marks_in_play.as_ref()));
+        Ok(gate.is_some_and(|gate| matches!(gate.mark, MarkName::Shadow | MarkName::Vorlon)))
+    }
+
+    // ts: Engine.cardRequiresShadowOrVorlonMarks
+    pub(crate) fn card_requires_shadow_or_vorlon_marks(&self, card: &CardInstance) -> EngineResult<bool> {
+        let behavior = self.behavior(card)?;
+        self.definition_requires_shadow_or_vorlon_marks(&card.definition_id, behavior.as_deref().map(|b| &**b))
+    }
+
+    // ts: Engine.initiatorPlayedSvMarkCardThisTurn
+    pub(crate) fn initiator_played_sv_mark_card_this_turn(&self, initiator: &str, conflict_id: &str) -> EngineResult<bool> {
+        let turn = self.state.turn;
+        for play in &self.state.event_plays {
+            if play.reversed || play.player_seat != initiator || play.turn.is_some_and(|t| t != turn) {
+                continue;
+            }
+            if self.definition_requires_shadow_or_vorlon_marks(&play.definition_id, None)? {
+                return Ok(true);
+            }
+        }
+        for play in &self.state.aftermath_plays {
+            if play.reversed || play.player_seat != initiator || play.turn.is_some_and(|t| t != turn) {
+                continue;
+            }
+            if self.definition_requires_shadow_or_vorlon_marks(&play.definition_id, None)? {
+                return Ok(true);
+            }
+        }
+        for entry in &self.state.conflicts {
+            if entry.initiator_seat != initiator
+                || entry.declared_turn.is_some_and(|t| t != turn) && entry.id != conflict_id
+            {
+                continue;
+            }
+            if let Some(card) = entry.card_instance_id.as_ref().and_then(|id| self.state.instances.get(id))
+                && self.card_requires_shadow_or_vorlon_marks(card)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.beginDiscardSvMarkCards
+    pub(crate) fn begin_discard_sv_mark_cards(
+        &mut self, seat_index: usize, after_prompt: bool, source_id: Option<&str>,
+    ) -> EngineResult<()> {
+        let seats = self.turn_order();
+        let Some(seat) = seats.get(seat_index) else {
+            // Only open the aftermath when resuming after a prompt.
+            return if after_prompt { self.open_current_aftermath() } else { Ok(()) };
+        };
+        let mut options = Vec::new();
+        for card in controlled(&self.state.instances, seat) {
+            if self.card_requires_shadow_or_vorlon_marks(card)? {
+                options.push(json!({"id":card.id,"label":format!("Discard {}", self.def(card)?.name)}));
+            }
+        }
+        if options.is_empty() {
+            return self.begin_discard_sv_mark_cards(seat_index + 1, after_prompt, source_id);
+        }
+        let max = options.len().max(1);
+        options.push(json!({"id":"done","label":"Done"}));
+        let mut resume = serde_json::Map::new();
+        resume.insert("flow".to_owned(), json!("discard-sv-mark-cards"));
+        resume.insert("seatIndex".to_owned(), json!(seat_index));
+        let choice = self.choice(json!({
+            "questionSourceId":source_id,"chooserSeat":seat,"kind":"discard-sv-mark-cards","optional":true,
+            "visibility":"public","prompt":"Optionally discard cards that require Shadow or Vorlon Marks.",
+            "publicPrompt":format!("{} may discard mark-requiring cards.", self.name(seat)),
+            "options":options,"min":1,"max":max,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishDiscardSvMarkCards
+    pub(super) fn finish_discard_sv_mark_cards(
+        &mut self, actor: &str, option_ids: &[String], pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let seat_index = match pending.resume.get("seatIndex") {
+            None | Some(Value::Null) => 0,
+            Some(value) => value.as_u64().and_then(|n| usize::try_from(n).ok())
+                .ok_or(EngineError::Invariant("discard-sv-mark-cards: a seat index"))?,
+        };
+        self.with_discard_batch(|engine| {
+            for id in option_ids {
+                if id == "done" {
+                    continue;
+                }
+                let Some(card) = engine.state.instances.get(id) else { continue; };
+                if card.controller_seat != actor || !engine.card_requires_shadow_or_vorlon_marks(card)? {
+                    continue;
+                }
+                engine.remove_instance(id, ZoneName::Discard)?;
+                let text = format!("{} discards {}.", engine.name(actor), engine.def(engine.instance(id)?)?.name);
+                engine.log("public", &text, None)?;
+            }
+            Ok(())
+        })?;
+        self.begin_discard_sv_mark_cards(seat_index + 1, true, pending.question_source_id.as_deref())
+    }
+
     // ts: Engine.finishDiscardedConflict
     pub(super) fn finish_discarded_conflict(&mut self, option: &str, pending: &PendingChoice) -> EngineResult<()> {
         if option == "decline" {
@@ -2312,6 +2488,10 @@ impl Engine {
                 }
                 "discardOtherSupportingCharacterOfActorRace" => {
                     self.begin_purge_disloyal_discard(actor, source_id)?;
+                    return self.record_babylon_milestone();
+                }
+                "offerDiscardCardsRequiringShadowVorlonMarks" => {
+                    self.begin_discard_sv_mark_cards(0, false, Some(source_id))?;
                     return self.record_babylon_milestone();
                 }
                 _ => {}

@@ -1474,10 +1474,11 @@ impl Engine {
                 return Ok(false);
             }
         }
-        guard(
-            truthy(behavior.require_initiator_played_sv_mark_card_this_turn),
-            "initiatorPlayedSvMarkCardThisTurn",
-        )?;
+        if truthy(behavior.require_initiator_played_sv_mark_card_this_turn)
+            && !self.initiator_played_sv_mark_card_this_turn(&conflict.initiator_seat, &conflict.id)?
+        {
+            return Ok(false);
+        }
         // The targets of the card's own kind were found above, which also answers the later
         // repeats of `aftermathTargets`. Two cards ask for another kind.
         if truthy(behavior.target_all_controlled_characters) {

@@ -2151,6 +2151,7 @@ impl Engine {
                     | "well-publicized-media"
                     | "purge-disloyal-discard"
                     | "discard-target-group"
+                    | "discard-sv-mark-cards"
                     | "babylon4-offer"
                     | "babylon4-remove"
                     | "babylon4-add"
@@ -3057,6 +3058,9 @@ impl Engine {
             }
             Some("discard-target-group") => {
                 return self.finish_discard_target_controlled_group(&option, pending);
+            }
+            Some("discard-sv-mark-cards") => {
+                return self.finish_discard_sv_mark_cards(actor, option_ids, pending);
             }
             Some("sustain") => {
                 return self.finish_sustain(actor, pending, option_ids);
