@@ -689,7 +689,7 @@ impl Engine {
             let fixed = crate::model::js::min(irreversible, grant.amount as f64);
             irreversible -= fixed;
             if grant.amount as f64 > fixed {
-                grant.amount -= fixed as i64;
+                grant.amount -= super::helpers::safe_integer(fixed, "reactionCardPayment.fixed")?;
                 refundable.push(grant);
             }
         }

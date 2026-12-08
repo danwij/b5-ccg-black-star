@@ -112,7 +112,8 @@ impl Engine {
                 let Some(generation) = generation.filter(|g| g.fract() == 0.0 && g.abs() < 9.0e15) else {
                     return Err(EngineError::Rejected("That removal is not currently legal.".to_owned()));
                 };
-                self.discard_power_restriction(actor, &source, generation as i64)?;
+                let generation = super::helpers::safe_integer(generation, "discardPowerRestriction.generation")?;
+                self.discard_power_restriction(actor, &source, generation)?;
                 return Ok(None);
             }
             "submitChoice" => return self.submit_choice(actor, &command.args),

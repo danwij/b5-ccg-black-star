@@ -156,24 +156,23 @@ impl Engine {
         destination: Option<&str>,
         enhancement_host: Option<&str>,
     ) -> EngineResult<()> {
-        if let Some(card) = self.state.instances.get(instance_id) {
-            if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Observers)
-                && self.zone_seat(card) == actor && card.zone == ZoneName::Hand
-                && !card.continuity_observer_target.as_ref().is_some_and(|target| {
-                    target.agreed && target.generation == card.entry_generation
-                })
-            {
-                let options: Vec<_> = super::helpers::active_factions(&self.state)
-                    .filter(|seat| seat.seat_id != actor)
-                    .map(|seat| json!({"id":seat.seat_id,"label":self.name(&seat.seat_id)}))
-                    .collect();
-                if options.is_empty() {
-                    return rejected("Observers require another willing player.");
-                }
-                let mut resume = Map::new();
-                resume.insert("sponsorArgs".to_owned(), json!([actor, instance_id, destination, enhancement_host]));
-                return self.prompt_observer_consent(actor, instance_id, "observer-target", options, resume);
+        if let Some(card) = self.state.instances.get(instance_id)
+            && self.continuity_kind(card)? == Some(ContinuityCardPolicy::Observers)
+            && self.zone_seat(card) == actor && card.zone == ZoneName::Hand
+            && !card.continuity_observer_target.as_ref().is_some_and(|target| {
+                target.agreed && target.generation == card.entry_generation
+            })
+        {
+            let options: Vec<_> = super::helpers::active_factions(&self.state)
+                .filter(|seat| seat.seat_id != actor)
+                .map(|seat| json!({"id":seat.seat_id,"label":self.name(&seat.seat_id)}))
+                .collect();
+            if options.is_empty() {
+                return rejected("Observers require another willing player.");
             }
+            let mut resume = Map::new();
+            resume.insert("sponsorArgs".to_owned(), json!([actor, instance_id, destination, enhancement_host]));
+            return self.prompt_observer_consent(actor, instance_id, "observer-target", options, resume);
         }
         let resumed = json!([instance_id, destination, enhancement_host]).to_string();
         if self.prepare_dark_legacy(actor, instance_id, "sponsor", &resumed)? {

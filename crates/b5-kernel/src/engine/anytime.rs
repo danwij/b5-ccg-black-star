@@ -35,7 +35,7 @@ impl Engine {
             return Err(EngineError::Unsupported("discardPowerRestriction: Death of Culture"));
         }
         let enhancement = self.behavior(source)?.and_then(|b| b.enhancement.clone())
-            .ok_or_else(|| EngineError::Invariant("discardPowerRestriction: a listed source without enhancement"))?;
+            .ok_or(EngineError::Invariant("discardPowerRestriction: a listed source without enhancement"))?;
         let cost = if enhancement.remove_for_investment == Some(true) {
             source.sponsorship_investment.unwrap_or(0) as f64 + 1.0
         } else {
