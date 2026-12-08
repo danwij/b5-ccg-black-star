@@ -1779,7 +1779,12 @@ impl Engine {
             return Err(EngineError::Unsupported("copyEntryDroneStage"));
         }
         self.with_reaction_budget_read(&seat.seat_id, card, |engine| {
-            let seat = faction(&engine.state, &seat.seat_id)?;
+            // Only the stored seat carries the quote; a hypothetical seat (You Are Expendable) keeps its changes.
+            let seat = if std::ptr::eq(engine, self) || faction(&self.state, &seat.seat_id)? != seat {
+                seat
+            } else {
+                faction(&engine.state, &seat.seat_id)?
+            };
             engine.can_sponsor_with_budget_quote(seat, card, free_agenda, requirements_only)
         })
     }
