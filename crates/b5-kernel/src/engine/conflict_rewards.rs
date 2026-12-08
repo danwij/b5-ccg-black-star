@@ -105,7 +105,6 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "conflictBenefit" => "applyOps: conflictBenefit",
         "dealDamageEqualToWinMargin" => "applyOps: dealDamageEqualToWinMargin",
         "callVote" => "applyOps: callVote",
-        "stealInitiatorNonInfluenceBenefits" => "applyOps: stealInitiatorNonInfluenceBenefits",
         "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",
         "initiatorPowerBonusRotatingMedia" => "applyOps: initiatorPowerBonusRotatingMedia",
         _ => return EngineError::unsupported_named("applyOps: another reward op", op),
@@ -4095,6 +4094,7 @@ impl Engine {
             }
             "suppressTextUntilEot" => self.suppress_text(source_id, op, targets),
             "spotlightReplayAftermaths" => self.replay_crystal_aftermaths(actor, source_id),
+            "stealInitiatorNonInfluenceBenefits" => self.steal_initiator_non_influence_benefits(actor),
             "orderedDistinctTraitSearch" => self.fifty_credits_ordered_search(actor, source_id, op),
             "reverseEventPlay" => {
                 self.reverse_event_play(actor, targets.first().map(String::as_str), Some(source_id))

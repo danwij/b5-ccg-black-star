@@ -485,16 +485,65 @@ impl Engine {
         let Some(op) = self.operation(id).cloned() else {
             return Ok(());
         };
-        if self.reverse_entry(op, restoration)? {
+        if self.reverse_entry(op, restoration, None)? {
             self.mark_reversed(id)?;
         }
         Ok(())
     }
 
+    // ts: Engine.reverseBenefit(entry, grantToSeat): the benefit goes to `grant` (Stealing the Spotlight).
+    pub(super) fn steal_benefit(&mut self, id: &str, grant: &str) -> EngineResult<()> {
+        let Some(op) = self.operation(id).cloned() else {
+            return Ok(());
+        };
+        if self.reverse_entry(op, false, Some(grant))? {
+            self.mark_reversed(id)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.resolveStealInitiatorNonInfluenceBenefits
+    pub(super) fn steal_initiator_non_influence_benefits(&mut self, actor: &str) -> EngineResult<()> {
+        let conflict = self.current_resolving()?.or_else(|| {
+            self.state.conflicts.iter().find(|conflict| conflict.status == crate::model::ConflictStateStatus::Resolved)
+        }).ok_or_else(|| EngineError::Rejected("There is no resolving conflict.".to_owned()))?;
+        let (conflict_id, initiator) = (conflict.id.clone(), conflict.initiator_seat.clone());
+        let ids: Vec<String> = self.state.operations.iter().map(|op| op.id.clone()).collect();
+        let mut count = 0;
+        for id in ids {
+            let Some(op) = self.operation(&id) else { continue };
+            // ts: Engine.isInfluenceBenefitKind
+            let influence = matches!(
+                op.kind,
+                OperationKind::GainInfluence | OperationKind::LoseInfluence | OperationKind::BabylonInfluence
+                    | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence
+            );
+            // ts: Engine.benefitBelongsToConflict
+            let belongs = op.conflict_id.as_deref() == Some(conflict_id.as_str())
+                || op.aftermath_play_id.as_ref().is_some_and(|play_id| {
+                    self.state.aftermath_plays.iter().any(|play| &play.id == play_id && play.conflict_id == conflict_id)
+                });
+            if op.reversed || !op.reversible || op.reaction_faction_ready_skip.is_some() || influence
+                || op.seat_id != initiator || !belongs
+            {
+                continue;
+            }
+            self.steal_benefit(&id, actor)?;
+            count += 1;
+        }
+        let name = self.name(actor);
+        let message = if count > 0 {
+            format!("{name} steals {count} non-influence benefit(s) from the initiator.")
+        } else {
+            format!("{name} finds no non-influence benefits to steal.")
+        };
+        self.log("public", &message, None)
+    }
+
     /// reverseBenefit on a record that is not in the state (a case passes one inline): TypeScript sets
     /// `reversed` on that object only, so no stored operation is marked.
     pub(super) fn reverse_detached_benefit(&mut self, op: OperationRecord) -> EngineResult<()> {
-        self.reverse_entry(op, false).map(|_| ())
+        self.reverse_entry(op, false, None).map(|_| ())
     }
 
     /// Returns whether the operation is now reversed.
@@ -502,9 +551,23 @@ impl Engine {
         clippy::wildcard_enum_match_arm,
         reason = "every other kind is refused"
     )]
-    fn reverse_entry(&mut self, op: OperationRecord, restoration: bool) -> EngineResult<bool> {
+    fn reverse_entry(&mut self, op: OperationRecord, restoration: bool, grant: Option<&str>) -> EngineResult<bool> {
         if op.reversed || !op.reversible {
             return Ok(false);
+        }
+        if grant.is_some()
+            && (op.reaction_attachment.is_some()
+                || matches!(
+                    op.kind,
+                    OperationKind::ProlongedTalks | OperationKind::AgendaVictoryStandard | OperationKind::TimeJumpPermission
+                        | OperationKind::LateConflictPresident
+                        | OperationKind::PoliticsUnrest | OperationKind::PoliticsRefuge | OperationKind::ReadyLock
+                        | OperationKind::CopyAgendaEntry | OperationKind::MajorVictory | OperationKind::ContextualMarkGrant
+                ))
+        {
+            let kind = serde_json::to_value(op.kind).ok();
+            let kind = kind.as_ref().and_then(Value::as_str).unwrap_or("unknown");
+            return Err(EngineError::unsupported_named("reverseBenefit: a stolen benefit", kind));
         }
         if op.kind == OperationKind::ReadyAction && let Some(receipt) = op.ready_receipt.as_ref() {
             self.reverse_ready_action(receipt)?;
@@ -728,6 +791,9 @@ impl Engine {
             }
             OperationKind::PowerBonus => {
                 self.faction_mut(&op.seat_id)?.power_bonus -= op.amount;
+                if let Some(grant) = grant {
+                    self.faction_mut(grant)?.power_bonus += op.amount;
+                }
             }
             OperationKind::MarkGrant if op.mark.is_some() && target.is_some() => {
                 let mark = op.mark.ok_or(EngineError::Invariant("a mark grant"))?;
@@ -744,6 +810,29 @@ impl Engine {
                         }));
                         let held = purged.get(mark).unwrap_or(0);
                         set_mark(purged, mark, (held - printed).max(0));
+                    }
+                }
+                if let Some(grant) = grant {
+                    let ambassador = self.ambassador_card(faction(&self.state, grant)?).map(|card| card.id.clone());
+                    let dest = match ambassador {
+                        Some(id) => Some(id),
+                        None => {
+                            let mut found = None;
+                            for card in super::helpers::controlled(&self.state.instances, grant) {
+                                if self.def(card)?.primary_type == crate::model::CardType::Character {
+                                    found = Some(card.id.clone());
+                                    break;
+                                }
+                            }
+                            found
+                        }
+                    };
+                    if let Some(dest) = dest {
+                        let source = op.source_instance_id.as_deref()
+                            .filter(|source| self.state.instances.contains_key(*source))
+                            .unwrap_or(&dest).to_owned();
+                        let add = super::helpers::literal(json!({"op": "addMark", "mark": mark, "amount": op.amount}))?;
+                        self.apply_ops(grant, &source, &[add], &[dest])?;
                     }
                 }
             }
@@ -767,6 +856,20 @@ impl Engine {
                         card.continuous.remove(index);
                     }
                 }
+                if let Some(grant) = grant
+                    && let Some(dest) = self.ambassador_card(faction(&self.state, grant)?).map(|card| card.id.clone())
+                    && let Some(ability) = op.ability
+                {
+                    let modifier = crate::model::ContinuousMod {
+                        assistant_printed_extra: None, card_action_id: None, after_modifiers: op.after_modifiers,
+                        family: None, requires_existing_psi: None, sustain_action_id: None, source_generation: None,
+                        ability, amount: op.amount,
+                        until: op.until.unwrap_or(crate::model::ContinuousModUntil::EndOfTurn),
+                        source_id: op.source_instance_id.clone().unwrap_or_else(|| dest.clone()),
+                        creates_psi: op.creates_psi == Some(true), per_mark: None, per_mark_amount: None,
+                    };
+                    self.instance_mut(&dest)?.continuous.push(modifier);
+                }
             }
             OperationKind::PrintedAbility if op.ability.is_some() && target.is_some() => {
                 let ability = op.ability.ok_or(EngineError::Invariant("an ability"))?;
@@ -783,6 +886,19 @@ impl Engine {
                         AbilityName::Leadership => &mut delta.leadership,
                     };
                     *slot = Some(slot.unwrap_or(0) - op.amount);
+                }
+                if let Some(grant) = grant
+                    && let Some(dest) = self.ambassador_card(faction(&self.state, grant)?).map(|card| card.id.clone())
+                {
+                    let delta = &mut self.instance_mut(&dest)?.printed_delta;
+                    let slot = match ability {
+                        AbilityName::Diplomacy => &mut delta.diplomacy,
+                        AbilityName::Intrigue => &mut delta.intrigue,
+                        AbilityName::Military => &mut delta.military,
+                        AbilityName::Psi => &mut delta.psi,
+                        AbilityName::Leadership => &mut delta.leadership,
+                    };
+                    *slot = Some(slot.unwrap_or(0) + op.amount);
                 }
             }
             OperationKind::ScheduledInfluence => {
@@ -1240,7 +1356,7 @@ impl Engine {
                 }
             }
             _ => {
-                if !self.reverse_benefit_record(&op)? {
+                if !self.reverse_benefit_record(&op, grant)? {
                     let kind = serde_json::to_value(op.kind).ok();
                     let kind = kind.as_ref().and_then(Value::as_str).unwrap_or("unknown");
                     return Err(EngineError::unsupported_named("reverseBenefit: another operation", kind));
@@ -1419,13 +1535,13 @@ impl Engine {
 
     // ts: Engine.reverseBenefit, the record kinds that cancel or remove one rule or grant
     /// Returns false for a kind this port does not translate.
-    fn reverse_benefit_record(&mut self, op: &OperationRecord) -> EngineResult<bool> {
+    fn reverse_benefit_record(&mut self, op: &OperationRecord, grant: Option<&str>) -> EngineResult<bool> {
         use crate::model::{ActionBans, CommitmentRole, ConflictStateStatus, DeckOrHand, JsNumber};
         let turn = self.state.turn;
         let rule = op.rule_effect_id.as_deref();
         let target = op.target_instance_id.as_deref().unwrap_or("");
         let same_entry = |card: &CardInstance| op.target_entry_generation == Some(card.entry_generation);
-        if self.reverse_control_benefit(op, None)? {
+        if self.reverse_control_benefit(op, grant)? {
             return Ok(true);
         }
         match op.kind {
@@ -1857,8 +1973,44 @@ impl Engine {
                     self.in_play(source) && same_entry(source) && source.controller_seat == op.seat_id
                         && source.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
                 }) {
-                    guard(op.late_aftermath_transfer.is_some(), "reverseBenefit: a transferred late conflict aftermath")?;
-                    self.remove_instance(target, ZoneName::Discard)?;
+                    let legitimacy = self.late_conflict_kind_of(self.instance(target)?)?
+                        == Some(crate::model::ConflictBehaviorLateConflictKind::Legitimacy);
+                    if let Some(grant) = grant {
+                        let source = self.instance_mut(target)?;
+                        let ballot = source.designated_player.clone();
+                        if legitimacy {
+                            source.designated_player = Some(Box::new(crate::model::GenerationSeatId {
+                                generation: source.entry_generation, seat_id: grant.to_owned(),
+                            }));
+                        }
+                        source.controller_seat = grant.to_owned();
+                        let generation = source.entry_generation;
+                        let mut transfer = json!({"controller": op.seat_id, "operationId": op.id});
+                        if let (Some(fields), Some(ballot)) = (transfer.as_object_mut(), ballot) {
+                            fields.insert("ballotController".into(), json!(ballot));
+                        }
+                        let mut record = json!({
+                            "kind": "lateConflictAftermath", "seatId": grant, "amount": 1,
+                            "targetInstanceId": target, "targetEntryGeneration": generation,
+                        });
+                        if let Some(fields) = record.as_object_mut() {
+                            if let Some(conflict) = op.conflict_id.as_ref() {
+                                fields.insert("conflictId".into(), json!(conflict));
+                            }
+                            fields.insert("lateAftermathTransfer".into(), transfer);
+                        }
+                        self.record_benefit(record)?;
+                    } else if let Some(transfer) = op.late_aftermath_transfer.as_ref() {
+                        let source = self.instance_mut(target)?;
+                        source.controller_seat.clone_from(&transfer.controller);
+                        if legitimacy {
+                            source.designated_player = transfer.ballot_controller.clone().map(Box::new);
+                        }
+                        let original = transfer.operation_id.clone();
+                        self.restore_operation(&original);
+                    } else {
+                        self.remove_instance(target, ZoneName::Discard)?;
+                    }
                 }
             }
             OperationKind::LoyaltyContest => {
