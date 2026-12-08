@@ -1037,7 +1037,11 @@ impl Engine {
         {
             return Ok(None);
         }
-        guard(event.combat_search_policy.is_some(), "finishPlay: a combat search")?;
+        if event.combat_search_policy == Some(crate::model::CombatSearchPolicy::ShotDark)
+            && !self.instance(card_id)?.combat_search_plan.as_ref().and_then(|plan| plan.shot.as_ref()).is_some_and(|shot| set(shot.paid))
+        {
+            return Err(EngineError::unsupported_named("finishPlay: a combat search", "combatSearchShotCosts"));
+        }
         if let Some(kind) = event.entry_policy_event
             && self.prepare_entry_policy_event(actor, card_id, kind)?
         {
@@ -1609,6 +1613,9 @@ impl Engine {
             )?;
             return Ok(None);
         }
+        if event.choose_influence == Some(EventBehaviorChooseInfluence::FirstOne) {
+            self.combat_search_prepare_first_one(actor, card_id, variable.unwrap_or_default())?;
+        }
         if let Some(mode) = event.choose_influence {
             self.chosen_influence_checks(
                 actor,
@@ -1913,6 +1920,57 @@ impl Engine {
             .current_ability(card, &definition, AbilityName::Intrigue)
     }
 
+    // ts: Engine.combatSearchPrepareFirstOne
+    fn combat_search_prepare_first_one(&mut self, actor: &str, card_id: &str, amount: f64) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
+        // ts: Engine.combatSearchFirstOneReady
+        if !(self.state.shadow_war
+            && self.faction_mark_total(seat, MarkName::Shadow)? == 0.0
+            && self.faction_mark_total(seat, MarkName::Vorlon)? == 0.0)
+        {
+            return rejected("First One Involvement requires the Shadow War and no elder marks.");
+        }
+        let generation = self.instance(card_id)?.entry_generation;
+        let count = whole(amount, "First One Involvement allocations")?;
+        let mut rows: Vec<Value> = Vec::new();
+        for n in 0..count {
+            let options = self.combat_search_first_one_options(actor, card_id)?;
+            if options.is_empty() {
+                return rejected("No legal allocation remains.");
+            }
+            let keys: Vec<Value> = options.iter().map(|(id, generation, kind, _)| json!([id, generation, kind])).collect();
+            let labels = options.iter().enumerate().map(|(index, (.., label))| json!({"id": index.to_string(), "label": label})).collect();
+            let parts = vec![json!(generation), json!(count), json!(n), Value::Array(rows.clone()), Value::Array(keys)];
+            let key = self.continuity_rule_decision(actor, card_id, "combat-first-one", parts, labels, false)?;
+            // ts: `options[Number(key)]`
+            let Some((id, row_generation, kind, _)) = key.as_deref().and_then(|key| key.parse::<usize>().ok()).and_then(|index| options.get(index)) else {
+                return rejected("Choose a legal allocation.");
+            };
+            let kind = json!(kind);
+            match rows.iter_mut().find(|row| row["id"] == json!(id) && row["kind"] == kind && row["generation"] == json!(row_generation)) {
+                Some(row) => row["amount"] = json!(row["amount"].as_i64().unwrap_or_default() + 1),
+                None => rows.push(json!({"id": id, "generation": row_generation, "kind": kind, "amount": 1})),
+            }
+        }
+        let mut targets = Vec::new();
+        for row in &rows {
+            let id = if row["kind"] == "fleet" {
+                row["id"].as_str().map(str::to_owned)
+            } else {
+                self.state.conflicts.iter().find(|conflict| row["id"] == json!(conflict.id)).and_then(|conflict| conflict.card_instance_id.clone())
+            };
+            if let Some(id) = id {
+                targets.push(json!({"id": id, "generation": self.instance(&id)?.entry_generation}));
+            }
+        }
+        let plan = literal(json!({"generation": generation, "amount": count, "allocations": rows}))?;
+        let targets = literal(Value::Array(targets))?;
+        let source = self.instance_mut(card_id)?;
+        source.combat_search_plan = Some(plan);
+        source.event_treatment_targets = Some(targets);
+        Ok(())
+    }
+
     /// The checks of `finishPlay` on a chosen influence amount.
     fn chosen_influence_checks(
         &self,
@@ -1927,7 +1985,8 @@ impl Engine {
         guard_named(
 (!matches!(
                 mode.as_str(),
-                "fireball"
+                "first-one"
+                    | "fireball"
                     | "military-strength"
                     | "next-turn-investment"
                     | "aid-shadow"
@@ -3124,8 +3183,7 @@ impl Engine {
         guard_named(
 (matches!(
                 mode.as_str(),
-                "first-one"
-                    | "retributive"
+                "retributive"
             )).then_some(mode.as_str()),
 "finishPlay: a chosen influence",
         )?;
@@ -3137,7 +3195,9 @@ impl Engine {
             "draw-return" | "reveal-agendas" => self.deck(actor).len() as f64,
             _ => f64::INFINITY,
         };
-        let maximum = if mode == "restore-services" {
+        let maximum = if mode == "first-one" && self.combat_search_first_one_options(actor, card_id)?.is_empty() {
+            0.0
+        } else if mode == "restore-services" {
             js::min(seat.applied_influence as f64, self.effective_babylon_influence()?.0).floor()
         } else {
             let spendable = (self.payment_spendable(seat)? - influence_paid).floor();
@@ -3147,6 +3207,7 @@ impl Engine {
         let mut options = Vec::new();
         for amount in 0..=maximum {
             let label = match mode.as_str() {
+                "first-one" => format!("Apply {amount} influence and allocate {amount} effects"),
                 "restore-services" => {
                     format!("Restore {amount} influence for promotion or fleet repair")
                 }
