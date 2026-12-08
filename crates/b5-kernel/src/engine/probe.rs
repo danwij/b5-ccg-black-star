@@ -4152,11 +4152,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "eventHostProtected" => {
             let target: Option<String> = arguments.parsed(1)?;
             let kind: Option<String> = arguments.parsed(2)?;
+            let event_name: Option<String> = if args.len() > 3 { arguments.parsed(3)? } else { None };
             json(engine.event_host_protected(
                 arguments.text(0)?,
                 target.as_deref(),
                 kind.as_deref(),
-                None,
+                event_name.as_deref(),
             )?)
         }
         "eventInfluenceCost" => {
