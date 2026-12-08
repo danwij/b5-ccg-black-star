@@ -2898,7 +2898,7 @@ impl Engine {
                 return self.answer_telepathic_scan(actor, pending, &option);
             }
             Some("ready-action-cost") => {
-                return self.answer_hunted_ready_cost(actor, pending, &option);
+                return self.answer_ready_action_cost(actor, pending, &option);
             }
             Some("event-chosen-influence") => {
                 return self.finish_event_chosen_influence(actor, &option, pending);

@@ -129,7 +129,6 @@ impl Engine {
     }
 
     // ts: Engine.beginReadyAction and Engine.finishReadyAction
-    /// The fixed Hunted cost has an ordinary controller-paid choice.
     pub(crate) fn begin_ready_action(
         &mut self,
         actor: &str,
@@ -143,7 +142,7 @@ impl Engine {
         }
         let generation = target.entry_generation;
         let rotation = target.rotation_sequence;
-        let cost = self.hunted_ready_cost(target)?;
+        let cost = self.host_ready_influence_cost(target)?;
         let controller = target.controller_seat.clone();
         let name = self.def(target)?.name.clone();
         let serial = self.state.next_serial;
@@ -197,46 +196,12 @@ impl Engine {
         Ok(())
     }
 
-    pub(super) fn hunted_ready_cost(&self, target: &CardInstance) -> EngineResult<f64> {
-        if self.reader().has_active_group_suppression(target) {
-            return Err(EngineError::Unsupported("hostReadyInfluenceCost: group suppression"));
-        }
-        let mut cost = 0.0;
-        for attached in self.reader().attached_cards(&target.id) {
-            if attached.attached_to.as_deref() != Some(target.id.as_str()) {
-                continue;
-            }
-            let Some(behavior) = self.behavior(attached)? else {
-                continue;
-            };
-            if behavior.enhancement.as_ref().is_some_and(|e| e.host_ready_round_cost.is_some())
-                || behavior.aftermath.as_ref().is_some_and(|a| {
-                    a.recovery_constraint == Some(crate::model::AftermathBehaviorRecoveryConstraint::Fame)
-                        || a.host_ready_double_printed_cost_and_discard == Some(true)
-                        || a.host_ready_influence_cost.is_some() && behavior.id != "aftermath.hunted"
-                })
-            {
-                return Err(EngineError::Unsupported("finishReady: a ready cost"));
-            }
-            if behavior.id == "aftermath.hunted" && !attached.neutralized
-                && matches!(attached.zone, ZoneName::Support | ZoneName::InnerCircle)
-            {
-                cost += behavior.aftermath.as_ref().and_then(|a| a.host_ready_influence_cost)
-                    .map_or(0.0, |amount| amount.0);
-            }
-        }
-        Ok(cost)
-    }
-
-    pub(super) fn answer_hunted_ready_cost(
+    pub(super) fn answer_ready_action_cost(
         &mut self, actor: &str, pending: &crate::model::PendingChoice, option: &str,
     ) -> EngineResult<()> {
         let resume = &pending.resume;
         let psi = resume.get("monitoredPsi").is_some_and(|flag| flag.as_bool() == Some(true));
         let getaway = resume.get("responseGetaway");
-        if !psi && getaway.is_none() && self.state.event_ready_queue.is_some() {
-            return Err(EngineError::Unsupported("ready-action-cost: a nested ready effect"));
-        }
         let changed = || EngineError::Rejected("That ready-cost choice changed.".to_owned());
         let index = self.state.operations.iter().position(|op| {
             resume.get("operationId").and_then(Value::as_str) == Some(op.id.as_str())
@@ -257,7 +222,7 @@ impl Engine {
             return Err(changed());
         }
         if option == "pay" {
-            let cost = self.hunted_ready_cost(target)?;
+            let cost = self.host_ready_influence_cost(target)?;
             if resume.get("cost").and_then(Value::as_f64) != Some(cost) {
                 return rejected("That ready cost changed.");
             }
@@ -275,6 +240,10 @@ impl Engine {
         }
         if let Some(getaway) = getaway.filter(|_| !psi) {
             return self.finish_card_effect_choice(actor, "leave", &literal(getaway.clone())?);
+        }
+        if let Some(queue) = self.state.event_ready_queue.as_ref() {
+            let actor = queue.actor.clone();
+            return self.after_action(&actor, true);
         }
         Ok(())
     }

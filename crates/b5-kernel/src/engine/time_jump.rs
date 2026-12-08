@@ -1,10 +1,10 @@
 //! Time Jump: the next-turn forecast of a discarded conflict, the target prompt of the
-//! declaration and its answer. A card that must pay to ready is not translated, so the
-//! forecast's optional paid readies are never tried.
+//! declaration and its answer.
 
 use super::{
     Engine,
     error::{EngineError, EngineResult},
+    helpers::faction,
 };
 use crate::model::{
     CardType, ConflictStateStatus, DeferredPoliticalRulesKind, FactionStateScheduledInfluence,
@@ -46,7 +46,6 @@ impl Engine {
         };
         if !card.rotated
             || !self.in_play(card)
-            || card.neutralized
             || self.reaction_card_ready_skip(card)
             || card
                 .ready_skips
@@ -57,17 +56,19 @@ impl Engine {
         {
             return Ok(false);
         }
-        // A card that passes has no ready cost, so nothing is paid and no paid-ready aftermath
-        // is discarded.
-        self.ready_cost_guard(card)?;
         let generation = card.entry_generation;
         let sustained = card.sustained_ability.is_some();
-        let card = self
-            .state
-            .instances
-            .get_mut(card_id)
-            .ok_or(EngineError::Invariant("a readied card is missing"))?;
-        card.rotated = false;
+        let controller = card.controller_seat.clone();
+        let cost = self.host_ready_influence_cost(card)?;
+        if !cost.is_finite()
+            || cost > self.payment_spendable(faction(&self.state, &controller)?)?
+            || cost > 0.0 && self.pay_influence(&controller, cost)?.is_some()
+        {
+            return Ok(false);
+        }
+        self.instance_mut(card_id)?.rotated = false;
+        self.discard_paid_ready_aftermaths(card_id)?;
+        let card = self.instance_mut(card_id)?;
         card.leader_of = None;
         card.additional_leader_of = None;
         card.sustain_leadership = false;
@@ -92,9 +93,7 @@ impl Engine {
         for _ in 0..ids.len() {
             let mut changed = false;
             for id in &ids {
-                // `hostReadyInfluenceCost(card) === 0` holds for every card the next call
-                // accepts; it guards the others.
-                if self.time_jump_forecast_ready_card(id)? {
+                if self.host_ready_influence_cost(self.instance(id)?)? == 0.0 && self.time_jump_forecast_ready_card(id)? {
                     changed = true;
                 }
             }
@@ -155,7 +154,8 @@ impl Engine {
             }
             world.time_jump_forecast_free_readies()?;
         }
-        // Each paid ready is tried separately; a card with a ready cost is not translated.
+        // One rotated initiator or sponsor can need a paid ready, so each is tried separately.
+        let mut branches = vec![None];
         if !skipped {
             for card in world.state.instances.values() {
                 if card.controller_seat == actor
@@ -169,11 +169,33 @@ impl Engine {
                         .flatten()
                         .any(|skip| skip.generation == card.entry_generation && skip.turn == turn)
                     && !world.host_readying_blocked(card)?
+                    && world.host_ready_influence_cost(card)? > 0.0
                 {
-                    world.ready_cost_guard(card)?;
+                    branches.push(Some(card.id.clone()));
                 }
             }
         }
+        let last = branches.len() - 1;
+        let mut ready = Some(world);
+        for (index, paid) in branches.into_iter().enumerate() {
+            let world = if index == last { ready.take() } else { ready.clone() };
+            let mut world = world.ok_or(EngineError::Invariant("the forecast's ready state"))?;
+            if let Some(paid) = paid {
+                if !world.time_jump_forecast_ready_card(&paid)? {
+                    continue;
+                }
+                world.time_jump_forecast_free_readies()?;
+            }
+            if world.time_jump_forecast_branch(actor, card_id, generation)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// One readiness branch of the forecast, on its own copy of the match.
+    fn time_jump_forecast_branch(mut self, actor: &str, card_id: &str, generation: i64) -> EngineResult<bool> {
+        let world = &mut self;
         world.state.phase = PhaseName::Conflict;
         let seat = world
             .state

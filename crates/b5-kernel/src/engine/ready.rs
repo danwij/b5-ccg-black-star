@@ -2207,35 +2207,6 @@ impl Engine {
     }
 
     // ts: Engine.hostReadyInfluenceCost
-    /// A card that must pay to ready, or is discarded for doing so, is not translated.
-    pub(crate) fn ready_cost_guard(&self, card: &CardInstance) -> EngineResult<()> {
-        guard(
-            self.reader().has_active_group_suppression(card),
-            "hostReadyInfluenceCost: group suppression",
-        )?;
-        for attached in self.reader().attached_cards(&card.id) {
-            if attached.attached_to.as_deref() != Some(card.id.as_str()) {
-                continue;
-            }
-            guard(
-                self.behavior(attached)?.is_some_and(|b| {
-                    b.aftermath.as_ref().is_some_and(|a| {
-                        a.host_ready_influence_cost.is_some()
-                            || a.recovery_constraint
-                                == Some(AftermathBehaviorRecoveryConstraint::Fame)
-                            || a.host_ready_double_printed_cost_and_discard == Some(true)
-                    }) || b
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.host_ready_round_cost.is_some())
-                }),
-                "finishReady: a ready cost",
-            )?;
-        }
-        Ok(())
-    }
-
-    // ts: Engine.hostReadyInfluenceCost
     /// Quotes the live Fame and host Ready fees supported by the native cost readers.
     pub(crate) fn host_ready_influence_cost(&self, card: &CardInstance) -> EngineResult<f64> {
         let ready_phase = self.state.phase == PhaseName::Ready;

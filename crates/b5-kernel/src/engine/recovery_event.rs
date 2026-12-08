@@ -190,7 +190,7 @@ impl Engine {
                         && matches!(action.key.as_str(), "sponsor" | "promote")
                 })
                 && self.ready_target_legal(actor, &spec, card)?
-                && self.event_influence_cost(actor, source, None)? + self.hunted_ready_cost(card)?
+                && self.event_influence_cost(actor, source, None)? + self.host_ready_influence_cost(card)?
                     <= self.actor_spendable(actor)?
                 && !self.event_host_protected(actor, Some(&card.id), Some("any-in-play"), None)?
             {
@@ -252,8 +252,8 @@ impl Engine {
             if saved.generation != generation || !plans.contains(&saved.plan) {
                 return rejected("That recovery selection changed.");
             }
-            if saved.plan.mode != "ready" || self.hunted_ready_cost(self.instance(&saved.plan.target_id)?)? > 0.0 {
-                return Err(EngineError::Unsupported("Not Dead Yet: an aftermath or paid ready"));
+            if saved.plan.mode != "ready" {
+                return Err(EngineError::Unsupported("Not Dead Yet: an aftermath"));
             }
             let saved = self.instance_mut(source_id)?.recovery_event_choice.as_mut()
                 .ok_or(EngineError::Invariant("Not Dead Yet: recovery plan"))?;
@@ -333,9 +333,6 @@ impl Engine {
                 || !self.ready_target_legal(&actor, &spec, target)?
             {
                 continue;
-            }
-            if self.hunted_ready_cost(target)? > 0.0 {
-                return Err(EngineError::Unsupported("continueEventReadies: a paid ready"));
             }
             let play = self.state.event_plays.iter().rev().find(|play| {
                 play.source_instance_id.as_deref() == Some(source_id.as_str())
