@@ -928,7 +928,7 @@ impl Engine {
     }
 
     // ts: Engine.storedConflictForbidden
-    fn stored_conflict_forbidden(
+    pub(super) fn stored_conflict_forbidden(
         &self,
         actor: &str,
         definition: &CardDefinition,

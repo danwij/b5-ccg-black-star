@@ -17,14 +17,6 @@ use crate::model::{IdentityClass,
 };
 use serde_json::{Map, Value, json};
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
 }
@@ -789,8 +781,6 @@ impl Engine {
                         }
                     }
                 }
-                guard(!departing.is_empty() && self.instance(id)?.definition_id != "owner:1732",
-                    "enterPlay: a replaced location")?;
                 for (other, actor, identity) in departing {
                     if replaced.discard_controller_hand {
                         let hand: Vec<_> = self.hand(&actor)?.into_iter().filter(|held| held.id != id)
@@ -844,16 +834,9 @@ impl Engine {
             self.prompt_keep_ability(id, controller)?;
         }
         self.continuity_entry(id)?;
-        let card = self
-            .state
-            .instances
-            .get(id)
-            .ok_or(EngineError::Invariant("enterPlay: the card"))?;
-        guard(
-            enhancement.is_some_and(|e| e.permanent_host_marks_on_entry.is_some())
-                && card.attached_to.is_some(),
-            "enterPlay: host marks",
-        )?;
+        if let Some(marks) = enhancement.and_then(|e| e.permanent_host_marks_on_entry.as_ref()) {
+            self.grant_entry_host_marks(id, controller, marks)?;
+        }
         if sponsored
             && b.and_then(|b| js_name(&b.final_event_copy_kind)).as_deref() == Some("premonition")
         {
@@ -901,7 +884,6 @@ impl Engine {
             && sponsor_id == faction(&self.state, controller)?.ambassador_instance_id.as_deref()
         {
             let card = self.instance(id)?;
-            guard(card.definition_id != "owner:439", "enterPlay: an ambassador sponsor promotion")?;
             if !self.host_text_blanked(card)? && card.zone == ZoneName::Support
                 && !self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotPromote)?
             {
@@ -914,7 +896,7 @@ impl Engine {
             self.complete_character_entry(id, controller, b)?;
         }
         if sponsored && primary == CardType::Character {
-            self.sponsored_race_loss_guard(id)?;
+            self.sponsored_race_losses(id)?;
         }
         if let Some(names) = character.and_then(|character| character.discard_named_and_ban_on_entry.as_ref()) {
             let names: Vec<_> = names.iter().map(|name| name.to_lowercase()).collect();
@@ -1343,28 +1325,59 @@ impl Engine {
         Ok(())
     }
 
-    /// `lossPerSponsoredRace`: a source that weakens itself when a race is sponsored.
-    fn sponsored_race_loss_guard(&self, id: &str) -> EngineResult<()> {
-        let card = self
-            .state
-            .instances
-            .get(id)
-            .ok_or(EngineError::Invariant("enterPlay: the card"))?;
-        for source in self.state.instances.values() {
-            let behavior = self.behavior(source)?;
-            let Some(loss) = behavior
-                .as_ref()
-                .and_then(|b| b.character.as_ref())
-                .and_then(|c| c.loss_per_sponsored_race.as_ref())
+    // ts: Engine.enterPlay, `permanentHostMarksOnEntry`
+    fn grant_entry_host_marks(
+        &mut self, id: &str, controller: &str, marks: &crate::model::PublicCardMarks,
+    ) -> EngineResult<()> {
+        let card = self.instance_mut(id)?;
+        let generation = card.entry_generation;
+        let Some(host) = card.attached_to.clone().filter(|host| !host.is_empty()) else {
+            return Ok(());
+        };
+        let counters = card.effect_counters.get_or_insert_default();
+        if counters.get("hostMarksEntry") == Some(&generation) {
+            return Ok(());
+        }
+        counters.insert("hostMarksEntry".to_owned(), generation)?;
+        for (mark, amount) in [
+            ("conspiracy", marks.conspiracy), ("destiny", marks.destiny), ("doom", marks.doom),
+            ("strife", marks.strife), ("shadow", marks.shadow), ("vorlon", marks.vorlon),
+        ] {
+            if let Some(amount) = amount.filter(|amount| *amount != 0) {
+                let op = literal(json!({"op": "addMark", "mark": mark, "amount": amount}))?;
+                self.apply_ops(controller, id, &[op], std::slice::from_ref(&host))?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.enterPlay, `lossPerSponsoredRace`: a source that weakens itself when a race is sponsored
+    fn sponsored_race_losses(&mut self, id: &str) -> EngineResult<()> {
+        let recording = std::mem::replace(&mut self.context.recording_event_effects, false);
+        let result = self.apply_sponsored_race_losses(id);
+        self.context.recording_event_effects = recording;
+        result
+    }
+
+    fn apply_sponsored_race_losses(&mut self, id: &str) -> EngineResult<()> {
+        for source_id in self.instance_ids() {
+            let source = self.instance(&source_id)?;
+            let Some(loss) = self.behavior(source)?
+                .and_then(|behavior| behavior.character.as_ref()?.loss_per_sponsored_race.clone())
             else {
                 continue;
             };
-            guard(
-                self.in_play(source)
-                    && !self.host_text_blanked(source)?
-                    && self.loyal_to(card, Some(&loss.race))?,
-                "enterPlay: a loss per sponsored race",
-            )?;
+            if !self.in_play(source)
+                || self.host_text_blanked(source)?
+                || !self.loyal_to(self.instance(id)?, Some(&loss.race))?
+            {
+                continue;
+            }
+            let controller = source.controller_seat.clone();
+            let op = literal(json!({
+                "op": "continuousAbility", "ability": loss.ability, "amount": crate::model::JsNumber(-loss.amount.0), "until": "permanent",
+            }))?;
+            self.apply_ops(&controller, &source_id, &[op], std::slice::from_ref(&source_id))?;
         }
         Ok(())
     }

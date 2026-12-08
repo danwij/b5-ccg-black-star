@@ -268,11 +268,8 @@ impl Engine {
             return rejected("That agenda is no longer a legal search choice.");
         }
         self.enter_play_sponsored(id, ZoneName::Agenda, actor, actor, None)?;
+        self.give_granted_marks(actor, id)?;
         let card = self.instance(id)?;
-        let marks = &self.def(card)?.marks_granted;
-        if marks.shadow.unwrap_or(0) != 0 || marks.vorlon.unwrap_or(0) != 0 {
-            return Err(EngineError::Unsupported("giveMarks"));
-        }
         let binding = literal(json!({"seatId": actor, "agendaId": id, "generation": card.entry_generation}))?;
         self.state.influence_only_agenda_bindings.get_or_insert_default().push(binding);
         self.shuffle_owned_deck(actor, "find-focus")?;

@@ -124,6 +124,119 @@ impl Engine {
         self.log("public", &format!("{} rotates {name} (At a Standstill).", self.name(actor)), None)
     }
 
+    // ts: Engine.controlConverted("alien")
+    /// The Alien Takeover aftermaths in play.
+    pub(super) fn alien_takeovers(&self) -> EngineResult<Vec<&CardInstance>> {
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            let alien = self.behavior(source)?.is_some_and(|behavior| {
+                behavior.aftermath.as_ref().is_some_and(|aftermath| {
+                    aftermath.conflict_control == Some(crate::model::AftermathBehaviorConflictControl::Alien)
+                })
+            });
+            if !alien || !self.in_play(source) || source.face_down || self.host_text_blanked(source)? {
+                continue;
+            }
+            let aftermath = match source.converted_card_type {
+                Some(kind) => kind == EnhancementOrContingencyOrAftermath::Aftermath,
+                None => self.def(source)?.primary_type == CardType::Aftermath,
+            };
+            if aftermath {
+                sources.push(source);
+            }
+        }
+        Ok(sources)
+    }
+
+    /// The factions an Alien Takeover conflict of `actor` may target.
+    fn alien_targets(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let mut targets = Vec::new();
+        for target in active_factions(&self.state) {
+            if target.seat_id != actor
+                && self.isa_declaration_allowed(
+                    actor, "leadership", "conflict.alien-takeover", Some(&target.seat_id), None,
+                )?
+            {
+                targets.push(target.seat_id.clone());
+            }
+        }
+        Ok(targets)
+    }
+
+    // ts: Engine.alienDeclarations
+    pub(super) fn alien_declarations(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let mut options = Vec::new();
+        let seat = faction(&self.state, actor)?;
+        if self.state.phase != PhaseName::Conflict
+            || seat.conflict_declared
+            || self.no_conflicts_rule()
+            || self.only_initiator_blocks(actor)
+            || !self.agenda_victory_standstill_allowed(actor)?
+        {
+            return Ok(options);
+        }
+        for source in self.alien_takeovers()? {
+            if source.enhanced_faction_seat.as_deref() != Some(actor)
+                || source.rotated
+                || source.neutralized
+                || self.stored_conflict_forbidden(actor, &*self.def(source)?)?
+                || self.action_banned(source, "alien-declare")?
+                || !self.can_rotate_card_for_cost(source)?
+                || self.payment_spendable(seat)? < self.host_rotate_influence_cost(source)?
+                || self.alien_targets(actor)?.is_empty()
+            {
+                continue;
+            }
+            options.push(json!({
+                "id": format!("alien-declare:{}:{}", source.id, source.entry_generation),
+                "label": "Rotate Alien Takeover to initiate a Leadership conflict",
+            }));
+        }
+        Ok(options)
+    }
+
+    // ts: Engine.declareAlien
+    pub(super) fn declare_alien(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let (id, generation, _) = option_entry(option);
+        let offered = self.state.instances.get(id).is_some_and(|source| Some(source.entry_generation) == generation)
+            && self.alien_declarations(actor)?.iter()
+                .any(|choice| choice.get("id").and_then(Value::as_str) == Some(option));
+        if !offered {
+            return rejected("That Alien Takeover declaration changed.");
+        }
+        let options = self.alien_targets(actor)?.into_iter()
+            .map(|seat| json!({"id": seat, "label": self.name(&seat)}))
+            .collect();
+        let parts = vec![json!(self.state.turn), json!(actor)];
+        let target = self.continuity_rule_decision(actor, id, "alien-target", parts, options, false)?;
+        let Some(target) = target.filter(|target| !target.is_empty()) else {
+            return rejected("Choose another faction.");
+        };
+        self.pay_standstill_initiate_cost(actor)?;
+        self.rotate_for_cost(id, actor)?;
+        self.begin_card_action(id, "alien-declare")?;
+        let source = self.instance(id)?;
+        let mut transfer = literal::<Map<String, Value>>(json!({
+            "sourceId": source.id, "generation": source.entry_generation, "from": actor,
+        }))?;
+        if let Some(stamp) = source.alien_transfer_stamp.as_ref() {
+            transfer.insert("stamp".to_owned(), json!(stamp));
+        }
+        let generated = self.conflict_source(source)?;
+        let partial = literal(json!({
+            "generatedSource": generated, "origin": "aftermath", "initiatorSeat": actor, "type": "leadership",
+            "cardInstanceId": null, "behaviorId": "conflict.alien-takeover", "faceDown": false, "resolveFirst": false,
+            "rewardMargin": null, "multiSide": false, "war": false, "automaticOpposition": 0,
+            "alternateParticipationAbilities": ["intrigue"], "alternateOppositionAbilities": ["intrigue"],
+            "alienTransfer": transfer,
+        }))?;
+        let conflict = self.add_conflict(&partial)?;
+        self.conflict_mut(&conflict)?.target_faction_seat = Some(target);
+        self.faction_mut(actor)?.conflict_declared = true;
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
+
     // ts: Engine.agendaVictoryDeclarations
     pub(super) fn agenda_victory_declarations(&self, actor: &str) -> EngineResult<Vec<Value>> {
         let mut options = Vec::new();

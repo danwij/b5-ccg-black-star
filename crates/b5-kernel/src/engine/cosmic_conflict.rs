@@ -190,7 +190,7 @@ impl Engine {
                 }
                 Ok(())
             }
-            _ => Err(EngineError::unsupported_named("applyCosmicConflict", kind)),
+            _ => Ok(()),
         }
     }
 

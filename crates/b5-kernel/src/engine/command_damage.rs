@@ -227,20 +227,28 @@ impl Engine {
     }
 
     fn redirected_severe_damage(&mut self, packet: &DamageProposal, id: &str, amount: f64) -> EngineResult<()> {
-        let source = packet.source_id.as_deref()
-            .ok_or(EngineError::Unsupported("settleRedirectedCommandDamage: severe damage without a source"))?;
+        let source = packet.source_id.as_deref();
         let before = self.instance(id)?.severe_damage;
-        if self.effect_application_allows(id)?
-            && self.effect_source_applies(self.instance(source)?, self.instance(id)?, None, &[])?
-        {
+        let applies = match source.and_then(|id| self.state.instances.get(id)) {
+            Some(source) => self.effect_source_applies(source, self.instance(id)?, None, &[])?,
+            None => true,
+        };
+        if applies && self.effect_application_allows(id)? {
             self.add_scoped_severe_damage(source, id, amount)?;
         }
         let card = self.instance(id)?;
-        self.record_benefit(json!({
+        let mut receipt = json!({
             "kind": "damage", "severeDamage": true, "seatId": card.controller_seat,
-            "amount": card.severe_damage - before, "sourceInstanceId": source,
-            "targetInstanceId": card.id, "targetEntryGeneration": card.entry_generation,
-        }))
+            "amount": card.severe_damage - before,
+        });
+        if let Some(fields) = receipt.as_object_mut() {
+            if let Some(source) = source {
+                fields.insert("sourceInstanceId".to_owned(), json!(source));
+            }
+            fields.insert("targetInstanceId".to_owned(), json!(card.id));
+            fields.insert("targetEntryGeneration".to_owned(), json!(card.entry_generation));
+        }
+        self.record_benefit(receipt)
     }
 
     // ts: Engine.finishDamageCommandProtection

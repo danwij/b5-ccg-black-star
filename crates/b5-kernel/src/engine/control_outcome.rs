@@ -13,10 +13,6 @@ use crate::model::{
 };
 use serde_json::json;
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 impl Engine {
     // ts: Engine.lateConflictRewards
     pub(super) fn late_conflict_rewards(&mut self, id: &str) -> EngineResult<()> {
@@ -253,11 +249,12 @@ impl Engine {
         let Some((next, next_generation)) = next else {
             return Err(EngineError::Rejected("Choose an eligible species ambassador.".to_owned()));
         };
-        if self.state.instances.values().any(|card| {
-            card.provided_ambassador_marks.as_ref().and_then(|marks| marks.get(target)).is_some_and(|mark| mark.active)
-        }) {
-            return unsupported("controlConflictOutcome: Anarchy with ambassador mark providers");
-        }
+        let providers: Vec<(String, i64)> = self.state.instances.values()
+            .filter(|card| {
+                card.provided_ambassador_marks.as_ref().and_then(|marks| marks.get(target)).is_some_and(|mark| mark.active)
+            })
+            .map(|card| (card.id.clone(), card.entry_generation))
+            .collect();
         let prior = self.ambassador_card(faction(&self.state, target)?)
             .map(|card| (card.id.clone(), card.entry_generation))
             .ok_or_else(|| EngineError::Rejected("The target faction has no ambassador.".to_owned()))?;
@@ -276,7 +273,8 @@ impl Engine {
                 attachments.push((card.id.clone(), card.entry_generation));
             }
         }
-        self.assign_ambassador(target, &next)?;
+        let retained: Vec<String> = providers.iter().map(|(id, _)| id.clone()).collect();
+        self.assign_ambassador_retaining(target, &next, &retained)?;
         for (card, _) in &attachments {
             let card = self.instance_mut(card)?;
             card.attached_to = Some(next.clone());
@@ -285,14 +283,17 @@ impl Engine {
                 state.host_generation = next_generation;
             }
         }
-        let attachments: Vec<_> = attachments.iter().map(|(id, generation)| json!({"id": id, "generation": generation})).collect();
+        let entries = |cards: &[(String, i64)]| {
+            cards.iter().map(|(id, generation)| json!({"id": id, "generation": generation})).collect::<Vec<_>>()
+        };
+        let (attachments, providers) = (entries(&attachments), entries(&providers));
         let benefit = json!({
             "kind": "controlAmbassador", "seatId": target, "amount": 1,
             "controlAmbassador": {
                 "actor": target,
                 "before": {"id": prior.0, "generation": prior.1},
                 "after": {"id": next, "generation": next_generation},
-                "attachments": attachments, "providers": [],
+                "attachments": attachments, "providers": providers,
             },
         });
         self.with_conflict_benefit(id, |engine| engine.record_benefit(benefit))

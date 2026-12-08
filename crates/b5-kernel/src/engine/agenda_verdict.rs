@@ -113,10 +113,7 @@ impl Engine {
         if card.zone != ZoneName::Agenda || self.agenda_discard_protected(card)? {
             return Ok(());
         }
-        if self.behavior(card)?.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.major)) {
-            return Err(EngineError::Unsupported("forceAgendaDiscard: a major agenda"));
-        }
-        self.remove_instance(id, ZoneName::Discard)
+        self.remove_instance_forcing(id, ZoneName::Discard, true)
     }
 
     // ts: Engine.revealForcedAgenda

@@ -248,18 +248,22 @@ impl Engine {
             }
         }
         let status = text(partial, "status").unwrap_or("declared").to_owned();
-        // TypeScript builds an initiated conflict the same way; only an initiated war keeps a stop.
-        if status == "initiated" && sibling_parent.is_none() && war {
-            return Err(EngineError::unsupported_named("addConflict: an initiated war", text(partial, "behaviorId").unwrap_or("none")));
-        }
         let behavior_id = text(partial, "behaviorId")
-            .ok_or(EngineError::Unsupported("addConflict: a conflict without a behavior"))?
+            .ok_or(EngineError::Invariant("a conflict without a behavior"))?
             .to_owned();
         let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
         let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
-        if flag(partial, "lateConflictSibling") != sibling_parent.is_some() {
-            return unsupported("addConflict: a paired conflict");
-        }
+        // TypeScript finds the parent by `lateConflictRootId`; the paired declaration passes it.
+        let root = match sibling_parent {
+            None if flag(partial, "lateConflictSibling") => Some(
+                text(partial, "lateConflictRootId")
+                    .and_then(|root| self.state.conflicts.iter().find(|conflict| conflict.id == root))
+                    .cloned()
+                    .ok_or_else(|| EngineError::Rejected("The paired conflict source is unavailable.".to_owned()))?,
+            ),
+            None | Some(_) => None,
+        };
+        let sibling_parent = sibling_parent.or(root.as_ref());
         let recurring = spec.and_then(|s| s.recurring_kind);
         let card_id = text(partial, "cardInstanceId").map(str::to_owned);
         let traits = match partial.get("initiatingCardTraits") {

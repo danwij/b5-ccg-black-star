@@ -1,5 +1,7 @@
 //! The events that neutralize, recover or rescue cards: their effects and choices.
 
+use std::sync::OnceLock;
+
 use serde_json::{Value, json};
 
 use super::{
@@ -7,6 +9,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{action_active, controlled, faction, literal},
 };
+use crate::card_rules::CardRulePack;
 use crate::model::{
     AbilityName, CardType, ConflictStateStatus, EffectOp, IdGeneration, MarkAmount, MarkName,
     PendingChoice, ZoneName,
@@ -130,18 +133,26 @@ impl Engine {
             self.withdraw_character(actor, id, true)?;
         }
         if kind == "vorlon-rescue" {
-            for attachment in self.state.instances.values() {
+            static RULES: OnceLock<Result<CardRulePack, String>> = OnceLock::new();
+            let rules = RULES.get_or_init(|| CardRulePack::builtin().map_err(|error| error.to_string()))
+                .as_ref().map_err(|error| EngineError::InvalidContent(error.clone()))?;
+            for attachment_id in self.instance_ids() {
+                let attachment = self.instance(&attachment_id)?;
                 if attachment.attached_to.as_deref() == Some(id)
                     && self.in_play(attachment)
                     && matches!(
                         self.def(attachment)?.primary_type,
                         CardType::Enhancement | CardType::Aftermath
                     )
+                    && !self.reader().card_irrevocable(attachment)?
+                    && (rules.original_host_damage_printings().contains(&self.def(attachment)?.id)
+                        || self.behavior(attachment)?.is_some_and(|behavior| {
+                            behavior.aftermath.as_ref().and_then(|aftermath| aftermath.host_damage_when_rotated)
+                                .is_some_and(|damage| damage.0 > 0.0)
+                        }))
                 {
-                    // Discarding damaging attachments needs their irrevocability checks.
-                    return Err(EngineError::Unsupported(
-                        "applyStateTreatment: a rescued character's attachment",
-                    ));
+                    let op = literal(json!({"op": "discardEnhancementReversibly"}))?;
+                    self.apply_ops(actor, source_id, &[op], std::slice::from_ref(&attachment_id))?;
                 }
             }
         }

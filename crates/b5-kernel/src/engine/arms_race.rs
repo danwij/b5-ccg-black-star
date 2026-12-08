@@ -165,10 +165,7 @@ impl Engine {
         let rotation = self.rotate_ambassador_for_action(actor, SponsorOrPromote::Sponsor)?;
         let fleet_id = option.fleet_id.clone();
         self.enter_play_sponsored(&fleet_id, ZoneName::Support, actor, actor, Some(&ambassador_id))?;
-        let granted = &self.def(self.instance(&fleet_id)?)?.marks_granted;
-        if granted.shadow.is_some_and(|count| count != 0) || granted.vorlon.is_some_and(|count| count != 0) {
-            return Err(EngineError::Unsupported("giveMarks"));
-        }
+        self.give_granted_marks(actor, &fleet_id)?;
         let start = self.state.operations.len();
         let seat = faction(&self.state, actor)?;
         let ordinary = seat.applied_influence - applied;

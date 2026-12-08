@@ -15,7 +15,7 @@ use crate::model::{
     DeckDeclarationUses,
     DeckDeclaration,
     HiddenAgentSchedule, HiddenAgentScheduleStack,
-    AftermathBehaviorConflictControl, AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ConflictStateStatus,
+    AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ConflictStateStatus,
     ContinuityCardPolicy, FactionStateFirstFreeDrawDeclaration, JsNumber, OngoingCardPolicy, PhaseName,
     PendingChoice, ProlongedTalksStage, TurnRuleKind, UnexpectedDeclaration, ZoneName,
 };
@@ -159,7 +159,7 @@ impl Engine {
     }
 
     // ts: Engine.finishPrintedConflict
-    fn finish_printed_conflict(
+    pub(super) fn finish_printed_conflict(
         &mut self, actor: &str, source_id: &str, target: Option<&str>,
     ) -> EngineResult<()> {
         let changed = || EngineError::Rejected("That additional conflict source changed.".to_owned());
@@ -967,57 +967,6 @@ impl Engine {
         Ok(cards)
     }
 
-    // ts: Engine.alienDeclarations
-    fn alien_declarations_guard(&self, actor: &str) -> EngineResult<()> {
-        let seat = faction(&self.state, actor)?;
-        if self.state.phase != PhaseName::Conflict
-            || seat.conflict_declared
-            || self.no_conflicts_rule()
-            || self.only_initiator_blocks(actor)
-        {
-            return Ok(());
-        }
-        // Every offer comes from an Alien Takeover aftermath in play (`controlConverted("alien")`).
-        for card in self.state.instances.values() {
-            let alien = self.behavior(card)?.is_some_and(|behavior| {
-                behavior.aftermath.as_ref().is_some_and(|aftermath| {
-                    aftermath.conflict_control == Some(AftermathBehaviorConflictControl::Alien)
-                })
-            });
-            if alien && self.in_play(card) && !card.face_down {
-                return unsupported("alienDeclarations");
-            }
-        }
-        Ok(())
-    }
-
-    /// The per-card declaration families, refused when a card could offer one.
-    fn card_declaration_sources_guard(
-        &self,
-        seat_id: &str,
-    ) -> EngineResult<()> {
-        for source in self.state.instances.values() {
-            let Some(behavior) = self.behavior(source)? else {
-                continue;
-            };
-            let controlled_here = source.controller_seat == seat_id
-                && source.uncontrolled_global != Some(true);
-            let enhancement = behavior.enhancement.as_ref();
-            if !controlled_here {
-                continue;
-            }
-            // canDeclarePsiInspection
-            let inspection = (behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection == Some(true))
-                && !self.is_psi_intelligence_inspection(&source.id)?)
-                || (behavior.id != "enhancement.underutilized-resources"
-                    && enhancement.is_some_and(|e| e.additional_hand_inspection_conflict == Some(true)));
-            if inspection && !self.only_initiator_blocks(seat_id) {
-                return unsupported("canDeclarePsiInspection");
-            }
-        }
-        Ok(())
-    }
-
     // ts: Engine.tableAgendaLegal
     pub(crate) fn table_agenda_legal(
         &self,
@@ -1092,12 +1041,18 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.inspectionConflictSpec
     fn inspection_declaration_kind(&self, source: &CardInstance) -> EngineResult<Option<InspectionDeclaration>> {
-        Ok(self.behavior(source)?.and_then(|behavior| match behavior.id.as_str() {
-            "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original" =>
-                Some(InspectionDeclaration::PsiCorps),
-            "enhancement.underutilized-resources" => Some(InspectionDeclaration::UnderutilizedResources),
-            _ => None,
+        Ok(self.behavior(source)?.and_then(|behavior| {
+            if behavior.group.as_ref().is_some_and(|group| group.additional_psi_inspection == Some(true)) {
+                Some(InspectionDeclaration::PsiCorps)
+            } else if behavior.enhancement.as_ref()
+                .is_some_and(|enhancement| enhancement.additional_hand_inspection_conflict == Some(true))
+            {
+                Some(InspectionDeclaration::UnderutilizedResources)
+            } else {
+                None
+            }
         }))
     }
 
@@ -1168,9 +1123,7 @@ impl Engine {
         let (id, generation) = option.strip_prefix("declare-inspection:")
             .and_then(|value| value.rsplit_once(':')).ok_or_else(changed)?;
         let source = self.state.instances.get(id).ok_or_else(changed)?;
-        let Some(kind) = self.inspection_declaration_kind(source)? else {
-            return unsupported("resolveDeclare: a psi inspection");
-        };
+        let kind = self.inspection_declaration_kind(source)?.ok_or_else(changed)?;
         if generation.parse::<i64>().ok() != Some(source.entry_generation)
             || !self.inspection_declaration_legal(actor, source, kind)?
         {
@@ -1197,9 +1150,7 @@ impl Engine {
         let changed = || EngineError::Rejected("That additional conflict changed.".to_owned());
         let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
         let source = self.state.instances.get(id).ok_or_else(changed)?;
-        let Some(kind) = self.inspection_declaration_kind(source)? else {
-            return unsupported("resolveDeclare: a psi inspection");
-        };
+        let kind = self.inspection_declaration_kind(source)?.ok_or_else(changed)?;
         let phase = self.state.phase;
         let saved_phase = pending.resume.get("phase").and_then(Value::as_str).unwrap_or("conflict");
         if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
@@ -1440,9 +1391,8 @@ impl Engine {
         let unrestricted = !self.no_conflicts_rule();
         // The families that need a declaration still to be made.
         let first = (!declared || open) && (!extra || open);
-        self.alien_declarations_guard(&seat_id)?;
-        self.card_declaration_sources_guard(&seat_id)?;
         let mut options = vec![json!({ "id": "decline", "label": "Decline to declare a conflict" })];
+        options.extend(self.alien_declarations(&seat_id)?);
         options.extend(self.agenda_victory_declarations(&seat_id)?);
         for card in self.recurring_plague_choices(&seat_id)? {
             options.push(json!({
@@ -1648,18 +1598,11 @@ impl Engine {
             if printed && has_printed && self.can_declare_printed_conflict(previous, source)? {
                 return Ok(true);
             }
-            if inspection {
-                let kind = self.inspection_declaration_kind(source)?;
-                if let Some(kind) = kind
-                    && self.inspection_declaration_legal(previous, source, kind)?
-                {
-                    return Ok(true);
-                }
-                if kind.is_none() && (behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection == Some(true))
-                    || enhancement.is_some_and(|e| e.additional_hand_inspection_conflict == Some(true)))
-                {
-                    return unsupported("canDeclarePsiInspection");
-                }
+            if inspection
+                && let Some(kind) = self.inspection_declaration_kind(source)?
+                && self.inspection_declaration_legal(previous, source, kind)?
+            {
+                return Ok(true);
             }
         }
         Ok(false)

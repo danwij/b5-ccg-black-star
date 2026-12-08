@@ -51,13 +51,7 @@ fn unique(ids: Vec<String>) -> Vec<String> {
     kept
 }
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
 
 fn in_play_zone(zone: ZoneName) -> bool {
     matches!(zone, ZoneName::Support | ZoneName::InnerCircle)
@@ -171,17 +165,27 @@ impl Engine {
         self.prompt_flagship_transfers(TransferTiming::ReadyStart, &seats)
     }
 
+    // ts: Engine.skipPoliticalReadyRound
     fn skip_political_ready_round(&mut self, turn: i64) -> EngineResult<()> {
-        guard(
-            self.state.instances.values().any(|card| card.sustained_ability.is_some())
-                || self.state.source_actions.iter().flatten().any(|action| {
-                    action.boost.is_some() && action.stopped != Some(true)
-                        || action.leading_fleet_id.is_some() && action.half_leadership == Some(true)
-                            && !action.canceled && action.stopped != Some(true)
-                }),
-            "skipPoliticalReadyRound: active sustain records",
-        )?;
-        self.sustain_political_ready_leadership()?;
+        let mut kept = Vec::new();
+        for source in self.state.instances.values().filter(|source| source.rotated) {
+            kept.extend(self.sustain_record_options(source)?.into_iter().map(|action| action.id.clone()));
+        }
+        for action in self.state.source_actions.iter_mut().flatten() {
+            if (action.boost.is_some() || led_fleet(action).is_some()) && !kept.contains(&action.id) {
+                action.stopped = Some(true);
+            }
+        }
+        for id in self.instance_ids() {
+            let source = self.instance(&id)?;
+            if source.sustained_ability.is_some() && !self.can_sustain_ability(source)? {
+                self.stop_sustained_ability(&id)?;
+            }
+            let source = self.instance(&id)?;
+            if source.sustain_leadership && !self.can_sustain_leadership(source, None)? {
+                self.instance_mut(&id)?.sustain_leadership = false;
+            }
+        }
         for rule in self.state.deferred_political_rules.iter_mut().flatten() {
             if rule.kind == DeferredPoliticalRulesKind::SkipReady
                 && rule.settled != Some(true) && rule.turn == turn
@@ -197,71 +201,6 @@ impl Engine {
         self.state.cursor = 0;
         self.state.pass_marks.clear();
         self.prompt_conflict()
-    }
-
-    fn sustain_political_ready_leadership(&mut self) -> EngineResult<()> {
-        let leaders: Vec<_> = self.state.instances.values()
-            .filter(|card| card.rotated || card.sustain_leadership)
-            .map(|card| card.id.clone()).collect();
-        let mut kept = Vec::new();
-        for leader_id in &leaders {
-            let leader = self.instance(leader_id)?;
-            if !leader.rotated {
-                continue;
-            }
-            let fleets = self.political_ready_led_fleets(leader)?;
-            kept.extend(self.state.source_actions.iter().flatten().filter(|action| {
-                action.source_id == leader.id && action.generation == leader.entry_generation
-                    && !action.canceled && action.stopped != Some(true)
-                    && action.leading_fleet_id.as_ref().is_some_and(|id| fleets.contains(id))
-            }).map(|action| action.id.clone()));
-        }
-        let mut next = self.clone();
-        for action in next.state.source_actions.iter_mut().flatten() {
-            if action.leading_fleet_id.is_some() && !kept.contains(&action.id) {
-                action.stopped = Some(true);
-            }
-        }
-        for id in leaders {
-            let leader = next.instance(&id)?;
-            if leader.sustain_leadership && next.political_ready_led_fleets(leader)?.is_empty() {
-                next.instance_mut(&id)?.sustain_leadership = false;
-            }
-        }
-        *self = next;
-        Ok(())
-    }
-
-    fn political_ready_led_fleets(&self, leader: &CardInstance) -> EngineResult<Vec<String>> {
-        if leader.neutralized || !self.in_play(leader) {
-            return Ok(Vec::new());
-        }
-        for source in self.state.instances.values() {
-            if source.attached_to.as_deref() == Some(leader.id.as_str())
-                && self.in_play(source)
-                && self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.aftermath.as_ref().is_some_and(|effect| effect.walkabout == Some(true))
-                })
-            {
-                return unsupported("skipPoliticalReadyRound: Walkabout leadership");
-            }
-        }
-        let healthy_required = !self.host_text_blanked(leader)?
-            && self.behavior(leader)?.is_some_and(|behavior| {
-                behavior.character.as_ref().is_some_and(|effect| {
-                    effect.cannot_sustain_leading_damaged_fleet == Some(true)
-                })
-            });
-        let mut fleets = Vec::new();
-        for id in led_fleet_ids(&self.state, leader) {
-            let fleet = self.instance(id)?;
-            if self.fleet_leader_allowed(leader, fleet)?
-                && (!healthy_required || (fleet.normal_damage == 0 && fleet.severe_damage == 0))
-            {
-                fleets.push(id.to_owned());
-            }
-        }
-        Ok(fleets)
     }
 
     fn seat_ids(&self) -> Vec<String> {
@@ -328,7 +267,7 @@ impl Engine {
 
     // ts: Engine.settleLoyaltyContests
     /// The one highest bidder keeps the entered card; the other entries are discarded.
-    fn settle_loyalty_contests(&mut self) -> EngineResult<()> {
+    pub(super) fn settle_loyalty_contests(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         for index in 0..self.state.loyalty_contests.as_ref().map_or(0, Vec::len) {
             let Some(contest) = self.state.loyalty_contests.as_mut().and_then(|list| list.get_mut(index)) else {
@@ -795,27 +734,23 @@ impl Engine {
                 && self.in_play(source)
                 && !self.host_text_blanked(source)?
             {
-                guard(
-                    behavior.id != "group.espers" || effect.except_race != "Drakh" || effect.amount.0 != 4.0,
-                    "groupReadyDamage: a different effect",
-                )?;
                 for target in controlled(&self.state.instances, &source.controller_seat) {
                     if self.in_play(target)
                         && self.def(target)?.primary_type == CardType::Character
                         && !self.loyal_to(target, Some(effect.except_race.as_str()))?
                         && self.resting_ability(target, AbilityName::Psi)? > 0.0
                     {
-                        group_damage.push((source.id.clone(), target.id.clone()));
+                        group_damage.push((source.id.clone(), target.id.clone(), effect.amount.0));
                     }
                 }
             }
         }
         // The oracle collects all recipients before applying any group damage.
-        for (source, target) in group_damage {
+        for (source, target, amount) in group_damage {
             if self.effect_application_allows(&target)?
                 && self.effect_source_applies(self.instance(&source)?, self.instance(&target)?, None, &[])?
             {
-                self.add_damage_from(Some(&source), &target, 4.0)?;
+                self.add_damage_from(Some(&source), &target, amount)?;
                 self.check_neutralization(&target)?;
             }
         }
@@ -873,39 +808,9 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.applyReadyControlEffects, for physical Sycophant.
+    // ts: Engine.applyReadyControlEffects
     fn apply_ready_control_effects(&mut self, include_acquired_text: bool) -> EngineResult<()> {
         let rounds = self.state.ready_rounds;
-        let mut sources = Vec::new();
-        for source in self.state.instances.values() {
-            if self.reaction_card_ready_skip(source)
-                || !self.in_play(source)
-                || counter(source, "readyControl") == Some(rounds)
-            {
-                continue;
-            }
-            let Some(behavior) = self.behavior(source)? else { continue };
-            if !behavior.character.as_ref().is_some_and(|character| {
-                character.ready_control_to_highest_influence == Some(true)
-            }) {
-                continue;
-            }
-            let acquired_text = source.copied_card.as_ref().is_some_and(|copy| {
-                copy.generation == source.entry_generation
-                    && copy.scope == crate::model::CardInstanceCopiedCardScope::Text
-            });
-            if acquired_text && !include_acquired_text {
-                continue;
-            }
-            guard(
-                acquired_text || behavior.id != "character.sycophant",
-                "applyReadyControlEffects: acquired text",
-            )?;
-            sources.push(source.id.clone());
-        }
-        if sources.is_empty() {
-            return Ok(());
-        }
         let mut highest = f64::NEG_INFINITY;
         let mut leader = None;
         for seat in active_factions(&self.state) {
@@ -917,7 +822,28 @@ impl Engine {
                 leader = None;
             }
         }
-        for id in sources {
+        for id in self.instance_ids() {
+            let source = self.ready_card(&id)?;
+            let copied_text = source.copied_card.as_ref()
+                .filter(|copy| copy.scope == crate::model::CardInstanceCopiedCardScope::Text);
+            if !include_acquired_text
+                && let Some(copy) = copied_text
+                && std::ptr::eq(&raw const *self.def(source)?, &raw const copy.definition)
+            {
+                continue;
+            }
+            if self.reaction_card_ready_skip(source)
+                || !self.in_play(source)
+                || counter(source, "readyControl") == Some(rounds)
+                || !self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.character.as_ref()
+                        .is_some_and(|character| character.ready_control_to_highest_influence == Some(true))
+                })
+            {
+                continue;
+            }
+            let generation = source.entry_generation;
+            let net_id = copied_text.and_then(|copy| copy.granting_source.as_ref()).map(|net| net.id.clone());
             self.instance_mut(&id)?.effect_counters.get_or_insert_default()
                 .insert("readyControl".to_owned(), rounds)?;
             let Some(recipient) = leader.as_deref() else { continue };
@@ -927,11 +853,21 @@ impl Engine {
             {
                 continue;
             }
-            if !self.round_control_allowed(recipient, source)? {
+            let moving_net = match net_id.as_deref().and_then(|net| self.state.instances.get(net)) {
+                Some(net) if net.changeling_net.as_ref()
+                    .is_some_and(|saved| saved.host_id == id && saved.host_generation == generation)
+                    && self.copy_entry_net_can_sustain(net)? => net_id,
+                Some(_) | None => None,
+            };
+            if !self.round_control_allowed(recipient, self.instance(&id)?)? {
                 return Err(EngineError::Rejected("This faction cannot control that card.".to_owned()));
             }
             self.transfer_ordinary_character(&id, recipient)?;
             self.move_zone(&id, ZoneName::Support)?;
+            // R2:p17:e10 explicitly transfers control of the granting Net with this host.
+            if let Some(net) = moving_net {
+                self.transfer_ordinary_character(&net, recipient)?;
+            }
         }
         Ok(())
     }
@@ -2239,7 +2175,7 @@ impl Engine {
         }
         Ok(cost)
     }
-    // ts: the ordinary automatic normal healing in Engine.finishReady, for Drazi War Fleet.
+    // ts: the automatic normal healing in Engine.finishReady
     fn apply_automatic_ready_healing(&mut self) -> EngineResult<()> {
         for id in self.instance_ids() {
             let card = self.instance(&id)?;
@@ -2271,19 +2207,22 @@ impl Engine {
             if own + attached <= 0.0 {
                 continue;
             }
-            guard(
-                self.def(card)?.primary_type != CardType::Fleet,
-                "finishReady: ready healing",
-            )?;
-            if card.normal_damage <= 0 || self.fleet_damage_removal_blocked(card)? {
+            if self.fleet_damage_removal_blocked(card)? {
                 continue;
             }
             let removed = (card.normal_damage as f64 - self.normal_damage_floor(card)?)
                 .clamp(0.0, own + attached);
-            guard(
-                self.healing_influence_cost(card, removed)? != 0.0,
-                "finishReady: paid ready healing",
-            )?;
+            let cost = self.healing_influence_cost(card, removed)?;
+            if self.payment_spendable(faction(&self.state, &card.controller_seat)?)? < cost {
+                continue;
+            }
+            // ts: Engine.payHealingInfluence
+            if cost != 0.0 {
+                let payer = self.character_action_seat(card)?.to_owned();
+                if let Some(error) = self.pay_influence(&payer, cost)? {
+                    return Err(EngineError::Rejected(error));
+                }
+            }
             let removed = safe_integer(removed, "Ready healing amount")?;
             self.instance_mut(&id)?.normal_damage -= removed;
         }
@@ -2805,13 +2744,6 @@ impl Engine {
         let Some(cost) = ability.end_ready_influence_cost else {
             return Ok(None);
         };
-        guard(
-            behavior.id != "character.blue-narn"
-                || ability.ordered_discard != Some(crate::model::ActivatedBehaviorOrderedDiscard::TopToDeck)
-                || !ability.rotate
-                || cost.0 != 7.0,
-            "promptOrderedDiscardEndReady: a different ability",
-        )?;
         Ok(self.ordered_discard_source_legal(actor, card, ability)?
             .then(|| (card.controller_seat.clone(), cost.0)))
     }
@@ -2834,7 +2766,6 @@ impl Engine {
     }
 
     pub(super) fn begin_blue_narn_discard(&mut self, actor: &str, id: &str) -> EngineResult<()> {
-        guard(self.state.phase != PhaseName::Action, "ordered-discard-target: outside Action")?;
         let source = crate::model::IdGeneration {
             id: id.to_owned(),
             generation: self.instance(id)?.entry_generation,
@@ -2846,7 +2777,6 @@ impl Engine {
     }
 
     pub(super) fn begin_crystal_ball_discard(&mut self, actor: &str, id: &str) -> EngineResult<()> {
-        guard(self.state.phase != PhaseName::Action, "ordered-discard-target: outside Action")?;
         let source = crate::model::IdGeneration {
             id: id.to_owned(), generation: self.instance(id)?.entry_generation,
         };
@@ -2918,10 +2848,6 @@ impl Engine {
         let changed = || EngineError::Rejected("That discard source or target changed.".to_owned());
         let queue: Option<Vec<crate::model::IdGeneration>> = pending.resume.get("readyQueue").cloned()
             .map(literal).transpose()?;
-        guard(
-            queue.is_none() && self.state.phase != PhaseName::Action,
-            "ordered-discard-target: outside Action",
-        )?;
         let source = crate::model::IdGeneration {
             id: pending.resume.get("sourceId").and_then(Value::as_str)
                 .ok_or_else(changed)?.to_owned(),

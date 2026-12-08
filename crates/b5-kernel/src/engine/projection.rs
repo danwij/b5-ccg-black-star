@@ -53,6 +53,14 @@ fn zone_of(card: &CardInstance) -> String {
 }
 
 /// ts: Engine.projectionAccess
+/// The optional arguments of TypeScript's `projectView`.
+#[derive(Clone, Copy)]
+pub(super) struct ViewParts {
+    pub replay: bool,
+    pub deck_knowledge: bool,
+    pub decisions: bool,
+}
+
 struct Access<'e> {
     engine: &'e Engine,
     you: Option<&'e str>,
@@ -852,7 +860,7 @@ impl Engine {
 
     /// `project` with the state already serialized, so several views share one copy.
     pub(crate) fn project_with(&self, recipient: &str, state: &Value) -> EngineResult<Value> {
-        let mut view = self.project_view(recipient, state, false)?;
+        let mut view = self.project_view(recipient, state, ViewParts { replay: false, deck_knowledge: true, decisions: true })?;
         let monitored = self.monitored_deal_projection((recipient != "spectator").then_some(recipient))?;
         let any = ["contexts", "drafts", "contracts"]
             .iter()
@@ -865,16 +873,23 @@ impl Engine {
 
     /// `projectView` without deck knowledge, decisions or legal actions: the planner attaches its own.
     pub(crate) fn project_planning(&self, recipient: &str) -> EngineResult<Value> {
-        self.project_view(recipient, &to_json(&self.state)?, true)
+        self.project_view(recipient, &to_json(&self.state)?, ViewParts { replay: false, deck_knowledge: false, decisions: false })
     }
 
-    // ts: Engine.projectView (live), inside withProjectionStatCache
-    fn project_view(&self, recipient: &str, state: &Value, planning: bool) -> EngineResult<Value> {
-        self.read_cache.enter(|| self.scoped_project_view(recipient, state, planning))
+    // ts: Engine.projectReplay
+    /// The archived view: every card face up, without decisions or legal actions.
+    pub fn project_replay(&self) -> EngineResult<Value> {
+        let seat = self.state.factions.first().ok_or(EngineError::Invariant("projectReplay: no faction"))?;
+        self.project_view(&seat.seat_id, &to_json(&self.state)?, ViewParts { replay: true, deck_knowledge: true, decisions: false })
     }
 
-    fn scoped_project_view(&self, recipient: &str, state: &Value, planning: bool) -> EngineResult<Value> {
-        let access = self.projection_access(recipient, false);
+    // ts: Engine.projectView, inside withProjectionStatCache
+    pub(super) fn project_view(&self, recipient: &str, state: &Value, parts: ViewParts) -> EngineResult<Value> {
+        self.read_cache.enter(|| self.scoped_project_view(recipient, state, parts))
+    }
+
+    fn scoped_project_view(&self, recipient: &str, state: &Value, parts: ViewParts) -> EngineResult<Value> {
+        let access = self.projection_access(recipient, parts.replay);
         let you = access.you;
         let pending = self.state.pending.as_ref();
         let chooser = pending.is_some_and(|pending| you == Some(pending.chooser_seat.as_str()));
@@ -900,7 +915,7 @@ impl Engine {
             _ => String::new(),
         };
         let decision = match pending {
-            Some(pending) if !planning && (chooser || public) => {
+            Some(pending) if parts.decisions && (chooser || public) => {
                 let conflict_id = match affirmation {
                     Some(conflict) => Some(conflict.id.clone()),
                     None => self.pending_side_conflict_id(pending)?,
@@ -926,7 +941,7 @@ impl Engine {
                         || card.neutralized
                         || (self.zone_seat(card) == you && zone_of(card) == "hand"))
             };
-            if !planning {
+            if parts.deck_knowledge {
                 view.insert("deckKnowledge".into(), self.project_deck_knowledge(you, &known)?);
             }
         }
@@ -1087,6 +1102,7 @@ impl Engine {
         }
         view.insert("globals".into(), Value::Object(globals));
         let pending_view = match pending {
+            Some(_) if parts.replay && !parts.decisions => Value::Null,
             Some(pending) => json!({
                 "decisionId": pending.decision_id,
                 "chooserSeat": pending.chooser_seat,
@@ -1103,7 +1119,7 @@ impl Engine {
                 legal.push(json!({"id": option.get("id"), "label": option.get("label"), "explanation": option.get("label")}));
             }
         }
-        if !planning && let Some(you) = you {
+        if parts.decisions && let Some(you) = you {
             legal.extend(self.anytime_actions(you)?);
         }
         view.insert("legalActions".into(), Value::Array(legal));

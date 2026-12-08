@@ -805,9 +805,12 @@ impl Engine {
     }
 
     // ts: Engine.addSevereDamage, after the caller validates effect applicability.
-    pub(super) fn add_scoped_severe_damage(&mut self, source_id: &str, id: &str, amount: f64) -> EngineResult<()> {
+    pub(super) fn add_scoped_severe_damage<'s>(
+        &mut self, source_id: impl Into<Option<&'s str>>, id: &str, amount: f64,
+    ) -> EngineResult<()> {
+        let source_id = source_id.into();
         if !super::blanking::unstuck_placeholder(Some(self.instance(id)?)) && amount > 0.0 {
-            let amount = self.protect_command_damage(Some(source_id), id, amount, crate::model::SevereOrNormal::Severe)?;
+            let amount = self.protect_command_damage(source_id, id, amount, crate::model::SevereOrNormal::Severe)?;
             if amount <= 0.0 {
                 return Ok(());
             }
@@ -823,7 +826,9 @@ impl Engine {
             if amount > 0 {
                 card.last_damage_turn = Some(turn);
             }
-            self.apply_fleet_severe_to_leaders(source_id, id, amount as f64)?;
+            if let Some(source_id) = source_id {
+                self.apply_fleet_severe_to_leaders(source_id, id, amount as f64)?;
+            }
         }
         Ok(())
     }

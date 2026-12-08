@@ -11,14 +11,6 @@ use super::{
 use crate::model::{CardType, ContinuityCardPolicy, MarkName, PublicCardAbilities, ZoneName, js};
 use serde_json::json;
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
 }
@@ -227,14 +219,6 @@ impl Engine {
                 return Ok(());
             }
         }
-        // The retained Vorlon mark of an Ulkesh agenda is not translated.
-        let card = self.removal_card(id)?;
-        guard(
-            card.zone == ZoneName::Agenda && !card.face_down && !self.host_text_blanked(card)?
-                && self.behavior(card)?.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| truthy(a.retain_vorlon_mark_if_ulkesh)))
-                && self.purge_mark_blocked(MarkName::Vorlon)?,
-            "removeInstance: a retained Vorlon ambassador mark",
-        )?;
         if let Some(context) = self.context.conflict_reward_context_id.clone()
             && self.context.aftermath_play_context_id.is_none()
             && !self.context.recording_conflict_discard
@@ -311,6 +295,17 @@ impl Engine {
             .attached_to
             .clone()
             .filter(|host| self.state.instances.contains_key(host));
+        // An existing agenda-bestowed mark stays with the ambassador; this is not a new mark gain.
+        let mut retained_vorlon = None;
+        if card.zone == ZoneName::Agenda && !card.face_down && !self.host_text_blanked(card)?
+            && let Some(agenda) = self.behavior(card)?.as_ref().and_then(|b| b.agenda.as_ref())
+            && truthy(agenda.retain_vorlon_mark_if_ulkesh)
+            && self.purge_mark_blocked(MarkName::Vorlon)?
+            && let Some(ambassador) = self.ambassador_card(faction(&self.state, &card.controller_seat)?)
+        {
+            let amount = agenda.ambassador_marks.as_ref().and_then(|marks| marks.vorlon).unwrap_or(0);
+            retained_vorlon = Some((ambassador.id.clone(), amount)).filter(|(_, amount)| *amount != 0);
+        }
         let mut destination = zone;
         if destination == ZoneName::Discard
             && matches!(
@@ -410,6 +405,15 @@ impl Engine {
         self.move_zone(id, destination)?;
         if let Some(actor) = fixed_actor {
             self.fixed_fleet_discard(&actor)?;
+        }
+        if let Some((ambassador, amount)) = retained_vorlon {
+            let host = self.removal_card_mut(&ambassador)?;
+            host.marks.vorlon = Some(host.marks.vorlon.unwrap_or(0) + amount);
+            let benefit = json!({
+                "kind": "markGrant", "seatId": host.controller_seat, "amount": amount, "mark": "vorlon",
+                "targetInstanceId": host.id, "targetEntryGeneration": host.entry_generation, "sourceInstanceId": id,
+            });
+            self.record_benefit(benefit)?;
         }
         let card = self.removal_card_mut(id)?;
         card.attached_to = None;

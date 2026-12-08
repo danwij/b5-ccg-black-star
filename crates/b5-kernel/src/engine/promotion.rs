@@ -11,7 +11,7 @@ use super::{
     sponsor_sources::AftermathFlag,
 };
 use crate::model::{
-    AftermathBehaviorConflictControl, AgendaBehaviorAgendaRoundPolicy, CardDefinition,
+    AgendaBehaviorAgendaRoundPolicy, CardDefinition,
     CardInstance, CardInstanceAlternatePrice, CardInstanceSponsorActionMode, CardType,
     EnhancementOrContingencyOrAftermath, FactionState, MarkName, ResponseCardPolicy,
     SponsorOrPromote, ZoneName, js,
@@ -263,8 +263,8 @@ impl Engine {
         savings: f64,
     ) -> EngineResult<bool> {
         // ts: Engine.withCharacterActionQuote. The quote makes the sponsor the paying character:
-        // its chips and credit row, and the quoting seat as the native actor. A credit row is
-        // keyed by the quote, which is not translated.
+        // its chips and credit row, and the quoting seat as the native actor. Only a credit row
+        // needs the quote's key.
         if self
             .state
             .character_payments
@@ -272,9 +272,21 @@ impl Engine {
             .flatten()
             .any(|row| row.card_id == source.id)
         {
-            return Err(EngineError::Unsupported(
-                "canPromote: a character credit row",
-            ));
+            return self.with_character_action_quote(
+                &seat.seat_id, &source.id, crate::model::NativeCharacterActionKind::Promote,
+                |quote| {
+                    let rotation = if quote
+                        .agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(&seat.seat_id))?
+                        .is_empty()
+                    {
+                        quote.host_rotate_influence_cost(source)?
+                    } else {
+                        0.0
+                    };
+                    let spendable = quote.payment_development_spendable(seat, &quote.final_payment_hooks(), None)?;
+                    Ok(spendable >= js::max(fee, quote.promotion_cost(seat, card, Some(&source.id))? - savings) + rotation)
+                },
+            );
         }
         let context = CharacterPaymentContext {
             actor: seat.seat_id.clone(),
@@ -627,9 +639,6 @@ impl Engine {
             }
             for wanted in &spec.traits {
                 if self.has_character_trait(Some(card), &definition, wanted)? {
-                    if source.definition_id != "owner:466" {
-                        return Err(EngineError::Unsupported("promotionFleetCandidates"));
-                    }
                     candidates.push((source,spec.amount.0));
                     break;
                 }
@@ -789,34 +798,10 @@ impl Engine {
         })
     }
 
-    // ts: Engine.alienPromotionBlocked, with Engine.controlConverted("alien")
+    // ts: Engine.alienPromotionBlocked
     pub(super) fn alien_promotion_blocked(&self, card: &CardInstance) -> EngineResult<bool> {
-        if self.def(card)?.primary_type != CardType::Character {
-            return Ok(false);
-        }
-        for source in self.state.instances.values() {
-            let alien = self.behavior(source)?.is_some_and(|b| {
-                b.aftermath.as_ref().is_some_and(|a| {
-                    a.conflict_control == Some(AftermathBehaviorConflictControl::Alien)
-                })
-            });
-            if !alien
-                || !self.in_play(source)
-                || source.face_down
-                || self.host_text_blanked(source)?
-            {
-                continue;
-            }
-            let aftermath = match source.converted_card_type {
-                Some(kind) => kind == EnhancementOrContingencyOrAftermath::Aftermath,
-                None => self.def(source)?.primary_type == CardType::Aftermath,
-            };
-            if aftermath
-                && source.enhanced_faction_seat.as_deref() == Some(card.controller_seat.as_str())
-            {
-                return Ok(true);
-            }
-        }
-        Ok(false)
+        Ok(self.def(card)?.primary_type == CardType::Character
+            && self.alien_takeovers()?.iter()
+                .any(|source| source.enhanced_faction_seat.as_deref() == Some(card.controller_seat.as_str())))
     }
 }

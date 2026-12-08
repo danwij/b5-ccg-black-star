@@ -917,7 +917,7 @@ impl Engine {
                     eligible |= self.reaction_join_eligible(card, conflict)?;
                     continue;
                 }
-                guard(reaction.is_some(), "resolveNextConflict: a contingency before scoring")?;
+                // Dire Consequences, the only other reaction, answers a resolved conflict.
                 if self.resolution_reveal_eligible(card, conflict, crate::model::ContingencyBehaviorResolutionEffect::UsePsi)? {
                     eligible = true;
                 }
@@ -1667,7 +1667,7 @@ impl Engine {
         Ok(marked)
     }
 
-    // ts: Engine.conflictIsContested, with no duel modifier (guarded in strength)
+    // ts: Engine.conflictIsContested
     pub(super) fn conflict_is_contested(
         &self,
         conflict: &ConflictState,
@@ -1676,20 +1676,15 @@ impl Engine {
         if self.state.phase == PhaseName::Resolution
             && conflict.support > conflict.opposition && self.has_current_duel(conflict)
         {
-            guard(self.state.abandoned_sources.iter().flatten().next().is_some(), "conflictContested: a scoped Duel")?;
             let mut opposed_by_fleet = false;
             for entry in &conflict.commitments {
                 if entry.role == CommitmentRole::Oppose
                     && let Some(card) = self.state.instances.get(&entry.instance_id)
                     && self.def(card)?.primary_type == CardType::Fleet
+                    && self.contribution(entry, conflict)? + self.participant_fleet_opposition_bonus(entry, conflict)? > 0.0
                 {
-                    if self.behavior(card)?.is_some_and(|b| b.fleet.as_ref().is_some_and(|f| f.elder_conflict_opposition.is_some())) {
-                        return unsupported("participantFleetOppositionBonus");
-                    }
-                    if self.contribution(entry, conflict)? > 0.0 {
-                        opposed_by_fleet = true;
-                        break;
-                    }
+                    opposed_by_fleet = true;
+                    break;
                 }
             }
             if !opposed_by_fleet {
@@ -2107,10 +2102,6 @@ impl Engine {
             self.context.conflict_reward_context_id = context;
             result?;
         }
-        guard(
-            conflict.target_location_id.as_deref().is_some_and(|location| !location.is_empty()),
-            "capture: a war location",
-        )?;
         let target = conflict.target_faction_seat.clone();
         let defender = conflict.war_defender_seat.clone().or_else(|| {
             target.clone().or_else(|| {
@@ -2135,6 +2126,17 @@ impl Engine {
             self.faction_mut(&seat)?.last_target_of_won_war_turn = Some(turn);
         }
 
+        if let Some(location) = conflict.target_location_id.as_deref().filter(|location| !location.is_empty()) {
+            // ts: Engine.capture
+            if !self.state.instances.contains_key(location) {
+                return Ok(());
+            }
+            return self.transfer_control(location, &actor, &super::control_transfer::ControlTransfer {
+                until_end_of_turn: false,
+                capture: Some(crate::model::WarOrEffect::War),
+                conflict: Some(id),
+            });
+        }
         if !contested {
             self.apply_war_faction_reward(id)?;
         }
@@ -2168,7 +2170,7 @@ impl Engine {
     pub(super) fn bump_war_tension(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         if let Some(target) = conflict.target_faction_seat.as_deref()
-            .filter(|target| conflict.war && !target.is_empty())
+            .filter(|target| !target.is_empty())
         {
             let from = self.political_race(faction(&self.state, target)?);
             let to = self.political_race(faction(&self.state, &conflict.initiator_seat)?);
@@ -2216,7 +2218,9 @@ impl Engine {
         self.settle_council_conflict_penalties(id)?;
         self.settle_leadership_risk(id)?;
         self.settle_sacrifice_plays(id)?;
-        self.bump_war_tension(id)?;
+        if self.conflict(id)?.war {
+            self.bump_war_tension(id)?;
+        }
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
         let initiator = conflict.initiator_seat.clone();
@@ -2527,16 +2531,12 @@ impl Engine {
                 if rule.trigger != crate::model::ContingencyTrigger::HostConflictResolved {
                     continue;
                 }
-                match rule.resolution_reaction {
-                    Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences) => {
-                        opens |= self.dire_consequences_eligible(source, conflict)?;
-                    }
-                    // Every other reaction needs an initiated conflict (`resolutionReactionEligible`).
-                    Some(_) => guard(
-                        conflict.status == ConflictStateStatus::Initiated,
-                        "resolutionReactionEligible: a hostConflictResolved reaction in an initiated conflict",
-                    )?,
-                    None => {}
+                // Every other reaction needs an initiated conflict (`resolutionReactionEligible`),
+                // and this one has just been resolved.
+                if rule.resolution_reaction
+                    == Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences)
+                {
+                    opens |= self.dire_consequences_eligible(source, conflict)?;
                 }
             }
             self.conflict_mut(id)?.contingency_responses_done = Some(true);
@@ -3254,8 +3254,7 @@ impl Engine {
                 self.settle_disinformation_verdict(id)?;
             } else if verdict == crate::model::ConflictBehaviorVerdict::SaberRattling {
                 self.settle_saber_rattling_verdict(id)?;
-            } else {
-                guard(verdict != crate::model::ConflictBehaviorVerdict::Rally, "promptConflictVerdict")?;
+            } else if verdict == crate::model::ConflictBehaviorVerdict::Rally {
                 let opposition = if conflict.multi_side {
                     conflict.sides.iter().filter(|(seat, _)| *seat != &conflict.initiator_seat)
                         .fold(conflict.opposition, |highest, (_, amount)| highest.max(*amount))
@@ -4208,7 +4207,7 @@ impl Engine {
     }
 
     // ts: Engine.reactionThomasEnd
-    fn reaction_thomas_end(&mut self) -> EngineResult<bool> {
+    pub(super) fn reaction_thomas_end(&mut self) -> EngineResult<bool> {
         let turn = self.state.turn;
         let mut unrestricted = false;
         for conflict in &self.state.conflicts {

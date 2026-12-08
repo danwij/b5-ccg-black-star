@@ -236,6 +236,11 @@ impl Engine {
     // ts: nativePublicState (public-state-reconstruction.ts)
     /// The analysis world of a public packet, rebuilt on a fresh state of the packet's factions.
     pub(super) fn rebuild_public_state(&self, packet: &Value, expected: &Value) -> EngineResult<MatchState> {
+        self.fresh_packet_engine(packet)?.reconstruct_public_state(packet, expected)
+    }
+
+    /// An engine on the fresh state TypeScript builds for a public packet's factions.
+    pub(super) fn fresh_packet_engine(&self, packet: &Value) -> EngineResult<Self> {
         let manifest = packet.get("manifest").cloned().unwrap_or(Value::Null);
         let seats: Vec<Value> = list(packet, "factions").iter().map(|seat| {
             let mut setup = Map::new();
@@ -245,7 +250,7 @@ impl Engine {
             Value::Object(setup)
         }).collect();
         let fresh = Self::fresh_match_state("public-state-analysis", &manifest, &seats, 1.0)?;
-        Self::new(fresh, self.content.clone()).reconstruct_public_state(packet, expected)
+        Ok(Self::new(fresh, self.content.clone()))
     }
 }
 

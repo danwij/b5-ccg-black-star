@@ -6,6 +6,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{action_active, controlled, faction, literal},
     participation::ABILITIES,
+    sponsor_sources::RotationPurpose,
 };
 use crate::model::{
     AbilityName, CardInstance, CardType, CommitmentRole, ConflictStateStatus, EffectOp, EffectOpObject320, EffectOpObject320Op,
@@ -14,10 +15,6 @@ use crate::model::{
 use serde_json::{Map, Value, json};
 
 use EnhancementBehaviorHostTool::{Doomsday, Organelle, PairedPurge, PastVictories, PlanetaryDefenses};
-
-pub(super) fn native_host_tool(kind: EnhancementBehaviorHostTool) -> bool {
-    matches!(kind, Doomsday | Organelle | PairedPurge | PastVictories | PlanetaryDefenses)
-}
 
 struct HostToolTarget<'a> {
     card: &'a CardInstance,
@@ -54,21 +51,15 @@ impl Engine {
             PairedPurge if source.controller_seat == actor => {}
             Organelle | PastVictories if !host.neutralized && host.neutralized_at_turn != Some(self.state.turn) => {}
             Doomsday if !host.neutralized && host.neutralized_at_turn != Some(self.state.turn) => {
-                if host.controller_seat != actor {
-                    return Err(EngineError::Unsupported("Doomsday Weapon: foreign host rotation"));
-                }
-                if self.character_action_rotated(host)? || !self.can_rotate_card_for_cost(host)?
+                if self.character_action_rotated(host)? || !self.can_rotate_card(host, actor, RotationPurpose::Cost)?
                     || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(host)?
                 {
                     return Ok(None);
                 }
             }
             PlanetaryDefenses if source.controller_seat == actor => {
-                if host.controller_seat != actor {
-                    return Err(EngineError::Unsupported("Planetary Defenses: foreign rotation"));
-                }
                 if host.neutralized || self.character_action_rotated(host)?
-                    || !self.can_rotate_card_for_cost(host)?
+                    || !self.can_rotate_card(host, actor, RotationPurpose::Cost)?
                     || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(host)?
                     || self.host_military(host)? <= 0.0
                 {
@@ -127,16 +118,6 @@ impl Engine {
             let Some(kind) = self.host_tool_kind(source)? else {
                 continue;
             };
-            if !native_host_tool(kind) {
-                if self.in_play(source)
-                    && source.attached_to.as_deref().is_some_and(|id| {
-                        self.state.instances.get(id).is_some_and(|host| self.in_play(host))
-                    })
-                {
-                    return Err(EngineError::unsupported_named("hostToolPlans: an untranslated kind", &format!("{kind:?}")));
-                }
-                continue;
-            }
             if let Some(host) = self.host_tool_host(actor, source, kind)? {
                 plans.push(json!({"source": source, "host": host, "kind": kind}));
             }
@@ -150,9 +131,6 @@ impl Engine {
         host: &CardInstance,
         kind: EnhancementBehaviorHostTool,
     ) -> EngineResult<Vec<Value>> {
-        if !native_host_tool(kind) {
-            return Err(EngineError::Unsupported("hostToolTargets: an untranslated kind"));
-        }
         let changed = || EngineError::Rejected("That hosted action plan changed.".to_owned());
         let live_source = self.state.instances.get(&source.id).filter(|card| {
             card.entry_generation == source.entry_generation && self.in_play(card)
@@ -424,7 +402,7 @@ impl Engine {
 
     pub(super) fn host_tool_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
         for source in self.state.instances.values() {
-            let Some(kind) = self.host_tool_kind(source)?.filter(|kind| native_host_tool(*kind)) else {
+            let Some(kind) = self.host_tool_kind(source)? else {
                 continue;
             };
             let Some(host) = self.host_tool_host(actor, source, kind)? else {
@@ -455,9 +433,6 @@ impl Engine {
             .filter(|card| generation.parse::<i64>().ok() == Some(card.entry_generation))
             .ok_or_else(unavailable)?;
         let kind = self.host_tool_kind(source)?.ok_or_else(unavailable)?;
-        if !native_host_tool(kind) {
-            return Err(EngineError::unsupported_named("host plans", &format!("{kind:?}")));
-        }
         let host = self.host_tool_host(actor, source, kind)?.ok_or_else(unavailable)?;
         let targets = self.host_tool_targets(source, host, kind)?;
         let mut entries = Map::new();
@@ -504,9 +479,6 @@ impl Engine {
         }).ok_or_else(changed)?;
         let invalid = || EngineError::Rejected("That hosted action target is no longer legal.".to_owned());
         let kind = self.host_tool_kind(source)?.ok_or_else(invalid)?;
-        if !native_host_tool(kind) {
-            return Err(EngineError::unsupported_named("host plans", &format!("{kind:?}")));
-        }
         if resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
             || self.host_tool_host(actor, source, kind)?.is_none()
         {

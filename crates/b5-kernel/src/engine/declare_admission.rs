@@ -23,10 +23,6 @@ use crate::model::{
     TurnRuleKind, ZoneName,
 };
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 /// The parts of a conflict about to be declared that the faction gate reads.
 pub(crate) struct DeclaredKind<'a> {
     pub(crate) conflict_type: &'a str,
@@ -252,7 +248,6 @@ impl Engine {
     }
 
     // ts: Engine.targetedMarkRequirementMet
-    /// A target faction's mark requirement increases, and the Vorlon aid fee, are not translated.
     pub(crate) fn targeted_mark_requirement_met(
         &self,
         actor: &str,
@@ -294,19 +289,12 @@ impl Engine {
             else {
                 continue;
             };
-            if increase.mark != MarkName::Conspiracy || increase.amount <= 0 {
-                return unsupported("targetedMarkRequirementIncrease");
-            }
             extra += increase.amount as f64;
         }
         if extra == 0.0 {
             return Ok(true);
         }
-        let actual = self.faction_mark_total(faction(&self.state, actor)?, need.mark)?;
-        let required = self.required_play_marks(need, extra)?;
-        if actual >= required {
-            return Ok(true);
-        }
+        let seat = faction(&self.state, actor)?;
         let aid_card = self
             .state
             .pending
@@ -315,10 +303,20 @@ impl Engine {
             .and_then(|partial| partial.get("cardInstanceId"))
             .and_then(serde_json::Value::as_str)
             .and_then(|id| self.state.instances.get(id));
-        if aid_card.is_some() && self.aid_active(actor)? {
-            return unsupported("targetedMarkRequirementMet: aidEntryFee");
+        if let Some(card) = aid_card
+            && extra > 0.0
+            && self.faction_mark_total(seat, need.mark)? < self.required_play_marks(need, extra)?
+            && self.aid_active(actor)?
+        {
+            let fee = self.aid_entry_fee(actor, &*self.def(card)?, Some(target_seat))?;
+            let paid = card.aid_entry_paid.as_ref()
+                .filter(|prior| prior.turn == self.state.turn && prior.generation == card.entry_generation)
+                .map_or(0.0, |prior| prior.amount as f64);
+            if fee - paid > self.payment_spendable(seat)? {
+                return Ok(false);
+            }
         }
-        Ok(false)
+        self.entry_mark_requirement_met_with(actor, need, None, extra)
     }
 
     // ts: Engine.ongoingTradePactTarget
@@ -727,8 +725,11 @@ impl Engine {
             if self.def(card)?.primary_type != CardType::Character {
                 continue;
             }
-            if spec.death_of_kosh == Some(true) {
-                return unsupported("characterConflictTargets: Death of Kosh");
+            if spec.death_of_kosh == Some(true)
+                && !self.loyal_to(card, Some("Vorlon"))?
+                && !matches!(self.def(card)?.name.as_str(), "Kosh Naranek" | "Ambassador Kosh")
+            {
+                continue;
             }
             if !self.target_conversion_entry_legal(actor, card, spec)? {
                 continue;
@@ -748,8 +749,10 @@ impl Engine {
             {
                 continue;
             }
-            if gate.require_no_mark.is_some() {
-                return unsupported("characterConflictTargets: required mark");
+            if let Some(mark) = gate.require_no_mark
+                && self.mark_total(card, mark)? > 0.0
+            {
+                continue;
             }
             targets.push(card.id.clone());
         }
@@ -1072,8 +1075,10 @@ impl Engine {
                 .ambassador_instance_id
                 .as_deref()
                 == Some(target.id.as_str());
-            if gate.require_no_mark.is_some() {
-                return unsupported("characterConflictTargets: required mark");
+            if let Some(mark) = gate.require_no_mark
+                && self.mark_total(target, mark)? != 0.0
+            {
+                return Ok(false);
             }
             return Ok(kind == CardType::Character
                 && self.target_conversion_entry_legal(actor, target, spec)?

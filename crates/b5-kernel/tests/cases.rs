@@ -74,16 +74,109 @@ const CARD_ID_RESULTS: [(&str, &str); 17] = [
     ("resolutionAftermathPayers", ""),
 ];
 
+/// Tests whose `spy`/`watch` only counts calls or reads, while the other expectations check the rules
+/// result against fixed values: (file, end of the test name). They run without the recorder; its own
+/// expectations are skipped. Not here: tests that only compare a cached answer with the uncached one, and
+/// tests whose spy replaces a method.
+const RECORDER_TESTS: [(&str, &str); 17] = [
+    ("ability-read-cache.json", "keys card and definition identities, ability, and catalog separately"),
+    ("forecast-candidate-scans.json", "shares faction-wide leading restrictions without sharing card-specific comparisons"),
+    ("forecast-candidate-scans.json", "rejects a character as an Alyt fleet before reading character leadership restrictions"),
+    ("heuristic-mark-negation.json", "reuses only an exactly identical canceled-world measurement within this quote"),
+    ("heuristic-mark-negation.json", "keeps distinct Sharrukin payments separate while reusing identical canceled outcomes"),
+    ("heuristic-sinclair-protection.json", "recognizes no current public war exposure without preparing a speculative baseline"),
+    ("latency-read-path.json", "evaluates a non-Senator target's traits once, rather than once per protection source"),
+    ("mark-preview-query.json", "Contact with Shadows builds one complete mark-preview set for a large target menu and replays its choice"),
+    ("mark-preview-query.json", "Contact with Vorlons builds one complete mark-preview set for a large target menu and replays its choice"),
+    ("participation-read-permissions.json", "does not calculate current ability for a nonexistent Futility constraint"),
+    ("participation-read-permissions.json", "reuses a denied permission and empty choice list"),
+    ("participation-read-permissions.json", "shares leading restrictions only within a read and refreshes after rotation and removal"),
+    ("phase4-mark-payment-twenty.json", "skips faction mark totals when Temporary Aid is inactive"),
+    ("phase4-reactions-twenty.json", "only counts Destiny for seats with active Subvert the Nexus and clears a stale rating bonus"),
+    ("phase4-reactions-twenty.json", "looks up Nexus agendas once per pass and reads Destiny for each controller"),
+    ("pump-behavior-scopes.json", "resolves each card once during the read and observes catalog replacement on the next read"),
+    ("sponsorship-query.json", "reuses identical quotes but separates definition, faction, host, sponsor and assistant inputs"),
+];
+
+/// Read caches of the TypeScript engine, open only during a read. Rust has none, so they are never open.
+const READ_SCOPE_FIELDS: [&str; 3] = ["participationReadScope", "ambassadorOfferPreviewScope", "readyActionPreviewScope"];
+
+/// Properties a case hangs on the engine object that no engine code reads: they show that it is still the
+/// same engine after a restore (`resolvingConflictId` belongs to the state, the case sets it on the engine).
+const ENGINE_MARKERS: [&str; 7] = [
+    "matrixRepeatEngineIdentity", "propertyPolicyIdentity", "matrixTimingPropertyOriginal", "matrixPaymentIdentity",
+    "targetPropertyIdentity", "matrixCasePolicyIdentity", "resolvingConflictId",
+];
+
+/// Whole numbers as integers. A probe answers some numbers as `3.0`, which JavaScript writes as `3`, and the
+/// typed state takes only `3` for its integer fields.
+fn integers(value: &mut Value) {
+    match value {
+        Value::Number(number) if !number.is_i64() && !number.is_u64() => {
+            if let Some(float) = number.as_f64().filter(|float| float.fract() == 0.0 && float.abs() < 9_007_199_254_740_992.0)
+                && let Ok(whole) = format!("{float:.0}").parse::<i64>()
+            {
+                *value = json!(whole);
+            }
+        }
+        Value::Array(items) => items.iter_mut().for_each(integers),
+        Value::Object(fields) => fields.values_mut().for_each(integers),
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
+    }
+}
+
+/// JavaScript's `Boolean(value)`.
+fn truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(flag) => *flag,
+        Value::Number(number) => number.as_f64().is_some_and(|number| number != 0.0),
+        Value::String(text) => !text.is_empty(),
+        Value::Array(_) => true,
+        Value::Object(_) => value.get("$undefined").is_none(),
+    }
+}
+
+/// Whether a step (its nested steps aside) names one of those bindings, as `$name` or `${name}`.
+fn mentions(step: &Value, names: &HashSet<String>) -> bool {
+    match step {
+        Value::String(text) => text.split('$').skip(1).any(|rest| {
+            let rest = rest.strip_prefix('{').unwrap_or(rest);
+            let end = rest.find(|letter: char| !letter.is_alphanumeric() && letter != '_').unwrap_or(rest.len());
+            rest.get(..end).is_some_and(|name| names.contains(name))
+        }),
+        Value::Array(items) => items.iter().any(|item| mentions(item, names)),
+        Value::Object(fields) => fields.iter().any(|(key, item)| key != "steps" && mentions(item, names)),
+        Value::Null | Value::Bool(_) | Value::Number(_) => false,
+    }
+}
+
 /// The typed match state. A case can write a fragment TypeScript's loose objects accept but its
 /// own types do not (an event play without `id`, an invented field); Rust cannot hold that state, so
 /// the test is unsupported rather than failed.
-fn typed_state(state: &Value) -> Step<MatchState> {
-    let mut state = state.clone();
+fn typed_state(given: &Value) -> Step<MatchState> {
+    let mut state = given.clone();
     // Authored attack contexts may leave out the conflict; no conflict has the empty ID.
     if let Some(context) = state.get_mut("attackContext").and_then(Value::as_object_mut) {
         context.entry("conflictId").or_insert_with(|| json!(""));
     }
-    MatchState::from_value(state).or_else(|error| unsupported(format!("state outside the typed model: {error}")))
+    let context = state.get("attackContext").cloned();
+    MatchState::from_value(state).or_else(|error| {
+        let mut state = given.clone();
+        if let (Some(context), Some(fields)) = (context, state.as_object_mut()) {
+            fields.insert("attackContext".to_owned(), context);
+        }
+        // Two fields some cases write are in no TypeScript type, so no rule reads them.
+        for rule in state.get_mut("turnRules").and_then(Value::as_array_mut).into_iter().flatten().filter_map(Value::as_object_mut) {
+            rule.shift_remove("actor");
+        }
+        for attack in state.get_mut("conflicts").and_then(Value::as_array_mut).into_iter().flatten()
+            .filter_map(|conflict| conflict.get_mut("attacks")?.as_array_mut()).flatten().filter_map(Value::as_object_mut)
+        {
+            attack.shift_remove("attackerId");
+        }
+        MatchState::from_value(state).or_else(|_| unsupported(format!("state outside the typed model: {error}")))
+    })
 }
 
 // TypeScript's invariants.invariantProblems on a representable match state.
@@ -230,16 +323,20 @@ const WHOLE_HELPERS: &[&str] = &[
     "captureReconstructionContract",
     "card-effect-applicability.unstuckPlaceholder",
     "conflict-order.conflictResolutionOrder",
+    "continuationBoundaryProblem",
     "copied-definition.composeCopiedDefinition",
     "deckKnowledgeFor",
+    "discard-order.removeDiscardOrderEntry",
     "discard-recovery.validateDiscardRecovery",
     "drawPairProbabilities",
     "firstEligibleProbabilities",
     "public-state-reconstruction.reconstructPlanningState",
     "public-state-reconstruction.reconstructPublicState",
     "public-state-reconstruction.replacementPlanningState",
+    "public-world-state.exportPublicWorld",
     "public-world-state.restorePublicWorld",
     "remainingDeckKnowledge",
+    "sampleContinuation",
     "stats.activeAgendaPolicies",
     "stats.activeRangers",
     "stats.attachedCards",
@@ -644,6 +741,10 @@ struct Run<'s> {
     live_hands: HashMap<String, String>,
     /// Bindings of a live `getBehavior`: TypeScript shares the catalog object, a copy here cannot.
     live_behaviors: HashSet<String>,
+    /// Bindings of a `spy` or `watch` in `RECORDER_TESTS`, and what was bound from them.
+    recorders: HashSet<String>,
+    /// Bindings of the engine itself (`engine.valueOf()`), to hang an `ENGINE_MARKERS` property on.
+    engine_names: HashSet<String>,
     saved: HashMap<String, Value>,
     result: Value,
     serial: u64,
@@ -653,7 +754,8 @@ struct Run<'s> {
 }
 
 impl Run<'_> {
-    fn bind_value(&mut self, name: String, value: Value) {
+    fn bind_value(&mut self, name: String, mut value: Value) {
+        integers(&mut value);
         self.live_conflicts.remove(&name);
         self.live_source_actions.remove(&name);
         self.live_entries.remove(&name);
@@ -744,7 +846,14 @@ impl Run<'_> {
                     }
                 }
             },
-            "engine" => return unsupported("engine fields outside the state (`engine.`)"),
+            "engine" => match rest.as_slice() {
+                [field] if READ_SCOPE_FIELDS.contains(&field.as_str()) => return Ok(json!({"$undefined": true})),
+                [field] if ENGINE_MARKERS.contains(&field.as_str()) => {
+                    let marker = self.slot()?.flags.iter().find(|(name, _)| name == field);
+                    return Ok(marker.map_or_else(|| json!({"$undefined": true}), |(_, value)| value.clone()));
+                }
+                _ => return unsupported("engine fields outside the state (`engine.`)"),
+            },
             "view" => {
                 let seat = rest.next().cloned().unwrap_or_default();
                 match self.engine_now()?.project(&seat) {
@@ -1055,6 +1164,16 @@ impl Run<'_> {
         let Some((root, mut rest)) = parts.split_first() else { return failed("empty path") };
         let mut current = if root == "state" {
             &mut self.slot_mut()?.state
+        } else if root == "catalog" {
+            let Some((id, fields)) = rest.split_first() else { return unsupported("writing the whole catalog") };
+            rest = fields;
+            let id = id.strip_prefix("[\"").and_then(|inner| inner.strip_suffix("\"]")).unwrap_or(id);
+            let slot = self.slot_mut()?;
+            slot.content = None;
+            match Arc::make_mut(&mut slot.catalog).get_mut(id) {
+                Some(definition) => definition,
+                None => return failed(format!("no card {id} in {}", parts.join("."))),
+            }
         } else if let Some(name) = root.strip_prefix('$') {
             if let Some((slot_name, id)) = self.live_conflicts.get(name) {
                 let slot_name = slot_name.clone();
@@ -1317,6 +1436,29 @@ impl Run<'_> {
         if let Some(path) = arg.get("$jsonCopy").and_then(Value::as_str) {
             return self.value(path);
         }
+        // Predicates over arguments.
+        if let Some(term) = arg.get("$not") {
+            return Ok(Value::Bool(!truthy(&self.argument(term)?)));
+        }
+        for (key, wanted) in [("$and", false), ("$or", true)] {
+            if let Some(terms) = arg.get(key).and_then(Value::as_array) {
+                for term in terms {
+                    if truthy(&self.argument(term)?) == wanted {
+                        return Ok(Value::Bool(wanted));
+                    }
+                }
+                return Ok(Value::Bool(!wanted));
+            }
+        }
+        if let Some([needle, list]) = arg.get("$in").and_then(Value::as_array).map(Vec::as_slice)
+            && needle.get("$invoke").is_some()
+        {
+            let needle = as_text(&self.argument(needle)?);
+            return match self.argument(list)? {
+                Value::Array(items) => Ok(Value::Bool(items.iter().any(|item| as_text(item) == needle))),
+                other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_)) => failed(format!("$in: no list, got {other}")),
+            };
+        }
         // This fixture expression is intentionally limited to the pure lookups used by authored
         // cases; arbitrary mutating engine invocations remain guarded.
         if let Some(spec) = arg.get("$invoke") {
@@ -1377,6 +1519,7 @@ impl Run<'_> {
             Value::Object(fields) if fields.len() == 1 => {
                 match fields.get("$ref").or_else(|| fields.get("$path")).and_then(Value::as_str) {
                     Some(path) => self.value(path),
+                    None if fields.contains_key("$invoke") => self.argument(item),
                     None => self.substitute(item),
                 }
             }
@@ -1437,6 +1580,14 @@ impl Run<'_> {
             }
         };
         let op = step.get("op").and_then(Value::as_str).unwrap_or_default();
+        if !self.recorders.is_empty() && mentions(step, &self.recorders) {
+            match op {
+                "expect" | "set" | "delete" => {}
+                "bind" => { self.recorders.insert(text("as")?); }
+                _ => return unsupported(format!("`{op}` reading a `spy`/`watch` recorder")),
+            }
+            return Ok(());
+        }
         match op {
             "base" => {
                 let name = match step.get("base") {
@@ -1482,7 +1633,8 @@ impl Run<'_> {
                     self.shared.reference_content.get_or_insert(content);
                 }
             }
-            "use" => self.current = text("engine")?,
+            // `$name` is an engine a live `call` returned.
+            "use" => self.current = text("engine")?.trim_start_matches('$').to_owned(),
             "restart" => {
                 let state = match step.get("state") {
                     Some(value) => Some(self.substitute(value)?),
@@ -1562,7 +1714,19 @@ impl Run<'_> {
                 }
                 let mut parts = self.segments(path)?;
                 let Some(last) = parts.pop() else { return failed("empty path") };
-                let value = if op == "set" { Some(self.substitute(&field("value"))?) } else { None };
+                let mut value = if op == "set" { Some(self.substitute(&field("value"))?) } else { None };
+                if let Some(value) = &mut value {
+                    integers(value);
+                }
+                if root.is_some_and(|name| self.engine_names.contains(name)) {
+                    if parts.len() != 1 || !ENGINE_MARKERS.contains(&last.as_str()) {
+                        return unsupported(format!("`{op}` of the engine field {last}"));
+                    }
+                    let flags = &mut self.slot_mut()?.flags;
+                    flags.retain(|(known, _)| *known != last);
+                    flags.extend(value.map(|value| (last, value)));
+                    return Ok(());
+                }
                 let parent = self.target(&parts)?;
                 match (position(parent, &last), value) {
                     (Some(Position::Key(key)), Some(value)) => match parent.as_object_mut() {
@@ -1684,10 +1848,21 @@ impl Run<'_> {
                     self.bind_value(text("as")?, value);
                     return Ok(());
                 }
-                if step.get("where").is_some() {
-                    return unsupported("`bind` with `where` (a TypeScript predicate)");
-                }
                 let found = self.value(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
+                // `where`: the elements for which that argument is truthy, each bound as `param` first.
+                if let Some(condition) = step.get("where") {
+                    let Value::Array(items) = found else { return failed("bind where: the path is not a list") };
+                    let (param, name) = (text("param")?, text("as")?);
+                    let mut kept = Vec::new();
+                    for item in items {
+                        self.bind_value(param.clone(), item.clone());
+                        if truthy(&self.argument(condition)?) {
+                            kept.push(item);
+                        }
+                    }
+                    self.bind_value(name, Value::Array(kept));
+                    return Ok(());
+                }
                 let value = match step.get("default") {
                     Some(default) if found.get("$undefined").is_some() => self.substitute(default)?,
                     _ => found,
@@ -1707,7 +1882,8 @@ impl Run<'_> {
                 let name = as_text(&field("name"));
                 let value = self.substitute(&field("value"))?;
                 // Checked on a scratch engine first: a field without a counterpart stops the test.
-                if !probe::set_fixture_flag(&mut self.engine()?, &name, &value) {
+                let inert = ENGINE_MARKERS.contains(&name.as_str()) || READ_SCOPE_FIELDS.contains(&name.as_str());
+                if !inert && !probe::set_fixture_flag(&mut self.engine()?, &name, &value) {
                     return unsupported(format!("engine flag {name}"));
                 }
                 let flags = &mut self.slot_mut()?.flags;
@@ -1715,8 +1891,20 @@ impl Run<'_> {
                 flags.push((name, value));
             }
             "call" => self.call_helper(index, step)?,
-            "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
-            "spy" | "unspy" | "watch" | "unwatch" => return unsupported("`spy`/`watch`: TypeScript call and read recorders"),
+            "scope" => self.scope(index, step)?,
+            "unspy" | "unwatch" if !self.recorders.is_empty() => {}
+            "spy" | "unspy" | "watch" | "unwatch" => {
+                let known = RECORDER_TESTS.iter().any(|(file, name)| {
+                    self.key.strip_prefix(file).is_some_and(|rest| rest.starts_with('|') && ["|", "#"].iter().any(|end| rest.contains(&format!("{name}{end}"))))
+                });
+                let plain = step.as_object().is_some_and(|fields| fields.keys().all(|key| {
+                    ["op", "object", "module", "method", "as", "fields", "capture", "path", "field"].contains(&key.as_str())
+                }));
+                if !known || !plain {
+                    return unsupported("`spy`/`watch`: TypeScript call and read recorders");
+                }
+                self.recorders.insert(text("as")?);
+            }
             // Every combination of the `over` lists, in key order (the last varies fastest), each name
             // bound, then the nested `steps`.
             "for" => {
@@ -1760,13 +1948,62 @@ impl Run<'_> {
                     }
                 }
             }
-            "raise" => return unsupported("`raise`: an error thrown inside a TypeScript callback"),
+            // Ends the `scope` around it, which expects this message.
+            "raise" => return failed(text("message")?),
             "expect" => {
                 let outcome = self.check(step)?;
                 self.expectations.push((index, outcome));
             }
             other => return failed(format!("unknown op {other}")),
         }
+        Ok(())
+    }
+
+    /// `scope`: the nested steps inside the engine's `withX(…, callback)`.
+    fn scope(&mut self, index: usize, step: &Value) -> Step<()> {
+        let name = step.get("method").or_else(|| step.get("function")).map(as_text).unwrap_or_default();
+        let previous = match name.as_str() {
+            // The conflict whose benefits the callback records.
+            "withConflictBenefit" => {
+                let conflict = step.pointer("/args/0").cloned().unwrap_or(Value::Null);
+                let conflict = self.argument(&conflict)?;
+                let Some(id) = conflict.as_str().or_else(|| conflict.get("id").and_then(Value::as_str)) else {
+                    return failed("withConflictBenefit: no conflict");
+                };
+                let flag = ("conflictRewardContextId".to_owned(), json!(id));
+                let flags = &mut self.slot_mut()?.flags;
+                let previous = flags.clone();
+                flags.retain(|(known, _)| *known != flag.0);
+                flags.push(flag);
+                Some((self.current.clone(), previous))
+            }
+            // Read caches: they change how often a value is computed, not the value.
+            "stats.withProjectionStatCache" | "stats.withoutProjectionStatCache" | "withParticipationReadScope"
+            | "withAmbassadorOfferPreviewScope" | "withReadyActionPreviewScope" => None,
+            other => return unsupported(format!("`scope` of {other}")),
+        };
+        let mut outcome = Ok(());
+        for inner in step.get("steps").and_then(Value::as_array).into_iter().flatten() {
+            outcome = self.step(index, inner);
+            if outcome.is_err() {
+                break;
+            }
+        }
+        if let Some((slot, flags)) = previous && let Some(slot) = self.slots.get_mut(&slot) {
+            slot.flags = flags;
+        }
+        // `throws`, as on `invoke`: the scope must end with that error.
+        let Some(expected) = step.get("throws") else { return outcome };
+        let problem = match outcome {
+            Ok(()) => Some(format!("expected {name} to throw {expected}, it returned")),
+            Err(Stop::Failed(_)) if *expected == Value::Bool(true) => None,
+            Err(Stop::Failed(message)) => {
+                let pattern = as_text(&self.substitute(expected)?);
+                (!text_matches(&pattern, &message, "i")?).then(|| format!("expected /{pattern}/, threw {message}"))
+            }
+            Err(stop @ Stop::Unsupported(_)) => return Err(stop),
+        };
+        self.expectations.push((index, problem));
         Ok(())
     }
 
@@ -1860,12 +2097,27 @@ impl Run<'_> {
         let is_live_card = |card: &Value| card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
                     path.starts_with("state.instances.") || path.starts_with("state.instances[")
                 });
-        if WHOLE_HELPERS.contains(&function) {
+        if function == "stats.withProjectionStatCache" && step.get("throws").is_none()
+            && let Some(body) = step.pointer("/args/0/$fn")
+        {
+            // A read cache around one read.
+            let value = self.argument(body)?;
+            if let Some(name) = step.get("as") {
+                self.bind_value(as_text(name), value);
+            }
+            return Ok(());
+        }
+        let refuses = step.get("throws").is_some() && [
+            "contextual-marks.addContextualMark", "discard-order.orderedDiscard", "discard-order.prepareDiscardOrder",
+            "discard-recovery.prepareDiscardRecovery",
+        ].contains(&function);
+        if refuses || WHOLE_HELPERS.contains(&function) {
             return self.call_whole_helper(index, step, function, args);
         }
         if (step.get("live") == Some(&Value::Bool(true))
             && function != "action-lifetime.setActionDisposition"
             && function != "action-lifetime.beginCardAction"
+            && function != "action-lifetime.latestCardAction"
             && function != "card-behaviors.getBehavior")
             || (step.get("throws").is_some() && ![
                 "capturePublicState", "discard-order.finishDiscardOrder", "public-action-sandbox.simulatePublicHealing",
@@ -2035,6 +2287,65 @@ impl Run<'_> {
             ("discard-order.prepareDiscardOrder", [state, ids]) if is_state(state) => {
                 let ids = self.substitute(ids)?;
                 Self::read_helper_probe(&self.engine()?, function, &[ids])?
+            }
+            // `firstMatchingDiscard(state, owner, card => ...)`
+            ("discard-order.firstMatchingDiscard", [state, owner, predicate])
+                if is_state(state) && predicate.get("$fn").is_some() && predicate.get("param").is_some() =>
+            {
+                let param = as_text(&predicate["param"]);
+                let pile = Self::read_helper_probe(&self.engine()?, "discard-order.orderedDiscard", &[self.argument(owner)?])?;
+                let shadowed = self.bindings.get(&param).cloned();
+                let mut found = json!({"$undefined": true});
+                for id in pile.as_array().into_iter().flatten() {
+                    let card = self.value(&format!("state.instances.{}", as_text(id)))?;
+                    self.bindings.insert(param.clone(), card.clone());
+                    if truthy(&self.argument(&predicate["$fn"])?) {
+                        found = card;
+                        break;
+                    }
+                }
+                match shadowed {
+                    Some(value) => self.bindings.insert(param, value),
+                    None => self.bindings.remove(&param),
+                };
+                found
+            }
+            // `continuationObservation(view)`: the view without its log.
+            ("continuationObservation", [view]) => {
+                let mut view = self.argument(view)?;
+                if let Some(fields) = view.as_object_mut() {
+                    fields.shift_remove("log");
+                }
+                view
+            }
+            ("stats.loseInfluence", [faction, amount, floor]) => {
+                let seat = self.live_seat(function, faction)?;
+                let mut engine = self.engine()?;
+                let args = [json!(seat), self.argument(amount)?, self.argument(floor)?];
+                let lost = Self::changed_by_probe(&mut engine, function, &args)?;
+                self.store(&engine)?;
+                lost
+            }
+            // `transferInfluence(from, to, amount, {state, conflictId, catalog})`: the refusal, or null.
+            ("stats.transferInfluence", [from, to, amount, gain])
+                if gain.get("state").is_some_and(is_state) && gain.get("gain").is_none() =>
+            {
+                let (donor, _) = (self.live_seat(function, from)?, self.live_seat(function, to)?);
+                let amount = self.argument(amount)?;
+                let rating = self.value(&format!("state.factions[seatId={donor}].influenceRating"))?.as_f64().unwrap_or_default();
+                if rating - amount.as_f64().unwrap_or_default() < 3.0 {
+                    json!("That transfer would drop the donor below 3 influence.")
+                } else {
+                    let mut engine = self.engine()?;
+                    Self::changed_by_probe(&mut engine, "stats.loseInfluence", &[json!(donor), amount.clone(), json!(3)])?;
+                    self.store(&engine)?;
+                    let mut options = gain.clone();
+                    if let Some(fields) = options.as_object_mut() {
+                        fields.shift_remove("state");
+                    }
+                    self.call_fixture_gain(to, &amount, Some(&options))?;
+                    Value::Null
+                }
             }
             ("discard-order.discardEdge", [state, owner, edge]) if is_state(state) => {
                 let args = [self.argument(owner)?, self.argument(edge)?];
@@ -2459,11 +2770,11 @@ impl Run<'_> {
             _ => return unsupported(format!("`call` of the TypeScript helper {function}")),
         };
         if let Some(name) = step.get("as").and_then(Value::as_str) {
-            let live_action_id = if function == "action-lifetime.beginCardAction"
+            let live_action_id = if ["action-lifetime.beginCardAction", "action-lifetime.latestCardAction"].contains(&function)
                 && step.get("live") == Some(&Value::Bool(true))
             {
                 Some(result.get("id").and_then(Value::as_str)
-                    .ok_or_else(|| Stop::Failed("beginCardAction: live result has no action ID".to_owned()))?
+                    .ok_or_else(|| Stop::Failed(format!("{function}: live result has no action ID")))?
                     .to_owned())
             } else {
                 None
@@ -2479,13 +2790,31 @@ impl Run<'_> {
         Ok(())
     }
 
+    /// The seat of a faction argument that points into the current state.
+    fn live_seat(&self, function: &str, faction: &Value) -> Step<String> {
+        let Some(path) = faction.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
+            return unsupported(format!("{function}: faction outside the current state"));
+        };
+        self.value(path)?.get("seatId").and_then(Value::as_str).map(str::to_owned)
+            .ok_or_else(|| Stop::Failed(format!("{function}: no faction at {path}")))
+    }
+
+    /// A probe that changes the state: its result, with the new state in `engine`.
+    fn changed_by_probe(engine: &mut Engine, function: &str, args: &[Value]) -> Step<Value> {
+        match probe::call(engine, function, args) {
+            Ok(probe::ProbeValue::Mutated { result, state }) => {
+                *engine.state = typed_state(&serde_json::from_str(state.get())?)?;
+                Ok(result)
+            }
+            Ok(probe::ProbeValue::Plain(_)) => failed(format!("{function} did not return a state")),
+            Err(error) if error.is_unsupported() => unsupported(error.to_string()),
+            Err(error) => failed(format!("{function}: {error}")),
+        }
+    }
+
     /// `stats.gainInfluence(state, faction, amount, opts?)` on the current state; it returns undefined.
     fn call_fixture_gain(&mut self, faction: &Value, amount: &Value, opts: Option<&Value>) -> Step<Value> {
-        let Some(path) = faction.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
-            return unsupported("gainInfluence: faction outside the current state");
-        };
-        let seat = self.value(path)?.get("seatId").and_then(Value::as_str).map(str::to_owned)
-            .ok_or_else(|| Stop::Failed(format!("gainInfluence: no faction at {path}")))?;
+        let seat = self.live_seat("gainInfluence", faction)?;
         let Some(amount) = self.argument(amount)?.as_f64() else {
             return unsupported("gainInfluence: expected a numeric amount");
         };
@@ -2639,6 +2968,16 @@ impl Run<'_> {
             }
             (Err(error), _) => return failed(format!("{function}: {error}")),
         };
+        if function == "sampleContinuation" && step.get("live") == Some(&Value::Bool(true)) {
+            // The sampled engine is one of its own, which a later `use` selects.
+            let name = step.get("as").map(as_text).unwrap_or_default();
+            let slot = self.slot()?;
+            let sampled = Slot {
+                state: result.get("state").cloned().unwrap_or(Value::Null), catalog: slot.catalog.clone(),
+                content: slot.content.clone(), offers: NativeOffers::default(), retrieving_card_id: None, flags: Vec::new(),
+            };
+            self.slots.insert(name, sampled);
+        }
         if let Some(name) = step.get("as").and_then(Value::as_str) {
             self.bind_value(name.to_owned(), result);
         }
@@ -2659,6 +2998,39 @@ impl Run<'_> {
 
     /// An engine method through the probe registry, which maps TypeScript names to the translation.
     fn invoke(&mut self, index: usize, step: &Value) -> Step<()> {
+        match step.get("method").and_then(Value::as_str) {
+            Some("valueOf") if step.get("live") == Some(&Value::Bool(true)) => {
+                let name = step.get("as").map(as_text).unwrap_or_default();
+                self.engine_names.insert(name);
+                return Ok(());
+            }
+            // `engine.withParticipationReadScope(() => argument)`: a read cache around one read.
+            Some("withParticipationReadScope") if step.pointer("/args/0/$fn").is_some() && step.get("throws").is_none() => {
+                let body = step.pointer("/args/0/$fn").cloned().unwrap_or(Value::Null);
+                let value = self.argument(&body)?;
+                if let Some(name) = step.get("as") {
+                    self.bind_value(as_text(name), value);
+                }
+                return Ok(());
+            }
+            // `exportPublicHealing(this, recipient, catalog)`.
+            Some("exportPlanningState") => {
+                let mut call = step.clone();
+                if let Some(fields) = call.as_object_mut() {
+                    fields.shift_remove("method");
+                    fields.insert("op".to_owned(), json!("call"));
+                    fields.insert("function".to_owned(), json!("public-action-sandbox.exportPublicHealing"));
+                    fields.insert("args".to_owned(), json!([{"$engine": true}, step.pointer("/args/0"), {"$catalog": true}]));
+                }
+                return self.call_helper(index, &call);
+            }
+            // `{"$out": name}`: the array the method fills, which the probe answers with.
+            Some("lateConflictExtraBallots") if step.pointer("/args/0/$out").is_some() => {
+                let name = step.pointer("/args/0/$out").cloned().unwrap_or(Value::Null);
+                return self.invoke_now(index, &json!({"op": "invoke", "method": "lateConflictExtraBallots", "args": [], "as": name}));
+            }
+            _ => {}
+        }
         // `flags`: engine context fields set for this call only (`Object.assign(engine, flags)`, then restored).
         let Some(flags) = step.get("flags").and_then(Value::as_object).filter(|flags| !flags.is_empty()) else {
             return self.invoke_now(index, step);
@@ -3412,7 +3784,7 @@ fn run_file(shared: &mut Shared, name: &str, case: &Value, mut targets: Option<&
             continue;
         }
         let mut run = Run {
-            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_entries: HashMap::new(), live_hands: HashMap::new(), live_behaviors: HashSet::new(),
+            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_entries: HashMap::new(), live_hands: HashMap::new(), live_behaviors: HashSet::new(), recorders: HashSet::new(), engine_names: HashSet::new(),
             saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
         };
         let mut stop = None;

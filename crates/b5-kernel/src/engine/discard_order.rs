@@ -49,16 +49,9 @@ impl Engine {
             {
                 continue;
             }
-            let Some(behavior) = self.behavior(source)?.filter(|behavior| {
+            if self.behavior(source)?.is_some_and(|behavior| {
                 behavior.contingency.as_ref().is_some_and(|c| c.prevent_host_discard == Some(true))
-            }) else {
-                continue;
-            };
-            if behavior.id != "contingency.guarded-resource" || self.state.card_play_window.is_some() {
-                return Err(EngineError::Unsupported("protectEnhancementDiscard: a different guard or reveal window"));
-            }
-            if self.recurring_free_reveal(source)
-                || self.actor_spendable(actor)? >= self.agenda_round_fee(actor)?
+            }) && self.reveal_affordable(source)?
             {
                 entries.push(IdGeneration { id: source.id.clone(), generation: source.entry_generation });
             }
