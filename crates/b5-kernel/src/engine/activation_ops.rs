@@ -1475,10 +1475,27 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.beginReactionAction (surprising and master-plan)
+    // ts: Engine.beginReactionAction (Unity, surprising and master-plan)
     pub(crate) fn begin_reaction_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        if option.starts_with("reaction-action:unity:") || option.starts_with("reaction-action:mindwalkers:") {
-            return unsupported("beginReactionAction: unity or mindwalkers");
+        if option.starts_with("reaction-action:unity:") {
+            let mut probe = super::action_options::Collected::default();
+            self.reaction_actions(actor, false, &mut probe)?;
+            if !probe.options.iter().any(|o| o.get("id").and_then(Value::as_str) == Some(option)) {
+                return rejected("That Unity retrieval changed.");
+            }
+            let id = option.split(':').nth(2).unwrap_or_default().to_owned();
+            if let Some(error) = self.pay_influence(actor, 11.0)? {
+                return rejected(&error);
+            }
+            let op = literal(json!({"op": "retrieveDiscardToHand"}))?;
+            self.apply_ops(actor, &id, &[op], std::slice::from_ref(&id))?;
+            self.state.pending_discard_retrieval.as_mut()
+                .ok_or(EngineError::Invariant("Unity: the discard retrieval"))?
+                .reaction_action = Some(actor.to_owned());
+            return self.open_discard_retrieve_responses();
+        }
+        if option.starts_with("reaction-action:mindwalkers:") {
+            return unsupported("beginReactionAction: mindwalkers");
         }
         let mut probe = super::action_options::Collected::default();
         self.reaction_actions(actor, false, &mut probe)?;
