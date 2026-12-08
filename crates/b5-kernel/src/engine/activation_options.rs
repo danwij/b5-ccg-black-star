@@ -5062,26 +5062,16 @@ impl Engine {
         actor: &str,
         card: &CardInstance,
         behavior: &Behavior,
+        opportunity: Option<&Value>,
         collected: &mut Collected,
     ) -> EngineResult<()> {
         self.activation_preview_guards(behavior)?;
         let label = self.activation_label(actor, card, behavior)?;
         let mut option = json!({ "id": format!("activate:{}", card.id), "label": label });
-        if !self.context.offers_only
-            && self.context.planning_actor.is_none()
-            && self.public_development_quote_safe()
-            && self.character_opportunity_eligible(actor, card)?
+        if let Some(preview) = opportunity
+            && let Some(fields) = option.as_object_mut()
         {
-            let preview = if self.no_war_tension(card)? {
-                Some(json!({"kind": "no-war-tension", "sourceRef": card.id}))
-            } else {
-                self.character_opportunity(actor, card)?
-            };
-            if let Some(preview) = preview
-                && let Some(fields) = option.as_object_mut()
-            {
-                fields.insert("characterOpportunity".to_owned(), preview);
-            }
+            fields.insert("characterOpportunity".to_owned(), preview.clone());
         }
         if !self.context.offers_only
             && matches!(behavior.id.as_str(),
@@ -5214,9 +5204,15 @@ impl Engine {
         // changes what a read answers through payment chips, final-payment cards or a recorded
         // character payment; with any of those the loop runs on a detached copy of the engine whose
         // payment context is the card's, as TypeScript's fields are while it quotes.
+        // The character opportunities are measured once, outside the quotes, as TypeScript does.
+        let opportunities = if self.context.offers_only {
+            serde_json::Map::new()
+        } else {
+            self.character_opportunity_previews(actor, &cards)?
+        };
         if !self.character_quote_sensitive()? {
             for card in cards {
-                self.activation_option(actor, card, collected)?;
+                self.activation_option(actor, card, &opportunities, collected)?;
             }
             return Ok(());
         }
@@ -5225,7 +5221,7 @@ impl Engine {
         for id in ids {
             quote.enter_character_action_quote(actor, &id, NativeCharacterActionKind::Effect, &self.context)?;
             let card = quote.instance(&id)?;
-            quote.activation_option(actor, card, collected)?;
+            quote.activation_option(actor, card, &opportunities, collected)?;
         }
         Ok(())
     }
@@ -5321,55 +5317,11 @@ impl Engine {
         Ok(())
     }
 
-    fn character_opportunity_eligible(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
-        if card.controller_seat != actor
-            || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
-        {
-            return Ok(false);
-        }
-        let Some(behavior) = self.behavior(card)? else {
-            return Ok(false);
-        };
-        if !matches!(
-            behavior.id.as_str(),
-            "character.narn-agitator" | "character.khamak" | "character.jeffrey-sinclair"
-        ) {
-            return Ok(false);
-        }
-        match activated_of(&behavior) {
-            Some(ability) => self.shared_activation_available(actor, card, ability),
-            None => Ok(false),
-        }
-    }
-
-    // ts: Engine.knownJeffreyWarTensions, as "is there none" for Sinclair
-    fn no_war_tension(&self, card: &CardInstance) -> EngineResult<bool> {
-        if !self.behavior(card)?.is_some_and(|b| b.id == "character.jeffrey-sinclair") {
-            return Ok(false);
-        }
-        for conflict in &self.state.conflicts {
-            if conflict.status != ConflictStateStatus::Initiated
-                || conflict.face_down
-                || !conflict.war
-            {
-                continue;
-            }
-            let Some(target) = conflict.target_faction_seat.as_deref().filter(|id| !id.is_empty()) else {
-                continue;
-            };
-            if faction(&self.state, target)?.race == "Minbari"
-                && faction(&self.state, &conflict.initiator_seat)?.race == "Human"
-            {
-                return Ok(false);
-            }
-        }
-        Ok(true)
-    }
-
     fn activation_option(
         &self,
         actor: &str,
         card: &CardInstance,
+        opportunities: &serde_json::Map<String, Value>,
         collected: &mut Collected,
     ) -> EngineResult<()> {
         let Some(behavior) = self.behavior(card)? else {
@@ -5388,7 +5340,7 @@ impl Engine {
         {
             for choice in &shared {
                 if self.shared_activation_available(actor, card, choice)? {
-                    return self.push_activation(actor, card, behavior, collected);
+                    return self.push_activation(actor, card, behavior, opportunities.get(&card.id), collected);
                 }
             }
             return Ok(());
@@ -5596,7 +5548,7 @@ impl Engine {
         }
         // An ability without validation is offered whatever its fields: TypeScript checks nothing
         // more before the option.
-        self.push_activation(actor, card, behavior, collected)
+        self.push_activation(actor, card, behavior, opportunities.get(&card.id), collected)
     }
 }
 

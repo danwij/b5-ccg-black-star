@@ -270,26 +270,6 @@ impl Engine {
         Ok(false)
     }
 
-    /// `withCharacterActionQuote` sets the payment context of a character action, which changes
-    /// what `paymentSpendable` answers only through character chips, final-payment cards or a
-    /// recorded character payment. Without those, quoting is the plain evaluation.
-    pub(crate) fn character_quote_guard(&self) -> EngineResult<()> {
-        guard(
-            self.state
-                .character_payments
-                .as_ref()
-                .is_some_and(|rows| !rows.is_empty()),
-            "withCharacterActionQuote: a character payment",
-        )?;
-        for card in self.state.instances.values() {
-            guard(
-                self.in_play(card) && self.payment_hook_kind(card)?.is_some(),
-                "withCharacterActionQuote: a final payment card",
-            )?;
-        }
-        Ok(())
-    }
-
     // ts: Engine.characterActionOffer
     pub(crate) fn character_action_offer(
         &self,

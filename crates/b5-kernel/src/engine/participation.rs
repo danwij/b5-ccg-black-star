@@ -319,15 +319,16 @@ impl Engine {
         role: SupportOrOppose,
         rotation_payer: &str,
     ) -> EngineResult<bool> {
-        self.character_quote_guard()?;
-        if !self.messiah_action_allowed(
-            card,
-            NativeCharacterActionKind::Participate,
-            Some(&conflict.id),
-        )? {
-            return Ok(false);
-        }
-        self.participation_offer_for_recipient(card, conflict, role, rotation_payer)
+        self.with_character_action_quote(rotation_payer, &card.id, NativeCharacterActionKind::Participate, |engine| {
+            if !engine.messiah_action_allowed(
+                card,
+                NativeCharacterActionKind::Participate,
+                Some(&conflict.id),
+            )? {
+                return Ok(false);
+            }
+            engine.participation_offer_for_recipient(card, conflict, role, rotation_payer)
+        })
     }
 
     // ts: Engine.participationOfferForRecipient
