@@ -97,7 +97,7 @@ impl Engine {
         let mut bids: Vec<(String, i64)> = active_factions(&self.state)
             .map(|seat| (seat.seat_id.clone(), seat.mercenary_bids.get(source_id).copied().unwrap_or(0)))
             .collect();
-        bids.sort_by(|a, b| b.1.cmp(&a.1));
+        bids.sort_by_key(|bid| std::cmp::Reverse(bid.1));
         bids
     }
 
@@ -365,7 +365,7 @@ impl Engine {
             let mut bids: Vec<(String, i64)> = active_factions(&self.state)
                 .map(|seat| (seat.seat_id.clone(), seat.mercenary_bids.get(&id).copied().unwrap_or(0)))
                 .collect();
-            bids.sort_by(|a, b| b.1.cmp(&a.1));
+            bids.sort_by_key(|bid| std::cmp::Reverse(bid.1));
             let Some((actor, top)) = bids.first().cloned().filter(|(_, amount)| *amount != 0) else {
                 continue;
             };

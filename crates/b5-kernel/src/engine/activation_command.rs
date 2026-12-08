@@ -4082,8 +4082,10 @@ fields
                 Some(conflict.initiator_seat.clone())
             };
             let mut op = json!({"op": "conflictStrength", "role": "support", "amount": amount});
-            if let Some(side) = side {
-                op["sideSeat"] = json!(side);
+            if let Some(side) = side
+                && let Some(fields) = op.as_object_mut()
+            {
+                fields.insert("sideSeat".to_owned(), json!(side));
             }
             let op = serde_json::from_value(op)
                 .map_err(|error| EngineError::Unrepresentable(format!("a Babylon support op: {error}")))?;
