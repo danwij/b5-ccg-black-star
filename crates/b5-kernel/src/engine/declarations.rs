@@ -2334,6 +2334,8 @@ impl Engine {
                     | "propaganda-race"
                     | "rose-killer"
                     | "red-tape"
+                    | "arms-race-target"
+                    | "arms-race-response"
                     | "valens-war"
                     | "cultural-connection"
                     | "nug-destiny"
@@ -2671,6 +2673,12 @@ impl Engine {
         }
         if flow == Some("valens-war") {
             return self.finish_valens_war(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("arms-race-target") {
+            return self.finish_arms_race_target(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("arms-race-response") {
+            return self.finish_arms_race_response(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("red-tape") {
             return self.finish_red_tape(actor, option_ids.first().map_or("", String::as_str), pending);

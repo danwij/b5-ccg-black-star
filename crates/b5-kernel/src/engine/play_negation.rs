@@ -1169,6 +1169,24 @@ impl Engine {
         if frame.entry == CardPlayWindowEntry::Aftermath {
             return self.resume_declared_aftermath(&frame);
         }
+        if frame.entry == CardPlayWindowEntry::ArmsRace {
+            let option = frame.args.get(2).ok_or(EngineError::Invariant("a declared Arms Race without its option"))?;
+            let option = super::events::ArmsRaceOption {
+                id: option.get("id").and_then(Value::as_str).unwrap_or_default().to_owned(),
+                race: option.get("race").and_then(Value::as_str).unwrap_or_default().to_owned(),
+                political: option.get("political").and_then(Value::as_str).unwrap_or_default().to_owned(),
+                fleet_id: option.get("fleetId").and_then(Value::as_str).unwrap_or_default().to_owned(),
+                generation: option.get("generation").and_then(Value::as_i64).unwrap_or_default(),
+                cost: option.get("cost").and_then(Value::as_f64).unwrap_or_default(),
+            };
+            let previous = self.context.negation_bypass.replace(IdGeneration {
+                id: frame.source_id.clone(),
+                generation: frame.generation,
+            });
+            let result = self.commit_arms_race(&frame.actor, &frame.source_id, &option);
+            self.context.negation_bypass = previous;
+            return result;
+        }
         guard(
             frame.entry != CardPlayWindowEntry::Event,
             "resumeDeclaredPlay: another entry",
@@ -1221,6 +1239,93 @@ impl Engine {
         let result = self.finish_play_with(actor, card_id, text(2), &choices);
         self.context.negation_bypass = previous;
         result
+    }
+
+    // ts: Engine.offerCardPlayNegation, for the `arms-race` entry
+    /// Whether the declared Arms Race now waits for a response. It has no targets, so neither
+    /// conditional irrevocability applies.
+    pub(crate) fn offer_arms_race_negation(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        args: Vec<Value>,
+        influence: f64,
+        ambassador_id: &str,
+    ) -> EngineResult<bool> {
+        let card = self.instance(card_id)?;
+        let generation = card.entry_generation;
+        if self.context.negation_bypass.as_ref()
+            .is_some_and(|bypass| bypass.id == card_id && bypass.generation == generation)
+        {
+            return Ok(false);
+        }
+        let behavior = self.behavior(card)?;
+        let event = behavior.as_ref().and_then(|b| b.event.as_ref());
+        if self.def(card)?.irrevocable.unwrap_or(false) || event.is_some_and(|e| e.irrevocable.unwrap_or(false)) {
+            return Ok(false);
+        }
+        let mut references = JsRecord::new();
+        references.insert(card_id.to_owned(), generation)?;
+        for arg in &args {
+            self.collect_references(arg, &mut references)?;
+        }
+        let mut promotion_targets = Vec::new();
+        if let Some(choice) = card.entry_promotion_choice.as_ref().filter(|_| event.is_some_and(|e| e.entry_promotion_event.is_some())) {
+            promotion_targets.push(choice.target_id.clone());
+            self.collect_references(&serde_json::to_value(choice).map_err(|error| {
+                EngineError::Unrepresentable(format!("an entry promotion choice: {error}"))
+            })?, &mut references)?;
+        }
+        let mark_is = |mark: MarkName| {
+            event.is_some_and(|e| e.require_faction_marks.as_ref().is_some_and(|need| need.mark == mark)
+                || e.purge_mark_cost == Some(mark))
+        };
+        let requires_shadow = mark_is(MarkName::Shadow);
+        let requires_elder = requires_shadow || mark_is(MarkName::Vorlon);
+        let marks = i64::from(event.is_some_and(|e| e.purge_mark_cost.is_some()));
+        let faction_targets = if event.is_some_and(|e| e.target == EventBehaviorTarget::Faction) {
+            self.declared_play_targets(&promotion_targets)
+        } else {
+            Vec::new()
+        };
+        let copied = card.copied_application.as_ref().is_some_and(|copy| copy.generation == generation);
+        let frame = CardPlayWindow {
+            actor: actor.to_owned(),
+            source_id: card_id.to_owned(),
+            generation,
+            kind: CardPlayWindowKind::Event,
+            entry: CardPlayWindowEntry::ArmsRace,
+            args,
+            targets: promotion_targets,
+            faction_targets,
+            requires_shadow,
+            requires_elder,
+            marks,
+            influence: whole(self.copied_declared_cost(actor, card_id, influence)?)?,
+            native_application_influence: copied.then_some(JsNumber(influence)),
+            copied_rotation_application: copied.then_some(true),
+            rotations: vec![IdGeneration {
+                id: ambassador_id.to_owned(),
+                generation: self.instance(ambassador_id)?.entry_generation,
+            }],
+            declined: Vec::new(),
+            used_names: Vec::new(),
+            references,
+            mark_cost: None,
+            confirmed: None,
+            costs_paid: None,
+        };
+        if self.next_negation_responder(&frame)?.is_none() {
+            return Ok(false);
+        }
+        self.state.card_play_window = Some(frame);
+        let card = self.instance_mut(card_id)?;
+        card.public_declaration_key = Some(card.secret_key.clone());
+        let name = self.def(self.instance(card_id)?)?.name.clone();
+        let seat = self.name(actor);
+        self.log("public", &format!("{seat} declares {name}."), None)?;
+        self.prompt_card_play_negation()?;
+        Ok(true)
     }
 
     // ts: Engine.offerCardPlayNegation, for an aftermath

@@ -450,7 +450,10 @@ impl Engine {
         if !self.event_play_legal(actor, card)? {
             return rejected("That event's requirements are not met.");
         }
-        guard(set(event.fleet_sponsor_by_race), "beginArmsRace")?;
+        if set(event.fleet_sponsor_by_race) {
+            let card_id = card.id.clone();
+            return self.begin_arms_race(actor, &card_id);
+        }
         if let Some(action) = event.sponsor_action {
             let card_id = card.id.clone();
             return self.begin_sponsor_action_event(actor, &card_id, action);
