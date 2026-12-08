@@ -10,8 +10,9 @@ use super::{
     sponsor_costs::tension_key,
     stat_reads::led_fleet_ids,
 };
+use super::random::random_shuffle;
 use crate::model::{
-    AbilityName, CardInstanceLastEntryMethod, CardType, ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, Isa, PendingChoice, ZoneName,
+    AbilityName, Babylon4Rebuild, Babylon4RebuildStep, CardInstanceLastEntryMethod, CardType, ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, Isa, PendingChoice, ZoneName,
 };
 use serde_json::{Value, json};
 
@@ -132,6 +133,219 @@ impl Engine {
         }
         let text = format!("{} puts {} into support from outside the game.", self.name(actor), self.def(self.instance(&picked)?)?.name);
         self.log("public", &text, None)
+    }
+
+    // ts: Engine.beginBabylon4RebuildOffers
+    pub(super) fn begin_babylon4_rebuild_offers(&mut self) -> EngineResult<()> {
+        let Some(conflict) = self.resolving_or_resolved()? else {
+            return rejected("There is no resolving conflict.");
+        };
+        let opposed: std::collections::BTreeSet<&str> = conflict.commitments.iter()
+            .filter(|entry| entry.role == crate::model::CommitmentRole::Oppose)
+            .map(|entry| entry.seat_id.as_str()).collect();
+        let seats: Vec<String> = active_factions(&self.state)
+            .map(|entry| entry.seat_id.clone())
+            .filter(|seat| !opposed.contains(seat.as_str()))
+            .collect();
+        let conflict_id = conflict.id.clone();
+        if seats.is_empty() {
+            return self.log("public", "No faction is eligible for the Babylon 4 rebuild.", None);
+        }
+        self.state.babylon4_rebuild = Some(Babylon4Rebuild {
+            conflict_id, seats, index: 0, step: Babylon4RebuildStep::Offer,
+        });
+        self.prompt_babylon4_step()
+    }
+
+    // ts: Engine.promptBabylon4Step
+    fn prompt_babylon4_step(&mut self) -> EngineResult<()> {
+        let Some(rebuild) = self.state.babylon4_rebuild.clone() else {
+            return Ok(());
+        };
+        let index = usize::try_from(rebuild.index).map_err(|_| EngineError::Invariant("Babylon 4 rebuild index"))?;
+        let Some(seat) = rebuild.seats.get(index).cloned() else {
+            self.state.babylon4_rebuild = None;
+            return self.open_current_aftermath();
+        };
+        let question = self.state.conflicts.iter().find(|conflict| conflict.id == rebuild.conflict_id)
+            .and_then(|conflict| conflict.card_instance_id.clone());
+        let name = self.name(&seat);
+        let card_options = |engine: &Self, ids: Vec<String>| -> EngineResult<Vec<Value>> {
+            ids.iter().map(|id| Ok(json!({"id":id,"label":engine.def(engine.instance(id)?)?.name}))).collect()
+        };
+        let (partial, flow) = match rebuild.step {
+            Babylon4RebuildStep::Offer => (json!({
+                "chooserSeat":seat,"kind":"babylon4-offer","optional":true,"visibility":"public",
+                "prompt":"Accept the Babylon 4 deck rebuild?","publicPrompt":format!("{name} may rebuild their deck."),
+                "options":[{"id":"accept","label":"Rebuild hand and deck"},{"id":"decline","label":"Decline"}],
+                "min":1,"max":1,
+            }), "babylon4-offer"),
+            Babylon4RebuildStep::RemoveDeck => {
+                let mut options = vec![json!({"id":"none","label":"Remove no cards"})];
+                options.extend(card_options(self, self.deck(&seat))?);
+                let max = options.len().min(11);
+                (json!({
+                    "chooserSeat":seat,"kind":"babylon4-remove","optional":true,"visibility":"chooser",
+                    "prompt":"Remove up to 10 cards from your deck (from the game).",
+                    "publicPrompt":format!("{name} is removing cards from their deck."),
+                    "options":options,"min":1,"max":max,
+                }), "babylon4-remove")
+            }
+            Babylon4RebuildStep::AddOutside => {
+                let outside: Vec<String> = self.state.instances.values()
+                    .filter(|card| card.owner_seat == seat && card.zone == ZoneName::Outside && card.stored_on_instance_id.is_none())
+                    .map(|card| card.id.clone()).collect();
+                let mut options = vec![json!({"id":"none","label":"Add no cards"})];
+                options.extend(card_options(self, outside)?);
+                let max = options.len().min(11);
+                (json!({
+                    "chooserSeat":seat,"kind":"babylon4-add","optional":true,"visibility":"chooser",
+                    "prompt":"Add up to 10 cards from outside the game into your deck.",
+                    "publicPrompt":format!("{name} is adding outside cards."),
+                    "options":options,"min":1,"max":max,
+                }), "babylon4-add")
+            }
+            Babylon4RebuildStep::PickHand => {
+                let deck = self.deck(&seat);
+                let need = deck.len().min(5);
+                if need == 0 {
+                    return self.finish_babylon4_seat(&seat);
+                }
+                (json!({
+                    "chooserSeat":seat,"kind":"babylon4-hand","optional":false,"visibility":"chooser",
+                    "prompt":format!("Choose {need} card(s) for your new hand."),
+                    "publicPrompt":format!("{name} is selecting a new hand."),
+                    "options":card_options(self, deck)?,"min":need,"max":need,
+                }), "babylon4-hand")
+            }
+        };
+        let mut partial = partial;
+        if let (Some(question), Some(fields)) = (question, partial.as_object_mut()) {
+            fields.insert("questionSourceId".to_owned(), json!(question));
+        }
+        let mut resume = serde_json::Map::new();
+        resume.insert("flow".to_owned(), json!(flow));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    /// The rebuild in progress, when `actor` is its current seat.
+    fn babylon4_rebuild_for(&mut self, actor: &str, mismatch: &str) -> EngineResult<&mut Babylon4Rebuild> {
+        let current = self.state.babylon4_rebuild.as_ref().is_some_and(|rebuild| {
+            usize::try_from(rebuild.index).ok().and_then(|index| rebuild.seats.get(index)).map(String::as_str) == Some(actor)
+        });
+        match self.state.babylon4_rebuild.as_mut() {
+            Some(rebuild) if current => Ok(rebuild),
+            _ => rejected(mismatch),
+        }
+    }
+
+    /// Appends `id` to the bottom of `seat`'s deck face down, as the rebuild's moves do.
+    fn babylon4_to_deck_bottom(&mut self, seat: &str, id: &str) -> EngineResult<()> {
+        self.move_zone(id, ZoneName::Deck)?;
+        self.instance_mut(id)?.face_down = true;
+        let mut order = self.state.deck_order.get(seat).cloned().unwrap_or_default();
+        order.push(id.to_owned());
+        self.set_deck_order(seat, order)?;
+        Ok(())
+    }
+
+    fn babylon4_without(&mut self, seat: &str, id: &str) -> EngineResult<()> {
+        let mut order = self.state.deck_order.get(seat).cloned().unwrap_or_default();
+        order.retain(|entry| entry != id);
+        self.set_deck_order(seat, order)?;
+        Ok(())
+    }
+
+    // ts: Engine.finishBabylon4Offer, finishBabylon4Remove, finishBabylon4Add and finishBabylon4Hand
+    pub(super) fn answer_babylon4_rebuild(&mut self, actor: &str, flow: &str, option_ids: &[String]) -> EngineResult<()> {
+        let option = option_ids.first().map_or("", String::as_str);
+        let picks = || option_ids.iter().filter(|id| id.as_str() != "none").take(10).cloned().collect::<Vec<_>>();
+        match flow {
+            "babylon4-offer" => {
+                let rebuild = self.babylon4_rebuild_for(actor, "Babylon 4 offer mismatch.")?;
+                if option == "decline" {
+                    rebuild.index += 1;
+                    rebuild.step = Babylon4RebuildStep::Offer;
+                    return self.prompt_babylon4_step();
+                }
+                let hand: Vec<String> = self.hand(actor)?.into_iter().map(|card| card.id.clone()).collect();
+                for id in hand {
+                    self.babylon4_to_deck_bottom(actor, &id)?;
+                }
+                self.babylon4_rebuild_for(actor, "Babylon 4 offer mismatch.")?.step = Babylon4RebuildStep::RemoveDeck;
+                self.prompt_babylon4_step()
+            }
+            "babylon4-remove" => {
+                self.babylon4_rebuild_for(actor, "Babylon 4 remove mismatch.")?;
+                for id in picks() {
+                    let Some(card) = self.state.instances.get(&id) else { continue };
+                    if self.zone_seat(card) != actor || card.zone != ZoneName::Deck {
+                        continue;
+                    }
+                    self.remove_instance(&id, ZoneName::Removed)?;
+                    self.babylon4_without(actor, &id)?;
+                }
+                self.babylon4_rebuild_for(actor, "Babylon 4 remove mismatch.")?.step = Babylon4RebuildStep::AddOutside;
+                self.prompt_babylon4_step()
+            }
+            "babylon4-add" => {
+                self.babylon4_rebuild_for(actor, "Babylon 4 add mismatch.")?;
+                for id in picks() {
+                    let Some(card) = self.state.instances.get(&id) else { continue };
+                    if card.owner_seat != actor || card.zone != ZoneName::Outside {
+                        continue;
+                    }
+                    self.babylon4_to_deck_bottom(actor, &id)?;
+                }
+                self.babylon4_rebuild_for(actor, "Babylon 4 add mismatch.")?.step = Babylon4RebuildStep::PickHand;
+                self.prompt_babylon4_step()
+            }
+            _ => {
+                self.babylon4_rebuild_for(actor, "Babylon 4 hand mismatch.")?;
+                for id in option_ids {
+                    let Some(card) = self.state.instances.get(id) else { continue };
+                    if self.zone_seat(card) != actor || card.zone != ZoneName::Deck {
+                        continue;
+                    }
+                    self.move_zone(id, ZoneName::Hand)?;
+                    let serial = self.state.next_serial;
+                    self.state.next_serial += 1;
+                    let card = self.instance_mut(id)?;
+                    card.face_down = true;
+                    card.secret_key = format!("hand-{id}-{serial}");
+                    self.babylon4_without(actor, id)?;
+                }
+                self.finish_babylon4_seat(actor)
+            }
+        }
+    }
+
+    // ts: Engine.finishBabylon4Seat
+    fn finish_babylon4_seat(&mut self, actor: &str) -> EngineResult<()> {
+        let order = self.state.deck_order.get(actor).cloned().unwrap_or_default();
+        let shuffled = random_shuffle(&mut self.state, order, &format!("babylon4:{actor}"))?;
+        self.set_deck_order(actor, shuffled.clone())?;
+        for (index, id) in shuffled.iter().enumerate() {
+            if !self.state.instances.contains_key(id) {
+                continue;
+            }
+            self.move_zone(id, ZoneName::Deck)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(id)?;
+            card.face_down = true;
+            card.secret_key = format!("deck-{actor}-{serial}-{index}");
+        }
+        let text = format!("{} finishes the Babylon 4 rebuild and shuffles.", self.name(actor));
+        self.log("public", &text, None)?;
+        let Some(rebuild) = self.state.babylon4_rebuild.as_mut() else {
+            return Ok(());
+        };
+        rebuild.index += 1;
+        rebuild.step = Babylon4RebuildStep::Offer;
+        self.prompt_babylon4_step()
     }
 
     /// `this.currentResolving() ?? this.state.conflicts.find((entry) => entry.status === "resolved")`

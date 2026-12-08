@@ -1938,6 +1938,11 @@ impl Engine {
                 self.begin_shadow_assault_win_choice(actor, source_id)?;
                 return self.record_babylon_milestone();
             }
+            if op.op() == "babylon4RebuildOffers" {
+                // ts: the op returns from applyOps, whose finally records the milestone
+                self.begin_babylon4_rebuild_offers()?;
+                return self.record_babylon_milestone();
+            }
             if op.op() == "notAlone" {
                 self.begin_not_alone(actor, source_id)?;
                 continue;

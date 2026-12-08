@@ -2116,6 +2116,10 @@ impl Engine {
                     | "inspection-hand-target"
                     | "inspection-bottom"
                     | "sustain"
+                    | "babylon4-offer"
+                    | "babylon4-remove"
+                    | "babylon4-add"
+                    | "babylon4-hand"
                     | "draw-bottom-exhaustion"
                     | "ready-round-fee"
                     | "drawn-discard"
@@ -2956,6 +2960,9 @@ impl Engine {
             }
             Some("ready-round-fee") => {
                 return self.answer_ready_round_fee(actor, pending, &option);
+            }
+            Some(flow @ ("babylon4-offer" | "babylon4-remove" | "babylon4-add" | "babylon4-hand")) => {
+                return self.answer_babylon4_rebuild(actor, flow, option_ids);
             }
             Some("sustain") => {
                 return self.finish_sustain(actor, pending, option_ids);
