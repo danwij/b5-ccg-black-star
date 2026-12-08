@@ -294,14 +294,6 @@ impl Engine {
         {
             return rejected("That event was not played since your last act.");
         }
-        guard(
-            play.recycled_to_hand == Some(true),
-            "reverseEventPlay: a recycled event",
-        )?;
-        guard(
-            play.hand_reduction_seat.is_some(),
-            "reverseEventPlay: a hand reduction",
-        )?;
         let mut recipients: Vec<String> = Vec::new();
         for id in &play.operation_ids {
             let Some(op) = self.operation(id) else {
@@ -348,6 +340,25 @@ impl Engine {
             .find(|entry| entry.id == play.id)
         {
             entry.reversed = true;
+        }
+        if play.recycled_to_hand == Some(true)
+            && let Some(id) = play.source_instance_id.as_deref().filter(|id| !id.is_empty())
+            && self.state.instances.get(id).is_some_and(|recycled| {
+                recycled.zone == ZoneName::Hand
+                    && recycled.owner_seat == play.player_seat
+                    && Some(recycled.entry_generation) == play.source_entry_generation
+                    && play.recycled_hand_key.as_ref() == Some(&recycled.secret_key)
+            })
+        {
+            self.move_zone(id, ZoneName::Discard)?;
+            let recycled = self.instance_mut(id)?;
+            recycled.face_down = false;
+            recycled.controller_seat = recycled.owner_seat.clone();
+        }
+        if play.hand_reduction_seat.as_deref().is_some_and(|seat| !seat.is_empty()) {
+            self.record_benefit(json!({
+                "kind": "handReductionReversal", "seatId": play.player_seat, "amount": 1, "ruleEffectId": play.id,
+            }))?;
         }
         self.discard_reversed_lasting_event(&play)?;
         let name = self
