@@ -420,7 +420,7 @@ impl Engine {
 
     // ts: Engine.copyAgendaFormationAllowed
     /// The target's sponsorship qualifications are fixed at declaration; entry and slot protections stay live.
-    fn copy_agenda_formation_allowed(
+    pub(super) fn copy_agenda_formation_allowed(
         &self, actor: &str, definition: &CardDefinition, physical: &CardInstance,
     ) -> EngineResult<bool> {
         let behavior = self.definition_behavior(definition)?;

@@ -3978,7 +3978,7 @@ impl Engine {
         let effects = self.conflict(target)?.initiation_operations.clone().unwrap_or_default();
         let civil_start = effects.iter().find_map(|effect| match effect {
             Effect::CivilWar(start) => Some(start.race.clone()),
-            _ => None,
+            Effect::Mark(_) | Effect::Unrest(_) | Effect::Tension(_) | Effect::War(_) | Effect::Babylon(_) => None,
         });
         let civil_still_active = civil_start.is_none_or(|race| {
             self.state.civil_war_races.contains(&race) && effects.iter().any(|effect| matches!(effect,

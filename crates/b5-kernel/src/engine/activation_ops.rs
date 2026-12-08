@@ -1846,7 +1846,7 @@ impl Engine {
     }
 
     // ts: Engine.reactionPresidentTargets
-    fn reaction_president_targets(&self, president: &CardInstance) -> EngineResult<Vec<String>> {
+    pub(super) fn reaction_president_targets(&self, president: &CardInstance) -> EngineResult<Vec<String>> {
         let identity = &self.def(president)?.identity_key;
         if president.zone == ZoneName::Discard {
             for card in self.state.instances.values() {

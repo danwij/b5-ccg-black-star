@@ -354,6 +354,11 @@ pub(crate) enum Effect {
         contract_id: String,
         reason: String,
     },
+    /// `reverse-penalty` / `restore-penalty`.
+    PenaltyReversal {
+        penalty_id: String,
+        reversed: bool,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -571,6 +576,119 @@ fn close_context(state: &mut MonitoredDealState, context_id: &str, reason: &str)
     context.close_reason = Some(reason.to_owned());
     context.reversed_from = None::<MonitoredContextReversedFrom>;
     state.drafts.retain(|draft| draft.context_id != context_id);
+}
+
+/// `setMonitoredSourceReversed`.
+pub(crate) fn set_source_reversed(
+    state: &MonitoredDealState, source_play_id: &str, reversed: bool, facts: &Facts,
+) -> EngineResult<Reduction> {
+    let mut result = reduction(state);
+    let ids: Vec<String> = result.state.contexts.iter()
+        .filter(|context| context.source.source_play_id == source_play_id)
+        .map(|context| context.id.clone()).collect();
+    for id in ids {
+        let Some(context) = result.state.contexts.iter_mut().find(|context| context.id == id) else { continue };
+        if reversed && matches!(context.status, MonitoredContextStatus::Available | MonitoredContextStatus::Drafting) {
+            context.reversed_from = Some(if context.status == MonitoredContextStatus::Available {
+                MonitoredContextReversedFrom::Available
+            } else {
+                MonitoredContextReversedFrom::Drafting
+            });
+            context.status = MonitoredContextStatus::Reversed;
+            context.close_reason = Some("source-reversed".to_owned());
+        } else if !reversed && context.status == MonitoredContextStatus::Reversed
+            && let Some(from) = context.reversed_from
+        {
+            if context.expires_turn == facts.clock.turn && facts.clock.phase == "action" && facts.active(&context.proposer_seat) {
+                context.status = match from {
+                    MonitoredContextReversedFrom::Available => MonitoredContextStatus::Available,
+                    MonitoredContextReversedFrom::Drafting => MonitoredContextStatus::Drafting,
+                };
+                context.reversed_from = None;
+                context.close_reason = None;
+            } else {
+                close_context(&mut result.state, &id, "unused-authorization-expired");
+            }
+        }
+    }
+    let Reduction { state, effects } = &mut result;
+    for contract in state.contracts.iter_mut().filter(|contract| contract.source.source_play_id == source_play_id) {
+        if contract.reversed == reversed {
+            continue;
+        }
+        contract.reversed = reversed;
+        let clauses = contract.terms.clauses.clone();
+        if !reversed && contract.status == MonitoredContractStatus::Active {
+            for clause in &clauses {
+                let view = parts(clause);
+                let index = progress_index(contract, view.id)?;
+                let progress = progress_mut(contract, index)?;
+                if !end_live(&view, facts) {
+                    if open_status(progress.status) {
+                        progress.status = MonitoredProgressStatus::Ended;
+                        progress.reason = Some("expired-during-reversal".to_owned());
+                    }
+                    continue;
+                }
+                if let Some((_, periods)) = view.recurrence {
+                    let current = period_at(&view, facts.clock.turn);
+                    if current >= periods {
+                        progress.status = MonitoredProgressStatus::Ended;
+                        progress.reason = Some("recurrence-expired-during-reversal".to_owned());
+                        continue;
+                    }
+                    if current >= 0.0 && current != progress.period as f64 {
+                        progress.period = safe_integer(current, "period")?;
+                        progress.status = if progress.activated_at.is_some() || view.condition.is_none() {
+                            MonitoredProgressStatus::Due
+                        } else {
+                            MonitoredProgressStatus::Waiting
+                        };
+                        progress.selected_conflict_id = None;
+                        progress.selected_at_sequence = None;
+                        progress.fulfilled_at = None;
+                        progress.vote_units = None;
+                        progress.reason = None;
+                    }
+                }
+                if !open_status(progress.status) {
+                    continue;
+                }
+                let selected = selected_conflict(clause, progress).map(str::to_owned);
+                if let Some(selected) = selected
+                    && facts.conflicts.iter().any(|conflict| {
+                        conflict.id == selected && conflict.status != ConflictStateStatus::Initiated
+                    })
+                {
+                    progress.status = MonitoredProgressStatus::Ended;
+                    progress.reason = Some("selected-conflict-ended-during-reversal".to_owned());
+                }
+                if let MonitoredClause::Vote(vote) = clause
+                    && !facts.ballots.iter().any(|ballot| ballot.id == vote.ballot_id && ballot.open)
+                {
+                    progress.status = MonitoredProgressStatus::Ended;
+                    progress.reason = Some("ballot-closed-during-reversal".to_owned());
+                }
+            }
+        }
+        if !reversed && contract.status == MonitoredContractStatus::Active
+            && contract.progress.iter().all(|progress| matches!(progress.status,
+                MonitoredProgressStatus::Fulfilled | MonitoredProgressStatus::Impossible | MonitoredProgressStatus::Ended))
+            && !clauses.iter().any(|clause| {
+                let view = parts(clause);
+                view.recurrence.is_some_and(|(first, periods)| {
+                    (facts.clock.turn as f64) < last_turn(&view, first, periods)
+                }) && end_live(&view, facts)
+            })
+        {
+            end_contract(effects, contract, "all-obligations-settled");
+        }
+        for receipt in &mut contract.penalties {
+            receipt.reversed = reversed;
+            effects.push(Effect::PenaltyReversal { penalty_id: receipt.id.clone(), reversed });
+        }
+    }
+    Ok(result)
 }
 
 /// One contract's clauses against one event.

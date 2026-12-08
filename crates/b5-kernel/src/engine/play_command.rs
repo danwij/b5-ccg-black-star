@@ -1164,13 +1164,8 @@ impl Engine {
             }
         }
         let card = self.instance(card_id)?;
-        if let Some(trait_name) = event.rotation_inspection_trait.as_deref() {
-            guard(
-                trait_name != "Seeress"
-                    || !full.as_ref().is_some_and(|behavior| behavior.id == "event.portents"),
-                "inspectionRotationCandidates",
-            )?;
-            let candidates = self.portents_rotation_candidates(actor)?;
+        if let Some(trait_name) = event.rotation_inspection_trait.as_deref().filter(|name| !name.is_empty()) {
+            let candidates = self.inspection_rotation_candidates(actor, trait_name)?;
             let Some(costs) = card.inspection_rotation_costs.as_ref() else {
                 let mut entries = Map::new();
                 let mut options = Vec::new();
@@ -3708,13 +3703,15 @@ impl Engine {
         Ok(true)
     }
 
-    fn portents_rotation_candidates(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+    // ts: Engine.inspectionRotationCandidates
+    fn inspection_rotation_candidates(&self, actor: &str, trait_name: &str) -> EngineResult<Vec<&CardInstance>> {
+        let wanted = trait_name.to_lowercase();
         let mut candidates = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if self.def(card)?.primary_type == CardType::Character
                 && self.search_cost_character_ready(actor, card)?
                 && self.effective_bold_traits(card)?.iter()
-                    .any(|value| value.to_lowercase().contains("seeress"))
+                    .any(|value| value.to_lowercase().contains(&wanted))
             {
                 candidates.push(card);
             }
@@ -3729,7 +3726,9 @@ impl Engine {
             .ok_or_else(|| EngineError::Rejected("That event source changed.".to_owned()))?;
         let card = self.must_control_hand(actor, source)?;
         if pending.resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation)
-            || !self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.portents")
+            || !self.behavior(card)?.is_some_and(|behavior| {
+                behavior.event.as_ref().is_some_and(|event| js::truthy_str(event.rotation_inspection_trait.as_deref()))
+            })
         {
             return rejected("That event source changed.");
         }
@@ -4090,10 +4089,7 @@ impl Engine {
         let card = self.instance_mut(card_id)?;
         card.event_definition_snapshot = Some(Box::new(definition.clone()));
         card.event_application_draft = Some(Box::new(draft));
-        let armistice = full.as_ref().is_some_and(|behavior| behavior.id == "event.armistice")
-            && set(event.rotate_ambassador_cost);
-        guard(set(event.rotate_ambassador_cost) && !armistice, "rotateAmbassadorCost")?;
-        let ambassador_rotation = if armistice {
+        let ambassador_rotation = if set(event.rotate_ambassador_cost) {
             let seat = faction(&self.state, actor)?;
             let ambassador = self.ambassador_card(seat)
                 .ok_or_else(|| EngineError::Rejected("A ready ambassador is required.".to_owned()))?;
@@ -4177,6 +4173,8 @@ impl Engine {
             && let Some(ambassador) = faction(&self.state, actor)?.ambassador_instance_id.clone()
         {
             rotations.push(ambassador);
+        } else {
+            rotations.extend(ambassador_rotation.iter().cloned());
         }
         if event
             .rotation_inspection_trait
@@ -4186,7 +4184,6 @@ impl Engine {
             let costs = self.instance(card_id)?.inspection_rotation_costs.iter();
             rotations.extend(costs.flatten().map(|cost| cost.id.clone()));
         }
-        rotations.extend(ambassador_rotation.iter().cloned());
         let declared = Declaration {
             actor,
             card_id,
@@ -4308,15 +4305,13 @@ impl Engine {
         {
             return rejected("Cannot play while a Psi Corps faction is in the game.");
         }
-        if let Some(ambassador) = ambassador_rotation {
-            self.rotate_for_cost(&ambassador, actor)?;
-        }
-        if event.rotation_inspection_trait.as_deref() == Some("Seeress")
-            && full.as_ref().is_some_and(|behavior| behavior.id == "event.portents")
-        {
+        if js::truthy_str(event.rotation_inspection_trait.as_deref()) {
             for cost in self.instance(card_id)?.inspection_rotation_costs.clone().unwrap_or_default() {
                 self.rotate_for_cost(&cost.id, actor)?;
             }
+        }
+        if let Some(ambassador) = ambassador_rotation {
+            self.rotate_for_cost(&ambassador, actor)?;
         }
         let rotation = choices
             .rotation_cost_id
@@ -4559,44 +4554,6 @@ impl Engine {
         }
         if self.state.pending_discard_retrieval.is_some() {
             return self.open_discard_retrieve_responses();
-        }
-        Ok(())
-    }
-
-    /// The irrevocable test of `offerCardPlayNegation`.
-    pub(crate) fn card_play_irrevocable(
-        &self,
-        card: &CardInstance,
-        event: &EventBehavior,
-    ) -> EngineResult<bool> {
-        Ok(set(self.def(card)?.irrevocable)
-            || set(event.irrevocable)
-            || self.reader().card_irrevocable(card)?)
-    }
-
-    // ts: Engine.offerCardPlayNegation
-    /// Nobody can answer unless a card with a negation of events, or a face-down contingency, is
-    /// in play. With one, the negation window is not translated.
-    pub(crate) fn card_play_negation_guard(&self, card_id: &str, event: &EventBehavior) -> EngineResult<()> {
-        let card = self.instance(card_id)?;
-        if self.card_play_irrevocable(card, event)? {
-            return Ok(());
-        }
-        for source in self.state.instances.values() {
-            if !self.in_play(source) {
-                continue;
-            }
-            let behavior = self.behavior(source)?;
-            let negates = behavior.as_ref().is_some_and(|b| {
-                b.final_event_copy_kind.is_some()
-                    || b.character
-                        .as_ref()
-                        .is_some_and(|c| c.event_negation.is_some())
-            });
-            let contingency = source.face_down
-                && (self.def(source)?.primary_type == CardType::Contingency
-                    || behavior.as_ref().is_some_and(|b| b.contingency.is_some()));
-            guard(negates || contingency, "offerCardPlayNegation")?;
         }
         Ok(())
     }
@@ -5680,12 +5637,7 @@ impl Engine {
                 return self.boost_highest_abilities(actor, card_id, target);
             }
             EventBehaviorDamageEvent::JunkFood => {
-                let card = self.instance(target)?;
-                guard(
-                    self.is_species_member(card, "Pak'ma'ra")?,
-                    "isSpeciesMember",
-                )?;
-                1.0
+                if self.is_species_member(self.instance(target)?, "Pak'ma'ra")? { 2.0 } else { 1.0 }
             }
             EventBehaviorDamageEvent::ChosenOnes => {
                 let payer = payer.ok_or(EngineError::Unsupported("applyDamageEvent: no payer"))?;

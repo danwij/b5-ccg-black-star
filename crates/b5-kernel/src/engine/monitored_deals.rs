@@ -282,6 +282,21 @@ impl Engine {
                     );
                     self.log("public", &summary, None)?;
                 }
+                Effect::PenaltyReversal { penalty_id, reversed } => {
+                    let operation = self.state.monitored_penalty_effects.iter().flatten()
+                        .find(|entry| entry.id == penalty_id)
+                        .and_then(|reference| {
+                            self.state.operations.iter().find(|entry| entry.id == reference.operation_id)
+                        })
+                        .map(|operation| (operation.id.clone(), operation.reversed));
+                    let Some((operation, already)) = operation else { continue };
+                    if reversed && !already {
+                        self.reverse_benefit(&operation, true)?;
+                    }
+                    if !reversed && let Some(entry) = self.state.operations.iter_mut().find(|entry| entry.id == operation) {
+                        entry.reversed = false;
+                    }
+                }
                 Effect::ContractEnded {
                     contract_id,
                     reason,
