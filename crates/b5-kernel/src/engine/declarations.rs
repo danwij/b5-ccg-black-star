@@ -2131,6 +2131,7 @@ impl Engine {
                     | "influence-loss-response"
                     | "condition-choice"
                     | "kemmer-location"
+                    | "null-field-fleets"
                     | "move-enhancement"
                     | "attachment-action"
                     | "united-fleet"
