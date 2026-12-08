@@ -8610,7 +8610,7 @@ impl Engine {
         if lost > 0 {
             self.queue_influence_loss_response(seat)?;
         }
-        self.recurring_thirdspace_guard()?;
+        self.recurring_thirdspace_eliminations()?;
         if lost > 0
             && let Some(conflict_id) = conflict_id.filter(|id| !id.is_empty())
             && (explicit || self.context.aftermath_play_context_id.is_none())
@@ -8679,7 +8679,7 @@ impl Engine {
                 self.note_conflict_loss(donor, id)?;
             }
         }
-        self.recurring_thirdspace_guard()
+        self.recurring_thirdspace_eliminations()
     }
 
     // ts: Engine.applyApplicableOps, the inspectCards op

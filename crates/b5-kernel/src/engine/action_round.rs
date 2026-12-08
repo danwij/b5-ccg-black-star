@@ -252,7 +252,9 @@ impl Engine {
         self.state.pass_marks = Vec::new();
         self.state.cursor = 0;
         if self.state.skip_action_round_until_turn == Some(turn) {
-            return unsupported("completeVerdictReveal: Impasse skips the Action round");
+            self.state.skip_action_round_until_turn = None;
+            self.log("public", "The Action round is skipped (Impasse).", None)?;
+            return self.end_action();
         }
         self.prompt_action_start_payments()
     }
@@ -437,9 +439,6 @@ impl Engine {
 
     // ts: Engine.promptAction
     pub(crate) fn prompt_action(&mut self, mercenary: bool) -> EngineResult<()> {
-        if mercenary {
-            return unsupported("promptAction: a mercenary action");
-        }
         self.reconcile_defense_treaties()?;
         self.bind_favor_obligations()?;
         self.state.ongoing_consents = None;
@@ -449,11 +448,12 @@ impl Engine {
         if seats.is_empty() {
             return unsupported("finishMatchNoPlayers");
         }
-        if self.state.immediate_action_burst.is_none()
+        if !mercenary
+            && self.state.immediate_action_burst.is_none()
             && !self.state.pass_marks.is_empty()
             && seats.iter().all(|seat| self.state.pass_marks.contains(seat))
         {
-            return unsupported("endAction");
+            return self.end_action();
         }
         let cursor = usize::try_from(self.state.cursor)
             .map_err(|_| EngineError::Invariant("cursor is negative"))?;
@@ -463,6 +463,17 @@ impl Engine {
             .ok_or(EngineError::Invariant("promptAction: no seat"))?;
         self.state.action_opportunity_seat = Some(seat_id.clone());
         self.state.active_seat = Some(seat_id.clone());
+        if mercenary {
+            let options = self.mercenary_options(&seat_id)?;
+            let choice = self.choice(serde_json::json!({
+                "chooserSeat": seat_id, "kind": "mercenary-action", "optional": false, "visibility": "public",
+                "prompt": "Take the mercenary action, or pass.",
+                "publicPrompt": format!("{} is acting.", self.name(&seat_id)),
+                "options": options, "min": 1, "max": 1,
+            }), literal(serde_json::json!({"flow": "mercenary-action"}))?)?;
+            self.prompt(choice);
+            return Ok(());
+        }
         // The seat's faction duties are offered with this opportunity.
         let mut duties = Vec::new();
         for source in self.state.instances.values() {

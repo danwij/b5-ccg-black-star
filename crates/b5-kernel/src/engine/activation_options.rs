@@ -1345,7 +1345,7 @@ fields.keys().find(|&key| {
                 || matches!(key.as_str(), "conflictTargetsNonCorpsTeep" | "oppositionOnly")
                     && underground_leader_opposition(ability)
                 || key == "conflictInitiatorMarks" && nejokk_opposition(ability)
-                || key == "purgeFactionMarkCost" && (servants_mark_search(ability) || master_lost_rotation(ability))
+                || key == "purgeFactionMarkCost" && servants_mark_search(ability)
                 || key == "requireAmbassadorSupporting" && immolan_ambassador_boost(ability)
                 || key == "targetFleetOfActorRace" && resupply_damage(ability)
                 || key == "recoverNamedDiscard" && resupply_recovery(ability)
@@ -1545,10 +1545,10 @@ fields.keys().find(|&key| {
 }
 
 /// `ability.ops.some(op => op.op === name)`
-/// A `purgeFactionMarkCost` paid by the general prompt; two cards have their own payment path.
+/// A `purgeFactionMarkCost` paid by the general prompt; Servants of Order has its own payment path.
 pub(super) fn generic_mark_cost(ability: &ActivatedBehavior) -> Option<&crate::model::MarkAmount> {
     ability.purge_faction_mark_cost.as_ref()
-        .filter(|_| !servants_mark_search(ability) && !master_lost_rotation(ability))
+        .filter(|_| !servants_mark_search(ability))
 }
 
 pub(super) fn has_op(ability: &ActivatedBehavior, name: &str) -> EngineResult<bool> {
@@ -2920,7 +2920,7 @@ impl Engine {
         if master_lost_rotation(ability) {
             let Some(target) = target else { return Ok(false); };
             if !behavior.is_some_and(|behavior| behavior.id == "enhancement.master-manipulation")
-                || !self.master_lost_host(target)? || self.master_conspiracy_holders(actor)?.is_empty()
+                || !self.master_lost_host(target)?
             {
                 return Ok(false);
             }
@@ -3658,9 +3658,8 @@ impl Engine {
             | ActivatedBehaviorTarget::DiscardFleet
             | ActivatedBehaviorTarget::DiscardLocationOther
             | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
-                return Err(EngineError::Unsupported(
-                    "activatedTargetLegal: a target kind",
-                ));
+                // TS: none of its final target-kind returns names these kinds, so it ends in `return false`.
+                return Ok(false);
             }
         }
         let Some(target) = target else {
@@ -3737,13 +3736,11 @@ impl Engine {
             ActivatedBehaviorTarget::CharacterOrFleet => {
                 primary == CardType::Character || primary == CardType::Fleet
             }
-            ActivatedBehaviorTarget::Enhancement => {
-                guard(
-                    target.converted_card_type.is_some(),
-                    "activatedTargetLegal: a converted enhancement target",
-                )?;
-                primary == CardType::Enhancement
-            }
+            // `(target.convertedCardType ?? type) === "enhancement"`
+            ActivatedBehaviorTarget::Enhancement => target.converted_card_type.map_or(
+                primary == CardType::Enhancement,
+                |kind| kind == EnhancementOrContingencyOrAftermath::Enhancement,
+            ),
             ActivatedBehaviorTarget::Group => primary == CardType::Group,
             ActivatedBehaviorTarget::Location => primary == CardType::Location,
             ActivatedBehaviorTarget::FleetOrLocation => {
@@ -3886,28 +3883,6 @@ impl Engine {
             }
         }
         Ok(false)
-    }
-
-    pub(super) fn master_conspiracy_holders(&self, actor: &str) -> EngineResult<Vec<(&CardInstance,i64)>> {
-        if self.purge_mark_blocked(MarkName::Conspiracy)? {
-            return Ok(Vec::new());
-        }
-        // This flow pays one mark; Fate Awaits doubling it is not translated.
-        if self.required_purge(actor, 1.0)? > 1.0 {
-            return Err(EngineError::Unsupported("Master of Manipulation: a doubled mark cost"));
-        }
-        let mut holders = Vec::new();
-        for card in controlled(&self.state.instances,actor) {
-            if self.in_play(card) && matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {
-                let quantity = super::helpers::safe_integer(
-                    self.simple_purgeable_total(card, MarkName::Conspiracy)?.floor(), "Conspiracy mark payment",
-                )?;
-                if quantity > 0 {
-                    holders.push((card, quantity));
-                }
-            }
-        }
-        Ok(holders)
     }
 
     pub(super) fn servants_mark_holders(&self, actor: &str) -> EngineResult<Vec<(&CardInstance, i64)>> {

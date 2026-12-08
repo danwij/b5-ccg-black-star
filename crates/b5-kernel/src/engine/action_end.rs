@@ -66,8 +66,14 @@ impl Engine {
                 "Mercenary bids tied. D06 leaves the mercenary unused.",
                 None,
             )?;
-        } else if winner.is_some() {
-            return unsupported("endAction: a mercenary action");
+        } else if let Some(seat) = winner {
+            self.state.phase = PhaseName::Action;
+            self.state.substep = "mercenary".to_owned();
+            // `turnOrder().indexOf(seat)`: -1 when the winner is not in the order.
+            let index = self.turn_order().iter().position(|id| *id == seat);
+            self.state.cursor = index.map_or(Ok(-1), i64::try_from)
+                .map_err(|_| EngineError::Invariant("a turn order index"))?;
+            return self.prompt_action(true);
         }
         self.begin_resolution()
     }

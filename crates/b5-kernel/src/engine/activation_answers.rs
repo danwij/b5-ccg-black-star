@@ -761,30 +761,6 @@ impl Engine {
         let (holder, _) = option.rsplit_once('|')
             .ok_or_else(|| EngineError::Rejected("Choose offered marks.".to_owned()))?;
         let generation = pending.resume.get("entries").and_then(|entries| entries.get(option));
-        if let Some(target) = pending.resume.get("targetId").and_then(Value::as_str)
-            && self.state.instances.get(&source).is_some_and(|card| self.behavior(card).is_ok_and(|behavior| {
-                behavior.is_some_and(|behavior| behavior.id == "enhancement.master-manipulation")
-            }))
-        {
-            if !self.entry_is(&source,pending.resume.get("generation"))
-                || !self.entry_is(target,pending.resume.get("targetGeneration"))
-                || !self.entry_is(holder,generation)
-                || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
-            {
-                return rejected("That mark payment target changed.");
-            }
-            let behavior = self.behavior(self.instance(&source)?)?;
-            let ability = behavior.as_deref().and_then(|value| activated_of(value))
-                .filter(|ability| super::activation_options::master_lost_rotation(ability))
-                .ok_or(EngineError::Unsupported("activated-mark-payment: changed source"))?;
-            let checkpoint = self.context.command_checkpoint.as_deref().cloned()
-                .unwrap_or_else(|| (*self.state).clone());
-            let result = self.finish_activate_with(actor,&source,Some(target),ability,None,None,Some(holder));
-            if matches!(&result,Err(EngineError::Unsupported(_))) {
-                *self.state = checkpoint;
-            }
-            return result;
-        }
         if !self.entry_is(&source, pending.resume.get("generation")) || !self.entry_is(holder, generation)
             || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
             || pending.resume.get("targetId").is_some_and(|id| !id.is_null())
@@ -854,12 +830,19 @@ impl Engine {
         }).cloned() else {
             return rejected("That ability changed.");
         };
+        let target = pending.resume.get("targetId").and_then(Value::as_str).map(str::to_owned);
+        // ts: `ability.target==="none" ? Boolean(data.targetId) : !target || target.entryGeneration!==data.targetGeneration`
+        let target_changed = if ability.target == crate::model::ActivatedBehaviorTarget::NoneValue {
+            target.as_deref().is_some_and(|id| !id.is_empty())
+        } else {
+            !target.as_deref().is_some_and(|id| self.entry_is(id, pending.resume.get("targetGeneration")))
+        };
         if !self.entry_is(&source_id, pending.resume.get("generation"))
             || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || target_changed
         {
             return rejected("That mark payment target changed.");
         }
-        let target = pending.resume.get("targetId").and_then(Value::as_str).map(str::to_owned);
         let mut holders = Vec::new();
         for option in options {
             if pending.resume.get("entries").and_then(|entries| entries.get(option)).is_none() {

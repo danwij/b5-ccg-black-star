@@ -756,9 +756,7 @@ fields
                     || (matches!(key.as_str(), "conflictTargetsNonCorpsTeep" | "oppositionOnly")
                         && super::activation_options::underground_leader_opposition(ability))
                     || (key == "conflictInitiatorMarks" && super::activation_options::nejokk_opposition(ability))
-                    || (key == "purgeFactionMarkCost"
-                        && (super::activation_options::servants_mark_search(ability)
-                            || super::activation_options::master_lost_rotation(ability)))
+                    || (key == "purgeFactionMarkCost" && super::activation_options::servants_mark_search(ability))
                     || (key == "requireAmbassadorSupporting" && super::activation_options::immolan_ambassador_boost(ability))
                     || (key == "targetFleetOfActorRace" && super::activation_options::resupply_damage(ability))
                     || (key == "recoverNamedDiscard" && super::activation_options::resupply_recovery(ability))
@@ -2882,41 +2880,6 @@ fields
                 return Ok(());
             }
         }
-        if super::activation_options::master_lost_rotation(activated) {
-            let generation = self.instance(instance_id)?.entry_generation;
-            let target = self.instance(target_id.ok_or_else(|| {
-                EngineError::Rejected("Choose an unrotated character with a Lost aftermath.".to_owned())
-            })?)?;
-            let holders = self.master_conspiracy_holders(actor)?;
-            if let Some(payer) = named_payer {
-                if !holders.iter().any(|(holder, _)| holder.id == payer) {
-                    return rejected("That mark payment changed.");
-                }
-            } else {
-                let mut options = Vec::new();
-                let mut entries = Map::new();
-                for (holder,count) in holders {
-                    let name = &self.def(holder)?.name;
-                    for index in 0..count {
-                        let id = format!("{}|{index}",holder.id);
-                        options.push(json!({"id":id,"label":format!("{name}: conspiracy mark {}",index+1)}));
-                        entries.insert(id,json!(holder.entry_generation));
-                    }
-                }
-                let pending = self.choice(json!({
-                    "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
-                    "prompt":"Choose 1 conspiracy marks to purge.",
-                    "publicPrompt":format!("{} is choosing mark payment.",self.name(actor)),
-                    "options":options,"min":1,"max":1,
-                }),super::helpers::literal(json!({
-                    "flow":"activated-mark-payment","sourceId":instance_id,"generation":generation,
-                    "targetId":target.id,"targetGeneration":target.entry_generation,
-                    "turn":self.state.turn,"entries":entries,
-                }))?)?;
-                self.prompt(pending);
-                return Ok(());
-            }
-        }
         if super::activation_options::resupply_recovery(activated) && target_id.is_none() {
             let generation = self.instance(instance_id)?.entry_generation;
             let mut options = Vec::new();
@@ -3532,14 +3495,7 @@ fields
             && activated.ready_character_selection.is_none()
             && super::activation_options::generic_mark_cost(activated).is_none()
         {
-            if super::activation_options::master_lost_rotation(activated) {
-                let op = super::helpers::literal(json!({
-                    "op":"purgeMark","mark":"conspiracy","amount":1,"exactQuantity":true,
-                }))?;
-                self.apply_ops(actor, instance_id, &[op], &[payer.to_owned()])?;
-            } else {
-                self.rotate_for_cost(payer, actor)?;
-            }
+            self.rotate_for_cost(payer, actor)?;
         }
         if super::activation_options::servants_mark_search(activated) {
             let payer = target_id.ok_or(EngineError::Invariant("Servants of Order: a mark payer"))?;
