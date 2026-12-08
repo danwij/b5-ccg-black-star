@@ -353,16 +353,22 @@ impl Engine {
             && self.share_loyalty(attacker, host)?)
     }
 
-    // ts: Engine.agendaRoundRevealAffordable, outside a card play window
+    // ts: Engine.agendaRoundRevealAffordable
     pub(crate) fn reveal_affordable(&self, card: &CardInstance) -> EngineResult<bool> {
+        self.reveal_affordable_for(card, &card.controller_seat)
+    }
+
+    // ts: Engine.agendaRoundRevealAffordable, with its actor
+    pub(crate) fn reveal_affordable_for(&self, card: &CardInstance, actor: &str) -> EngineResult<bool> {
         if self.recurring_free_reveal(card) || !card.face_down {
             return Ok(true);
         }
-        if self.state.card_play_window.is_some() {
-            return unsupported("roundNegationRemaining");
-        }
-        let seat = faction(&self.state, &card.controller_seat)?;
-        Ok(self.payment_spendable(seat)? >= self.agenda_round_fee(&card.controller_seat)?)
+        let remaining = match self.state.card_play_window.clone() {
+            // A detached copy: TypeScript's noteEventApplication of 0 on its real state is not kept.
+            Some(frame) => self.clone().round_negation_remaining(&frame, actor, false)?,
+            None => self.payment_spendable(faction(&self.state, actor)?)?,
+        };
+        Ok(remaining >= self.agenda_round_fee(actor)?)
     }
 
     /// The face-down attached cards of a seat (every seat when `None`) that may be revealed.

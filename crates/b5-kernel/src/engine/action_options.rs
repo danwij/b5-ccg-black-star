@@ -3236,13 +3236,7 @@ impl Engine {
             )?;
         }
         if agenda.face_down {
-            // agendaRoundRevealAffordable
-            guard(agenda.plague_return.is_some(), "recurringFreeReveal")?;
-            guard(
-                self.state.card_play_window.is_some(),
-                "roundNegationRemaining",
-            )?;
-            if self.payment_spendable(seat)? >= self.agenda_round_fee(&agenda.controller_seat)? {
+            if self.reveal_affordable_for(agenda, &seat.seat_id)? {
                 collected.push(
                     format!("reveal-agenda:{}", agenda.id),
                     "Reveal your agenda.".to_owned(),
