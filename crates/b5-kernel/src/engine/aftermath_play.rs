@@ -848,6 +848,85 @@ impl Engine {
         self.log("public", &message, None)
     }
 
+    // ts: Engine.redTapePayers
+    fn red_tape_payers(&self, actor: &str) -> EngineResult<Vec<&crate::model::CardInstance>> {
+        let mut payers = Vec::new();
+        for card in super::helpers::controlled(&self.state.instances, actor) {
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Character
+                && !card.rotated
+                && !card.neutralized
+                && card.neutralized_at_turn != Some(self.state.turn)
+                && self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Cost)?
+                && (self.has_character_trait(Some(card), &definition, "Senator")?
+                    || self.reader().current_ability(card, &definition, AbilityName::Diplomacy)? >= 7.0)
+            {
+                payers.push(card);
+            }
+        }
+        Ok(payers)
+    }
+
+    // ts: Engine.promptRedTape
+    fn prompt_red_tape(&mut self, actor: &str, source: &str, conflict: &str) -> EngineResult<()> {
+        let mut options = vec![json!({"id": "discard", "label": "Discard Red Tape"})];
+        if self.payment_spendable(faction(&self.state, actor)?)? >= 3.0 {
+            options.push(json!({"id": "influence", "label": "Apply 3 influence and return Red Tape"}));
+        }
+        let mut entries = Map::new();
+        for card in self.red_tape_payers(actor)? {
+            options.push(json!({"id": card.id, "label": format!("Rotate {} and return Red Tape", self.def(card)?.name)}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        let generation = self.instance(source)?.entry_generation;
+        let choice = self.choice(json!({
+            "questionSourceId": source, "chooserSeat": actor, "kind": "list", "optional": true, "visibility": "public",
+            "prompt": "Return Red Tape to your hand by paying a cost, or discard it.",
+            "publicPrompt": format!("{} may retain Red Tape.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(json!({
+            "flow": "red-tape", "sourceId": source, "generation": generation, "conflictId": conflict, "entries": entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the red-tape flow of Engine.resolveChoice
+    pub(super) fn finish_red_tape(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let unchanged = self.state.instances.get(&source_id).is_some_and(|source| {
+            Some(source.entry_generation) == pending.resume.get("generation").and_then(Value::as_i64)
+                && source.zone == ZoneName::Discard
+                && source.owner_seat == actor
+        });
+        if !unchanged {
+            return rejected("That Red Tape entry changed.");
+        }
+        if option != "discard" {
+            if option == "influence" {
+                if let Some(error) = self.pay_influence(actor, 3.0)? {
+                    return Err(EngineError::Rejected(error));
+                }
+            } else {
+                let offered = pending.resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+                if !self.red_tape_payers(actor)?.iter().any(|card| card.id == option && Some(card.entry_generation) == offered) {
+                    return rejected("That Red Tape payment changed.");
+                }
+                self.rotate_for_cost(option, actor)?;
+            }
+            self.move_zone(&source_id, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let source = self.instance_mut(&source_id)?;
+            source.face_down = true;
+            source.secret_key = format!("hand-{source_id}-{serial}");
+        }
+        self.advance_aftermath_round()
+    }
+
     // ts: Engine.reconcileSanctuaries
     pub(super) fn reconcile_sanctuaries(&mut self) -> EngineResult<()> {
         let mut spent = Vec::new();
@@ -891,7 +970,7 @@ impl Engine {
             effect.boost_ability_used_in_conflict.is_some(),
             "finishAftermathPlay: a used ability boost",
         )?;
-        guard(truthy(effect.red_tape), "finishAftermathPlay: Red Tape (promptRedTape)")
+        Ok(())
     }
 
     // ts: Engine.declaredPlayTargets
@@ -1394,6 +1473,9 @@ impl Engine {
         {
             let strife = self.faction_mark_total(faction(&self.state, actor)?, MarkName::Strife)?;
             self.rule_damage(target, strife, Some(card_id), false)?;
+        }
+        if truthy(effect.red_tape) {
+            return self.prompt_red_tape(actor, card_id, conflict_id);
         }
         if self.state.aftermath_recovery_queue.is_some() {
             return self.continue_aftermath_discard_recovery();

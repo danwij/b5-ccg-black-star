@@ -2126,6 +2126,7 @@ impl Engine {
                     | "participant-tension-benefit"
                     | "timing-resolution"
                     | "rose-killer"
+                    | "red-tape"
                     | "nug-destiny"
                     | "generated-discard-type"
                     | "plague-species"
@@ -2447,6 +2448,9 @@ impl Engine {
         }
         if flow == Some("timing-resolution") {
             return self.finish_timing_resolution(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("red-tape") {
+            return self.finish_red_tape(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("rose-killer") {
             return self.finish_rose_killer(actor, option_ids.first().map_or("", String::as_str), pending);
