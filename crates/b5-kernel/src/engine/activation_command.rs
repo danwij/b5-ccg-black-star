@@ -112,7 +112,8 @@ const COMMAND_KEYS: [&str; 73] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 60] = [
+const COMMAND_OPS: [&str; 61] = [
+    "readyWithdrawHost",
     "discardHalfTargetHand",
     "dealSevereDamage",
     "neutralizeTarget",
@@ -854,6 +855,9 @@ fields
                     || key == "suppliedParticipation"
                     || (key == "multiConflictParticipation" && super::activation_options::cynthia_participation(ability))
                     || (key == "negateFreeTradeChaos" && super::activation_options::free_trade_negation(ability))
+                    || (key == "withdrawHostConflictType" && super::activation_options::deception_withdrawal(ability))
+                    || (matches!(key.as_str(), "targetSupportingWarLocation" | "halfElderFleetBoost")
+                        && super::activation_options::shadow_aid_boost(ability))
                     || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
                         && super::drakh_activations::shivkala_unrest(ability)
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
@@ -2571,6 +2575,20 @@ fields
             }
             if let Some(kind) = policy {
                 self.apply_policy_action(actor, instance_id, kind, target_id, tension_destination)?;
+            }
+            // ts: Engine.finishActivate, halfElderFleetBoost
+            if let (Some(elder), Some(target)) = (activated.half_elder_fleet_boost, target_id)
+                && super::activation_options::shadow_aid_boost(activated)
+            {
+                let influence = if elder == crate::model::ShadowOrVorlon::Shadow {
+                    self.state.shadow_influence
+                } else {
+                    self.state.vorlon_influence
+                };
+                let op = super::helpers::literal(json!({
+                    "op": "continuousAbility", "ability": "military", "amount": (influence + 1).div_euclid(2), "until": "endOfTurn",
+                }))?;
+                self.apply_ops(actor, instance_id, &[op], &[target.to_owned()])?;
             }
             // ts: Engine.finishActivate, negateFreeTradeChaos
             if let (Some(cost), Some(relation)) = (activated.negate_free_trade_chaos, target_id)

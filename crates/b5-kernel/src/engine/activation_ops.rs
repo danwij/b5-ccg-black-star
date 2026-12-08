@@ -1721,4 +1721,20 @@ impl Engine {
             Ok(())
         })
     }
+
+    // ts: Engine.applyOps, the readyWithdrawHost op (Master of Deception)
+    pub(crate) fn ready_withdraw_host(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let host = self.instance(source_id)?.attached_to.clone()
+            .filter(|id| self.state.instances.contains_key(id))
+            .ok_or_else(|| EngineError::Rejected("Missing withdrawal host.".to_owned()))?;
+        let mut spec = Map::new();
+        spec.insert("preserve".to_owned(), json!(false));
+        spec.insert("own".to_owned(), json!(true));
+        if let Some(conflict) = targets.first() {
+            spec.insert("withdrawOnlyConflict".to_owned(), json!(conflict));
+            spec.insert("noRepeatOnlyConflict".to_owned(), json!(conflict));
+        }
+        let op = literal(json!({"op": "readyAction", "spec": spec}))?;
+        self.apply_ops(actor, source_id, &[op], &[host])
+    }
 }

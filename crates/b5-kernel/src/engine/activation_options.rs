@@ -114,7 +114,8 @@ const SUPPORTED_KEYS: [&str; 82] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 62] = [
+const SUPPORTED_OPS: [&str; 63] = [
+    "readyWithdrawHost",
     "discardHalfTargetHand",
     "dealSevereDamage",
     "neutralizeTarget",
@@ -614,6 +615,32 @@ pub(super) fn ranger_strike(ability: &ActivatedBehavior) -> bool {
         && ability.rotate_target_cost == Some(true)
         && ability.policy_action == Some(crate::model::ActivatedBehaviorPolicyAction::RangerStrike)
         && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
+/// Shadow Aid: purge two Shadow marks to boost a fleet supporting a war conflict against a location.
+pub(super) fn shadow_aid_boost(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate
+        && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.fleet_target_any_faction == Some(true)
+        && ability.target_supporting_war_location == Some(true)
+        && ability.half_elder_fleet_boost.is_some()
+        && ability.purge_faction_mark_cost.as_ref().is_some_and(|cost| cost.mark == MarkName::Shadow && cost.amount == 2)
+        && ability.validate_targets == Some(true)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
+/// Master of Deception: rotate to ready and withdraw its host from an intrigue conflict.
+pub(super) fn deception_withdrawal(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.withdraw_host_conflict_type.is_some()
+        && ability.validate_targets == Some(true)
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "readyWithdrawHost")
         && ability.influence_cost.is_none()
         && ability.choice_id.is_none()
 }
@@ -1326,6 +1353,8 @@ fields.keys().find(|&key| {
                 || key == "suppliedParticipation"
                 || key == "multiConflictParticipation" && cynthia_participation(ability)
                 || key == "negateFreeTradeChaos" && free_trade_negation(ability)
+                || key == "withdrawHostConflictType" && deception_withdrawal(ability)
+                || matches!(key.as_str(), "targetSupportingWarLocation" | "halfElderFleetBoost") && shadow_aid_boost(ability)
                 || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
                     && super::drakh_activations::shivkala_unrest(ability)
                 || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf") && abbut_conversion(ability)
@@ -2336,6 +2365,58 @@ impl Engine {
                 || self.action_banned(target, "media-restore")?
                 || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(target)?
                 || self.def(target)?.primary_type != CardType::Fleet
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, targetSupportingWarLocation
+        if shadow_aid_boost(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let mut supported = false;
+            for conflict in &self.state.conflicts {
+                let location = conflict.target_location_id.is_some()
+                    || match conflict.target_card_id.as_deref().and_then(|id| self.state.instances.get(id)) {
+                        Some(card) => self.def(card)?.primary_type == CardType::Location,
+                        None => false,
+                    };
+                supported |= conflict.status == ConflictStateStatus::Initiated
+                    && conflict.war
+                    && location
+                    && conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == target.id
+                            && entry.role == crate::model::CommitmentRole::Support
+                            && entry.entry_generation.is_none_or(|generation| generation == target.entry_generation)
+                            && action_active(&self.state, entry.card_action_id.as_deref())
+                    });
+            }
+            if !supported {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, withdrawHostConflictType
+        if let Some(kind) = ability.withdraw_host_conflict_type.as_deref().filter(|_| deception_withdrawal(ability)) {
+            let spec = crate::model::ReadyActionSpec {
+                preserve: false, own: Some(true), cost: None, withdraw: None, inner_circle: None,
+                other_controller: None, withdraw_only_conflict: None, no_repeat_only_conflict: None,
+                no_repeat_conflict: None, ban_previous_action: None,
+            };
+            let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+                return Ok(false);
+            };
+            if !self.in_play(host)
+                || host.controller_seat != actor
+                || !self.ready_target_legal(actor, &spec, host)?
+                || !self.state.conflicts.iter().any(|conflict| {
+                    Some(conflict.id.as_str()) == target_id
+                        && conflict.r#type == kind
+                        && conflict.status == ConflictStateStatus::Initiated
+                        && conflict.commitments.iter().any(|entry| {
+                            entry.instance_id == host.id
+                                && entry.role != crate::model::CommitmentRole::Leader
+                                && entry.entry_generation.is_none_or(|generation| generation == host.entry_generation)
+                                && action_active(&self.state, entry.card_action_id.as_deref())
+                        })
+                })
             {
                 return Ok(false);
             }
