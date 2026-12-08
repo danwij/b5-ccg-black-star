@@ -2127,6 +2127,7 @@ impl Engine {
                     | "timing-resolution"
                     | "rose-killer"
                     | "red-tape"
+                    | "valens-war"
                     | "cultural-connection"
                     | "nug-destiny"
                     | "generated-discard-type"
@@ -2452,6 +2453,9 @@ impl Engine {
         }
         if flow == Some("cultural-connection") {
             return self.finish_cultural_connection(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("valens-war") {
+            return self.finish_valens_war(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("red-tape") {
             return self.finish_red_tape(actor, option_ids.first().map_or("", String::as_str), pending);
