@@ -976,7 +976,7 @@ impl Engine {
                     .state
                     .instances
                     .get(id)
-                    .ok_or(EngineError::Unsupported(
+                    .ok_or(EngineError::Invariant(
                         "eventEffectTextCost: missing target",
                     ))?;
                 let printed = self.def(target)?.printed_abilities.military.unwrap_or(0);
@@ -1000,7 +1000,10 @@ impl Engine {
             if event.effect_text_cost == Some(EventBehaviorEffectTextCost::FleetRecovery)
                 && target_given
             {
-                return Err(EngineError::Unsupported("repairBaseMilitary"));
+                let id = target_id.unwrap_or("");
+                let fleet = self.state.instances.get(id)
+                    .ok_or(EngineError::Invariant("a fleet recovery cost without its fleet"))?;
+                return Ok(self.repair_base_military(id)? + fleet.severe_damage as f64);
             }
             let target = target_id
                 .filter(|id| !id.is_empty())
@@ -1120,7 +1123,7 @@ impl Engine {
             .state
             .instances
             .get(target_id)
-            .ok_or(EngineError::Unsupported("predest: missing target"))?;
+            .ok_or(EngineError::Invariant("predest: missing target"))?;
         let cost = self.def(target)?.printed_cost.unwrap_or(0) as f64;
         Ok(js::ceil(cost / 2.0))
     }

@@ -1624,6 +1624,47 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.reverseMonitoredSource
+    fn reverse_monitored_source(&mut self, op: &OperationRecord) -> EngineResult<()> {
+        let Some(receipt) = op.monitored_source.as_ref() else { return Ok(()) };
+        if let Some(deals) = self.state.monitored_deals.as_ref() {
+            let facts = self.monitored_deal_facts()?;
+            let result = super::monitored_contracts::set_source_reversed(deals, &receipt.source_play_id, receipt.to_reversed, &facts)?;
+            self.monitored_apply(result)?;
+        }
+        let monitor = &receipt.monitor;
+        let same = self.state.instances.get(&monitor.id).is_some_and(|target| {
+            target.entry_generation == monitor.generation && self.in_play(target)
+                && target.rotation_sequence == Some(receipt.rotation_sequence) && self.state.turn == receipt.rotation_turn
+                && self.latest_card_action(&target.id, target.entry_generation).map(|action| action.id.as_str())
+                    == receipt.rotation_action_id.as_deref()
+        });
+        let mut restore_rotation = false;
+        if receipt.to_reversed {
+            if same && self.instance(&monitor.id)?.rotated {
+                self.instance_mut(&monitor.id)?.rotated = false;
+                restore_rotation = true;
+            }
+        } else if receipt.restore_rotation == Some(true) && same && !self.instance(&monitor.id)?.rotated {
+            self.instance_mut(&monitor.id)?.rotated = true;
+        }
+        if let Some(play) = self.state.event_plays.iter_mut().find(|play| play.id == receipt.source_play_id) {
+            play.reversed = receipt.to_reversed;
+        }
+        if let Some(original) = receipt.restores_operation_id.as_deref() {
+            self.restore_operation(original);
+        }
+        let mut next = receipt.clone();
+        next.to_reversed = !receipt.to_reversed;
+        next.restores_operation_id = Some(op.id.clone());
+        next.restore_rotation = Some(restore_rotation);
+        let mut record = json!({"kind": "monitoredSource", "seatId": op.seat_id, "amount": 1, "monitoredSource": next});
+        if let (Some(fields), Some(source)) = (record.as_object_mut(), op.source_instance_id.as_ref()) {
+            fields.insert("sourceInstanceId".into(), json!(source));
+        }
+        self.record_benefit(record)
+    }
+
     // ts: Engine.reverseProlongedTalks with grantToSeat
     fn steal_prolonged_talks(&mut self, op: &OperationRecord, seat: &str) -> EngineResult<()> {
         let Some(record) = self.state.prolonged_talks.iter().flatten()
@@ -2587,12 +2628,13 @@ impl Engine {
                 }
             }
             OperationKind::ReactionPurse => self.refund_entry_purse(op)?,
+            OperationKind::MonitoredSource => self.reverse_monitored_source(op)?,
             OperationKind::ReactionChange => return self.reverse_reaction_change(op, grant),
             OperationKind::InfluenceRestoration => {
                 let seat = self.faction_mut(&op.seat_id)?;
                 seat.applied_influence = seat.influence_rating.min(seat.applied_influence + op.amount);
             }
-            OperationKind::Chaos | OperationKind::Damage | OperationKind::MonitoredSource | OperationKind::MonitoredPenalty | OperationKind::AgendaConspiracy | OperationKind::ControlConversion | OperationKind::ControlAlienTransfer | OperationKind::ControlAmbassador | OperationKind::Feint | OperationKind::ConflictModifier | OperationKind::EventRotation | OperationKind::EventEntry | OperationKind::CardReturn | OperationKind::RestrictedRestoration | OperationKind::LocationHealing | OperationKind::CouncilSuccessPenalty | OperationKind::NeutralizationState | OperationKind::ReactionNuclearBlank | OperationKind::RacePsiWard | OperationKind::ReactionRestriction | OperationKind::ConflictCardTarget | OperationKind::ConflictControl | OperationKind::TraitGrant | OperationKind::ParticipationEffect | OperationKind::DirectedChange | OperationKind::ReadyAction | OperationKind::ForcedRotation | OperationKind::ScheduledInfluence | OperationKind::CouncilAbstention | OperationKind::DrawObligation | OperationKind::EventZoneChange | OperationKind::ConflictStrength | OperationKind::PairRule | OperationKind::RelationRemoval | OperationKind::CivilWarEnd | OperationKind::PoliticalSchedule | OperationKind::CouncilVoteControl | OperationKind::RelationCreation | OperationKind::ConflictPolicy | OperationKind::ReadySkip | OperationKind::TurnRule | OperationKind::HandDiscard | OperationKind::HandReductionReversal | OperationKind::EffectTextApplication | OperationKind::DamageRemoval | OperationKind::ConflictParticipationMark | OperationKind::ConflictDiscard | OperationKind::OppositionPermission | OperationKind::ForcedApplication | OperationKind::TextSuppression | OperationKind::GainInfluence | OperationKind::LoseInfluence | OperationKind::BuildInfluence | OperationKind::UniqueUse | OperationKind::Other | OperationKind::PowerBonus | OperationKind::MarkGrant | OperationKind::DiscardRetrieval | OperationKind::BabylonInfluence | OperationKind::EntryPolicy | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence | OperationKind::PrintedAbility | OperationKind::ContinuousAbility | OperationKind::SponsorAction => return Ok(false),
+            OperationKind::Chaos | OperationKind::Damage | OperationKind::MonitoredPenalty | OperationKind::AgendaConspiracy | OperationKind::ControlConversion | OperationKind::ControlAlienTransfer | OperationKind::ControlAmbassador | OperationKind::Feint | OperationKind::ConflictModifier | OperationKind::EventRotation | OperationKind::EventEntry | OperationKind::CardReturn | OperationKind::RestrictedRestoration | OperationKind::LocationHealing | OperationKind::CouncilSuccessPenalty | OperationKind::NeutralizationState | OperationKind::ReactionNuclearBlank | OperationKind::RacePsiWard | OperationKind::ReactionRestriction | OperationKind::ConflictCardTarget | OperationKind::ConflictControl | OperationKind::TraitGrant | OperationKind::ParticipationEffect | OperationKind::DirectedChange | OperationKind::ReadyAction | OperationKind::ForcedRotation | OperationKind::ScheduledInfluence | OperationKind::CouncilAbstention | OperationKind::DrawObligation | OperationKind::EventZoneChange | OperationKind::ConflictStrength | OperationKind::PairRule | OperationKind::RelationRemoval | OperationKind::CivilWarEnd | OperationKind::PoliticalSchedule | OperationKind::CouncilVoteControl | OperationKind::RelationCreation | OperationKind::ConflictPolicy | OperationKind::ReadySkip | OperationKind::TurnRule | OperationKind::HandDiscard | OperationKind::HandReductionReversal | OperationKind::EffectTextApplication | OperationKind::DamageRemoval | OperationKind::ConflictParticipationMark | OperationKind::ConflictDiscard | OperationKind::OppositionPermission | OperationKind::ForcedApplication | OperationKind::TextSuppression | OperationKind::GainInfluence | OperationKind::LoseInfluence | OperationKind::BuildInfluence | OperationKind::UniqueUse | OperationKind::Other | OperationKind::PowerBonus | OperationKind::MarkGrant | OperationKind::DiscardRetrieval | OperationKind::BabylonInfluence | OperationKind::EntryPolicy | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence | OperationKind::PrintedAbility | OperationKind::ContinuousAbility | OperationKind::SponsorAction => return Ok(false),
         }
         Ok(true)
     }
