@@ -1504,6 +1504,168 @@ impl Engine {
         self.log("public", &format!("{} is at war with {} (forced).", self.name(from), self.name(to)), None)
     }
 
+    // ts: Engine.reactionPresidentTargets
+    fn reaction_president_targets(&self, president: &CardInstance) -> EngineResult<Vec<String>> {
+        let identity = &self.def(president)?.identity_key;
+        if president.zone == ZoneName::Discard {
+            for card in self.state.instances.values() {
+                if card.id != president.id && self.in_play(card) && &self.def(card)?.identity_key == identity {
+                    return Ok(Vec::new());
+                }
+            }
+        }
+        let members = self.active_isa_members();
+        let mut out = Vec::new();
+        for seat in active_factions(&self.state) {
+            if !members.contains(&seat.seat_id) {
+                continue;
+            }
+            let Some(host) = self.ambassador_card(seat) else { continue };
+            let mut moved = president.clone();
+            moved.controller_seat = host.controller_seat.clone();
+            if self.in_play(host) && self.enhancement_attachment_legal(&moved, host)? {
+                out.push(host.id.clone());
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.reactionOperation, contest-president
+    fn reaction_contest_president(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some(conflict) = self.current_resolving()? else {
+            return Ok(());
+        };
+        let conflict_id = conflict.id.clone();
+        let president_id = conflict.target_card_id.clone().filter(|id| self.state.instances.contains_key(id));
+        let previous = conflict.reaction_president_seat.clone();
+        if let Some(previous) = previous.as_deref() {
+            let turn = self.state.turn + 1;
+            self.faction_mut(previous)?.reaction_ready_skips.get_or_insert_default().push(turn);
+            self.record_benefit(json!({"kind":"reactionChange","conflictId":conflict_id,"seatId":previous,"amount":1,
+                "reactionFactionReadySkip":{"actor":previous,"turn":turn}}))?;
+        }
+        let Some(president_id) = president_id else {
+            return Ok(());
+        };
+        let president = self.instance(&president_id)?;
+        if !matches!(president.zone, ZoneName::Support | ZoneName::Discard) {
+            return Ok(());
+        }
+        let possible = self.reaction_president_targets(president)?;
+        if possible.is_empty() {
+            return Ok(());
+        }
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for id in &possible {
+            let card = self.instance(id)?;
+            options.push(json!({"id": id, "label": self.def(card)?.name}));
+            entries.insert(id.clone(), json!(card.entry_generation));
+        }
+        let mut data = Map::new();
+        data.insert("conflictId".to_owned(), json!(conflict_id));
+        data.insert("presidentId".to_owned(), json!(president_id));
+        data.insert("presidentGeneration".to_owned(), json!(president.entry_generation));
+        data.insert("previousSeat".to_owned(), json!(previous.unwrap_or_else(|| president.controller_seat.clone())));
+        data.insert("entries".to_owned(), Value::Object(entries));
+        self.continuity_prompt_with(actor, source_id, "react-president", options, data)
+    }
+
+    // ts: Engine.reactionChoice, react-president
+    fn answer_react_president(&mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        let source_id = self.continuity_answer_source(pending)?;
+        let resume = &pending.resume;
+        let changed = || EngineError::Rejected("That Presidency transfer changed.".to_owned());
+        let president_id = resume.get("presidentId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let conflict_id = resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let president = self.state.instances.get(&president_id)
+            .filter(|card| resume.get("presidentGeneration").and_then(Value::as_i64) == Some(card.entry_generation))
+            .ok_or_else(changed)?;
+        let host = self.state.instances.get(option)
+            .filter(|card| resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64)
+                == Some(card.entry_generation))
+            .ok_or_else(changed)?;
+        if !self.reaction_president_targets(president)?.iter().any(|id| id == option)
+            || !self.state.conflicts.iter().any(|conflict| conflict.id == conflict_id)
+        {
+            return Err(changed());
+        }
+        let host_id = host.id.clone();
+        let host_controller = host.controller_seat.clone();
+        let mut before = Map::new();
+        before.insert("zone".to_owned(), json!(president.zone));
+        before.insert("controller".to_owned(), json!(president.controller_seat));
+        if let Some(old) = president.attached_to.as_deref() {
+            before.insert("host".to_owned(), json!(old));
+            if let Some(old) = self.state.instances.get(old) {
+                before.insert("hostGeneration".to_owned(), json!(old.entry_generation));
+            }
+        }
+        if president.zone == ZoneName::Discard {
+            self.enter_play_by(&president_id, ZoneName::Support, &host_controller, actor, super::entry::EntryMethod::PutIntoPlay)?;
+        }
+        let president = self.instance_mut(&president_id)?;
+        president.controller_seat = host_controller.clone();
+        president.attached_to = Some(host_id.clone());
+        president.face_down = false;
+        let generation = president.entry_generation;
+        self.record_benefit(json!({"kind":"reactionChange","sourceInstanceId":source_id,"conflictId":conflict_id,
+            "seatId":host_controller,"amount":1,"reactionAttachment":{"id":president_id,"generation":generation,
+            "before":before,"after":{"controller":host_controller,"host":host_id}}}))?;
+        self.state.pending = None;
+        let resolved = self.state.conflicts.iter()
+            .any(|conflict| conflict.id == conflict_id && conflict.status == ConflictStateStatus::Resolved);
+        if self.state.phase == crate::model::PhaseName::Resolution && resolved {
+            self.continue_resolved_conflict(&conflict_id)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.omenInevitable
+    fn omen_inevitable(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some(conflict_id) = self.current_resolving()?.map(|conflict| conflict.id.clone()) else {
+            return rejected("Inevitable Destiny needs the just-resolved conflict.");
+        };
+        let source = self.instance(source_id)?;
+        let immediate = self.behavior(source)?.as_deref().and_then(|behavior| behavior.aftermath.as_ref())
+            .is_some_and(|aftermath| aftermath.immediate);
+        let marker = format!("{}:{conflict_id}", source.definition_id);
+        let mut selected = None;
+        let mut inspected = Vec::new();
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            inspected.push(self.def(card)?.name.clone());
+            if self.def(card)?.primary_type != CardType::Aftermath {
+                continue;
+            }
+            let mut copy = Engine::new(self.state.clone(), self.content.clone());
+            if immediate {
+                copy.conflict_mut(&conflict_id)?.immediate_aftermaths.push(marker.clone());
+            }
+            copy.instance_mut(&id)?.zone = ZoneName::Hand;
+            if copy.aftermath_legal(actor, &id, &conflict_id)? {
+                selected = Some(id);
+                break;
+            }
+        }
+        let names = if inspected.is_empty() { "an empty deck".to_owned() } else { inspected.join(", ") };
+        self.log("chooser", &format!("Inevitable Destiny inspects, from the top: {names}."), Some(actor))?;
+        let Some(selected) = selected else {
+            return self.shuffle_owned_deck(actor, "inevitable-destiny");
+        };
+        self.move_zone(&selected, ZoneName::Hand)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self.instance_mut(&selected)?;
+        card.face_down = true;
+        card.secret_key = format!("hand-{actor}-{serial}");
+        let entry: crate::model::OmenInevitable = literal(json!({
+            "actor": actor, "sourceId": source_id, "conflictId": conflict_id, "selectedId": selected, "stage": "waiting",
+        }))?;
+        self.state.omen_inevitable.get_or_insert_default().push(entry);
+        Ok(())
+    }
+
     // ts: Engine.politicsOperation, pacification
     fn politics_pacification(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
         let Some(conflict) = self.current_resolving()? else {
@@ -1991,6 +2153,12 @@ impl Engine {
         if kind == Some("colony") {
             return self.politics_colony(actor, source_id, targets);
         }
+        if kind == Some("contest-president") {
+            return self.reaction_contest_president(actor, source_id);
+        }
+        if kind == Some("inevitable") {
+            return self.omen_inevitable(actor, source_id);
+        }
         if kind == Some("pacification") {
             return self.politics_pacification(actor, source_id);
         }
@@ -2227,6 +2395,9 @@ impl Engine {
         }
         if kind == "react-prediction" {
             return self.answer_prediction(actor, option, pending);
+        }
+        if kind == "react-president" {
+            return self.answer_react_president(actor, option, pending);
         }
         if matches!(kind, "fast-fleet" | "fast-leader") {
             return self.answer_fast_transport(actor, kind, option, pending);
