@@ -2946,7 +2946,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             use crate::model::OperationKind;
 
             if !engine.state.operations.iter().find(|op| op.id == id).is_some_and(|op| {
-                if matches!(op.kind, OperationKind::RestrictedRestoration | OperationKind::ReadySkip) {
+                if matches!(op.kind, OperationKind::RestrictedRestoration | OperationKind::ReadySkip
+                    | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence)
+                {
                     return true;
                 }
                 if op.kind == OperationKind::ParticipationEffect

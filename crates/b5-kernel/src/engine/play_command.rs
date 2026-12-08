@@ -3578,6 +3578,23 @@ impl Engine {
             return Ok(());
         }
         // ts: Engine.monitoredPreflightEvent
+        if event.political_intervention == Some(crate::model::EventBehaviorPoliticalIntervention::PopularWar)
+            && let Some(choice) = &self.instance(card_id)?.political_event_choice
+        {
+            let (from, to) = &choice.pair;
+            let races = [
+                self.political_race(faction(&self.state, from)?),
+                self.political_race(faction(&self.state, to)?),
+            ];
+            let affected_seats = active_factions(&self.state)
+                .filter(|seat| races.contains(&self.political_race(seat)))
+                .map(|seat| seat.seat_id.clone())
+                .collect();
+            self.monitored_assert(
+                &self.monitored_responsible_actor(actor, None),
+                &super::monitored_contracts::Action::War { affected_seats },
+            )?;
+        }
         guard(
             self.state.monitored_deals.is_some()
                 && self.state.conflicts.iter().any(|c| Some(c.id.as_str()) == target_id)
