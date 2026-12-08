@@ -1,0 +1,168 @@
+//! Card-targeted ops of `applyApplicableOps`: Alien Scum's tension damage, Garrison Duty, In
+//! the Line of Duty, a cleared leadership and Evacuation's returned fleet.
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::{faction, literal},
+    sponsor_costs::tension_key,
+    stat_reads::led_fleet_ids,
+};
+use crate::model::{
+    CardType, CommitmentRole, ConflictStateStatus, EffectOp, SponsorshipIdentityBans, ZoneName,
+};
+use serde_json::{Value, json};
+
+fn first_target<'t>(targets: &'t [String], missing: &str) -> EngineResult<&'t str> {
+    targets.first().map(String::as_str).ok_or_else(|| EngineError::Rejected(missing.to_owned()))
+}
+
+impl Engine {
+    // ts: Engine.applyApplicableOps damagePerActorTension
+    pub(super) fn damage_per_actor_tension(
+        &mut self, actor: &str, source_id: &str, targets: &[String],
+    ) -> EngineResult<()> {
+        let target = self.instance(first_target(targets, "Choose a character.")?)?;
+        let own = faction(&self.state, actor)?.race.clone();
+        let definition = self.def(target)?;
+        let races: Vec<String> = self.reader().effective_loyalties(target, &definition)?.into_iter().flatten()
+            .filter(|race| !race.is_empty() && race != "Neutral" && *race != own)
+            .collect();
+        let (id, generation) = (target.id.clone(), target.entry_generation);
+        let selected = if races.len() > 1 {
+            let options = races.iter()
+                .map(|race| json!({"id": race, "label": format!("Target its {race} loyalty")}))
+                .collect();
+            let parts = vec![json!(id), json!(generation), json!(self.state.turn)];
+            self.continuity_rule_decision(actor, source_id, "alien-scum-race", parts, options, false)?
+        } else {
+            None
+        };
+        let race = selected.or_else(|| races.first().cloned());
+        // An unknown race has no recorded tension, so TypeScript's `?? 2` applies.
+        let amount = race.and_then(|race| self.state.tensions.get(&tension_key(&own, &race)).copied()).unwrap_or(2);
+        let damage: EffectOp = literal(json!({"op": "dealDamage", "amount": amount, "attack": false}))?;
+        self.apply_ops(actor, source_id, &[damage], targets)
+    }
+
+    // ts: Engine.applyApplicableOps garrisonDuty
+    pub(super) fn garrison_duty(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let id = first_target(targets, "Choose a fleet.")?.to_owned();
+        self.instance(&id)?;
+        self.mark_neutralized(&id)?;
+        self.neutralize_fleet_leaders(&id)?;
+        let before = faction(&self.state, actor)?.unrest;
+        self.set_unrest(actor, before as f64 - 1.0, source_id, actor)?;
+        let after = faction(&self.state, actor)?.unrest;
+        self.record_unrest_change(actor, after - before)?;
+        let target = self.instance(&id)?;
+        self.record_benefit(json!({
+            "kind": "garrisonDuty", "seatId": actor, "amount": after - before, "targetInstanceId": id,
+            "targetEntryGeneration": target.entry_generation, "effectSequence": target.neutralized_at_sequence,
+        }))
+    }
+
+    // ts: Engine.applyApplicableOps lineOfDutyRemoval
+    pub(super) fn line_of_duty_removal(&mut self, targets: &[String]) -> EngineResult<()> {
+        let invalid = || EngineError::Rejected(
+            "Choose a Limited supporting character neutralized during an attack in this conflict.".to_owned(),
+        );
+        let conflict = self.current_resolving()?.ok_or_else(invalid)?;
+        let id = targets.first().filter(|id| self.state.instances.contains_key(id.as_str())).ok_or_else(invalid)?;
+        if !self.line_of_duty_targets(conflict)?.contains(id) {
+            return Err(invalid());
+        }
+        let definition = self.def(self.instance(id)?)?.into_owned();
+        self.ban_character_reentry(&definition)?;
+        self.remove_instance(id, ZoneName::Removed)
+    }
+
+    // ts: Engine.applyApplicableOps clearLeadership
+    pub(super) fn clear_leadership(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
+        let target = targets.first().and_then(|id| self.state.instances.get(id))
+            .ok_or_else(|| EngineError::Rejected("Choose a character leading a fleet.".to_owned()))?;
+        let fleets: Vec<String> = led_fleet_ids(&self.state, target).into_iter().map(str::to_owned).collect();
+        if fleets.is_empty() {
+            return Err(EngineError::Rejected("Choose a character leading a fleet.".to_owned()));
+        }
+        let (id, generation, sustained) = (target.id.clone(), target.entry_generation, target.sustain_leadership);
+        let leads = |entry: &crate::model::Commitment| {
+            entry.instance_id == id && entry.role == CommitmentRole::Leader
+                && entry.entry_generation.is_none_or(|entry| entry == generation)
+        };
+        for fleet_id in fleets {
+            let fleet_generation = self.instance(&fleet_id)?.entry_generation;
+            let commitments: Vec<Value> = self.state.conflicts.iter()
+                .filter(|conflict| conflict.status == ConflictStateStatus::Initiated)
+                .flat_map(|conflict| conflict.commitments.iter().filter(|entry| leads(entry))
+                    .map(|entry| json!({"conflictId": conflict.id, "commitment": entry})))
+                .collect();
+            self.record_benefit(json!({
+                "kind": "leadershipClear", "seatId": actor, "amount": 1, "targetInstanceId": id,
+                "targetEntryGeneration": generation,
+                "clearedLeadership": {
+                    "fleetId": fleet_id, "fleetGeneration": fleet_generation, "sustained": sustained,
+                    "commitments": commitments,
+                },
+            }))?;
+        }
+        for conflict in self.state.conflicts.iter_mut().filter(|conflict| conflict.status == ConflictStateStatus::Initiated) {
+            conflict.commitments.retain(|entry| !leads(entry));
+        }
+        let target = self.instance_mut(&id)?;
+        target.leader_of = None;
+        target.additional_leader_of = None;
+        target.sustain_leadership = false;
+        Ok(())
+    }
+
+    // ts: Engine.applyApplicableOps returnConflictFleet
+    pub(super) fn return_conflict_fleet(&mut self, source_id: &str, op: &Value) -> EngineResult<()> {
+        let conflict = self.context.conflict_reward_context_id.as_deref()
+            .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id));
+        let Some(target) = conflict.and_then(|conflict| self.live_conflict_card_target(conflict)) else {
+            return Ok(());
+        };
+        let definition = self.def(target)?;
+        if definition.primary_type != CardType::Fleet {
+            return Ok(());
+        }
+        let (definition_id, identity) = (definition.id.clone(), definition.identity_key.clone());
+        let (id, owner, generation) = (target.id.clone(), target.owner_seat.clone(), target.entry_generation);
+        for attached in self.attached_descendants(&id)? {
+            self.remove_instance(&attached, ZoneName::Discard)?;
+        }
+        for leader in self.state.instances.values_mut() {
+            if leader.leader_of.as_deref() == Some(id.as_str()) {
+                leader.leader_of = None;
+            }
+            if let Some(led) = leader.additional_leader_of.as_mut() {
+                led.retain(|fleet| *fleet != id);
+            }
+        }
+        let leaders: Vec<(String, i64)> = self.state.instances.values()
+            .map(|leader| (leader.id.clone(), leader.entry_generation)).collect();
+        for action in self.state.source_actions.iter_mut().flatten() {
+            if action.leading_fleet_id.as_deref() == Some(id.as_str())
+                && leaders.iter().any(|(leader, generation)| action.source_id == *leader && action.generation == *generation)
+            {
+                action.stopped = Some(true);
+            }
+        }
+        self.release_mark_grants(&id)?;
+        let fresh_id = self.make_instance(&owner, &definition_id, ZoneName::Hand)?;
+        let mut fresh = self.state.instances.remove(&fresh_id)
+            .ok_or(EngineError::Invariant("returnConflictFleet: the fresh card"))?;
+        self.move_zone(&id, ZoneName::Hand)?;
+        fresh.id = id.clone();
+        fresh.entry_generation = generation + 1;
+        *self.instance_mut(&id)? = fresh;
+        if op.get("banNextTurn").and_then(Value::as_bool) == Some(true) {
+            let ban = SponsorshipIdentityBans {
+                seat_id: owner, identity_key: identity, turn: self.state.turn + 1,
+                source_id: source_id.to_owned(),
+            };
+            self.state.sponsorship_identity_bans.get_or_insert_default().push(ban);
+        }
+        Ok(())
+    }
+}

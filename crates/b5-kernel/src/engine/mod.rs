@@ -12,6 +12,7 @@ mod surrender;
 mod psi_bid;
 mod ranked_resolution;
 mod control_transfer;
+mod targeted_ops;
 mod discard_responses;
 mod abilities;
 mod ability_actions;

@@ -381,6 +381,11 @@ impl Engine {
                     }
                 }
             }
+            "damagePerActorTension" => self.damage_per_actor_tension(actor, source_id, targets)?,
+            "garrisonDuty" => self.garrison_duty(actor, source_id, targets)?,
+            "lineOfDutyRemoval" => self.line_of_duty_removal(targets)?,
+            "clearLeadership" => self.clear_leadership(actor, targets)?,
+            "returnConflictFleet" => self.return_conflict_fleet(source_id, op)?,
             "takeControl" => {
                 let target = self.damage_target(targets, "Choose a card to take control of.")?;
                 let until = op.get("until").and_then(Value::as_str);
