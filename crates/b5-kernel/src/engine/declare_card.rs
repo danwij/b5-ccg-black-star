@@ -738,7 +738,7 @@ impl Engine {
             return rejected("Inspect the watched faction conflict before choosing yours.");
         }
         if option.starts_with("alien-declare:") {
-            return unsupported("resolveDeclare: an alien declaration");
+            return self.declare_alien(actor, option);
         }
         if let Some(id) = option.strip_prefix("declare-plague-repeat:") {
             return self.recurring_plague_declare(actor, id);

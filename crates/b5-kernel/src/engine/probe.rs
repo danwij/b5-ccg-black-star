@@ -1525,11 +1525,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "entryMarkRequirementMet" => {
             let need = arguments.parsed(1)?;
-            if arguments.optional_parsed::<JsNumber>(3)?.is_some_and(|extra| extra.0 != 0.0) {
-                return Err(EngineError::Unsupported("entryMarkRequirementMet: extra marks").into());
-            }
             let actual: Option<JsNumber> = arguments.optional_parsed(2)?;
-            json(engine.entry_mark_requirement_met(arguments.text(0)?, &need, actual.map(|actual| actual.0))?)
+            let extra: Option<JsNumber> = arguments.optional_parsed(3)?;
+            json(engine.entry_mark_requirement_met_with(
+                arguments.text(0)?, &need, actual.map(|actual| actual.0), extra.map_or(0.0, |extra| extra.0),
+            )?)
         }
         "expireOngoingCards" => mutate(engine, Engine::expire_ongoing_cards),
         "expulsionProtected" => json(engine.expulsion_protected(arguments.text(0)?)?),

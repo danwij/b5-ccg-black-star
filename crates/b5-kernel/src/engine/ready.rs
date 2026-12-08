@@ -2239,7 +2239,7 @@ impl Engine {
         }
         Ok(cost)
     }
-    // ts: the ordinary automatic normal healing in Engine.finishReady, for Drazi War Fleet.
+    // ts: the automatic normal healing in Engine.finishReady
     fn apply_automatic_ready_healing(&mut self) -> EngineResult<()> {
         for id in self.instance_ids() {
             let card = self.instance(&id)?;
@@ -2271,19 +2271,22 @@ impl Engine {
             if own + attached <= 0.0 {
                 continue;
             }
-            guard(
-                self.def(card)?.primary_type != CardType::Fleet,
-                "finishReady: ready healing",
-            )?;
-            if card.normal_damage <= 0 || self.fleet_damage_removal_blocked(card)? {
+            if self.fleet_damage_removal_blocked(card)? {
                 continue;
             }
             let removed = (card.normal_damage as f64 - self.normal_damage_floor(card)?)
                 .clamp(0.0, own + attached);
-            guard(
-                self.healing_influence_cost(card, removed)? != 0.0,
-                "finishReady: paid ready healing",
-            )?;
+            let cost = self.healing_influence_cost(card, removed)?;
+            if self.payment_spendable(faction(&self.state, &card.controller_seat)?)? < cost {
+                continue;
+            }
+            // ts: Engine.payHealingInfluence
+            if cost != 0.0 {
+                let payer = self.character_action_seat(card)?.to_owned();
+                if let Some(error) = self.pay_influence(&payer, cost)? {
+                    return Err(EngineError::Rejected(error));
+                }
+            }
             let removed = safe_integer(removed, "Ready healing amount")?;
             self.instance_mut(&id)?.normal_damage -= removed;
         }

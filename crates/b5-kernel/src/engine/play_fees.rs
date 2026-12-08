@@ -101,18 +101,29 @@ impl Engine {
             .any(|gate| gate.mark == mark && gate.amount > 0))
     }
 
-    // ts: Engine.entryMarkRequirementMet, with `actual` defaulted and `extra` 0
+    /// `entryMarkRequirementMet` without extra marks.
     pub(crate) fn entry_mark_requirement_met(
         &self,
         actor: &str,
         need: &MarkAmount,
         actual: Option<f64>,
     ) -> EngineResult<bool> {
+        self.entry_mark_requirement_met_with(actor, need, actual, 0.0)
+    }
+
+    // ts: Engine.entryMarkRequirementMet
+    pub(crate) fn entry_mark_requirement_met_with(
+        &self,
+        actor: &str,
+        need: &MarkAmount,
+        actual: Option<f64>,
+        extra: f64,
+    ) -> EngineResult<bool> {
         let actual = match actual {
             Some(actual) => actual,
             None => self.faction_mark_total(faction(&self.state, actor)?, need.mark)?,
         };
-        let required = self.required_play_marks(need, 0.0)?;
+        let required = self.required_play_marks(need, extra)?;
         if actual >= required {
             return Ok(true);
         }

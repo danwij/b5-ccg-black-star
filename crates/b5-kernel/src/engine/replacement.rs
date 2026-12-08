@@ -2006,7 +2006,7 @@ impl Engine {
     }
 
     // ts: Engine.assignAmbassador
-    fn assign_ambassador_retaining(&mut self, actor: &str, card_id: &str, retained: &[String]) -> EngineResult<()> {
+    pub(super) fn assign_ambassador_retaining(&mut self, actor: &str, card_id: &str, retained: &[String]) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         if !self.can_become_ambassador(actor, card)? {
             return rejected("That character cannot become your ambassador.");

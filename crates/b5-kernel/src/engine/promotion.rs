@@ -11,7 +11,7 @@ use super::{
     sponsor_sources::AftermathFlag,
 };
 use crate::model::{
-    AftermathBehaviorConflictControl, AgendaBehaviorAgendaRoundPolicy, CardDefinition,
+    AgendaBehaviorAgendaRoundPolicy, CardDefinition,
     CardInstance, CardInstanceAlternatePrice, CardInstanceSponsorActionMode, CardType,
     EnhancementOrContingencyOrAftermath, FactionState, MarkName, ResponseCardPolicy,
     SponsorOrPromote, ZoneName, js,
@@ -789,34 +789,10 @@ impl Engine {
         })
     }
 
-    // ts: Engine.alienPromotionBlocked, with Engine.controlConverted("alien")
+    // ts: Engine.alienPromotionBlocked
     pub(super) fn alien_promotion_blocked(&self, card: &CardInstance) -> EngineResult<bool> {
-        if self.def(card)?.primary_type != CardType::Character {
-            return Ok(false);
-        }
-        for source in self.state.instances.values() {
-            let alien = self.behavior(source)?.is_some_and(|b| {
-                b.aftermath.as_ref().is_some_and(|a| {
-                    a.conflict_control == Some(AftermathBehaviorConflictControl::Alien)
-                })
-            });
-            if !alien
-                || !self.in_play(source)
-                || source.face_down
-                || self.host_text_blanked(source)?
-            {
-                continue;
-            }
-            let aftermath = match source.converted_card_type {
-                Some(kind) => kind == EnhancementOrContingencyOrAftermath::Aftermath,
-                None => self.def(source)?.primary_type == CardType::Aftermath,
-            };
-            if aftermath
-                && source.enhanced_faction_seat.as_deref() == Some(card.controller_seat.as_str())
-            {
-                return Ok(true);
-            }
-        }
-        Ok(false)
+        Ok(self.def(card)?.primary_type == CardType::Character
+            && self.alien_takeovers()?.iter()
+                .any(|source| source.enhanced_faction_seat.as_deref() == Some(card.controller_seat.as_str())))
     }
 }

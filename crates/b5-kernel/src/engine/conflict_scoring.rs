@@ -2107,10 +2107,6 @@ impl Engine {
             self.context.conflict_reward_context_id = context;
             result?;
         }
-        guard(
-            conflict.target_location_id.as_deref().is_some_and(|location| !location.is_empty()),
-            "capture: a war location",
-        )?;
         let target = conflict.target_faction_seat.clone();
         let defender = conflict.war_defender_seat.clone().or_else(|| {
             target.clone().or_else(|| {
@@ -2135,6 +2131,17 @@ impl Engine {
             self.faction_mut(&seat)?.last_target_of_won_war_turn = Some(turn);
         }
 
+        if let Some(location) = conflict.target_location_id.as_deref().filter(|location| !location.is_empty()) {
+            // ts: Engine.capture
+            if !self.state.instances.contains_key(location) {
+                return Ok(());
+            }
+            return self.transfer_control(location, &actor, &super::control_transfer::ControlTransfer {
+                until_end_of_turn: false,
+                capture: Some(crate::model::WarOrEffect::War),
+                conflict: Some(id),
+            });
+        }
         if !contested {
             self.apply_war_faction_reward(id)?;
         }

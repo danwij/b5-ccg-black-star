@@ -1506,6 +1506,7 @@ impl Run<'_> {
             Value::Object(fields) if fields.len() == 1 => {
                 match fields.get("$ref").or_else(|| fields.get("$path")).and_then(Value::as_str) {
                     Some(path) => self.value(path),
+                    None if fields.contains_key("$invoke") => self.argument(item),
                     None => self.substitute(item),
                 }
             }
