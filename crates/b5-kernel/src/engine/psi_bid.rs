@@ -25,7 +25,7 @@ impl Engine {
             while amount as f64 <= available {
                 out.push(json!({
                     "id": format!("psi-bid:{}:{amount}", lyta.id),
-                    "label": format!("Apply {amount} influence to adjust {name}'s Psi by \u{b1}{}.", amount / 2),
+                    "label": format!("Apply {amount} influence to adjust {name}'s Psi by \u{b1}{}.", amount as f64 / 2.0),
                 }));
                 amount += 2;
             }

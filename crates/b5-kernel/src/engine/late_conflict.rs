@@ -308,7 +308,10 @@ impl Engine {
             }
             ConflictBehaviorLateConflictKind::Sleeper => self.late_conflict_joint_reward(id, source_id, false)?,
             ConflictBehaviorLateConflictKind::Machine => self.late_conflict_joint_reward(id, source_id, true)?,
-            _ => {}
+            ConflictBehaviorLateConflictKind::Legitimacy
+            | ConflictBehaviorLateConflictKind::Mercy
+            | ConflictBehaviorLateConflictKind::Raid
+            | ConflictBehaviorLateConflictKind::Tyranny => {}
         }
         Ok(())
     }
@@ -365,11 +368,14 @@ impl Engine {
                         .filter(|(_, n)| **n == high && **n > 0)
                         .map(|(seat, _)| seat)
                         .collect();
-                    (best.len() == 1).then(|| best[0].clone())
+                    match best.as_slice() {
+                        [only] => Some((*only).clone()),
+                        _ => None,
+                    }
                 })
                 .collect();
-            return match (&leaders[0], &leaders[1]) {
-                (Some(first), Some(second)) if first == second => {
+            return match leaders.as_slice() {
+                [Some(first), Some(second)] if first == second => {
                     let gain = op(json!({"op":"gainInfluence","amount":3}))?;
                     self.apply_ops(first, source_id, &[gain], &[])
                 }

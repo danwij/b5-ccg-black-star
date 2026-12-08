@@ -458,7 +458,7 @@ impl Engine {
             Kind::Arthur if won => {
                 self.apply_ops(&actor, &source, &[op(json!({"op": "drawCards", "amount": 1}))?], &[])?;
             }
-            _ => {}
+            Kind::Knowledge | Kind::Arthur | Kind::Sebastian | Kind::MediaCircus => {}
         }
         match (printed.kind, target) {
             (Kind::MediaCircus, Some(target)) if won => {
