@@ -3,7 +3,6 @@
 //! them. Card mechanisms are sound guards: each is refused whenever a card or a recorded rule that
 //! could make TypeScript act is present.
 
-use super::error::guard_named;
 use super::{
     Engine,
     content::get_behavior,
@@ -2395,15 +2394,7 @@ impl Engine {
             .ok_or(EngineError::Invariant("an effect source is missing"))?;
         let group = self.def(source)?.primary_type == CardType::Group;
         faction(&self.state, actor)?;
-        let card_targets: Vec<&str> = targets
-            .iter()
-            .map(String::as_str)
-            .filter(|target| self.state.instances.contains_key(*target))
-            .collect();
         if group {
-            if !card_targets.is_empty() {
-                self.card_targets_accept(actor, source_id, &card_targets, targets)?;
-            }
             self.note_group_service_targets(source_id, targets)?;
         }
         for op in ops {
@@ -2746,225 +2737,11 @@ impl Engine {
             let value = serde_json::to_value(op).map_err(|error| {
                 EngineError::Unrepresentable(format!("an effect op did not serialize: {error}"))
             })?;
-            let forced_impairment = op.op() == "attachSelfAsEnhancementOnConflictTarget"
-                && self.behavior(self.instance(source_id)?)?.is_some_and(|behavior| behavior.id == "conflict.forced-impairment");
-            let media_restore = op.op() == "restoreAppliedInfluence"
-                && value.get("amount").and_then(Value::as_f64) == Some(1.0)
-                && self.behavior(self.instance(source_id)?)?
-                    .is_some_and(|behavior| behavior.id == "enhancement.yellow-journalism");
-            let recalled_to_service = op.op() == "retrieveDiscardToHand"
-                && self.behavior(self.instance(source_id)?)?.is_some_and(|behavior| behavior.id == "event.recalled-to-service");
             let affirmation = matches!(op.op(), "councilVote" | "adjustAllTensions")
                 && self.current_resolving()?.is_some_and(|conflict| {
                     conflict.behavior_id == "conflict.affirmation-of-peace"
                         && conflict.card_instance_id.as_deref() == Some(source_id)
                 });
-            // Only a purge, or an op that ignores its card targets, runs with one, and only when
-            // the effect applies to each of them.
-            if !card_targets.is_empty() {
-                guard_named(
-(!minds_eye && !conspiracy && !reduces && !affirmation && !value
-                        .get("op")
-                        .is_some_and(|kind| {
-                            kind == "convertConflict"
-                                || kind == "joinUsConflict"
-                                || kind == "timeJumpWin"
-                                || (kind == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism"))
-                                || kind == "declareWarState"
-                                || kind == "purgeMark"
-                                || kind == "removeMark"
-                                || kind == "purgeFactionMark"
-                                || (kind == "turnRule"
-                                    && matches!(value.get("kind").and_then(Value::as_str),
-                                        Some("unrest-play-surcharge" | "relaxation")))
-                                || (kind == "transferInfluence"
-                                    && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty())
-                                || kind == "adjustTension"
-                                || kind == "adjustTensionBetweenFactions"
-                                || kind == "withdrawParticipation"
-                                || kind == "adjustUnrestPerFactionMarks"
-                                || kind == "halveMutualTensionWithTarget"
-                                || kind == "discardOtherPlayersCardsWithTrait"
-                                || kind == "gainInfluenceOtherFactionsOfTargetRace"
-                                || kind == "scheduleMarginInfluence"
-                                || kind == "addMarksPerOutcomeMargin"
-                                || kind == "purgeOneOfEachRepeatedMark"
-                                || kind == "reduceAllAbilities"
-                                || kind == "wifeDestinyBoost"
-                                || kind == "convertMark"
-                                || kind == "halveTargetAbilities"
-                                || kind == "forceApplyInfluence"
-                                || kind == "setCurrentAbility"
-                                || kind == "grantChaosPerTargetMarks"
-                                || kind == "scheduleDrawObligation"
-                                || kind == "discardEnhancementReversibly"
-                                || kind == "promoteReversibly"
-                                || kind == "contextualAttackMark"
-                                || kind == "factionEvent"
-                            || kind == "grantCombatRestriction"
-                            || kind == "grantCannotBeAttacked"
-                            || kind == "mercenaryBidBonus"
-                            || kind == "grantHalfDamageWhenAttacked"
-                            || (kind == "grantActionAttackResistance"
-                                && value.get("amount").and_then(Value::as_f64) == Some(2.0))
-                            || kind == "ignoreNormalDamageUntilEot"
-                            || media_restore
-                            || kind == "grantAbilityConversion"
-                            || kind == "participationPolicy"
-                            || kind == "addMark"
-                            || kind == "revealCardType"
-                            || kind == "repairPerBaseMilitary"
-                            || kind == "removeDamage"
-                            || kind == "removeNormalDamage"
-                            || kind == "suppressTextUntilEot"
-                            || kind == "turnRule"
-                            || kind == "reduceAllAbilities"
-                            || kind == "boostNonZeroAbilities"
-                            || kind == "shuffleDeck"
-                            || kind == "entryEconomy"
-                            || kind == "damagePerTargetDoomAndLostAftermath"
-                            || kind == "rotateTarget"
-                            || kind == "continuousAbility"
-                            || (kind == "snapshotAbilityPenalty"
-                                && value.get("family").and_then(Value::as_str) == Some("shelah"))
-                            || kind == "printedAbility"
-                            || kind == "fullyHealCharacter"
-                            || kind == "medicalAssistance"
-                            || kind == "discardTarget"
-                            || kind == "skipNextReady"
-                            || kind == "promoteTargetToInnerCircle"
-                            || kind == "demoteTargetToSupport"
-                            || kind == "gainShadowInfluence"
-                            || kind == "gainVorlonInfluence"
-                            || kind == "loseShadowInfluence"
-                            || kind == "loseVorlonInfluence"
-                            || kind == "gainInfluence"
-                            || kind == "gainInfluenceIfRatingBelow"
-                            || kind == "loseInfluence"
-                            || kind == "transferInfluenceFromTarget"
-                            || kind == "transferInfluence"
-                            || kind == "adjustUnrest"
-                            || kind == "gainBabylonInfluence"
-                            || kind == "loseBabylonInfluence"
-                            || kind == "powerBonus"
-                            || kind == "dealDamage"
-                            || kind == "blankConflictTargetExtendedByMargin"
-                            || kind == "returnConflictTargetToOwnerDeck"
-                            || (kind == "attachSelfAsEnhancementOnConflictTarget"
-                                && forced_impairment)
-                            || kind == "dealDamageEqualToWinMargin"
-                            || kind == "playerIntervention"
-                            || kind == "rotateTargetIfReady"
-                            || kind == "casualtyAftermath"
-                            || kind == "casualtyTreatment"
-                            || kind == "readyAction"
-                            || kind == "monitoredDealContext"
-                            || kind == "reverseLastGain"
-                            || kind == "tryReverseBuild"
-                            || kind == "scheduleReadyPayment"
-                            || kind == "loseTurnGains"
-                            || kind == "drawPerOwnSupportingCharacters"
-                            || kind == "grantAlternateParticipation"
-                            || kind == "stealInitiatorConflictInfluenceGains"
-                            || kind == "takeOutsideIntoHand"
-                            || kind == "dealSevereDamage"
-                            || kind == "dealSevereDamagePerTargetDoomMarks"
-                            || kind == "dealDamagePerOwnNonNeutralizedInnerCircle"
-                            || kind == "dealDamagePerTargetFactionDoomMarks"
-                            || kind == "damageParticipantFleets"
-                            || kind == "damageInitiatorSupportingCharactersPerFailureMargin"
-                            || kind == "damageParticipantCharactersPerDoomMarks"
-                            || kind == "printedAllAbilitiesPerTargetMarks"
-                            || kind == "combatAftermath"
-                            || kind == "discardTopOfDeck"
-                            || kind == "combatHistoryEvent"
-                            || kind == "neutralizeTarget"
-                            || kind == "neutralizeWithSevereFromMarks"
-                            || kind == "grantTrait"
-                            || kind == "temporaryMark"
-                            || kind == "neutralizeAttackerIfReady"
-                            || (kind == "recoveryService"
-                                && matches!(value.get("kind").and_then(Value::as_str), Some("starfire" | "oblivion" | "reprisal" | "retribution")))
-                            || kind == "freeTrade"
-                            || kind == "replaceLimited"
-                            || kind == "takeConflictTargetFromDiscardToSupportIfMarginGeCost"
-                            || kind == "neutralizeReversibly"
-                            || kind == "demoteReversibly"
-                            || kind == "takeControl"
-                            || kind == "damagePerActorTension"
-                            || kind == "garrisonDuty"
-                            || kind == "boostNonzeroFromRotationPsi"
-                            || kind == "purgeAllMarksFromTarget"
-                            || kind == "lineOfDutyRemoval"
-                            || kind == "clearLeadership"
-                            || kind == "returnConflictFleet"
-                            || kind == "responseCard"
-                            || kind == "conditionEffect"
-                            || kind == "blockTargetConflictParticipation"
-                            || kind == "suppressOppositionAtResolution"
-                            || kind == "agendaRoundNeutralize"
-                            || kind == "rescueNeutralizedFleetLeader"
-                            || kind == "conditionAction"
-                            || kind == "removeFromGame"
-                            || (kind == "retrieveDiscardToHand"
-                                && recalled_to_service)
-                            || kind == "modifyPendingAttack"
-                            || kind == "zathrasEffect"
-                            || kind == "grantAttackOutgoingBonus"
-                            || kind == "protectFleetLeader"
-                            || kind == "inspectHandForEntry"
-                            || kind == "councilVote"
-                            || kind == "isaAdmissionVote"
-                            || kind == "continuityCard"
-                            || kind == "ongoingCard"
-                            || kind == "raceDrink"
-                            || kind == "resolutionDouble"
-                            || kind == "grantChaos"
-                            || kind == "pushedWar"
-                            || kind == "protectionExchange"
-                            || kind == "removeNamedFromPlay"
-                            || kind == "blankText"
-                            || kind == "transferInfluence"
-                            || kind == "lowerRecentUnrest"
-                            || kind == "selectiveConflictBenefit"
-                            || kind == "doomedExpedition"
-                            || kind == "eventStateTreatment"
-                            || kind == "discardControlledCharacterOnFailure"
-                            || kind == "conflictInfluenceChoice"
-                            || kind == "unexpectedActivity"
-                            || kind == "feint"
-                            || kind == "hiddenAgent"
-                            || kind == "returnToPlayFromDiscard"
-                            || kind == "remainingTactics"
-                            || kind == "takeSupportingControl"
-                            || kind == "retrieveDiscardToHand"
-                            || kind == "drawCards"
-                            || kind == "discardControlledCharacterOnFailure"
-                            || kind == "grantChaos"
-                            || kind == "grantAttackDamageResist"
-                            || kind == "racialEvent"
-                            || kind == "grantAbilityAction"
-                            || kind == "supplyWithoutParticipation"
-                            || kind == "scheduleEconomy"
-                            || kind == "reduceAllFromSelectedPsi"
-                            || kind == "enhancementUltimatum"
-                            || kind == "rotateAmbassador"
-                            || kind == "ambassadorAttackDamage"
-                            || kind == "sortieGrant"
-                            || kind == "grantSpecialAttack"
-                            || kind == "dustBoost"
-                            || kind == "clearSevereDamage"
-                            || kind == "foreignCharacterAction"
-                            || kind == "shadowAssaultWinChoice"
-                            || kind == "discardHalfTargetHand"
-                            || kind == "moveEnhancement"
-                            || kind == "grantOtherConflictParticipantsCannotBeAttacked"
-                        }))
-.then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
-"applyOps: card targets",
-                )?;
-                self.card_targets_accept(actor, source_id, &card_targets, targets)?;
-            }
             if op.op() == "dustBoost" {
                 self.dust_boost(actor, source_id, targets)?;
                 continue;

@@ -11,10 +11,6 @@ use super::{
 use crate::model::{ActivatedBehavior, CardInstance, PendingChoice, SupportOrOppose};
 use serde_json::{Map, Value, json};
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { Err(EngineError::Unsupported(path)) } else { Ok(()) }
-}
-
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
 }
@@ -80,14 +76,6 @@ impl Engine {
         Ok(self.behavior(card)?.and_then(|behavior| super::action_options::activated_of(&behavior).cloned()))
     }
 
-    // ts: Engine.supplyOnly, without the recipient-scope check of activeParticipationEffects
-    fn supply_only_effect(&self, card: &CardInstance) -> bool {
-        self.state.participation_effects.iter().flatten().any(|effect| {
-            effect.kind == crate::model::ParticipationEffectKind::SupplyOnly
-                && effect.target_id.as_deref() == Some(card.id.as_str())
-        })
-    }
-
     // ts: Engine.strengthParticipation
     pub(crate) fn strength_participation(
         &mut self,
@@ -104,8 +92,7 @@ impl Engine {
         let Some(spec) = spec.filter(|_| one_conflict || multi) else {
             return rejected("That participation action is not legal.");
         };
-        guard(!one_conflict && self.supply_only_effect(card), "strengthParticipation: a supply-only character")?;
-        let supplying = one_conflict;
+        let supplying = one_conflict || self.supply_only(card)?;
         if !self.character_action_authority(actor, card)?
             || !self.in_play(card)
             || self.character_action_rotated(card)?

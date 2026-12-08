@@ -221,8 +221,11 @@ impl Engine {
                         .as_ref()
                         .is_some_and(|character| character.cannot_inner_circle == Some(true))
                 });
-            if cannot {
-                return Err(EngineError::Unsupported("promotionPermission"));
+            let treated = card.medical_treatment.as_ref()
+                .is_some_and(|treatment| treatment.generation == card.entry_generation)
+                && card.neutralized;
+            if cannot && !self.promotion_permission(card)? && !treated {
+                return Err(EngineError::Rejected("This character cannot enter the Inner Circle.".to_owned()));
             }
         }
         let card = self.instance_mut_ref(id)?;
