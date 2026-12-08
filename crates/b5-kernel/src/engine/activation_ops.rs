@@ -1504,6 +1504,120 @@ impl Engine {
         self.log("public", &format!("{} is at war with {} (forced).", self.name(from), self.name(to)), None)
     }
 
+    // ts: Engine.politicsOperation, pacification
+    fn politics_pacification(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some(conflict) = self.current_resolving()? else {
+            return Ok(());
+        };
+        let amount = (conflict.support - conflict.opposition).div_euclid(5);
+        if amount <= 0 {
+            return Ok(());
+        }
+        let conflict_id = conflict.id.clone();
+        let before = faction(&self.state, actor)?.unrest;
+        let start = self.state.change_log.len();
+        self.set_unrest(actor, (before - amount) as f64, source_id, actor)?;
+        let after = faction(&self.state, actor)?.unrest;
+        self.record_unrest_change(actor, after - before)?;
+        let changes: Vec<_> = self.state.change_log.iter().skip(start).map(|change| (change.id.clone(), change.amount)).collect();
+        for (id, amount) in changes {
+            self.record_benefit(json!({"kind":"politicsUnrest","seatId":actor,"amount":amount,"ruleEffectId":id}))?;
+        }
+        let conflict = self.conflict(&conflict_id)?;
+        let initiator = conflict.initiator_seat.clone();
+        let entries: Vec<(String, String, Option<String>, bool)> = self.resolution_participant_entries(conflict).into_iter()
+            .map(|entry| (entry.instance_id.clone(), entry.side_seat.clone(), entry.card_action_id.clone(),
+                entry.role == crate::model::CommitmentRole::Support))
+            .collect();
+        for (host_id, side, action_id, support) in entries {
+            let side = if side.is_empty() { initiator.as_str() } else { side.as_str() };
+            let Some(host) = self.state.instances.get(&host_id) else { continue };
+            let action = action_id.as_deref().and_then(|id| self.state.source_actions.iter().flatten().find(|action| action.id == id));
+            let Some(action_id) = action.map(|action| action.id.clone()) else { continue };
+            if !support || side != initiator || !self.is_teep(host)?
+                || !super::helpers::action_active(&self.state, Some(&action_id))
+            {
+                continue;
+            }
+            let generation = host.entry_generation;
+            let race = self.political_race(faction(&self.state, actor)?);
+            let boost_id = format!("pacification-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let boost: crate::model::CardActionRecordBoost = literal(json!({
+                "id": boost_id, "generation": generation,
+                "spec": {"kind": "pacification", "whileRotated": true,
+                    "pacification": {"race": race, "conflictId": conflict_id, "limit": amount}},
+                "targets": [{"id": host_id, "generation": generation}],
+            }))?;
+            if let Some(record) = self.state.source_actions.iter_mut().flatten().find(|record| record.id == action_id) {
+                record.boost = Some(boost.clone());
+            }
+            self.instance_mut(&host_id)?.sustained_ability = Some(Box::new(boost));
+            self.record_benefit(json!({"kind":"readyLock","seatId":actor,"amount":1,"targetInstanceId":host_id,
+                "targetEntryGeneration":generation,"ruleEffectId":boost_id}))?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.reactionOperation, nuclear-bluff
+    fn reaction_nuclear_bluff(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let target = match self.current_resolving()? {
+            Some(conflict) => self.live_conflict_card_target(conflict).map(|card| card.id.clone()),
+            None => None,
+        };
+        if let Some(target_id) = target {
+            let rotate = literal(json!({"op": "rotateTargetIfReady", "record": true}))?;
+            self.apply_ops(actor, source_id, &[rotate], std::slice::from_ref(&target_id))?;
+            let blank_id = format!("nuclear-blank-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let target = self.instance_mut(&target_id)?;
+            let (generation, controller) = (target.entry_generation, target.controller_seat.clone());
+            let rotation = target.rotation_sequence.unwrap_or(0);
+            target.reaction_nuclear_blanks.get_or_insert_default().push(crate::model::CardInstanceReactionNuclearBlanks {
+                id: blank_id.clone(), generation, rotation,
+            });
+            self.record_benefit(json!({"kind":"reactionNuclearBlank","seatId":controller,"amount":1,
+                "targetInstanceId":target_id,"targetEntryGeneration":generation,"sourceInstanceId":source_id,
+                "ruleEffectId":blank_id}))?;
+        }
+        let convert = literal(json!({"op": "convertConflict", "cardType": "aftermath", "target": "faction", "subtypes": ["Won"]}))?;
+        self.apply_ops(actor, source_id, &[convert], &[])
+    }
+
+    // ts: Engine.applyContinuityCard, destroy-babylon
+    fn destroy_babylon(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let count = self.state.babylon_destroyed_count.map_or(0.0, |count| count.0);
+        self.state.babylon_destroyed_count = Some(js::JsNumber(count + 1.0));
+        let before = self.state.babylon5_influence;
+        self.state.babylon5_influence = 0;
+        self.record_benefit(json!({"kind":"babylonInfluence","seatId":actor,"amount":-before}))?;
+        let raise = literal(json!({"op": "adjustAllTensions", "amount": 1}))?;
+        self.apply_ops(actor, source_id, &[raise], &[])?;
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let Some(card) = self.state.instances.get(&id) else { continue };
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            let kind = match card.converted_card_type {
+                Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath) => CardType::Aftermath,
+                Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement) => CardType::Enhancement,
+                Some(crate::model::EnhancementOrContingencyOrAftermath::Contingency) => CardType::Contingency,
+                None => definition.primary_type,
+            };
+            let babylon = definition.printed_race.as_deref() == Some("Babylon 5")
+                || definition.subtypes.iter().any(|subtype| {
+                    subtype.to_lowercase().strip_prefix("babylon").is_some_and(|rest| rest.trim_start() == "5")
+                });
+            if matches!(kind, CardType::Aftermath | CardType::Enhancement | CardType::Fleet) && babylon {
+                let remove = literal(json!({"op": "removeFromGame"}))?;
+                self.apply_ops(actor, source_id, &[remove], std::slice::from_ref(&id))?;
+            }
+        }
+        self.record_benefit(json!({"kind":"babylonDestroyed","seatId":actor,"amount":1}))
+    }
+
     // ts: Engine.politicsOperation, colony
     fn politics_colony(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let target = targets.first().and_then(|id| self.state.instances.get(id));
@@ -1876,6 +1990,15 @@ impl Engine {
         }
         if kind == Some("colony") {
             return self.politics_colony(actor, source_id, targets);
+        }
+        if kind == Some("pacification") {
+            return self.politics_pacification(actor, source_id);
+        }
+        if kind == Some("nuclear-bluff") {
+            return self.reaction_nuclear_bluff(actor, source_id);
+        }
+        if kind == Some("destroy-babylon") {
+            return self.destroy_babylon(actor, source_id);
         }
         if kind == Some("within") {
             let key = self.context.current_source_action_id.as_ref().and_then(|current| {
