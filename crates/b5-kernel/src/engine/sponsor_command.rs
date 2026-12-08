@@ -16,6 +16,7 @@ use super::sponsor_events::SponsorReceipt;
 use super::sponsor_costs::babylon5_fleet;
 use std::collections::BTreeSet;
 use crate::model::{
+    CardInstanceSponsorshipFactionDestination,
     AbilityName, AgendaBehaviorAgendaRoundPolicy, CardInstance, PendingChoice, CardInstanceSponsorActionMode, CardType,
     ContinuityCardPolicy,
     MarkName, NativeCharacterActionKind, PremonitionReplaysResumeStackType,
@@ -195,12 +196,42 @@ impl Engine {
         if policy.as_deref() == Some("sprach") {
             return self.finish_sponsor(actor, instance_id, "faction", actor);
         }
-        self.isa_enhancement_hosts_guard(card)?;
         // A card with a chosen faction destination is not asked again.
         if card.sponsorship_faction_destination.is_none() {
+            let shared: Vec<(String, i64, String)> = self
+                .legal_isa_enhancement_hosts(card)?
+                .into_iter()
+                .map(|host| Ok((host.id.clone(), host.entry_generation, self.def(host)?.name.clone())))
+                .collect::<EngineResult<_>>()?;
             let ancient = self.ancient_sponsorship_available(seat, card)?
                 && enhancement.is_none_or(|e| e.attach_to.is_none());
-            guard(ancient, "beginSponsor: a faction enhancement destination")?;
+            if !shared.is_empty() || ancient {
+                let mut options: Vec<Value> = self
+                    .legal_faction_enhancement_targets(card, false)?
+                    .iter()
+                    .map(|id| json!({"id": format!("faction:{id}"), "label": self.name(id)}))
+                    .collect();
+                options.extend(shared.iter().map(|(id, _, name)| {
+                    json!({"id": format!("relay:{id}"), "label": format!("{name}: all current ISA members")})
+                }));
+                let hosts: Vec<Value> = shared
+                    .iter()
+                    .map(|(id, generation, _)| json!({"id": id, "generation": generation}))
+                    .collect();
+                let mut resume = Map::new();
+                resume.insert("flow".to_owned(), json!("faction-enhancement-destination"));
+                resume.insert("sourceId".to_owned(), json!(card.id));
+                resume.insert("sourceGeneration".to_owned(), json!(card.entry_generation));
+                resume.insert("hosts".to_owned(), json!(hosts));
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "Choose the faction enhancement's destination before sponsorship payment.",
+                    "publicPrompt": format!("{} is choosing a faction enhancement destination.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }), resume)?;
+                self.prompt(choice);
+                return Ok(());
+            }
         }
         let destination_mark = character.and_then(|c| c.sponsor_into_faction_with_marks.clone());
         let talia = policy.as_deref() == Some("talia");
@@ -1195,21 +1226,25 @@ impl Engine {
         if definition.subtypes.iter().any(|trait_| trait_ == "Drakh") {
             return rejected("Drakh cards cannot enter by ordinary sponsorship.");
         }
-        let faction_destination = match card.sponsorship_faction_destination.as_ref() {
-            None => None,
-            Some(crate::model::CardInstanceSponsorshipFactionDestination::IsaRelay(_)) => {
-                return unsupported("finishSponsor: an ISA relay");
+        let faction_destination = card.sponsorship_faction_destination.clone();
+        match faction_destination.as_ref() {
+            None => {}
+            Some(CardInstanceSponsorshipFactionDestination::IsaRelay(relay)) => {
+                if !self.legal_isa_enhancement_hosts(card)?.iter().any(|host| {
+                    host.id == relay.host_id && host.entry_generation == relay.generation
+                }) {
+                    return rejected("That shared enhancement destination is no longer legal.");
+                }
             }
-            Some(crate::model::CardInstanceSponsorshipFactionDestination::Faction(target)) => {
+            Some(CardInstanceSponsorshipFactionDestination::Faction(target)) => {
                 if !self
                     .legal_faction_enhancement_targets(card, false)?
                     .contains(&target.seat_id)
                 {
                     return rejected("That faction enhancement target changed.");
                 }
-                Some(target.seat_id.clone())
             }
-        };
+        }
         let host_id = card
             .sponsorship_host_id
             .clone()
@@ -1478,7 +1513,7 @@ impl Engine {
         actor: &str,
         instance_id: &str,
         destination: &str,
-        faction_destination: Option<String>,
+        faction_destination: Option<CardInstanceSponsorshipFactionDestination>,
         host_id: Option<String>,
     ) -> EngineResult<()> {
         let card = self
@@ -1498,8 +1533,22 @@ impl Engine {
         let behavior = self.behavior(card)?;
         let generation = card.entry_generation;
         self.instance_mut(instance_id)?.sponsorship_faction_destination = None;
-        if let Some(seat) = faction_destination {
-            self.instance_mut(instance_id)?.enhanced_faction_seat = Some(seat);
+        if let Some(destination) = faction_destination {
+            match destination {
+                CardInstanceSponsorshipFactionDestination::IsaRelay(relay) => {
+                    let uncontrolled = self.instance(&relay.host_id)?.uncontrolled_global;
+                    let card = self.instance_mut(instance_id)?;
+                    card.attached_to = Some(relay.host_id.clone());
+                    card.isa_enhancement_relay = Some(crate::model::IsaEnhancementRelay {
+                        host_id: relay.host_id,
+                        host_generation: relay.generation,
+                    }.into());
+                    card.uncontrolled_global = uncontrolled;
+                }
+                CardInstanceSponsorshipFactionDestination::Faction(target) => {
+                    self.instance_mut(instance_id)?.enhanced_faction_seat = Some(target.seat_id);
+                }
+            }
             if self.prompt_propaganda_race(instance_id)? {
                 return Ok(());
             }
@@ -1754,34 +1803,58 @@ impl Engine {
         Ok(())
     }
 
-    /// `legalIsaEnhancementHosts`: empty unless a raceless faction enhancement could be shared
-    /// across the ISA.
-    fn isa_enhancement_hosts_guard(&self, card: &CardInstance) -> EngineResult<()> {
-        let behavior = self.behavior(card)?;
-        let Some(effect) = behavior.as_ref().and_then(|b| b.enhancement.as_ref()) else {
-            return Ok(());
+    // ts: Engine.resolvePending, flow "faction-enhancement-destination"
+    /// The chosen faction or shared ISA host, then sponsorship again.
+    pub(crate) fn finish_faction_enhancement_destination(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source = self.state.instances.get(&source_id).filter(|source| {
+            Some(source.entry_generation) == pending.resume.get("sourceGeneration").and_then(Value::as_i64)
+                && source.zone == ZoneName::Hand
+                && self.zone_seat(source) == actor
+        });
+        let Some(source) = source else {
+            return rejected("That faction enhancement source changed.");
         };
-        let definition = self.def(card)?;
-        let raced = definition
-            .printed_race
-            .as_deref()
-            .is_some_and(|race| !race.is_empty() && race != "Neutral");
-        if !definition
-            .subtypes
-            .iter()
-            .any(|kind| kind.to_lowercase() == "faction")
-            || effect.target_self_faction == Some(true)
-            || effect.target_faction_race.is_some()
-            || raced
-            || !self.state.isa.exists
-        {
-            return Ok(());
-        }
-        let members = self
-            .legal_faction_enhancement_targets(card, true)?
-            .into_iter()
-            .any(|seat| self.state.isa.members.contains(&seat));
-        guard(members, "legalIsaEnhancementHosts")
+        let destination = if let Some(host_id) = option.strip_prefix("relay:") {
+            let host = self
+                .legal_isa_enhancement_hosts(source)?
+                .into_iter()
+                .find(|host| host.id == host_id)
+                .map(|host| (host.id.clone(), host.entry_generation));
+            let listed = |id: &str, generation: i64| {
+                pending.resume.get("hosts").and_then(Value::as_array).is_some_and(|hosts| {
+                    hosts.iter().any(|entry| {
+                        entry.get("id").and_then(Value::as_str) == Some(id)
+                            && entry.get("generation").and_then(Value::as_i64) == Some(generation)
+                    })
+                })
+            };
+            match host {
+                Some((id, generation)) if listed(&id, generation) => {
+                    CardInstanceSponsorshipFactionDestination::IsaRelay(
+                        crate::model::CardInstanceSponsorshipFactionDestinationIsaRelay { host_id: id, generation },
+                    )
+                }
+                _ => return rejected("That shared enhancement host changed."),
+            }
+        } else {
+            let seat_id = option.get("faction:".len()..).unwrap_or_default();
+            if !option.starts_with("faction:")
+                || !self.legal_faction_enhancement_targets(source, false)?.iter().any(|seat| seat == seat_id)
+            {
+                return rejected("That faction target is no longer legal.");
+            }
+            CardInstanceSponsorshipFactionDestination::Faction(
+                crate::model::CardInstanceSponsorshipFactionDestinationFaction { seat_id: seat_id.to_owned() },
+            )
+        };
+        self.instance_mut(&source_id)?.sponsorship_faction_destination = Some(destination);
+        self.begin_sponsor(actor, &source_id, None)
     }
 
     /// The consumption of a sponsorship's allowances: the restricted scheduled influence and the
