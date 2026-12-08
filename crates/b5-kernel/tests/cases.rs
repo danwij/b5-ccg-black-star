@@ -2252,7 +2252,7 @@ impl Run<'_> {
                 let seats = packet.get("factions").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
                 let manifest = packet.get("manifest").cloned().unwrap_or(Value::Null);
                 let outcome = Engine::fresh_match_state("public-simulation", &manifest, seats, 1.0).and_then(|state| {
-                    engine.state = Box::new(state);
+                    *engine.state = state;
                     engine.simulate_public_healing(&packet, &option, &expected, second.as_deref())
                 });
                 match (outcome, throws) {
