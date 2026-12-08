@@ -4416,17 +4416,13 @@ impl Engine {
         if let Some(race) = choices.destination_race.as_deref().filter(|race| !race.is_empty()) {
             targets.push(format!("race:{race}"));
         }
-        if let Some(cost) = rotation {
-            if set(event.monitored_deal)
+        if let Some(cost) = rotation
+            && (set(event.monitored_deal)
                 || event.ops.iter().any(|op| {
-                    matches!(
-                        op.op(),
-                        "boostNonzeroFromRotationPsi" | "reduceAllFromSelectedPsi"
-                    )
-                })
-            {
-                targets.push(cost.to_owned());
-            }
+                    matches!(op.op(), "boostNonzeroFromRotationPsi" | "reduceAllFromSelectedPsi")
+                }))
+        {
+            targets.push(cost.to_owned());
         }
         self.search_reaction_card_played(actor, card_id, true)?;
         let op_start = self.state.operations.len();

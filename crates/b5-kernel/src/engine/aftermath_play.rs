@@ -1025,7 +1025,7 @@ impl Engine {
         }
         let mut options = Vec::new();
         for (index, first) in seats.iter().enumerate() {
-            for second in &seats[index + 1..] {
+            for second in seats.iter().skip(index + 1) {
                 options.push(json!({"id": format!("{first}|{second}"), "label": format!("{} and {}", self.name(first), self.name(second))}));
             }
         }
@@ -1098,7 +1098,7 @@ impl Engine {
         let result = run(self);
         self.context.recording_event_effects = record;
         result?;
-        let ids: Vec<String> = self.state.operations[start..].iter().map(|op| op.id.clone()).collect();
+        let ids: Vec<String> = self.state.operations.iter().skip(start).map(|op| op.id.clone()).collect();
         let definition = self.instance(source_id)?.definition_id.clone();
         if let Some(play) = self.state.event_plays.iter_mut().rev()
             .find(|play| play.source_instance_id.as_deref() == Some(source_id))
@@ -1129,7 +1129,7 @@ impl Engine {
         if kind == "toast-seats" {
             let seats: Vec<String> = option.split('|').map(str::to_owned).collect();
             let eligible = self.response_toast_seats(conflict)?;
-            if seats.len() != 2 || seats[0] == seats[1] || seats.iter().any(|seat| !eligible.contains(seat)) {
+            if seats.len() != 2 || seats.first() == seats.get(1) || seats.iter().any(|seat| !eligible.contains(seat)) {
                 return rejected("Choose two actual influence recipients.");
             }
             let generation = self.instance(&source_id)?.entry_generation;
@@ -1150,7 +1150,10 @@ impl Engine {
             Some(card) if Some(card.entry_generation) == entry => card,
             _ => return rejected("That selected entry changed."),
         };
-        if actor != seats[index] || !self.response_toast_characters(conflict, &seats[1 - index])?.contains(&card.id) {
+        let (Some(chooser), Some(other)) = (seats.get(index), seats.get(1 - index)) else {
+            return Err(EngineError::Invariant("Toast: the promoting seat"));
+        };
+        if actor != chooser || !self.response_toast_characters(conflict, other)?.contains(&card.id) {
             return rejected("That supporting participant is not eligible.");
         }
         let (card_id, controller) = (card.id.clone(), card.controller_seat.clone());
@@ -1473,7 +1476,7 @@ impl Engine {
             if marks.is_empty() {
                 return rejected("That character has no marks to purge.");
             }
-            let Some(mark) = picks.mark.or_else(|| (marks.len() == 1).then(|| marks[0])) else {
+            let Some(mark) = picks.mark.or_else(|| (marks.len() == 1).then(|| marks.first().copied()).flatten()) else {
                 let options: Vec<Value> = marks.iter()
                     .map(|mark| Ok(json!({"id": format!("mark:{}", text(mark)?), "label": text(mark)?})))
                     .collect::<EngineResult<_>>()?;
@@ -1561,7 +1564,7 @@ impl Engine {
                     .map(|ability| Ok(json!({"id": format!("ability:{}", text(ability)?), "label": text(ability)?})))
                     .collect()
             };
-            let Some(reduce) = picks.reduce.or_else(|| (reducible.len() == 1).then(|| reducible[0])) else {
+            let Some(reduce) = picks.reduce.or_else(|| (reducible.len() == 1).then(|| reducible.first().copied()).flatten()) else {
                 let options = ability_options(&reducible)?;
                 let choice = self.choice(
                     json!({
@@ -1583,7 +1586,7 @@ impl Engine {
             let raisable: Vec<AbilityName> = crate::model::ABILITIES.into_iter()
                 .filter(|ability| *ability != reduce && (*ability != AbilityName::Psi || psi > 0.0))
                 .collect();
-            let Some(raise) = picks.raise.or_else(|| (raisable.len() == 1).then(|| raisable[0])) else {
+            let Some(raise) = picks.raise.or_else(|| (raisable.len() == 1).then(|| raisable.first().copied()).flatten()) else {
                 let options = ability_options(&raisable)?;
                 let choice = self.choice(
                     json!({
