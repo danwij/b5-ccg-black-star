@@ -552,12 +552,17 @@ impl Engine {
             let source = self.hand(actor)?.into_iter().find(|card| {
                 option == format!("duplicate-drakh-search:{}:{}", card.id, card.entry_generation)
             });
-            if let Some(card) = source
-                && self.duplicate_drakh_search_legal(actor, card)?
-            {
-                return unsupported("duplicateDrakhSearchLegal");
-            }
-            return Err(EngineError::Rejected("That duplicate search is unavailable.".to_owned()));
+            let card = match source {
+                Some(card) if self.duplicate_drakh_search_legal(actor, card)? => card,
+                _ => return Err(EngineError::Rejected("That duplicate search is unavailable.".to_owned())),
+            };
+            let (id, generation, name) = (card.id.clone(), card.entry_generation, self.def(card)?.name.clone());
+            self.remove_instance(&id, ZoneName::Discard)?;
+            let request = literal(json!({"actor": actor, "sourceId": id, "filter": "different-ambassador",
+                "doomedTrace": {"sourceId": id, "sourceGeneration": generation}, "excludeName": name}))?;
+            self.state.character_searches.get_or_insert_default().push(request);
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
         }
         if option.starts_with("reaction-action:") {
             self.action_answer_preamble(actor, option)?;

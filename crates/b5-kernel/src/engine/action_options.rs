@@ -1623,10 +1623,10 @@ impl Engine {
         }
         self.per_source_options(actor, collected)?;
         for card in self.hand(actor)? {
-            guard(
-                self.duplicate_drakh_search_legal(actor, card)?,
-                "duplicateDrakhSearchLegal",
-            )?;
+            if self.duplicate_drakh_search_legal(actor, card)? {
+                collected.push(format!("duplicate-drakh-search:{}:{}", card.id, card.entry_generation),
+                    format!("Discard {}: search for a different Drakh Ambassador", self.def(card)?.name));
+            }
         }
         Ok(())
     }
