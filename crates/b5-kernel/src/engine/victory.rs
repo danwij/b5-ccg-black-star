@@ -1897,7 +1897,7 @@ impl Engine {
     /// expiries, then either the finished match or the next turn's Ready round.
     pub(crate) fn check_victory(&mut self) -> EngineResult<()> {
         // ts: Engine.recurringThirdspaceEliminations
-        self.recurring_thirdspace_guard()?;
+        self.recurring_thirdspace_eliminations()?;
         if self.state.status == Status::Finished {
             return Ok(());
         }

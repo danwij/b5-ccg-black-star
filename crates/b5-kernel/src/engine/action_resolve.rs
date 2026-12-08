@@ -1850,7 +1850,7 @@ impl Engine {
         if self.finish_copied_event_choice(actor)? {
             return Ok(());
         }
-        self.recurring_thirdspace_guard()?;
+        self.recurring_thirdspace_eliminations()?;
         if self.state.status == Status::Finished {
             return Ok(());
         }
@@ -1974,8 +1974,7 @@ impl Engine {
     }
 
     // ts: Engine.recurringThirdspaceEliminations
-    /// Only a faction below Thirdspace's token count is eliminated, which is not translated yet.
-    pub(crate) fn recurring_thirdspace_guard(&self) -> EngineResult<()> {
+    pub(crate) fn recurring_thirdspace_eliminations(&mut self) -> EngineResult<()> {
         let mut threshold = 0.0;
         for card in self.state.instances.values() {
             if self.in_play(card)
@@ -1998,11 +1997,21 @@ impl Engine {
         if threshold == 0.0 {
             return Ok(());
         }
+        let mut victims = Vec::new();
         for seat in active_factions(&self.state) {
-            guard(
-                self.reader().effective_influence_rating(seat)? < threshold,
-                "recurringEliminate",
-            )?;
+            if self.reader().effective_influence_rating(seat)? < threshold {
+                victims.push(seat.seat_id.clone());
+            }
+        }
+        for id in &victims {
+            self.recurring_eliminate(id, "Thirdspace")?;
+        }
+        if !victims.is_empty() && active_factions(&self.state).next().is_none() {
+            self.state.winners = Vec::new();
+            self.state.status = Status::Finished;
+            self.state.phase = PhaseName::Finished;
+            self.state.pending = None;
+            self.log("public", "The game ends with every remaining faction eliminated by Thirdspace.", None)?;
         }
         Ok(())
     }

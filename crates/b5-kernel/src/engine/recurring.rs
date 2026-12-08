@@ -99,7 +99,7 @@ impl Engine {
                         .get("thirdspace-tokens")
                         .map_or(0, |tokens| *tokens);
                     counters.insert("thirdspace-tokens".to_owned(), tokens + active)?;
-                    self.recurring_thirdspace_guard()?;
+                    self.recurring_thirdspace_eliminations()?;
                     self.recurring_schedule(id)?;
                 }
             }
