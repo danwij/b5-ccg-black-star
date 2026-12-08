@@ -409,14 +409,8 @@ impl Engine {
             "finishAftermathPlay: a recovery service",
         )?;
         guard(truthy(effect.unstuck_in_time), "applyUnstuckInTime")?;
-        guard(
-            truthy(effect.walkabout)
-                || truthy(effect.led_astray)
-                || truthy(effect.sanctuary)
-                || truthy(effect.unauthorized_scan)
-                || truthy(effect.red_tape),
-            "finishAftermathPlay: a special lifetime",
-        )
+        guard(truthy(effect.sanctuary), "finishAftermathPlay: a sanctuary (absorbSanctuary)")?;
+        guard(truthy(effect.red_tape), "finishAftermathPlay: Red Tape (promptRedTape)")
     }
 
     // ts: Engine.offerCardPlayNegation, for an aftermath
@@ -804,6 +798,12 @@ impl Engine {
             &format!("{} plays {name}.", self.name(actor)),
             None,
         )?;
+        if truthy(effect.unauthorized_scan)
+            && let Some(target) = effect_targets.first()
+        {
+            let strife = self.faction_mark_total(faction(&self.state, actor)?, crate::model::MarkName::Strife)?;
+            self.rule_damage(target, strife, Some(card_id), false)?;
+        }
         if self.state.aftermath_recovery_queue.is_some() {
             return self.continue_aftermath_discard_recovery();
         }
@@ -1532,6 +1532,38 @@ impl Engine {
         }
         self.instance_mut(card_id)?.controller_seat = actor.to_owned();
         let next_turn = self.state.turn + 1;
+        // The opposing side's margin over the support, which Walkabout and Led Astray last by.
+        let conflict = self.conflict(conflict_id)?;
+        let rival = if conflict.multi_side {
+            conflict.sides.iter().filter(|(seat, _)| *seat != &conflict.initiator_seat)
+                .map(|(_, amount)| *amount).fold(0, i64::max)
+        } else {
+            conflict.opposition
+        };
+        let margin = rival - conflict.support;
+        if truthy(effect.walkabout) {
+            let host_id = host.as_deref().filter(|id| self.state.instances.contains_key(*id))
+                .ok_or(EngineError::Rejected("Missing aftermath host.".to_owned()))?;
+            let host_card = self.instance(host_id)?;
+            let generation = host_card.entry_generation;
+            let mut control = json!({"hostGeneration": generation});
+            if margin >= 5 {
+                let duration = margin / 5 + self.mark_total(host_card, crate::model::MarkName::Doom)? as i64;
+                control["startTurn"] = json!(next_turn);
+                control["readyUntil"] = json!(self.state.turn + duration);
+                self.instance_mut(card_id)?.aftermath_control = Some(Box::new(literal(control)?));
+                self.instance_mut(card_id)?.discard_at_end_of_turn_number = Some(Some(self.state.turn + duration));
+            } else {
+                self.instance_mut(card_id)?.aftermath_control = Some(Box::new(literal(control)?));
+                self.remove_instance(card_id, ZoneName::Discard)?;
+                self.instance_mut(card_id)?.face_down = false;
+            }
+        }
+        if truthy(effect.led_astray) {
+            let card = self.instance_mut(card_id)?;
+            card.effect_counters.get_or_insert_default().insert("ledAstrayStart".to_owned(), next_turn)?;
+            card.discard_at_end_of_turn_number = Some(Some(next_turn + margin.max(0) / 5));
+        }
         if truthy(effect.disrupt_host_faction_agenda) {
             self.instance_mut(card_id)?.discard_at_end_of_turn_number = Some(Some(next_turn));
         }
