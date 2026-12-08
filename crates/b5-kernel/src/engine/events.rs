@@ -4278,4 +4278,99 @@ impl Engine {
             }));
         Ok(())
     }
+
+    // ts: Engine.entryPromotionExecuteEvent
+    pub(crate) fn entry_promotion_execute_event(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        use crate::model::EventBehaviorEntryPromotionEvent as Kind;
+        let source = self.instance(source_id)?;
+        let choice = source.entry_promotion_choice.clone();
+        let chosen = self.entry_promotion_event_candidates(actor, source, true)?.into_iter().find(|c| {
+            choice.as_ref().is_some_and(|p| {
+                c.target == (p.target_id.clone(), p.target_generation)
+                    && c.incoming == (p.incoming_id.clone(), p.incoming_generation)
+                    && c.sponsor.as_ref().map(|s| &s.0) == p.sponsor_id.as_ref()
+                    && c.sponsor.as_ref().map(|s| s.1) == p.sponsor_generation
+            })
+        });
+        let (Some(_), Some(c)) = (choice.filter(|p| p.generation == source.entry_generation), chosen) else {
+            return Err(EngineError::Rejected("That entry choice changed.".to_owned()));
+        };
+        let seat = faction(&self.state, actor)?;
+        let (ordinary, temporary) = (seat.applied_influence, seat.temporary_influence);
+        let kind = self.behavior(source)?.and_then(|b| b.event.as_ref()?.entry_promotion_event);
+        let rotation = match (kind, c.sponsor.as_ref()) {
+            (Some(Kind::Heart), Some((id, _))) => self.host_rotate_influence_cost(self.instance(id)?)?,
+            _ => 0.0,
+        };
+        let applications = c.cost + rotation;
+        if kind == Some(Kind::Defector) {
+            // finishReplace with the `defector` permission is not translated yet.
+            return Err(EngineError::Unsupported("entryPromotionExecuteEvent: the defector replacement"));
+        }
+        let incoming_id = c.incoming.0.clone();
+        if let Some(error) = self.reaction_card_payment(actor, &incoming_id, c.cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let (sponsor_id, _) = c.sponsor.clone().ok_or(EngineError::Invariant("entryPromotionExecuteEvent: the sponsor"))?;
+        self.rotate_for_cost(&sponsor_id, actor)?;
+        self.begin_card_action(&sponsor_id, "sponsor")?;
+        let preserved = std::mem::replace(&mut self.context.preserve_sponsor_discounts, true);
+        let key = self.def(self.instance(&incoming_id)?)?.identity_key.clone();
+        let old = self.context.entry_promotion_heart_identity.replace(Some(key));
+        let entered = self.enter_play_sponsored(&incoming_id, ZoneName::Support, actor, actor, Some(&sponsor_id));
+        self.context.entry_promotion_heart_identity.replace(old);
+        self.context.preserve_sponsor_discounts = preserved;
+        entered?;
+        self.foreign_character_sponsored(actor, &incoming_id)?;
+        self.ongoing_galen_sponsorship(&incoming_id, actor)?;
+        let seat = faction(&self.state, actor)?;
+        let (ordinary, temporary) = (seat.applied_influence - ordinary, temporary - seat.temporary_influence);
+        let incoming = self.instance(&incoming_id)?;
+        let sponsor = self.instance(&sponsor_id)?;
+        let mut record = json!({
+            "kind": "sponsorAction",
+            "seatId": actor,
+            "amount": js::JsNumber(c.cost),
+            "ordinaryApplied": ordinary,
+            "temporaryApplied": temporary,
+            "sponsorActionReceipt": {
+                "mode": "change-heart",
+                "characterId": incoming.id,
+                "characterGeneration": incoming.entry_generation,
+                "fromZone": "hand",
+                "toZone": "support",
+                "ordinaryApplied": ordinary,
+                "temporaryApplied": temporary,
+                "rotations": [{
+                    "id": sponsor.id,
+                    "generation": sponsor.entry_generation,
+                    "sequence": sponsor.rotation_sequence.unwrap_or(0),
+                }],
+                "discards": [],
+            },
+        });
+        if let (Some(purse), Some(fields)) = (self.incoming_entry_purse(incoming), record.as_object_mut()) {
+            fields.insert("reactionPurse".to_owned(), serde_json::to_value(purse).map_err(|error| {
+                EngineError::Unrepresentable(format!("a Change of Heart reaction purse: {error}"))
+            })?);
+        }
+        self.record_benefit(record)?;
+        let identity = self.def(self.instance(&incoming_id)?)?.identity_key.clone();
+        let mut others = Vec::new();
+        for card in self.state.instances.values() {
+            if card.id != incoming_id && self.in_play(card) && self.def(card)?.identity_key == identity {
+                others.push((card.owner_seat.clone(), card.id.clone()));
+            }
+        }
+        for (owner, id) in others {
+            self.return_ranked_character(&owner, &id, source_id)?;
+        }
+        let source = self.instance_mut(source_id)?;
+        source.entry_promotion_applications = Some(Box::new(crate::model::CardInstanceEntryPromotionApplications {
+            generation: js::JsNumber(source.entry_generation as f64),
+            amount: js::JsNumber(applications),
+        }));
+        source.entry_promotion_choice = None;
+        Ok(())
+    }
 }
