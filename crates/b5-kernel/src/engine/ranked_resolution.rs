@@ -122,7 +122,7 @@ impl Engine {
     fn ranked_resolution_targets(&self, kind: Ranked, seat: &str) -> EngineResult<Vec<&CardInstance>> {
         let ambassador = match kind {
             Ranked::Feeder => faction(&self.state, seat)?.ambassador_instance_id.clone(),
-            _ => None,
+            Ranked::Campaign | Ranked::ForcedDown | Ranked::Bombings | Ranked::Wheel => None,
         };
         let mut cards = Vec::new();
         for card in self.state.instances.values() {
@@ -165,7 +165,7 @@ impl Engine {
                 let prefix = match kind {
                     Ranked::Feeder if card.zone == ZoneName::Support => "Return to hand: ",
                     Ranked::Feeder => "Demote: ",
-                    _ => "Neutralize: ",
+                    Ranked::Campaign | Ranked::ForcedDown | Ranked::Bombings | Ranked::Wheel => "Neutralize: ",
                 };
                 options.push(json!({"id": card.id, "label": format!("{prefix}{}", self.def(card)?.name)}));
                 entries.insert(card.id.clone(), json!({"generation": card.entry_generation, "zone": card.zone}));
@@ -173,7 +173,7 @@ impl Engine {
             let prompt = match kind {
                 Ranked::Wheel => "Choose a location to neutralize, or decline.".to_owned(),
                 Ranked::Feeder => "Return a supporting character to its owner's hand, or demote a non-ambassador Inner Circle character.".to_owned(),
-                _ => format!("Choose one supporting character controlled by {} to neutralize.", self.name(&seat)),
+                Ranked::Campaign | Ranked::ForcedDown | Ranked::Bombings => format!("Choose one supporting character controlled by {} to neutralize.", self.name(&seat)),
             };
             let choice = json!({
                 "chooserSeat": chooser, "kind": "list", "optional": kind == Ranked::Wheel,
