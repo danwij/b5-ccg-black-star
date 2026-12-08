@@ -3059,25 +3059,73 @@ impl Engine {
 
     /// Control bids and Consultants, the Crusade draw and council calls.
     fn control_bid_guards(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                !card.neutralized
-                    && (behavior
-                        .fleet
-                        .as_ref()
-                        .is_some_and(|f| f.open_control_bid.is_some())
-                        || behavior
-                            .character
-                            .as_ref()
-                            .is_some_and(|c| c.open_control_bid.is_some())
-                        || (js::truthy_str(card.attached_to.as_deref())
-                            && behavior
-                                .enhancement
-                                .as_ref()
-                                .is_some_and(|e| e.open_control_by_purge_mark.is_some())))
-            })?,
-            "control bids",
-        )?;
+        // ts: Engine.actionOptions, the open control bids
+        let seat = faction(&self.state, actor)?;
+        let turn = self.state.turn as f64;
+        for card in self.state.instances.values() {
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) || card.neutralized {
+                continue;
+            }
+            let used = self.state.control_bid_used_turn.get(&card.id).map_or(-1.0, |turn| turn.0) == turn;
+            let behavior = self.behavior(card)?;
+            if let Some(bid) = behavior.as_ref().and_then(|b| b.fleet.as_ref()?.open_control_bid.as_ref())
+                && !used
+                && self.payment_spendable(seat)? >= bid.cost.0
+            {
+                collected.push(
+                    format!("control-bid:{}", card.id),
+                    format!("Pay {} to take control of {}.", number_to_string(bid.cost.0), self.def(card)?.name),
+                );
+            }
+            if let Some(bid) = behavior.as_ref().and_then(|b| b.character.as_ref()?.open_control_bid.as_ref())
+                && card.controller_seat != actor
+                && !used
+            {
+                if let Some(cost) = bid.influence_cost
+                    && self.payment_spendable(seat)? >= cost.0
+                {
+                    collected.push(
+                        format!("char-control-bid:{}:pay", card.id),
+                        format!("Pay {} to control {} until end of turn.", number_to_string(cost.0), self.def(card)?.name),
+                    );
+                }
+                if bid.discard_copy_from_hand == Some(true) {
+                    let name = self.def(card)?.name.clone();
+                    let mut copy = None;
+                    for entry in self.hand(actor)? {
+                        if self.def(entry)?.name == name {
+                            copy = Some(entry);
+                            break;
+                        }
+                    }
+                    if let Some(copy) = copy {
+                        collected.push(
+                            format!("char-control-bid:{}:discard:{}", card.id, copy.id),
+                            format!("Discard {} to control {name} until end of turn.", self.def(copy)?.name),
+                        );
+                    }
+                }
+            }
+            if let Some(bid) = behavior.as_ref().and_then(|b| b.enhancement.as_ref()?.open_control_by_purge_mark.as_ref())
+                && let Some(host) = card
+                    .attached_to
+                    .as_deref()
+                    .filter(|host| !host.is_empty())
+                    .and_then(|host| self.state.instances.get(host))
+                && host.controller_seat != actor
+                && self.faction_mark_total(seat, bid.mark)? as f64 >= bid.amount.0
+            {
+                collected.push(
+                    format!("purge-control:{}", card.id),
+                    format!(
+                        "Purge {} {} mark(s) to control {} until end of turn.",
+                        number_to_string(bid.amount.0),
+                        super::replacement::mark_key(bid.mark),
+                        self.def(host)?.name
+                    ),
+                );
+            }
+        }
         for card in controlled(&self.state.instances, actor) {
             guard(
                 self.behaves(card, |b| {

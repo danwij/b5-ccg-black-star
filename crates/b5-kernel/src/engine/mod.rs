@@ -13,6 +13,7 @@ mod psi_bid;
 mod ranked_resolution;
 mod resolution_contingency;
 mod control_transfer;
+mod control_bids;
 mod targeted_ops;
 mod targeted_resolution;
 mod civic_outcome;
