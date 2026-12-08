@@ -446,21 +446,14 @@ impl Engine {
         let Some(index) = self.op_conflict(targets) else {
             return Ok(());
         };
-        let conflict = self
+        let id = self
             .state
             .conflicts
-            .get_mut(index)
-            .ok_or(EngineError::Invariant("a conflict"))?;
-        if conflict
-            .late_conflict_root_id
-            .as_deref()
-            .is_some_and(|root| !root.is_empty())
-        {
-            return unsupported("cancelChosenConflict: a late conflict");
-        }
-        conflict.status = ConflictStateStatus::Canceled;
-        conflict.won = None;
-        self.log("public", "The conflict is canceled.", None)
+            .get(index)
+            .ok_or(EngineError::Invariant("a conflict"))?
+            .id
+            .clone();
+        self.cancel_chosen_conflict(&id)
     }
 
     // ts: the suppressTextUntilEot op of Engine.applyApplicableOps

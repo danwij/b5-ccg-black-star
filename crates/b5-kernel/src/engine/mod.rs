@@ -6,6 +6,10 @@
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
 mod race_stats;
+mod late_conflict;
+mod agenda_verdict;
+mod surrender;
+mod psi_bid;
 mod discard_responses;
 mod abilities;
 mod ability_actions;
@@ -68,6 +72,10 @@ mod draw;
 mod discard_recovery;
 mod drakh_pawn;
 mod generated_rewards;
+mod agenda_victory_rewards;
+mod control_outcome;
+mod multilateral;
+mod cosmic_conflict;
 mod character_reaction;
 mod drakh_exchange;
 mod reprogram;

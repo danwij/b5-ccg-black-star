@@ -101,6 +101,8 @@ pub(crate) struct Chosen {
     pub(crate) source: AbilityName,
     pub(crate) counts_as: AbilityName,
     pub(crate) half: bool,
+    /// The Visions in Time highest-ability option: its contribution doubles at resolution.
+    pub(crate) highest: bool,
 }
 
 impl Chosen {
@@ -109,6 +111,7 @@ impl Chosen {
             source: ability,
             counts_as: ability,
             half: false,
+            highest: false,
         }
     }
 }
@@ -240,14 +243,6 @@ impl Engine {
                 .is_empty(),
             "participation: Master Manipulation",
         )?;
-        let behavior = printed_conflict(conflict)?;
-        if let Some(rule) = conflict_part(&behavior) {
-            guard_named(
-// The other outcome kinds act after participation and are guarded there.
-rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str()),
-"participation: special conflict",
-            )?;
-        }
         for card in state.instances.values() {
             if !self.in_play(card) {
                 continue;
@@ -1934,7 +1929,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             && available(AbilityName::Psi)?
             && (requested == Some(AbilityName::Psi) || !available(fallback)?)
         {
-            return Ok(Chosen { source: AbilityName::Psi, counts_as: fallback, half: true });
+            return Ok(Chosen { highest: false, source: AbilityName::Psi, counts_as: fallback, half: true });
         }
         let psi_opposition = !blanked
             && character.is_some_and(|c| truthy(c.opposing_military_with_psi));
@@ -1959,7 +1954,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         if let Some(source) = converted
             && (requested == Some(source) || !available(fallback)?)
         {
-            return Ok(Chosen {
+            return Ok(Chosen { highest: false,
                 source,
                 counts_as: fallback,
                 half: false,
@@ -1997,7 +1992,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
                         .and_then(ability_named)
                         .unwrap_or(requested)
                 };
-                return Ok(Chosen {
+                return Ok(Chosen { highest: false,
                     source: requested,
                     counts_as,
                     half: from_half || halved_opposition(requested),
@@ -2010,7 +2005,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         if let Some(half) = half_applies
             && available(half.source)?
         {
-            return Ok(Chosen {
+            return Ok(Chosen { highest: false,
                 source: half.source,
                 counts_as: fallback,
                 half: true,
@@ -2022,7 +2017,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         }
         for alternate in alternates {
             if available(alternate)? {
-                return Ok(Chosen {
+                return Ok(Chosen { highest: false,
                     source: alternate,
                     counts_as: alternate,
                     half: halved_opposition(alternate),
@@ -2075,7 +2070,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
                 && self.ability_use_allowed(card, half.source, role, conflict, intrigue)?
                 && !options.iter().any(|o| o.source == half.source && o.counts_as == intrigue && o.half)
             {
-                options.push(Chosen { source: half.source, counts_as: intrigue, half: true });
+                options.push(Chosen { highest: false, source: half.source, counts_as: intrigue, half: true });
             }
         }
         if self.raid_fleet_option(card, conflict, role)? {
@@ -2122,7 +2117,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         }
         for source in sources {
             if !options.iter().any(|option| option.source == source) && available(source, counts_as)? {
-                options.push(Chosen { source, counts_as, half: false });
+                options.push(Chosen { highest: false, source, counts_as, half: false });
             }
         }
         if options.is_empty() && available(fallback.source, counts_as)? {
@@ -2230,6 +2225,38 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
                 _ => Vec::new(),
             });
         }
+        if self.highest_trait_participant(card, conflict)? {
+            let mut values = Vec::new();
+            for ability in ABILITIES {
+                values.push((ability, self.participation_ability_value(card, conflict, role, ability)?));
+            }
+            let value = |ability: AbilityName| values.iter().find(|(a, _)| *a == ability).map_or(0.0, |(_, v)| *v);
+            let highest = values.iter().fold(f64::NEG_INFINITY, |high, (_, value)| high.max(*value));
+            let mut native = ability_named(&conflict.r#type).into_iter().collect::<Vec<_>>();
+            native.extend(conflict.alternate_participation_abilities.iter().copied());
+            if role == SupportOrOppose::Oppose {
+                native.extend(self.opposition_abilities(conflict)?);
+            }
+            let mut options = Vec::new();
+            for source in native {
+                if value(source) > 0.0 && self.ability_use_allowed(card, source, role, conflict, source)? {
+                    options.push(Chosen::plain(source));
+                }
+            }
+            if let Some(effective) = ability_named(&conflict.r#type) {
+                for source in self.conversion_sources(card, effective)? {
+                    if value(source) > 0.0 && self.ability_use_allowed(card, source, role, conflict, effective)? {
+                        options.push(Chosen { highest: false, source, counts_as: effective, half: false });
+                    }
+                }
+            }
+            for ability in ABILITIES {
+                if highest > 0.0 && value(ability) == highest && self.ability_use_allowed(card, ability, role, conflict, ability)? {
+                    options.push(Chosen { highest: true, ..Chosen::plain(ability) });
+                }
+            }
+            return Ok(options);
+        }
         if role == SupportOrOppose::Support
             && !blanked
             && behavior.as_ref().is_some_and(|b| {
@@ -2279,7 +2306,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             {
                 continue;
             }
-            options.push(Chosen {
+            options.push(Chosen { highest: false,
                 source,
                 counts_as: source,
                 half: conflict
@@ -2291,7 +2318,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         }
         for source in self.conversion_sources(card, AbilityName::Military)? {
             if self.participation_ability_value(card, conflict, role, source)? > 0.0 {
-                options.push(Chosen {
+                options.push(Chosen { highest: false,
                     source,
                     counts_as: AbilityName::Military,
                     half: false,
@@ -2320,16 +2347,16 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         for source in sources {
             if self.participation_ability_value(card, conflict, role, source)? > 0.0 {
                 let half = conflict.half_alternate_opposition_abilities.iter().flatten().any(|a| *a == source);
-                options.push(Chosen { source, counts_as: source, half });
+                options.push(Chosen { highest: false, source, counts_as: source, half });
             }
         }
         if let Some(fallback) = fallback {
             for source in self.conversion_sources(card, fallback)? {
                 if self.participation_ability_value(card, conflict, role, source)? > 0.0 {
-                    options.push(Chosen { source, counts_as: fallback, half: false });
+                    options.push(Chosen { highest: false, source, counts_as: fallback, half: false });
                 }
             }
-            options.push(Chosen { source: AbilityName::Psi, counts_as: fallback, half: true });
+            options.push(Chosen { highest: false, source: AbilityName::Psi, counts_as: fallback, half: true });
         }
         let mut allowed: Vec<Chosen> = Vec::new();
         for option in options {
@@ -2372,7 +2399,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             abilities.extend(self.opposition_abilities(conflict)?);
         }
         let mut options: Vec<Chosen> = abilities.into_iter().map(Chosen::plain).collect();
-        options.push(Chosen {
+        options.push(Chosen { highest: false,
             source: half.source,
             counts_as: kind,
             half: true,
@@ -2421,14 +2448,14 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
         let mut shared: Vec<AbilityName> = fallback.into_iter().collect();
         shared.extend(conflict.alternate_participation_abilities.iter().copied());
         let mut options: Vec<Chosen> = shared.iter().copied().map(Chosen::plain).collect();
-        options.extend(opposition.iter().map(|&source| Chosen {
+        options.extend(opposition.iter().map(|&source| Chosen { highest: false,
             source,
             counts_as: source,
             half: halved(source),
         }));
         if let Some(fallback) = fallback {
             for source in self.conversion_sources(card, fallback)? {
-                options.push(Chosen {
+                options.push(Chosen { highest: false,
                     source,
                     counts_as: fallback,
                     half: false,
@@ -2449,7 +2476,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
                 if half.r#as.contains(&counts_as)
                     && self.ability_use_allowed(card, half.source, role, conflict, counts_as)?
                 {
-                    options.push(Chosen {
+                    options.push(Chosen { highest: false,
                         source: half.source,
                         counts_as,
                         half: true,

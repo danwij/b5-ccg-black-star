@@ -951,17 +951,14 @@ impl Engine {
         // Read while the card is still in hand, as the duty requires.
         let feint_duty_id = self.feint_duty(actor).filter(|duty| duty.card_id == card_id).map(|duty| duty.id.clone());
         let card = self.instance(&card_id)?;
-        let sleeper_generation = match spec.dual_conflict_type.as_deref().filter(|kind| !kind.is_empty()) {
-            Some("psi") if behavior.id == "conflict.sleeper-personality"
-                && spec.conflict_type == "intrigue"
-                && card.zone == ZoneName::Hand
-                && self.state.immediate_declaration.is_none() =>
-            {
-                Some(card.entry_generation.checked_add(1)
-                    .ok_or(EngineError::Invariant("a Sleeper declaration entry generation overflowed"))?)
-            }
-            Some(_) => return unsupported("resolveDeclare: a dual conflict"),
-            None => None,
+        // A dual declaration commits one new physical source entry; its sibling shares it.
+        let dual_generation = if spec.dual_conflict_type.as_deref().is_some_and(|kind| !kind.is_empty())
+            && !self.in_play(card)
+        {
+            Some(card.entry_generation.checked_add(1)
+                .ok_or(EngineError::Invariant("a dual declaration entry generation overflowed"))?)
+        } else {
+            None
         };
         let time_grant = self.time_jump_granted(actor, card);
         let from_discard = card.zone == ZoneName::Discard;
@@ -975,12 +972,11 @@ impl Engine {
             self.use_time_jump_grant(actor, &card_id)?;
         }
         self.pay_shadow_card_surcharge(actor, &card_id, None)?;
-        // The Sleeper pair uses one committed card generation.
+        if let Some(generation) = dual_generation {
+            self.instance_mut(&card_id)?.entry_generation = generation;
+        }
         self.move_zone(&card_id, ZoneName::Support)?;
         let card = self.instance_mut(&card_id)?;
-        if let Some(generation) = sleeper_generation {
-            card.entry_generation = generation;
-        }
         card.controller_seat = actor.to_owned();
         card.face_down = true;
         let immediate = self.state.immediate_declaration.as_ref();
@@ -1085,7 +1081,7 @@ impl Engine {
                     | crate::model::ConflictBehaviorLateConflictKind::Raid
             )
         ) {
-            return unsupported("lateConflictRacePrompt");
+            return self.late_conflict_race_prompt(actor, partial);
         }
         if spec.time_jump == Some(true) {
             return self.time_jump_prompt(actor, partial);

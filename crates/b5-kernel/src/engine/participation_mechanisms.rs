@@ -331,7 +331,7 @@ impl Engine {
                     .iter()
                     .any(|o| o.source == source && o.counts_as == source)
             {
-                options.push(Chosen {
+                options.push(Chosen { highest: false,
                     source,
                     counts_as: source,
                     half: false,
@@ -356,7 +356,7 @@ impl Engine {
         let unbound = |policy: &crate::model::ParticipationPolicies| {
             policy.conflict_id.as_deref().is_none_or(str::is_empty)
         };
-        let plain = |source| Chosen {
+        let plain = |source| Chosen { highest: false,
             source,
             counts_as: source,
             half: false,

@@ -1803,6 +1803,7 @@ impl Engine {
                     | "follow-discard"
                     | "follow-hand-player"
                     | "well-hand"
+                    | "cosmic-failure-fleet"
                     | "optional-hand-inspection"
                     | "inspection-keep-event"
                     | "inspection-hand-top"
@@ -1884,6 +1885,8 @@ impl Engine {
                     | "neutralization-restore"
                     | "event-state-targets"
                     | "time-jump-target"
+                    | "late-conflict-race"
+                    | "psi-bid-sign"
                     | "sponsor-pick"
                     | "sponsor-destination"
                     | "enhance-faction"
@@ -2507,9 +2510,13 @@ impl Engine {
                 return self.answer_income_veto(actor, pending, &option);
             }
             Some("conflict-verdict-choice") => {
+                if matches!(pending.resume.get("mode").and_then(Value::as_str), Some("plans" | "statement")) {
+                    return self.answer_agenda_verdict(actor, pending, &option);
+                }
                 return self.answer_deep_scan_verdict(actor, pending, &option);
             }
             Some("well-hand") => return self.answer_well_hand(actor, pending, &option),
+            Some("cosmic-failure-fleet") => return self.answer_cosmic_failure_fleet(actor, pending, &option),
             Some("follow-hand-player") => {
                 return self.answer_precision_strike_hand(actor, pending, &option);
             }
@@ -2862,6 +2869,14 @@ impl Engine {
         }
         if flow == Some("faction-pair-conflict-target") {
             return self.finish_faction_pair_target(actor, &option, pending);
+        }
+        if flow == Some("psi-bid-sign") {
+            let sign = option_ids.first().map_or("", String::as_str);
+            return self.finish_psi_influence_bid(actor, pending, sign);
+        }
+        if flow == Some("late-conflict-race") {
+            let id = option_ids.first().map_or("", String::as_str);
+            return self.late_conflict_race_finish(actor, id, pending);
         }
         if flow == Some("time-jump-target") {
             let id = option_ids.first().map_or("", String::as_str);

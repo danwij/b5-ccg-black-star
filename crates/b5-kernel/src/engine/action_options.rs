@@ -17,7 +17,6 @@ use super::{
 };
 use crate::model::{BehaviorCopyEntryKind, 
     ActivatedBehavior, Behavior, CardInstance, CardType, IdentityClass,
-    ConflictBehaviorLateConflictKind,
     ConflictEntryPoliciesKind, ConflictState,
     ConflictStateStatus, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EventBehavior,
     EventBehaviorSelection, EventBehaviorTarget, FactionState, ForeignCharacterActionKind,
@@ -605,6 +604,9 @@ impl Engine {
         if !mercenary && self.state.substep != "mercenary" {
             collected.options.extend(self.delenn_entry_promotion_options(actor)?);
         }
+        if !mercenary {
+            collected.options.extend(self.late_conflict_machine_actions(actor)?);
+        }
         if !mercenary && self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
             collected.options.extend(self.inspection_declaration_options(actor)?);
         }
@@ -934,36 +936,7 @@ impl Engine {
             })?,
             "weaknessActions",
         )?;
-        self.late_conflict_machine_guard()?;
         self.leaders_world_options_guard(actor)
-    }
-
-    /// `lateConflictMachineActions`: only an initiated, unsacrificed Great Machine Diplomacy
-    /// conflict offers a sacrifice.
-    fn late_conflict_machine_guard(&self) -> EngineResult<()> {
-        for conflict in &self.state.conflicts {
-            if conflict.r#type != "diplomacy"
-                || conflict.status != ConflictStateStatus::Initiated
-                || conflict.declaration_blanked_at_reveal == Some(true)
-                || conflict.late_conflict_machine_sacrifice_done == Some(true)
-            {
-                continue;
-            }
-            let Some(source) = conflict
-                .card_instance_id
-                .as_ref()
-                .and_then(|id| self.state.instances.get(id))
-            else {
-                continue;
-            };
-            let definition = self.def(source)?;
-            let machine = self
-                .definition_behavior(&definition)?
-                .and_then(|b| b.conflict.as_ref()?.late_conflict_kind)
-                == Some(ConflictBehaviorLateConflictKind::Machine);
-            guard(machine, "lateConflictMachineActions")?;
-        }
-        Ok(())
     }
 
     // ts: Engine.leadersWorldOptions
@@ -2674,16 +2647,8 @@ impl Engine {
             }
         }
         self.character_replacement_options(actor, &hand, collected)?;
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                !card.neutralized
-                    && behavior
-                        .character
-                        .as_ref()
-                        .is_some_and(|c| c.open_psi_influence_bid.is_some())
-            })?,
-            "psi bid",
-        )
+        collected.options.extend(self.psi_bid_options(actor)?);
+        Ok(())
     }
 
     /// The probe `homeworldReplacementLegal`: the replacement in its owner's hand and the target
