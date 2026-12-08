@@ -380,7 +380,6 @@ impl Engine {
             AftermathBehaviorRecovery::Enhancements | AftermathBehaviorRecovery::ConflictCasualties
                 | AftermathBehaviorRecovery::LoyalCharacter | AftermathBehaviorRecovery::ReplacementCharacter)),
             "finishAftermathPlay: a recovery")?;
-        guard(effect.settlement.is_some(), "prepareSettlement")?;
         // Rules bug 7: Focus Your Efforts and News of Defeat change the ability while they are in play
         // (`continuousAbility`, `whileSourceInPlay`), and Focus cannot raise Psi from zero (R2:p43:e3).
         guard(
@@ -568,6 +567,16 @@ impl Engine {
         {
             return Ok(());
         }
+        let settlement = match &effect.settlement {
+            Some(kind) => {
+                let kind = text(kind)?;
+                match self.prepare_settlement(actor, card_id, conflict_id, targets, &kind, &mut choice)? {
+                    Some(settlement) => Some(settlement),
+                    None => return Ok(()),
+                }
+            }
+            None => None,
+        };
         let attack_choice = match effect.attack_mark {
             Some(spec) => {
                 let mut choices = self.attack_mark_choices(actor, conflict_id, spec)?;
@@ -588,9 +597,9 @@ impl Engine {
         let serial = self.state.next_serial;
         self.state.next_serial += 1;
         let play_id = format!("aftermath-play-{serial}");
-        let start = self.state.operations.len();
+        let mut start = self.state.operations.len();
         let mut ops: Vec<EffectOp> = effect.ops.clone();
-        let settlement = match effect.casualty_settlement {
+        let casualty = match effect.casualty_settlement {
             Some(kind) => {
                 // The key order of the TypeScript literal, which `opsJson` keeps.
                 let mut op = Map::new();
@@ -645,7 +654,10 @@ impl Engine {
                 attack_op = Some(op);
             }
         }
-        let effect_targets = targets.to_vec();
+        if let Some(settlement) = &settlement {
+            ops.extend(Self::settlement_ops(settlement)?);
+        }
+        let effect_targets = settlement.as_ref().map_or_else(|| targets.to_vec(), |s| s.targets.clone());
         let banned_seats = if targets.is_empty() {
             vec![actor.to_owned()]
         } else {
@@ -659,6 +671,10 @@ impl Engine {
             return rejected("That aftermath cannot target this faction for the rest of the turn.");
         }
         self.aftermath_negation_guard(card_id)?;
+        if let Some(payer) = settlement.as_ref().and_then(|s| s.payer.as_deref()) {
+            self.rotate_for_cost(payer, actor)?;
+            start = self.state.operations.len();
+        }
         self.pay_shadow_card_surcharge(actor, card_id, targets.first().map(String::as_str))?;
         if text(&self.def(self.instance(card_id)?)?.identity_class)? == "unique" {
             self.consume_unique(card_id)?;
@@ -698,6 +714,13 @@ impl Engine {
                     });
                 }
             }
+            if settlement.is_some() {
+                for id in &effect_targets {
+                    if self.state.instances.get(id).is_some_and(|target| self.in_play(target)) {
+                        self.check_neutralization(id)?;
+                    }
+                }
+            }
             Ok(())
         });
         self.context.aftermath_play_context_id = None;
@@ -711,11 +734,12 @@ impl Engine {
                 .map(|entry| entry.id.clone())
                 .collect();
             let mut ops_json = super::content::aftermath_ops_json(&behavior_id)?;
-            let mut added: Vec<Value> = settlement.into_iter().chain(consequence).collect();
+            let mut added: Vec<Value> = casualty.into_iter().chain(consequence).collect();
             if let Some(entries) = &recovery {
                 added.push(json!({"op":"recoverSelectedCards","from":if deck_recovery { "deck" } else { "discard" },"entries":entries}));
             }
             added.extend(attack_op);
+            added.extend(settlement.iter().flat_map(|s| s.ops.iter().cloned()));
             if !added.is_empty() {
                 let mut listed: Vec<Value> = serde_json::from_str(&ops_json).map_err(|error| {
                     EngineError::Unrepresentable(format!("aftermath ops: {error}"))

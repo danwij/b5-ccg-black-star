@@ -336,7 +336,7 @@ impl Engine {
         Ok(enhancements)
     }
 
-    fn is_ambassador(&self, id: &str) -> bool {
+    pub(super) fn is_ambassador(&self, id: &str) -> bool {
         self.state
             .factions
             .iter()

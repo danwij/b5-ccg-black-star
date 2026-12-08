@@ -945,8 +945,8 @@ impl Engine {
                 "That conflict identity is already in play or its Unique use is spent.",
             );
         }
-        if spec.require_free_trade_between_isa_members == Some(true) {
-            return unsupported("resolveDeclare: an ISA free trade requirement");
+        if spec.require_free_trade_between_isa_members == Some(true) && !self.isa_trade_admission()? {
+            return rejected("Requires an active Free Trade state between ISA members.");
         }
         // Read while the card is still in hand, as the duty requires.
         let feint_duty_id = self.feint_duty(actor).filter(|duty| duty.card_id == card_id).map(|duty| duty.id.clone());
@@ -1298,8 +1298,17 @@ impl Engine {
         card_id: &str,
         spec: &ConflictBehavior,
     ) -> EngineResult<()> {
-        if spec.require_unique_lowest_influence_and_power.is_some() {
-            return unsupported("resolveDeclare: a lowest influence requirement");
+        if let Some(minimum) = spec.require_unique_lowest_influence_and_power {
+            let own = faction(&self.state, actor)?;
+            let rating = self.reader().effective_influence_rating(own)?;
+            let power = self.power_of(own)?;
+            let mut beaten = rating < minimum.0;
+            for other in active_factions(&self.state).filter(|seat| seat.seat_id != actor) {
+                beaten |= self.reader().effective_influence_rating(other)? <= rating || self.power_of(other)? <= power;
+            }
+            if beaten {
+                return rejected("Requires the single lowest influence and power, and sufficient influence.");
+            }
         }
         if spec.death_of_kosh == Some(true) && !self.death_kosh_marks(actor)? {
             return rejected("The ambassador needs five marks of one type.");

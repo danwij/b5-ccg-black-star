@@ -33,6 +33,7 @@ impl Engine {
         source_id: &str,
         seat: &str,
         entry: &str,
+        conflict_id: Option<&str>,
     ) -> EngineResult<()> {
         let mut entries = Vec::new();
         for card in self.hand(seat)? {
@@ -50,13 +51,17 @@ impl Engine {
         self.begin_inspection_review(actor, source_id, &cards, &names, DeckOrHand::Hand)?;
         let agendas = self.agenda_refs(seat);
         if let Some(pending) = self.state.pending.as_mut() {
-            pending.resume.insert(
-                "inspectionNext".to_owned(),
-                json!({
-                    "kind": "hand-entry", "sourceId": source_id, "seatId": seat,
-                    "entry": entry, "entries": entries, "agendas": agendas,
-                }),
-            )?;
+            let mut next = serde_json::Map::new();
+            next.insert("kind".to_owned(), json!("hand-entry"));
+            next.insert("sourceId".to_owned(), json!(source_id));
+            next.insert("seatId".to_owned(), json!(seat));
+            next.insert("entry".to_owned(), json!(entry));
+            if let Some(conflict_id) = conflict_id {
+                next.insert("conflictId".to_owned(), json!(conflict_id));
+            }
+            next.insert("entries".to_owned(), Value::Array(entries));
+            next.insert("agendas".to_owned(), Value::Array(agendas));
+            pending.resume.insert("inspectionNext".to_owned(), Value::Object(next))?;
         }
         Ok(())
     }
@@ -118,12 +123,12 @@ impl Engine {
         actor: &str,
         context: &Value,
     ) -> EngineResult<()> {
-        if context.get("conflictId").is_some() {
-            return Err(EngineError::Unsupported("promptInspectedHandEntry: a follow inspection"));
-        }
         let candidates = self.inspected_hand_entry_candidates(context)?;
         if candidates.is_empty() {
-            return Ok(());
+            return match context.get("conflictId").and_then(Value::as_str) {
+                Some(conflict_id) => self.finish_telepathic_inspection(conflict_id),
+                None => Ok(()),
+            };
         }
         let agenda = field(context, "entry")? == "agenda";
         let mut options = Vec::new();
@@ -207,6 +212,10 @@ impl Engine {
             "public",
             &format!("{} puts {name} into play for {}.", self.name(actor), self.name(&seat_id)),
             None,
-        )
+        )?;
+        match context.get("conflictId").and_then(Value::as_str) {
+            Some(conflict_id) => self.finish_telepathic_inspection(conflict_id),
+            None => Ok(()),
+        }
     }
 }
