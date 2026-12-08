@@ -4310,12 +4310,10 @@ fields
                 AbilityName::Leadership,
             ],
             SustainedBoostSpecKind::Nonzero => super::participation::ABILITIES.to_vec(),
-            SustainedBoostSpecKind::SuppressStrife
-            | SustainedBoostSpecKind::ReadyLock
-            | SustainedBoostSpecKind::SheridanMarks
-            | SustainedBoostSpecKind::Pacification => {
-                return Err(EngineError::Unsupported("startSustainedBoost: a boost kind"));
-            }
+            // These two return before any ability changes.
+            SustainedBoostSpecKind::SuppressStrife | SustainedBoostSpecKind::SheridanMarks => Vec::new(),
+            // TypeScript's fallback ability.
+            SustainedBoostSpecKind::ReadyLock | SustainedBoostSpecKind::Pacification => vec![AbilityName::Intrigue],
         };
         let source = self
             .state
@@ -4349,6 +4347,7 @@ fields
         };
         source.sustained_ability = Some(Box::new(boost.clone()));
         // `latestCardAction`
+        let mut latest = None;
         if let Some(action) = self
             .state
             .source_actions
@@ -4358,6 +4357,34 @@ fields
             .find(|action| action.source_id == source_id && action.generation == generation)
         {
             action.boost = Some(boost);
+            latest = Some(action.id.clone());
+        }
+        if spec.kind == SustainedBoostSpecKind::SheridanMarks {
+            return Ok(());
+        }
+        // ts: Engine.startSustainedBoost, suppressStrife: an action grant per target
+        if spec.kind == SustainedBoostSpecKind::SuppressStrife {
+            let Some(action_id) = latest else {
+                return Err(EngineError::Rejected(
+                    "A sustained damage modifier requires an authoritative source action.".to_owned(),
+                ));
+            };
+            let turn = self.state.turn;
+            let grants = self.state.action_grants.get_or_insert_with(Vec::new);
+            for recipient in &recipients {
+                grants.push(crate::model::ActionGrant {
+                    action_id: action_id.clone(),
+                    target_id: recipient.id.clone(),
+                    generation: recipient.generation,
+                    turn,
+                    kind: crate::model::ActionGrantKind::SuppressStrife,
+                    sustain_action_id: Some(id.clone()),
+                    amount: None,
+                    ability: None,
+                    seat_id: None,
+                });
+            }
+            return Ok(());
         }
         let source = self
             .state
