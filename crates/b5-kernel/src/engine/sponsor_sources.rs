@@ -880,15 +880,7 @@ impl Engine {
         {
             return Ok(false);
         }
-        if self
-            .state
-            .abandoned_sources
-            .as_ref()
-            .is_some_and(|sources| !sources.is_empty())
-        {
-            return Err(EngineError::Unsupported("withEffectRecipient"));
-        }
-        self.rotation_allowed(card, actor, purpose)
+        self.as_effect_recipient(card, || self.rotation_allowed(card, actor, purpose))
     }
 
     // ts: Engine.lateConflictTyrant, as Engine.rotationAllowedForRecipient reads it
