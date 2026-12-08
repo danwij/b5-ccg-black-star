@@ -3520,7 +3520,9 @@ impl Engine {
         }
         if flow == Some("psi-bid-sign") {
             let sign = option_ids.first().map_or("", String::as_str);
-            return self.finish_psi_influence_bid(actor, pending, sign);
+            let lyta = pending.resume.get("instanceId").and_then(Value::as_str).unwrap_or("");
+            let amount = pending.resume.get("amount").and_then(Value::as_f64).unwrap_or(0.0);
+            return self.finish_psi_influence_bid(actor, lyta, amount, sign);
         }
         if flow == Some("late-conflict-race") {
             let id = option_ids.first().map_or("", String::as_str);

@@ -152,7 +152,7 @@ impl Engine {
     }
 
     // ts: Engine.promptNGrath
-    fn prompt_ngrath(&mut self) -> EngineResult<bool> {
+    pub(super) fn prompt_ngrath(&mut self) -> EngineResult<bool> {
         let ids: Vec<String> = self.state.instances.keys().cloned().collect();
         for id in ids {
             let source = self.instance(&id)?;

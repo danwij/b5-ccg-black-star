@@ -2266,7 +2266,7 @@ impl Engine {
     }
 
     // ts: Engine.rangersTransferCandidate
-    fn rangers_transfer_candidate(&self) -> EngineResult<Option<(String, Vec<String>)>> {
+    pub(super) fn rangers_transfer_candidate(&self) -> EngineResult<Option<(String, Vec<String>)>> {
         let rangers = self.reader().active_rangers()?;
         let members = self.active_isa_members();
         for fleet in self.state.instances.values() {

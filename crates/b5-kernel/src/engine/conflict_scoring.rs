@@ -3907,7 +3907,7 @@ impl Engine {
     }
 
     // ts: Engine.promptHomeworldBonus
-    fn homeworld_bonus_offers(&mut self, id: &str) -> EngineResult<bool> {
+    pub(super) fn homeworld_bonus_offers(&mut self, id: &str) -> EngineResult<bool> {
         let conflict = self.conflict(id)?;
         if conflict.status != ConflictStateStatus::Resolved
             || !truthy(conflict.declaration_blanked_at_reveal)
@@ -4326,7 +4326,7 @@ impl Engine {
     }
 
     // ts: Engine.returnDeployedConsultants
-    fn return_deployed_consultants(&mut self) -> EngineResult<()> {
+    pub(super) fn return_deployed_consultants(&mut self) -> EngineResult<()> {
         self.with_discard_batch(|engine| {
             for id in engine.instance_ids() {
                 let card = engine.instance(&id)?;

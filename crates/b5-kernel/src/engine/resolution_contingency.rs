@@ -80,7 +80,7 @@ impl Engine {
     }
 
     // ts: Engine.continuityShadyEligible
-    fn continuity_shady_eligible(&self, source: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
+    pub(super) fn continuity_shady_eligible(&self, source: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
         for operation in &self.state.operations {
             if operation.conflict_id.as_ref() == Some(&conflict.id) && !operation.reversed && operation.amount > 0
                 && self.harmed_seat(operation) != Some(source.controller_seat.as_str())

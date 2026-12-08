@@ -165,13 +165,6 @@ impl Engine {
         Ok(self.behavior(card)?.is_some_and(|behavior| test(&behavior)))
     }
 
-    fn has_initiated_conflict(&self) -> bool {
-        self.state
-            .conflicts
-            .iter()
-            .any(|conflict| conflict.status == ConflictStateStatus::Initiated)
-    }
-
     /// The participation and attack offers of each initiated conflict.
     fn initiated_conflict_options(
         &self,
@@ -2879,17 +2872,7 @@ impl Engine {
                 }
             }
         }
-        // seat-oppose
-        guard(
-            self.has_initiated_conflict()
-                && self.any_live_behavior(|_, behavior| {
-                    behavior.enhancement.as_ref().is_some_and(|e| {
-                        e.oppose_conflict_targeting_host_with_linked_military
-                            .is_some()
-                    })
-                })?,
-            "seat opposition",
-        )
+        self.seat_oppose_options(actor, collected)
     }
 
     /// The contingency reveals and homeworld replacements, with the guards for character

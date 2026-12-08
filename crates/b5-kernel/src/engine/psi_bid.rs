@@ -5,7 +5,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{faction, literal},
 };
-use crate::model::{PendingChoice, ZoneName};
+use crate::model::ZoneName;
 use serde_json::{Value, json};
 
 impl Engine {
@@ -70,18 +70,16 @@ impl Engine {
     }
 
     // ts: Engine.finishPsiInfluenceBid
-    pub(crate) fn finish_psi_influence_bid(&mut self, actor: &str, pending: &PendingChoice, sign: &str) -> EngineResult<()> {
-        let lyta_id = pending.resume.get("instanceId").and_then(Value::as_str).unwrap_or("").to_owned();
-        let amount = pending.resume.get("amount").and_then(Value::as_f64).unwrap_or(0.0);
-        if !self.state.instances.contains_key(&lyta_id) {
+    pub(crate) fn finish_psi_influence_bid(&mut self, actor: &str, lyta_id: &str, amount: f64, sign: &str) -> EngineResult<()> {
+        if !self.state.instances.contains_key(lyta_id) {
             return Err(EngineError::Rejected("Lyta is missing.".to_owned()));
         }
         let delta = if sign == "lose" { -1.0 } else { 1.0 } * (amount / 2.0);
         let modifier = literal(json!({
             "ability": "psi", "amount": delta, "until": "endOfTurn", "sourceId": lyta_id, "createsPsi": true,
         }))?;
-        self.instance_mut(&lyta_id)?.continuous.push(modifier);
-        let name = self.def(self.instance(&lyta_id)?)?.name.clone();
+        self.instance_mut(lyta_id)?.continuous.push(modifier);
+        let name = self.def(self.instance(lyta_id)?)?.name.clone();
         let verb = if delta >= 0.0 { "gains" } else { "loses" };
         let message = format!("{} applies {amount} influence; {name} {verb} {} Psi.", self.name(actor), delta.abs());
         self.log("public", &message, None)?;

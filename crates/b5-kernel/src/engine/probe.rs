@@ -31,6 +31,7 @@ pub const METHODS: &[&str] = &[
     "abilityDevelopmentPreviewBoard",
     "abilityTradeCharacters",
     "abilityUseAllowed",
+    "abilityUseAllowedUncached",
     "abilityUseSources",
     "actionBanned",
     "actionChanceOrdinal",
@@ -59,6 +60,7 @@ pub const METHODS: &[&str] = &[
     "addRelation",
     "addSevereDamage",
     "afterAction",
+    "afterAttackChoices",
     "aftermathConflictContext",
     "aftermathDevelopmentPreviews",
     "aftermathLegal",
@@ -82,6 +84,7 @@ pub const METHODS: &[&str] = &[
     "agendaVictoryHomeLegal",
     "agendaVictoryPeopleTargets",
     "agendaVictoryReadyMilitary",
+    "aidActive",
     "aidEntryFee",
     "alienPromotionBlocked",
     "allFactionHomeworlds",
@@ -177,6 +180,7 @@ pub const METHODS: &[&str] = &[
     "brinkPaymentLegal",
     "bumpWarTension",
     "calculateAttackTargets",
+    "calculateCardBehavior",
     "calculateInitiative",
     "calculateNeutralizationThreshold",
     "calculateOutsideAttackTargets",
@@ -241,6 +245,7 @@ pub const METHODS: &[&str] = &[
     "commitmentContests",
     "completeVerdictReveal",
     "complexReplacementPreview",
+    "conditionAbilityAdmission",
     "conditionActionLegal",
     "conditionConflictAdmission",
     "conditionOutsideAbility",
@@ -277,6 +282,7 @@ pub const METHODS: &[&str] = &[
     "continuityPromotionTargets",
     "continuityReady",
     "continuitySearchCandidates",
+    "continuityShadyEligible",
     "continuitySources",
     "continuityWonOnCards",
     "contribution",
@@ -378,6 +384,7 @@ pub const METHODS: &[&str] = &[
     "extraCardConflictAvailable",
     "eyeDevelopmentPreviews",
     "eyesConflictLegal",
+    "factionAttackWardRaces",
     "factionConflictSupport",
     "factionConflictTargetLegal",
     "factionCostDelta",
@@ -400,10 +407,13 @@ pub const METHODS: &[&str] = &[
     "finishPlay",
     "finishPlayReadied",
     "finishPrintedConflict",
+    "finishPsiInfluenceBid",
     "finishReady",
     "finishReplace",
+    "finishSeatOppose",
     "finishSponsor",
     "finishSponsorReadied",
+    "finishStopHostilities",
     "finishVoteTally",
     "firstActionConflictAllowed",
     "fixedSupportPreviews",
@@ -417,6 +427,7 @@ pub const METHODS: &[&str] = &[
     "fleetRecoveryPlans",
     "fleetRepairBlocked",
     "fleetWithdrawalSources",
+    "forceAgendaDiscard",
     "forceMajeureVictory",
     "foreignCharacterActions",
     "foreignCharacterBarred",
@@ -474,6 +485,7 @@ pub const METHODS: &[&str] = &[
     "isLostAftermath",
     "isSpeciesMember",
     "isTeep",
+    "isZathras",
     "isaDeclarationAllowed",
     "isaMembershipBlocked",
     "isaTradeAdmission",
@@ -528,6 +540,7 @@ pub const METHODS: &[&str] = &[
     "medicalLazarenn",
     "medicalPakmara",
     "mercenaryOptions",
+    "messiahTargetAction",
     "mistakenOptions",
     "mobilizationPeaceRound",
     "mobilizationPresident",
@@ -582,6 +595,7 @@ pub const METHODS: &[&str] = &[
     "openResponses",
     "openVote",
     "opportunityPower",
+    "opposedElderSupportBlocked",
     "oppositionAbilities",
     "optionalSponsorSavings",
     "ordinaryEventTargets",
@@ -598,6 +612,7 @@ pub const METHODS: &[&str] = &[
     "participate",
     "participateFulfilling",
     "participationAbility",
+    "participationAbilityValue",
     "participationOptions",
     "participationTacticPreviews",
     "participationTextAllows",
@@ -633,6 +648,7 @@ pub const METHODS: &[&str] = &[
     "positiveAbilityEvent",
     "preeminenceVictory",
     "prepareDarkLegacy",
+    "pressureSources",
     "printedConflictTargets",
     "project",
     "projectEvents",
@@ -654,8 +670,10 @@ pub const METHODS: &[&str] = &[
     "promptDiscard",
     "promptEnhancementUpkeep",
     "promptFactionConflictTarget",
+    "promptHomeworldBonus",
     "promptLocationConflictTarget",
     "promptMandatoryFleetOpposition",
+    "promptNGrath",
     "promptOrderedDiscardEndReady",
     "promptOverwhelmed",
     "promptRangersTransfer",
@@ -678,6 +696,7 @@ pub const METHODS: &[&str] = &[
     "racesAtWar",
     "racialCommandOptions",
     "racialHomeworldRace",
+    "rangersTransferCandidate",
     "reactionCardBudget",
     "reactionParticipationPlans",
     "reactionReconcile",
@@ -718,12 +737,14 @@ pub const METHODS: &[&str] = &[
     "reconcileTimingEnhancements",
     "recordAgendaConflictOutcomes",
     "recordBabylonMilestone",
+    "recordBenefit",
     "recordConflictTurnObligations",
     "recordDraw",
     "recordEnhancementConflictWin",
     "recordOngoingMasterWin",
     "recordTensionChange",
     "recordUnrestChange",
+    "recoveryActions",
     "recoveryEventPlans",
     "recoveryReleaseOptions",
     "recoveryReplacement",
@@ -758,6 +779,7 @@ pub const METHODS: &[&str] = &[
     "resolveBecomePsiCorps",
     "resolveDeclare",
     "resolveNextConflict",
+    "resolveOption",
     "resolvedParticipationSource",
     "responseChaos",
     "responseDamageAvailable",
@@ -774,6 +796,7 @@ pub const METHODS: &[&str] = &[
     "restrictedCount",
     "retaliationTargets",
     "retributionTargets",
+    "returnDeployedConsultants",
     "returnToPlayFromDiscard",
     "revealConflicts",
     "reverseBenefit",
@@ -809,6 +832,7 @@ pub const METHODS: &[&str] = &[
     "shadowStrikePreviews",
     "sharedActivationAvailable",
     "sheridanHistorySatisfied",
+    "shuffleOwnedDeck",
     "snapshot",
     "sortieConflicts",
     "sortieLegal",
@@ -871,6 +895,7 @@ pub const METHODS: &[&str] = &[
     "unitedFleetAttackBonus",
     "unitedFleetReady",
     "universalPolicemanOpposition",
+    "unrestIncreasedSinceAction",
     "unrestOpposition",
     "unstuckReplacementActions",
     "valariusSponsorshipActions",
@@ -886,10 +911,12 @@ pub const METHODS: &[&str] = &[
     "warConflictEnemySeats",
     "warEndTargetAllowed",
     "warEnemySeats",
+    "warFleetAttackEntries",
     "warInitiationPayment",
     "warPairAllowance",
     "warTargetCosts",
     "warTruceBlocks",
+    "weaknessActions",
     "weaknessResistance",
     "workingRaceChoices",
     "workingSponsorDiscount",
@@ -1367,6 +1394,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
     };
     match method {
         "agendaVictoryDeclarations" => json(engine.agenda_victory_declarations(arguments.text(0)?)?),
+        "afterAttackChoices" => json(engine.after_attack_choices(arguments.text(0)?, arguments.optional_text(1)?)?.into_iter()
+            .map(|(id, choice)| serde_json::json!({
+                "id": id, "historyId": choice.history_id, "role": choice.role, "sideSeat": choice.side_seat,
+            })).collect::<Vec<_>>()),
+        "aidActive" => json(engine.aid_active(arguments.text(0)?)?),
         // TypeScript changes the proposal it is handed; the answer is that proposal.
         "applyDamageContingency" => {
             let mut proposal = arguments.parsed(1)?;
@@ -1381,6 +1413,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.best_public_participation(card, &conflict, role)?))
         }
         "calculateNeutralizationThreshold" => json(JsNumber(engine.neutralization_threshold(arguments.card(0)?)?)),
+        "calculateCardBehavior" => json(engine.calculate_card_behavior(arguments.card(0)?)?.as_deref()),
+        "conditionAbilityAdmission" => json(engine.condition_ability_admission(
+            arguments.card(0)?, &*arguments.conflict_value(1)?, arguments.parsed(2)?,
+        )),
         "consultantsDeploy" => {
             let (actor, stored) = (arguments.text(0)?, arguments.optional_text(1)?.unwrap_or_default());
             mutate(engine, |copy| copy.consultants_deploy(actor, stored))
@@ -1389,8 +1425,22 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "continuityPromotionTargets" => {
             json(engine.continuity_promotion_targets(arguments.text(0)?, &*arguments.conflict_value(1)?)?)
         }
+        "continuityShadyEligible" => json(engine.continuity_shady_eligible(arguments.card(0)?, &*arguments.conflict_value(1)?)?),
         "continuityWonOnCards" => cards(engine, &engine.continuity_won_hosts(arguments.text(0)?)?),
         "corporateRaceProtection" => json(engine.corporate_race_protection(arguments.text(0)?)?),
+        // The races by seat; TypeScript answers with a map of sets.
+        "factionAttackWardRaces" => {
+            let mut wards = serde_json::Map::new();
+            for seat in &engine.state.factions {
+                let mut races = engine.faction_attack_ward_races(&seat.seat_id)?;
+                races.sort_unstable();
+                races.dedup();
+                if !races.is_empty() {
+                    wards.insert(seat.seat_id.clone(), serde_json::json!(races));
+                }
+            }
+            json(wards)
+        }
         "finishCharacterOpenControl" => {
             let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
             mutate(engine, |copy| copy.finish_character_open_control(actor, option))
@@ -1403,6 +1453,23 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let (actor, source, target) = (arguments.text(0)?, arguments.text(1)?, arguments.optional_text(2)?);
             mutate(engine, |copy| copy.finish_printed_conflict(actor, source, target))
         }
+        "finishPsiInfluenceBid" => {
+            let (actor, lyta, sign) = (arguments.text(0)?, arguments.text(1)?, arguments.text(3)?);
+            let amount: JsNumber = arguments.parsed(2)?;
+            mutate(engine, |copy| copy.finish_psi_influence_bid(actor, lyta, amount.0, sign))
+        }
+        "finishSeatOppose" => {
+            let (actor, enhancement, conflict) = (arguments.text(0)?, arguments.text(1)?, arguments.text(2)?);
+            mutate(engine, |copy| copy.finish_seat_oppose(actor, enhancement, conflict))
+        }
+        "finishStopHostilities" => {
+            let id = conflict_id(&arguments, 0)?;
+            mutate(engine, |copy| copy.finish_stop_hostilities(id))
+        }
+        "forceAgendaDiscard" => {
+            let id = &arguments.card(0)?.id;
+            mutate(engine, |copy| copy.force_agenda_discard(id))
+        }
         "freeRepairSources" => json(engine.free_repair_sources(arguments.text(0)?, arguments.card(1)?)?),
         "giveMarks" => {
             let (seat, marks, source) = (&arguments.seat(0)?.seat_id, arguments.parsed(1)?, arguments.text(2)?);
@@ -1410,18 +1477,50 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.give_marks(seat, &marks, source, ongoing))
         }
         "ignoresAttackDamageReductions" => json(engine.ignores_attack_damage_reductions(arguments.card(0)?)?),
+        "isZathras" => json(engine.is_zathras(&*arguments.definition_value(0)?)),
         // TypeScript appends to the array it is given; the answer is what it appends to an empty one.
         "lateConflictExtraBallots" => mutate(engine, |copy| {
             let mut order = Vec::new();
             copy.add_legitimacy_ballots(&mut order)?;
             Ok(order)
         }),
+        "messiahTargetAction" => optional(engine.messiah_target_action(arguments.card(0)?)
+            .map(|action| serde_json::json!({"kind": action.kind, "conflicts": action.conflicts}))),
         "mobilizationPeaceRound" => mutate(engine, Engine::mobilization_peace_round),
+        "opposedElderSupportBlocked" => {
+            json(engine.opposed_elder_support_blocked(arguments.card(0)?, &*arguments.conflict_value(1)?)?)
+        }
         "overwhelmedTargets" => json(engine.overwhelmed_targets(&*arguments.conflict_value(0)?)?),
+        "participationAbilityValue" => json(JsNumber(engine.participation_ability_value(
+            arguments.card(0)?, &*arguments.conflict_value(1)?, arguments.parsed(2)?, arguments.parsed(3)?,
+        )?)),
         "perpetualWarSources" => json(engine.perpetual_war_sources(arguments.text(0)?)?),
         "personalProtectionPreviews" => optional(engine.personal_protection_previews(
             arguments.text(0)?, arguments.card(1)?, arguments.optional_text(2)?, arguments.optional_parsed(3)?.unwrap_or(false),
         )?),
+        "pressureSources" => {
+            let kind = arguments.text(0)?;
+            let mut sources = Vec::new();
+            for source in engine.state.instances.values() {
+                if engine.in_play(source)
+                    && engine.behavior(source)?.as_ref().and_then(|behavior| behavior.enhancement.as_ref()).is_some_and(|rule| {
+                        let flag = match kind {
+                            "informationOverload" => rule.information_overload,
+                            "insurrection" => rule.insurrection,
+                            "isolationism" => rule.isolationism,
+                            "tensionDiscard" => rule.tension_discard,
+                            "capturedHomeworldIncome" => rule.captured_homeworld_income,
+                            _ => None,
+                        };
+                        flag == Some(true)
+                    })
+                    && !engine.host_text_blanked(source)?
+                {
+                    sources.push(source);
+                }
+            }
+            json(sources)
+        }
         "projectReplay" => json(engine.project_replay()?),
         "projectView" => {
             let parts = super::projection::ViewParts {
@@ -1433,20 +1532,43 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.project_view(arguments.text(0)?, &state, parts)?)
         }
         "promptAltruismReward" => mutate(engine, Engine::prompt_altruism_reward),
+        "promptHomeworldBonus" => {
+            let current = engine.current_resolving()?.map(|conflict| conflict.id.clone());
+            mutate(engine, |copy| current.map_or(Ok(false), |id| copy.homeworld_bonus_offers(&id)))
+        }
+        "promptNGrath" => mutate(engine, Engine::prompt_ngrath),
         "queuePropagandaDraws" => {
             let (attacker, target, neutralized) = (arguments.text(0)?, arguments.text(1)?, arguments.parsed(2)?);
             mutate(engine, |copy| copy.queue_propaganda_draws(attacker, target, neutralized))
         }
         "racePsiWard" => json(engine.race_psi_ward(arguments.text(0)?, arguments.text(1)?)),
         "racialCommandOptions" => json(labelled(engine.racial_command_options(arguments.text(0)?)?)),
+        "rangersTransferCandidate" => match engine.rangers_transfer_candidate()? {
+            Some((fleet, targets)) => json(serde_json::json!({"fleet": engine.instance(&fleet)?, "targets": targets})),
+            None => optional(None::<Value>),
+        },
         "reactionThomasEnd" => mutate(engine, Engine::reaction_thomas_end),
         "reactionThomasGrants" => mutate(engine, Engine::reaction_thomas_grants),
+        "recordBenefit" => {
+            let (partial, persist) = (arguments.parsed(0)?, arguments.optional_parsed(1)?.unwrap_or(false));
+            mutate(engine, |copy| copy.record_benefit_with(partial, persist))
+        }
+        "recoveryActions" => {
+            let mut offers = super::action_options::Collected::default();
+            engine.recovery_actions(arguments.text(0)?, &mut offers)?;
+            json(offers.options)
+        }
         "replacementFeatures" => json(engine.replacement_features()?),
         "requiredPurgeAmount" => json(JsNumber(engine.required_purge(arguments.text(0)?, arguments.parsed(2)?)?)),
+        "resolveOption" => {
+            let (actor, pending, ids) = (arguments.text(0)?, arguments.parsed(1)?, arguments.parsed::<Vec<String>>(2)?);
+            mutate(engine, |copy| copy.resolve_option(actor, pending, &ids))
+        }
         "responseChaos" => json(engine.response_chaos(arguments.text(0)?)),
         "responseDamageAvailable" => {
             json(JsNumber(engine.response_damage_available(arguments.card(0)?, arguments.text(1)? == "severe")?))
         }
+        "returnDeployedConsultants" => mutate(engine, Engine::return_deployed_consultants),
         "roundNegationRemaining" => {
             let (frame, actor) = (arguments.parsed(0)?, arguments.text(1)?);
             let lose = arguments.optional_parsed(2)?.unwrap_or(false);
@@ -1455,12 +1577,33 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "sanctityActions" => json(engine.sanctity_actions(arguments.text(0)?)?),
         "searchReactionMeddleTargets" => json(engine.search_reaction_meddle_targets(arguments.card(0)?)?),
         "settleLoyaltyContests" => mutate(engine, Engine::settle_loyalty_contests),
+        "shuffleOwnedDeck" => {
+            let (actor, label) = (arguments.text(0)?, arguments.text(1)?);
+            mutate(engine, |copy| copy.shuffle_owned_deck(actor, label))
+        }
         "sourceEnhancementDiscount" => json(JsNumber(engine.source_enhancement_discount(
             &*arguments.seat_value(0)?, &*arguments.definition_value(1)?, arguments.optional_text(2)?,
         )?)),
         "teepSponsorMultiplier" => json(JsNumber(engine.teep_sponsor_multiplier(&*arguments.definition_value(0)?)?)),
+        "unrestIncreasedSinceAction" => json(engine.unrest_increased_since_action(
+            arguments.text(0)?, arguments.text(1)?, arguments.optional_parsed(2)?.unwrap_or(false),
+        )?),
         "unstuckReplacementActions" => json(engine.unstuck_replacement_actions(arguments.text(0)?)?),
         "valensWarSources" => cards(engine, &engine.valens_war_sources(arguments.optional_text(0)?)?),
+        // The generations by card; TypeScript answers with a map of sets.
+        "warFleetAttackEntries" => {
+            let mut entries = serde_json::Map::new();
+            for (id, generation) in engine.war_fleet_attack_entries()? {
+                let generation = generation.map_or_else(|| serde_json::json!({"$undefined": true}), Value::from);
+                if let Value::Array(known) = entries.entry(id).or_insert_with(|| Value::Array(Vec::new()))
+                    && !known.contains(&generation)
+                {
+                    known.push(generation);
+                }
+            }
+            json(entries)
+        }
+        "weaknessActions" => json(engine.weakness_actions(arguments.text(0)?)?),
         "actionOptionsUncached" => {
             let (seat, mercenary) = (arguments.text(0)?, arguments.optional_parsed(1)?.unwrap_or(false));
             if arguments.optional_parsed(2)?.unwrap_or(false) {
@@ -2621,12 +2764,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "canParticipate" => {
             let card = arguments.card(0)?;
             let conflict = arguments.conflict_value(1)?;
-            json(engine.can_participate(
-                card,
-                conflict.as_ref(),
-                arguments.parsed(2)?,
-                &card.controller_seat,
-            )?)
+            let payer = arguments.optional_text(3)?.unwrap_or(&card.controller_seat);
+            let ability = arguments.optional_parsed::<Value>(4)?.map(|chosen| {
+                let ability = |key: &str| chosen.get(key).cloned()
+                    .and_then(|name| serde_json::from_value::<AbilityName>(name).ok())
+                    .ok_or_else(|| arguments.error(4, "expected a source and an effective ability"));
+                Ok::<_, ProbeError>((ability("source")?, ability("as")?))
+            }).transpose()?;
+            json(engine.can_participate_with(card, conflict.as_ref(), arguments.parsed(2)?, payer, ability)?)
         }
         "action-lifetime.setActionDisposition" if args.len() == 2 => {
             let card = arguments.card(0)?;
@@ -6113,7 +6258,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let id = &arguments.card(0)?.id;
             mutate(engine, |copy| copy.mark_rotated(id))
         }
-        "abilityUseAllowed" => {
+        "abilityUseAllowed" | "abilityUseAllowedUncached" => {
             let card = arguments.card_value(0)?;
             let source: AbilityName = arguments.parsed(1)?;
             let effective = arguments.optional_parsed(4)?.unwrap_or(source);

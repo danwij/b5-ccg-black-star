@@ -2090,7 +2090,10 @@ impl Run<'_> {
     }
 
     fn call_helper(&mut self, index: usize, step: &Value) -> Step<()> {
-        let function = step.get("function").and_then(Value::as_str).unwrap_or_default();
+        let function = match step.get("function").and_then(Value::as_str).unwrap_or_default() {
+            "exportPublicHealing" => "public-action-sandbox.exportPublicHealing",
+            function => function,
+        };
         let args = step.get("args").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
         let is_state = |arg: &Value| arg.get("$ref").and_then(Value::as_str) == Some("state");
         let is_catalog = |arg: &Value| arg.get("$catalog") == Some(&Value::Bool(true));

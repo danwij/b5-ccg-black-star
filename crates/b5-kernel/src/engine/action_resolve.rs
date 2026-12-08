@@ -586,6 +586,12 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.resolve_martial_law(actor, option);
         }
+        if let Some(rest) = option.strip_prefix("seat-oppose:") {
+            self.action_answer_preamble(actor, option)?;
+            let mut parts = rest.split(':');
+            let (enhancement, conflict) = (parts.next().unwrap_or_default(), parts.next().unwrap_or_default());
+            return self.finish_seat_oppose(actor, enhancement, conflict);
+        }
         if option == "racial-command" {
             self.action_answer_preamble(actor, option)?;
             return self.begin_racial_command(actor);

@@ -1,4 +1,4 @@
-//! Native hosted actions for Past Victories, Planetary Defenses and Fifth Column.
+//! Native hosted actions for Past Victories, Planetary Defenses, Fifth Column and Seat of Power.
 
 use super::{
     Engine,
@@ -24,6 +24,76 @@ struct HostToolTarget<'a> {
 }
 
 impl Engine {
+    // ts: Engine.actionOptionsNative, the Seat of Power opposition
+    pub(super) fn seat_oppose_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        for enhancement in controlled(&self.state.instances, actor) {
+            if !matches!(enhancement.zone, ZoneName::Support | ZoneName::InnerCircle)
+                || enhancement.rotated
+                || enhancement.neutralized
+                || !self.opposes_with_linked_military(enhancement)?
+            {
+                continue;
+            }
+            let held = |id: &Option<String>| id.as_deref().and_then(|id| self.state.instances.get(id));
+            let (Some(host), Some(location)) = (held(&enhancement.attached_to), held(&enhancement.linked_instance_id)) else {
+                continue;
+            };
+            for conflict in self.state.conflicts.iter().filter(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated && conflict.target_card_id.as_ref() == Some(&host.id)
+            }) {
+                collected.options.push(json!({
+                    "id": format!("seat-oppose:{}:{}", enhancement.id, conflict.id),
+                    "label": format!("Apply {} opposition from {} ({}).", self.linked_military(location)?,
+                        self.def(location)?.name, self.def(enhancement)?.name),
+                }));
+            }
+        }
+        Ok(())
+    }
+
+    fn opposes_with_linked_military(&self, enhancement: &CardInstance) -> EngineResult<bool> {
+        Ok(self.behavior(enhancement)?.as_ref().and_then(|behavior| behavior.enhancement.as_ref())
+            .is_some_and(|rule| rule.oppose_conflict_targeting_host_with_linked_military == Some(true)))
+    }
+
+    fn linked_military(&self, location: &CardInstance) -> EngineResult<f64> {
+        self.reader().current_ability(location, &*self.def(location)?, AbilityName::Military)
+    }
+
+    // ts: Engine.finishSeatOppose
+    pub(super) fn finish_seat_oppose(&mut self, actor: &str, enhancement_id: &str, conflict_id: &str) -> EngineResult<()> {
+        let refused = |message: &str| EngineError::Rejected(message.to_owned());
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id);
+        let (Some(enhancement), Some(conflict)) = (
+            self.state.instances.get(enhancement_id).filter(|card| card.controller_seat == actor), conflict,
+        ) else {
+            return Err(refused("That opposition is not legal."));
+        };
+        if enhancement.rotated || enhancement.neutralized {
+            return Err(refused("That enhancement cannot act."));
+        }
+        if !self.opposes_with_linked_military(enhancement)? {
+            return Err(refused("That enhancement cannot oppose."));
+        }
+        let held = |id: &Option<String>| id.as_deref().and_then(|id| self.state.instances.get(id));
+        if held(&enhancement.attached_to).is_none_or(|host| conflict.target_card_id.as_ref() != Some(&host.id)) {
+            return Err(refused("That conflict does not target the host."));
+        }
+        let location = held(&enhancement.linked_instance_id).filter(|location| location.controller_seat == actor)
+            .ok_or_else(|| refused("Linked location missing."))?;
+        let military = self.linked_military(location)?;
+        let name = self.def(location)?.name.clone();
+        self.monitored_opposition(actor, conflict_id, crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
+        self.mark_rotated(enhancement_id)?;
+        let amount = super::helpers::safe_integer(military, "linked opposition")?;
+        self.state.conflicts.iter_mut().find(|conflict| conflict.id == conflict_id)
+            .ok_or(EngineError::Invariant("finishSeatOppose: the conflict is gone"))?
+            .opposition += amount;
+        self.log("public", &format!("{} applies {military} opposition from {name}.", self.name(actor)), None)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     fn host_tool_kind(&self, source: &CardInstance) -> EngineResult<Option<EnhancementBehaviorHostTool>> {
         Ok(self.behavior(source)?.and_then(|b| b.enhancement.as_ref()?.host_tool))
     }
