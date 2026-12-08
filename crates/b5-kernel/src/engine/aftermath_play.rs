@@ -413,33 +413,6 @@ impl Engine {
         guard(truthy(effect.red_tape), "finishAftermathPlay: Red Tape (promptRedTape)")
     }
 
-    // ts: Engine.offerCardPlayNegation, for an aftermath
-    /// Only a premonition, an observers enhancement or a face-down contingency answers one.
-    fn aftermath_negation_guard(&self, card_id: &str) -> EngineResult<()> {
-        let card = self.instance(card_id)?;
-        if self.def(card)?.irrevocable.unwrap_or(false)
-            || self.reader().card_irrevocable(card)?
-        {
-            return Ok(());
-        }
-        for source in self.state.instances.values() {
-            if !self.in_play(source) {
-                continue;
-            }
-            let behavior = self.behavior(source)?;
-            let negates = behavior
-                .as_ref()
-                .is_some_and(|b| b.final_event_copy_kind.is_some())
-                || self.continuity_kind(source)?
-                    == Some(crate::model::ContinuityCardPolicy::Observers);
-            let contingency = source.face_down
-                && (self.def(source)?.primary_type == CardType::Contingency
-                    || behavior.as_ref().is_some_and(|b| b.contingency.is_some()));
-            guard(negates || contingency, "offerCardPlayNegation")?;
-        }
-        Ok(())
-    }
-
     // ts: Engine.declaredPlayTargets
     fn declared_play_seats(&self, targets: &[String]) -> Vec<String> {
         targets
@@ -469,7 +442,7 @@ impl Engine {
     }
 
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
-    fn finish_aftermath_play_with_recovery(
+    pub(super) fn finish_aftermath_play_with_recovery(
         &mut self,
         actor: &str,
         card_id: &str,
@@ -682,7 +655,20 @@ impl Engine {
         {
             return rejected("That aftermath cannot target this faction for the rest of the turn.");
         }
-        self.aftermath_negation_guard(card_id)?;
+        let args = vec![
+            json!(actor), json!(card_id), json!(conflict_id), json!(targets), Value::Null, Value::Null, Value::Null,
+            json!(development), json!(attack_mark), json!(recovery),
+            serde_json::to_value(&choice).map_err(|error| EngineError::Unrepresentable(format!("a settlement choice: {error}")))?,
+        ];
+        let definition = self.def(self.instance(card_id)?)?.into_owned();
+        let seat = faction(&self.state, actor)?;
+        let influence = crate::model::js::max(0.0,
+            self.shadow_card_surcharge(seat, &definition)? - self.mark_required_play_discount(seat, &definition)?)
+            + self.aid_entry_fee(actor, &definition, targets.first().map(String::as_str))?;
+        let payer: Vec<String> = settlement.as_ref().and_then(|s| s.payer.clone()).into_iter().collect();
+        if self.offer_aftermath_negation(actor, card_id, args, targets, influence, &payer)? {
+            return Ok(());
+        }
         if let Some(payer) = settlement.as_ref().and_then(|s| s.payer.as_deref()) {
             self.rotate_for_cost(payer, actor)?;
             start = self.state.operations.len();
