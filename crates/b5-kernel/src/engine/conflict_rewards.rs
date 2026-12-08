@@ -2327,9 +2327,8 @@ impl Engine {
                             || kind == "neutralizeTarget"
                             || kind == "neutralizeWithSevereFromMarks"
                             || kind == "grantTrait"
-                            || (kind == "temporaryMark"
-                                && value.get("mark").and_then(Value::as_str) == Some("strife")
-                                && value.get("amount").and_then(Value::as_f64) == Some(1.0))
+                            || kind == "temporaryMark"
+                            || kind == "neutralizeAttackerIfReady"
                             || kind == "neutralizeReversibly"
                             || kind == "demoteReversibly"
                             || kind == "takeControl"

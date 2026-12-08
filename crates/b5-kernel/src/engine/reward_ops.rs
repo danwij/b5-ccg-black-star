@@ -148,13 +148,24 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps temporaryMark, one Strife mark.
-    fn grant_temporary_strife(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+    // ts: Engine.applyOps, the temporaryMark op
+    fn grant_temporary_mark(&mut self, actor: &str, source_id: &str, op: &Value, targets: &[String]) -> EngineResult<()> {
+        let mark: MarkName = literal(op.get("mark").cloned().unwrap_or(Value::Null))?;
+        let amount = safe_integer(
+            op.get("amount").and_then(Value::as_f64).ok_or(EngineError::Invariant("temporaryMark: an amount"))?,
+            "temporaryMark",
+        )?;
         let target_id = self.damage_target(targets, "Choose a mark recipient.")?;
         let target = self.instance(&target_id)?;
-        if !self.mark_gain_allowed(target, MarkName::Strife)? {
+        if !self.mark_gain_allowed(target, mark)? {
             return Ok(());
         }
-        let retained = self.unsung_route(actor, source_id, &target_id, MarkName::Strife, 1)?;
+        if !self.mark_compatible(faction(&self.state, &target.controller_seat)?, mark)? {
+            return Ok(());
+        }
+        let retained = self.unsung_route(actor, source_id, &target_id, mark, amount)?;
+        let controller = self.instance(&target_id)?.controller_seat.clone();
+        self.aid_mark_gained(&controller, mark, retained)?;
         let target = self.instance(&target_id)?;
         let generation = target.entry_generation;
         let seat = target.controller_seat.clone();
@@ -162,10 +173,10 @@ impl Engine {
         let id = format!("temporary-mark-{}", self.state.next_serial);
         self.state.next_serial += 1;
         self.instance_mut(&target_id)?.temporary_mark_grants.get_or_insert_default().push(
-            crate::model::CardInstanceTemporaryMarkGrants { id: id.clone(), mark: MarkName::Strife, amount: retained, turn },
+            crate::model::CardInstanceTemporaryMarkGrants { id: id.clone(), mark, amount: retained, turn },
         );
         self.record_benefit(json!({
-            "kind":"temporaryMarkGrant","seatId":seat,"amount":retained,"mark":MarkName::Strife,
+            "kind":"temporaryMarkGrant","seatId":seat,"amount":retained,"mark":mark,
             "targetInstanceId":target_id,"targetEntryGeneration":generation,"combatRestrictionId":id,
         }))
     }
@@ -389,11 +400,7 @@ impl Engine {
                 let fleets = op.get("allowFleet").and_then(Value::as_bool) == Some(true);
                 self.grant_acquired_trait(source_id, targets, text(op, "trait")?, fleets)?;
             }
-            "temporaryMark" if op.get("mark").and_then(Value::as_str) == Some("strife")
-                && op.get("amount").and_then(Value::as_f64) == Some(1.0) =>
-            {
-                self.grant_temporary_strife(actor, source_id, targets)?;
-            }
+            "temporaryMark" => self.grant_temporary_mark(actor, source_id, op, targets)?,
             "neutralizeReversibly" => {
                 for id in targets {
                     if self.state.instances.get(id).is_some_and(|card| self.in_play(card)) {
