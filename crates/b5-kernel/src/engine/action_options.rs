@@ -3235,13 +3235,11 @@ impl Engine {
                 None,
             )?;
         }
-        if agenda.face_down {
-            if self.reveal_affordable_for(agenda, &seat.seat_id)? {
-                collected.push(
-                    format!("reveal-agenda:{}", agenda.id),
-                    "Reveal your agenda.".to_owned(),
-                );
-            }
+        if agenda.face_down && self.reveal_affordable_for(agenda, &seat.seat_id)? {
+            collected.push(
+                format!("reveal-agenda:{}", agenda.id),
+                "Reveal your agenda.".to_owned(),
+            );
         }
         Ok(())
     }

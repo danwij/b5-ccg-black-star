@@ -572,7 +572,8 @@ impl Engine {
         if affected.is_empty() {
             return Err(EngineError::Rejected("Resistance requires an eligible fleet.".to_owned()));
         }
-        let amount = number(op, "amount")? as i64;
+        let amount = op.get("amount").and_then(Value::as_i64)
+            .ok_or(EngineError::Invariant("grantActionAttackResistance: an amount"))?;
         for target in affected {
             if !self.grant_action_effect(source_id, &target, ActionGrantKind::Resistance, amount)? {
                 return Err(EngineError::Rejected("Resistance requires an accepted source action and target.".to_owned()));
