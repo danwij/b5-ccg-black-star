@@ -2572,7 +2572,7 @@ impl Engine {
             return self.finish_business_entry_choice(actor, pending, option_ids);
         }
         if flow == Some("entry-policy-selection") {
-            return self.finish_charting_agenda(actor, pending, &option);
+            return self.finish_entry_policy_selection(actor, pending, option_ids);
         }
         if flow == Some("ability-permission-target") {
             return self.finish_ability_action_choice(actor, pending, &option);

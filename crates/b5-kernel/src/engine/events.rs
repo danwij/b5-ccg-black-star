@@ -2503,18 +2503,7 @@ impl Engine {
             return Ok(false);
         }
         if let Some(policy) = behavior.entry_policy_event {
-            // ts: Engine.entryPolicyEventLegal
-            let legal = match policy {
-                crate::model::EntryPolicyEventKind::Circle => true,
-                crate::model::EntryPolicyEventKind::Working => self.working_race_count(actor)? >= 0,
-                crate::model::EntryPolicyEventKind::Chart => {
-                    if card.definition_id != "owner:229" {
-                        return unsupported("entryPolicyEventLegal: another chart event");
-                    }
-                    !self.charting_agendas(actor)?.is_empty()
-                }
-            };
-            if !legal {
+            if !self.entry_policy_event_legal(actor, policy)? {
                 return Ok(false);
             }
         }

@@ -2063,7 +2063,9 @@ impl Engine {
                 continue;
             }
             if op.op() == "entryPolicyEvent" {
-                self.apply_charting_agenda(actor, source_id)?;
+                let kind = serde_json::to_value(op).ok().and_then(|value| serde_json::from_value(value["kind"].clone()).ok())
+                    .ok_or(EngineError::Invariant("entryPolicyEvent: the kind"))?;
+                self.apply_entry_policy_event(actor, source_id, kind)?;
                 continue;
             }
             if let EffectOp::Object18(inspection) = op {
