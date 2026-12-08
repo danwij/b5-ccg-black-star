@@ -381,6 +381,10 @@ impl Engine {
                     }
                 }
             }
+            "demoteReversibly" => {
+                let target = self.damage_target(targets, "Choose a character to demote.")?;
+                self.demote_reversibly(actor, source_id, &target)?;
+            }
             "agendaRoundNeutralize" => {
                 self.agenda_round_neutralize(actor, source_id, targets)?;
             }
