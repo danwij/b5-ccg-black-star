@@ -1460,7 +1460,7 @@ impl Engine {
         }
         let choose_ability = |key| chosen.get(key).and_then(Value::as_str)
             .and_then(super::participation::ability_named).ok_or_else(illegal);
-        let ability = super::participation::Chosen {
+        let ability = super::participation::Chosen { highest: false,
             source:choose_ability("source")?,counts_as:choose_ability("as")?,
             half:chosen.get("half").and_then(Value::as_bool) == Some(true),
         };

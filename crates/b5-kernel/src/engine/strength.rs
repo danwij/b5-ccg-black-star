@@ -211,13 +211,6 @@ impl Engine {
             conflict.agenda_victory_war_vote.is_some(),
             "conflictStrength: a war vote",
         )?;
-        guard(
-            conflict
-                .commitments
-                .iter()
-                .any(|entry| truthy(entry.highest_trait_ability)),
-            "conflictStrength: a highest trait ability",
-        )?;
         for card in self.state.instances.values() {
             if !self.in_play(card) {
                 continue;
@@ -765,6 +758,13 @@ impl Engine {
         if diplomat
             && rule.is_some_and(|rule| rule.civic_outcome == Some(ConflictBehaviorCivicOutcome::Opposition))
             && self.loyal_to(card, Some(&faction(&self.state, &conflict.initiator_seat)?.race))?
+        {
+            value *= 2.0;
+        }
+        // The Subtle Psi doubling is refused by the scope guard, so it never excludes this one.
+        if self.state.phase == PhaseName::Resolution
+            && truthy(commitment.highest_trait_ability)
+            && self.highest_trait_participant(card, conflict)?
         {
             value *= 2.0;
         }

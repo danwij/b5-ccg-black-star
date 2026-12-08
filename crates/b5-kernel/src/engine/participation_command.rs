@@ -31,10 +31,11 @@ use serde_json::{Map, Value, json};
 /// The option id of a participation permission.
 fn permission_key(permission: Chosen) -> String {
     format!(
-        "{}:{}:{}",
+        "{}:{}:{}{}",
         ability_text(permission.counts_as),
         ability_text(permission.source),
-        if permission.half { "half" } else { "full" }
+        if permission.half { "half" } else { "full" },
+        if permission.highest { ":highest" } else { "" }
     )
 }
 
@@ -259,7 +260,7 @@ impl Engine {
             }
         }
         if ability.half && self.snapshot_half_psi(&card.id, ability.counts_as)? {
-            ability = Chosen {
+            ability = Chosen { highest: false,
                 source: ability.counts_as,
                 counts_as: ability.counts_as,
                 half: false,
@@ -382,7 +383,7 @@ impl Engine {
         let permission = pending.resume.get("permission")
             .ok_or(EngineError::Invariant("participation-side: missing permission"))?;
         let ability = |field| permission.get(field).and_then(Value::as_str).and_then(ability_named);
-        let chosen = Chosen {
+        let chosen = Chosen { highest: false,
             source: ability("source").ok_or(EngineError::Invariant("participation-side: source ability"))?,
             counts_as: ability("as").ok_or(EngineError::Invariant("participation-side: effective ability"))?,
             half: permission.get("half").and_then(Value::as_bool).unwrap_or(false),
@@ -410,7 +411,7 @@ impl Engine {
         }
         let permission = pending.resume.get("permission")
             .ok_or(EngineError::Invariant("Holo-Demons: selected permission"))?;
-        let selected = Chosen {
+        let selected = Chosen { highest: false,
             source: permission.get("source").and_then(Value::as_str).and_then(ability_named)
                 .ok_or(EngineError::Invariant("Holo-Demons: source ability"))?,
             counts_as: permission.get("as").and_then(Value::as_str).and_then(ability_named)
@@ -629,7 +630,7 @@ impl Engine {
         let Some(source) = usable.first() else {
             return unsupported("participate: no usable converted ability");
         };
-        Ok(Chosen {
+        Ok(Chosen { highest: false,
             source: *source,
             counts_as: effective,
             half: false,
@@ -738,12 +739,16 @@ impl Engine {
         let counts_as = parts.next().and_then(ability_named);
         let source = parts.next().and_then(ability_named);
         let half = parts.next() == Some("half");
-        guard(parts.next().is_some(), "participation-ability: the highest ability")?;
+        let highest = match parts.next() {
+            None => false,
+            Some("highest") if parts.next().is_none() => true,
+            Some(_) => return Err(EngineError::Unsupported("participation-ability: another option")),
+        };
         let (Some(counts_as), Some(source)) = (counts_as, source) else {
             return Err(EngineError::Unsupported("participation-ability: another option"));
         };
         let action = field("action").to_owned();
-        let selected = Chosen {
+        let selected = Chosen { highest,
             source,
             counts_as,
             half,
@@ -1011,6 +1016,11 @@ impl Engine {
             && let Some(fields) = value.as_object_mut()
         {
             fields.insert("halfContribution".to_owned(), Value::Bool(true));
+        }
+        if ability.highest
+            && let Some(fields) = value.as_object_mut()
+        {
+            fields.insert("highestTraitAbility".to_owned(), Value::Bool(true));
         }
         let commitment: Commitment = literal(value)?;
         let psi_attack = !supplying
