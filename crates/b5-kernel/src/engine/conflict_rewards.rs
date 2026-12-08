@@ -370,14 +370,16 @@ impl Engine {
         self.settle_printed_source(id)?;
         self.prompt_well_hand(id)?;
         match verdict {
-            Some(crate::model::ConflictBehaviorInspectionVerdict::DeepScan) => self.begin_deep_scan(id)?,
+            Some(crate::model::ConflictBehaviorInspectionVerdict::DeepScan) => self.begin_inspection_verdict(id, true)?,
+            Some(crate::model::ConflictBehaviorInspectionVerdict::NoSurprises) => self.begin_inspection_verdict(id, false)?,
             Some(crate::model::ConflictBehaviorInspectionVerdict::Plans) => self.begin_agenda_verdict(id, true)?,
             Some(crate::model::ConflictBehaviorInspectionVerdict::Statement) => self.begin_agenda_verdict(id, false)?,
-            _ => {}
+            None => {}
         }
         match inspection {
             Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard) => self.begin_telepathic_scan(id)?,
-            Some(ConflictBehaviorInspectionReward::MatchingInplayHandDiscard) => self.begin_underutilized_review(id)?,
+            Some(ConflictBehaviorInspectionReward::MatchingInplayHandDiscard) => self.begin_follow_review(id, crate::model::DeckOrHand::Hand)?,
+            Some(ConflictBehaviorInspectionReward::SupporterDeckDiscard) => self.begin_follow_review(id, crate::model::DeckOrHand::Deck)?,
             Some(ConflictBehaviorInspectionReward::MarginHandDiscard) => self.prompt_precision_strike_hand(id)?,
             Some(ConflictBehaviorInspectionReward::FreeLocation) => self.begin_free_location_inspection(id)?,
             Some(ConflictBehaviorInspectionReward::RaceHands) => {
@@ -389,7 +391,7 @@ impl Engine {
                     .collect();
                 self.prompt_race_hand_inspections(id, seats, false)?;
             }
-            _ => {}
+            None => {}
         }
         self.begin_pci_conflict_inspection(id)?;
         self.apply_elder_target_reward(id)?;
@@ -916,30 +918,12 @@ impl Engine {
             let inspection_due = won
                 && !blanked
                 && conflict.status != ConflictStateStatus::Canceled
-                && !truthy(conflict.inspection_reward_done)
-                && (rule.inspection_verdict.is_some() || rule.inspection_reward.is_some());
-            if inspection_due && matches!(rule.inspection_verdict, Some(
-                crate::model::ConflictBehaviorInspectionVerdict::DeepScan
-                    | crate::model::ConflictBehaviorInspectionVerdict::Plans
-                    | crate::model::ConflictBehaviorInspectionVerdict::Statement))
-            {
+                && !truthy(conflict.inspection_reward_done);
+            if inspection_due {
                 verdict = rule.inspection_verdict;
+                // A verdict uses up the conflict's one inspection.
+                inspection = rule.inspection_reward.filter(|_| verdict.is_none());
             }
-            if inspection_due && rule.inspection_verdict.is_none() {
-                inspection = match rule.inspection_reward {
-                    Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard) => rule.inspection_reward,
-                    Some(ConflictBehaviorInspectionReward::MatchingInplayHandDiscard)
-                        if conflict.behavior_id == "conflict.underutilized-resources" => rule.inspection_reward,
-                    Some(ConflictBehaviorInspectionReward::MarginHandDiscard)
-                        if conflict.behavior_id == "conflict.precision-strike" => rule.inspection_reward,
-                    Some(ConflictBehaviorInspectionReward::FreeLocation | ConflictBehaviorInspectionReward::RaceHands) => rule.inspection_reward,
-                    _ => None,
-                };
-            }
-            guard_named(
-(inspection_due && inspection.is_none() && verdict.is_none()).then_some(conflict.behavior_id.as_str()),
-"applyConflictCardRewards: an inspection reward",
-            )?;
         }
         guard(
             conflict.recapture_source.is_some(),

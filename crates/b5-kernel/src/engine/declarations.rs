@@ -2709,7 +2709,7 @@ impl Engine {
                 if matches!(pending.resume.get("mode").and_then(Value::as_str), Some("plans" | "statement")) {
                     return self.answer_agenda_verdict(actor, pending, &option);
                 }
-                return self.answer_deep_scan_verdict(actor, pending, &option);
+                return self.answer_inspection_verdict(actor, pending, &option);
             }
             Some("well-hand") => return self.answer_well_hand(actor, pending, &option),
             Some("cosmic-failure-fleet") => return self.answer_cosmic_failure_fleet(actor, pending, &option),

@@ -3,16 +3,19 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, faction, literal, safe_integer},
+    helpers::{action_active, active_factions, faction, literal, safe_integer},
     random::random_shuffle,
 };
-use crate::model::{AbilityName, CardInstance, CardType, DeckOrHand, IdGenerationKey, PendingChoice, PhaseName, ZoneName};
+use crate::model::{
+    AbilityName, CardInstance, CardType, CommitmentRole, DeckOrHand, IdGenerationKey, PendingChoice, PhaseName, ZoneName,
+};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 const REWARD_KIND: &str = "first-psi-hand-discard";
 const PRECISION_REWARD: &str = "margin-hand-discard";
 const UNDERUTILIZED_REWARD: &str = "matching-inplay-hand-discard";
+const DECK_REWARD: &str = "supporter-deck-discard";
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -256,8 +259,9 @@ impl Engine {
         self.prompt_typed_hand_discard(owner, source, actor, card_type, remaining - 1)
     }
 
-    // ts: Engine.startFollowReview and Engine.promptFollowDiscard (Underutilized Resources)
-    pub(super) fn begin_underutilized_review(&mut self, id: &str) -> EngineResult<()> {
+    // ts: Engine.beginFollowInspection and Engine.startFollowReview: Underutilized Resources looks
+    // at the hand, Visions in Time at the top of the deck
+    pub(super) fn begin_follow_review(&mut self, id: &str, zone: DeckOrHand) -> EngineResult<()> {
         self.conflict_mut(id)?.inspection_reward_done = Some(true);
         let conflict = self.conflict(id)?;
         let Some(seat) = conflict.target_faction_seat.clone().filter(|seat| !seat.is_empty()) else {
@@ -273,9 +277,30 @@ impl Engine {
             self.conflict_mut(id)?.first_rotated_supporter.as_mut()
                 .ok_or(EngineError::Invariant("inspection lost its first supporter"))?.base_psi = psi;
         }
+        let (reward, cards) = match zone {
+            DeckOrHand::Hand => {
+                (UNDERUTILIZED_REWARD, self.hand(&seat)?.into_iter().map(|card| card.id.clone()).collect())
+            }
+            DeckOrHand::Deck => (DECK_REWARD, self.deck(&seat).into_iter().take(10).collect::<Vec<_>>()),
+        };
+        let mut supporters = std::collections::BTreeSet::new();
+        if zone == DeckOrHand::Deck {
+            let conflict = self.conflict(id)?;
+            for entry in &conflict.commitments {
+                if entry.role == CommitmentRole::Support
+                    && action_active(&self.state, entry.card_action_id.as_deref())
+                    && let Some(card) = self.state.instances.get(&entry.instance_id)
+                    && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                    && self.highest_trait_participant(card, conflict)?
+                {
+                    supporters.insert(entry.instance_id.clone());
+                }
+            }
+        }
         let mut entries = Vec::new();
         let mut names = Vec::new();
-        for card in self.hand(&seat)? {
+        for card_id in &cards {
+            let card = self.instance(card_id)?;
             names.push(self.def(card)?.name.clone());
             entries.push(IdGenerationKey {
                 id: card.id.clone(),
@@ -286,7 +311,7 @@ impl Engine {
         if entries.is_empty() {
             return Ok(());
         }
-        let source = source.ok_or(EngineError::Unsupported("Underutilized Resources: missing inspection source"))?;
+        let source = source.ok_or(EngineError::Unsupported("startFollowReview: missing inspection source"))?;
         if let Some(play) = self.state.event_plays.iter_mut().rev()
             .find(|play| play.source_instance_id.as_deref() == Some(source.as_str()))
         {
@@ -294,10 +319,10 @@ impl Engine {
         }
         self.log("chooser", &format!("Shown cards: {}.", names.join(", ")), Some(&actor))?;
         let next = json!({
-            "kind":"follow-reward","rewardKind":UNDERUTILIZED_REWARD,"conflictId":id,"seatId":seat,
-            "sourceId":source,"zone":"hand","entries":entry_refs(&entries),"remaining":0
+            "kind":"follow-reward","rewardKind":reward,"conflictId":id,"seatId":seat,
+            "sourceId":source,"zone":zone,"entries":entry_refs(&entries),"remaining":supporters.len()
         });
-        self.prompt_inspection_review(&actor, &source, &entries, 0, DeckOrHand::Hand, Some(next))
+        self.prompt_inspection_review(&actor, &source, &entries, 0, zone, Some(next))
     }
 
     fn finish_underutilized_review(&mut self, review: &ScanDiscard) -> EngineResult<()> {
@@ -1193,7 +1218,7 @@ impl Engine {
             let entries = context.get("entries").cloned().unwrap_or(Value::Null);
             if option == "done" {
                 let seat: String = literal(context.get("deckSeat").cloned().unwrap_or(Value::Null))?;
-                return self.prompt_inspected_deck_order(actor, source, &seat, &entries, &[]);
+                return self.prompt_inspected_deck_order(actor, source, &seat, &entries, &[], None);
             }
             let cards: Vec<IdGenerationKey> = literal(entries)?;
             return self.prompt_inspection_review(actor, source, &cards, inspection_page(option)?, DeckOrHand::Deck, Some(context));
@@ -1203,7 +1228,11 @@ impl Engine {
             && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
         {
             if option == "done" {
-                return self.prompt_deep_scan_verdict(actor, &context);
+                return self.prompt_inspection_verdict(actor, &context);
+            }
+            if resume.get("zone").and_then(Value::as_str) == Some("support") {
+                let cards: Vec<Value> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
+                return self.prompt_support_inspection_review(actor, source, &cards, inspection_page(option)?, Some(context));
             }
             let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(Value::Null))?;
             return self.prompt_inspection_review(actor, source, &entries, inspection_page(option)?, DeckOrHand::Hand, Some(context));
@@ -1400,29 +1429,34 @@ impl Engine {
     // ts: the follow-discard flow of Engine.resolveOptionNative
     fn answer_follow_discard(&mut self, actor: &str, context: Map<String, Value>, selected: &str) -> EngineResult<()> {
         let scan: ScanDiscard = literal(Value::Object(context.clone()))?;
-        if scan.zone != ZoneName::Hand {
-            return Err(EngineError::Unsupported("follow-discard: an inspected deck"));
+        let deck = scan.zone == ZoneName::Deck;
+        if deck {
+            self.inspected_deck_prefix(&scan.seat_id, &scan.entries)?;
         }
         if selected == "decline" && context.get("optionalDiscard").is_some_and(|flag| flag.as_bool() == Some(true)) {
             return self.finish_telepathic_inspection(&scan.conflict_id);
         }
         if selected == "decline" {
-            return Err(EngineError::Unsupported("follow-discard: an inspected deck"));
+            return self.prompt_inspected_deck_order(
+                actor, &scan.source_id, &scan.seat_id, &json!(entry_refs(&scan.entries)), &[], Some(&scan.conflict_id),
+            );
         }
-        if !scan.entries.iter().any(|entry| entry.id == selected && self.scan_entry_live(&scan.seat_id, entry)) {
+        if !scan.entries.iter().any(|entry| entry.id == selected && self.follow_entry_live(&scan, entry)) {
             return Err(EngineError::Rejected("That inspected card changed.".to_owned()));
         }
         self.remove_instance(selected, ZoneName::Discard)?;
         let card = self.instance_mut(selected)?;
         card.face_down = false;
         let generation = card.entry_generation;
-        let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
-        let recorded = self.record_benefit(json!({
-            "kind":"handDiscard","seatId":scan.seat_id,"amount":1,"targetInstanceId":selected,
-            "targetEntryGeneration":generation,"conflictId":scan.conflict_id,"sourceInstanceId":scan.source_id
-        }));
-        self.context.recording_event_effects = previous;
-        recorded?;
+        if !deck {
+            let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let recorded = self.record_benefit(json!({
+                "kind":"handDiscard","seatId":scan.seat_id,"amount":1,"targetInstanceId":selected,
+                "targetEntryGeneration":generation,"conflictId":scan.conflict_id,"sourceInstanceId":scan.source_id
+            }));
+            self.context.recording_event_effects = previous;
+            recorded?;
+        }
         let mut next = context;
         let entries: Vec<_> = scan.entries.iter().filter(|entry| entry.id != selected).cloned().collect();
         next.insert("entries".to_owned(), json!(entry_refs(&entries)));
@@ -1430,21 +1464,33 @@ impl Engine {
         self.prompt_follow_discard(actor, next)
     }
 
-    // ts: Engine.promptFollowDiscard, for an inspected hand
+    fn follow_entry_live(&self, scan: &ScanDiscard, entry: &IdGenerationKey) -> bool {
+        self.state.instances.get(&entry.id).is_some_and(|card| {
+            card.zone == scan.zone && card.owner_seat == scan.seat_id
+                && card.secret_key == entry.key && card.entry_generation == entry.generation
+        })
+    }
+
+    // ts: Engine.promptFollowDiscard
     fn prompt_follow_discard(&mut self, actor: &str, context: Map<String, Value>) -> EngineResult<()> {
         let scan: ScanDiscard = literal(Value::Object(context.clone()))?;
-        if scan.zone != ZoneName::Hand {
-            return Err(EngineError::Unsupported("promptFollowDiscard: an inspected deck"));
-        }
+        let deck = scan.zone == ZoneName::Deck;
         if context.get("rewardKind").and_then(Value::as_str) == Some(UNDERUTILIZED_REWARD) {
             return Err(EngineError::Unsupported("promptFollowDiscard: matching in-play cards"));
         }
-        let entries: Vec<_> = scan.entries.iter().filter(|entry| self.scan_entry_live(&scan.seat_id, entry)).cloned().collect();
+        let entries: Vec<_> = scan.entries.iter().filter(|entry| self.follow_entry_live(&scan, entry)).cloned().collect();
         if entries.is_empty() || scan.remaining <= 0 {
+            if deck {
+                return self.prompt_inspected_deck_order(
+                    actor, &scan.source_id, &scan.seat_id, &json!(entry_refs(&entries)), &[], Some(&scan.conflict_id),
+                );
+            }
             return self.finish_telepathic_inspection(&scan.conflict_id);
         }
         let mut options = Vec::new();
-        if context.get("optionalDiscard").is_some_and(|flag| flag.as_bool() == Some(true)) {
+        if deck {
+            options.push(json!({"id":"decline","label":"Keep the remaining cards and choose their order"}));
+        } else if context.get("optionalDiscard").is_some_and(|flag| flag.as_bool() == Some(true)) {
             options.push(json!({"id":"decline","label":"Do not discard an inspected card"}));
         }
         for entry in &entries {
@@ -1453,9 +1499,14 @@ impl Engine {
         let mut resume = context;
         resume.insert("flow".to_owned(), json!("follow-discard"));
         resume.insert("entries".to_owned(), json!(entry_refs(&entries)));
+        let prompt = if deck {
+            format!("You may discard up to {} more inspected cards.", scan.remaining)
+        } else {
+            format!("Choose an inspected card to discard ({} remaining).", scan.remaining)
+        };
         let choice = self.choice(json!({
             "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
-            "prompt":format!("Choose an inspected card to discard ({} remaining).", scan.remaining),
+            "prompt":prompt,
             "publicPrompt":format!("{} is resolving inspected cards.",self.name(actor)),
             "options":options,"min":1,"max":1
         }), resume)?;
@@ -1529,24 +1580,35 @@ impl Engine {
 }
 
 impl Engine {
-    // ts: Engine.beginInspectionVerdict, deep-scan
-    pub(super) fn begin_deep_scan(&mut self, id: &str) -> EngineResult<()> {
+    // ts: Engine.beginInspectionVerdict, deep-scan and no-surprises
+    pub(super) fn begin_inspection_verdict(&mut self, id: &str, deep_scan: bool) -> EngineResult<()> {
         self.conflict_mut(id)?.inspection_reward_done = Some(true);
         let conflict = self.conflict(id)?;
         let actor = conflict.initiator_seat.clone();
         let source = conflict.card_instance_id.clone()
-            .ok_or(EngineError::Unsupported("Deep Scan: no inspection source"))?;
+            .ok_or(EngineError::Unsupported("beginInspectionVerdict: no inspection source"))?;
         let margin = conflict.support - conflict.opposition;
         let target = self.live_conflict_card_target(conflict).map(|card| (card.id.clone(), card.entry_generation));
         let Some(seat) = conflict.target_faction_seat.clone() else {
             return Ok(());
         };
-        if margin < 10 {
+        if deep_scan && margin < 10 {
             return Ok(());
         }
+        let cards = if deep_scan {
+            self.hand(&seat)?
+        } else {
+            let mut cards = Vec::new();
+            for card in self.state.instances.values() {
+                if self.reviewed_contingency(card, &seat)? {
+                    cards.push(card);
+                }
+            }
+            cards
+        };
         let mut entries = Vec::new();
         let mut names = Vec::new();
-        for card in self.hand(&seat)? {
+        for card in cards {
             names.push(self.def(card)?.name.clone());
             entries.push(IdGenerationKey { id: card.id.clone(), key: card.secret_key.clone(), generation: card.entry_generation });
         }
@@ -1554,7 +1616,8 @@ impl Engine {
             return Ok(());
         }
         let mut context = object(json!({
-            "kind":"verdict-review","mode":"deep-scan","conflictId":id,"sourceId":source,"seatId":seat,
+            "kind":"verdict-review","mode":if deep_scan { "deep-scan" } else { "no-surprises" },
+            "conflictId":id,"sourceId":source,"seatId":seat,
             "remaining":margin.div_euclid(10),
         }))?;
         if let Some((target_id, generation)) = target {
@@ -1562,32 +1625,66 @@ impl Engine {
             context.insert("targetGeneration".to_owned(), json!(generation));
         }
         context.insert("entries".to_owned(), json!(entry_refs(&entries)));
-        self.begin_inspection_review(&actor, &source, &entries, &names, DeckOrHand::Hand)?;
+        if deep_scan {
+            self.begin_inspection_review(&actor, &source, &entries, &names, DeckOrHand::Hand)?;
+        } else {
+            self.begin_support_inspection(&actor, &source, &entry_refs(&entries), &names)?;
+        }
         if let Some(pending) = self.state.pending.as_mut() {
             pending.resume.insert("inspectionNext".to_owned(), Value::Object(context))?;
         }
         Ok(())
     }
 
-    // ts: Engine.promptInspectionVerdict, deep-scan
-    fn prompt_deep_scan_verdict(&mut self, actor: &str, context: &Value) -> EngineResult<()> {
+    fn reviewed_contingency(&self, card: &CardInstance, seat: &str) -> EngineResult<bool> {
+        Ok(self.in_play(card)
+            && card.controller_seat == seat
+            && self.def(card)?.primary_type == CardType::Contingency)
+    }
+
+    // ts: Engine.promptInspectionVerdict, deep-scan and no-surprises
+    fn prompt_inspection_verdict(&mut self, actor: &str, context: &Value) -> EngineResult<()> {
+        let deep_scan = context.get("mode").and_then(Value::as_str) == Some("deep-scan");
         let conflict_id: String = literal(context.get("conflictId").cloned().unwrap_or(Value::Null))?;
         let seat: String = literal(context.get("seatId").cloned().unwrap_or(Value::Null))?;
         let remaining = context.get("remaining").and_then(Value::as_i64).unwrap_or_default();
-        let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(json!([])))?;
-        let entries: Vec<_> = entries.into_iter().filter(|entry| self.scan_entry_live(&seat, entry)).collect();
+        let reviewed: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(json!([])))?;
+        let mut entries = Vec::new();
+        for entry in reviewed {
+            let live = if deep_scan {
+                self.scan_entry_live(&seat, &entry)
+            } else if let Some(card) = self.state.instances.get(&entry.id) {
+                card.entry_generation == entry.generation
+                    && card.secret_key == entry.key
+                    && self.reviewed_contingency(card, &seat)?
+            } else {
+                false
+            };
+            if live {
+                entries.push(entry);
+            }
+        }
         if entries.is_empty() || remaining <= 0 {
             return self.finish_telepathic_inspection(&conflict_id);
         }
-        let options = entries.iter().map(|entry| {
-            Ok(json!({"id":entry.id,"label":self.def(self.instance(&entry.id)?)?.name}))
-        }).collect::<EngineResult<Vec<_>>>()?;
+        let mut options = Vec::new();
+        if !deep_scan {
+            options.push(json!({"id":"done","label":"Discard no more"}));
+        }
+        for entry in &entries {
+            options.push(json!({"id":entry.id,"label":self.def(self.instance(&entry.id)?)?.name}));
+        }
         let mut resume = object(context.clone())?;
         resume.insert("entries".to_owned(), json!(entry_refs(&entries)));
         resume.insert("flow".to_owned(), json!("conflict-verdict-choice"));
+        let prompt = if deep_scan {
+            format!("Choose a card for the bottom of the draw pile ({remaining} remaining).")
+        } else {
+            format!("Discard up to {remaining} inspected contingencies.")
+        };
         let choice = self.choice(json!({
-            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
-            "prompt":format!("Choose a card for the bottom of the draw pile ({remaining} remaining)."),
+            "chooserSeat":actor,"kind":"list","optional":!deep_scan,"visibility":"chooser",
+            "prompt":prompt,
             "publicPrompt":"Choose from the reviewed cards.",
             "options":options,"min":1,"max":1,
         }), resume)?;
@@ -1595,12 +1692,10 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.resolveInspectionVerdict, deep-scan
-    pub(super) fn answer_deep_scan_verdict(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+    // ts: Engine.resolveInspectionVerdict, deep-scan and no-surprises
+    pub(super) fn answer_inspection_verdict(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
         let context = serde_json::to_value(&pending.resume).map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
-        if context.get("mode").and_then(Value::as_str) != Some("deep-scan") {
-            return Err(EngineError::Unsupported("resolveInspectionVerdict: a verdict other than Deep Scan"));
-        }
+        let deep_scan = context.get("mode").and_then(Value::as_str) == Some("deep-scan");
         let conflict_id: String = literal(context.get("conflictId").cloned().unwrap_or(Value::Null))?;
         let source: String = literal(context.get("sourceId").cloned().unwrap_or(Value::Null))?;
         let Some(conflict) = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id) else {
@@ -1611,6 +1706,9 @@ impl Engine {
         }
         if actor != conflict.initiator_seat {
             return Err(EngineError::Rejected("Only the conflict initiator may choose.".to_owned()));
+        }
+        if !deep_scan && matches!(option, "done" | "decline") {
+            return self.finish_telepathic_inspection(&conflict_id);
         }
         let seat: String = literal(context.get("seatId").cloned().unwrap_or(Value::Null))?;
         let remaining = context.get("remaining").and_then(Value::as_i64).unwrap_or_default();
@@ -1624,23 +1722,31 @@ impl Engine {
             return Err(EngineError::Rejected("That inspected entry changed.".to_owned()));
         }
         let card = self.instance(option)?;
-        if card.zone != ZoneName::Hand || self.zone_seat(card) != seat {
-            return Err(EngineError::Rejected("Choose an inspected hand card.".to_owned()));
+        if deep_scan {
+            if card.zone != ZoneName::Hand || self.zone_seat(card) != seat {
+                return Err(EngineError::Rejected("Choose an inspected hand card.".to_owned()));
+            }
+            self.move_zone(option, ZoneName::Deck)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(option)?;
+            card.face_down = true;
+            card.secret_key = format!("deck-{option}-{serial}");
+            let mut order: Vec<String> = self.state.deck_order.get(&seat).into_iter().flatten()
+                .filter(|id| id.as_str() != option).cloned().collect();
+            order.push(option.to_owned());
+            self.set_deck_order(&seat, order)?;
+        } else {
+            if !self.reviewed_contingency(card, &seat)? {
+                return Err(EngineError::Rejected("Choose an inspected contingency.".to_owned()));
+            }
+            self.remove_instance(option, ZoneName::Discard)?;
+            self.instance_mut(option)?.face_down = false;
         }
-        self.move_zone(option, ZoneName::Deck)?;
-        let serial = self.state.next_serial;
-        self.state.next_serial += 1;
-        let card = self.instance_mut(option)?;
-        card.face_down = true;
-        card.secret_key = format!("deck-{option}-{serial}");
-        let mut order: Vec<String> = self.state.deck_order.get(&seat).into_iter().flatten()
-            .filter(|id| id.as_str() != option).cloned().collect();
-        order.push(option.to_owned());
-        self.set_deck_order(&seat, order)?;
         let rest: Vec<_> = entries.iter().filter(|entry| entry.id != option).cloned().collect();
         let mut next = object(context)?;
         next.insert("remaining".to_owned(), json!(remaining - 1));
         next.insert("entries".to_owned(), json!(entry_refs(&rest)));
-        self.prompt_deep_scan_verdict(actor, &Value::Object(next))
+        self.prompt_inspection_verdict(actor, &Value::Object(next))
     }
 }

@@ -400,7 +400,7 @@ impl Engine {
                 let source = plan.source.clone()
                     .ok_or(EngineError::Invariant("a hand inspection without its permission source"))?;
                 if plan.spec.effect == AbilityActionSpecEffect::InspectContingency {
-                    self.begin_support_inspection(actor, &source, target_id)
+                    self.begin_contingency_inspection(actor, &source, target_id)
                 } else {
                     self.begin_truth_inspection(actor, &source, target_id)
                 }

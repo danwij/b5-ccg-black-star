@@ -1660,7 +1660,7 @@ fields
             for id in &selected {
                 self.rotate_for_cost(id, actor)?;
             }
-            self.begin_support_inspection(actor, &source_id, &target_id)
+            self.begin_contingency_inspection(actor, &source_id, &target_id)
         })();
         self.context.current_source_action_id = previous;
         result?;
@@ -1672,18 +1672,25 @@ fields
         }
     }
 
-    // ts: Engine.beginCardInspection, a face-down contingency shown in the "support" zone
-    pub(super) fn begin_support_inspection(&mut self, actor: &str, source_id: &str, target_id: &str) -> EngineResult<()> {
+    // ts: Engine.beginCardInspection, one face-down contingency
+    pub(super) fn begin_contingency_inspection(&mut self, actor: &str, source_id: &str, target_id: &str) -> EngineResult<()> {
+        let target = self.instance(target_id)?;
+        let name = self.def(target)?.name.clone();
+        let cards = [json!({"id": target.id, "key": target.secret_key, "generation": target.entry_generation})];
+        self.begin_support_inspection(actor, source_id, &cards, &[name])
+    }
+
+    // ts: Engine.beginCardInspection, contingencies shown in the "support" zone
+    pub(super) fn begin_support_inspection(
+        &mut self, actor: &str, source_id: &str, cards: &[Value], names: &[String],
+    ) -> EngineResult<()> {
         if let Some(play) = self.state.event_plays.iter_mut().rev()
             .find(|play| play.source_instance_id.as_deref() == Some(source_id))
         {
             play.irreversible_reason = Some("Private information cannot be unrevealed (REV03).".to_owned());
         }
-        let target = self.instance(target_id)?;
-        let name = self.def(target)?.name.clone();
-        let cards = vec![json!({"id": target.id, "key": target.secret_key, "generation": target.entry_generation})];
-        self.log("chooser", &format!("Shown cards: {name}."), Some(actor))?;
-        self.prompt_support_inspection_review(actor, source_id, &cards, 0, None)
+        self.log("chooser", &format!("Shown cards: {}.", names.join(", ")), Some(actor))?;
+        self.prompt_support_inspection_review(actor, source_id, cards, 0, None)
     }
 
     // ts: Engine.promptHandInspection, zone "support" with no follow-up
@@ -1934,7 +1941,7 @@ fields
         let (source_id, target_id) = (source.id.clone(), target.id.clone());
         self.commit_hidden_card_action(actor, &source_id, influence_cost)?;
         self.log("public", &format!("{} guesses {title}.", self.name(actor)), None)?;
-        self.begin_support_inspection(actor, &source_id, &target_id)?;
+        self.begin_contingency_inspection(actor, &source_id, &target_id)?;
         if let Some(pending) = self.state.pending.as_mut() {
             pending.resume.insert("inspectionNext".to_owned(), next)?;
         }
