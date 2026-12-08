@@ -1306,7 +1306,7 @@ impl Engine {
 
     // ts: Engine.martialLawRecord
     /// The card's latest martial-law action that still holds, or `record` when it is one.
-    fn martial_law_record<'a>(
+    pub(super) fn martial_law_record<'a>(
         &'a self, card: &CardInstance, record: Option<&'a CardActionRecord>,
     ) -> EngineResult<Option<&'a CardActionRecord>> {
         let candidates: Vec<&CardActionRecord> = match record {

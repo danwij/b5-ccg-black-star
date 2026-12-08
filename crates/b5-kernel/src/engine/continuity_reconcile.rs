@@ -223,7 +223,33 @@ impl Engine {
         {
             return Ok(());
         }
-        Err(EngineError::Unsupported("reconcileMartialLaw"))
+        let seats: Vec<String> = self.state.factions.iter().map(|seat| seat.seat_id.clone()).collect();
+        for seat_id in seats {
+            let mut military = 0.0;
+            for card in super::helpers::controlled(&self.state.instances, &seat_id) {
+                let definition = self.def(card)?;
+                if definition.primary_type == crate::model::CardType::Fleet && self.martial_law_record(card, None)?.is_some() {
+                    military += self.reader().current_ability(card, &definition, crate::model::AbilityName::Military)?;
+                }
+            }
+            let desired = safe_integer((military / 7.0).floor(), "martial law")?;
+            let seat = faction(&self.state, &seat_id)?;
+            let previous = seat.martial_law_state.clone();
+            if previous.as_ref().map_or(desired == 0, |previous| previous.desired == desired) {
+                continue;
+            }
+            let before = seat.unrest;
+            let base = before + previous.map_or(0, |previous| previous.applied);
+            self.set_unrest(&seat_id, (base - desired) as f64, "", &seat_id)?;
+            let seat = self.faction_mut(&seat_id)?;
+            let unrest = seat.unrest;
+            seat.martial_law_state = (desired != 0).then(|| crate::model::FactionStateMartialLawState {
+                desired,
+                applied: desired.min((base - unrest).max(0)),
+            });
+            self.record_unrest_change(&seat_id, unrest - before)?;
+        }
+        Ok(())
     }
 
     // ts: Engine.reactionThomasGrants
