@@ -69,6 +69,7 @@ mod conscription;
 mod combat_events;
 mod conflict_initiation;
 mod continuity_reconcile;
+mod continuity_search;
 mod declare_admission;
 mod declare_card;
 mod declare_choices;

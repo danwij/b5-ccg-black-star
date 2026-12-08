@@ -1802,6 +1802,17 @@ impl Engine {
             self.apply_ops(actor, source_id, &[rule], &[])?;
             return self.refresh_continuity_applications();
         }
+        if matches!(kind, Some("incarnate" | "quadrant")) {
+            let kind = kind.unwrap_or_default();
+            return self.continuity_ordered_search(actor, source_id, kind, kind == "quadrant");
+        }
+        if kind == Some("legacy") {
+            if let Some(target) = targets.first().filter(|target| !target.is_empty()) {
+                let op = literal(json!({"op": "conflictStrength", "role": "support", "amount": 0}))?;
+                return self.apply_ops(actor, source_id, &[op], std::slice::from_ref(target));
+            }
+            return self.continuity_ordered_search(actor, source_id, "legacy", true);
+        }
         if kind != Some("legend") {
             return Err(EngineError::unsupported_named("applyContinuityCard: another kind", kind.unwrap_or("none")));
         }
@@ -1956,6 +1967,9 @@ impl Engine {
         }
         if kind == "carnage" {
             return self.answer_mass_carnage(actor, option, pending);
+        }
+        if kind == "search" {
+            return self.finish_continuity_search(actor, option, pending);
         }
         if matches!(kind, "priorities-cost" | "priorities-type" | "round-own" | "round-other" | "round-agree") {
             return self.finish_response_zone(actor, kind, option, pending);
