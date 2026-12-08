@@ -1675,7 +1675,7 @@ impl Engine {
         let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
         let generation = resume.get("generation").and_then(Value::as_i64);
         let after = resume.get("after").and_then(Value::as_str).unwrap_or_default().to_owned();
-        let found = self.valens_war_sources(Some(actor))?.iter().any(|id| *id == source_id)
+        let found = self.valens_war_sources(Some(actor))?.contains(&source_id)
             && self.state.instances.get(&source_id).is_some_and(|card| Some(card.entry_generation) == generation);
         if !found || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn) {
             return Err(EngineError::Rejected("That Valen's War opportunity changed.".to_owned()));
