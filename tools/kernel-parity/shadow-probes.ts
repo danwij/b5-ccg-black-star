@@ -1302,7 +1302,7 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "promptConflict", calls: () => [[]], mutates: true },
   // The whole Resolution flow, from any Action Round with a declared conflict. The Action Round
   // prompt is cleared first, as answering it would: with a prompt left, scoring stops early.
-  { method: "beginResolution", mutates: true, calls: engine => engine.state.phase === "action" && engine.state.status === "playing"
+  { method: "beginResolutionCleared", variantOf: "beginResolution", mutates: true, calls: engine => engine.state.phase === "action" && engine.state.status === "playing"
     && engine.state.conflicts.some(conflict => conflict.status === "initiated") ? [[]] : [],
     run: (copy: Engine) => { copy.state.pending = null; return internal(copy).beginResolution!(); } },
   // The same with every declared conflict forced to succeed or fail, which reaches the rewards and

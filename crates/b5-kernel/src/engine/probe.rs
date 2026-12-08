@@ -131,6 +131,7 @@ pub const METHODS: &[&str] = &[
     "beginReady",
     "beginReadyAction",
     "beginResolution",
+    "beginResolutionCleared",
     "beginResolutionForced",
     "beginResolutionRound",
     "beginSponsor",
@@ -2860,7 +2861,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             engine.replacement_influence_cost(arguments.card(0)?, arguments.card(1)?)?,
         )),
         // As answering the Action Round prompt would, the pending choice is cleared first.
-        "beginResolution" => mutate(engine, |copy| {
+        "beginResolution" => mutate(engine, Engine::begin_resolution),
+        "beginResolutionCleared" => mutate(engine, |copy| {
             copy.state.pending = None;
             copy.begin_resolution()
         }),
