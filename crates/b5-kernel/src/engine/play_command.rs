@@ -2373,14 +2373,10 @@ impl Engine {
         // requiredPurgeAmount(seat, mark, 1) is 1 without Fate Awaits (which stops), so the
         // purgeFactionMark payment and purgeTargetEffectsLegal clauses always pass.
         for op in &event.ops {
-            match op {
-                EffectOp::Object49(op)
-                    if !set(op.up_to) && op.who == Some(crate::model::ActorOrTarget::Target) =>
-                {
-                    self.fate_awaits_guard()?;
-                }
-                EffectOp::Object45(op) if !set(op.up_to) => self.fate_awaits_guard()?,
-                _ => {}
+            let purges_target_faction_mark = matches!(op, EffectOp::Object49(op)
+                if !set(op.up_to) && op.who == Some(crate::model::ActorOrTarget::Target));
+            if purges_target_faction_mark || matches!(op, EffectOp::Object45(op) if !set(op.up_to)) {
+                self.fate_awaits_guard()?;
             }
         }
         if event.ops.iter().any(|op| op.op() == "purgeChosenMarkFromTarget")
