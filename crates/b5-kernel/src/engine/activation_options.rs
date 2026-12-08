@@ -3322,11 +3322,6 @@ impl Engine {
         {
             return Ok(false);
         }
-        if lochley_support(ability)
-            && self.conflict_by_id(target_id).is_some_and(|conflict| conflict.multi_side)
-        {
-            return Err(EngineError::Unsupported("activate: a multilateral Babylon support choice"));
-        }
         if flag(ability.target_other_player_conflict)
             && !self.conflict_by_id(target_id).is_some_and(|conflict| {
                 conflict.status == ConflictStateStatus::Initiated

@@ -2490,6 +2490,40 @@ fields
         if super::activation_options::psi_spies_inspection(activated) {
             return self.prompt_contingency_teep_cost(actor, instance_id, target_id);
         }
+        if (activated.require_influence_reward_race.is_some() || flag(activated.babylon_support))
+            && let Some(target) = target_id
+            && let Some(conflict) = self.state.conflicts.iter().find(|conflict| conflict.id == target)
+            && conflict.multi_side
+        {
+            let seats: Vec<String> = super::helpers::active_factions(&self.state).map(|f| f.seat_id.clone()).collect();
+            let Some(strength) = strength else {
+                let name = self.def(self.instance(instance_id)?)?.name.clone();
+                let mut options = Vec::new();
+                for id in &seats {
+                    options.push(json!({"id": id, "conflictId": conflict.id, "label": self.support_side_label(conflict, actor, id)?}));
+                }
+                let mut resume = Map::new();
+                resume.insert("flow".to_owned(), json!("activate-group-support-side"));
+                resume.insert("instanceId".to_owned(), json!(instance_id));
+                resume.insert("generation".to_owned(), json!(self.instance(instance_id)?.entry_generation));
+                resume.insert("targetId".to_owned(), json!(target));
+                if let Some(choice) = activated.choice_id.as_deref() {
+                    resume.insert("choiceId".to_owned(), json!(choice));
+                }
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": format!("Choose which side {name} supports in {}.", self.conflict_title(conflict, actor)?),
+                    "publicPrompt": format!("{} is choosing which side {name} supports in {}.",
+                        self.name(actor), self.conflict_short_name(conflict, actor)?),
+                    "options": options, "min": 1, "max": 1,
+                }), resume)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if !strength.side_seat.as_ref().is_some_and(|side| !side.is_empty() && seats.contains(side)) {
+                return rejected("Choose an active conflict side.");
+            }
+        }
         // ts: Engine.beginHiddenCardAction, return-contingency
         if super::activation_options::refa_return_contingency(activated) {
             let target = target_id.ok_or_else(|| EngineError::Rejected("That hidden-card action is not legal.".to_owned()))?.to_owned();
@@ -3844,13 +3878,21 @@ fields
         if super::activation_options::lochley_support(activated) {
             let conflict = self.state.conflicts.iter().find(|conflict| Some(conflict.id.as_str()) == target_id)
                 .ok_or_else(|| EngineError::Rejected("Choose an initiated conflict.".to_owned()))?;
-            guard(conflict.multi_side, "activate: a multilateral Babylon support choice")?;
             let amount = super::helpers::safe_integer(
                 self.effective_babylon_influence()?.0, "Lochley's Babylon support strength",
             )?;
-            let op = serde_json::from_value(json!({
-                "op": "conflictStrength", "role": "support", "sideSeat": conflict.initiator_seat, "amount": amount,
-            })).map_err(|error| EngineError::Unrepresentable(format!("a Babylon support op: {error}")))?;
+            // `sideSeat: conflict.multiSide ? strengthChoice?.sideSeat : conflict.initiatorSeat`
+            let side = if conflict.multi_side {
+                strength.and_then(|choice| choice.side_seat.clone())
+            } else {
+                Some(conflict.initiator_seat.clone())
+            };
+            let mut op = json!({"op": "conflictStrength", "role": "support", "amount": amount});
+            if let Some(side) = side {
+                op["sideSeat"] = json!(side);
+            }
+            let op = serde_json::from_value(op)
+                .map_err(|error| EngineError::Unrepresentable(format!("a Babylon support op: {error}")))?;
             let conflict_ids = [conflict.id.clone()];
             self.apply_ops(actor, instance_id, &[op], &conflict_ids)?;
         }
@@ -4116,12 +4158,14 @@ fields
         {
             let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == target)
                 .ok_or(EngineError::Invariant("a supported conflict is missing"))?;
-            if conflict.multi_side {
-                return Err(EngineError::Unsupported("fixedRewardSupport: a multi-side conflict"));
-            }
+            let side = if conflict.multi_side {
+                strength.and_then(|choice| choice.side_seat.clone()).unwrap_or_else(|| actor.to_owned())
+            } else {
+                conflict.initiator_seat.clone()
+            };
             let amount = super::helpers::safe_integer(amount.0, "reward support")?;
             let op = super::helpers::literal(json!({
-                "op": "conflictStrength", "role": "support", "sideSeat": conflict.initiator_seat, "amount": amount,
+                "op": "conflictStrength", "role": "support", "sideSeat": side, "amount": amount,
             }))?;
             self.apply_ops(actor, instance_id, &[op], &[target.to_owned()])?;
         }

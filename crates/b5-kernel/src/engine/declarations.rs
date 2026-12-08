@@ -2305,6 +2305,7 @@ impl Engine {
                     | "location-damage-restore"
                     | "activated-restoration"
                     | "activated-conflict-strength"
+                    | "activate-group-support-side"
                     | "activate-own-tension-race"
                     | "signed-delta"
                     | "free-draw-count"
@@ -2960,6 +2961,9 @@ impl Engine {
                 return self.answer_event_signed_amount(actor, pending, &option);
             }
             return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", flow.unwrap_or("none")));
+        }
+        if flow == Some("activate-group-support-side") {
+            return self.finish_group_support_side(actor, &option, pending);
         }
         if flow == Some("activated-conflict-strength") {
             return self.finish_conflict_strength(actor, &option, pending);
