@@ -251,11 +251,15 @@ impl Engine {
             Some(StrengthChoice {
                 role: SupportOrOppose::Oppose,
                 side_seat: None,
+                ability: None,
+                recycle_id: None,
             })
         } else {
             Some(StrengthChoice {
                 role: SupportOrOppose::Support,
                 side_seat: Some(option.get(8..).unwrap_or_default().to_owned()),
+                ability: None,
+                recycle_id: None,
             })
         };
         let choices = PlayChoices {
@@ -750,6 +754,8 @@ impl Engine {
         card: &CardInstance,
         amount: &crate::model::EventBehaviorConflictStrengthAmount,
         variable_amount: Option<f64>,
+        rotation_cost_id: Option<&str>,
+        ability: Option<&str>,
     ) -> EngineResult<f64> {
         let amount = serde_json::to_value(amount)
             .map_err(|error| EngineError::Unrepresentable(format!("a strength: {error}")))?;
@@ -758,7 +764,20 @@ impl Engine {
             Some("paid-half") => (variable_amount.unwrap_or(0.0) / 2.0).floor(),
             Some("techno-mages") => 3.0 * self.techno_mage_count(actor)?,
             Some("rotated-ability") => {
-                return Err(EngineError::Unsupported("eventStrengthAmount: an ability"));
+                let card = rotation_cost_id.and_then(|id| self.state.instances.get(id));
+                let ability = match ability {
+                    Some("diplomacy") => Some(crate::model::AbilityName::Diplomacy),
+                    Some("intrigue") => Some(crate::model::AbilityName::Intrigue),
+                    Some("leadership") => Some(crate::model::AbilityName::Leadership),
+                    Some("half-psi") => Some(crate::model::AbilityName::Psi),
+                    _ => None,
+                };
+                let (Some(card), Some(name)) = (card, ability) else {
+                    return Err(EngineError::Rejected("Choose an ability for the applied opposition.".to_owned()));
+                };
+                let definition = self.def(card)?;
+                let value = self.reader().current_ability(card, &definition, name)?;
+                if name == crate::model::AbilityName::Psi { (value / 2.0).ceil() } else { value }
             }
             _ => amount.as_f64().unwrap_or(0.0),
         })

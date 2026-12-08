@@ -1847,6 +1847,8 @@ impl Engine {
                     | "wush-purge"
                     | "event-strength-choice"
                     | "event-rotation-cost"
+                    | "solo-flight-ability"
+                    | "solo-flight-recycle"
                     | "player-intervention-prevent"
                     | "player-intervention-discard"
                     | "combat-history-choice"
@@ -2575,6 +2577,9 @@ impl Engine {
             }
             Some("event-strength-choice" | "event-rotation-cost") => {
                 return self.finish_event_strength_choice(actor, &option, pending);
+            }
+            Some("solo-flight-ability" | "solo-flight-recycle") => {
+                return self.finish_solo_flight_choice(actor, &option, pending);
             }
             Some("player-intervention-prevent") => {
                 return self.finish_intervention_prevent(actor, &option, pending);
