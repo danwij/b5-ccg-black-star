@@ -419,10 +419,8 @@ impl Engine {
         if self.corporate_protection(&entry.seat_id, gate.race_wide == Some(true))? {
             return Ok(false);
         }
-        if partial.behavior_id == "conflict.expelled" {
-            if self.expulsion_protected(&entry.seat_id)? {
-                return Ok(false);
-            }
+        if partial.behavior_id == "conflict.expelled" && self.expulsion_protected(&entry.seat_id)? {
+            return Ok(false);
         }
         if !self.targeted_mark_requirement_met(
             actor,

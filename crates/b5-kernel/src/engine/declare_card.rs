@@ -2350,7 +2350,7 @@ impl Engine {
     fn prompt_densha_reveal(&mut self, actor: &str, partial: Map<String, Value>, wanted: &str) -> EngineResult<()> {
         let candidates = self.densha_reveal_candidates(actor, wanted)?;
         match candidates.as_slice() {
-            [] => rejected(&format!("Reveal a hand character with {wanted} whom you could play.")),
+            [] => rejected(format!("Reveal a hand character with {wanted} whom you could play.")),
             [only] => self.declare_with_densha_reveal(actor, &partial, only),
             _ => {
                 let mut options = Vec::new();

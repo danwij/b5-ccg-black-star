@@ -357,10 +357,12 @@ impl Engine {
                     ..super::CommandContext::default()
                 };
                 self.context.replaying_command = context.replaying_command;
-                let staged = match &error {
-                    EngineError::Warned(warning) => self.stage_monitored_warning(warning),
-                    EngineError::Refused(refusal) => self.offer_corporation_refusal(refusal),
-                    _ => Ok(()),
+                let staged = if let EngineError::Warned(warning) = &error {
+                    self.stage_monitored_warning(warning)
+                } else if let EngineError::Refused(refusal) = &error {
+                    self.offer_corporation_refusal(refusal)
+                } else {
+                    Ok(())
                 };
                 self.context.replaying_command = None;
                 staged.and_then(|()| self.succeed(command))
