@@ -559,4 +559,44 @@ impl Engine {
         let seat = self.name(actor);
         self.log("public", &format!("{seat} brings {name} into support."), None)
     }
+
+    // ts: Engine.applyRecoveryService, kind "starfire"
+    pub(super) fn apply_starfire(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let reward = self.context.conflict_reward_context_id.as_deref();
+        let conflict = match self.state.conflicts.iter().find(|entry| Some(entry.id.as_str()) == reward) {
+            Some(conflict) => Some(conflict),
+            None => self.current_resolving()?,
+        };
+        let Some(conflict) = conflict else {
+            return Ok(());
+        };
+        let won = conflict.won == Some(true);
+        let Some(target) = self.live_conflict_card_target(conflict) else {
+            return Ok(());
+        };
+        let target_id = target.id.clone();
+        if !won {
+            return self.remove_instance(&target_id, ZoneName::Removed);
+        }
+        let definition = self.def(target)?;
+        let printed = &definition.printed_abilities;
+        let highest = [printed.diplomacy, printed.intrigue, printed.military, printed.psi, printed.leadership]
+            .into_iter()
+            .map(|value| value.unwrap_or(0))
+            .fold(0, i64::max) as f64;
+        for ability in [AbilityName::Diplomacy, AbilityName::Intrigue, AbilityName::Psi, AbilityName::Leadership] {
+            let target = self.instance(&target_id)?;
+            let definition = self.def(target)?;
+            let amount = (highest - self.reader().pre_damage_ability(target, &definition, ability, &[])?).max(0.0);
+            if amount != 0.0 && !amount.is_nan() {
+                let amount = safe_integer(amount, "a Starfire ability raise")?;
+                let op = super::helpers::literal(json!({
+                    "op": "continuousAbility", "ability": ability, "amount": amount,
+                    "until": "permanent", "createsPsi": ability == AbilityName::Psi,
+                }))?;
+                self.apply_ops(actor, source_id, &[op], std::slice::from_ref(&target_id))?;
+            }
+        }
+        Ok(())
+    }
 }

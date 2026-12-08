@@ -2329,6 +2329,8 @@ impl Engine {
                             || kind == "grantTrait"
                             || kind == "temporaryMark"
                             || kind == "neutralizeAttackerIfReady"
+                            || (kind == "recoveryService"
+                                && matches!(value.get("kind").and_then(Value::as_str), Some("starfire" | "oblivion")))
                             || kind == "freeTrade"
                             || kind == "replaceLimited"
                             || kind == "takeConflictTargetFromDiscardToSupportIfMarginGeCost"
@@ -5058,6 +5060,9 @@ impl Engine {
             "convertConflict" => self.convert_conflict(actor, source_id, op),
             "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("oblivion") => {
                 self.begin_oblivion(actor, source_id)
+            }
+            "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("starfire") => {
+                self.apply_starfire(actor, source_id)
             }
             "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("reprisal") => {
                 self.apply_reprisal(actor, source_id, targets)
