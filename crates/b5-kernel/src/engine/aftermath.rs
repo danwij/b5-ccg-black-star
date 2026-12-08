@@ -1803,18 +1803,34 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.omenAdvanceAftermath
+    fn omen_advance_aftermath(&mut self) -> EngineResult<bool> {
+        while let Some(queue) = self.state.omen_inevitable.as_mut()
+            && let Some(last) = queue.last_mut()
+        {
+            if last.stage == crate::model::WaitingOrPlaying::Waiting {
+                last.stage = crate::model::WaitingOrPlaying::Playing;
+                let (actor, conflict, selected) = (last.actor.clone(), last.conflict_id.clone(), last.selected_id.clone());
+                self.state.resolving_conflict_id = Some(conflict);
+                self.state.pending = None;
+                self.resolve_aftermath(&actor, &format!("aftermath:{selected}"))?;
+                return Ok(true);
+            }
+            let actor = last.actor.clone();
+            queue.pop();
+            self.shuffle_owned_deck(&actor, "inevitable-destiny")?;
+        }
+        Ok(false)
+    }
+
     // ts: Engine.advanceAftermathRound
     pub(crate) fn advance_aftermath_round(&mut self) -> EngineResult<()> {
         if self.combat_search_advance_aftermath()? {
             return Ok(());
         }
-        guard(
-            self.state
-                .omen_inevitable
-                .as_ref()
-                .is_some_and(|queue| !queue.is_empty()),
-            "omenAdvanceAftermath",
-        )?;
+        if self.omen_advance_aftermath()? {
+            return Ok(());
+        }
         for card in self.state.instances.values_mut() {
             card.shadow_play = None;
             card.vorlon_play = None;
