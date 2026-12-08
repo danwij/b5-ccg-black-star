@@ -414,10 +414,10 @@ impl Engine {
             return rejected("This event has no legal current use.");
         }
         guard(event.entry_promotion_event.is_some(), "entryPromotionPrepareEvent")?;
-        if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism) {
-            if card.event_treatment_targets.is_none() {
-                return self.prompt_schism(actor, instance_id);
-            }
+        if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism)
+            && card.event_treatment_targets.is_none()
+        {
+            return self.prompt_schism(actor, instance_id);
         }
         guard(
             event.recovery_service.is_some() && card.event_mode.as_deref() == Some("damage"),
@@ -1006,10 +1006,10 @@ impl Engine {
             return Ok(None);
         }
         let card = self.instance(card_id)?;
-        if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism) {
-            if !self.schism_selection_legal(actor, card.event_treatment_targets.as_deref().unwrap_or(&[]))? {
-                return rejected("The Schism selection changed.");
-            }
+        if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism)
+            && !self.schism_selection_legal(actor, card.event_treatment_targets.as_deref().unwrap_or(&[]))?
+        {
+            return rejected("The Schism selection changed.");
         }
         guard(card.copied_application.is_some(), "finishPlay: a copied event")?;
         guard(

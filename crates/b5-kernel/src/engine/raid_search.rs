@@ -268,7 +268,7 @@ impl Engine {
         let rotate = literal(json!({"op": "rotateTargetIfReady", "record": true}))?;
         let target = [location.to_owned()];
         self.apply_ops(actor, source, &[rotate], &target)?;
-        for n in 1..=margin.max(0) / 5 {
+        for n in 1..=margin.max(0).div_euclid(5) {
             let skip = format!("ready-skip-{}", self.state.next_serial);
             self.state.next_serial += 1;
             let turn = self.state.turn + n;

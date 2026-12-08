@@ -2368,10 +2368,9 @@ impl Engine {
             && !blanked
             && !truthy(conflict.search_outcome_done)
             && self.printed_conflict_is(id, |c| c.search_outcome.is_some())?
+            && self.begin_search_outcome(id)?
         {
-            if self.begin_search_outcome(id)? {
-                return Ok(true);
-            }
+            return Ok(true);
         }
         if self.prompt_civic_counterpart(id)? {
             return Ok(true);

@@ -1534,9 +1534,9 @@ impl Engine {
             let generation = host_card.entry_generation;
             let mut control = json!({"hostGeneration": generation});
             if margin >= 5 {
-                let duration = margin / 5 + self.mark_total(host_card, crate::model::MarkName::Doom)? as i64;
-                control["startTurn"] = json!(next_turn);
-                control["readyUntil"] = json!(self.state.turn + duration);
+                let doom = safe_integer(self.mark_total(host_card, crate::model::MarkName::Doom)?, "Walkabout's Doom")?;
+                let duration = margin.div_euclid(5) + doom;
+                control = json!({"hostGeneration": generation, "startTurn": next_turn, "readyUntil": self.state.turn + duration});
                 self.instance_mut(card_id)?.aftermath_control = Some(Box::new(literal(control)?));
                 self.instance_mut(card_id)?.discard_at_end_of_turn_number = Some(Some(self.state.turn + duration));
             } else {
@@ -1548,7 +1548,7 @@ impl Engine {
         if truthy(effect.led_astray) {
             let card = self.instance_mut(card_id)?;
             card.effect_counters.get_or_insert_default().insert("ledAstrayStart".to_owned(), next_turn)?;
-            card.discard_at_end_of_turn_number = Some(Some(next_turn + margin.max(0) / 5));
+            card.discard_at_end_of_turn_number = Some(Some(next_turn + margin.max(0).div_euclid(5)));
         }
         if truthy(effect.disrupt_host_faction_agenda) {
             self.instance_mut(card_id)?.discard_at_end_of_turn_number = Some(Some(next_turn));
