@@ -586,11 +586,9 @@ impl Engine {
             option.starts_with("cancel-neutrality:"),
             "finishDiscard: cancel neutrality",
         )?;
-        // Rules bug 2: once this is ported, the case "after surrender by the first player" checks the fix.
-        guard(
-            option.starts_with("surrender:"),
-            "applyUnconditionalSurrender",
-        )?;
+        if let Some(recipient) = option.strip_prefix("surrender:") {
+            return self.apply_unconditional_surrender(actor, recipient, true);
+        }
         self.with_discard_batch(|engine| {
             for entry in option_ids {
                 let Some(id) = entry.strip_prefix("discard:") else {

@@ -10,6 +10,20 @@ use crate::model::{AbilityName, CardInstanceReadySkips, CardType, ConflictState,
 use serde_json::{Value, json};
 
 impl Engine {
+    // ts: Engine.cosmicCoupTarget
+    pub(crate) fn cosmic_coup_target(&self, id: &str) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        let target = self.state.factions.iter()
+            .find(|seat| Some(&seat.seat_id) == conflict.target_faction_seat.as_ref() && !seat.eliminated);
+        Ok(match target {
+            Some(target) => {
+                self.war_enemy_seats(&conflict.initiator_seat).contains(&target.seat_id.as_str())
+                    && self.reader().effective_influence_rating(target)? <= 5.0
+            }
+            None => false,
+        })
+    }
+
     fn cosmic_op(&mut self, actor: &str, source: &str, op: Value, targets: &[String]) -> EngineResult<()> {
         let op = literal(op)?;
         self.apply_ops(actor, source, &[op], targets)
@@ -143,19 +157,11 @@ impl Engine {
                 Ok(())
             }
             "coup" => {
-                // ts: Engine.cosmicCoupTarget
-                let conflict = self.conflict(&id)?;
-                let target = self.state.factions.iter()
-                    .find(|seat| Some(&seat.seat_id) == conflict.target_faction_seat.as_ref() && !seat.eliminated);
-                let due = match target {
-                    Some(target) => {
-                        self.war_enemy_seats(&actor).contains(&target.seat_id.as_str())
-                            && self.reader().effective_influence_rating(target)? <= 5.0
-                    }
-                    None => false,
-                };
+                let due = self.cosmic_coup_target(&id)?;
                 if due {
-                    return Err(EngineError::Unsupported("applyUnconditionalSurrender"));
+                    let target = self.conflict(&id)?.target_faction_seat.clone()
+                        .ok_or(EngineError::Invariant("a coup target"))?;
+                    self.apply_unconditional_surrender(&target, &actor, false)?;
                 }
                 Ok(())
             }

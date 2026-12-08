@@ -788,15 +788,14 @@ impl Engine {
         cost: f64,
         card_id: &str,
     ) -> EngineResult<()> {
-        if spec.cosmic_outcome == Some(crate::model::ConflictBehaviorCosmicOutcome::Coup) {
-            return unsupported("cosmicCoupTarget");
-        }
+        let coup_fails = spec.cosmic_outcome == Some(crate::model::ConflictBehaviorCosmicOutcome::Coup)
+            && !self.cosmic_coup_target(id)?;
         let initiator = self.conflict(id)?.initiator_seat.clone();
         let seat = faction(&self.state, &initiator)?;
         let ordinary_before = seat.applied_influence;
         let temporary_before = seat.temporary_influence;
         self.conflict_mut(id)?.initiation_text_cost_paid = Some(true);
-        if self
+        if coup_fails || self
             .pay_influence_outside_actions(&initiator, cost)?
             .is_some()
         {

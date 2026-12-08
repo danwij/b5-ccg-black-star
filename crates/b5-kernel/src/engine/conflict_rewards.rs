@@ -6402,6 +6402,11 @@ impl Engine {
         self.gain_under_policies_with_printing(seat, amount, conflict_id, source_id, false)
     }
 
+    // ts: Engine.gainUnderPolicies with rulesGain: a rules gain has no source.
+    pub(crate) fn gain_under_rules(&mut self, seat: &str, amount: f64, conflict_id: Option<&str>) -> EngineResult<()> {
+        self.gain_under_policies_inner(seat, amount, conflict_id, None, false, true)
+    }
+
     pub(super) fn gain_printed_settlement_reward(&mut self, seat: &str, id: &str) -> EngineResult<()> {
         self.gain_under_policies_with_printing(seat, 1.0, Some(id), None, true)
     }
@@ -6414,7 +6419,22 @@ impl Engine {
         source_id: Option<&str>,
         printed_reward: bool,
     ) -> EngineResult<()> {
-        let source_id = source_id.map(str::to_owned).or_else(|| {
+        self.gain_under_policies_inner(seat, amount, conflict_id, source_id, printed_reward, false)
+    }
+
+    fn gain_under_policies_inner(
+        &mut self,
+        seat: &str,
+        amount: f64,
+        conflict_id: Option<&str>,
+        source_id: Option<&str>,
+        printed_reward: bool,
+        rules_gain: bool,
+    ) -> EngineResult<()> {
+        let source_id = source_id.map(str::to_owned).filter(|_| !rules_gain).or_else(|| {
+            if rules_gain {
+                return None;
+            }
             conflict_id.and_then(|id| {
                 self.state
                     .conflicts
