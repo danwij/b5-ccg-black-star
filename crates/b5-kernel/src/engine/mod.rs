@@ -42,6 +42,7 @@ mod card_payment;
 mod character_retrieval;
 mod card_target_ops;
 mod casualty_aftermath;
+mod settlement;
 mod casualty_probes;
 mod command;
 mod command_damage;

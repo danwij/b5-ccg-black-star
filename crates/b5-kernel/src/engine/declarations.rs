@@ -1733,6 +1733,7 @@ impl Engine {
                     | "accommodation-reward"
                     | "zathras-replacement-return"
                     | "casualty-aftermath"
+                    | "aftermath-settlement"
                     | "casualty-selection"
                     | "host-tool-elder-loss"
                     | "target"
@@ -2535,6 +2536,9 @@ impl Engine {
         }
         if flow == Some("aftermath-recovery") {
             return self.finish_aftermath_discard_recovery(actor, pending, option_ids);
+        }
+        if flow == Some("aftermath-settlement") {
+            return self.finish_settlement_choice(pending, option_ids);
         }
         if flow == Some("casualty-aftermath") {
             return self.finish_casualty_aftermath_choice(actor, option_ids, pending);

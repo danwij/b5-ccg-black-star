@@ -90,7 +90,7 @@ impl Engine {
     }
 
     // ts: Engine.settlementParticipant
-    fn settlement_participant(&self, card: &CardInstance, conflict: &ConflictState) -> bool {
+    pub(super) fn settlement_participant(&self, card: &CardInstance, conflict: &ConflictState) -> bool {
         conflict.commitments.iter().any(|c| {
             c.instance_id == card.id
                 && c.entry_generation
@@ -120,7 +120,7 @@ impl Engine {
     }
 
     // ts: Engine.settlementPayers
-    fn settlement_payers(&self, actor: &str, kind: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn settlement_payers(&self, actor: &str, kind: &str) -> EngineResult<Vec<&CardInstance>> {
         let word = match kind {
             "front-page" => "Media",
             "techno-virus" | "incantation" => "Techno-mage",
@@ -441,7 +441,12 @@ impl Engine {
         }
         if let Some(settlement) = &effect.settlement {
             let settlement = text(settlement)?;
-            guard(settlement == "front-page", "aftermathTargets: a settlement")?;
+            if settlement == "front-page" {
+                let target_seat = self.target_seat(&[id], actor);
+                if self.faction_mark_total(faction(&self.state, &target_seat)?, MarkName::Conspiracy)? < 1.0 {
+                    return Ok(false);
+                }
+            }
             if settlement == "rivalry" {
                 let cards = self.settlement_entries(actor, &settlement, conflict, &[id.to_owned()])?;
                 if cards.len() < 2 || !cards.iter().any(|card| self.settlement_participant(card, conflict)) {
