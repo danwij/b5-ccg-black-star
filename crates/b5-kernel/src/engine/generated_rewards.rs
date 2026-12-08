@@ -7,7 +7,7 @@ use super::{
     helpers::{active_factions, faction, literal},
 };
 use crate::model::{
-    ConflictBehaviorConditionConflict, ConflictStateServiceGoal, ConflictStateStatus, ContinuityCardPolicy, OngoingCardPolicy, ZoneName,
+    AbilityName, ConflictBehaviorConditionConflict, ConflictStateServiceGoal, ConflictStateStatus, ContinuityCardPolicy, OngoingCardPolicy, ZoneName,
 };
 use serde_json::{Value, json};
 
@@ -42,8 +42,10 @@ impl Engine {
                 self.generated_ops(id, &actor, &source, json!({"op": "grantPawn"}), &[])?;
             }
         }
-        if !blanked && rule.continuity_policy == Some(ContinuityCardPolicy::ColonyConflict) && self.take_service_outcome(id)? {
-            return Err(EngineError::Unsupported("politicsOperation: colony-conflict"));
+        if !blanked && rule.continuity_policy == Some(ContinuityCardPolicy::ColonyConflict) && self.take_service_outcome(id)?
+            && (entry.is_some() || ambassador.is_some())
+        {
+            self.with_conflict_benefit(id, |engine| engine.politics_colony_conflict(&actor))?;
         }
         if !blanked && rule.continuity_policy == Some(ContinuityCardPolicy::MeddleWin) && self.take_service_outcome(id)?
             && let Some(source) = entry.clone().or_else(|| ambassador.clone())
@@ -74,6 +76,98 @@ impl Engine {
             self.generated_ops(id, &actor, source, json!({"op": "joinUsMark"}), &[])?;
         }
         Ok(())
+    }
+
+    // ts: Engine.politicsOperation, the colony-conflict kind
+    fn politics_colony_conflict(&mut self, actor: &str) -> EngineResult<()> {
+        let Some(conflict) = self.current_resolving()? else {
+            return Ok(());
+        };
+        let Some(target) = conflict.target_location_id.as_deref().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(());
+        };
+        if !self.in_play(target) || conflict.target_location_generation != Some(target.entry_generation) {
+            return Ok(());
+        }
+        let definition = self.def(target)?;
+        let military = self.reader().current_ability(target, &definition, AbilityName::Military)?;
+        if ((conflict.support - conflict.opposition) as f64) < military {
+            return Ok(());
+        }
+        let capture = (target.politics_refuge.as_ref().map_or(0, Vec::len) as f64 + 1.0) * 5.0 >= military;
+        let (target, conflict) = (target.id.clone(), conflict.id.clone());
+        self.politics_grant_refuge(actor, &target, &conflict, capture)
+    }
+
+    // ts: Engine.politicsGrantRefuge
+    fn politics_grant_refuge(&mut self, actor: &str, target_id: &str, conflict_id: &str, capture: bool) -> EngineResult<()> {
+        let generation = self.instance(target_id)?.entry_generation;
+        let id = format!("refuge-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        self.instance_mut(target_id)?.politics_refuge.get_or_insert_default()
+            .push(crate::model::CardInstancePoliticsRefuge { id: id.clone() });
+        let mut receipt = json!({"id": id});
+        if capture {
+            let target = self.instance(target_id)?;
+            receipt["priorController"] = json!(target.controller_seat);
+            receipt["priorSuppressed"] = json!(target.suppressed);
+            receipt["priorCapturedFromSeat"] = json!(target.captured_from_seat);
+            receipt["priorCaptureMethod"] = json!(target.capture_method);
+            if let Some(permission) = &target.colony_text_permission {
+                receipt["priorPermission"] = json!(permission);
+            }
+            if target.controller_seat != actor {
+                let attached = self.attached_descendants(target_id)?;
+                let mut snapshots = Vec::new();
+                let mut hidden = false;
+                for card in &attached {
+                    let before = self.instance(card)?.clone();
+                    hidden |= before.face_down;
+                    snapshots.push((card.clone(), before));
+                }
+                if hidden
+                    && let Some(context) = self.context.conflict_reward_context_id.clone()
+                    && self.context.aftermath_play_context_id.is_none()
+                {
+                    self.mark_conflict_irreversible(&context, "Telepath Colony capture revealed discarded hidden attachments (REV03).");
+                }
+                let transfer = super::control_transfer::ControlTransfer {
+                    until_end_of_turn: false,
+                    capture: Some(crate::model::WarOrEffect::Effect),
+                    conflict: Some(conflict_id),
+                };
+                self.transfer_control(target_id, actor, &transfer)?;
+                let mut refs = Vec::new();
+                for (card, before) in snapshots {
+                    let after = self.instance(&card)?.entry_generation;
+                    refs.push(json!({"id": card, "before": before, "afterGeneration": after}));
+                }
+                receipt["attachments"] = Value::Array(refs);
+            } else {
+                let target = self.instance_mut(target_id)?;
+                target.location_control_revision = Some(target.location_control_revision.unwrap_or(0) + 1);
+            }
+            if let Some(revision) = self.instance(target_id)?.location_control_revision {
+                receipt["captureRevision"] = json!(revision);
+            }
+            if self.in_play(self.instance(target_id)?) {
+                let target = self.instance_mut(target_id)?;
+                target.colony_text_permission = Some(Box::new(crate::model::CardInstanceColonyTextPermission {
+                    generation: target.entry_generation, controller: actor.to_owned(),
+                }));
+                target.suppressed = false;
+            }
+        }
+        let source = self.conflict(conflict_id)?.generated_source.as_ref()
+            .and_then(|source| source.entry.as_ref()).map(|entry| entry.id.clone());
+        let mut record = json!({
+            "kind": "politicsRefuge", "seatId": actor, "amount": 1, "conflictId": conflict_id,
+            "targetInstanceId": target_id, "targetEntryGeneration": generation, "politicsRefuge": receipt,
+        });
+        if let Some(source) = source {
+            record["sourceInstanceId"] = json!(source);
+        }
+        self.record_benefit(record)
     }
 
     /// Whether the conflict's service outcome was still due; it is done afterwards.
