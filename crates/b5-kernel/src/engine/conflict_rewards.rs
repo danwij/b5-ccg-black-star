@@ -2330,7 +2330,7 @@ impl Engine {
                             || kind == "temporaryMark"
                             || kind == "neutralizeAttackerIfReady"
                             || (kind == "recoveryService"
-                                && matches!(value.get("kind").and_then(Value::as_str), Some("starfire" | "oblivion")))
+                                && matches!(value.get("kind").and_then(Value::as_str), Some("starfire" | "oblivion" | "reprisal" | "retribution")))
                             || kind == "freeTrade"
                             || kind == "replaceLimited"
                             || kind == "takeConflictTargetFromDiscardToSupportIfMarginGeCost"
