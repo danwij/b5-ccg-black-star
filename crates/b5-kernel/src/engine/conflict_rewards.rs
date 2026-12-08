@@ -102,7 +102,6 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "warDiplomacy" => "applyOps: warDiplomacy",
         "dealDamageEqualToWinMargin" => "applyOps: dealDamageEqualToWinMargin",
         "callVote" => "applyOps: callVote",
-        "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",
         _ => return EngineError::unsupported_named("applyOps: another reward op", op),
     })
 }
@@ -294,9 +293,10 @@ impl Engine {
         let card = self.instance(source)?;
         let wanted = op.get("trait").and_then(Value::as_str).unwrap_or_default();
         let count = op.get("count").and_then(Value::as_f64).unwrap_or(f64::NAN);
-        // `new RegExp("\b"+trait+"\b","i")` over the joined name and traits; a trait with a space spans them.
-        if wanted.contains(char::is_whitespace) || wanted.is_empty() {
-            return Err(EngineError::Unsupported("orderedDistinctTraitSearch: another search"));
+        // `new RegExp("\b"+trait+"\b","i")` over the joined name and traits; a trait may span two of them.
+        let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        if !wanted.starts_with(word) || !wanted.ends_with(word) || !wanted.chars().all(|c| word(c) || c == ' ') {
+            return Err(EngineError::Unsupported("orderedDistinctTraitSearch: a trait pattern that is not plain words"));
         }
         let source_generation = card.entry_generation;
         let trace = self.state.phase == PhaseName::Action && self.state.attack_context.is_none()
@@ -308,8 +308,11 @@ impl Engine {
             let definition = self.def(card)?;
             let kind = definition.primary_type;
             if kind == CardType::Event || types.contains(&kind)
-                || !std::iter::once(&definition.name).chain(definition.bold_traits.iter())
-                    .any(|text| contains_word_ignore_ascii_case(text, wanted))
+                || !contains_word_ignore_ascii_case(
+                    &std::iter::once(definition.name.as_str()).chain(definition.bold_traits.iter().map(String::as_str))
+                        .collect::<Vec<_>>().join(" "),
+                    wanted,
+                )
             {
                 continue;
             }
@@ -363,23 +366,6 @@ impl Engine {
             .iter_mut()
             .find(|conflict| conflict.id == id)
             .ok_or(EngineError::Invariant("a conflict is missing"))
-    }
-
-    /// Some in-play card's behavior satisfies `test`.
-    pub(crate) fn any_in_play(
-        &self,
-        test: impl Fn(&CardInstance, &Behavior) -> bool,
-    ) -> EngineResult<bool> {
-        for card in self.state.instances.values() {
-            if self.in_play(card)
-                && self
-                    .behavior(card)?
-                    .is_some_and(|behavior| test(card, &behavior))
-            {
-                return Ok(true);
-            }
-        }
-        Ok(false)
     }
 
     // ts: Engine.applyConflictCardRewards
@@ -1002,12 +988,6 @@ impl Engine {
                 inspection = rule.inspection_reward.filter(|_| verdict.is_none());
             }
         }
-        guard(
-            conflict.deck_inspection_reward.is_some()
-                && won
-                && conflict.behavior_id != "conflict.psi-corps-inspection",
-            "applyConflictCardRewards: a deck inspection",
-        )?;
         Ok((inspection, verdict))
     }
 
@@ -3309,27 +3289,9 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.applyApplicableOps, rotateTargetIfReady
-    /// Ordinary characters and Movekk's exact forced fleet rotation.
+    // ts: Engine.canRotateCard(card, actor, "effect")
     pub(super) fn can_effect_rotate_fleet(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
-        let foreign_isa = card.controller_seat != actor
-            && self.active_isa_members().iter().any(|member| member == actor);
-        if foreign_isa {
-            guard(self.any_in_play(|other, behavior| {
-                other.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
-                    && behavior.conflict.as_ref().is_some_and(|conflict| {
-                        conflict.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
-                    })
-            })?, "rotateTargetIfReady: Tyranny")?;
-        }
-        Ok(self.messiah_rotation_allowed(card)?
-            && !super::blanking::unstuck_placeholder(Some(card))
-            && !self.state.immediate_action_burst.as_ref().is_some_and(|burst| {
-                burst.blocked.iter().any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
-            })
-            && !self.as_effect_recipient(card, || {
-                self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotAct)
-            })?)
+        self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Effect)
     }
 
     fn rotate_target_if_ready(
@@ -3365,8 +3327,18 @@ impl Engine {
         self.record_benefit(record)
     }
 
+    // ts: Engine.ignoreFirstAttackPoints
+    pub(super) fn ignore_first_attack_points(&self, card: &CardInstance, amount: f64) -> EngineResult<f64> {
+        let ignored = if self.host_text_blanked(card)? {
+            0.0
+        } else {
+            self.behavior(card)?.and_then(|behavior| behavior.fleet.as_ref()?.ignore_attack_damage_points)
+                .map_or(0.0, |points| points.0)
+        };
+        Ok(0f64.max(amount - ignored))
+    }
+
     // ts: Engine.applyApplicableOps, dealDamage
-    /// Damage of an attack, which resistance reduces, is not translated.
     fn deal_effect_damage(
         &mut self,
         source_id: &str,
@@ -3374,15 +3346,17 @@ impl Engine {
         targets: &[String],
         amount: f64,
     ) -> EngineResult<()> {
-        guard(
-            truthy(op.get("attack").and_then(Value::as_bool)),
-            "dealDamage: an attack",
-        )?;
         let Some(card) = targets.first().and_then(|id| self.state.instances.get(id)) else {
             return Err(EngineError::Rejected("Damage needs a target.".to_owned()));
         };
         let id = card.id.clone();
-        let amount = if card.neutralized { 0.0 } else { amount };
+        let amount = if card.neutralized {
+            0.0
+        } else if truthy(op.get("attack").and_then(Value::as_bool)) {
+            self.ignore_first_attack_points(card, self.resist(card, amount, None, false, None, false)?)?
+        } else {
+            amount
+        };
         let before = card.normal_damage;
         self.add_damage_from(Some(source_id), &id, amount)?;
         let card = self.instance(&id)?;
@@ -3531,11 +3505,11 @@ impl Engine {
         if !self.in_play(target) {
             return Err(missing());
         }
-        guard(
-            js::truthy_str(target.stored_on_instance_id.as_deref()),
-            "promoteReversibly: a stored card",
-        )?;
-        let host = target.attached_to.clone();
+        let host = if js::truthy_str(target.attached_to.as_deref()) {
+            target.attached_to.clone()
+        } else {
+            target.stored_on_instance_id.clone().filter(|stored| !stored.is_empty())
+        };
         let zone = target.zone;
         let mut children = Vec::new();
         for child in self.attached_descendants(id)? {
@@ -4491,9 +4465,6 @@ impl Engine {
             }
             "damageAttackingParticipantCharactersBeforeExchange" => {
                 let amount = safe_integer(amount()?, "attack prelude amount")?;
-                guard(amount != 1 || !self.behavior(self.instance(source_id)?)?
-                    .is_some_and(|behavior| behavior.id == "enhancement.biased-reporting"),
-                    "damageAttackingParticipantCharactersBeforeExchange: another effect")?;
                 let card_action_id = self.ongoing_action_id(source_id)?;
                 let conflict_id = targets.first().ok_or_else(|| {
                     EngineError::Rejected("Choose an active conflict.".to_owned())
@@ -4563,8 +4534,7 @@ impl Engine {
                 for seat in active_factions(&self.state) {
                     let eligible = match eligibility {
                         Some("vorlon") => self.faction_mark_total(seat, MarkName::Vorlon)? > 0.0,
-                        Some("isa") => self.state.isa.exists && self.state.isa.members.contains(&seat.seat_id),
-                        _ => return Err(EngineError::Unsupported("scheduleFactionAllowances: eligibility")),
+                        _ => self.state.isa.exists && self.state.isa.members.contains(&seat.seat_id),
                     };
                     if eligible {
                         recipients.push(seat.seat_id.clone());
@@ -4697,7 +4667,7 @@ impl Engine {
                 }
                 Ok(())
             }
-            "snapshotAbilityPenalty" => self.snapshot_shelah_penalty(actor, source_id, op, targets),
+            "snapshotAbilityPenalty" => self.snapshot_ability_penalty(actor, source_id, op, targets),
             "continuousAbility" => self.add_continuous_ability(source_id, op, targets),
             "printedAbility" => self.change_printed_ability(source_id, op, targets),
             "discardTarget" => self.discard_effect_target(targets),
@@ -6323,7 +6293,7 @@ impl Engine {
         let target = conflict
             .target_faction_seat
             .clone()
-            .ok_or(EngineError::Unsupported(
+            .ok_or(EngineError::Invariant(
                 "councilOutcome: Expelled without a target faction",
             ))?;
         let actor = conflict.initiator_seat.clone();
@@ -7357,13 +7327,12 @@ impl Engine {
     ) -> EngineResult<()> {
         let turn = self.state.turn;
         let gaining = amount > 0.0;
-        guard(
-            gaining
-                && catalog
-                && conflict_id.is_none()
-                && !self.ongoing_sources(OngoingCardPolicy::Worth)?.is_empty(),
-            "gainInfluence: a table policy",
-        )?;
+        if gaining && conflict_id.is_none() && catalog
+            && self.reader().table_enhancements()?.iter()
+                .any(|(_, effect)| effect.ongoing_policy == Some(OngoingCardPolicy::Worth))
+        {
+            return Ok(());
+        }
         if gaining
             && self.state.turn_rules.iter().flatten().any(|rule| {
                 rule.kind == TurnRuleKind::InfluenceGainBan
@@ -7422,12 +7391,6 @@ impl Engine {
             }) {
                 return Ok(());
             }
-            guard(
-                self.state.conflict_policies.iter().flatten().any(|policy| {
-                    !matches!(policy.kind, crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
-                }),
-                "gainInfluence: conflict policies",
-            )?;
             let no_income = |engine: &Self, seat: &str| {
                 engine.state.turn_rules.iter().flatten().any(|rule| {
                     rule.kind == TurnRuleKind::NoConflictIncome
@@ -7481,18 +7444,29 @@ impl Engine {
                 .sum();
             amount = amount.min(js::max(0.0, 1.0 - gained as f64));
         }
-        guard(
-            amount > 0.0
-                && catalog
-                && conflict_id.is_some()
-                && !self
-                    .reader()
-                    .continuity_cards(ContinuityCardPolicy::Heavy)?
-                    .is_empty(),
-            "gainInfluence: Heavy",
-        )?;
         let whole = safe_integer(amount, "influenceRating")?;
         let serial = self.state.next_serial;
+        let qualifies_heavy = amount > 0.0 && conflict_id.is_some() && catalog && {
+            let entry = self.state.factions.iter().find(|entry| entry.seat_id == seat)
+                .ok_or(EngineError::Invariant("a seat is missing"))?;
+            self.power_of(entry)? >= 19.0
+        };
+        if qualifies_heavy {
+            let heavy: Vec<String> = self.reader().continuity_cards(ContinuityCardPolicy::Heavy)?.into_iter()
+                .filter(|source| source.effect_counters.as_ref()
+                    .and_then(|counters| counters.get("heavyActive")).copied() == Some(1))
+                .map(|source| source.id.clone())
+                .collect();
+            for id in heavy {
+                let source = self.instance_mut(&id)?;
+                let generation = JsNumber(source.entry_generation as f64);
+                source.continuity_heavy_exempt.get_or_insert_default().push(
+                    crate::model::CardInstanceContinuityHeavyExempt {
+                        seat: seat.to_owned(), generation, operation_id: Some(format!("op-{serial}")),
+                    },
+                );
+            }
+        }
         let entry = self
             .state
             .factions
@@ -7849,7 +7823,7 @@ impl Engine {
     }
 
     // ts: Engine.applyOps, the damagePerTargetDoomAndLostAftermath op
-    fn damage_per_doom_and_lost(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+    fn damage_per_doom_and_lost(&mut self, _actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let Some(target) = targets.first().and_then(|id| self.state.instances.get(id)) else {
             return Err(EngineError::Rejected("Choose a character.".to_owned()));
         };
@@ -7868,7 +7842,7 @@ impl Engine {
             }
         }
         let amount = self.mark_total(target, MarkName::Doom)? + lost;
-        self.recorded_effect_damage(actor, source_id, targets, &id, amount)
+        self.recorded_effect_damage(source_id, &id, amount)
     }
 
     // ts: Engine.applyOps, the recoverZathras op
@@ -8057,23 +8031,26 @@ impl Engine {
         for id in self.deck(actor) {
             let card = self.instance(&id)?;
             if self.matches_deck_search(card, filter)? {
-                if card.owner_seat != actor {
-                    return Err(EngineError::Unsupported("filteredDeckSearch: non-owned deck custody"));
-                }
-                matches.push((id.clone(), card.entry_generation, self.def(card)?.name.clone()));
+                let owned = card.owner_seat == actor;
+                matches.push((id.clone(), card.entry_generation, self.def(card)?.name.clone(), owned));
             }
         }
-        if op.get("selection").and_then(Value::as_str) == Some("first") || matches.is_empty() {
+        let first = op.get("selection").and_then(Value::as_str) == Some("first");
+        if !first && matches.iter().any(|(_, _, _, owned)| !owned) {
+            // finish_shadow_medallion_search (activation_ops.rs) still refuses a card it does not own.
+            return Err(EngineError::Unsupported("filteredDeckSearch: a chosen card in non-owned deck custody"));
+        }
+        if first || matches.is_empty() {
             let count = op.get("count").and_then(Value::as_u64).and_then(|n| usize::try_from(n).ok())
                 .ok_or(EngineError::Invariant("a search count is missing"))?;
             let selected: Vec<IdGeneration> = matches.iter().take(count)
-                .map(|(id, generation, _)| IdGeneration { id: id.clone(), generation: *generation })
+                .map(|(id, generation, ..)| IdGeneration { id: id.clone(), generation: *generation })
                 .collect();
+            let ids: Vec<String> = selected.iter().map(|entry| entry.id.clone()).collect();
             if op.get("reveal").and_then(Value::as_bool) == Some(true) && !selected.is_empty() {
-                let ids: Vec<String> = selected.iter().map(|entry| entry.id.clone()).collect();
                 self.reveal_filtered_search(actor, &ids)?;
             }
-            self.finish_recovery_deck_search(actor, &selected)?;
+            self.finish_search(actor, &ids.iter().map(String::as_str).collect::<Vec<_>>())?;
             if let Some(Value::Object(mut row)) = trace && !selected.is_empty() {
                 let mut cards = Vec::new();
                 for entry in &selected {
@@ -8089,9 +8066,9 @@ impl Engine {
             return Ok(());
         }
         let ids: Vec<&str> = matches.iter().map(|(id, ..)| id.as_str()).collect();
-        let options: Vec<Value> = matches.iter().map(|(id, _, name)| json!({"id": id, "label": name})).collect();
+        let options: Vec<Value> = matches.iter().map(|(id, _, name, _)| json!({"id": id, "label": name})).collect();
         let generations: serde_json::Map<String, Value> =
-            matches.iter().map(|(id, generation, _)| (id.clone(), json!(generation))).collect();
+            matches.iter().map(|(id, generation, ..)| (id.clone(), json!(generation))).collect();
         let mut resume = json!({"flow": "filtered-deck-search", "filter": filter, "generations": generations, "ids": ids});
         if let Some(fields) = resume.as_object_mut() {
             if let Some(trace) = trace {

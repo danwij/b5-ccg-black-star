@@ -32,19 +32,19 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
 
 fn field<'v>(op: &'v Value, name: &str) -> EngineResult<&'v Value> {
     op.get(name)
-        .ok_or(EngineError::Unsupported("applyOps: a missing op field"))
+        .ok_or(EngineError::Invariant("applyOps: a missing op field"))
 }
 
 fn text<'v>(op: &'v Value, name: &str) -> EngineResult<&'v str> {
     field(op, name)?
         .as_str()
-        .ok_or(EngineError::Unsupported("applyOps: an op field type"))
+        .ok_or(EngineError::Invariant("applyOps: an op field type"))
 }
 
 fn number(op: &Value, name: &str) -> EngineResult<f64> {
     field(op, name)?
         .as_f64()
-        .ok_or(EngineError::Unsupported("applyOps: an op field type"))
+        .ok_or(EngineError::Invariant("applyOps: an op field type"))
 }
 
 impl Engine {
@@ -244,7 +244,7 @@ impl Engine {
                 self.ignore_normal_damage_until_eot(source_id, targets)?;
             }
             "grantActionAttackResistance" => {
-                self.grant_black_omega_resistance(source_id, op, targets)?;
+                self.grant_action_attack_resistance(source_id, op, targets)?;
             }
             "grantHalfDamageWhenAttacked" => {
                 self.grant_half_damage_when_attacked(source_id, op, targets)?;
@@ -287,7 +287,7 @@ impl Engine {
             "takeOutsideIntoHand" => self.take_outside_into_hand(actor, targets)?,
             "dealSevereDamage" => {
                 let target = self.damage_target(targets, "Severe damage needs a target.")?;
-                self.severe_effect_damage(actor, source_id, targets, &target, number(op, "amount")?)?;
+                self.severe_effect_damage(source_id, &target, number(op, "amount")?)?;
             }
             "neutralizeWithSevereFromMarks" => {
                 let target = self.damage_target(targets, "Choose a character to neutralize.")?;
@@ -305,7 +305,7 @@ impl Engine {
                 let target = self.damage_target(targets, "Severe damage needs a target.")?;
                 let amount = self.mark_total(self.instance(&target)?, MarkName::Doom)?;
                 if amount > 0.0 {
-                    self.severe_effect_damage(actor, source_id, targets, &target, amount)?;
+                    self.severe_effect_damage(source_id, &target, amount)?;
                 }
             }
             "dealDamagePerOwnNonNeutralizedInnerCircle" => {
@@ -315,7 +315,7 @@ impl Engine {
                     .count();
                 if amount > 0 {
                     let amount = amount as f64;
-                    self.recorded_effect_damage(actor, source_id, targets, &target, amount)?;
+                    self.recorded_effect_damage(source_id, &target, amount)?;
                 }
             }
             "dealDamagePerTargetFactionDoomMarks" => {
@@ -323,17 +323,21 @@ impl Engine {
                 let seat = &self.instance(&target)?.controller_seat;
                 let amount = self.faction_mark_total(faction(&self.state, seat)?, MarkName::Doom)?;
                 if amount > 0.0 {
-                    self.recorded_effect_damage(actor, source_id, targets, &target, amount)?;
+                    self.recorded_effect_damage(source_id, &target, amount)?;
                 }
             }
             "dealDamageEqualToWinMargin" => {
                 let target = self.damage_target(targets, "Damage needs a target.")?;
                 let margin = self.effect_win_margin()?;
                 if margin > 0.0 {
-                    if op.get("attack").and_then(Value::as_bool) == Some(true) {
-                        return Err(EngineError::Unsupported("dealDamageEqualToWinMargin: attack damage"));
-                    }
-                    self.recorded_effect_damage(actor, source_id, targets, &target, margin)?;
+                    // Resistance is a read, so taking it before the reach checks changes nothing.
+                    let amount = if op.get("attack").and_then(Value::as_bool) == Some(true) {
+                        let card = self.instance(&target)?;
+                        self.ignore_first_attack_points(card, self.resist(card, margin, None, false, None, false)?)?
+                    } else {
+                        margin
+                    };
+                    self.recorded_effect_damage(source_id, &target, amount)?;
                 }
             }
             "returnConflictTargetToOwnerDeck" => {
@@ -362,9 +366,6 @@ impl Engine {
                     self.log("public", &format!("{name} cannot be blanked."), None)?;
                 } else {
                     let divisor = number(op, "perMargin")?;
-                    if divisor <= 0.0 || !divisor.is_finite() {
-                        return Err(EngineError::Unsupported("blankConflictTargetExtendedByMargin: invalid divisor"));
-                    }
                     let extra = safe_integer((self.effect_win_margin()? / divisor).floor(), "blanking duration")?;
                     let turn = self.state.turn + extra;
                     let card = self.instance_mut(&id)?;
@@ -375,7 +376,7 @@ impl Engine {
                 }
             }
             "damageParticipantFleets" => {
-                self.damage_participant_fleets(actor, source_id, targets, number(op, "amount")?)?;
+                self.damage_participant_fleets(source_id, number(op, "amount")?)?;
             }
             "damageInitiatorSupportingCharactersPerFailureMargin" => {
                 self.damage_for_failure(actor, source_id, targets, number(op, "per")?)?;
@@ -557,7 +558,7 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps grantActionAttackResistance
-    fn grant_black_omega_resistance(
+    fn grant_action_attack_resistance(
         &mut self, source_id: &str, op: &Value, targets: &[String],
     ) -> EngineResult<()> {
         let source = self.instance(source_id)?;
@@ -569,7 +570,7 @@ impl Engine {
         if affected.is_empty() {
             return Err(EngineError::Rejected("Resistance requires an eligible fleet.".to_owned()));
         }
-        let amount = number(op, "amount")? as i64;
+        let amount = safe_integer(number(op, "amount")?, "grantActionAttackResistance")?;
         for target in affected {
             if !self.grant_action_effect(source_id, &target, ActionGrantKind::Resistance, amount)? {
                 return Err(EngineError::Rejected("Resistance requires an accepted source action and target.".to_owned()));
@@ -615,40 +616,27 @@ impl Engine {
         Ok(())
     }
 
-    /// TypeScript skips a recipient the source or its effect scope does not reach; a skip is not
-    /// translated.
-    fn damage_recipient_reached(
-        &self,
-        actor: &str,
-        source_id: &str,
-        targets: &[String],
-        id: &str,
-    ) -> EngineResult<()> {
-        let source = self.instance(source_id)?;
-        let recipient = self.instance(id)?;
-        let seats: Vec<&str> = targets
-            .iter()
-            .filter_map(|target| target.strip_prefix("seat:"))
-            .collect();
-        if !self.effect_source_applies(source, recipient, Some(actor), &seats)?
-            || !self.effect_source_applies(source, recipient, None, &[])?
-        {
-            return Err(EngineError::Unsupported("applyOps: a protected target"));
+    /// The applicability checks of `damage`, `addNormalDamage` and `addSevereDamage`: false skips the damage.
+    fn damage_recipient_reached(&self, source_id: &str, id: &str) -> EngineResult<bool> {
+        if !self.effect_application_allows(id)? {
+            return Ok(false);
         }
-        Ok(())
+        match self.state.instances.get(source_id) {
+            Some(source) => self.effect_source_applies(source, self.instance(id)?, None, &[]),
+            None => Ok(true),
+        }
     }
 
     // ts: Engine.damage, not of an attack, with its record
     pub(super) fn recorded_effect_damage(
         &mut self,
-        actor: &str,
         source_id: &str,
-        targets: &[String],
         id: &str,
         amount: f64,
     ) -> EngineResult<()> {
-        self.damage_recipient_reached(actor, source_id, targets, id)?;
-        if super::blanking::unstuck_placeholder(Some(self.instance(id)?)) {
+        if !self.damage_recipient_reached(source_id, id)?
+            || super::blanking::unstuck_placeholder(Some(self.instance(id)?))
+        {
             return Ok(());
         }
         let before = self.instance(id)?.normal_damage;
@@ -669,9 +657,7 @@ impl Engine {
     // ts: the damageParticipantFleets op, with Engine.participantFleets
     fn damage_participant_fleets(
         &mut self,
-        actor: &str,
         source_id: &str,
-        targets: &[String],
         amount: f64,
     ) -> EngineResult<()> {
         let Some(conflict) = self.current_resolving()? else {
@@ -690,8 +676,9 @@ impl Engine {
             }
         }
         for id in fleets {
-            self.damage_recipient_reached(actor, source_id, targets, &id)?;
-            self.add_damage_from(Some(source_id), &id, amount)?;
+            if self.damage_recipient_reached(source_id, &id)? {
+                self.add_damage_from(Some(source_id), &id, amount)?;
+            }
             self.check_neutralization(&id)?;
         }
         Ok(())
@@ -700,9 +687,9 @@ impl Engine {
     // ts: the damageInitiatorSupportingCharactersPerFailureMargin op
     fn damage_for_failure(
         &mut self,
-        actor: &str,
+        _actor: &str,
         source_id: &str,
-        targets: &[String],
+        _targets: &[String],
         per: f64,
     ) -> EngineResult<()> {
         let conflict = self.effect_conflict("That effect needs a resolving conflict.")?;
@@ -727,7 +714,7 @@ impl Engine {
             if let Some(card) = self.state.instances.get(&id)
                 && self.def(card)?.primary_type == CardType::Character
             {
-                self.recorded_effect_damage(actor, source_id, targets, &id, amount)?;
+                self.recorded_effect_damage(source_id, &id, amount)?;
             }
         }
         Ok(())
@@ -736,9 +723,9 @@ impl Engine {
     // ts: the damageParticipantCharactersPerDoomMarks op
     fn damage_participants_by_doom(
         &mut self,
-        actor: &str,
+        _actor: &str,
         source_id: &str,
-        targets: &[String],
+        _targets: &[String],
     ) -> EngineResult<()> {
         let conflict = self.effect_conflict("That effect needs a resolving conflict.")?;
         let mut seen: Vec<String> = Vec::new();
@@ -757,7 +744,7 @@ impl Engine {
             }
             let amount = self.mark_total(card, MarkName::Doom)?;
             if amount > 0.0 {
-                self.recorded_effect_damage(actor, source_id, targets, &id, amount)?;
+                self.recorded_effect_damage(source_id, &id, amount)?;
             }
         }
         Ok(())
@@ -766,15 +753,14 @@ impl Engine {
     // ts: Engine.addSevereDamage and the record of the severe damage ops
     fn severe_effect_damage(
         &mut self,
-        actor: &str,
         source_id: &str,
-        targets: &[String],
         id: &str,
         amount: f64,
     ) -> EngineResult<()> {
-        self.damage_recipient_reached(actor, source_id, targets, id)?;
         let before = self.instance(id)?.severe_damage;
-        self.add_scoped_severe_damage(source_id, id, amount)?;
+        if self.damage_recipient_reached(source_id, id)? {
+            self.add_scoped_severe_damage(source_id, id, amount)?;
+        }
         let card = self.instance(id)?;
         let record = json!({
             "kind": "damage",
