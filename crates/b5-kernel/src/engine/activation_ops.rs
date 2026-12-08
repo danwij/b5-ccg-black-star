@@ -2752,6 +2752,9 @@ impl Engine {
         if matches!(kind, "supreme-target" | "supreme-amount" | "supreme-chaos") {
             return self.finish_power_supreme(actor, kind, option, pending);
         }
+        if matches!(kind, "lorien-promotion" | "kulan-fleet") {
+            return self.finish_response_character(actor, kind, option, pending);
+        }
         if !matches!(kind, "legend-remove" | "why-search") {
             return unsupported("resolveOptionNative: a card effect answer");
         }
