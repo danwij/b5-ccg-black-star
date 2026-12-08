@@ -988,12 +988,6 @@ impl Engine {
                 inspection = rule.inspection_reward.filter(|_| verdict.is_none());
             }
         }
-        guard(
-            conflict.deck_inspection_reward.is_some()
-                && won
-                && conflict.behavior_id != "conflict.psi-corps-inspection",
-            "applyConflictCardRewards: a deck inspection",
-        )?;
         Ok((inspection, verdict))
     }
 
@@ -7972,23 +7966,26 @@ impl Engine {
         for id in self.deck(actor) {
             let card = self.instance(&id)?;
             if self.matches_deck_search(card, filter)? {
-                if card.owner_seat != actor {
-                    return Err(EngineError::Unsupported("filteredDeckSearch: non-owned deck custody"));
-                }
-                matches.push((id.clone(), card.entry_generation, self.def(card)?.name.clone()));
+                let owned = card.owner_seat == actor;
+                matches.push((id.clone(), card.entry_generation, self.def(card)?.name.clone(), owned));
             }
         }
-        if op.get("selection").and_then(Value::as_str) == Some("first") || matches.is_empty() {
+        let first = op.get("selection").and_then(Value::as_str) == Some("first");
+        if !first && matches.iter().any(|(_, _, _, owned)| !owned) {
+            // finish_shadow_medallion_search (activation_ops.rs) still refuses a card it does not own.
+            return Err(EngineError::Unsupported("filteredDeckSearch: a chosen card in non-owned deck custody"));
+        }
+        if first || matches.is_empty() {
             let count = op.get("count").and_then(Value::as_u64).and_then(|n| usize::try_from(n).ok())
                 .ok_or(EngineError::Invariant("a search count is missing"))?;
             let selected: Vec<IdGeneration> = matches.iter().take(count)
-                .map(|(id, generation, _)| IdGeneration { id: id.clone(), generation: *generation })
+                .map(|(id, generation, ..)| IdGeneration { id: id.clone(), generation: *generation })
                 .collect();
+            let ids: Vec<String> = selected.iter().map(|entry| entry.id.clone()).collect();
             if op.get("reveal").and_then(Value::as_bool) == Some(true) && !selected.is_empty() {
-                let ids: Vec<String> = selected.iter().map(|entry| entry.id.clone()).collect();
                 self.reveal_filtered_search(actor, &ids)?;
             }
-            self.finish_recovery_deck_search(actor, &selected)?;
+            self.finish_search(actor, &ids.iter().map(String::as_str).collect::<Vec<_>>())?;
             if let Some(Value::Object(mut row)) = trace && !selected.is_empty() {
                 let mut cards = Vec::new();
                 for entry in &selected {
@@ -8004,9 +8001,9 @@ impl Engine {
             return Ok(());
         }
         let ids: Vec<&str> = matches.iter().map(|(id, ..)| id.as_str()).collect();
-        let options: Vec<Value> = matches.iter().map(|(id, _, name)| json!({"id": id, "label": name})).collect();
+        let options: Vec<Value> = matches.iter().map(|(id, _, name, _)| json!({"id": id, "label": name})).collect();
         let generations: serde_json::Map<String, Value> =
-            matches.iter().map(|(id, generation, _)| (id.clone(), json!(generation))).collect();
+            matches.iter().map(|(id, generation, ..)| (id.clone(), json!(generation))).collect();
         let mut resume = json!({"flow": "filtered-deck-search", "filter": filter, "generations": generations, "ids": ids});
         if let Some(fields) = resume.as_object_mut() {
             if let Some(trace) = trace {
@@ -8819,6 +8816,43 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.responseTerrorTransfer
+    fn response_terror_transfer(&mut self, seat: &str, conflict_id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(conflict_id)?;
+        if self.context.response_terror_loss
+            || get_behavior(Some(&conflict.behavior_id))?
+                .as_ref()
+                .and_then(|behavior| behavior.conflict.as_ref())
+                .is_some_and(|printed| truthy(printed.printed_influence_only))
+            || !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
+        {
+            return Ok(());
+        }
+        let mut sources = Vec::new();
+        for source in self.response_sources(ResponseCardPolicy::Terror)? {
+            if source.controller_seat == conflict.initiator_seat
+                && source.controller_seat != seat
+                && self.conflict_targets_controller(conflict, seat)?
+            {
+                sources.push((source.id.clone(), source.controller_seat.clone()));
+            }
+        }
+        self.context.response_terror_loss = true;
+        let op: EffectOp = literal(json!({"op": "transferInfluenceFromTarget", "amount": 1}))?;
+        let target = [format!("seat:{seat}")];
+        let mut result = Ok(());
+        for (source, controller) in sources {
+            if faction(&self.state, seat)?.influence_rating > 3 {
+                result = self.apply_ops(&controller, &source, std::slice::from_ref(&op), &target);
+                if result.is_err() {
+                    break;
+                }
+            }
+        }
+        self.context.response_terror_loss = false;
+        result
+    }
+
     // ts: Engine.noteConflictLoss
     fn note_conflict_loss(&mut self, seat: &str, conflict_id: &str) -> EngineResult<()> {
         let turn = self.state.turn;
@@ -8844,11 +8878,9 @@ impl Engine {
             }))?);
         }
         self.state.leaders_world_conflict_losses = Some(history);
-        guard(
-            self.conflict(conflict_id)
-                .is_ok_and(|c| c.response_terror.as_ref().is_some_and(|t| !t.is_empty())),
-            "responseTerrorTransfer",
-        )?;
+        if self.state.conflicts.iter().any(|c| c.id == conflict_id) {
+            self.response_terror_transfer(seat, conflict_id)?;
+        }
         let mut sources = Vec::new();
         for source in self.state.instances.values() {
             if self.in_play(source)

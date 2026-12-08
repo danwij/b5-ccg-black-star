@@ -889,8 +889,7 @@ impl Engine {
 
     pub(super) fn begin_pci_conflict_inspection(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
-        if conflict.behavior_id != "conflict.psi-corps-inspection"
-            || conflict.status == crate::model::ConflictStateStatus::Canceled
+        if conflict.status == crate::model::ConflictStateStatus::Canceled
             || conflict.won != Some(true)
         {
             return Ok(());
@@ -898,7 +897,7 @@ impl Engine {
         let Some(reward) = conflict.deck_inspection_reward.as_ref().filter(|reward| reward.applied != Some(true)) else {
             return Ok(());
         };
-        // The only producer (declare-inspection) writes amount 4.
+        // The producer (declare-inspection) writes amount 4.
         let amount = usize::try_from(reward.amount).map_err(|_| EngineError::Invariant("a negative deck inspection amount"))?;
         let actor = conflict.initiator_seat.clone();
         let source = reward.source_id.clone();

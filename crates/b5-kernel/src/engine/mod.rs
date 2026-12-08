@@ -432,6 +432,8 @@ pub(crate) struct CommandContext {
     pub(crate) unstuck_entry: bool,
     /// ts: Engine.masterStrict: Master Manipulation gives no permission that is not paid yet.
     pub(crate) master_strict: bool,
+    /// ts: Engine.responseTerrorLoss: a Terror transfer is being applied.
+    pub(crate) response_terror_loss: bool,
     /// ts: Engine.conditionalEffectActor: the actor of the ops being applied.
     pub(crate) conditional_effect_actor: Option<String>,
     /// ts: Engine.aftermathPlayContextId: the aftermath play whose ops are being applied.
