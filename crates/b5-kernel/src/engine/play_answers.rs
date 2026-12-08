@@ -436,16 +436,13 @@ impl Engine {
             );
         }
         let (cost, order, generation) = if kind == "rotate-character" {
-            let target = target.ok_or(EngineError::Unsupported("an intervention: no target"))?;
+            let target = target.ok_or(EngineError::Invariant("an intervention: no target"))?;
             let definition = self.def(target)?;
+            // ts: a null printed cost leaves the prevention unpayable, as an undefined one does.
             let cost = if definition.undefined_influence_cost == Some(true) {
                 None
             } else {
-                Some(
-                    definition
-                        .printed_cost
-                        .ok_or(EngineError::Unsupported("an intervention: no printed cost"))?,
-                )
+                definition.printed_cost
             };
             (
                 cost,

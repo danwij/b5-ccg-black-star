@@ -1027,7 +1027,17 @@ impl Engine {
                 self.rotate_for_cost(&rotation.id, &frame.actor)?;
             }
         }
-        guard(frame.mark_cost.is_some(), "commitDeclaredCosts: a mark cost")?;
+        if let Some(cost) = frame.mark_cost.as_ref() {
+            let current = self.state.instances.get(&cost.id).is_some_and(|source| source.entry_generation == cost.generation)
+                && self.mark_cost_sources(&frame.actor, cost.mark)?.contains(&cost.id);
+            if !current {
+                return rejected("That declared mark payment changed.");
+            }
+            let event = event.ok_or(EngineError::Invariant("a declared mark payment without its event"))?;
+            let holders: Vec<String> =
+                self.event_mark_cost_sources(&frame.actor, event)?.iter().map(|card| card.id.clone()).collect();
+            self.pay_purge_cost(&frame.actor, &frame.source_id, cost.mark, &holders, Some(&cost.id))?;
+        }
         self.combat_search_commit_costs(&frame.source_id)?;
         if let Some(frame) = self.state.card_play_window.as_mut() {
             frame.costs_paid = Some(true);
@@ -1326,12 +1336,6 @@ impl Engine {
             return result;
         }
         let text = |index: usize| frame.args.get(index).and_then(Value::as_str);
-        guard(
-            [9, 10]
-                .iter()
-                .any(|index| frame.args.get(*index).is_some_and(|value| !value.is_null())),
-            "resumeDeclaredPlay: an untranslated argument",
-        )?;
         let strength = frame.args.get(11).filter(|value| !value.is_null()).map(|value| {
             StrengthChoice {
                 role: if value.get("role").and_then(Value::as_str) == Some("oppose") {
