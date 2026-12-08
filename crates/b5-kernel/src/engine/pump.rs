@@ -1387,15 +1387,34 @@ impl Engine {
 
     // ts: Engine.reconcileFleetLeaderEligibility
     /// Only a leader its fleet no longer allows is changed.
-    fn fleet_leader_eligibility_guard(&self) -> EngineResult<()> {
-        for leader in self.state.instances.values() {
-            for id in led_fleet_ids(&self.state, leader) {
-                let Some(fleet) = self.state.instances.get(id) else {
+    // ts: Engine.reconcileFleetLeaderEligibility
+    fn reconcile_fleet_leader_eligibility(&mut self) -> EngineResult<()> {
+        let leaders: Vec<String> = self.state.instances.keys().cloned().collect();
+        for leader_id in leaders {
+            let led: Vec<String> = led_fleet_ids(&self.state, self.instance(&leader_id)?)
+                .into_iter().map(str::to_owned).collect();
+            for id in led {
+                let Some(fleet) = self.state.instances.get(&id) else { continue };
+                let leader = self.instance(&leader_id)?;
+                if !self.in_play(fleet) || self.fleet_leader_allowed(leader, fleet)? {
                     continue;
-                };
-                if self.in_play(fleet) && !self.fleet_leader_allowed(leader, fleet)? {
-                    return unsupported("reconcileFleetLeaderEligibility");
                 }
+                let generation = leader.entry_generation;
+                for action in self.state.source_actions.iter_mut().flatten() {
+                    if action.source_id == leader_id && action.generation == generation
+                        && action.leading_fleet_id.as_deref() == Some(id.as_str())
+                    {
+                        action.stopped = Some(true);
+                    }
+                }
+                let leader = self.instance_mut(&leader_id)?;
+                if leader.leader_of.as_deref() == Some(id.as_str()) {
+                    leader.leader_of = None;
+                }
+                if let Some(others) = leader.additional_leader_of.as_mut() {
+                    others.retain(|other| *other != id);
+                }
+                self.check_neutralization(&id)?;
             }
         }
         Ok(())
@@ -1668,7 +1687,7 @@ impl Engine {
                 Ok(())
             })?;
         }
-        self.fleet_leader_eligibility_guard()?;
+        self.reconcile_fleet_leader_eligibility()?;
         self.reconcile_agenda_policies()?;
         self.reconcile_direct_rating()?;
         // ts: Engine.reconcileParticipantBonuses, unforced and forced
