@@ -7,6 +7,7 @@
 use super::{
     error::{EngineError, EngineResult},
     helpers::{literal, safe_integer},
+    zones::js_string,
 };
 use crate::model::{
     BreachOrInability, CharacterOrFleet, ConflictStateStatus, IdGeneration, MonitoredClause, MonitoredClauseProgress,
@@ -1292,13 +1293,7 @@ fn entry_ref(value: Option<&Value>) -> Option<(&str, i64)> {
 
 /// `facts.activeSeats.includes(String(value))`.
 fn active_by_string(value: Option<&Value>, facts: &Facts) -> EngineResult<bool> {
-    match value {
-        None | Some(Value::Null) => Ok(false),
-        Some(Value::String(seat)) => Ok(facts.active(seat)),
-        Some(Value::Bool(_) | Value::Number(_) | Value::Array(_) | Value::Object(_)) => Err(
-            EngineError::Unsupported("validateMonitoredTerms: a seat that is not a string"),
-        ),
-    }
+    Ok(facts.active(&js_string(value)?))
 }
 
 fn types_valid(value: &Value) -> bool {
@@ -1447,26 +1442,23 @@ fn clause_errors(
     facts: &Facts,
     errors: &mut Vec<String>,
 ) -> EngineResult<()> {
+    // `clause ${clause.id ?? "?"}`
     let label = match clause.get("id") {
-        None | Some(Value::Null) => "?",
-        Some(Value::String(id)) => id.as_str(),
-        Some(Value::Bool(_) | Value::Number(_) | Value::Array(_) | Value::Object(_)) => {
-            return Err(EngineError::Unsupported(
-                "validateMonitoredTerms: a clause ID that is not a string",
-            ));
-        }
+        None | Some(Value::Null) => "?".to_owned(),
+        id => js_string(id)?,
     };
     let path = format!("clause {label}");
-    let kind = match clause.get("kind") {
-        Some(Value::String(kind)) if !PROTOTYPE_NAMES.contains(&kind.as_str()) => kind.as_str(),
-        None | Some(Value::Null) => "",
-        Some(_) => {
-            return Err(EngineError::Unsupported(
-                "validateMonitoredTerms: an unusual clause kind",
-            ));
-        }
+    // `fields[clause.kind]` keys by String(kind); the kind comparisons below match only strings.
+    let (kind, key) = match clause.get("kind") {
+        Some(Value::String(kind)) => (kind.as_str(), kind.clone()),
+        None => ("", "undefined".to_owned()),
+        other => ("", js_string(other)?),
     };
-    let extra: &[&str] = match kind {
+    if PROTOTYPE_NAMES.contains(&key.as_str()) {
+        // TypeScript spreads the inherited member, which is not iterable: a TypeError.
+        return Err(EngineError::Invariant("validateMonitoredTerms: a clause kind naming an Object member"));
+    }
+    let extra: &[&str] = match key.as_str() {
         "support" => &["conflict", "minimum", "existingContributions"],
         "commit" => &["conflict", "entry"],
         "vote" => &["ballotId", "entitlementIds", "optionId", "votes"],
@@ -1537,20 +1529,20 @@ fn clause_errors(
                 if let Some(end) = end
                     && end.get("kind").and_then(Value::as_str) == Some("turn")
                 {
-                    match end.get("turn") {
-                        Some(Value::Number(turn)) => {
-                            if turn.as_f64().is_some_and(|turn| first + periods - 1.0 > turn) {
-                                errors.push(format!(
-                                    "{path}: recurrence extends past its declared final turn."
-                                ));
-                            }
-                        }
-                        None => {}
+                    // `>` converts the final turn to a number: undefined is NaN, null 0.
+                    let turn = match end.get("turn") {
+                        Some(Value::Number(turn)) => turn.as_f64(),
+                        None => None,
+                        Some(Value::Null) => Some(0.0),
+                        Some(Value::Bool(flag)) => Some(f64::from(u8::from(*flag))),
                         Some(_) => {
                             return Err(EngineError::Unsupported(
-                                "validateMonitoredTerms: a final turn that is not a number",
+                                "validateMonitoredTerms: a final turn that is a string, list or object",
                             ));
                         }
+                    };
+                    if turn.is_some_and(|turn| first + periods - 1.0 > turn) {
+                        errors.push(format!("{path}: recurrence extends past its declared final turn."));
                     }
                 }
             }

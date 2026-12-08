@@ -582,7 +582,7 @@ impl Engine {
             "readyStart" => TransferTiming::ReadyStart,
             "ready" => TransferTiming::Ready,
             "endReady" => TransferTiming::EndReady,
-            _ => return Err(EngineError::Unsupported("promptFlagshipTransfers: an unknown timing")),
+            _ => return Err(EngineError::Invariant("promptFlagshipTransfers: an unknown timing")),
         };
         self.prompt_flagship_transfers(timing, seats)
     }

@@ -7117,7 +7117,7 @@ impl Engine {
             }
             let people = [host_id, assistant];
             self.omen_secondary(|engine| {
-                engine.omen_reveal(&card_id)?;
+                engine.omen_reveal(&card_id, key.clone())?;
                 let mut chosen: Vec<String> = Vec::new();
                 for person in &people {
                     let person_definition = engine.def(engine.instance(person)?)?.into_owned();

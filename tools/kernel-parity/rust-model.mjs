@@ -45,6 +45,11 @@ const UNDECLARED_FIELDS = [
     struct: "ChoiceOption", field: "generation", type: { k: "number" }, after: "label",
     reason: "the conscript-entry prompt passes its host and faction choices, which carry generation, as options",
   },
+  // Matrix fixtures write these into state; TypeScript stores and ignores them (cards 889, 268, 691).
+  { struct: "TurnRuleEffect", field: "actor", type: { k: "string" }, after: "sourceId", reason: "fixture-set turn rules (meddling tax) carry actor" },
+  { struct: "TurnRuleEffect", field: "sourceGeneration", type: { k: "number" }, after: "sourceId", reason: "fixture-set turn rules (meddling tax) carry sourceGeneration" },
+  { struct: "ConflictStateAttacks", field: "targetId", type: { k: "string" }, after: "targetType", reason: "fixture-set attack records carry targetId" },
+  { struct: "ConflictStateAttacks", field: "attackerId", type: { k: "string" }, after: "targetType", reason: "fixture-set attack records carry attackerId" },
 ];
 
 // Continuations the engine builds as `{...root, …}`, where `root` is the command frame being

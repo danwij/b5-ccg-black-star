@@ -684,13 +684,13 @@ impl Engine {
                 .map(|item| {
                     item.as_str()
                         .map(str::to_owned)
-                        .ok_or(EngineError::Unsupported(
+                        .ok_or(EngineError::Invariant(
                             "selectOpening: a non-string opening ID",
                         ))
                 })
                 .collect::<EngineResult<_>>()?,
             Some(_) => {
-                return Err(EngineError::Unsupported(
+                return Err(EngineError::Invariant(
                     "selectOpening: otherIds not a list",
                 ));
             }
@@ -1132,8 +1132,7 @@ impl Engine {
     }
 }
 
-/// `String(value)` for a JSON command argument (`undefined` when missing). Arrays and objects
-/// stringify by JavaScript rules the port does not need yet.
+/// `String(value)` for a JSON command argument (`undefined` when missing).
 pub(crate) fn js_string(value: Option<&Value>) -> EngineResult<String> {
     Ok(match value {
         None => "undefined".to_owned(),
@@ -1143,7 +1142,16 @@ pub(crate) fn js_string(value: Option<&Value>) -> EngineResult<String> {
         Some(Value::Number(number)) => number
             .as_f64()
             .map_or_else(|| number.to_string(), js::number_to_string),
-        Some(_) => return Err(EngineError::Unsupported("String() of an array or object")),
+        // Array.prototype.join: null and undefined items are empty.
+        Some(Value::Array(items)) => items
+            .iter()
+            .map(|item| match item {
+                Value::Null => Ok(String::new()),
+                other => js_string(Some(other)),
+            })
+            .collect::<EngineResult<Vec<_>>>()?
+            .join(","),
+        Some(Value::Object(_)) => "[object Object]".to_owned(),
     })
 }
 

@@ -412,16 +412,21 @@ impl Engine {
         id: &str,
         pending: &PendingChoice,
     ) -> EngineResult<()> {
-        let Some(Value::Object(partial)) = pending
+        let partial = match pending
             .resume
             .get("partial")
             .map(serde_json::to_value)
             .transpose()
             .map_err(|error| {
                 EngineError::Unrepresentable(format!("a Time Jump declaration: {error}"))
-            })?
-        else {
-            return Err(EngineError::Unsupported("timeJumpFinish: no declaration"));
+            })? {
+            // TypeScript reads `partial.cardInstanceId`: a TypeError.
+            None | Some(Value::Null) => {
+                return Err(EngineError::Invariant("timeJumpFinish: no declaration"));
+            }
+            // Any other value has no source, which the check below rejects.
+            Some(Value::Object(partial)) => partial,
+            Some(_) => Map::new(),
         };
         let source = partial
             .get("cardInstanceId")

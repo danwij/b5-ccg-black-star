@@ -15,7 +15,7 @@ use crate::model::{
     EnhancementOrContingencyOrAftermath,
     EnhancementBehaviorRecoveryService, OpportunityOrRise, ZoneName, js,
 };
-use serde_json::json;
+use serde_json::{Value, json};
 use std::borrow::Cow;
 
 impl<'a> Reader<'a> {
@@ -181,15 +181,16 @@ impl Engine {
     }
 
     // ts: Engine.omenReveal
-    pub(super) fn omen_reveal(&mut self, source_id: &str) -> EngineResult<()> {
+    pub(super) fn omen_reveal(&mut self, source_id: &str, key: Vec<Value>) -> EngineResult<()> {
+        if self.continuity_kind(self.instance(source_id)?)? == Some(ContinuityCardPolicy::Zog) {
+            // The same reveal with Zog!'s paid return to hand.
+            return self.reveal_zog(source_id, key);
+        }
         let controller = self.instance(source_id)?.controller_seat.clone();
         self.agenda_round_reveal(source_id, &controller)?;
         self.instance_mut(source_id)?.face_down = false;
         let name = self.def(self.instance(source_id)?)?.name.clone();
         self.log("public", &format!("{} reveals {name}.", self.name(&controller)), None)?;
-        if self.continuity_kind(self.instance(source_id)?)? == Some(ContinuityCardPolicy::Zog) {
-            return Err(EngineError::Unsupported("omenReveal: Zog!"));
-        }
         self.remove_instance(source_id, ZoneName::Discard)
     }
 
@@ -245,7 +246,7 @@ impl Engine {
             if answer.as_deref() != Some("reveal") {
                 continue;
             }
-            self.omen_reveal(&source_id)?;
+            self.omen_reveal(&source_id, key.clone())?;
             for step in 0..capacity {
                 let candidates = self.tunnel_attachments(card_id)?;
                 if candidates.is_empty() {
@@ -345,7 +346,7 @@ impl Engine {
                 continue;
             }
             self.omen_secondary(|engine| {
-                engine.omen_reveal(&fox_id)?;
+                engine.omen_reveal(&fox_id, key.clone())?;
                 let marks = ["destiny", "conspiracy", "strife"]
                     .iter()
                     .map(|id| json!({"id": id, "label": format!("Gain a {id} Mark")}))
