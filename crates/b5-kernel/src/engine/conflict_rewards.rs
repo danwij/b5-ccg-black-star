@@ -1602,6 +1602,10 @@ impl Engine {
                     continue;
                 }
             }
+            if let EffectOp::Object73(tactical) = op {
+                self.apply_tactical_event(actor, source_id, tactical.kind)?;
+                continue;
+            }
             if op.op() == "playerVoteTakeOutsideIntoHand" {
                 self.open_secrets_of_success_vote(actor, source_id, targets)?;
                 return self.record_babylon_milestone();
@@ -3561,7 +3565,7 @@ impl Engine {
                 self.add_native_conflict_modifier(actor, source_id, target, modifier)
             }
             "retrieveTopNamedDiscard" => self.retrieve_top_named(actor, source_id, op),
-            "responseCard" => self.apply_response_card(actor, source_id, op),
+            "responseCard" => self.apply_response_card(actor, source_id, op, targets),
             "reduceAllFromSelectedPsi" => {
                 self.apply_reduce_all_from_selected_psi(actor, source_id, targets)
             }

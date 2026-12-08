@@ -136,6 +136,7 @@ mod play_legality;
 mod play_fees;
 mod play_negation;
 mod play_rotation;
+mod tactical_events;
 mod post_dispatch;
 mod promotion;
 mod projection;

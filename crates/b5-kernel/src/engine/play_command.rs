@@ -1051,7 +1051,11 @@ impl Engine {
                 }
             Some(crate::model::RecoveryEventKind::Ideals) | None => {}
         }
-        guard(event.tactical_event.is_some(), "prepareTacticalEvent")?;
+        if let Some(kind) = event.tactical_event
+            && self.prepare_tactical_event(actor, card_id, kind)?
+        {
+            return Ok(None);
+        }
         guard(event.combat_search_policy.is_some(), "finishPlay: a combat search")?;
         match event.entry_policy_event {
             Some(crate::model::EntryPolicyEventKind::Chart) if self.instance(card_id)?.definition_id == "owner:229" => {

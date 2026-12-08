@@ -1905,6 +1905,8 @@ impl Engine {
                     | "event-participant-role"
                     | "sortie-conflict"
                     | "rebuke-attack"
+                    | "tactical-plan"
+                    | "dragon-rotations"
                     | "event-target-conflict"
                     | "special-attack-ability"
                     | "fleet-withdrawal"
@@ -2080,6 +2082,9 @@ impl Engine {
         if flow == Some("rebuke-attack") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_rebuke_attack(actor, pending, option);
+        }
+        if matches!(flow, Some("tactical-plan" | "dragon-rotations")) {
+            return self.finish_tactical_choice(actor, pending, option_ids);
         }
         if flow == Some("sortie-conflict") {
             let option = option_ids.first().map_or("", String::as_str);

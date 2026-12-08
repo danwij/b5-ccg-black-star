@@ -785,12 +785,9 @@ impl Engine {
                 == Some(&generation)
         };
         let sponsored = js_name(&card.last_entry_method).as_deref() == Some("sponsor");
-        guard(
-            js_name(&self.response_kind(Some(card))?).as_deref() == Some("recalled")
-                && sponsored
-                && !counted("recalledEntry"),
-            "applyResponseCard: recalled",
-        )?;
+        let recalled = js_name(&self.response_kind(Some(card))?).as_deref() == Some("recalled")
+            && sponsored
+            && !counted("recalledEntry");
         guard(
             unrest && !counted("attachmentEntry"),
             "applyAttachEnhancement: host controller unrest",
@@ -811,6 +808,11 @@ impl Engine {
                 && !counted("cyborgEntry"),
             "applyContinuityCard: cyborg",
         )?;
+        if recalled {
+            self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
+                .insert("recalledEntry".to_owned(), generation)?;
+            self.apply_recalled(instance_id, host_id)?;
+        }
         if league {
             self.assign_ambassador(actor, host_id)?;
         }

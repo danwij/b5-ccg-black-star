@@ -716,14 +716,223 @@ impl Engine {
             || name.to_ascii_lowercase().contains("first one"))
     }
 
-    // ts: Engine.applyResponseCard, for `kulan` and `why-here`
+    // ts: Engine.applyResponseCard, for `recalled`
+    pub(super) fn apply_recalled(&mut self, source_id: &str, target_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let (source_generation, fleet_id) =
+            (source.entry_generation, source.attached_to.clone().unwrap_or_else(|| target_id.to_owned()));
+        let Some(fleet) = self.state.instances.get(&fleet_id).filter(|fleet| self.in_play(fleet)) else {
+            return Ok(());
+        };
+        let tokens = faction(&self.state, &fleet.controller_seat)?.unrest;
+        let recalled = crate::model::CardInstanceResponseRecalled {
+            source_id: source_id.to_owned(),
+            source_generation,
+            generation: fleet.entry_generation,
+            tokens,
+            last_ready_turn: self.state.turn,
+        };
+        self.instance_mut(&fleet_id)?.response_recalled = Some(Box::new(recalled));
+        self.move_zone(&fleet_id, ZoneName::Outside)?;
+        self.reconcile_response_recalled()
+    }
+
+    // ts: Engine.reconcileResponseRecalled
+    pub(crate) fn reconcile_response_recalled(&mut self) -> EngineResult<()> {
+        let fleets: Vec<String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| card.response_recalled.is_some())
+            .map(|card| card.id.clone())
+            .collect();
+        let (ready, turn) = (self.state.phase == crate::model::PhaseName::Ready, self.state.turn);
+        for id in fleets {
+            let fleet = self.instance_mut(&id)?;
+            let (generation, zone) = (fleet.entry_generation, fleet.zone);
+            let Some(saved) = fleet.response_recalled.as_deref_mut() else {
+                continue;
+            };
+            if generation != saved.generation || zone != ZoneName::Outside {
+                fleet.response_recalled = None;
+                continue;
+            }
+            if ready && saved.last_ready_turn < turn {
+                saved.tokens = (saved.tokens - 1).max(0);
+                saved.last_ready_turn = turn;
+            }
+            if saved.tokens != 0 {
+                continue;
+            }
+            let (source_id, source_generation) = (saved.source_id.clone(), saved.source_generation);
+            fleet.response_recalled = None;
+            fleet.controller_seat = fleet.owner_seat.clone();
+            self.move_zone(&id, ZoneName::Support)?;
+            if self.state.instances.get(&source_id).is_some_and(|source| {
+                source.entry_generation == source_generation && source.attached_to.as_deref() == Some(id.as_str())
+            }) {
+                self.remove_instance(&source_id, ZoneName::Discard)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.responsePrompt
+    #[allow(clippy::too_many_arguments)]
+    fn response_prompt(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: &str,
+        options: Vec<Value>,
+        data: Map<String, Value>,
+        optional: bool,
+        private: bool,
+    ) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let name = self.def(source)?.name.clone();
+        let generation = source.entry_generation;
+        let partial = json!({
+            "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": optional,
+            "visibility": if private { "chooser" } else { "public" },
+            "prompt": format!("Choose an effect of {name}."),
+            "publicPrompt": format!("{} is resolving {name}.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("response-card"));
+        resume.insert("kind".to_owned(), json!(kind));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("turn".to_owned(), json!(self.state.turn));
+        resume.extend(data);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    /// The first conflict in the deck whose printed text names Babylon 4 (`/Babylon\s+4/i`).
+    fn first_babylon4_conflict(&self, actor: &str) -> EngineResult<Option<String>> {
+        for id in self.deck(actor) {
+            let definition = self.def(self.instance(&id)?)?;
+            let text = definition.printed_text.to_lowercase();
+            let named = text.match_indices("babylon").any(|(at, word)| {
+                let rest = &text[at + word.len()..];
+                let trimmed = rest.trim_start();
+                trimmed.len() < rest.len() && trimmed.starts_with('4')
+            });
+            if definition.primary_type == CardType::Conflict && named {
+                return Ok(Some(id));
+            }
+        }
+        Ok(None)
+    }
+
+    /// The first fleet in the deck General Ivanova may put into play.
+    fn ivanova_fleet(&self, actor: &str) -> EngineResult<Option<String>> {
+        let seat = faction(&self.state, actor)?;
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Fleet
+                && (self.loyal_to(card, Some("Human"))? || super::traits::babylon5_fleet(&definition))
+            {
+                let mut in_hand = card.clone();
+                in_hand.zone = ZoneName::Hand;
+                if self.can_sponsor(seat, &in_hand, false, true)? {
+                    return Ok(Some(id));
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    // ts: Engine.incomingEntryAffordable, with no ordinary reservation
+    fn incoming_entry_affordable(&self, actor: &str, card: &CardInstance, amount: f64) -> EngineResult<bool> {
+        let mut seat = faction(&self.state, actor)?.clone();
+        seat.reaction_budget_quote = None;
+        let ordinary = self.payment_spendable(&seat)?;
+        let budget = self.reaction_card_budget(actor, Some(card))?;
+        let limit = seat
+            .continuity_application
+            .as_ref()
+            .and_then(|applied| applied.limit.map(|limit| (limit - applied.applied).max(0) as f64))
+            .unwrap_or(f64::INFINITY);
+        Ok(amount <= (ordinary + budget).min(limit))
+    }
+
+    // ts: Engine.applyResponseCard, for `kulan`, `why-here`, `ivanova`, `terror`, `steal-b4`, `recalled`
+    // and `prohibited`
     pub(super) fn apply_response_card(
         &mut self,
         actor: &str,
         source_id: &str,
         op: &Value,
+        targets: &[String],
     ) -> EngineResult<()> {
         match op.get("kind").and_then(Value::as_str) {
+            Some("terror") => {
+                let generation = self.instance(source_id)?.entry_generation;
+                let action_id = self.context.current_source_action_id.clone();
+                let conflict = self
+                    .state
+                    .conflicts
+                    .iter_mut()
+                    .find(|conflict| targets.first().is_some_and(|id| conflict.id == *id))
+                    .filter(|conflict| conflict.status == ConflictStateStatus::Initiated)
+                    .ok_or_else(|| EngineError::Rejected("Choose a current conflict.".to_owned()))?;
+                conflict.response_terror.get_or_insert_default().push(crate::model::ConflictStateResponseTerror {
+                    actor: actor.to_owned(),
+                    source_id: source_id.to_owned(),
+                    generation,
+                    action_id,
+                });
+                Ok(())
+            }
+            Some("recalled") => self.apply_recalled(source_id, targets.first().map_or("", String::as_str)),
+            Some("prohibited") => {
+                let target = self.current_resolving()?.and_then(|conflict| {
+                    let id = conflict.target_location_id.as_deref().unwrap_or_default();
+                    self.state.instances.get(id).filter(|target| {
+                        self.in_play(target) && Some(target.entry_generation) == conflict.target_location_generation
+                    })
+                });
+                if let Some(id) = target.map(|target| target.id.clone()) {
+                    self.instance_mut(&id)?.uncontrolled_global = Some(true);
+                }
+                Ok(())
+            }
+            Some("steal-b4") => {
+                let Some(id) = self.first_babylon4_conflict(actor)? else {
+                    return self.shuffle_owned_deck(actor, "steal-babylon4");
+                };
+                let card = self.instance(&id)?;
+                let options = vec![json!({"id": id, "label": self.def(card)?.name})];
+                let mut data = Map::new();
+                data.insert("entries".to_owned(), json!({ id.clone(): card.entry_generation }));
+                if let Some(trace) = self.doomed_search_source(actor, source_id)? {
+                    data.insert("doomedTrace".to_owned(), trace);
+                }
+                self.response_prompt(actor, source_id, "steal-search", options, data, false, true)
+            }
+            Some("ivanova") => {
+                let Some(id) = self.ivanova_fleet(actor)? else {
+                    return self.shuffle_owned_deck(actor, "general-ivanova");
+                };
+                let card = self.instance(&id)?;
+                let definition = self.def(card)?;
+                let mut options = vec![json!({"id": "leave", "label": "Leave the fleet in your deck"})];
+                if let Some(cost) = definition.printed_cost
+                    && definition.undefined_influence_cost != Some(true)
+                    && self.incoming_entry_affordable(actor, card, cost as f64)?
+                {
+                    options.push(json!({"id": "enter", "label": format!("Apply {cost} influence to put {} into play", definition.name)}));
+                }
+                let mut data = Map::new();
+                data.insert("targetId".to_owned(), json!(id));
+                data.insert("targetGeneration".to_owned(), json!(card.entry_generation));
+                self.response_prompt(actor, source_id, "ivanova-enter", options, data, true, true)
+            }
             Some("kulan") => {
                 let mut fleets = Vec::new();
                 for card in self.kulan_fleets(actor, self.instance(source_id)?)? {
@@ -743,7 +952,7 @@ impl Engine {
                     }
                 }
                 if cards.is_empty() {
-                    return unsupported("shuffleOwnedDeck: why-are-you-here");
+                    return self.shuffle_owned_deck(actor, "why-are-you-here");
                 }
                 self.card_effect_prompt(actor, source_id, "response-card", "why-search", &cards, true)
             }
@@ -1412,6 +1621,9 @@ impl Engine {
         if kind == "carnage" {
             return self.answer_mass_carnage(actor, option, pending);
         }
+        if matches!(kind, "steal-search" | "ivanova-enter") {
+            return self.finish_response_deck_entry(actor, kind, option, pending);
+        }
         if !matches!(kind, "legend-remove" | "why-search") {
             return unsupported("resolveOptionNative: a card effect answer");
         }
@@ -1479,6 +1691,92 @@ impl Engine {
             return rejected("Choose a matching deck entry.");
         }
         self.finish_search(actor, &[option])
+    }
+
+    // ts: Engine.finishResponseAgenda (steal-search) and Engine.finishResponseCharacter (ivanova-enter)
+    fn finish_response_deck_entry(
+        &mut self,
+        actor: &str,
+        kind: &str,
+        option: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let number = |key: &str| resume.get(key).and_then(Value::as_i64);
+        let source_id = match resume.get("sourceId") {
+            Some(Value::String(id)) => id.clone(),
+            _ => String::new(),
+        };
+        let current = match self.state.instances.get(&source_id) {
+            Some(source) => {
+                number("generation") == Some(source.entry_generation)
+                    && source.controller_seat == actor
+                    && self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && number("turn") == Some(self.state.turn)
+            }
+            None => false,
+        };
+        if kind == "steal-search" {
+            if !current {
+                return rejected("That agenda entry changed.");
+            }
+            let entry = resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+            let legal = self.state.instances.get(option).is_some_and(|card| {
+                card.zone == ZoneName::Deck && self.zone_seat(card) == actor && Some(card.entry_generation) == entry
+            }) && self.first_babylon4_conflict(actor)?.as_deref() == Some(option);
+            if !legal {
+                return rejected("That first Babylon 4 conflict changed.");
+            }
+            self.finish_search(actor, &[option])?;
+            // ts: Engine.recordDoomedSearch
+            if let Some(Value::Object(trace)) = resume.get("doomedTrace") {
+                let card = self.instance(option)?;
+                let mut row = trace.clone();
+                row.insert("actor".to_owned(), json!(actor));
+                row.insert("turn".to_owned(), json!(self.state.turn));
+                row.insert("sequence".to_owned(), json!(self.state.sequence));
+                row.insert(
+                    "cards".to_owned(),
+                    json!([{ "id": option, "generation": card.entry_generation, "key": card.secret_key }]),
+                );
+                let row = literal(Value::Object(row))?;
+                self.state.doomed_searches.get_or_insert_default().push(row);
+            }
+            return Ok(());
+        }
+        if !current {
+            return rejected("That character effect changed.");
+        }
+        let target_id = resume.get("targetId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let legal = match self.state.instances.get(&target_id) {
+            Some(card) if Some(card.entry_generation) == number("targetGeneration")
+                && card.zone == ZoneName::Deck
+                && self.zone_seat(card) == actor =>
+            {
+                let mut in_hand = card.clone();
+                in_hand.zone = ZoneName::Hand;
+                self.can_sponsor(faction(&self.state, actor)?, &in_hand, false, true)?
+            }
+            _ => false,
+        };
+        if !legal {
+            return rejected("That first fleet entry changed.");
+        }
+        if option == "enter" {
+            let definition = self.def(self.instance(&target_id)?)?;
+            let cost = match definition.printed_cost {
+                Some(cost) if definition.undefined_influence_cost != Some(true) => cost,
+                _ => return rejected("That printed cost is undefined."),
+            };
+            if let Some(error) = self.reaction_card_payment(actor, &target_id, cost as f64)? {
+                return rejected(&error);
+            }
+            self.enter_play_by(&target_id, ZoneName::Support, actor, actor, super::entry::EntryMethod::PutIntoPlay)?;
+        } else if option != "leave" {
+            return rejected("Choose whether to pay for the fleet.");
+        }
+        self.shuffle_owned_deck(actor, "general-ivanova")
     }
 
     // ts: Engine.finishFilteredSearch, unrevealed; the caller records a traced search

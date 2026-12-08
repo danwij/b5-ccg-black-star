@@ -1634,11 +1634,12 @@ impl Engine {
                 return unsupported("pump board discard checks");
             }
         }
+        self.reconcile_response_recalled()?;
         self.reconcile_ongoing_characters()?;
         // ts: Engine.reconcileConditionalEnhancements, its sub-reconciles
         for card in self.state.instances.values() {
-            if card.response_recalled.is_some() || card.response_kulan_lease.is_some() {
-                return unsupported("reconcileResponseRecalled / reconcileResponseCharacters");
+            if card.response_kulan_lease.is_some() {
+                return unsupported("reconcileResponseCharacters");
             }
             if self.in_play(card)
                 && card.converted_card_type

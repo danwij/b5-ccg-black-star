@@ -769,8 +769,15 @@ impl Engine {
         self.after_action(actor, true)
     }
 
+    // ts: Engine.omenZogReady
+    fn omen_zog_ready(&self, seat: &crate::model::FactionState) -> EngineResult<bool> {
+        Ok(self.faction_mark_total(seat, crate::model::MarkName::Destiny)? >= 2.0
+            && self.faction_mark_total(seat, crate::model::MarkName::Shadow)? == 0.0
+            && self.faction_mark_total(seat, crate::model::MarkName::Vorlon)? == 0.0)
+    }
+
     // ts: Engine.contingencyHosts
-    /// The Omen of Zog readiness and the unrestricted-conflict test are not translated.
+    /// The unrestricted-conflict test is not translated.
     pub(crate) fn contingency_hosts(
         &self,
         actor: &str,
@@ -835,7 +842,9 @@ impl Engine {
             {
                 continue;
             }
-            guard(continuity == Some("zog"), "contingencyHosts: Omen of Zog")?;
+            if continuity == Some("zog") && !self.omen_zog_ready(seat)? {
+                continue;
+            }
             if continuity == Some("unity") && host.zone != ZoneName::InnerCircle {
                 continue;
             }
