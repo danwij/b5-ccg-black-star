@@ -12,11 +12,11 @@ use serde_json::Value;
 use std::collections::HashSet;
 
 /// One card record that `remainingDeckKnowledge` consumes (the TypeScript `knownCards` item).
-struct KnownCard {
-    view_ref: String,
-    owner_seat: String,
-    zone: ZoneName,
-    definition_id: String,
+pub(super) struct KnownCard {
+    pub(super) view_ref: String,
+    pub(super) owner_seat: String,
+    pub(super) zone: ZoneName,
+    pub(super) definition_id: String,
 }
 
 impl Engine {
@@ -106,7 +106,7 @@ impl Engine {
 
 // ts: remainingDeckKnowledge (deck-knowledge.ts)
 /// Only consumes authorized card records and observations; never a real draw pile.
-fn remaining_deck_knowledge(
+pub(super) fn remaining_deck_knowledge(
     deck_seat: &str,
     submitted: Option<&DeckList>,
     known_cards: &[KnownCard],

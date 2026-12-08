@@ -3647,7 +3647,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(
                 effects
                     .iter()
-                    .map(|(source, effect)| serde_json::json!({ "source": source.id, "effect": effect }))
+                    .map(|(source, effect)| serde_json::json!({ "source": source, "effect": effect }))
                     .collect::<Vec<_>>(),
             )
         }
@@ -4651,13 +4651,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             )?))
         }
         "stats.hostEffectSources" => {
-            let sources = engine.reader().host_effect_sources(arguments.card(0)?)?;
-            json(
-                sources
-                    .iter()
-                    .map(|card| card.id.as_str())
-                    .collect::<Vec<_>>(),
-            )
+            json(engine.reader().host_effect_sources(arguments.card(0)?)?)
         }
         "cardEntryApplication" => {
             let target: Option<String> = arguments.parsed(2)?;
@@ -6360,6 +6354,112 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 Ok(deltas.into_iter().map(|(id, amount)| serde_json::json!({"id": id, "amount": amount})).collect::<Vec<_>>())
             })
         }
+        "copied-definition.composeCopiedDefinition" => {
+            let (raw, donor) = (arguments.parsed(0)?, arguments.parsed(1)?);
+            match arguments.text(2)? {
+                "all" => json(super::copy_conflict::compose_full_copy(&raw, &donor)),
+                "drone" => json(super::drone_entry::compose_drone_copy(&raw, &donor)),
+                "text" | "event" => json(super::changeling_net::compose_text_copy(&raw, &donor)?),
+                _ => Err(arguments.error(2, "expected a copy scope")),
+            }
+        }
+        // The helpers of public-state-reconstruction.ts, reconstruction-contract.ts and deck-knowledge.ts,
+        // over plain records.
+        "public-state-reconstruction.reconstructPublicState" => {
+            let packet: Value = arguments.parsed(0)?;
+            let state = engine.rebuild_public_state(&packet, &arguments.parsed(1)?)?;
+            json(serde_json::json!({
+                "engine": {"state": state}, "boundary": "public-state-only",
+                "unknown": packet.get("unknown"),
+            }))
+        }
+        "public-state-reconstruction.reconstructPlanningState" => {
+            json(engine.rebuild_public_state(&arguments.parsed(0)?, &arguments.parsed(1)?)?)
+        }
+        "public-state-reconstruction.replacementPlanningState" => {
+            json(&engine.planning_world(arguments.text(0)?)?.state)
+        }
+        "captureReconstructionContract" => {
+            let packet: Option<Value> = arguments.optional_parsed(1)?;
+            json(super::reconstruction_contract::capture_reconstruction_contract(&arguments.parsed(0)?, packet.as_ref())?)
+        }
+        "assessReconstruction" => {
+            json(super::reconstruction_contract::assess_reconstruction(&arguments.parsed(0)?, &arguments.parsed(1)?))
+        }
+        "remainingDeckKnowledge" => {
+            let submitted: Option<Value> = arguments.optional_parsed(1)?;
+            let positions: Option<Value> = arguments.optional_parsed(4)?;
+            json(super::reconstruction_contract::deck_knowledge_of_records(
+                arguments.text(0)?, submitted.as_ref(), &arguments.parsed::<Vec<Value>>(2)?, arguments.parsed(3)?,
+                positions.as_ref(),
+            )?)
+        }
+        "deckKnowledgeFor" => {
+            optional(super::reconstruction_contract::deck_knowledge_for(&arguments.parsed(0)?, arguments.optional_text(1)?)?)
+        }
+        "firstEligibleProbabilities" => {
+            optional(super::event_previews::first_eligible_probabilities(&arguments.parsed(0)?, &arguments.parsed(1)?))
+        }
+        "drawPairProbabilities" => {
+            optional(super::reconstruction_contract::draw_pair_probabilities(&arguments.parsed(0)?))
+        }
+        "public-world-state.restorePublicWorld" => {
+            let world: Value = arguments.parsed(0)?;
+            mutate(engine, |copy| {
+                let unreadable = |error: serde_json::Error| EngineError::Unrepresentable(error.to_string());
+                let mut state = serde_json::to_value(&copy.state).map_err(unreadable)?;
+                super::public_world::restore_public_world(&mut state, &world)?;
+                *copy.state = serde_json::from_value(state).map_err(unreadable)?;
+                Ok(())
+            })
+        }
+        "card-effect-applicability.unstuckPlaceholder" => {
+            json(super::blanking::unstuck_placeholder(Some(arguments.card(0)?)))
+        }
+        "discard-recovery.validateDiscardRecovery" => {
+            let plan: Value = arguments.parsed(0)?;
+            let part = |key: &str| plan.get(key).cloned().unwrap_or(Value::Null);
+            let ProbeValue::Plain(current) =
+                call(engine, "discard-recovery.prepareDiscardRecovery", &[part("ownerSeat"), part("query")])?
+            else {
+                return Err(EngineError::Invariant("preparing a discard recovery only reads").into());
+            };
+            if ["instanceId", "definitionId", "generation"].iter().any(|key| current.get(key) != plan.get(key)) {
+                return Err(EngineError::Rejected("The selected discard recovery card changed.".to_owned()).into());
+            }
+            let id = current.get("instanceId").and_then(Value::as_str)
+                .ok_or(EngineError::Invariant("a prepared recovery names its card"))?;
+            json(engine.instance(id)?)
+        }
+        "conflict-order.conflictResolutionOrder" => {
+            let order = engine.resolution_order_for(&arguments.parsed::<Vec<String>>(1)?)?;
+            json(order.iter().filter_map(|id| engine.state.conflicts.iter().find(|entry| entry.id == *id)).collect::<Vec<_>>())
+        }
+        "zathras-family.isZathrasCharacter" => {
+            json(super::event_costs::is_zathras_character(&arguments.parsed(0)?)?)
+        }
+        "zathras-family.isZathrasFamilyCard" => {
+            json(super::event_costs::is_zathras_family_card(&arguments.parsed(0)?)?)
+        }
+        "zathras-family.isCurrentZathrasCharacter" => {
+            // A card is converted only to an enhancement, contingency or aftermath.
+            let definition = arguments.parsed(1)?;
+            json(arguments.card(0)?.converted_card_type.is_none()
+                && super::event_costs::is_zathras_character(&definition)?)
+        }
+        "stats.attachedCards" => json(engine.reader().attached_cards(arguments.text(0)?)),
+        "stats.activeAgendaPolicies" => json(engine.reader().active_agenda_policies(arguments.text(0)?)?),
+        "stats.activeRangers" => json(engine.reader().active_rangers()?),
+        "stats.leadersForFleet" => json(super::stat_reads::leaders_for_fleet(&engine.state, arguments.text(0)?)),
+        "stats.conditionalAttachedMarkTotal" => {
+            json(JsNumber(engine.reader().conditional_attached_mark_total(arguments.card(0)?, arguments.parsed(1)?)?))
+        }
+        "stats.conflictSupporterCount" => json(engine.conflict_supporter_count(arguments.conflict(0)?)?),
+        "stats.instancesOf" if args.len() == 1 => {
+            let seat = arguments.text(0)?;
+            json(engine.state.instances.values().filter(|card| card.owner_seat == seat).collect::<Vec<_>>())
+        }
+        "stats.availableOrdinary" => json(JsNumber(super::payments::available_ordinary(&arguments.parsed(0)?))),
         "copied-definition.effectiveCardDefinition" => {
             optional(engine.reader().effective_catalog_definition(arguments.card(0)?)?)
         }

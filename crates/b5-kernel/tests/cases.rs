@@ -223,6 +223,38 @@ fn segments(path: &str) -> Vec<String> {
 }
 
 /// An engine error as a step: an unported path stops, anything else fails the test.
+/// TypeScript helpers that `call_whole_helper` runs through the probe of the same name.
+const WHOLE_HELPERS: &[&str] = &[
+    "assessReconstruction",
+    "captureReconstructionContract",
+    "card-effect-applicability.unstuckPlaceholder",
+    "conflict-order.conflictResolutionOrder",
+    "copied-definition.composeCopiedDefinition",
+    "deckKnowledgeFor",
+    "discard-recovery.validateDiscardRecovery",
+    "drawPairProbabilities",
+    "firstEligibleProbabilities",
+    "public-state-reconstruction.reconstructPlanningState",
+    "public-state-reconstruction.reconstructPublicState",
+    "public-state-reconstruction.replacementPlanningState",
+    "public-world-state.restorePublicWorld",
+    "remainingDeckKnowledge",
+    "stats.activeAgendaPolicies",
+    "stats.activeRangers",
+    "stats.attachedCards",
+    "stats.availableOrdinary",
+    "stats.conditionalAttachedMarkTotal",
+    "stats.conflictSupporterCount",
+    "stats.declarationBlanks",
+    "stats.hostEffectSources",
+    "stats.instancesOf",
+    "stats.leadersForFleet",
+    "stats.tableEnhancements",
+    "zathras-family.isCurrentZathrasCharacter",
+    "zathras-family.isZathrasCharacter",
+    "zathras-family.isZathrasFamilyCard",
+];
+
 fn engine_failure<T>(function: &str, error: EngineError) -> Step<T> {
     match error {
         EngineError::Unsupported(_) | EngineError::Unrepresentable(_) => unsupported(error.to_string()),
@@ -1785,6 +1817,9 @@ impl Run<'_> {
         let is_live_card = |card: &Value| card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
                     path.starts_with("state.instances.") || path.starts_with("state.instances[")
                 });
+        if WHOLE_HELPERS.contains(&function) {
+            return self.call_whole_helper(index, step, function, args);
+        }
         if (step.get("live") == Some(&Value::Bool(true))
             && function != "action-lifetime.setActionDisposition"
             && function != "action-lifetime.beginCardAction"
@@ -2219,7 +2254,8 @@ impl Run<'_> {
                 packet.or_else(|error| engine_failure(function, error))?
             }
             // `exportPublicHealing(engine, recipient, catalog)`: the packet, or undefined when refused.
-            ("public-action-sandbox.exportPublicHealing", [engine, recipient, catalog])
+            ("public-action-sandbox.exportPublicHealing" | "public-action-sandbox.inspectPublicReconstruction",
+                [engine, recipient, catalog])
                 if engine.get("$engine") == Some(&Value::Bool(true)) && is_catalog(catalog) =>
             {
                 let recipient = as_text(&self.argument(recipient)?);
@@ -2234,7 +2270,16 @@ impl Run<'_> {
                 let manifest = wire.get("manifest").cloned().unwrap_or(Value::Null);
                 let baseline = Engine::fresh_match_state(&engine.state.match_id, &manifest, &seats, 1.0)
                     .or_else(|error| engine_failure(function, error))?;
-                match engine.export_public_healing(&recipient, &baseline).or_else(|error| engine_failure(function, error))? {
+                let exported = engine.export_public_healing(&recipient, &baseline).or_else(|error| engine_failure(function, error))?;
+                let inspect = function == "public-action-sandbox.inspectPublicReconstruction";
+                match exported {
+                    exported if inspect => json!({
+                        "schema": "b5.public-actions.v6", "executable": exported.is_ok(),
+                        "issues": exported.as_ref().err().into_iter().collect::<Vec<_>>(),
+                        "legalActions": exported.as_ref().ok().and_then(|packet| packet.get("options")).cloned().unwrap_or_else(|| json!([])),
+                        "boundary": "same-turn ordinary actions",
+                        "unknownTransitions": ["draw", "concealed reveal", "private continuation"],
+                    }),
                     Ok(packet) => packet,
                     Err(_) => json!({"$undefined": true}),
                 }
@@ -2472,6 +2517,47 @@ impl Run<'_> {
         ).or_else(|error| engine_failure(function, error))?;
         *value = serde_json::to_value(faction)?;
         Ok(json!(result))
+    }
+
+    /// A TypeScript helper whose probe takes the same arguments, apart from the live state, engine and
+    /// catalog, which every probe has.
+    fn call_whole_helper(&mut self, index: usize, step: &Value, function: &str, args: &[Value]) -> Step<()> {
+        let mut given = Vec::new();
+        for arg in args {
+            let supplied = arg.get("$ref").and_then(Value::as_str) == Some("state")
+                || ["$engine", "$catalog", "$catalogValues"].iter().any(|key| arg.get(*key) == Some(&Value::Bool(true)));
+            if !supplied {
+                given.push(if arg.get("$card").is_some() { self.definition_argument(arg)? } else { self.argument(arg)? });
+            }
+        }
+        let throws = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?;
+        let outcome = probe::call(&self.engine()?, function, &given);
+        let result = match (outcome, throws) {
+            (Ok(_), Some(pattern)) => {
+                self.expectations.push((index, Some(format!("expected {function} to throw /{}/, it returned", as_text(&pattern)))));
+                return Ok(());
+            }
+            (Ok(probe::ProbeValue::Plain(result)), None) => result,
+            (Ok(probe::ProbeValue::Mutated { result, state }), None) => {
+                self.slot_mut()?.state = serde_json::from_str(state.get())?;
+                result
+            }
+            (Err(error), _) if error.is_unsupported() => return unsupported(error.to_string()),
+            (Err(error @ probe::ProbeError::Argument { .. }), _) => {
+                return unsupported(format!("probe argument contract: {error}"));
+            }
+            (Err(error), Some(pattern)) if error.rejection().is_some() => {
+                let message = error.rejection().unwrap_or_default().to_owned();
+                let ok = pattern == Value::Bool(true) || text_matches(&as_text(&pattern), &message, "i")?;
+                self.expectations.push((index, (!ok).then(|| format!("expected /{}/, threw {message}", as_text(&pattern)))));
+                return Ok(());
+            }
+            (Err(error), _) => return failed(format!("{function}: {error}")),
+        };
+        if let Some(name) = step.get("as").and_then(Value::as_str) {
+            self.bind_value(name.to_owned(), result);
+        }
+        Ok(())
     }
 
     fn read_helper_probe(engine: &Engine, method: &str, args: &[Value]) -> Step<Value> {

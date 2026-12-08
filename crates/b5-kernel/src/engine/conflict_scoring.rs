@@ -323,9 +323,12 @@ impl Engine {
         self.resolve_next_conflict()
     }
 
-    // ts: conflictResolutionOrder (conflict-order.ts)
     pub(super) fn resolution_order(&self) -> EngineResult<Vec<String>> {
-        let initiative = self.turn_order();
+        self.resolution_order_for(&self.turn_order())
+    }
+
+    // ts: conflictResolutionOrder (conflict-order.ts)
+    pub(super) fn resolution_order_for(&self, initiative: &[String]) -> EngineResult<Vec<String>> {
         let mut ordinary: Vec<&ConflictState> = self
             .state
             .conflicts

@@ -16,6 +16,20 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
 }
 
+// ts: composeCopiedDefinition, for the scope "drone"
+pub(super) fn compose_drone_copy(raw: &CardDefinition, donor: &CardDefinition) -> CardDefinition {
+    let mut definition = raw.clone();
+    definition.printed_text.clone_from(&donor.printed_text);
+    definition.effective_text_by_ruleset = donor.effective_text_by_ruleset.clone();
+    definition.behavior_refs_by_ruleset = donor.behavior_refs_by_ruleset.clone();
+    definition.printed_cost = donor.printed_cost;
+    definition.undefined_influence_cost = donor.undefined_influence_cost;
+    definition.printed_abilities.military = donor.printed_abilities.military;
+    definition.identity_class = donor.identity_class;
+    definition.irrevocable = donor.irrevocable;
+    definition
+}
+
 impl Engine {
     // ts: Engine.copyEntryPhysicalKind, for a drone
     fn physical_drone(&self, card: &CardInstance) -> EngineResult<bool> {
@@ -108,24 +122,16 @@ impl Engine {
         rejected("That Drone Fleet source changed.")
     }
 
-    // ts: Engine.copyEntryDroneCommit, with composeCopiedDefinition for the scope "drone"
+    // ts: Engine.copyEntryDroneCommit
     pub(super) fn copy_entry_drone_commit(&mut self, card_id: &str) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         let Some(plan) = card.drone_fleet_plan.as_ref() else { return Ok(()) };
         if !self.physical_drone(card)? {
             return Ok(());
         }
-        let donor = &plan.definition;
-        let mut definition = self.content.definition(&card.definition_id)
-            .ok_or(EngineError::Invariant("Drone Fleet: the printing"))?.clone();
-        definition.printed_text.clone_from(&donor.printed_text);
-        definition.effective_text_by_ruleset = donor.effective_text_by_ruleset.clone();
-        definition.behavior_refs_by_ruleset = donor.behavior_refs_by_ruleset.clone();
-        definition.printed_cost = donor.printed_cost;
-        definition.undefined_influence_cost = donor.undefined_influence_cost;
-        definition.printed_abilities.military = donor.printed_abilities.military;
-        definition.identity_class = donor.identity_class;
-        definition.irrevocable = donor.irrevocable;
+        let printing = self.content.definition(&card.definition_id)
+            .ok_or(EngineError::Invariant("Drone Fleet: the printing"))?;
+        let definition = compose_drone_copy(printing, &plan.definition);
         let copied = literal::<CardInstanceCopiedCard>(json!({
             "generation": card.entry_generation, "scope": CardInstanceCopiedCardScope::Drone,
             "definition": definition,
