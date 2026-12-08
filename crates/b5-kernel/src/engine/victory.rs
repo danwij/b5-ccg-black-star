@@ -1670,6 +1670,7 @@ impl Engine {
                 continue;
             }
             // ts: Engine.agendaVictorySources, kind "search-home"
+            let mut search_home = false;
             for source in state.instances.values() {
                 if source.zone == ZoneName::Agenda
                     && !source.face_down
@@ -1678,7 +1679,29 @@ impl Engine {
                     && !self.host_text_blanked(source)?
                     && self.continuity_kind(source)? == Some(ContinuityCardPolicy::SearchHome)
                 {
-                    return unsupported("agendaVictoryCandidates: search-home");
+                    search_home = true;
+                    break;
+                }
+            }
+            if search_home {
+                let race = if seat.drakh { "Drakh" } else { seat.race.as_str() };
+                let mut disloyal_home = false;
+                for card in controlled(&state.instances, &seat.seat_id) {
+                    if self.in_play(card) && self.is_homeworld(card)? && !self.loyal_to(card, Some(race))? {
+                        disloyal_home = true;
+                        break;
+                    }
+                }
+                let mut others_locationless = true;
+                for &other in active.iter().filter(|other| other.seat_id != seat.seat_id) {
+                    for card in controlled(&state.instances, &other.seat_id) {
+                        if self.in_play(card) && self.def(card)?.primary_type == CardType::Location {
+                            others_locationless = false;
+                        }
+                    }
+                }
+                if disloyal_home && others_locationless {
+                    found.push(winner(&seat.seat_id, "major-search-home"));
                 }
             }
             if !state.shadow_war
