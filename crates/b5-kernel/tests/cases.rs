@@ -600,6 +600,8 @@ struct Run<'s> {
     live_conflicts: HashMap<String, (String, String)>,
     /// Live beginCardAction results reference the creating slot's source-action record by ID.
     live_source_actions: HashMap<String, (String, String)>,
+    /// Live resolutionParticipantEntries results write through to the conflict's commitments: (slot, conflict ID).
+    live_entries: HashMap<String, (String, String)>,
     /// Bindings of a live `getBehavior`: TypeScript shares the catalog object, a copy here cannot.
     live_behaviors: HashSet<String>,
     saved: HashMap<String, Value>,
@@ -614,10 +616,12 @@ impl Run<'_> {
     fn bind_value(&mut self, name: String, value: Value) {
         self.live_conflicts.remove(&name);
         self.live_source_actions.remove(&name);
+        self.live_entries.remove(&name);
         self.bindings.insert(name, value);
     }
 
     fn detach_live_conflicts(&mut self, slot_name: &str) -> Step<()> {
+        self.live_entries.retain(|_, (slot, _)| slot != slot_name);
         let names: Vec<_> = self.live_conflicts.iter()
             .filter(|(_, (slot, _))| slot == slot_name)
             .map(|(name, _)| name.clone())
@@ -1006,7 +1010,7 @@ impl Run<'_> {
 
     /// The live value at a writable path (`state…` or `$name…`).
     fn target(&mut self, parts: &[String]) -> Step<&mut Value> {
-        let Some((root, rest)) = parts.split_first() else { return failed("empty path") };
+        let Some((root, mut rest)) = parts.split_first() else { return failed("empty path") };
         let mut current = if root == "state" {
             &mut self.slot_mut()?.state
         } else if let Some(name) = root.strip_prefix('$') {
@@ -1028,6 +1032,26 @@ impl Run<'_> {
                         action.get("id").and_then(Value::as_str) == Some(id.as_str())
                     }))
                     .ok_or_else(|| Stop::Unsupported(format!("live beginCardAction binding {root} left its creating slot")))?
+            } else if let Some((slot_name, id)) = self.live_entries.get(name) {
+                let Some((segment, fields)) = rest.split_first() else {
+                    return unsupported(format!("writing the live entry list {root}"));
+                };
+                let Some(entry) = self.bindings.get_mut(name).and_then(|entries| descend_mut(entries, segment)) else {
+                    return failed(format!("no value at {segment} in {}", parts.join(".")));
+                };
+                rest = fields;
+                self.slots.get_mut(slot_name).and_then(|slot| slot.state.get_mut("conflicts"))
+                    .and_then(Value::as_array_mut)
+                    .and_then(|conflicts| conflicts.iter_mut().find(|conflict| {
+                        conflict.get("id").and_then(Value::as_str) == Some(id.as_str())
+                    }))
+                    .and_then(|conflict| conflict.get_mut("commitments"))
+                    .and_then(Value::as_array_mut)
+                    .and_then(|commitments| commitments.iter_mut().find(|commitment| {
+                        ["instanceId", "entryGeneration", "seatId", "sideSeat", "role"].iter()
+                            .all(|key| commitment.get(key) == entry.get(key))
+                    }))
+                    .ok_or_else(|| Stop::Failed(format!("{root}: the live entry left its conflict")))?
             } else {
                 match self.bindings.get_mut(name) {
                     Some(value) => value,
@@ -2731,6 +2755,12 @@ impl Run<'_> {
                         None
                     };
                     self.bind_value(name.to_owned(), result);
+                    if method == "resolutionParticipantEntries" && step.get("live") == Some(&Value::Bool(true))
+                        && let Some(path) = step.pointer("/args/0/$ref").and_then(Value::as_str)
+                        && let Some(id) = self.value(&format!("{path}.id"))?.as_str()
+                    {
+                        self.live_entries.insert(name.to_owned(), (self.current.clone(), id.to_owned()));
+                    }
                     if let Some(id) = live_id {
                         self.live_conflicts.insert(name.to_owned(), (self.current.clone(), id));
                     }
@@ -3051,7 +3081,7 @@ fn run_file(shared: &mut Shared, name: &str, case: &Value, mut targets: Option<&
             continue;
         }
         let mut run = Run {
-            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_behaviors: HashSet::new(),
+            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_entries: HashMap::new(), live_behaviors: HashSet::new(),
             saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
         };
         let mut stop = None;
