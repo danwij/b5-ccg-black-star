@@ -73,6 +73,54 @@ const CARD_ID_RESULTS: [(&str, &str); 16] = [
     ("resolutionAftermathPayers", ""),
 ];
 
+/// Tests whose `spy`/`watch` only counts calls or reads, while the other expectations check the rules
+/// result against fixed values: (file, end of the test name). They run without the recorder; its own
+/// expectations are skipped. Not here: tests that only compare a cached answer with the uncached one, and
+/// tests whose spy replaces a method.
+const RECORDER_TESTS: [(&str, &str); 17] = [
+    ("ability-read-cache.json", "keys card and definition identities, ability, and catalog separately"),
+    ("forecast-candidate-scans.json", "shares faction-wide leading restrictions without sharing card-specific comparisons"),
+    ("forecast-candidate-scans.json", "rejects a character as an Alyt fleet before reading character leadership restrictions"),
+    ("heuristic-mark-negation.json", "reuses only an exactly identical canceled-world measurement within this quote"),
+    ("heuristic-mark-negation.json", "keeps distinct Sharrukin payments separate while reusing identical canceled outcomes"),
+    ("heuristic-sinclair-protection.json", "recognizes no current public war exposure without preparing a speculative baseline"),
+    ("latency-read-path.json", "evaluates a non-Senator target's traits once, rather than once per protection source"),
+    ("mark-preview-query.json", "Contact with Shadows builds one complete mark-preview set for a large target menu and replays its choice"),
+    ("mark-preview-query.json", "Contact with Vorlons builds one complete mark-preview set for a large target menu and replays its choice"),
+    ("participation-read-permissions.json", "does not calculate current ability for a nonexistent Futility constraint"),
+    ("participation-read-permissions.json", "reuses a denied permission and empty choice list"),
+    ("participation-read-permissions.json", "shares leading restrictions only within a read and refreshes after rotation and removal"),
+    ("phase4-mark-payment-twenty.json", "skips faction mark totals when Temporary Aid is inactive"),
+    ("phase4-reactions-twenty.json", "only counts Destiny for seats with active Subvert the Nexus and clears a stale rating bonus"),
+    ("phase4-reactions-twenty.json", "looks up Nexus agendas once per pass and reads Destiny for each controller"),
+    ("pump-behavior-scopes.json", "resolves each card once during the read and observes catalog replacement on the next read"),
+    ("sponsorship-query.json", "reuses identical quotes but separates definition, faction, host, sponsor and assistant inputs"),
+];
+
+/// Read caches of the TypeScript engine, open only during a read. Rust has none, so they are never open.
+const READ_SCOPE_FIELDS: [&str; 3] = ["participationReadScope", "ambassadorOfferPreviewScope", "readyActionPreviewScope"];
+
+/// Properties a case hangs on the engine object that no engine code reads: they show that it is still the
+/// same engine after a restore (`resolvingConflictId` belongs to the state, the case sets it on the engine).
+const ENGINE_MARKERS: [&str; 6] = [
+    "matrixRepeatEngineIdentity", "propertyPolicyIdentity", "matrixTimingPropertyOriginal", "matrixPaymentIdentity",
+    "targetPropertyIdentity", "resolvingConflictId",
+];
+
+/// Whether a step (its nested steps aside) names one of those bindings, as `$name` or `${name}`.
+fn mentions(step: &Value, names: &HashSet<String>) -> bool {
+    match step {
+        Value::String(text) => text.split('$').skip(1).any(|rest| {
+            let rest = rest.strip_prefix('{').unwrap_or(rest);
+            let end = rest.find(|letter: char| !letter.is_alphanumeric() && letter != '_').unwrap_or(rest.len());
+            rest.get(..end).is_some_and(|name| names.contains(name))
+        }),
+        Value::Array(items) => items.iter().any(|item| mentions(item, names)),
+        Value::Object(fields) => fields.iter().any(|(key, item)| key != "steps" && mentions(item, names)),
+        Value::Null | Value::Bool(_) | Value::Number(_) => false,
+    }
+}
+
 /// The typed match state. A case can write a fragment TypeScript's loose objects accept but its
 /// own types do not (an event play without `id`, an invented field); Rust cannot hold that state, so
 /// the test is unsupported rather than failed.
@@ -641,6 +689,8 @@ struct Run<'s> {
     live_entries: HashMap<String, (String, String)>,
     /// Bindings of a live `getBehavior`: TypeScript shares the catalog object, a copy here cannot.
     live_behaviors: HashSet<String>,
+    /// Bindings of a `spy` or `watch` in `RECORDER_TESTS`, and what was bound from them.
+    recorders: HashSet<String>,
     saved: HashMap<String, Value>,
     result: Value,
     serial: u64,
@@ -739,7 +789,14 @@ impl Run<'_> {
                     }
                 }
             },
-            "engine" => return unsupported("engine fields outside the state (`engine.`)"),
+            "engine" => match rest.as_slice() {
+                [field] if READ_SCOPE_FIELDS.contains(&field.as_str()) => return Ok(json!({"$undefined": true})),
+                [field] if ENGINE_MARKERS.contains(&field.as_str()) => {
+                    let marker = self.slot()?.flags.iter().find(|(name, _)| name == field);
+                    return Ok(marker.map_or_else(|| json!({"$undefined": true}), |(_, value)| value.clone()));
+                }
+                _ => return unsupported("engine fields outside the state (`engine.`)"),
+            },
             "view" => {
                 let seat = rest.next().cloned().unwrap_or_default();
                 match self.engine_now()?.project(&seat) {
@@ -1424,6 +1481,14 @@ impl Run<'_> {
             }
         };
         let op = step.get("op").and_then(Value::as_str).unwrap_or_default();
+        if !self.recorders.is_empty() && mentions(step, &self.recorders) {
+            match op {
+                "expect" | "set" | "delete" => {}
+                "bind" => { self.recorders.insert(text("as")?); }
+                _ => return unsupported(format!("`{op}` reading a `spy`/`watch` recorder")),
+            }
+            return Ok(());
+        }
         match op {
             "base" => {
                 let name = match step.get("base") {
@@ -1694,7 +1759,8 @@ impl Run<'_> {
                 let name = as_text(&field("name"));
                 let value = self.substitute(&field("value"))?;
                 // Checked on a scratch engine first: a field without a counterpart stops the test.
-                if !probe::set_fixture_flag(&mut self.engine()?, &name, &value) {
+                let inert = ENGINE_MARKERS.contains(&name.as_str()) || READ_SCOPE_FIELDS.contains(&name.as_str());
+                if !inert && !probe::set_fixture_flag(&mut self.engine()?, &name, &value) {
                     return unsupported(format!("engine flag {name}"));
                 }
                 let flags = &mut self.slot_mut()?.flags;
@@ -1702,8 +1768,20 @@ impl Run<'_> {
                 flags.push((name, value));
             }
             "call" => self.call_helper(index, step)?,
-            "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
-            "spy" | "unspy" | "watch" | "unwatch" => return unsupported("`spy`/`watch`: TypeScript call and read recorders"),
+            "scope" => self.scope(index, step)?,
+            "unspy" | "unwatch" if !self.recorders.is_empty() => {}
+            "spy" | "unspy" | "watch" | "unwatch" => {
+                let known = RECORDER_TESTS.iter().any(|(file, name)| {
+                    self.key.strip_prefix(file).is_some_and(|rest| rest.starts_with('|') && ["|", "#"].iter().any(|end| rest.contains(&format!("{name}{end}"))))
+                });
+                let plain = step.as_object().is_some_and(|fields| fields.keys().all(|key| {
+                    ["op", "object", "module", "method", "as", "fields", "capture", "path", "field"].contains(&key.as_str())
+                }));
+                if !known || !plain {
+                    return unsupported("`spy`/`watch`: TypeScript call and read recorders");
+                }
+                self.recorders.insert(text("as")?);
+            }
             // Every combination of the `over` lists, in key order (the last varies fastest), each name
             // bound, then the nested `steps`.
             "for" => {
@@ -1747,13 +1825,62 @@ impl Run<'_> {
                     }
                 }
             }
-            "raise" => return unsupported("`raise`: an error thrown inside a TypeScript callback"),
+            // Ends the `scope` around it, which expects this message.
+            "raise" => return failed(text("message")?),
             "expect" => {
                 let outcome = self.check(step)?;
                 self.expectations.push((index, outcome));
             }
             other => return failed(format!("unknown op {other}")),
         }
+        Ok(())
+    }
+
+    /// `scope`: the nested steps inside the engine's `withX(…, callback)`.
+    fn scope(&mut self, index: usize, step: &Value) -> Step<()> {
+        let name = step.get("method").or_else(|| step.get("function")).map(as_text).unwrap_or_default();
+        let previous = match name.as_str() {
+            // The conflict whose benefits the callback records.
+            "withConflictBenefit" => {
+                let conflict = step.pointer("/args/0").cloned().unwrap_or(Value::Null);
+                let conflict = self.argument(&conflict)?;
+                let Some(id) = conflict.as_str().or_else(|| conflict.get("id").and_then(Value::as_str)) else {
+                    return failed("withConflictBenefit: no conflict");
+                };
+                let flag = ("conflictRewardContextId".to_owned(), json!(id));
+                let flags = &mut self.slot_mut()?.flags;
+                let previous = flags.clone();
+                flags.retain(|(known, _)| *known != flag.0);
+                flags.push(flag);
+                Some((self.current.clone(), previous))
+            }
+            // Read caches: they change how often a value is computed, not the value.
+            "stats.withProjectionStatCache" | "stats.withoutProjectionStatCache" | "withParticipationReadScope"
+            | "withAmbassadorOfferPreviewScope" | "withReadyActionPreviewScope" => None,
+            other => return unsupported(format!("`scope` of {other}")),
+        };
+        let mut outcome = Ok(());
+        for inner in step.get("steps").and_then(Value::as_array).into_iter().flatten() {
+            outcome = self.step(index, inner);
+            if outcome.is_err() {
+                break;
+            }
+        }
+        if let Some((slot, flags)) = previous && let Some(slot) = self.slots.get_mut(&slot) {
+            slot.flags = flags;
+        }
+        // `throws`, as on `invoke`: the scope must end with that error.
+        let Some(expected) = step.get("throws") else { return outcome };
+        let problem = match outcome {
+            Ok(()) => Some(format!("expected {name} to throw {expected}, it returned")),
+            Err(Stop::Failed(_)) if *expected == Value::Bool(true) => None,
+            Err(Stop::Failed(message)) => {
+                let pattern = as_text(&self.substitute(expected)?);
+                (!text_matches(&pattern, &message, "i")?).then(|| format!("expected /{pattern}/, threw {message}"))
+            }
+            Err(stop @ Stop::Unsupported(_)) => return Err(stop),
+        };
+        self.expectations.push((index, problem));
         Ok(())
     }
 
@@ -3383,7 +3510,7 @@ fn run_file(shared: &mut Shared, name: &str, case: &Value, mut targets: Option<&
             continue;
         }
         let mut run = Run {
-            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_entries: HashMap::new(), live_behaviors: HashSet::new(),
+            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_entries: HashMap::new(), live_behaviors: HashSet::new(), recorders: HashSet::new(),
             saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
         };
         let mut stop = None;
