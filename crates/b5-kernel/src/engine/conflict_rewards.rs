@@ -365,8 +365,10 @@ impl Engine {
         self.apply_vital_interests(id)?;
         self.record_conflict_turn_obligations(id)?;
         self.apply_character_outcome_rewards(id)?;
+        self.settle_subvert_nexus(id)?;
         self.settle_location_rebellion(id)?;
         self.settle_psi_lock(id)?;
+        self.settle_printed_source(id)?;
         self.settle_agitation(id)?;
         self.settle_euphrates(id)?;
         self.prompt_well_hand(id)?;
@@ -414,6 +416,111 @@ impl Engine {
             return Ok(());
         }
         self.printed_reward(id, &card_id)
+    }
+
+    // ts: Engine.applyConflictCardRewards, the printed source (R2:p88:e6, p103:e5)
+    fn settle_printed_source(&mut self, id: &str) -> EngineResult<()> {
+        use crate::model::ConflictStatePrintedSourceKind as Kind;
+        let conflict = self.conflict(id)?;
+        let Some(printed) = conflict.printed_source.clone() else {
+            return Ok(());
+        };
+        if truthy(printed.reward_applied) || conflict.status == ConflictStateStatus::Canceled {
+            return Ok(());
+        }
+        let Some(won) = conflict.won else {
+            return Ok(());
+        };
+        let actor = conflict.initiator_seat.clone();
+        let margin = Self::conflict_outcome_margin(conflict);
+        let target = conflict.target_card_id.as_deref().and_then(|target| self.state.instances.get(target))
+            .filter(|target| self.in_play(target) && Some(target.entry_generation) == conflict.target_card_generation)
+            .map(|target| target.id.clone());
+        if let Some(printed) = self.conflict_mut(id)?.printed_source.as_mut() {
+            printed.reward_applied = Some(true);
+        }
+        let live = self.state.instances.get(&printed.id);
+        let live_entry = live.is_some_and(|card| self.in_play(card) && card.entry_generation == printed.generation);
+        if live.is_none() {
+            // shortcut: a departed source acts through its snapshot, which apply_ops cannot read.
+            return if printed.snapshot.is_some() {
+                Err(EngineError::Unsupported("applyConflictCardRewards: a departed printed source"))
+            } else {
+                Ok(())
+            };
+        }
+        let source = printed.id.clone();
+        let op = |value: Value| -> EngineResult<EffectOp> { literal(value) };
+        match printed.kind {
+            Kind::Knowledge if won && margin.max(0).div_euclid(10) > 0 => {
+                return Err(EngineError::Unsupported("applyConflictCardRewards: a Knowledge draw award"));
+            }
+            Kind::Arthur if won => {
+                self.apply_ops(&actor, &source, &[op(json!({"op": "drawCards", "amount": 1}))?], &[])?;
+            }
+            _ => {}
+        }
+        match (printed.kind, target) {
+            (Kind::MediaCircus, Some(target)) if won => {
+                let raise = op(json!({"op": "printedAbility", "ability": "diplomacy", "amount": 1}))?;
+                self.apply_ops(&actor, &source, &[raise], &[target])?;
+            }
+            (Kind::Sebastian, Some(target)) if won => {
+                let purge = op(json!({"op": "purgeMark", "mark": "destiny", "amount": 1}))?;
+                self.apply_ops(&actor, &source, &[purge], &[target])?;
+            }
+            (Kind::Sebastian, Some(target)) => {
+                if live_entry {
+                    self.remove_instance(&source, ZoneName::Discard)?;
+                }
+                let mark = op(json!({"op": "addMark", "mark": "vorlon", "amount": 1}))?;
+                self.apply_ops(&actor, &source, &[mark], &[target])?;
+            }
+            (Kind::Sebastian, None) if !won && live_entry => {
+                self.remove_instance(&source, ZoneName::Discard)?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyConflictCardRewards, Subvert the Nexus, with reactionOperation "nexus-win"
+    fn settle_subvert_nexus(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if conflict.behavior_id != "conflict.subvert-nexus" || truthy(conflict.reaction_nexus_settled) {
+            return Ok(());
+        }
+        let source = conflict
+            .generated_source
+            .as_ref()
+            .and_then(|source| source.entry.as_ref())
+            .map(|entry| entry.id.clone())
+            .filter(|source| self.state.instances.contains_key(source));
+        let due = conflict.won == Some(true) && !truthy(conflict.declaration_blanked_at_reveal);
+        let actor = conflict.initiator_seat.clone();
+        self.conflict_mut(id)?.reaction_nexus_settled = Some(true);
+        let Some(source) = source.filter(|_| due) else {
+            return Ok(());
+        };
+        self.with_conflict_benefit(id, |engine| {
+            let target = match engine.current_resolving()? {
+                Some(current) => engine.live_conflict_card_target(current).map(|card| card.id.clone()),
+                None => None,
+            };
+            let ambassador = engine.ambassador_card(faction(&engine.state, &actor)?).map(|card| card.id.clone());
+            let (Some(target), Some(ambassador)) = (target, ambassador) else {
+                return Ok(());
+            };
+            if engine.mark_total(engine.instance(&target)?, MarkName::Destiny)? > 0.0
+                && engine.mark_gain_allowed(engine.instance(&ambassador)?, MarkName::Destiny)?
+            {
+                let remove = literal(json!({"op": "removeMark", "mark": "destiny", "amount": 1}))?;
+                engine.apply_ops(&actor, &source, &[remove], &[target])?;
+                let add = literal(json!({"op": "addMark", "mark": "destiny", "amount": 1}))?;
+                engine.apply_ops(&actor, &source, &[add], &[ambassador])?;
+            }
+            Ok(())
+        })
     }
 
     // ts: Engine.applyConflictCardRewards, the elder target reward
@@ -848,16 +955,8 @@ impl Engine {
             )?;
         }
         guard(
-            conflict.behavior_id == "conflict.subvert-nexus",
-            "applyConflictCardRewards: Subvert Nexus",
-        )?;
-        guard(
             conflict.recapture_source.is_some(),
             "applyConflictCardRewards: a recapture",
-        )?;
-        guard(
-            conflict.printed_source.is_some(),
-            "applyConflictCardRewards: a printed source",
         )?;
         guard(
             conflict.deck_inspection_reward.is_some()
