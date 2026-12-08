@@ -699,10 +699,6 @@ impl Engine {
     fn aftermath_play_guards(effect: &AftermathBehavior) -> EngineResult<()> {
         guard(truthy(effect.cultural_connections), "culturalConnectionRaces")?;
         guard(truthy(effect.war_surrender), "finishAftermathPlay: a surrender")?;
-        guard(effect.recovery.is_some_and(|kind| !matches!(kind,
-            AftermathBehaviorRecovery::Enhancements | AftermathBehaviorRecovery::ConflictCasualties
-                | AftermathBehaviorRecovery::LoyalCharacter | AftermathBehaviorRecovery::ReplacementCharacter)),
-            "finishAftermathPlay: a recovery")?;
         // Rules bug 7: Focus Your Efforts and News of Defeat change the ability while they are in play
         // (`continuousAbility`, `whileSourceInPlay`), and Focus cannot raise Psi from zero (R2:p43:e3).
         guard(
@@ -724,10 +720,6 @@ impl Engine {
         guard(
             effect.boost_ability_used_in_conflict.is_some(),
             "finishAftermathPlay: a used ability boost",
-        )?;
-        guard(
-            effect.recovery_service.is_some(),
-            "finishAftermathPlay: a recovery service",
         )?;
         guard(truthy(effect.unstuck_in_time), "applyUnstuckInTime")?;
         guard(truthy(effect.sanctuary), "finishAftermathPlay: a sanctuary (absorbSanctuary)")?;
@@ -1100,6 +1092,12 @@ impl Engine {
         }
         if universal_ability.is_some() {
             self.instance_mut(card_id)?.universal_ability = universal_ability;
+        }
+        if effect.recovery_service == Some(crate::model::AftermathBehaviorRecoveryService::Reparations) {
+            let index = i64::try_from(self.state.operations.len())
+                .map_err(|_| EngineError::Unrepresentable("an operation index".to_owned()))?;
+            self.instance_mut(card_id)?.recovery_data =
+                Some(Box::new(literal(json!({"afterOperationIndex": index}))?));
         }
         let applied = self.apply_ops(actor, card_id, &ops, &effect_targets).and_then(|()| {
             if let Some(entries) = &recovery {
