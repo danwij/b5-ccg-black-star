@@ -143,12 +143,20 @@ impl Engine {
         destination: Option<&str>,
         enhancement_host: Option<&str>,
     ) -> EngineResult<()> {
+        self.with_reaction_budget(actor, Some(instance_id), |engine| {
+            engine.begin_sponsor_with_budget_quote(actor, instance_id, destination, enhancement_host)
+        })
+    }
+
+    // ts: Engine.beginSponsorWithBudgetQuote
+    fn begin_sponsor_with_budget_quote(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        destination: Option<&str>,
+        enhancement_host: Option<&str>,
+    ) -> EngineResult<()> {
         if let Some(card) = self.state.instances.get(instance_id) {
-            // `withReactionBudget` quotes with the budget active, which is not translated.
-            guard(
-                !self.reaction_card_budget_is_zero(card)?,
-                "withReactionBudget",
-            )?;
             if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Observers)
                 && self.zone_seat(card) == actor && card.zone == ZoneName::Hand
                 && !card.continuity_observer_target.as_ref().is_some_and(|target| {
@@ -719,17 +727,12 @@ impl Engine {
                 conflict_id: None,
                 payment_key: None,
             });
-        if let Some(card) = self.state.instances.get(instance_id) {
-            guard(
-                !self.reaction_card_budget_is_zero(card)?,
-                "withReactionBudget",
-            )?;
-        }
+        let run = |engine: &mut Self| engine.with_reaction_budget(actor, Some(instance_id), |engine| {
+            engine.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination, ask, None)
+        });
         match performer {
-            Some(performer) => self.with_native_character_actor(performer, None, |engine| {
-                engine.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination, ask, None)
-            }),
-            None => self.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination, ask, None),
+            Some(performer) => self.with_native_character_actor(performer, None, run),
+            None => run(self),
         }
     }
 

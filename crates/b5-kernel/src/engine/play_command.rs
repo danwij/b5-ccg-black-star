@@ -176,12 +176,11 @@ fn refundable_payment_tail(
 }
 
 impl Engine {
-    // ts: Engine.withEventPaymentSource around Engine.withReactionBudget
-    /// Payments made inside are the event's. A card with a shadow reaction budget is quoted with
-    /// that budget active, which is not translated.
+    // ts: Engine.withEventPaymentSource
+    /// Payments made inside are the event's.
     pub(crate) fn with_event_payment_source<T>(
         &mut self,
-        actor: &str,
+        _actor: &str,
         card_id: &str,
         target_id: Option<&str>,
         run: impl FnOnce(&mut Self) -> EngineResult<T>,
@@ -195,14 +194,6 @@ impl Engine {
                     .filter(|source| source.id == card.id)
                     .and_then(|source| source.target_id.clone())
             });
-            let quoted = faction(&self.state, actor)?
-                .reaction_budget_quote
-                .as_ref()
-                .is_some_and(|quote| quote.card_id == card.id);
-            guard(
-                !quoted && !self.reaction_card_budget_is_zero(card)?,
-                "withReactionBudget",
-            )?;
             self.context.event_payment_source = Some(super::EventPaymentSource {
                 id: card.id.clone(),
                 generation: card.entry_generation,
@@ -366,7 +357,9 @@ impl Engine {
     // ts: Engine.beginPlay
     pub(crate) fn begin_play(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
         self.with_event_payment_source(actor, instance_id, None, |engine| {
-            engine.begin_play_with_budget_quote(actor, instance_id)
+            engine.with_reaction_budget(actor, Some(instance_id), |engine| {
+                engine.begin_play_with_budget_quote(actor, instance_id)
+            })
         })
     }
 
@@ -3480,15 +3473,17 @@ impl Engine {
         let legends = legends.then(|| PlayChoices { mark_source_id: target_id.map(str::to_owned), ..choices.clone() });
         let choices = legends.as_ref().unwrap_or(choices);
         self.with_event_payment_source(actor, instance_id, target_id, |engine| {
-            if let Some(reached) = engine.context.spatial_preview.as_mut() {
-                *reached = Some(target_id.map(str::to_owned));
-                return Err(EngineError::Settled);
-            }
-            engine.activate_participation_bans(actor)?;
-            match engine.finish_play_checks(actor, instance_id, target_id, choices)? {
-                Some(price) => engine.resolve_play(actor, instance_id, target_id, choices, price),
-                None => Ok(()),
-            }
+            engine.with_reaction_budget(actor, Some(instance_id), |engine| {
+                if let Some(reached) = engine.context.spatial_preview.as_mut() {
+                    *reached = Some(target_id.map(str::to_owned));
+                    return Err(EngineError::Settled);
+                }
+                engine.activate_participation_bans(actor)?;
+                match engine.finish_play_checks(actor, instance_id, target_id, choices)? {
+                    Some(price) => engine.resolve_play(actor, instance_id, target_id, choices, price),
+                    None => Ok(()),
+                }
+            })
         })
     }
 
@@ -3634,8 +3629,15 @@ impl Engine {
         } else {
             0.0
         };
+        let shadow_restricted = if repair.is_some() {
+            0.0
+        } else {
+            js::min(influence, self.reaction_card_budget(actor, Some(self.instance(card_id)?))?)
+        };
+        let shadow_for_effect = js::min(effect_text, js::max(0.0, shadow_restricted - js::max(0.0, printed_paid)));
+        let seat = faction(&self.state, actor)?;
         let ordinary_for_effect = js::min(
-            effect_text - restricted_for_effect,
+            effect_text - restricted_for_effect - shadow_for_effect,
             js::max(
                 0.0,
                 spendable
@@ -3654,7 +3656,7 @@ impl Engine {
                 None => self.pay_development_influence(actor, effect_text)?,
             }
         } else {
-            self.reaction_card_payment(actor, card_id, influence)?
+            self.reaction_card_payment_reversible(actor, card_id, influence, shadow_for_effect)?
         };
         if let Some(error) = payment_error {
             return rejected(error);

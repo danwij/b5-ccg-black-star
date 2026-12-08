@@ -1707,15 +1707,9 @@ impl Engine {
         extra: bool,
         open: bool,
     ) -> EngineResult<bool> {
-        // ts: Engine.withReactionBudget
-        let quoted = faction(&self.state, seat_id)?
-            .reaction_budget_quote
-            .as_ref()
-            .is_some_and(|quote| quote.card_id == card.id);
-        if !quoted && !self.reaction_card_budget_is_zero(card)? {
-            return unsupported("withReactionBudget");
-        }
-        self.card_conflict_offer_legal_with_budget_quote(seat_id, card, extra, open)
+        self.with_reaction_budget_read(seat_id, card, |engine| {
+            engine.card_conflict_offer_legal_with_budget_quote(seat_id, card, extra, open)
+        })
     }
 
     // ts: Engine.multilateralCandidates

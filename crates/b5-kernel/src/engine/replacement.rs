@@ -1078,14 +1078,23 @@ impl Engine {
         replacement_id: &str,
         opts: &ReplaceOptions,
     ) -> EngineResult<()> {
+        self.with_reaction_budget(actor, Some(replacement_id), |engine| {
+            engine.finish_replace_with_budget_quote(actor, target_id, replacement_id, opts)
+        })
+    }
+
+    // ts: Engine.finishReplaceWithBudgetQuote
+    fn finish_replace_with_budget_quote(
+        &mut self,
+        actor: &str,
+        target_id: &str,
+        replacement_id: &str,
+        opts: &ReplaceOptions,
+    ) -> EngineResult<()> {
         let free = opts.free;
         guard(opts.aftermaths.is_some(), "finishReplace: chosen aftermath answers")?;
         let expendable = opts.permission == Some(ReplacePermission::Expendable);
         if let Some(card) = self.state.instances.get(replacement_id) {
-            guard(
-                !self.reaction_card_budget_is_zero(card)?,
-                "withReactionBudget",
-            )?;
             guard(
                 !free
                     && self.behavior(card)?.is_some_and(|b| {

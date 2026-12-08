@@ -357,14 +357,12 @@ impl Engine {
         card_id: &str,
         conflict_id: &str,
     ) -> EngineResult<bool> {
-        let card = self.state.instances.get(card_id);
-        if let Some(card) = card {
-            guard(
-                !self.reaction_card_budget_is_zero(card)?,
-                "withReactionBudget",
-            )?;
+        match self.state.instances.get(card_id) {
+            Some(card) => self.with_reaction_budget_read(seat_id, card, |engine| {
+                engine.aftermath_legal_with_budget_quote(seat_id, engine.state.instances.get(card_id), conflict_id)
+            }),
+            None => self.aftermath_legal_with_budget_quote(seat_id, None, conflict_id),
         }
-        self.aftermath_legal_with_budget_quote(seat_id, card, conflict_id)
     }
 
     // ts: Engine.activeConflictPolicies
@@ -1497,15 +1495,14 @@ impl Engine {
     /// The pass and play answers of the aftermath round. Valen's War and a card entering after
     /// the conflict are not translated.
     pub(crate) fn resolve_aftermath(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        let quoted = option
-            .strip_prefix("aftermath:")
-            .and_then(|id| self.state.instances.get(id));
-        if let Some(card) = quoted {
-            guard(
-                !self.reaction_card_budget_is_zero(card)?,
-                "withReactionBudget",
-            )?;
-        }
+        let card = option.strip_prefix("aftermath:").map(str::to_owned);
+        self.with_reaction_budget(actor, card.as_deref(), |engine| {
+            engine.resolve_aftermath_with_budget_quote(actor, option)
+        })
+    }
+
+    // ts: Engine.resolveAftermathWithBudgetQuote
+    fn resolve_aftermath_with_budget_quote(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         guard(
             option.starts_with("valens-war:"),
             "resolveAftermath: Valen's War",
