@@ -2150,6 +2150,7 @@ impl Engine {
                     | "settlement-reward"
                     | "contingency-action-target"
                     | "directed-participation"
+                    | "racial-command"
                     | "resolution-package"
                     | "fleet-resolution-support"
                     | "resolution-location-opposition"
@@ -2493,6 +2494,9 @@ impl Engine {
         }
         if flow == Some("settlement-reward") {
             return self.finish_settlement_reward(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("racial-command") {
+            return self.finish_racial_command(actor, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("directed-participation") {
             return self.finish_directed_participation(actor, pending, option_ids.first().map_or("", String::as_str));

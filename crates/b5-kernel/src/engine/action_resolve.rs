@@ -452,6 +452,10 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.resolve_martial_law(actor, option);
         }
+        if option == "racial-command" {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_racial_command(actor);
+        }
         if option == "anti-psi" {
             self.action_answer_preamble(actor, option)?;
             return self.begin_anti_psi(actor);
