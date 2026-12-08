@@ -44,7 +44,7 @@ fn mode_name(mode: CardInstanceSponsorActionMode) -> &'static str {
     }
 }
 
-fn action_name(action: SponsorOrPromote) -> &'static str {
+pub(super) fn action_name(action: SponsorOrPromote) -> &'static str {
     match action {
         SponsorOrPromote::Sponsor => "sponsor",
         SponsorOrPromote::Promote => "promote",
@@ -462,24 +462,8 @@ impl Engine {
         self.prompt_list(actor, "You may apply 3 influence to draw a card.", &public, options, resume)
     }
 
-    /// `offerCardPlayNegation` before a commit: only a play nobody can answer goes ahead. Its
-    /// check for responders tries a payment on a copy of each seat, which leaves the event paying
-    /// as the source with an application of zero.
-    fn sponsor_event_negation_guard(&mut self, actor: &str, event_id: &str) -> EngineResult<()> {
-        let card = self.instance(event_id)?;
-        let behavior = self.behavior(card)?;
-        let Some(event) = behavior.as_ref().and_then(|b| b.event.as_ref()) else {
-            return Err(EngineError::Unsupported("a sponsorship action without an event"));
-        };
-        self.card_play_negation_guard(event_id, event)?;
-        if !self.card_play_irrevocable(card, event)? {
-            self.note_event_application(actor, 0, 0);
-        }
-        Ok(())
-    }
-
     // ts: Engine.commitChaos
-    fn commit_chaos(
+    pub(super) fn commit_chaos(
         &mut self,
         actor: &str,
         event_id: &str,
@@ -493,7 +477,11 @@ impl Engine {
         {
             return rejected("That event changed.");
         }
-        self.sponsor_event_negation_guard(actor, event_id)?;
+        let args = vec![json!(actor), json!(event_id), json!(spent), json!(draw)];
+        let influence = if draw { 3.0 } else { 0.0 };
+        if self.offer_entry_negation(actor, event_id, crate::model::CardPlayWindowEntry::Chaos, args, influence, &[])? {
+            return Ok(());
+        }
         for entry in &spent {
             let held = self.state.instances.get(&entry.id).is_some_and(|card| {
                 card.entry_generation == entry.generation
@@ -571,12 +559,15 @@ impl Engine {
     }
 
     // ts: Engine.commitHindsight
-    fn commit_hindsight(&mut self, actor: &str, event_id: &str) -> EngineResult<()> {
+    pub(super) fn commit_hindsight(&mut self, actor: &str, event_id: &str) -> EngineResult<()> {
         let event = self.instance(event_id)?;
         if self.zone_seat(event) != actor || event.zone != ZoneName::Hand {
             return rejected("That event changed.");
         }
-        self.sponsor_event_negation_guard(actor, event_id)?;
+        let args = vec![json!(actor), json!(event_id)];
+        if self.offer_entry_negation(actor, event_id, crate::model::CardPlayWindowEntry::Hindsight, args, 0.0, &[])? {
+            return Ok(());
+        }
         let turn = self.state.turn;
         let mut readied = Vec::new();
         for card in controlled(&self.state.instances, actor) {
@@ -1030,14 +1021,19 @@ impl Engine {
     }
 
     // ts: Engine.resumeSponsorTarget
-    fn resume_sponsor_target(
+    pub(super) fn resume_sponsor_target(
         &mut self,
         actor: &str,
         event_id: &str,
         target: &SponsorTarget,
         mode: CardInstanceSponsorActionMode,
     ) -> EngineResult<()> {
-        self.sponsor_event_negation_guard(actor, event_id)?;
+        let mode_name = if mode == CardInstanceSponsorActionMode::Seductive { "seductive" } else { "affirm-alliance" };
+        let args = vec![json!(actor), json!(event_id), json!(target.id), json!(action_name(target.action)), json!(mode_name)];
+        let influence = self.event_influence_cost(actor, self.instance(event_id)?, None)?;
+        if self.offer_entry_negation(actor, event_id, crate::model::CardPlayWindowEntry::SponsorTarget, args, influence, &[])? {
+            return Ok(());
+        }
         let card = self.instance_mut(&target.id)?;
         card.sponsor_action_mode = Some(mode);
         card.sponsor_action_event_id = Some(event_id.to_owned());

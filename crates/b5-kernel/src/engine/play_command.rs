@@ -4563,44 +4563,6 @@ impl Engine {
         Ok(())
     }
 
-    /// The irrevocable test of `offerCardPlayNegation`.
-    pub(crate) fn card_play_irrevocable(
-        &self,
-        card: &CardInstance,
-        event: &EventBehavior,
-    ) -> EngineResult<bool> {
-        Ok(set(self.def(card)?.irrevocable)
-            || set(event.irrevocable)
-            || self.reader().card_irrevocable(card)?)
-    }
-
-    // ts: Engine.offerCardPlayNegation
-    /// Nobody can answer unless a card with a negation of events, or a face-down contingency, is
-    /// in play. With one, the negation window is not translated.
-    pub(crate) fn card_play_negation_guard(&self, card_id: &str, event: &EventBehavior) -> EngineResult<()> {
-        let card = self.instance(card_id)?;
-        if self.card_play_irrevocable(card, event)? {
-            return Ok(());
-        }
-        for source in self.state.instances.values() {
-            if !self.in_play(source) {
-                continue;
-            }
-            let behavior = self.behavior(source)?;
-            let negates = behavior.as_ref().is_some_and(|b| {
-                b.final_event_copy_kind.is_some()
-                    || b.character
-                        .as_ref()
-                        .is_some_and(|c| c.event_negation.is_some())
-            });
-            let contingency = source.face_down
-                && (self.def(source)?.primary_type == CardType::Contingency
-                    || behavior.as_ref().is_some_and(|b| b.contingency.is_some()));
-            guard(negates || contingency, "offerCardPlayNegation")?;
-        }
-        Ok(())
-    }
-
     // ts: Engine.entryEconomyTargets, the soul kind
     pub(super) fn soul_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut candidates = Vec::new();

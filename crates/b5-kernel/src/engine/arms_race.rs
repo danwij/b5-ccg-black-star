@@ -146,7 +146,10 @@ impl Engine {
             .clone();
         let influence = self.event_influence_cost(actor, self.instance(event_id)?, None)?;
         let args = vec![json!(actor), json!(event_id), arms_race_option_value(option)];
-        if self.offer_arms_race_negation(actor, event_id, args, influence, &ambassador_id)? {
+        if self.offer_entry_negation(
+            actor, event_id, crate::model::CardPlayWindowEntry::ArmsRace, args, influence,
+            std::slice::from_ref(&ambassador_id),
+        )? {
             return Ok(());
         }
         let event_cost = self.event_influence_cost(actor, self.instance(event_id)?, None)?;

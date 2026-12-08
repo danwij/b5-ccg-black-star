@@ -1278,10 +1278,15 @@ impl Engine {
             self.context.negation_bypass = previous;
             return result;
         }
-        guard(
-            frame.entry != CardPlayWindowEntry::Event,
-            "resumeDeclaredPlay: another entry",
-        )?;
+        if frame.entry != CardPlayWindowEntry::Event {
+            let previous = self.context.negation_bypass.replace(IdGeneration {
+                id: frame.source_id.clone(),
+                generation: frame.generation,
+            });
+            let result = self.resume_declared_sponsor_entry(&frame);
+            self.context.negation_bypass = previous;
+            return result;
+        }
         let text = |index: usize| frame.args.get(index).and_then(Value::as_str);
         guard(
             [4, 9, 10]
@@ -1332,16 +1337,17 @@ impl Engine {
         result
     }
 
-    // ts: Engine.offerCardPlayNegation, for the `arms-race` entry
-    /// Whether the declared Arms Race now waits for a response. It has no targets, so neither
+    // ts: Engine.offerCardPlayNegation, for the `arms-race`, `chaos`, `hindsight` and `sponsor-target` entries
+    /// Whether the declared event now waits for a response. These have no targets, so neither
     /// conditional irrevocability applies.
-    pub(crate) fn offer_arms_race_negation(
+    pub(crate) fn offer_entry_negation(
         &mut self,
         actor: &str,
         card_id: &str,
+        entry: CardPlayWindowEntry,
         args: Vec<Value>,
         influence: f64,
-        ambassador_id: &str,
+        rotation_ids: &[String],
     ) -> EngineResult<bool> {
         let card = self.instance(card_id)?;
         let generation = card.entry_generation;
@@ -1385,7 +1391,7 @@ impl Engine {
             source_id: card_id.to_owned(),
             generation,
             kind: CardPlayWindowKind::Event,
-            entry: CardPlayWindowEntry::ArmsRace,
+            entry,
             args,
             targets: promotion_targets,
             faction_targets,
@@ -1395,10 +1401,10 @@ impl Engine {
             influence: whole(self.copied_declared_cost(actor, card_id, influence)?)?,
             native_application_influence: copied.then_some(JsNumber(influence)),
             copied_rotation_application: copied.then_some(true),
-            rotations: vec![IdGeneration {
-                id: ambassador_id.to_owned(),
-                generation: self.instance(ambassador_id)?.entry_generation,
-            }],
+            rotations: rotation_ids.iter().map(|id| Ok(IdGeneration {
+                id: id.clone(),
+                generation: self.instance(id)?.entry_generation,
+            })).collect::<EngineResult<_>>()?,
             declined: Vec::new(),
             used_names: Vec::new(),
             references,
@@ -1417,6 +1423,38 @@ impl Engine {
         self.log("public", &format!("{seat} declares {name}."), None)?;
         self.prompt_card_play_negation()?;
         Ok(true)
+    }
+
+    /// The `chaos`, `hindsight` and `sponsor-target` branches of TS resumeDeclaredPlay.
+    fn resume_declared_sponsor_entry(&mut self, frame: &CardPlayWindow) -> EngineResult<()> {
+        let (actor, source) = (frame.actor.as_str(), frame.source_id.as_str());
+        let text = |index: usize| frame.args.get(index).and_then(Value::as_str).unwrap_or_default().to_owned();
+        match frame.entry {
+            CardPlayWindowEntry::Chaos => {
+                let spent = frame.args.get(2).cloned().unwrap_or(Value::Null);
+                let spent: Vec<crate::model::IdGenerationAmount> = serde_json::from_value(spent)
+                    .map_err(|_| EngineError::Invariant("a declared Chaos without its tokens"))?;
+                let draw = frame.args.get(3).and_then(Value::as_bool).unwrap_or(false);
+                self.commit_chaos(actor, source, spent, draw)
+            }
+            CardPlayWindowEntry::Hindsight => self.commit_hindsight(actor, source),
+            CardPlayWindowEntry::SponsorTarget => {
+                let (character, action) = (text(2), text(3));
+                let mode = if text(4) == "seductive" {
+                    crate::model::CardInstanceSponsorActionMode::Seductive
+                } else {
+                    crate::model::CardInstanceSponsorActionMode::AffirmAlliance
+                };
+                let target = self.sponsor_action_targets(actor, mode, Some(self.instance(source)?))?
+                    .into_iter()
+                    .find(|target| target.id == character && super::sponsor_events::action_name(target.action) == action)
+                    .ok_or_else(|| EngineError::Rejected("That sponsorship target changed.".to_owned()))?;
+                self.resume_sponsor_target(actor, source, &target, mode)
+            }
+            CardPlayWindowEntry::Event | CardPlayWindowEntry::Aftermath | CardPlayWindowEntry::ArmsRace => {
+                Err(EngineError::Invariant("a declared play resumed through the wrong entry"))
+            }
+        }
     }
 
     // ts: Engine.offerCardPlayNegation, for an aftermath
