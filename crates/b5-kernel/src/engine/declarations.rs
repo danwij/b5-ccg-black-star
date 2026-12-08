@@ -1959,6 +1959,7 @@ impl Engine {
                     | "immediate-declaration-source"
                     | "settlement-reward"
                     | "contingency-action-target"
+                    | "directed-participation"
                     | "resolution-package"
                     | "fleet-resolution-support"
                     | "resolution-location-opposition"
@@ -2246,6 +2247,9 @@ impl Engine {
         }
         if flow == Some("settlement-reward") {
             return self.finish_settlement_reward(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("directed-participation") {
+            return self.finish_directed_participation(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("contingency-action-target") {
             return self.finish_contingency_action_target(actor, option_ids.first().map_or("", String::as_str), pending);

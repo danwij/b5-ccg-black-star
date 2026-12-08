@@ -4,9 +4,12 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::literal,
+    helpers::{controlled, literal},
 };
-use crate::model::{CardInstance, ConflictState, IdGeneration, SupportOrOppose};
+use crate::model::{
+    CardInstance, CardInstanceDirectedEventPlan, CardInstanceDirectedEventPlanChoice, CardType, ConflictState,
+    ConflictStateStatus, IdGeneration, JsNumber, PendingChoice, SupportOrOppose, ZoneName,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -58,8 +61,12 @@ impl ParticipationGrant {
     }
 }
 
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { Err(EngineError::Unsupported(path)) } else { Ok(()) }
+}
+
 /// ts: Engine.participationChoicePending.
-fn participation_choice_flow(flow: Option<&str>) -> bool {
+pub(super) fn participation_choice_flow(flow: Option<&str>) -> bool {
     matches!(
         flow,
         Some("conflict-modifier-payment" | "participation-ability" | "participation-side" | "character-ability-use")
@@ -185,5 +192,165 @@ impl Engine {
             }
         }
         Ok(())
+    }
+
+    // ts: Engine.callForHelpOptions
+    pub(crate) fn call_for_help_options(&self, actor: &str, seat_id: &str) -> EngineResult<Vec<(String, String)>> {
+        let mut options = vec![("decline".to_owned(), "Do not rotate a character".to_owned())];
+        for card in controlled(&self.state.instances, seat_id).filter(|card| card.zone == ZoneName::InnerCircle) {
+            if self.def(card)?.primary_type != CardType::Character {
+                continue;
+            }
+            for conflict in self.state.conflicts.iter().filter(|conflict| conflict.status == ConflictStateStatus::Initiated) {
+                for role in [SupportOrOppose::Support, SupportOrOppose::Oppose] {
+                    if !self.directed_join_legal(actor, card, conflict, role, GrantCount::Owner, true)? {
+                        continue;
+                    }
+                    let side = if role == SupportOrOppose::Support { "support" } else { "oppose" };
+                    let name = self.def(card)?.name.clone();
+                    options.push((
+                        format!("join:{}:{}:{side}", card.id, conflict.id),
+                        format!("Rotate {name} to {side} {}", self.conflict_title(conflict, actor)?),
+                    ));
+                }
+            }
+        }
+        Ok(options)
+    }
+
+    /// ts: Engine.finishPlay, the A Call for Help steps before the play negation offer, with the call-for-help
+    /// part of `monitoredPreflightEvent`. True when the play waits for the directed participation choice.
+    pub(crate) fn prepare_call_for_help(&mut self, actor: &str, card_id: &str, target_id: Option<&str>) -> EngineResult<bool> {
+        let card = self.instance(card_id)?;
+        let generation = card.entry_generation;
+        if self.context.directed_completion.is_none()
+            && let Some(plan) = card.directed_event_plan.as_ref()
+            && plan.generation == generation
+            && plan.target_id.as_deref() == target_id
+        {
+            self.context.directed_completion = Some(plan.choice.clone());
+        }
+        let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal player for this event.".to_owned()))?;
+        let seat = self.target_seat(&[target], actor);
+        if self.context.directed_completion.is_none() {
+            let options = self.call_for_help_options(actor, &seat)?;
+            if options.iter().any(|(id, _)| id != "decline") {
+                let options: Vec<Value> = options.into_iter().map(|(id, label)| json!({"id": id, "label": label})).collect();
+                let resume = literal(json!({
+                    "flow": "directed-participation", "mode": "call-for-help", "instanceId": card_id,
+                    "targetId": target, "sourceGeneration": generation,
+                }))?;
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "You may rotate one Inner Circle character to support or oppose a conflict.",
+                    "publicPrompt": format!("{} may rotate an Inner Circle character.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }), resume)?;
+                self.prompt(choice);
+                return Ok(true);
+            }
+            self.context.directed_completion = Some(CardInstanceDirectedEventPlanChoice {
+                decline: Some(true), character_id: None, generation: None, conflict_id: None, role: None,
+                rotator_id: None, rotator_generation: None,
+            });
+        }
+        let choice = self.context.directed_completion.clone()
+            .ok_or(EngineError::Invariant("finishPlay: no directed completion"))?;
+        if choice.decline != Some(true) {
+            let still_legal = match self.state.instances.get(choice.character_id.as_deref().unwrap_or_default()) {
+                Some(member) if choice.generation.is_some_and(|value| value.0 == member.entry_generation as f64) => {
+                    let id = format!(
+                        "join:{}:{}:{}", member.id, choice.conflict_id.as_deref().unwrap_or("undefined"),
+                        match choice.role { Some(SupportOrOppose::Support) => "support", Some(SupportOrOppose::Oppose) => "oppose", None => "undefined" },
+                    );
+                    self.call_for_help_options(actor, &seat)?.iter().any(|(option, _)| *option == id)
+                }
+                _ => false,
+            };
+            if !still_legal {
+                return Err(EngineError::Rejected("That directed participation is no longer legal.".to_owned()));
+            }
+        }
+        guard(
+            choice.role == Some(SupportOrOppose::Oppose)
+                && self.state.monitored_deals.is_some()
+                && self.state.conflicts.iter().any(|conflict| choice.conflict_id.as_deref() == Some(conflict.id.as_str())),
+            "monitoredOpposition",
+        )?;
+        self.instance_mut(card_id)?.directed_event_plan = Some(Box::new(CardInstanceDirectedEventPlan {
+            generation, target_id: target_id.map(str::to_owned), choice,
+        }));
+        Ok(false)
+    }
+
+    // ts: Engine.finishDirectedParticipation
+    pub(crate) fn finish_directed_participation(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let resume = &pending.resume;
+        guard(resume.get("flow").and_then(Value::as_str) == Some("racial-command"), "finishDirectedParticipation: racial-command")?;
+        guard(resume.get("flow").and_then(Value::as_str) == Some("directed-host-role"), "finishDirectHostParticipation")?;
+        let source_id = resume.get("instanceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        if self.state.instances.get(&source_id).is_none_or(|source| {
+            Some(source.entry_generation) != resume.get("sourceGeneration").and_then(Value::as_i64) || source.zone != ZoneName::Hand
+        }) {
+            return Err(EngineError::Rejected("That event changed.".to_owned()));
+        }
+        guard(resume.get("mode").and_then(Value::as_str) != Some("call-for-help"), "finishDirectedParticipation: hidden-pressures")?;
+        let target = match resume.get("targetId") {
+            Some(Value::String(id)) => id.clone(),
+            Some(other) => other.to_string(),
+            None => "undefined".to_owned(),
+        };
+        let mut choice = CardInstanceDirectedEventPlanChoice {
+            decline: None, character_id: None, generation: None, conflict_id: None, role: None,
+            rotator_id: None, rotator_generation: None,
+        };
+        if option == "decline" {
+            choice.decline = Some(true);
+        } else {
+            let parts: Vec<&str> = option.split(':').collect();
+            let role = match parts.get(3) {
+                Some(&"support") => Some(SupportOrOppose::Support),
+                Some(&"oppose") => Some(SupportOrOppose::Oppose),
+                _ => None,
+            };
+            let card = self.state.instances.get(parts.get(1).copied().unwrap_or_default());
+            let seat = self.target_seat(&[target.as_str()], actor);
+            let (Some(card), Some(role)) = (card, role) else {
+                return Err(EngineError::Rejected("That participation is no longer legal.".to_owned()));
+            };
+            if parts.first() != Some(&"join") || !self.call_for_help_options(actor, &seat)?.iter().any(|(id, _)| id == option) {
+                return Err(EngineError::Rejected("That participation is no longer legal.".to_owned()));
+            }
+            choice.character_id = Some(card.id.clone());
+            choice.generation = Some(JsNumber(card.entry_generation as f64));
+            choice.conflict_id = parts.get(2).map(|id| (*id).to_owned());
+            choice.role = Some(role);
+        }
+        self.context.directed_completion = Some(choice);
+        self.finish_play(actor, &source_id, Some(&target))
+    }
+
+    // ts: Engine.applyDirectedJoin
+    pub(crate) fn apply_directed_join(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let refused = || EngineError::Rejected("That Inner Circle character can no longer participate.".to_owned());
+        let choice = self.context.directed_completion.clone().ok_or_else(refused)?;
+        let role = choice.role.ok_or_else(refused)?;
+        let card = self.state.instances.get(choice.character_id.as_deref().unwrap_or_default()).ok_or_else(refused)?;
+        let conflict = self.state.conflicts.iter()
+            .find(|conflict| choice.conflict_id.as_deref() == Some(conflict.id.as_str()))
+            .ok_or_else(refused)?;
+        if choice.generation.is_none_or(|value| value.0 != card.entry_generation as f64)
+            || !self.directed_join_legal(actor, card, conflict, role, GrantCount::Owner, true)?
+        {
+            return Err(refused());
+        }
+        let source = IdGeneration { id: source_id.to_owned(), generation: self.instance(source_id)?.entry_generation };
+        let grant = ParticipationGrant {
+            reversal_source: Some(source),
+            ..ParticipationGrant::new(actor, &card.controller_seat, GrantCount::Owner, true)
+        };
+        let side = if role == SupportOrOppose::Support { "support" } else { "oppose" };
+        let option = format!("{side}:{}:{}", card.id, conflict.id);
+        self.with_participation_grant(Some(grant), |engine| engine.participate_silently(actor, &option, None))
     }
 }

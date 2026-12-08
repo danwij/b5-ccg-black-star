@@ -307,7 +307,7 @@ impl Engine {
             let reversal = IdGeneration { id: source.to_owned(), generation: self.instance(source)?.entry_generation };
             let grant = ParticipationGrant { reversal_source: Some(reversal), ..grant };
             let option = format!("support:{}:{}", target.id, conflict.id);
-            self.with_participation_grant(Some(grant), |engine| engine.participate_silently(actor, &option, permission))?;
+            self.with_participation_grant(Some(grant), |engine| engine.participate_silently(actor, &option, Some(permission)))?;
         } else {
             let change = format!("marked-out-{}", self.state.next_serial);
             self.state.next_serial += 1;

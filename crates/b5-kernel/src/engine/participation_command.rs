@@ -331,8 +331,8 @@ impl Engine {
     }
 
     /// `participate(actor, option, undefined, permission, undefined, false, true)`: a silent directed join.
-    pub(super) fn participate_silently(&mut self, actor: &str, option: &str, ability: Chosen) -> EngineResult<()> {
-        self.participate_with(actor, option, Some(ability), &Map::new(), None, false, true)
+    pub(super) fn participate_silently(&mut self, actor: &str, option: &str, ability: Option<Chosen>) -> EngineResult<()> {
+        self.participate_with(actor, option, ability, &Map::new(), None, false, true)
     }
 
     pub(super) fn commit_resolution_join(

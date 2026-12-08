@@ -368,6 +368,8 @@ pub(crate) struct CommandContext {
     pub(crate) recording_event_effects: bool,
     /// ts: Engine.participationGrant: another seat directs this participation.
     pub(crate) participation_grant: RefCell<Option<participation_grant::ParticipationGrant>>,
+    /// ts: Engine.directedCompletion: the A Call for Help choice the replayed play applies.
+    pub(crate) directed_completion: Option<crate::model::CardInstanceDirectedEventPlanChoice>,
     /// ts: `preserveSponsorDiscounts`, set while a seductive character enters.
     pub(crate) preserve_sponsor_discounts: bool,
     /// ts: `withContinuityVictory`, set on the copy that reads victory candidates.
