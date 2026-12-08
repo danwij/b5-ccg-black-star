@@ -109,6 +109,102 @@ impl Engine {
         self.begin_sponsor(actor, &card_id, None)
     }
 
+    // ts: Engine.finishUnstuckReplacement
+    fn finish_unstuck_replacement(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let parts: Vec<&str> = option.split(':').collect();
+        let part = |index: usize| parts.get(index).copied().unwrap_or_default();
+        // TypeScript's Number(text): blank is 0, a missing part never matches.
+        let number = |index: usize| parts.get(index).and_then(|text| {
+            let text = text.trim();
+            if text.is_empty() { Some(0.0) } else { text.parse::<f64>().ok() }
+        });
+        let (id, incoming_id) = (part(1), part(3));
+        let exact = match (self.state.instances.get(id), self.state.instances.get(incoming_id)) {
+            (Some(placeholder), Some(incoming)) => {
+                number(2) == Some(placeholder.entry_generation as f64)
+                    && number(4) == Some(incoming.entry_generation as f64)
+                    && self.unstuck_replacement_allowed(actor, id, incoming_id)?
+            }
+            _ => false,
+        };
+        if !exact {
+            return Err(EngineError::Rejected("That exact replacement is not available.".to_owned()));
+        }
+        self.commit_unstuck_replacement(actor, id, incoming_id)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.commitUnstuckReplacement
+    pub(crate) fn commit_unstuck_replacement(&mut self, actor: &str, placeholder_id: &str, incoming_id: &str) -> EngineResult<()> {
+        let placeholder = self.instance(placeholder_id)?;
+        let incoming = self.instance(incoming_id)?;
+        let Some(receipt) = placeholder.unstuck_in_time.as_deref().filter(|receipt| {
+            super::blanking::unstuck_placeholder(Some(placeholder))
+                && placeholder.controller_seat == actor
+                && incoming.zone == ZoneName::Hand
+                && self.zone_seat(incoming) == actor
+                && incoming.definition_id == receipt.definition_id
+        }) else {
+            return Err(EngineError::Rejected("That exact Unstuck in Time replacement changed.".to_owned()));
+        };
+        let zone: ZoneName = literal(json!(receipt.zone))?;
+        if let Some(need) = self.behavior(incoming)?.and_then(|rule| rule.character.as_ref().and_then(|c| c.entry_faction_marks_required.clone()))
+            && !self.entry_mark_requirement_met(actor, &need, None)?
+        {
+            return Err(EngineError::Rejected("The replacement still needs its printed marks.".to_owned()));
+        }
+        let definition = self.def(incoming)?;
+        // As if the placeholder had already left play.
+        if !self.identity_allows_without(&definition, Some(actor), Some(placeholder_id))?
+            || !self.round_control_allowed(actor, incoming)?
+            || self.entry_mark_gain_prohibited(&definition, actor)?
+        {
+            return Err(EngineError::Rejected("That exact copy cannot enter this faction.".to_owned()));
+        }
+        let fee = self.agenda_round_fee(actor)?;
+        if let Some(error) = self.reaction_card_payment(actor, incoming_id, fee)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let attachments: Vec<String> = self.reader().attached_cards(placeholder_id).into_iter()
+            .filter(|card| self.in_play(card))
+            .map(|card| card.id.clone())
+            .collect();
+        let transition = std::mem::replace(&mut self.context.unstuck_transition, true);
+        let moved = self.move_zone(placeholder_id, ZoneName::Removed);
+        self.context.unstuck_transition = transition;
+        moved?;
+        self.instance_mut(incoming_id)?.marks = literal(json!({}))?;
+        let entry = std::mem::replace(&mut self.context.unstuck_entry, true);
+        let entered = self.enter_play_by(incoming_id, zone, actor, actor, super::entry::EntryMethod::Replace { explicit: true });
+        self.context.unstuck_entry = entry;
+        entered?;
+        let generation = self.instance(incoming_id)?.entry_generation;
+        for attachment_id in attachments {
+            let contingency = self.def(self.instance(&attachment_id)?)?.primary_type == crate::model::CardType::Contingency;
+            let attachment = self.instance_mut(&attachment_id)?;
+            attachment.attached_to = Some(incoming_id.to_owned());
+            if contingency {
+                attachment.contingency_host_generation = Some(generation);
+            }
+            if let Some(selection) = attachment.host_ability_selection.as_mut() {
+                selection.host_generation = generation;
+            }
+            if let Some(snapshot) = attachment.host_ability_snapshot.as_mut() {
+                snapshot.host_generation = generation;
+            }
+            if let Some(control) = attachment.aftermath_control.as_mut() {
+                control.host_generation = generation;
+            }
+        }
+        let summary = format!(
+            "{} replaces the Unstuck in Time placeholder with an exact {}.",
+            self.name(actor),
+            self.def(self.instance(incoming_id)?)?.name
+        );
+        self.log("public", &summary, None)
+    }
+
     // ts: Engine.bidLoyalty
     fn bid_loyalty(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         if !self.loyalty_bid_options(actor)?.iter().any(|choice| choice.get("id").and_then(Value::as_str) == Some(option)) {
@@ -134,10 +230,9 @@ impl Engine {
         if option.starts_with("valarius-sponsor:") {
             return self.begin_valarius_sponsorship(actor, option);
         }
-        guard(
-            option.starts_with("unstuck-replace:"),
-            "finishUnstuckReplacement",
-        )?;
+        if option.starts_with("unstuck-replace:") {
+            return self.finish_unstuck_replacement(actor, option);
+        }
         if option.starts_with("play:") || option.starts_with("release-recovery:") {
             return self.resolve_action_native(actor, option);
         }

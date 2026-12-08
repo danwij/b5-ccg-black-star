@@ -423,6 +423,8 @@ pub(crate) struct CommandContext {
     pub(super) recording_conflict_discard: bool,
     /// ts: the `expendableEntry` argument of `Engine.enterPlay`.
     pub(crate) expendable_entry: bool,
+    /// ts: the `unstuckEntry` argument of `Engine.enterPlay`.
+    pub(crate) unstuck_entry: bool,
     /// ts: Engine.masterStrict: Master Manipulation gives no permission that is not paid yet.
     pub(crate) master_strict: bool,
     /// ts: Engine.conditionalEffectActor: the actor of the ops being applied.

@@ -603,6 +603,7 @@ impl Engine {
         self.entry_and_special_actions_guard(actor)?;
         self.fast_transport_options(actor, &mut collected)?;
         if !mercenary {
+            collected.options.extend(self.unstuck_replacement_actions(actor)?);
             collected.options.extend(self.valarius_sponsorship_options(actor)?);
         }
         if !mercenary && self.state.substep != "mercenary" {
@@ -996,14 +997,50 @@ impl Engine {
                 })?,
             "Psi Corps Intelligence action conflict",
         )?;
-        // unstuckReplacementActions
-        guard(
-            self.state.instances.values().any(|card| {
-                card.controller_seat == actor && super::blanking::unstuck_placeholder(Some(card))
-            }),
-            "unstuckReplacementActions",
-        )?;
         Ok(())
+    }
+
+    // ts: Engine.unstuckReplacementActions
+    pub(crate) fn unstuck_replacement_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let mut options = Vec::new();
+        for placeholder in self.state.instances.values() {
+            if !super::blanking::unstuck_placeholder(Some(placeholder)) || placeholder.controller_seat != actor {
+                continue;
+            }
+            for card in self.hand(actor)? {
+                if self.unstuck_replacement_allowed(actor, &placeholder.id, &card.id)? {
+                    options.push(json!({
+                        "id": format!("unstuck-replace:{}:{}:{}:{}", placeholder.id, placeholder.entry_generation, card.id, card.entry_generation),
+                        "label": format!("Replace Unstuck in Time with {}", self.def(card)?.name),
+                    }));
+                }
+            }
+        }
+        Ok(options)
+    }
+
+    // ts: Engine.unstuckReplacementAllowed
+    /// The ordinary entry checks run on an isolated copy.
+    pub(crate) fn unstuck_replacement_allowed(&self, actor: &str, placeholder_id: &str, incoming_id: &str) -> EngineResult<bool> {
+        let placeholder = self.instance(placeholder_id)?;
+        let incoming = self.instance(incoming_id)?;
+        let Some(receipt) = placeholder.unstuck_in_time.as_ref() else { return Ok(false) };
+        if !super::blanking::unstuck_placeholder(Some(placeholder))
+            || placeholder.controller_seat != actor
+            || incoming.zone != ZoneName::Hand
+            || self.zone_seat(incoming) != actor
+            || incoming.definition_id != receipt.definition_id
+        {
+            return Ok(false);
+        }
+        if self.payment_spendable(faction(&self.state, actor)?)? < self.agenda_round_fee(actor)? {
+            return Ok(false);
+        }
+        match self.clone().commit_unstuck_replacement(actor, placeholder_id, incoming_id) {
+            Ok(()) => Ok(true),
+            Err(EngineError::Rejected(_)) => Ok(false),
+            Err(error) => Err(error),
+        }
     }
 
     // ts: Engine.loyaltyBidOptions
