@@ -591,13 +591,13 @@ impl Engine {
         let mark: MarkName = serde_json::from_value(
             op.get("mark")
                 .cloned()
-                .ok_or(EngineError::Unsupported("applyOps: a purge without a mark"))?,
+                .ok_or(EngineError::Invariant("A purge has no mark."))?,
         )
         .map_err(|error| EngineError::Unrepresentable(format!("a purged mark: {error}")))?;
         let amount = op
             .get("amount")
             .and_then(Value::as_i64)
-            .ok_or(EngineError::Unsupported("applyOps: a purge without an amount"))?;
+            .ok_or(EngineError::Invariant("A purge has no whole amount."))?;
         let flag = |name: &str| op.get(name).and_then(Value::as_bool) == Some(true);
         let purge = op.get("op").and_then(Value::as_str) != Some("removeMark");
         if purge && self.purge_mark_blocked(mark)? {

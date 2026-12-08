@@ -24,10 +24,6 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
 }
@@ -1300,7 +1296,7 @@ impl Engine {
                 let Some((endpoint, _)) = found else { return Err(changed()) };
                 vec![endpoint]
             }
-            _ => return unsupported("civic-targets: other conflict"),
+            _ => return Err(EngineError::Invariant("This conflict has no civic targets.")),
         };
         let members = endpoints.iter().map(|endpoint| {
             active_factions(&self.state).find(|seat| self.political_race(seat) == *endpoint)
@@ -2106,9 +2102,7 @@ impl Engine {
             Some(Value::String(id)) => id.as_str(),
             Some(value) if value.get("$undefined") == Some(&Value::Bool(true)) => "",
             Some(_) => {
-                return Err(EngineError::Unsupported(
-                    "anyInPlayConflictTargets: behaviorId is not a string",
-                ));
+                return Err(EngineError::Invariant("A conflict's behaviorId is not a string."));
             }
         };
         let behavior = super::content::get_behavior((!behavior_id.is_empty()).then_some(behavior_id))?;

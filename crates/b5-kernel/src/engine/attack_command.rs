@@ -32,10 +32,6 @@ use crate::model::{
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
 }
@@ -295,7 +291,7 @@ impl Engine {
             selected.effective = options.first().map(|(effective, _)| *effective);
         }
         let Some(effective) = selected.effective.or_else(|| abilities.first().copied()) else {
-            return unsupported("attack: no ability");
+            return Err(EngineError::Invariant("A legal attack has no ability."));
         };
         selected.effective = Some(effective);
         let sources = self.attack_use_sources(attacker, effective, target)?;
@@ -380,7 +376,7 @@ impl Engine {
         payment: Option<&[HandPayment]>,
     ) -> EngineResult<()> {
         let attack = &Attack::parse(actor, option);
-        let ability = choice.effective.ok_or(EngineError::Unsupported("attack: no ability"))?;
+        let ability = choice.effective.ok_or(EngineError::Invariant("A legal attack has no ability."))?;
         let attacker = self.attack_card(&attack.attacker)?;
         if self.action_banned(attacker, "attack")? {
             return rejected("That canceled attack cannot repeat.");
@@ -1509,7 +1505,7 @@ impl Engine {
             .state
             .attack_context
             .as_ref()
-            .ok_or(EngineError::Unsupported("resolveAttackDamage: no attack context"))?
+            .ok_or(EngineError::Invariant("An attack has no context."))?
             .response_canceled;
         if canceled == Some(true) {
             self.state.attack_context = None;
@@ -1567,8 +1563,14 @@ impl Engine {
                             .map(|entry| entry.as_ability)
                     })
             }
-        }
-        .ok_or(EngineError::Unsupported("participationAbility: an attack"))?;
+        };
+        let attack_ability = match (attack_ability, index) {
+            (Some(ability), _) => ability,
+            (None, Some(index)) => {
+                self.participation_ability(attacker, self.conflict_at(index)?, crate::model::SupportOrOppose::Support)?.source
+            }
+            (None, None) => return Err(EngineError::Invariant("An outside attack has no ability.")),
+        };
         if self.store_joint_context()? {
             return Ok(());
         }
@@ -2687,7 +2689,7 @@ impl Engine {
         option_ids: &[String],
     ) -> EngineResult<()> {
         let [option_id] = option_ids else {
-            return unsupported("damage-protection: answer shape");
+            return Err(EngineError::Invariant("A damage protection answer needs one option."));
         };
         let batch = self.state.attack_damage_batch.clone()
             .ok_or(EngineError::Rejected("That damage proposal is no longer current.".to_owned()))?;

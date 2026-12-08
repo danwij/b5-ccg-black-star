@@ -1546,38 +1546,6 @@ impl Engine {
         Ok(())
     }
 
-    pub(crate) fn finish_lorien_promotion(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
-        let changed = || EngineError::Rejected("That character effect changed.".to_owned());
-        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
-        let source = self.state.instances.get(id).ok_or_else(changed)?;
-        let turn = self.state.turn;
-        if Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
-            || Some(turn) != pending.resume.get("turn").and_then(Value::as_i64)
-            || source.controller_seat != actor || !self.in_play(source) || self.host_text_blanked(source)?
-        {
-            return Err(changed());
-        }
-        let entries = pending.resume.get("entries");
-        let matches = |card: &CardInstance| entries.and_then(|entries| entries.get(&card.id))
-            .and_then(Value::as_i64) == Some(card.entry_generation);
-        let Some((payer, other)) = self.lorien_promotion_options(actor, source)?.into_iter().find(|(payer, other)| {
-            option.split_once('|') == Some((payer.id.as_str(),other.id.as_str())) && matches(payer) && matches(other)
-        }) else {
-            return Err(EngineError::Rejected("That free promotion payment changed.".to_owned()));
-        };
-        let (payer, other) = (payer.id.clone(), other.id.clone());
-        guard(!self.foreign_character_frames().is_empty(), "rotateForSponsorship: a foreign action")?;
-        if self.agenda_round_sources(crate::model::AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(actor))?.is_empty() {
-            self.rotate_for_cost(&payer, actor)?;
-            self.instance_mut(&payer)?.rotation_purpose = Some(literal(json!({"turn":turn,"action":"promote"}))?);
-        }
-        self.begin_card_action(&payer, "promote")?;
-        self.move_zone(&other, ZoneName::Support)?;
-        self.move_zone(id, ZoneName::InnerCircle)?;
-        self.note_chance(actor,true)?;
-        self.after_action(actor,true)
-    }
-
     // ts: Engine.ongoingSponsored
     pub(crate) fn ongoing_galen_sponsorship(&mut self, id: &str, actor: &str) -> EngineResult<()> {
         let source = self.instance(id)?;

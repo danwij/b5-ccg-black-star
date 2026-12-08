@@ -1351,7 +1351,9 @@ fn rotation_legal(
         Some("effect") => RotationPurpose::Effect,
         Some("attack") => return engine.can_rotate_to_attack(card, conflict.map(|conflict| conflict.id.as_str()), actor),
         Some(role) => {
-            let conflict = conflict.ok_or(EngineError::Unsupported("canRotateCard: a participation without a conflict"))?;
+            let conflict = conflict.ok_or_else(|| {
+                EngineError::Unrepresentable("canRotateCard: a participation without a conflict".to_owned())
+            })?;
             let role = super::helpers::literal(Value::from(role))?;
             return engine.can_rotate_to_join(card, conflict, role, actor);
         }
@@ -1607,7 +1609,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "actionOptionsUncached" => {
             let (seat, mercenary) = (arguments.text(0)?, arguments.optional_parsed(1)?.unwrap_or(false));
             if arguments.optional_parsed(2)?.unwrap_or(false) {
-                return Err(EngineError::Unsupported("actionOptionsUncached: with the action opportunities").into());
+                return Err(arguments.error(2, "not accepted here: with the action opportunities"));
             }
             mutate(engine, |copy| copy.probe_action_options_uncached(seat, mercenary))
         }
@@ -1630,7 +1632,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "attachedMarkPreviews" => {
             if arguments.optional_parsed::<Value>(3)?.is_none() {
-                return Err(EngineError::Unsupported("attachedMarkPreviews: without a conflict").into());
+                return optional(engine.attached_mark_previews(
+                    arguments.text(0)?, arguments.card(1)?, arguments.optional_text(2)?,
+                    arguments.optional_parsed(4)?.unwrap_or(false),
+                )?);
             }
             optional(engine.aftermath_mark_previews(
                 arguments.text(0)?, arguments.card(1)?, arguments.optional_text(2)?, &*arguments.conflict_value(3)?,
@@ -1648,7 +1653,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "beginFollowInspection" => {
             if arguments.text(1)? != "race-hands" {
                 // The other kinds' ports also set `inspectionRewardDone`, which TypeScript's caller does.
-                return Err(EngineError::Unsupported("beginFollowInspection: another kind").into());
+                return Err(arguments.error(1, "not accepted here: another kind"));
             }
             let conflict = arguments.conflict(0)?;
             let seats = super::helpers::active_factions(&engine.state)
@@ -1732,7 +1737,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let (actor, id, target) = (arguments.text(0)?, arguments.text(1)?, arguments.optional_text(2)?);
             for index in [3, 4, 6, 9, 10, 11, 12, 13] {
                 if arguments.optional_parsed::<Value>(index)?.is_some() {
-                    return Err(EngineError::Unsupported("finishActivate: a chosen part").into());
+                    return Err(arguments.error(index, "not accepted here: a chosen part"));
                 }
             }
             let amount: Option<JsNumber> = arguments.optional_parsed(7)?;
@@ -1887,7 +1892,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "transferRating" => {
             let (donor, recipient) = (&arguments.seat(0)?.seat_id, &arguments.seat(1)?.seat_id);
             if args.len() > 3 {
-                return Err(EngineError::Unsupported("transferRating: a temporary transfer").into());
+                return Err(arguments.error(3, "not accepted here: a temporary transfer"));
             }
             let amount: JsNumber = arguments.parsed(2)?;
             // TypeScript returns a refusal instead of throwing it.
@@ -2223,7 +2228,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let source = arguments.card(0)?;
             let conflict = arguments.conflict_value(1)?;
             if !engine.state.conflicts.iter().any(|entry| entry == conflict.as_ref()) {
-                return Err(EngineError::Unsupported("resolutionReactionEligible: detached conflict").into());
+                return Err(arguments.error(1, "not accepted here: detached conflict"));
             }
             let trigger: crate::model::ContingencyTrigger = arguments.parsed(2)?;
             json(engine.resolution_reaction_eligible(source, conflict.as_ref(), trigger)?)
@@ -2262,7 +2267,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let fields = selection.as_object().ok_or_else(|| arguments.error(2, "expected a selection"))?;
             let text = |key: &str| fields.get(key).and_then(Value::as_str).map(str::to_owned);
             if fields.keys().any(|key| !matches!(key.as_str(), "targetRef" | "signedAmount" | "destinationFactionSeat" | "mark" | "leadRef")) {
-                return Err(EngineError::Unsupported("actionOpportunityPreview: a selection field").into());
+                return Err(arguments.error(2, "not accepted here: a selection field"));
             }
             let picked = super::opportunity::Selection {
                 target: text("targetRef"),
@@ -2327,16 +2332,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.assistant_for(&seat, arguments.card(1)?)?)
         }
         "activeTurnRules" => json(engine.active_turn_rules(arguments.parsed::<crate::model::TurnRuleKind>(0)?)),
-        "activatedInfluenceCost" if args.len() == 4 => {
+        "activatedInfluenceCost" if matches!(args.len(), 3 | 4) => {
+            use super::activation_options::{foreign_activation_surcharge, sniper_activation, supported};
             let actor = arguments.text(0)?;
             let source = arguments.card(1)?;
             let ability: ActivatedBehavior = arguments.parsed(2)?;
-            if !super::activation_options::sniper_activation(&ability)
-                || !engine.behavior(source)?.is_some_and(|behavior| behavior.id == "character.sniper")
-            {
-                return Err(EngineError::Unsupported("activatedInfluenceCost: another ability").into());
+            if args.len() == 4 {
+                if !sniper_activation(&ability)
+                    || !engine.behavior(source)?.is_some_and(|behavior| behavior.id == "character.sniper")
+                {
+                    return Err(arguments.error(3, "only the Sniper's price is quoted for a target"));
+                }
+                return json(JsNumber(engine.sniper_target_cost(actor, arguments.card(3)?)?));
             }
-            json(JsNumber(engine.sniper_target_cost(actor, arguments.card(3)?)?))
+            let cost = engine.activation_cost(actor, source, supported(&ability)?)?;
+            json(JsNumber(cost + foreign_activation_surcharge(actor, source, &ability)))
         }
         "activatedTargetLegal" => {
             // Cases call TypeScript's actor/source/ability form. The shadow sends a choice index.
@@ -2682,7 +2692,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let replacement = arguments.text(2)?;
             let options: Value = arguments.parsed(3)?;
             if options != serde_json::json!({"free": false, "transferMarks": false}) {
-                return Err(EngineError::Unsupported("finishReplace: explicit options").into());
+                return Err(arguments.error(3, "not accepted here: explicit options"));
             }
             mutate(engine, |copy| copy.finish_replace(actor, target, replacement, &super::replacement::ReplaceOptions::menu(false)))
         }
@@ -2796,14 +2806,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "commitmentContests" if args.len() == 1 => {
             let reference = arguments.parsed::<Value>(0)?;
             let id = reference.get("conflictId").and_then(Value::as_str)
-                .ok_or(EngineError::Unsupported("commitmentContests: no conflict ID"))?;
+                .ok_or_else(|| arguments.error(0, "no conflict ID"))?;
             let conflict = engine.state.conflicts.iter().find(|conflict| conflict.id == id)
-                .ok_or(EngineError::Unsupported("commitmentContests: no current conflict"))?;
+                .ok_or_else(|| arguments.error(0, "no current conflict"))?;
             let index = reference.get("position").and_then(Value::as_u64)
                 .and_then(|index| usize::try_from(index).ok())
-                .ok_or(EngineError::Unsupported("commitmentContests: no commitment index"))?;
+                .ok_or_else(|| arguments.error(0, "no commitment index"))?;
             let entry = conflict.commitments.get(index)
-                .ok_or(EngineError::Unsupported("commitmentContests: no current commitment"))?;
+                .ok_or_else(|| arguments.error(0, "no current commitment"))?;
             json(engine.commitment_contests(entry)?)
         }
         "contribution" => {
@@ -3476,13 +3486,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "checkNeutralization" => {
             let card = arguments.card(0)?;
-            if args.len() > 1 {
-                return Err(EngineError::Unsupported(
-                    "checkNeutralization: attributed damage or aftermath context",
-                )
-                .into());
-            }
-            mutate(engine, |copy| copy.check_neutralization(&card.id))
+            let damage_source = arguments.optional_text(1)?;
+            let from_aftermath = arguments.optional_parsed(2)?.unwrap_or(false);
+            mutate(engine, |copy| copy.check_neutralization_with(&card.id, damage_source, from_aftermath))
         }
         "discardAftermathsOnHostFactionWin" if args.len() == 1 => {
             let conflict = arguments.conflict_value(0)?;
@@ -3587,9 +3593,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let card = arguments.card_value(1)?;
             let (rotated, role) = (arguments.parsed(2)?, arguments.optional_parsed(3)?);
             let index = engine.state.conflicts.iter().position(|entry| entry == conflict.as_ref())
-                .ok_or(EngineError::Unsupported("applyParticipationEntry: detached conflict"))?;
+                .ok_or_else(|| arguments.error(0, "not accepted here: a detached conflict"))?;
             if engine.instance(&card.id)? != card.as_ref() {
-                return Err(EngineError::Unsupported("applyParticipationEntry: a detached card").into());
+                return Err(arguments.error(1, "not accepted here: a detached card"));
             }
             mutate(engine, |copy| copy.apply_participation_entry(index, &card.id, rotated, role))
         }
@@ -3689,7 +3695,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let entered = arguments.card_value(0)?;
             let live = engine.instance(&entered.id)?;
             if live != entered.as_ref() {
-                return Err(EngineError::Unsupported("issueEntryCharacterMarks: detached entry").into());
+                return Err(arguments.error(0, "not accepted here: detached entry"));
             }
             let definition = engine.def(live)?;
             mutate(engine, |copy| copy.issue_entry_character_marks(&entered.id, &definition))
@@ -3711,12 +3717,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 || explicit && method != Some("replace")
                 || day_of_dead && method != Some("returnToPlay")
             {
-                return Err(EngineError::Unsupported("enterPlay: direct entry method or options").into());
+                return Err(arguments.error(3, "not accepted here: direct entry method or options"));
             }
             let card = arguments.card(0)?;
             let zone = arguments.parsed(1)?;
             if !matches!(zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda) {
-                return Err(EngineError::Unsupported("enterPlay: direct entry destination").into());
+                return Err(arguments.error(1, "not accepted here: direct entry destination"));
             }
             let controller = arguments.text(2)?;
             let sponsoring = arguments.optional_text(4)?.unwrap_or(controller);
@@ -3844,7 +3850,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, move |copy| {
                 let card = copy.instance(&id)?;
                 if observed.as_ref().is_some_and(|seen| seen.entry_generation != card.entry_generation) {
-                    return Err(EngineError::Unsupported("rotateCard: a stale card reference"));
+                    return Err(EngineError::Unrepresentable("rotateCard: a stale card reference".to_owned()));
                 }
                 let actor = actor.unwrap_or(&card.controller_seat).to_owned();
                 let allowed = |engine: &Engine, card: &CardInstance| rotation_legal(engine, card, &actor, purpose, conflict.as_deref());
@@ -3862,7 +3868,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "tryDiscardRetrieveContingencies" if args.len() == 2 => {
             let actor = arguments.text(0)?;
             let target = arguments.text(1)?;
-            mutate(engine, |copy| copy.probe_try_discard_retrieve(actor, target))
+            mutate(engine, |copy| copy.try_discard_retrieve(actor, target))
         }
         "eventIrreversibleReason" if args.len() == 1 => {
             if let Some(id) = args.first().and_then(Value::as_str) {
@@ -3896,15 +3902,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "recordDraw" if args.len() == 4 => {
             let actor = arguments.text(0)?.to_owned();
             let id = arguments.card(1)?.id.clone();
-            let pile = match arguments.text(2)? {
-                "crusade" => DrawRecordPile::Crusade,
-                _ => return Err(EngineError::Unsupported("recordDraw: this pile").into()),
-            };
+            let pile: DrawRecordPile = arguments.parsed(2)?;
             let context = arguments.values.get(3).ok_or_else(|| arguments.error(3, "expected a draw context"))?;
             if !context.as_object().is_some_and(|fields| fields.len() == 1)
                 || context.get("kind").and_then(Value::as_str) != Some("card-effect")
             {
-                return Err(EngineError::Unsupported("recordDraw: this context").into());
+                return Err(arguments.error(3, "expected a card-effect draw"));
             }
             let kind = DrawRecordKind::CardEffect;
             mutate(engine, |copy| {
@@ -4720,13 +4723,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "race" => json(engine.race(arguments.card(0)?)?),
         "recoveryReplacement" => json(engine.recovery_replacement(arguments.card(0)?, arguments.card(1)?)?),
         "canNamedReplace" => {
-            if let Some(value) = arguments.values.get(2)
-                && !value.is_null()
-                && arguments.parsed::<bool>(2)?
-            {
-                return Err(EngineError::Unsupported("canNamedReplace: a search").into());
-            }
-            json(engine.can_named_replace(arguments.card(0)?, arguments.card(1)?)?)
+            let search_only = arguments.optional_parsed(2)?.unwrap_or(false);
+            json(engine.can_named_replace_with_search(arguments.card(0)?, arguments.card(1)?, search_only)?)
         }
         "canBecomeAmbassador" => {
             json(engine.can_become_ambassador(arguments.text(0)?, arguments.card(1)?)?)
@@ -4841,7 +4839,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 "hostLedFleetsCannotAttack" => super::sponsor_sources::AftermathFlag::HostLedFleetsCannotAttack,
                 "hostLedFleetsBlockedInControllerInitiated" => super::sponsor_sources::AftermathFlag::HostLedFleetsBlockedInControllerInitiated,
                 "blocksOtherPlayersAftermaths" => super::sponsor_sources::AftermathFlag::BlocksOtherPlayersAftermaths,
-                _ => return Err(EngineError::Unsupported("hostHasAftermathFlag: this flag").into()),
+                _ => return Err(arguments.error(1, "not accepted here: this flag")),
             };
             let host = arguments.card_value(0)?;
             json(engine.host_has_aftermath_flag(host.as_ref(), flag)?)
@@ -5697,10 +5695,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
         }
         "markGainAllowed" => {
-            if arguments.optional_text(2)?.is_some_and(|id| !id.is_empty()) {
-                return Err(EngineError::Unsupported("markGainAllowed: an excluded source").into());
-            }
-            json(engine.mark_gain_allowed(arguments.card(0)?, arguments.parsed(1)?)?)
+            json(engine.mark_gain_allowed_except(
+                arguments.card(0)?, arguments.parsed(1)?, arguments.optional_text(2)?,
+            )?)
         }
         "markTotal" => {
             let card = arguments.card_value(0)?;
@@ -5809,7 +5806,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "declareWar" => {
             let (from, to, cause) = (arguments.text(0)?, arguments.text(1)?, arguments.text(2)?);
             if args.len() > 3 {
-                return Err(EngineError::Unsupported("declareWar: semantic attribution").into());
+                return Err(arguments.error(3, "not accepted here: semantic attribution"));
             }
             mutate(engine, |copy| if cause == "self" {
                 copy.declare_own_war(from, to, "")
@@ -6273,7 +6270,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let card = arguments.card_value(0)?;
             let effective: AbilityName = arguments.parsed(1)?;
             if arguments.optional_text(2)?.is_some_and(|role| role != "attack") {
-                return Err(EngineError::Unsupported("abilityUseSources: a participation role").into());
+                let conflict = arguments.conflict_value(3)?;
+                return json(engine.participation_use_sources(&card, &conflict, arguments.parsed(2)?, effective)?);
             }
             json(match arguments.optional_text(4)? {
                 Some(_) => engine.attack_use_sources(&card, effective, arguments.card(4)?)?,
@@ -6296,7 +6294,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let sponsor = arguments.optional_text(3)?;
             // The translated prices read the acolyte uses from the state.
             if arguments.parsed::<Vec<Value>>(4)?.len() != engine.state.acolyte_uses.as_ref().map_or(0, Vec::len) {
-                return Err(EngineError::Unsupported("characterActionCost: acolyte uses outside the state").into());
+                return Err(arguments.error(4, "not accepted here: acolyte uses outside the state"));
             }
             if arguments.text(2)? == "promote" {
                 json(JsNumber(engine.promotion_action_cost(&seat, card, sponsor)?))
@@ -6365,7 +6363,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let event = behavior.as_ref().and_then(|behavior| behavior.event.as_ref())
                 .ok_or_else(|| arguments.error(1, "expected an event card"))?;
             if targets.len() > 1 {
-                return Err(EngineError::Unsupported("offerCardPlayNegation: several event targets").into());
+                return Err(arguments.error(5, "not accepted here: several event targets"));
             }
             let choices = super::play_command::PlayChoices::default();
             mutate(engine, |copy| {
@@ -6389,7 +6387,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let (attacks, fleets) = (arguments.parsed(1)?, arguments.optional_parsed(2)?.unwrap_or(false));
             let recruitments = arguments.optional_parsed(3)?.unwrap_or(true);
             if arguments.optional_parsed::<Value>(4)?.is_some() {
-                return Err(EngineError::Unsupported("controlMeasure: excluded margins").into());
+                return Err(arguments.error(4, "not accepted here: excluded margins"));
             }
             mutate(engine, |copy| {
                 let recruits = if recruitments { copy.control_recruits(actor)? } else { Vec::new() };
@@ -6701,7 +6699,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 if let Some(source) = grant.source.as_ref().and_then(|entry| engine.state.instances.get(&entry.id))
                     && engine.reader().card_text_blanked(source)?
                 {
-                    return Err(EngineError::Unsupported("purgeContextualMarks: a blanked source").into());
+                    return Err(arguments.error(0, "not accepted here: a blanked source"));
                 }
             }
             mutate(engine, |copy| {
@@ -6923,7 +6921,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "mostOpposition" => optional(engine.most_opposition(arguments.conflict_value(0)?.as_ref())?),
         "openResponses" => {
             if arguments.text(0)? != "characterSponsored" {
-                return Err(EngineError::Unsupported("openResponses: another trigger").into());
+                return Err(arguments.error(0, "expected characterSponsored"));
             }
             mutate(engine, Engine::open_character_sponsored_responses)
         }
@@ -7072,7 +7070,7 @@ impl Engine {
             sources.push(source);
         }
         if sources.iter().any(|source| crate::model::js::locale_compare(&source.id, &source.id).is_none()) {
-            return Err(EngineError::Unsupported("incomeVetoSources: non-ASCII source ordering"));
+            return Err(EngineError::Unrepresentable("the sort order of a non-ASCII instance ID".to_owned()));
         }
         sources.sort_by(|left, right| {
             let left_order = turn_order
