@@ -19,7 +19,7 @@ use crate::model::{
     PhaseName, ZoneName, js,
 };
 
-use serde_json::json;
+use serde_json::{Value, json};
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -175,8 +175,8 @@ impl Engine {
     }
 
     // ts: Engine.withDiscardBatch
-    /// Collect the discards `operation` makes and settle them together. A board with
-    /// discard-response sources needs the discard service.
+    /// Collect the discards `operation` makes and settle them together, then queue the
+    /// discard responses their pre-discard origins allow.
     pub(crate) fn with_discard_batch<T>(
         &mut self,
         operation: impl FnOnce(&mut Self) -> EngineResult<T>,
@@ -187,70 +187,16 @@ impl Engine {
         if self.context.command_checkpoint.is_none() {
             self.reconcile_discard_ledger()?;
         }
-        for source in self.state.instances.values() {
-            if self
-                .behavior(source)?
-                .is_some_and(|behavior| behavior.discard_response.is_some())
-                && self.in_play(source)
-                && !source.face_down
-                && !self.host_text_blanked(source)?
-            {
-                return unsupported("discardService().sources");
-            }
-        }
+        // Capture pre-discard facts, so simultaneous departures retain their origins.
+        let origins = self.discard_batch_origins()?;
         self.context.discard_batch = Some(Vec::new());
+        let prior = self.context.discard_origins.replace(origins);
         let result = operation(self);
         let ids = self.context.discard_batch.take().unwrap_or_default();
+        let origins = std::mem::replace(&mut self.context.discard_origins, prior);
         let result = result?;
-        self.settle_discard_batch(&ids)?;
+        self.settle_discard_batch_with(&ids, origins.as_ref())?;
         Ok(result)
-    }
-
-    // ts: DiscardResponses.process (discard-responses.ts)
-    /// Offer queued discard responses. Outside play the queue is dropped; a saved choice resumes.
-    pub(crate) fn discard_service_process(&mut self) -> EngineResult<bool> {
-        if self.state.damage_command_continuation.is_some()
-            || self.state.discard_command_continuation.is_some()
-            || self.state.attack_damage_batch.is_some()
-        {
-            return Ok(false);
-        }
-        if matches!(
-            self.pending_flow(),
-            Some("discard-response" | "venlesh-prevention")
-        ) {
-            return Ok(true);
-        }
-        if self
-            .state
-            .discard_responses
-            .as_ref()
-            .is_some_and(|queue| !queue.is_empty())
-        {
-            if self.state.status != crate::model::Status::Playing {
-                self.state.discard_responses = Some(Vec::new());
-            } else {
-                return unsupported("discard response offers");
-            }
-        }
-        if let Some(resume) = self.state.discard_response_resume.take() {
-            match resume.pending {
-                Some(pending) => {
-                    if matches!(
-                        pending.flow(),
-                        Some("discard" | "buy" | "action" | "aftermath")
-                    ) {
-                        return unsupported("discard response resume prompt");
-                    }
-                    self.prompt(pending);
-                }
-                None => {
-                    self.state.pending = None;
-                    self.state.active_seat = resume.active_seat;
-                }
-            }
-        }
-        Ok(false)
     }
 
     /// The pump's guards before its loop: timing enhancements, settlement partners, promotion
@@ -688,14 +634,14 @@ impl Engine {
         pending: &PendingChoice,
     ) -> EngineResult<()> {
         let read = |key: &str| pending.resume.get(key);
-        let conflict_id = read("conflictId").and_then(serde_json::Value::as_str);
+        let conflict_id = read("conflictId").and_then(Value::as_str);
         let index = self.state.conflicts.iter().position(|c| {
             Some(c.id.as_str()) == conflict_id
                 && c.status == ConflictStateStatus::Initiated
                 && c.initiator_seat == actor
                 && !js::truthy_str(c.settlement_partner.as_deref())
-                && c.target_faction_seat.as_deref() == read("target").and_then(serde_json::Value::as_str)
-                && read("turn").and_then(serde_json::Value::as_i64) == Some(self.state.turn)
+                && c.target_faction_seat.as_deref() == read("target").and_then(Value::as_str)
+                && read("turn").and_then(Value::as_i64) == Some(self.state.turn)
                 && self.settlement_partners(c).iter().any(|seat| seat == id)
         });
         let Some(conflict) = index.and_then(|index| self.state.conflicts.get_mut(index)) else {
@@ -1849,14 +1795,8 @@ impl Engine {
                 }
             }
         }
-        if self.pending_flow() != Some("pressure-hand-discard")
-            && self
-                .state
-                .tension_discards
-                .as_ref()
-                .is_some_and(|q| !q.is_empty())
-        {
-            return unsupported("promptTensionDiscard");
+        if self.prompt_tension_discard()? {
+            return Ok(false);
         }
         if self.discard_service_process()? {
             return Ok(true);
@@ -1910,6 +1850,74 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.promptTensionDiscard
+    fn prompt_tension_discard(&mut self) -> EngineResult<bool> {
+        if self.pending_flow() == Some("pressure-hand-discard") {
+            return Ok(false);
+        }
+        loop {
+            let Some(item) = self.state.tension_discards.as_ref().and_then(|q| q.first()).cloned() else {
+                return Ok(false);
+            };
+            let hand = self.hand(&item.actor)?;
+            if hand.is_empty() {
+                if let Some(queue) = self.state.tension_discards.as_mut() {
+                    queue.remove(0);
+                }
+                continue;
+            }
+            let mut options = Vec::new();
+            let mut entries = Vec::new();
+            for card in hand {
+                options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+                entries.push(json!({"id": card.id, "generation": card.entry_generation, "key": card.secret_key}));
+            }
+            self.state.tension_discard_resume = Some(crate::model::Pending { pending: self.state.pending.clone() });
+            let choice = self.choice(json!({
+                "chooserSeat": item.actor, "kind": "hand-discard", "optional": false, "visibility": "chooser",
+                "prompt": "Discard one card for Nowhere to Hide.",
+                "publicPrompt": format!("{} must discard a card.", self.name(&item.actor)),
+                "options": options, "min": 1, "max": 1,
+            }), literal(json!({"flow": "pressure-hand-discard", "sourceId": item.source_id, "entries": entries}))?)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+    }
+
+    // ts: Engine.resolveOptionNative, flow "pressure-hand-discard"
+    pub(crate) fn finish_pressure_hand_discard(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let item_actor = self.state.tension_discards.as_ref().and_then(|q| q.first()).map(|item| item.actor.clone());
+        let valid = item_actor.as_deref() == Some(actor)
+            && self.state.instances.get(option).is_some_and(|card| {
+                self.zone_seat(card) == actor
+                    && card.zone == ZoneName::Hand
+                    && pending.resume.get("entries").and_then(Value::as_array).is_some_and(|entries| {
+                        entries.iter().any(|e| {
+                            e.get("id").and_then(Value::as_str) == Some(card.id.as_str())
+                                && e.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                                && e.get("key").and_then(Value::as_str) == Some(card.secret_key.as_str())
+                        })
+                    })
+            });
+        if !valid {
+            return Err(EngineError::Rejected("That hand card changed.".to_owned()));
+        }
+        self.move_zone(option, ZoneName::Discard)?;
+        self.instance_mut(option)?.face_down = false;
+        if let Some(queue) = self.state.tension_discards.as_mut()
+            && !queue.is_empty()
+        {
+            queue.remove(0);
+        }
+        self.state.pending = self.state.tension_discard_resume.take().and_then(|resume| resume.pending);
+        Ok(())
+    }
+
     // ts: Engine.autoOption
     /// The option the engine picks for a choice with only one meaningful answer, or `None` when
     /// the seat must answer, and always in a planning world. Outside play both anytime-action
@@ -1961,7 +1969,7 @@ impl Engine {
             && choice
                 .resume
                 .get("instanceId")
-                .and_then(serde_json::Value::as_str)
+                .and_then(Value::as_str)
                 .and_then(|id| self.state.instances.get(id))
                 .map(|card| self.behavior(card))
                 .transpose()?

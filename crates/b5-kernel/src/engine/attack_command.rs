@@ -25,6 +25,7 @@ use crate::model::{
     ContinuityCardPolicy, ForeignCharacterActionKind, NativeCharacterActionKind, OngoingCardPolicy,
     SevereOrNormal,
     IdGeneration, SpecialAttackSpecRetaliation, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
+    MarkName, PendingChoice,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
@@ -53,12 +54,12 @@ fn text<T: serde::Serialize>(value: T) -> EngineResult<Value> {
 }
 
 /// The marks an attacked character may purge from its attacker.
-const PURGED_ATTACKER_MARKS: [crate::model::MarkName; 5] = [
-    crate::model::MarkName::Destiny,
-    crate::model::MarkName::Conspiracy,
-    crate::model::MarkName::Strife,
-    crate::model::MarkName::Shadow,
-    crate::model::MarkName::Vorlon,
+const PURGED_ATTACKER_MARKS: [MarkName; 5] = [
+    MarkName::Destiny,
+    MarkName::Conspiracy,
+    MarkName::Strife,
+    MarkName::Shadow,
+    MarkName::Vorlon,
 ];
 
 /// The attacker, the attacked card and the conflict (or `outside`) named by an `attack:` option.
@@ -627,7 +628,7 @@ impl Engine {
                 }),
             )?;
             self.conflict_at_mut(index)?.commitments.push(commitment);
-            self.apply_participation_entry(index, &attack.attacker, Some(CommitmentRole::Attack))?;
+            self.apply_participation_entry(index, &attack.attacker, true, Some(CommitmentRole::Attack))?;
             self.join_fleet_leaders(index, &attack.attacker)?;
         }
         let attacker = self.attack_card(&attack.attacker)?;
@@ -743,7 +744,8 @@ impl Engine {
             }
         }
         let resume = super::helpers::literal(json!({
-            "flow": "wush-purge", "actor": attack.actor, "option": attack.option, "forceHalfOnTarget": false,
+            "flow": "wush-purge", "actor": attack.actor, "option": attack.option,
+            "forceHalfOnTarget": self.state.attack_context.as_ref().and_then(|c| c.force_half_on_target).unwrap_or(false),
             "attackerId": attacker.id, "attackerGeneration": attacker.entry_generation,
             "targetId": target.id, "targetGeneration": target.entry_generation,
         }))?;
@@ -778,7 +780,7 @@ impl Engine {
         &mut self,
         actor: &str,
         option: &str,
-        pending: &crate::model::PendingChoice,
+        pending: &PendingChoice,
     ) -> EngineResult<()> {
         let field = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
         let generation = |key: &str| pending.resume.get(key).and_then(Value::as_i64);
@@ -966,8 +968,8 @@ impl Engine {
             return Ok(0.0);
         }
         let seat = faction(&self.state, &target.controller_seat)?;
-        Ok(self.faction_mark_total(seat, crate::model::MarkName::Shadow)?
-            + self.faction_mark_total(seat, crate::model::MarkName::Vorlon)?)
+        Ok(self.faction_mark_total(seat, MarkName::Shadow)?
+            + self.faction_mark_total(seat, MarkName::Vorlon)?)
     }
 
     // ts: Engine.applyParticipationEntry, its feint duty
@@ -998,6 +1000,7 @@ impl Engine {
         &mut self,
         index: usize,
         id: &str,
+        rotated: bool,
         role: Option<CommitmentRole>,
     ) -> EngineResult<()> {
         self.note_feint_first(index, id)?;
@@ -1008,20 +1011,32 @@ impl Engine {
         let fleet = definition.primary_type == CardType::Fleet;
         let conflict = self.conflict_at(index)?;
         let rule = get_behavior(Some(&conflict.behavior_id))?.and_then(|b| b.conflict.clone());
-        guard(
-            conflict.declaration_blanked_at_reveal != Some(true)
-                && rule.as_ref().is_some_and(|rule| {
-                    rule.participation_chaos == Some(true)
-                        || (fleet
-                            && rule
-                                .conflict_policy
-                                .as_ref()
-                                .and_then(super::sponsor_costs::js_name)
-                                .as_deref()
-                                == Some("open-aggression"))
-                }),
-            "applyParticipationEntry: a conflict participation rule",
-        )?;
+        let declared = conflict.declaration_blanked_at_reveal != Some(true);
+        let open_aggression = declared
+            && fleet
+            && rule.as_ref().is_some_and(|rule| {
+                rule.conflict_policy.as_ref().and_then(super::sponsor_costs::js_name).as_deref()
+                    == Some("open-aggression")
+            });
+        let serum = rotated
+            && role == Some(CommitmentRole::Support)
+            && rule.as_ref().is_some_and(|rule| {
+                rule.multilateral_outcome == Some(crate::model::ConflictBehaviorMultilateralOutcome::Serum)
+            })
+            && conflict.first_military_support_seat.is_none()
+            && conflict.commitments.iter().any(|entry| {
+                entry.instance_id == id && entry.role == CommitmentRole::Support
+                    && entry.as_ability == AbilityName::Military
+            });
+        let chaos = rotated
+            && self.state.phase == crate::model::PhaseName::Action
+            && declared
+            && rule.as_ref().is_some_and(|rule| rule.participation_chaos == Some(true))
+            && controller == conflict.initiator_seat
+            && self.loyal_to(card, Some("Drakh"))?
+            && matches!(definition.primary_type, CardType::Character | CardType::Fleet)
+            && conflict.participation_chaos_rotations.as_ref().and_then(|r| r.get(id).copied())
+                != card.rotation_sequence;
         let dogfight = fleet
             && conflict.declaration_blanked_at_reveal != Some(true)
             && rule.as_ref().is_some_and(|rule| {
@@ -1030,27 +1045,23 @@ impl Engine {
         let behavior = self.behavior(card)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let mut participation_damage = None;
+        let mut harris = false;
+        let mut ambassador_doom = false;
         if !self.host_text_blanked(card)? {
-            guard(
-                character.is_some_and(|c| {
-                    c.character_policy
-                        .as_ref()
-                        .and_then(super::sponsor_costs::js_name)
-                        .as_deref()
-                        == Some("harris")
-                        || c.on_participate_ambassador_damage_per_doom == Some(true)
-                }),
-                "applyParticipationEntry: a character participation rule",
-            )?;
+            harris = rotated
+                && character.is_some_and(|c| {
+                    c.character_policy.as_ref().and_then(super::sponsor_costs::js_name).as_deref() == Some("harris")
+                })
+                && card.effect_counters.as_ref().and_then(|c| c.get("harrisRotation").copied()) != card.rotation_sequence;
+            ambassador_doom = character.is_some_and(|c| c.on_participate_ambassador_damage_per_doom == Some(true));
             // ts: Engine.applyParticipationEntry, `participationDamage`
-            if let Some(amount) = character.and_then(|c| c.participation_damage).filter(|n| crate::model::js::truthy_number(n.0))
+            if rotated
+                && let Some(amount) = character.and_then(|c| c.participation_damage).filter(|n| crate::model::js::truthy_number(n.0))
                 && conflict.commitments.iter().any(|entry| {
                     entry.instance_id == id
                         && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
                 })
             {
-                // A leader's entry does not say whether it rotated.
-                guard(role.is_none(), "applyParticipationEntry: participation damage")?;
                 let counter = card.effect_counters.as_ref().and_then(|c| c.get("participationDamageRotation")).copied();
                 if card.rotation_sequence != counter {
                     participation_damage = Some(safe_integer(amount.0, "participation damage")?);
@@ -1143,6 +1154,49 @@ impl Engine {
                 .action_round_support_actions
                 .get_or_insert_default()
                 .push(action);
+        }
+        if harris {
+            // ts: Engine.applyParticipationEntry, Harris's coin
+            let card = self.instance_mut(id)?;
+            let sequence = card.rotation_sequence;
+            card.effect_counters.get_or_insert_default().insert("harrisRotation".to_owned(), sequence.unwrap_or(0))?;
+            let label = format!("harris:{id}:{generation}:{}", sequence.map_or("undefined".to_owned(), |n| n.to_string()));
+            let heads = super::random::random_float(&mut self.state, &label)? < 0.5;
+            let name = self.def(self.instance(id)?)?.name.clone();
+            self.log("public", &format!("{name} flips {}.", if heads { "heads" } else { "tails" }), None)?;
+            if heads {
+                let ops = [
+                    record("a Harris op", json!({"op": "continuousAbility", "ability": "psi", "amount": 3, "until": "endOfTurn"}))?,
+                    record("a Harris op", json!({"op": "temporaryMark", "mark": "strife", "amount": 1}))?,
+                ];
+                self.apply_ops(&controller, id, &ops, &[id.to_owned()])?;
+            }
+        }
+        if serum {
+            // ts: Engine.applyParticipationEntry, the Immortality Serum's first military supporter
+            let conflict = self.conflict_at_mut(index)?;
+            conflict.first_military_support_seat = Some(controller.clone());
+            let source = conflict.card_instance_id.clone()
+                .ok_or(EngineError::Invariant("applyParticipationEntry: the serum source"))?;
+            self.with_conflict_benefit(&conflict_id, |engine| {
+                let op = record("a serum op", json!({"op": "loseBabylonInfluence", "amount": 2}))?;
+                engine.apply_ops(&controller, &source, &[op], &[])?;
+                engine.multilateral_incoming_tension(&controller, &source)
+            })?;
+        }
+        if chaos {
+            let sequence = self.instance(id)?.rotation_sequence.unwrap_or(0);
+            self.conflict_at_mut(index)?
+                .participation_chaos_rotations
+                .get_or_insert_default()
+                .insert(id.to_owned(), sequence)?;
+            self.instance_mut(id)?.chaos += 1;
+        }
+        if open_aggression {
+            self.add_attack_mark(id, json!({
+                "id": format!("open-aggression:{conflict_id}:{generation}"),
+                "mark": "strife", "amount": 1, "participatingIn": conflict_id,
+            }))?;
         }
         if dogfight {
             self.add_attack_mark(id, json!({
@@ -1245,7 +1299,34 @@ impl Engine {
                 optional: false,
             });
         }
-        self.note_participation_history(id, generation, &conflict_id, supported)
+        self.note_participation_history(id, generation, &conflict_id, supported)?;
+        if ambassador_doom
+            && let Some(ambassador) = self.ambassador_card(faction(&self.state, &controller)?).map(|card| card.id.clone())
+        {
+            let amount = self.mark_total(self.instance(id)?, MarkName::Doom)?;
+            if self.effect_source_applies(self.instance(id)?, self.instance(&ambassador)?, None, &[])? {
+                self.add_damage_from(Some(id), &ambassador, amount)?;
+            }
+            self.check_neutralization(&ambassador)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.multilateralIncomingTension
+    pub(super) fn multilateral_incoming_tension(&mut self, target: &str, source_id: &str) -> EngineResult<()> {
+        let endpoint = self.political_race(faction(&self.state, target)?);
+        let mut seen: Vec<String> = Vec::new();
+        let seats: Vec<String> = super::helpers::active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect();
+        for seat in seats {
+            let from = self.political_race(faction(&self.state, &seat)?);
+            if from == endpoint || seen.contains(&from) {
+                continue;
+            }
+            seen.push(from);
+            let op = record("a tension op", json!({"op": "adjustTension", "amount": 1}))?;
+            self.apply_ops(&seat, source_id, &[op], &[format!("seat:{target}")])?;
+        }
+        Ok(())
     }
 
     // ts: Engine.noteParticipationHistory
@@ -2075,7 +2156,7 @@ impl Engine {
         if attacker_definition.primary_type == CardType::Character
             && self.controller_has_wastelands(&attacker.controller_seat)?
         {
-            outgoing += self.mark_total(attacker, crate::model::MarkName::Conspiracy)?;
+            outgoing += self.mark_total(attacker, MarkName::Conspiracy)?;
         }
         guard(
             context.combat_search_shot.is_some(),
@@ -2097,7 +2178,7 @@ impl Engine {
             {
                 returned += target
                     .marks
-                    .get(crate::model::MarkName::Conspiracy)
+                    .get(MarkName::Conspiracy)
                     .unwrap_or(0) as f64;
             }
         }
@@ -2663,7 +2744,7 @@ impl Engine {
     pub(super) fn finish_damage_contingency(
         &mut self,
         actor: &str,
-        pending: &crate::model::PendingChoice,
+        pending: &PendingChoice,
         option_ids: &[String],
     ) -> EngineResult<()> {
         let [option_id] = option_ids else {
@@ -3052,7 +3133,7 @@ impl Engine {
             .map(|rule| (rule.id.clone(), rule.source_id.clone()))
             .collect();
         for (rule_id, source_id) in rules {
-            let amount = self.mark_total(self.instance(id)?, crate::model::MarkName::Doom)?;
+            let amount = self.mark_total(self.instance(id)?, MarkName::Doom)?;
             if amount > 0.0 {
                 self.apply_rotation_rule_damage(id, amount, &rule_id, &source_id)?;
             }

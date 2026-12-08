@@ -11,11 +11,12 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, faction, literal, safe_integer},
+    helpers::{faction, literal, safe_integer},
     monitored_contracts::{Action, wire},
     participation::{
         Chosen, ability_named, ability_text, conflict_part, printed_conflict, role_text,
     },
+    participation_grant::{GrantCount, ParticipationGrant},
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
@@ -62,10 +63,11 @@ impl Engine {
     // resolution reaction or a silent join
     /// The option is `role:instance:conflict`.
     pub(crate) fn participate(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        self.participate_with(actor, option, None, &Map::new(), None, false)
+        self.participate_with(actor, option, None, &Map::new(), None, false, false)
     }
 
     /// `participate`, with the ability a `participation-ability` answer selected.
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript participate parameters")]
     fn participate_with(
         &mut self,
         actor: &str,
@@ -74,6 +76,7 @@ impl Engine {
         holo_payments: &Map<String, Value>,
         selected_side: Option<&str>,
         resolution_reaction: bool,
+        silent: bool,
     ) -> EngineResult<()> {
         let mut parts = option.split(':');
         let role = match parts.next() {
@@ -116,7 +119,7 @@ impl Engine {
                 payment_key: None,
             };
             return self.with_native_character_actor(performer, None, |engine| {
-                engine.participate_with(actor, option, selected, holo_payments, selected_side, resolution_reaction)
+                engine.participate_with(actor, option, selected, holo_payments, selected_side, resolution_reaction, silent)
             });
         }
         let card = self.state.instances.get(&id);
@@ -128,12 +131,19 @@ impl Engine {
         let (Some(card), Some(conflict)) = (card, conflict) else {
             return rejected("That participation is not legal.");
         };
+        let grant = self.participation_grant();
         // `characterActionAuthority` and `foreignFleetAuthority` grant another seat's card.
         guard(
-            card.controller_seat != actor,
+            grant.is_none() && card.controller_seat != actor,
             "participate: another controller",
         )?;
-        if !self.can_participate(card, conflict, role, actor)? {
+        guard(grant.as_ref().is_some_and(|grant| grant.foreign_fleet == Some(true)), "participate: a foreign fleet grant")?;
+        let seat_legal = match &grant {
+            Some(grant) => actor == grant.director && card.controller_seat == grant.owner_seat,
+            None => card.controller_seat == actor,
+        };
+        let payer = grant.as_ref().map_or(card.controller_seat.as_str(), |grant| grant.director.as_str());
+        if !seat_legal || !self.can_participate(card, conflict, role, payer)? {
             return rejected("That participation is not legal.");
         }
         let conflict = conflict.clone();
@@ -189,10 +199,8 @@ impl Engine {
         let choose_side = role == SupportOrOppose::Support && conflict.multi_side
             && rule.is_some_and(|rule| rule.choose_supported_side == Some(true));
         if choose_side {
-            // Other multilateral families have different seat admission and are separately guarded.
-            guard(rule.is_some_and(|rule| rule.multilateral_outcome.is_some()), "participation-side: special seats")?;
             if let Some(side) = selected_side {
-                if !active_factions(&self.state).any(|seat| seat.seat_id == side) {
+                if !self.multilateral_sides(&conflict)?.iter().any(|seat| seat == side) {
                     return rejected("Choose an active supported player.");
                 }
             } else {
@@ -239,17 +247,21 @@ impl Engine {
                     }
                     let mut permission = Map::from_iter([("source".into(), json!(ability_text(ability.source))), ("as".into(), json!(ability_text(ability.counts_as)))]);
                     if ability.half { permission.insert("half".into(), Value::Bool(true)); }
+                    let mut resume = json!({
+                        "flow":"conflict-modifier-payment","action":option,
+                        "instanceId":card.id,"generation":card.entry_generation,"permission":permission,
+                        "resolutionReaction":false,"silent":silent,"holoPayments":holo_payments,"modifierId":modifier.id,
+                    });
+                    if let (Some(grant), Some(fields)) = (self.participation_grant(), resume.as_object_mut()) {
+                        fields.insert("grant".to_owned(), grant.to_json()?);
+                    }
                     let pending = self.choice(json!({
                         "questionSourceId":modifier.source_id,"chooserSeat":actor,"kind":"list",
                         "optional":false,"visibility":"public",
                         "prompt":"Apply 2 influence for Holo-Demons, or supply no opposition at resolution?",
                         "publicPrompt":format!("{} is choosing whether to pay for opposition.", self.name(actor)),
                         "options":options,"min":1,"max":1,
-                    }), literal(json!({
-                        "flow":"conflict-modifier-payment","action":option,
-                        "instanceId":card.id,"generation":card.entry_generation,"permission":permission,
-                        "resolutionReaction":false,"silent":false,"holoPayments":holo_payments,"modifierId":modifier.id,
-                    }))?)?;
+                    }), literal(resume)?)?;
                     self.prompt(pending);
                     return Ok(());
                 }
@@ -295,7 +307,7 @@ impl Engine {
                 "psychedelicParticipation",
             )?;
         }
-        // `recordDirectedJoin` needs a participation grant.
+        self.record_directed_join(actor, &card.id, &conflict.id)?;
         let index = self
             .state
             .conflicts
@@ -306,6 +318,7 @@ impl Engine {
             self.apply_participation_entry(
                 index,
                 &card.id,
+                true,
                 Some(match role {
                     SupportOrOppose::Support => CommitmentRole::Support,
                     SupportOrOppose::Oppose => CommitmentRole::Oppose,
@@ -316,13 +329,18 @@ impl Engine {
         if resolution_reaction {
             return Ok(());
         }
-        self.after_participation(actor, &card.id, index, role, ability, supplying)
+        self.after_participation(actor, &card.id, index, role, ability, supplying, silent)
+    }
+
+    /// `participate(actor, option, undefined, permission, undefined, false, true)`: a silent directed join.
+    pub(super) fn participate_silently(&mut self, actor: &str, option: &str, ability: Option<Chosen>) -> EngineResult<()> {
+        self.participate_with(actor, option, ability, &Map::new(), None, false, true)
     }
 
     pub(super) fn commit_resolution_join(
         &mut self, actor: &str, action: &str, ability: Chosen,
     ) -> EngineResult<()> {
-        self.participate_with(actor, action, Some(ability), &Map::new(), None, true)
+        self.participate_with(actor, action, Some(ability), &Map::new(), None, true, false)
     }
 
     fn prompt_participation_side(
@@ -336,47 +354,20 @@ impl Engine {
         let title = self.conflict_title(conflict, actor)?;
         let short = self.conflict_short_name(conflict, actor)?;
         let name = self.def(card)?.name.clone();
-        let hidden = self.conflict_estimate_blocked(conflict);
-        let mut totals: crate::model::JsRecord<f64> = crate::model::JsRecord::new();
-        if !hidden {
-            let mut add = |side: &str, amount: f64| {
-                let total = totals.get(side).copied().unwrap_or(0.0) + amount;
-                totals.insert(side.to_owned(), total)
-            };
-            for (effect, amount) in self.active_strength_adjustments(conflict)? {
-                if effect.role == SupportOrOppose::Support
-                    && let Some(side) = effect.side_seat.as_deref().filter(|side| !side.is_empty())
-                {
-                    add(side, amount)?;
-                }
-            }
-            if let Some(automatic) = conflict.initiation_automatic_support {
-                add(&conflict.initiator_seat, automatic as f64)?;
-            }
-            for entry in conflict.commitments.iter().chain(conflict.supplied_strength.iter().flatten()) {
-                add(&entry.side_seat, self.contribution(entry, conflict)?)?;
-            }
-            if let Some(base) = &conflict.prolonged_base {
-                for (seat, amount) in base.sides.iter() {
-                    add(seat, amount.0)?;
-                }
-            }
-        }
-        let options: Vec<_> = active_factions(&self.state).map(|seat| {
-            let faction = self.name(&seat.seat_id);
+        // ts: Engine.supportSideLabel
+        let mut options = Vec::new();
+        for seat_id in self.multilateral_sides(conflict)? {
+            let faction = self.name(&seat_id);
             let name = if faction.get(..3).is_some_and(|word| word.eq_ignore_ascii_case("the"))
                 && faction.get(3..).and_then(|tail| tail.chars().next()).is_some_and(char::is_whitespace) {
                 faction
             } else {
                 format!("the {faction}")
             };
-            let standing = if hidden { "standing concealed".to_owned() } else {
-                let total = totals.get(&seat.seat_id).copied().unwrap_or(0.0);
-                format!("that side is {}", crate::model::js::number_to_string(total))
-            };
-            json!({"id": seat.seat_id, "conflictId": conflict.id,
-                "label": format!("Support {name} in {title} — {standing}")})
-        }).collect();
+            let standing = self.side_standing_phrase(conflict, &seat_id)?;
+            options.push(json!({"id": seat_id, "conflictId": conflict.id,
+                "label": format!("Support {name} in {title} — {standing}")}));
+        }
         let mut permission = json!({"source": ability_text(ability.source), "as": ability_text(ability.counts_as)});
         if ability.half && let Some(fields) = permission.as_object_mut() {
             fields.insert("half".to_owned(), Value::Bool(true));
@@ -417,7 +408,10 @@ impl Engine {
             counts_as: ability("as").ok_or(EngineError::Invariant("participation-side: effective ability"))?,
             half: permission.get("half").and_then(Value::as_bool).unwrap_or(false),
         };
-        self.participate_with(actor, action, Some(chosen), &Map::new(), Some(side), false)
+        let grant = ParticipationGrant::from_resume(&pending.resume)?;
+        self.with_participation_grant(grant, |engine| {
+            engine.participate_with(actor, action, Some(chosen), &Map::new(), Some(side), false, false)
+        })
     }
 
     pub(super) fn finish_holo_payment(&mut self, actor: &str, answer: &str, pending: &PendingChoice)
@@ -450,7 +444,11 @@ impl Engine {
         let mut payments = pending.resume.get("holoPayments").and_then(Value::as_object).cloned().unwrap_or_default();
         let modifier = modifier.ok_or(EngineError::Invariant("Holo-Demons: modifier"))?;
         payments.insert(modifier.to_owned(), Value::Bool(answer == "pay"));
-        self.participate_with(actor, action, Some(selected), &payments, None, false)
+        let silent = pending.resume.get("silent").and_then(Value::as_bool).unwrap_or(false);
+        let grant = ParticipationGrant::from_resume(&pending.resume)?;
+        self.with_participation_grant(grant, |engine| {
+            engine.participate_with(actor, action, Some(selected), &payments, None, false, silent)
+        })
     }
 
     /// The live Holo-Demons modifier and commitment index of a queued payment, if both still stand.
@@ -470,7 +468,9 @@ impl Engine {
     pub(super) fn queue_holo_payments(&mut self, index: usize, id: &str) -> EngineResult<()> {
         let turn = self.state.turn;
         let card = self.instance(id)?;
-        let (generation, actor) = (card.entry_generation, card.controller_seat.clone());
+        // `participationGrant?.director ?? joining.controllerSeat`
+        let actor = self.participation_grant().map_or_else(|| card.controller_seat.clone(), |grant| grant.director);
+        let generation = card.entry_generation;
         let action = self.latest_card_action(id, generation).map(|action| action.id.clone());
         let conflict = self.state.conflicts.get_mut(index).ok_or(EngineError::Invariant("Holo-Demons: conflict"))?;
         let demons: Vec<String> = conflict.modifiers.iter().flatten()
@@ -684,6 +684,9 @@ impl Engine {
         resume.insert("instanceId".to_owned(), Value::from(card.id.as_str()));
         resume.insert("generation".to_owned(), Value::from(card.entry_generation));
         resume.insert("action".to_owned(), Value::from(option));
+        if let Some(grant) = self.participation_grant() {
+            resume.insert("grant".to_owned(), grant.to_json()?);
+        }
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(())
@@ -757,7 +760,10 @@ impl Engine {
             counts_as,
             half,
         };
-        self.participate_with(actor, &action, Some(selected), &Map::new(), None, false)
+        let grant = ParticipationGrant::from_resume(&pending.resume)?;
+        self.with_participation_grant(grant, |engine| {
+            engine.participate_with(actor, &action, Some(selected), &Map::new(), None, false, false)
+        })
     }
 
     /// `roundSneakInterrupt`: a supporting fleet's own seat may answer with Sneak Attack.
@@ -887,6 +893,11 @@ impl Engine {
         let supplying = self.supply_only(card)?;
         let action = self.begin_card_action(&card.id, role_text(role))?;
         let card = self.joiner(&card.id)?;
+        // `grant?.countFor === "owner" ? card.controllerSeat : actor`
+        let counted = match self.participation_grant() {
+            Some(grant) if grant.count_for == GrantCount::Owner => card.controller_seat.as_str(),
+            Some(_) | None => actor,
+        };
         let mut value = json!({
             "monitoredCause": {
                 "actor": self.monitored_responsible_actor(actor, Some(card)),
@@ -896,10 +907,10 @@ impl Engine {
             "entryGeneration": card.entry_generation,
             "cardActionId": action,
             "instanceId": card.id,
-            "seatId": actor,
+            "seatId": counted,
             "sideSeat": match role {
                 SupportOrOppose::Support => selected_side.unwrap_or(conflict.initiator_seat.as_str()),
-                SupportOrOppose::Oppose => actor,
+                SupportOrOppose::Oppose => counted,
             },
             "role": role_text(role),
             "sourceAbility": ability_text(ability.source),
@@ -1005,12 +1016,13 @@ impl Engine {
                 .ok_or(EngineError::Invariant("joinFleetLeaders: the conflict"))?
                 .commitments
                 .push(commitment);
-            self.apply_participation_entry(index, &id, None)?;
+            self.apply_participation_entry(index, &id, false, None)?;
         }
         Ok(())
     }
 
     /// The reactions, the chance bookkeeping and the end of the action after a participation.
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript participate parameters")]
     fn after_participation(
         &mut self,
         actor: &str,
@@ -1019,6 +1031,7 @@ impl Engine {
         role: SupportOrOppose,
         ability: Chosen,
         supplying: bool,
+        silent: bool,
     ) -> EngineResult<()> {
         let conflict = self
             .state
@@ -1051,6 +1064,9 @@ impl Engine {
                     "combatSearchTrauma",
                 )?;
             }
+        }
+        if silent {
+            return Ok(());
         }
         self.note_chance(actor, true)?;
         // `checkRelationship`

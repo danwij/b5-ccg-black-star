@@ -362,6 +362,8 @@ impl Engine {
         self.context.executing_command = None;
         self.context.discard_batch = None;
         self.context.replaying_command = None;
+        self.context.directed_completion = None;
+        self.context.participation_grant.replace(None);
         result
     }
 

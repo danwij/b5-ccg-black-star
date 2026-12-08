@@ -6,6 +6,7 @@
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
 mod race_stats;
+mod discard_responses;
 mod abilities;
 mod ability_actions;
 mod action_end;
@@ -133,6 +134,7 @@ mod protection_previews;
 mod outside_attack;
 mod participation;
 mod participation_command;
+mod participation_grant;
 mod participation_mechanisms;
 mod payments;
 mod assembly;
@@ -316,6 +318,8 @@ pub(crate) struct CommandContext {
     pub(crate) unstuck_transition: bool,
     /// ts: Engine.discardBatch: discards collected to settle together.
     pub(crate) discard_batch: Option<Vec<String>>,
+    /// ts: Engine.discardOrigins: the discard-response facts of the cards in the current batch.
+    pub(crate) discard_origins: Option<HashMap<String, crate::model::DiscardOrigin>>,
     /// ts: Engine.replayingCommand: the paused command being replayed with its answers.
     pub(crate) replaying_command: Option<Box<crate::model::DiscardCommandContinuation>>,
     /// ts: Engine.discardAnswerCursor: the replayed discard orders used so far.
@@ -380,6 +384,10 @@ pub(crate) struct CommandContext {
     pub(crate) mercenary_options: bool,
     /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
     pub(crate) recording_event_effects: bool,
+    /// ts: Engine.participationGrant: another seat directs this participation.
+    pub(crate) participation_grant: RefCell<Option<participation_grant::ParticipationGrant>>,
+    /// ts: Engine.directedCompletion: the A Call for Help choice the replayed play applies.
+    pub(crate) directed_completion: Option<crate::model::CardInstanceDirectedEventPlanChoice>,
     /// ts: `preserveSponsorDiscounts`, set while a seductive character enters.
     pub(crate) preserve_sponsor_discounts: bool,
     /// ts: `withContinuityVictory`, set on the copy that reads victory candidates.

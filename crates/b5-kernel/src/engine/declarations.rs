@@ -1706,6 +1706,27 @@ impl Engine {
         if flow == Some("global-paid-draw") {
             return self.finish_global_draw(actor, first, pending);
         }
+        if flow == Some("discard-response") {
+            return self.finish_discard_response(actor, pending, first);
+        }
+        if flow == Some("venlesh-prevention") {
+            return self.finish_venlesh_prevention(actor, pending, first);
+        }
+        if flow == Some("resentment-upkeep") {
+            return self.finish_resentment_upkeep(actor, pending, first);
+        }
+        if flow == Some("action-start-payment") {
+            return self.finish_action_start_payment(actor, pending, first);
+        }
+        if flow == Some("ready-healing") {
+            return self.finish_ready_healing(actor, pending, first);
+        }
+        if flow == Some("event-conflict-order") {
+            return self.finish_event_conflict_order(actor, pending, first);
+        }
+        if flow == Some("pressure-hand-discard") {
+            return self.finish_pressure_hand_discard(actor, pending, first);
+        }
         if flow == Some("group-effect-race") {
             return self.finish_group_effect_race(actor, first, pending);
         }
@@ -1722,6 +1743,7 @@ impl Engine {
                     | "printed-conflict-target"
                     | "requested-agenda-target"
                     | "participant-tactic-target"
+                    | "participant-tactic-ability"
                     | "conflict-modifier-payment"
                     | "queued-holo-payment"
                     | "crusade-pile"
@@ -1780,6 +1802,7 @@ impl Engine {
                     | "bottom-hand-card"
                     | "follow-discard"
                     | "follow-hand-player"
+                    | "well-hand"
                     | "optional-hand-inspection"
                     | "inspection-keep-event"
                     | "inspection-hand-top"
@@ -1791,6 +1814,7 @@ impl Engine {
                     | "united-fleet"
                     | "participation-ability"
                     | "participation-side"
+                    | "wush-purge"
                     | "event-strength-choice"
                     | "event-rotation-cost"
                     | "player-intervention-prevent"
@@ -1949,7 +1973,6 @@ impl Engine {
                     | "event-selection"
                     | "coordinated-target"
                     | "coordinated-return"
-                    | "wush-purge"
                     | "strength-participation"
                     | "civic-counterpart"
                     | "participant-tension-benefit"
@@ -1963,6 +1986,8 @@ impl Engine {
                     | "mage-ready"
                     | "immediate-declaration-source"
                     | "settlement-reward"
+                    | "contingency-action-target"
+                    | "directed-participation"
                     | "resolution-package"
                     | "fleet-resolution-support"
                     | "resolution-location-opposition"
@@ -2254,6 +2279,9 @@ impl Engine {
         if flow == Some("settlement-reward") {
             return self.finish_settlement_reward(actor, option_ids.first().map_or("", String::as_str), pending);
         }
+        if flow == Some("directed-participation") {
+            return self.finish_directed_participation(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
         if flow == Some("contingency-action-target") {
             return self.finish_contingency_action_target(actor, option_ids.first().map_or("", String::as_str), pending);
         }
@@ -2481,6 +2509,7 @@ impl Engine {
             Some("conflict-verdict-choice") => {
                 return self.answer_deep_scan_verdict(actor, pending, &option);
             }
+            Some("well-hand") => return self.answer_well_hand(actor, pending, &option),
             Some("follow-hand-player") => {
                 return self.answer_precision_strike_hand(actor, pending, &option);
             }
@@ -2574,7 +2603,7 @@ impl Engine {
         if flow == Some("conflict-modifier-payment") {
             return self.finish_holo_payment(actor, &option, pending);
         }
-        if flow == Some("participant-tactic-target") {
+        if matches!(flow, Some("participant-tactic-target" | "participant-tactic-ability")) {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_at_any_cost(actor, pending, option);
         }

@@ -271,15 +271,6 @@ impl Engine {
     // ts: Engine.beginResolution, from the resolution order on
     /// Queue the initiated conflicts in resolution order and resolve the first.
     pub(crate) fn queue_conflicts(&mut self) -> EngineResult<()> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .conflict_order_effects
-                .iter()
-                .flatten()
-                .any(|effect| effect.turn == turn),
-            "conflictResolutionOrder: an ordering effect",
-        )?;
         for conflict in &self.state.conflicts {
             guard(
                 conflict.status == ConflictStateStatus::Initiated
@@ -307,17 +298,8 @@ impl Engine {
         self.resolve_next_conflict()
     }
 
-    // ts: conflictResolutionOrder (conflict-order.ts), without an ordering effect
+    // ts: conflictResolutionOrder (conflict-order.ts)
     pub(super) fn resolution_order(&self) -> EngineResult<Vec<String>> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .conflict_order_effects
-                .iter()
-                .flatten()
-                .any(|effect| effect.turn == turn),
-            "conflictResolutionOrder: an ordering effect",
-        )?;
         let initiative = self.turn_order();
         let mut ordinary: Vec<&ConflictState> = self
             .state
@@ -342,10 +324,32 @@ impl Engine {
             }
         };
         ordinary.sort_by_key(|conflict| group(conflict));
-        Ok(ordinary
-            .into_iter()
-            .map(|conflict| conflict.id.clone())
-            .collect())
+        // The latest ordering effect of this turn places its movable conflicts first, in its
+        // sequence; R2 Secret Strike: later declarations follow the whole designated sequence.
+        let turn = self.state.turn;
+        let effect = self
+            .state
+            .conflict_order_effects
+            .iter()
+            .flatten()
+            .rev()
+            .find(|effect| effect.turn == turn);
+        let mut ids: Vec<String> = ordinary.iter().map(|conflict| conflict.id.clone()).collect();
+        if let Some(effect) = effect {
+            let movable: Vec<String> =
+                ordinary.iter().filter(|c| group(c) == 1).map(|c| c.id.clone()).collect();
+            let mut selected: Vec<String> = Vec::new();
+            for id in &effect.conflict_ids {
+                if movable.contains(id) && !selected.contains(id) {
+                    selected.push(id.clone());
+                }
+            }
+            let first = ordinary.iter().filter(|c| group(c) == 0).map(|c| c.id.clone());
+            let rest = movable.iter().filter(|id| !selected.contains(id)).cloned();
+            let last = ordinary.iter().filter(|c| group(c) == 2).map(|c| c.id.clone());
+            ids = first.chain(selected.clone()).chain(rest).chain(last).collect();
+        }
+        Ok(ids)
     }
 
     // ts: Engine.resolveNextConflict
@@ -831,7 +835,8 @@ impl Engine {
         let id = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or_default();
         let expired = || EngineError::Rejected("This conflict is no longer resolving.".to_owned());
         let Some(conflict) = self.current_resolving()?.filter(|entry| {
-            entry.id == id && entry.status == ConflictStateStatus::Initiated
+            entry.id == id && self.state.resolving_conflict_id.as_deref() == Some(id)
+                && entry.status == ConflictStateStatus::Initiated
                 && self.state.phase == crate::model::PhaseName::Resolution
         }) else { return Err(expired()) };
         if choice == "accept" {
@@ -1051,7 +1056,6 @@ impl Engine {
                 rule.ranked_resolution.is_some_and(|kind| kind != ConflictBehaviorRankedResolution::Campaign)
                     || rule.multilateral_outcome.is_some()
                     // The reward dispatch still runs for these printed rules when blanked.
-                    || truthy(rule.unique_leading_hand_discard)
                     || rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative)
                     || (!truthy(conflict.declaration_blanked_at_reveal)
                         && (rule.late_conflict_kind.is_some()
@@ -1078,6 +1082,7 @@ impl Engine {
             .or(printed)
             .and_then(|rule| rule.reward_unique_leading_side_influence)
             .filter(|value| value.0 > 0.0 && !truthy(conflict.declaration_blanked_at_reveal));
+        let leading_inspection = printed.is_some_and(|rule| truthy(rule.unique_leading_hand_discard));
         let non_leader_penalty = card_rule
             .and_then(|rule| rule.reward_non_leading_sides_lose_influence)
             .filter(|value| value.0 > 0.0);
@@ -1169,6 +1174,9 @@ impl Engine {
 
         if let Some(leader) = leader {
             if let Some(reward) = leading_reward {
+                if leading_inspection {
+                    self.conflict_mut(id)?.leading_inspection_seat = Some(leader.clone());
+                }
                 self.gain_under_policies(&leader, reward.0, Some(id), None)?;
                 let name = self.name(&leader);
                 self.log("public", &format!("{name} gains {} influence (leading side).", reward.0), None)?;
@@ -1209,6 +1217,9 @@ impl Engine {
         }
         self.record_agenda_conflict_outcomes(id)?;
         self.apply_outcome_unrest(id)?;
+        if leading_inspection {
+            self.apply_conflict_card_rewards(id)?;
+        }
         self.after_reward_guards(id)
     }
 
@@ -2515,7 +2526,8 @@ impl Engine {
                 "allowance" => queue.first().map(String::as_str),
                 _ => Some(entry.initiator_seat.as_str()),
             };
-            entry.id == id && entry.status == ConflictStateStatus::Resolved
+            entry.id == id && self.state.resolving_conflict_id.as_deref() == Some(id.as_str())
+                && entry.status == ConflictStateStatus::Resolved
                 && entry.won == Some(true) && chooser == Some(actor)
                 && self.state.phase == crate::model::PhaseName::Resolution
                 && pending.resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
@@ -2757,7 +2769,8 @@ impl Engine {
         let r = &pending.resume;
         let id = r.get("conflictId").and_then(Value::as_str).ok_or_else(expired)?.to_owned();
         let conflict = self.current_resolving()?.filter(|c| {
-            c.id == id && c.won == Some(true) && c.status == ConflictStateStatus::Resolved
+            c.id == id && self.state.resolving_conflict_id.as_deref() == Some(id.as_str())
+                && c.won == Some(true) && c.status == ConflictStateStatus::Resolved
                 && r.get("turn").and_then(Value::as_i64) == Some(self.state.turn) && ids.len() == 1
         }).ok_or_else(expired)?;
         let source = conflict.card_instance_id.clone().filter(|s| self.state.instances.contains_key(s)).ok_or_else(expired)?;

@@ -183,7 +183,7 @@ impl Engine {
         }
         let from = self.instance_ref(id)?.zone;
         if zone == ZoneName::Discard && from != ZoneName::Discard {
-            self.discard_origin_guard(id)?;
+            self.note_discard_origin(id)?;
         }
         let card = self.instance_mut_ref(id)?;
         if leaving_play {
@@ -455,25 +455,6 @@ impl Engine {
             .is_some_and(|chaos| js::truthy_number(chaos.0)))
     }
 
-    /// `discardService().origin`: without a discard-response source no card has an origin.
-    fn discard_origin_guard(&self, id: &str) -> EngineResult<()> {
-        if !self.in_play(self.instance_ref(id)?) {
-            return Ok(());
-        }
-        for source in self.state.instances.values() {
-            if self
-                .behavior(source)?
-                .is_some_and(|behavior| behavior.discard_response.is_some())
-                && self.in_play(source)
-                && !source.face_down
-                && !self.host_text_blanked(source)?
-            {
-                return Err(EngineError::Unsupported("discardService().origin"));
-            }
-        }
-        Ok(())
-    }
-
     // ts: removeDiscardOrderEntry (discard-order.ts)
     fn remove_discard_order_entry(&mut self, id: &str) -> EngineResult<()> {
         let owner = self.instance_ref(id)?.owner_seat.clone();
@@ -570,6 +551,15 @@ impl Engine {
     /// Order the cards that entered discard piles. Several cards of one owner need the owner's
     /// ordering choice during a command.
     pub(crate) fn settle_discard_batch(&mut self, ids: &[String]) -> EngineResult<()> {
+        self.settle_discard_batch_with(ids, None)
+    }
+
+    // ts: Engine.settleDiscardBatch, with the batch's discard origins
+    pub(crate) fn settle_discard_batch_with(
+        &mut self,
+        ids: &[String],
+        origins: Option<&std::collections::HashMap<String, crate::model::DiscardOrigin>>,
+    ) -> EngineResult<()> {
         if ids.is_empty() {
             return Ok(());
         }
@@ -632,7 +622,7 @@ impl Engine {
                 self.finish_discard_order(&owner, &cards)?;
             }
         }
-        // `discardService().enqueue` records nothing without a discard origin.
+        self.enqueue_discard_responses(ids, origins);
         Ok(())
     }
 

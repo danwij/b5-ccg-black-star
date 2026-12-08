@@ -446,7 +446,7 @@ impl Engine {
                 "sourceAbility": ability.unwrap_or(AbilityName::Leadership), "asAbility": "leadership",
             }))?;
             at_mut(&mut self.state.conflicts, index, "finishLead: a conflict")?.commitments.push(commitment);
-            self.apply_participation_entry(index, character_id, None)?;
+            self.apply_participation_entry(index, character_id, true, None)?;
         }
         self.note_chance(actor, true)?;
         self.after_action(actor, true)
