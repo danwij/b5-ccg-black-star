@@ -1838,7 +1838,7 @@ impl Engine {
             return unsupported("promptTraitBenefit");
         }
         if self.state.pending.is_none() && self.state.inspection_queue.is_some() {
-            return unsupported("promptPaidDeckOffer");
+            self.prompt_paid_deck_offer()?;
         }
         if self.pending_flow() != Some("entry-retaliation")
             && !self

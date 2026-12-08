@@ -5,7 +5,7 @@ use super::{
     draw::DrawKind,
     error::{EngineError, EngineResult},
 };
-use crate::model::{DrawRecordKind, EffectOpObject27, EffectOpObject27Kind, PendingChoice, ZoneName};
+use crate::model::{CardType, DrawRecordKind, EffectOpObject27, EffectOpObject27Kind, PendingChoice, ZoneName};
 use serde_json::{Map, Value, json};
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
@@ -33,8 +33,47 @@ impl Engine {
                 self.offer_hand_return(actor, source_id, amount)
             }
             EffectOpObject27Kind::ReturnHalf => self.offer_hand_return(actor, source_id, amount / 2.0),
-            EffectOpObject27Kind::RevealAgendas => Err(EngineError::Unsupported("paidDeckCycle: reveal-agendas")),
+            EffectOpObject27Kind::RevealAgendas => self.reveal_deck_agendas(actor, amount),
         }
+    }
+
+    // ts: Engine.applyApplicableOps, the paidDeckCycle op's reveal-agendas kind
+    /// Reveal the top cards (each paying the round's information fee) and take the agendas.
+    fn reveal_deck_agendas(&mut self, actor: &str, amount: f64) -> EngineResult<()> {
+        let top = super::helpers::safe_integer(amount.max(0.0), "a paid reveal count")?;
+        let top = usize::try_from(top).map_err(|_| EngineError::Invariant("a negative paid reveal count"))?;
+        let mut revealed = Vec::new();
+        for id in self.deck(actor).into_iter().take(top) {
+            // ts: Engine.agendaRoundInformationReveal
+            let fee = self.agenda_round_fee(actor)?;
+            if fee != 0.0 && !fee.is_nan() && self.pay_influence(actor, fee)?.is_some() {
+                break;
+            }
+            revealed.push(id);
+        }
+        let mut names = Vec::new();
+        let mut agendas = Vec::new();
+        for id in &revealed {
+            let definition = self.def(self.instance(id)?)?;
+            names.push(definition.name.clone());
+            if definition.primary_type == CardType::Agenda {
+                agendas.push(id.clone());
+            }
+        }
+        let shown = if names.is_empty() { "no cards".to_owned() } else { names.join(", ") };
+        self.log("public", &format!("{} reveals: {shown}.", self.name(actor)), None)?;
+        for id in &agendas {
+            self.move_zone(id, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(id)?;
+            card.face_down = true;
+            card.secret_key = format!("hand-{actor}-{serial}");
+        }
+        let order: Vec<String> = self.state.deck_order.get(actor).into_iter().flatten()
+            .filter(|id| !agendas.contains(id)).cloned().collect();
+        self.set_deck_order(actor, order)?;
+        self.shuffle_owned_deck(actor, "search-direction")
     }
 
     // ts: Engine.offerHandReturn

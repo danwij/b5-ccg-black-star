@@ -947,17 +947,21 @@ impl Engine {
         if conflict.card_instance_id.is_some() {
             return Ok(());
         }
-        guard(
-            conflict.behavior_id == "conflict.come-join-us"
-                || self.printed_conflict_is(id, |rule| {
-                    truthy(rule.pawn_conflict)
-                        || rule.continuity_policy.is_some()
-                        || rule.ongoing_policy.is_some()
-                        || rule.condition_conflict.is_some()
-                        || rule.faction_service.is_some()
-                })?,
+        if conflict.behavior_id == "conflict.come-join-us"
+            || self.printed_conflict_is(id, |rule| {
+                truthy(rule.pawn_conflict)
+                    || rule.continuity_policy.is_some()
+                    || rule.ongoing_policy.is_some()
+                    || rule.condition_conflict.is_some()
+                    || rule.faction_service.is_some()
+            })?
+        {
+            return Ok(());
+        }
+        Err(EngineError::unsupported_named(
             "applyConflictCardRewards: a generated conflict's service",
-        )
+            &conflict.behavior_id,
+        ))
     }
 
     /// The part of `applyConflictCardRewards` that reads the printed card's behavior.
@@ -2037,6 +2041,10 @@ impl Engine {
                 let raw: Vec<&str> = targets.iter().map(String::as_str).collect();
                 let seat = self.target_seat(&raw, actor);
                 self.begin_hand_entry_inspection(actor, source_id, &seat, entry)?;
+                continue;
+            }
+            if op.op() == "inspectPaidDecks" {
+                self.inspect_paid_decks(actor, source_id)?;
                 continue;
             }
             if let EffectOp::Object27(cycle) = op {

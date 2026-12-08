@@ -16,6 +16,7 @@ use super::{
     stat_reads::leaders_for_fleet,
 };
 use crate::model::{
+    EventBehaviorParticipationEvent,
     IdGeneration,
     ActWarOrRamming, OperationKind, ShadowOrVorlon,
     AbilityName, ApplicationPaymentRefund, CardInstance, CardType, CommitmentRole, ConflictStateStatus,
@@ -54,13 +55,14 @@ fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
 }
 
 /// The side of an applied strength a play chose.
+#[derive(Clone)]
 pub(crate) struct StrengthChoice {
     pub(crate) role: SupportOrOppose,
     pub(crate) side_seat: Option<String>,
 }
 
 /// The arguments of `finishPlay` after its target that answers fill in.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub(crate) struct PlayChoices {
     pub(crate) rotation_cost_id: Option<String>,
     pub(crate) variable_amount: Option<f64>,
@@ -546,12 +548,10 @@ impl Engine {
             {
                 continue;
             }
-            if event.participation_event == Some(crate::model::EventBehaviorParticipationEvent::Vip) {
-                if !self.vip_conflict_legal(conflict)? {
-                    continue;
-                }
-            } else {
-                guard(event.participation_event.is_some(), "conflict options: a participation event")?;
+            if event.participation_event == Some(EventBehaviorParticipationEvent::Vip)
+                && !self.vip_conflict_legal(conflict)?
+            {
+                continue;
             }
             if set(event.require_war_or_shadow_military) && !super::events::eyes_conflict_legal(conflict)? {
                 continue;
@@ -1330,7 +1330,21 @@ impl Engine {
             return rejected("That ability-ban conflict is no longer legal.");
         }
         guard(set(event.choose_participant_role), "finishPlay: a participant role")?;
-        guard(event.participation_event.is_some(), "finishPlay: a participation event")?;
+        match event.participation_event {
+            Some(EventBehaviorParticipationEvent::Vip) => {
+                let mut legal = false;
+                for conflict in &self.state.conflicts {
+                    legal = legal || Some(conflict.id.as_str()) == target_id && self.vip_conflict_legal(conflict)?;
+                }
+                if !legal {
+                    return rejected("Choose an unrestricted opposable conflict with at least three VIP supporters.");
+                }
+            }
+            Some(EventBehaviorParticipationEvent::SacrificePlay) => {
+                return Err(EngineError::unsupported_named("finishPlay: a participation event", "sacrifice-play"));
+            }
+            _ => {}
+        }
         if let Some(mark) = event.purge_mark_cost {
             // The answer to another cost prompt does not carry the mark source.
             guard(
@@ -1453,7 +1467,11 @@ impl Engine {
         {
             return Ok(None);
         }
-        guard(event.racial_choice.is_some(), "finishPlay: a racial choice")?;
+        if let Some(kind) = event.racial_choice
+            && !self.racial_choice_stage(actor, card_id, kind, target_id)?
+        {
+            return Ok(None);
+        }
         let policy = event.ops.iter().find_map(|op| {
             if let EffectOp::Object84(policy) = op { Some(policy.kind) } else { None }
         });
@@ -1468,6 +1486,12 @@ impl Engine {
         )?;
         guard(set(event.sortie), "finishPlay: the sortie-conflict prompt")?;
         let variable = choices.variable_amount;
+        if event.choose_influence.is_some_and(|mode| wire(mode).is_ok_and(|mode| mode == "per-player-inspection"))
+            && variable.is_none()
+        {
+            self.prompt_inspection_payment(actor, card_id, Vec::new())?;
+            return Ok(None);
+        }
         if event.choose_influence.is_some() && variable.is_none() {
             let rotation = choices.rotation_cost_id.as_deref();
             self.prompt_event_chosen_influence(
@@ -1834,6 +1858,8 @@ impl Engine {
                     | "restore-services"
                     | "draw-return"
                     | "return-half"
+                    | "reveal-agendas"
+                    | "per-player-inspection"
             )).then_some(mode.as_str()),
 "finishPlay: a chosen influence",
         )?;
@@ -1846,13 +1872,22 @@ impl Engine {
         if mode == "hire-raiders" && amount > self.rotation_intrigue(rotation_cost_id)? {
             return rejected("The payment exceeds the character's Intrigue.");
         }
+        if mode == "per-player-inspection" {
+            let allocations = self.instance(card_id)?.inspection_allocations.as_ref();
+            if allocations.is_none_or(|entries| {
+                entries.iter().map(|entry| entry.amount).sum::<i64>() as f64 != amount
+                    || entries.iter().any(|entry| entry.amount < 0 || entry.amount > 5)
+            }) {
+                return rejected("That inspection allocation changed.");
+            }
+        }
         if mode == "return-half" {
             let hand = self.hand(actor)?.iter().filter(|card| card.id != card_id).count() as f64;
             if amount % 2.0 != 0.0 || amount > 2.0 * hand {
                 return rejected("Choose an even payment with enough hand cards.");
             }
         }
-        if mode == "draw-return" && amount > self.deck(actor).len() as f64 {
+        if (mode == "draw-return" || mode == "reveal-agendas") && amount > self.deck(actor).len() as f64 {
             return rejected("Choose no more cards than the current deck contains.");
         }
         let seat = faction(&self.state, actor)?;
@@ -2605,9 +2640,7 @@ impl Engine {
         guard_named(
 (matches!(
                 mode.as_str(),
-                "per-player-inspection"
-                    | "first-one"
-                    | "reveal-agendas"
+                "first-one"
                     | "retributive"
             )).then_some(mode.as_str()),
 "finishPlay: a chosen influence",
@@ -2617,7 +2650,7 @@ impl Engine {
             "fireball" => self.techno_mage_count(actor)?,
             "hire-raiders" => self.rotation_intrigue(rotation_cost_id)?,
             "return-half" => 2.0 * self.hand(actor)?.iter().filter(|card| card.id != card_id).count() as f64,
-            "draw-return" => self.deck(actor).len() as f64,
+            "draw-return" | "reveal-agendas" => self.deck(actor).len() as f64,
             _ => f64::INFINITY,
         };
         let maximum = if mode == "restore-services" {
@@ -2657,7 +2690,7 @@ impl Engine {
         if options.is_empty() {
             return rejected("No affordable payment can begin the Shadow War.");
         }
-        if mode == "return-half" || mode == "draw-return" {
+        if mode == "return-half" || mode == "draw-return" || mode == "reveal-agendas" {
             let half = mode == "return-half";
             options.retain(|option| !half || option["id"].as_str().and_then(|id| id.parse::<i64>().ok()).is_some_and(|n| n % 2 == 0));
             for option in &mut options {
@@ -3037,6 +3070,14 @@ impl Engine {
                 ..PlayChoices::default()
             });
         let choices = transforming.as_ref().unwrap_or(choices);
+        // ts: Fight the Legends purges its cost from its own target.
+        let legends = match self.state.instances.get(instance_id) {
+            Some(card) => self.behavior(card)?.and_then(|behavior| behavior.event.as_ref()?.participation_event)
+                == Some(EventBehaviorParticipationEvent::FightLegends),
+            None => false,
+        };
+        let legends = legends.then(|| PlayChoices { mark_source_id: target_id.map(str::to_owned), ..choices.clone() });
+        let choices = legends.as_ref().unwrap_or(choices);
         self.with_event_payment_source(actor, instance_id, target_id, |engine| {
             if let Some(reached) = engine.context.spatial_preview.as_mut() {
                 *reached = Some(target_id.map(str::to_owned));
@@ -3225,6 +3266,11 @@ impl Engine {
             let amount = grant.remaining - remaining;
             (amount > 0).then_some(IdAmount {id: grant.id, amount: crate::model::JsNumber(amount as f64)})
         }).collect();
+        let fleets: Vec<String> = self.instance(card_id)?.racial_event_choice.as_ref()
+            .and_then(|choice| choice.fleets.as_ref()).into_iter().flatten().map(|fleet| fleet.id.clone()).collect();
+        for id in fleets {
+            self.rotate_by_controller(&id, actor, super::sponsor_sources::RotationPurpose::Effect)?;
+        }
         if set(event.require_free_trade) && !self.has_free_trade(actor)? {
             return rejected("Requires a state of Free Trade.");
         }
@@ -3983,6 +4029,17 @@ impl Engine {
             }))?;
             self.apply_ops(actor, card_id, &[gain], &[])?;
         }
+        if let Some(kind) = event.participation_event.filter(|kind| *kind != EventBehaviorParticipationEvent::AboveItAll) {
+            let (target, conflict) = match kind {
+                EventBehaviorParticipationEvent::Abyss => (None, None),
+                EventBehaviorParticipationEvent::Vip => (None, targets.first().map(String::as_str)),
+                _ => (targets.first().map(String::as_str), choices.selected_conflict_id.as_deref()),
+            };
+            self.add_participation_event_policy(actor, card_id, wire(kind)?.as_str(), target, conflict)?;
+            if kind == EventBehaviorParticipationEvent::SacrificePlay {
+                return Err(EngineError::unsupported_named("finishPlay: a participation event", "sacrifice-play"));
+            }
+        }
         if let Some(kind) = event.damage_event {
             self.apply_damage_event(actor, card_id, kind, targets, choices)?;
         }
@@ -4199,7 +4256,7 @@ impl Engine {
             }
             "aid-shadow" => self.apply_elder_aid(actor, card_id, ShadowOrVorlon::Shadow, paid),
             "aid-vorlon" => self.apply_elder_aid(actor, card_id, ShadowOrVorlon::Vorlon, paid),
-            kind @ ("draw-return" | "return-half") => {
+            kind @ ("draw-return" | "return-half" | "reveal-agendas") => {
                 let op = literal(json!({ "op": "paidDeckCycle", "kind": kind, "amount": paid }))?;
                 self.apply_ops(actor, card_id, &[op], &[])
             }

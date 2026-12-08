@@ -8,6 +8,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{controlled, literal},
 };
+use super::sponsor_sources::RotationPurpose;
 use crate::model::{CardInstance, CardType, PhaseName, ZoneName};
 use serde_json::json;
 
@@ -65,6 +66,11 @@ impl Engine {
 
     // ts: Engine.rotateCard and Engine.markRotated, for a cost paid by the card's controller
     pub(crate) fn rotate_for_cost(&mut self, id: &str, actor: &str) -> EngineResult<()> {
+        self.rotate_by_controller(id, actor, RotationPurpose::Cost)
+    }
+
+    // ts: Engine.rotateCard and Engine.markRotated, by the card's controller
+    pub(crate) fn rotate_by_controller(&mut self, id: &str, actor: &str, purpose: RotationPurpose) -> EngineResult<()> {
         let card = self
             .state
             .instances
@@ -86,7 +92,12 @@ impl Engine {
             )?;
             return Ok(());
         }
-        if !self.can_rotate_card_for_cost(card)? {
+        let allowed = match purpose {
+            RotationPurpose::Effect => self.can_rotate_card_for_effect(card)?,
+            RotationPurpose::Cost => self.can_rotate_card_for_cost(card)?,
+            RotationPurpose::Repair => return Err(EngineError::Invariant("rotateCard: a repair by its own path")),
+        };
+        if !allowed {
             return rejected("That card cannot rotate for this action.");
         }
         let cost = self.host_rotate_influence_cost(card)?;

@@ -805,7 +805,7 @@ impl Engine {
 
     // ts: Engine.canRotateCard, for a cost rotation by the card's controller without a conflict
     pub(crate) fn can_rotate_card_for_cost(&self, card: &CardInstance) -> EngineResult<bool> {
-        self.can_rotate_by_controller(card, false)
+        self.can_rotate_by_controller(card, RotationPurpose::Cost)
     }
 
     // ts: Engine.canRotateCard, for a repair without a conflict
@@ -819,10 +819,15 @@ impl Engine {
         if actor != card.controller_seat {
             return Err(EngineError::Unsupported("canRotateCard: a foreign repair"));
         }
-        self.can_rotate_by_controller(card, true)
+        self.can_rotate_by_controller(card, RotationPurpose::Repair)
     }
 
-    fn can_rotate_by_controller(&self, card: &CardInstance, repair: bool) -> EngineResult<bool> {
+    // ts: Engine.canRotateCard, for an effect rotation by the card's controller without a conflict
+    pub(crate) fn can_rotate_card_for_effect(&self, card: &CardInstance) -> EngineResult<bool> {
+        self.can_rotate_by_controller(card, RotationPurpose::Effect)
+    }
+
+    fn can_rotate_by_controller(&self, card: &CardInstance, purpose: RotationPurpose) -> EngineResult<bool> {
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
@@ -846,15 +851,15 @@ impl Engine {
         {
             return Err(EngineError::Unsupported("withEffectRecipient"));
         }
-        self.rotation_allowed_by_controller(card, repair)
+        self.rotation_allowed_by_controller(card, purpose)
     }
 
-    // ts: Engine.rotationAllowedForRecipient, purpose "cost" or "repair" by the controller, no
-    // conflict
+    // ts: Engine.rotationAllowedForRecipient, purpose "cost", "repair" or "effect" by the
+    // controller, no conflict
     fn rotation_allowed_by_controller(
         &self,
         card: &CardInstance,
-        repair: bool,
+        purpose: RotationPurpose,
     ) -> EngineResult<bool> {
         if unstuck_placeholder(Some(card)) {
             return Ok(false);
@@ -885,8 +890,8 @@ impl Engine {
             .and_then(|fleet| fleet.marked_support_priority)
             .unwrap_or(false);
         // A repair is one of the rotations an attack-or-repair fleet may make.
-        if (only || priority) && !self.host_text_blanked(card)? {
-            if only && !repair {
+        if purpose != RotationPurpose::Effect && (only || priority) && !self.host_text_blanked(card)? {
+            if only && purpose != RotationPurpose::Repair {
                 return Ok(false);
             }
             if priority {
@@ -917,4 +922,12 @@ impl Engine {
         }
         Ok(true)
     }
+}
+
+/// The `purpose` of `canRotateCard` for a rotation by the card's controller.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum RotationPurpose {
+    Cost,
+    Repair,
+    Effect,
 }
