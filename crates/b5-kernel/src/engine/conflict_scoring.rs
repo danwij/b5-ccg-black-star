@@ -2974,12 +2974,9 @@ impl Engine {
                 "recordOngoingMasterWin",
             )?;
         }
-        guard(
-            won && !blanked
-                && !truthy(conflict.targeted_reward_done)
-                && self.printed_conflict_is(id, |c| c.targeted_resolution.is_some())?,
-            "promptTargetedResolution",
-        )?;
+        if self.prompt_targeted_resolution(id)? {
+            return Ok(true);
+        }
         if self.begin_ranked_resolution(id)? {
             return Ok(true);
         }
