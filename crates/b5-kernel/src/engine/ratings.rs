@@ -220,7 +220,8 @@ impl Engine {
             None => match definition.primary_type {
                 CardType::Event | CardType::Contingency => true,
                 CardType::Agenda => definition.printed_race.as_deref().is_none_or(|race| race == "Neutral"),
-                _ => false,
+                CardType::Character | CardType::Group | CardType::Fleet | CardType::Location
+                | CardType::Enhancement | CardType::Conflict | CardType::Aftermath => false,
             },
         };
         if !eligible {

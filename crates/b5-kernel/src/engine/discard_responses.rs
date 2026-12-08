@@ -503,7 +503,9 @@ impl Engine {
                         first.prevention = Some(DiscardResponseBatchPrevention { offer, remaining });
                     }
                 }
-                _ => self.discard_response_return_card(&offer.target_id)?,
+                Kind::CivilServants | Kind::Salvage | Kind::Shambah => {
+                    self.discard_response_return_card(&offer.target_id)?;
+                }
             }
         }
         self.discard_service_process()?;

@@ -7971,7 +7971,10 @@ impl Engine {
                     let current_seat = match self.state.action_opportunity_seat.clone() {
                         Some(opportunity) => Some(opportunity),
                         None if order.is_empty() => None,
-                        None => order.get(self.state.cursor as usize % order.len()).cloned(),
+                        None => usize::try_from(self.state.cursor)
+                            .ok()
+                            .and_then(|cursor| order.get(cursor % order.len()))
+                            .cloned(),
                     };
                     current_seat.as_deref() == Some(seat)
                 };
