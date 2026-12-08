@@ -6180,7 +6180,7 @@ impl Engine {
 impl Engine {
     // ts: Engine.notInVainTarget
     /// A character neutralized this turn that was supporting or opposing in an initiated conflict.
-    fn not_in_vain_target(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn not_in_vain_target(&self, card: &CardInstance) -> EngineResult<bool> {
         if !self.in_play(card)
             || self.def(card)?.primary_type != CardType::Character
             || card.neutralized_at_turn != Some(self.state.turn)

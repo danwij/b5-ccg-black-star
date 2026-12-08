@@ -2051,7 +2051,28 @@ impl Engine {
                 Some(target) => self.in_play(target) && self.is_current_zathras_character(target)?,
                 None => false,
             },
-            "kemmer" => return Err(EngineError::Unsupported("conditionActionLegal: Kemmer")),
+            "kemmer" => match id.and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id)) {
+                Some(conflict) => {
+                    let mut location = false;
+                    for card in controlled(&self.state.instances, actor) {
+                        if self.in_play(card)
+                            && self.def(card)?.primary_type == CardType::Location
+                            && self.loyal_to(card, Some("Human"))?
+                            && !card.rotated
+                            && !card.neutralized
+                        {
+                            location = true;
+                            break;
+                        }
+                    }
+                    conflict.status == ConflictStateStatus::Initiated
+                        && self.conflict_targets_controller(conflict, actor)?
+                        && (conflict.r#type == "military"
+                            || conflict.alternate_participation_abilities.contains(&crate::model::AbilityName::Military))
+                        && location
+                }
+                None => false,
+            },
             _ => {
                 let _ = source;
                 true
@@ -2701,7 +2722,16 @@ impl Engine {
                 return Ok(false);
             }
             if policy.kind == ParticipationPolicyKind::FullAbility {
-                return unsupported("notInVainTarget");
+                let mut any = false;
+                for candidate in self.state.instances.values() {
+                    if self.not_in_vain_target(candidate)? {
+                        any = true;
+                        break;
+                    }
+                }
+                if !any {
+                    return Ok(false);
+                }
             }
         }
         let outside_action =
