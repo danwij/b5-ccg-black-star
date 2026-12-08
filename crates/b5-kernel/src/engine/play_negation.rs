@@ -895,11 +895,7 @@ impl Engine {
             }
         }
         guard(frame.mark_cost.is_some(), "commitDeclaredCosts: a mark cost")?;
-        // `combatSearchCommitCosts`
-        guard(
-            self.instance(&frame.source_id)?.combat_search_plan.is_some(),
-            "combatSearchCommitCosts",
-        )?;
+        self.combat_search_commit_costs(&frame.source_id)?;
         if let Some(frame) = self.state.card_play_window.as_mut() {
             frame.costs_paid = Some(true);
         }

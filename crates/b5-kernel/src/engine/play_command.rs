@@ -1043,7 +1043,7 @@ impl Engine {
         if event.combat_search_policy == Some(crate::model::CombatSearchPolicy::ShotDark)
             && !self.instance(card_id)?.combat_search_plan.as_ref().and_then(|plan| plan.shot.as_ref()).is_some_and(|shot| set(shot.paid))
         {
-            return Err(EngineError::unsupported_named("finishPlay: a combat search", "combatSearchShotCosts"));
+            self.combat_search_shot_costs(actor, card_id)?;
         }
         if let Some(kind) = event.entry_policy_event
             && self.prepare_entry_policy_event(actor, card_id, kind)?
@@ -2001,6 +2001,155 @@ impl Engine {
         source.combat_search_plan = Some(plan);
         source.event_treatment_targets = Some(targets);
         Ok(())
+    }
+
+    // ts: Engine.combatSearchShotCosts
+    fn combat_search_shot_costs(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+        let source = self.instance(card_id)?;
+        let plan = source.tactical_event_choice.as_ref().map(|choice| choice.plan.clone());
+        let attacker = plan.as_ref().and_then(|plan| self.state.instances.get(&plan.attacker_id));
+        let unit = self.required_purge(actor, 1.0)?;
+        let (Some(plan), Some(attacker)) = (plan, attacker) else {
+            return rejected("The attacker must be ready and possess a purgeable Conspiracy Mark.");
+        };
+        if plan.attacker_generation != attacker.entry_generation
+            || attacker.rotated
+            || self.purge_mark_blocked(MarkName::Conspiracy)?
+            || self.simple_purgeable_total(attacker, MarkName::Conspiracy)? < unit
+        {
+            return rejected("The attacker must be ready and possess a purgeable Conspiracy Mark.");
+        }
+        let mut costs = vec![crate::model::IdGenerationAmount {
+            id: attacker.id.clone(),
+            generation: attacker.entry_generation,
+            amount: whole(unit, "a Conspiracy purge")?,
+        }];
+        let mut held = 0.0;
+        for holder in self.purge_payment_holders(actor, MarkName::Conspiracy)? {
+            held += self.simple_purgeable_total(holder, MarkName::Conspiracy)?;
+        }
+        let maximum = ((held - unit) / unit).floor();
+        let plan_value = serde_json::to_value(&plan)
+            .map_err(|error| EngineError::Unrepresentable(format!("a Shot in the Dark plan: {error}")))?;
+        let mut options = vec![json!({"id": "0", "label": "Purge one mark; triple damage"})];
+        let mut index = 0.0;
+        while index < maximum - 1.0 {
+            options.push(json!({
+                "id": js::number_to_string(index + 2.0),
+                "label": format!("Purge {} marks total; fivefold damage", js::number_to_string(index + 3.0)),
+            }));
+            index += 1.0;
+        }
+        let parts = vec![plan_value.clone(), json!(self.state.turn)];
+        let count = self.continuity_rule_decision(actor, card_id, "combat-shot-extra", parts, options, false)?;
+        // ts: `Number(count)`; undefined is NaN
+        let extra = count.as_deref().and_then(|count| count.parse::<f64>().ok()).unwrap_or(f64::NAN);
+        if extra.fract() != 0.0 || !extra.is_finite() || extra < 0.0 || extra == 1.0 || extra > maximum {
+            return rejected("Choose zero or at least two additional Conspiracy Marks.");
+        }
+        let extra_count = whole(extra * unit, "extra Conspiracy purges")?;
+        for n in 0..extra_count {
+            let mut holders = Vec::new();
+            for card in self.purge_payment_holders(actor, MarkName::Conspiracy)? {
+                let claimed: i64 = costs
+                    .iter()
+                    .filter(|row| row.id == card.id && row.generation == card.entry_generation)
+                    .map(|row| row.amount)
+                    .sum();
+                if self.simple_purgeable_total(card, MarkName::Conspiracy)? > claimed as f64 {
+                    holders.push((card.id.clone(), card.entry_generation, self.def(card)?.name.clone()));
+                }
+            }
+            let options = holders
+                .iter()
+                .map(|(id, _, name)| json!({"id": id, "label": format!("Purge from {name}")}))
+                .collect();
+            let costs_value = serde_json::to_value(&costs)
+                .map_err(|error| EngineError::Unrepresentable(format!("Shot in the Dark costs: {error}")))?;
+            let parts = vec![plan_value.clone(), json!(js::JsNumber(extra)), json!(n), costs_value];
+            let id = self.continuity_rule_decision(actor, card_id, "combat-shot-mark", parts, options, false)?;
+            let Some((holder, generation, _)) = holders.iter().find(|(holder, ..)| Some(holder) == id.as_ref()) else {
+                return rejected("Choose a current purgeable mark.");
+            };
+            match costs.iter_mut().find(|row| &row.id == holder) {
+                Some(row) => row.amount += 1,
+                None => costs.push(crate::model::IdGenerationAmount { id: holder.clone(), generation: *generation, amount: 1 }),
+            }
+        }
+        let attacker_target = literal(json!([{"id": plan.attacker_id, "generation": plan.attacker_generation}]))?;
+        let source = self.instance_mut(card_id)?;
+        source.combat_search_plan = Some(Box::new(crate::model::CardInstanceCombatSearchPlan {
+            generation: source.entry_generation,
+            amount: None,
+            allocations: None,
+            shot: Some(crate::model::CardInstanceCombatSearchPlanShot {
+                costs,
+                purged: whole(unit * (1.0 + extra), "Conspiracy purged")?,
+                extra_paid: Some(extra > 0.0),
+                paid: None,
+            }),
+        }));
+        source.event_treatment_targets = Some(attacker_target);
+        let mut copy = self.clone();
+        copy.combat_search_commit_costs(card_id)?;
+        let candidate = copy.instance(card_id)?;
+        let plans = copy.tactical_event_plans(actor, candidate, crate::model::TacticalEventKind::ShotDark, true)?;
+        let mut legal = false;
+        for candidate in plans {
+            if serde_json::to_string(&candidate).ok() == serde_json::to_string(&plan).ok() {
+                legal = true;
+                break;
+            }
+        }
+        if !legal {
+            return rejected("Purging those marks would make the normal attack illegal.");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.combatSearchCommitCosts
+    pub(crate) fn combat_search_commit_costs(&mut self, card_id: &str) -> EngineResult<()> {
+        let source = self.instance(card_id)?;
+        let Some(plan) = source.combat_search_plan.as_ref() else {
+            return Ok(());
+        };
+        let Some(shot) = plan.shot.as_ref().filter(|shot| !set(shot.paid)) else {
+            return Ok(());
+        };
+        let controller = source.controller_seat.clone();
+        let mut changed = plan.generation != source.entry_generation || self.purge_mark_blocked(MarkName::Conspiracy)?;
+        for row in &shot.costs {
+            changed = changed
+                || match self.state.instances.get(&row.id) {
+                    Some(card) => {
+                        card.entry_generation != row.generation
+                            || card.controller_seat != controller
+                            || !self.in_play(card)
+                            || self.mark_total(card, MarkName::Conspiracy)? < row.amount as f64
+                    }
+                    None => true,
+                };
+        }
+        if changed {
+            return rejected("A declared Conspiracy payment changed.");
+        }
+        let costs = shot.costs.clone();
+        let old = std::mem::replace(&mut self.context.recording_event_effects, false);
+        let mut result = Ok(());
+        for row in &costs {
+            let purge = literal(json!({"op": "purgeMark", "mark": "conspiracy", "amount": row.amount, "exactQuantity": true}));
+            result = purge.and_then(|op| self.apply_ops(&controller, card_id, &[op], &[row.id.clone()]));
+            if result.is_err() {
+                break;
+            }
+        }
+        if result.is_ok()
+            && let Some(shot) = self.instance_mut(card_id)?.combat_search_plan.as_mut().and_then(|plan| plan.shot.as_mut())
+        {
+            shot.paid = Some(true);
+        }
+        self.context.recording_event_effects = old;
+        result
     }
 
     /// The checks of `finishPlay` on a chosen influence amount.
@@ -3992,6 +4141,7 @@ impl Engine {
             let amount = grant.remaining - remaining;
             (amount > 0).then_some(IdAmount {id: grant.id, amount: crate::model::JsNumber(amount as f64)})
         }).collect();
+        self.combat_search_commit_costs(card_id)?;
         let fleets: Vec<String> = self.instance(card_id)?.racial_event_choice.as_ref()
             .and_then(|choice| choice.fleets.as_ref()).into_iter().flatten().map(|fleet| fleet.id.clone()).collect();
         for id in fleets {
