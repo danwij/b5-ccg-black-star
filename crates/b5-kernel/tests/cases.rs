@@ -1281,7 +1281,16 @@ impl Run<'_> {
         if let Some(path) = arg.get("$ref").and_then(Value::as_str) {
             // Probes take objects by ID.
             let value = self.value(path)?;
-            return Ok(value.get("id").cloned().unwrap_or(value));
+            // A bound copy under an ID the state doesn't hold is passed whole.
+            let detached = path.starts_with('$') && value.get("id").and_then(Value::as_str).is_some_and(|id| {
+                self.slot().is_ok_and(|slot| {
+                    slot.state.get("instances").and_then(|all| all.get(id)).is_none()
+                        && !slot.state.as_object().into_iter().flat_map(|fields| fields.values())
+                            .filter_map(Value::as_array).flatten()
+                            .any(|entry| entry.get("id").is_some_and(|found| found == id))
+                })
+            });
+            return Ok(if detached { value } else { value.get("id").cloned().unwrap_or(value) });
         }
         if let Some(path) = arg.get("$path").and_then(Value::as_str) {
             return self.value(path);
@@ -1340,7 +1349,28 @@ impl Run<'_> {
         if ["$invoke", "$catalogValues", "$out", "$fn", "$newMap", "$and", "$or", "$record", "$catalogCopy", "$partial"].iter().any(|key| arg.get(key).is_some()) {
             return unsupported("`$invoke`, `$catalogValues`, `$out`, `$fn`, `$newMap`, `$and`, `$or`, `$record`, `$catalogCopy` and `$partial` arguments");
         }
-        self.substitute(arg)
+        match arg {
+            // An inline record or list can hold live paths.
+            Value::Object(fields) if !fields.keys().any(|key| key.starts_with('$')) => Ok(Value::Object(
+                fields.iter().map(|(key, item)| Ok((key.clone(), self.inline_field(item)?))).collect::<Step<_>>()?,
+            )),
+            Value::Array(items) => Ok(Value::Array(items.iter().map(|item| self.inline_field(item)).collect::<Step<_>>()?)),
+            Value::Object(_) | Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => self.substitute(arg),
+        }
+    }
+
+    fn inline_field(&self, item: &Value) -> Step<Value> {
+        match item {
+            Value::Object(fields) if fields.len() == 1 => {
+                match fields.get("$ref").or_else(|| fields.get("$path")).and_then(Value::as_str) {
+                    Some(path) => self.value(path),
+                    None => self.substitute(item),
+                }
+            }
+            Value::Object(fields) if !fields.keys().any(|key| key.starts_with('$')) => self.argument(item),
+            Value::Array(_) => self.argument(item),
+            Value::Object(_) | Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => self.substitute(item),
+        }
     }
 
     /// Resolve a case's definition argument without reducing its printing to an instance ID.
@@ -1824,7 +1854,10 @@ impl Run<'_> {
             && function != "action-lifetime.setActionDisposition"
             && function != "action-lifetime.beginCardAction"
             && function != "card-behaviors.getBehavior")
-            || (step.get("throws").is_some() && !["discard-order.finishDiscardOrder", "public-action-sandbox.simulatePublicHealing"].contains(&function)) {
+            || (step.get("throws").is_some() && ![
+                "capturePublicState", "discard-order.finishDiscardOrder", "public-action-sandbox.simulatePublicHealing",
+                "public-state-reconstruction.capturePublicState",
+            ].contains(&function)) {
             return unsupported(format!("`call` with a live result or exception assertion: {function}"));
         }
         let result = match (function, args) {
@@ -2100,8 +2133,24 @@ impl Run<'_> {
                 if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
                     path.starts_with("state.instances.") || path.starts_with("state.instances[")
                 }) {
+                    // A detached copy of a live card: read it in the live card's place.
+                    let copy = match card.get("$ref").and_then(Value::as_str) {
+                        Some(path) => self.value(path)?,
+                        None => self.argument(card)?,
+                    };
                     let helper = if function == "stats.preDamageAbility" { "preDamageAbility" } else { "currentAbility" };
-                    return unsupported(format!("{helper}: card outside the current state"));
+                    let mut engine = self.engine()?;
+                    let id = copy.get("id").and_then(Value::as_str).unwrap_or_default().to_owned();
+                    if !engine.state.instances.contains_key(&id) {
+                        return unsupported(format!("{helper}: card outside the current state"));
+                    }
+                    engine.state.instances.insert(id.clone(), serde_json::from_value(copy)?)?;
+                    let args = [Value::String(id), self.argument(ability)?, self.definition_argument(definition)?];
+                    let result = Self::read_helper_probe(&engine, &format!("stats.{helper}"), &args)?;
+                    if let Some(name) = step.get("as").and_then(Value::as_str) {
+                        self.bind_value(name.to_owned(), result);
+                    }
+                    return Ok(());
                 }
                 let card = self.argument(card)?;
                 let ability = self.argument(ability)?;
@@ -2112,12 +2161,10 @@ impl Run<'_> {
             ("stats.activeFreeTrade", [state, relation, catalog])
                 if is_state(state) && is_catalog(catalog) =>
             {
-                let Some(path) = relation.get("$ref").and_then(Value::as_str).filter(|path| {
-                    path.starts_with("state.relations[") && path.ends_with(']')
-                }) else {
-                    return unsupported("activeFreeTrade: relation outside the current state");
+                let relation = match relation.get("$ref").and_then(Value::as_str) {
+                    Some(path) => self.value(path)?,
+                    None => self.argument(relation)?,
                 };
-                let relation = self.value(path)?;
                 if !relation.get("id").is_some_and(Value::is_string) {
                     return unsupported("activeFreeTrade: expected a relation record");
                 }
@@ -2245,13 +2292,25 @@ impl Run<'_> {
                 if engine.get("$engine") == Some(&Value::Bool(true)) && is_catalog(catalog) && view.len() <= 1 =>
             {
                 let recipient = as_text(&self.argument(recipient)?);
+                let throws = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?;
                 let view = view.first().map(|view| self.argument(view)).transpose()?;
                 let engine = self.engine()?;
                 let packet = match &view {
                     Some(view) => engine.capture_public_state_from(&recipient, view),
                     None => engine.capture_public_state(&recipient),
                 };
-                packet.or_else(|error| engine_failure(function, error))?
+                match (packet, throws) {
+                    (Err(EngineError::Rejected(message)), Some(pattern)) => {
+                        let ok = pattern == Value::Bool(true) || text_matches(&as_text(&pattern), &message, "i")?;
+                        self.expectations.push((index, (!ok).then(|| format!("expected /{}/, threw {message}", as_text(&pattern)))));
+                        return Ok(());
+                    }
+                    (Ok(_), Some(pattern)) => {
+                        self.expectations.push((index, Some(format!("expected {function} to throw /{}/, it returned", as_text(&pattern)))));
+                        return Ok(());
+                    }
+                    (packet, _) => packet.or_else(|error| engine_failure(function, error))?,
+                }
             }
             // `exportPublicHealing(engine, recipient, catalog)`: the packet, or undefined when refused.
             ("public-action-sandbox.exportPublicHealing" | "public-action-sandbox.inspectPublicReconstruction",

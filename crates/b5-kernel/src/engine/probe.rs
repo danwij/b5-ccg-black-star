@@ -927,10 +927,35 @@ impl<'a> Arguments<'a> {
     }
 
     fn text(&self, index: usize) -> Result<&'a str, ProbeError> {
-        self.values
-            .get(index)
+        let value = self.values.get(index);
+        value
             .and_then(Value::as_str)
+            .or_else(|| self.live_record_id(value?))
             .ok_or_else(|| self.error(index, "expected a string"))
+    }
+
+    /// The ID of a record that equals the live faction, card or printing it names.
+    fn live_record_id(&self, value: &'a Value) -> Option<&'a str> {
+        let same = |live: Result<Value, serde_json::Error>| live.is_ok_and(|live| live == *value);
+        if let Some(id) = value.get("seatId").and_then(Value::as_str) {
+            let seat = self.engine.state.factions.iter().find(|seat| seat.seat_id == id)?;
+            return same(serde_json::to_value(seat)).then_some(id);
+        }
+        let id = value.get("id").and_then(Value::as_str)?;
+        let live = match (self.engine.state.instances.get(id), self.engine.content.definition(id)) {
+            (Some(card), _) => serde_json::to_value(card),
+            (None, Some(definition)) => serde_json::to_value(definition),
+            (None, None) => return None,
+        };
+        same(live).then_some(id)
+    }
+
+    /// The printing a case passes, or the current definition of the card it names.
+    fn definition_value(&self, index: usize) -> Result<Cow<'a, CardDefinition>, ProbeError> {
+        if self.values.get(index).is_some_and(Value::is_object) {
+            return self.parsed(index).map(Cow::Owned);
+        }
+        Ok(self.engine.def(self.card(index)?)?)
     }
 
     fn card(&self, index: usize) -> Result<&'a CardInstance, ProbeError> {
@@ -1045,7 +1070,15 @@ impl<'a> Arguments<'a> {
             .values
             .get(index)
             .ok_or_else(|| self.error(index, "missing"))?;
-        serde_json::from_value(value.clone()).map_err(|error| self.error(index, error.to_string()))
+        serde_json::from_value(value.clone()).or_else(|error| {
+            // A record the case passes by its ID: look for it in the state's lists.
+            let listed = value.as_str().and_then(|id| {
+                let state = serde_json::to_value(&self.engine.state).ok()?;
+                state.as_object()?.values().filter_map(Value::as_array).flatten()
+                    .find(|entry| entry.get("id").is_some_and(|found| found == id)).cloned()
+            });
+            listed.and_then(|entry| serde_json::from_value(entry).ok()).ok_or_else(|| self.error(index, error.to_string()))
+        })
     }
 
     /// A partial record an authored case passes inline: what it leaves out, TypeScript reads as undefined,
@@ -1147,6 +1180,8 @@ pub fn set_fixture_flag(engine: &mut Engine, name: &str, value: &Value) -> bool 
         ("conflictRewardContextId", Value::String(id)) => context.conflict_reward_context_id = Some(id.clone()),
         ("conflictRewardContextId", _) if undefined => context.conflict_reward_context_id = None,
         ("currentSourceActionId", Value::String(id)) => context.current_source_action_id = Some(id.clone()),
+        ("replacementPlanningActor", Value::String(seat)) => context.planning_actor = Some(seat.clone()),
+        ("replacementPlanningActor", _) if undefined => context.planning_actor = None,
         ("currentSourceActionId", _) if undefined => context.current_source_action_id = None,
         _ => return false,
     }
@@ -2484,12 +2519,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             )?))
         }
         "calculateSponsorCost" => {
-            let definition = engine.def(arguments.card(1)?)?;
+            let definition = arguments.definition_value(1)?;
             json(engine.calculate_sponsor_cost(
                 arguments.seat(0)?,
                 &definition,
-                None,
-                None,
+                arguments.optional_text(2)?,
+                arguments.optional_text(3)?,
                 0.0,
                 false,
             )?)
@@ -2663,11 +2698,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             0.0,
         )?),
         "sponsorPayable" => {
-            let definition = engine.def(arguments.card(1)?)?;
+            let definition = arguments.definition_value(1)?;
             json(JsNumber(engine.sponsor_payable(
                 arguments.seat(0)?,
                 &definition,
-                5.0,
+                arguments.optional_parsed(2)?.unwrap_or(5.0),
             )?))
         }
         "sponsorshipRaceFactionCount" if args.len() == 2 => {
@@ -3461,7 +3496,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "log" => {
             let (visibility, summary) = (arguments.text(0)?, arguments.text(1)?);
-            let seat: Option<String> = arguments.parsed(2)?;
+            let seat: Option<String> = arguments.optional_parsed(2)?;
             mutate(engine, |copy| {
                 copy.log(visibility, summary, seat.as_deref())
             })
@@ -4172,7 +4207,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
         }
         "omenDirectValues" => {
-            let controller: Option<String> = arguments.parsed(0)?;
+            let controller: Option<String> = arguments.optional_parsed(0)?;
             json(engine.omen_direct_values(controller.as_deref())?)
         }
         "ongoingKind" => json(engine.ongoing_kind(arguments.card(0)?)?),
@@ -4212,6 +4247,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     if fields.len() == 1 && fields.get("$undefined") == Some(&Value::Bool(true)) => None,
                 Some(_) => Some(arguments.filled(2, serde_json::json!({
                     "conflictType": "", "resolveFirst": false, "multiSide": false, "war": false, "automaticOpposition": 0,
+                    "rewardMargin": null,
                 }))?),
             };
             let reverse_effect = super::content::get_behavior(Some("conflict.reverse-engineering"))?
@@ -4255,7 +4291,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(arguments.error(args.len(), "expected a card, conflict and role"));
             }
             let card = arguments.card(0)?;
-            let conflict = arguments.conflict(1)?;
+            let conflict = arguments.conflict_value(1)?;
+            let conflict = conflict.as_ref();
             engine.participation_scope_guard(conflict)?;
             let options = engine.contextual_participation_options(card, conflict, arguments.parsed(2)?)?;
             let values = options
@@ -4556,13 +4593,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let effect: Option<crate::model::AftermathBehavior> = match args.get(1) {
                 None | Some(Value::Null) => None,
                 Some(value) if value == &serde_json::json!({"$undefined": true}) => None,
-                Some(Value::Object(fields)) if !fields.contains_key("ops") => {
-                    let mut descriptor = fields.clone();
-                    descriptor.insert("ops".to_owned(), Value::Array(Vec::new()));
-                    Some(serde_json::from_value(Value::Object(descriptor))
-                        .map_err(|error| arguments.error(1, error.to_string()))?)
-                }
-                Some(_) => Some(arguments.parsed(1)?),
+                Some(_) => Some(arguments.filled(1, serde_json::json!({
+                    "needsWon": null, "needsParticipant": false, "needsSupported": false, "conflictTypes": [],
+                    "immediate": false, "useSelectedFilter": false, "ops": [],
+                }))?),
             };
             let ids = engine.ambassador_aftermath_redirects(actor, effect.as_ref())?;
             let cards = ids.iter()
