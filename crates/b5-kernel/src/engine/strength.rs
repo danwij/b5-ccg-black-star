@@ -121,7 +121,8 @@ impl Engine {
                     && !self.milashi_participation_effect(effect)
                     && !super::participation::sourceless_entry_ban(effect)
                     && !treachery_support_effect(effect)
-                    && effect.kind != crate::model::ParticipationEffectKind::BanAbility),
+                    && !matches!(effect.kind, crate::model::ParticipationEffectKind::BanAbility
+                        | crate::model::ParticipationEffectKind::BlockEntry)),
             "conflictStrength: participation effects",
         )?;
         guard(

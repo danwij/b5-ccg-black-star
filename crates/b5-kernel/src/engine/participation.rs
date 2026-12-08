@@ -200,7 +200,7 @@ impl Engine {
         let mut effect_kind = None;
         for effect in state.participation_effects.iter().flatten() {
             if effect.turn == state.turn && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect)
-                && effect.kind != ParticipationEffectKind::BanAbility
+                && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry)
             {
                 effect_kind = Some(super::sponsor_costs::js_name(&effect.kind).unwrap_or_default());
                 break;
@@ -1323,6 +1323,14 @@ impl Engine {
                 return Ok(false);
             }
         }
+        if restricted.iter().any(|participant| self.active_participation_effects().any(|effect| {
+            effect.kind == ParticipationEffectKind::BlockEntry
+                && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                && effect.target_id.as_deref() == Some(participant.id.as_str())
+                && effect.generation == Some(participant.entry_generation)
+        })) {
+            return Ok(false);
+        }
         if !self.participant_caps_allow(card, &restricted, conflict)? {
             return Ok(false);
         }
@@ -1794,7 +1802,7 @@ impl Engine {
                 .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)
                     && !sourceless_entry_ban(effect)
                     && effect.kind != ParticipationEffectKind::ResolutionPsi
-                    && effect.kind != ParticipationEffectKind::BanAbility),
+                    && !matches!(effect.kind, ParticipationEffectKind::BanAbility | ParticipationEffectKind::BlockEntry)),
             "participation: participation effects",
         )
     }
