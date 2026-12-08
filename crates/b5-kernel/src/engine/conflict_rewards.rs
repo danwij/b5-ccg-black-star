@@ -1602,6 +1602,10 @@ impl Engine {
                     continue;
                 }
             }
+            if let EffectOp::Object73(tactical) = op {
+                self.apply_tactical_event(actor, source_id, tactical.kind)?;
+                continue;
+            }
             if op.op() == "playerVoteTakeOutsideIntoHand" {
                 self.open_secrets_of_success_vote(actor, source_id, targets)?;
                 return self.record_babylon_milestone();
@@ -2059,7 +2063,9 @@ impl Engine {
                 continue;
             }
             if op.op() == "entryPolicyEvent" {
-                self.apply_charting_agenda(actor, source_id)?;
+                let kind = serde_json::to_value(op).ok().and_then(|value| serde_json::from_value(value.get("kind")?.clone()).ok())
+                    .ok_or(EngineError::Invariant("entryPolicyEvent: the kind"))?;
+                self.apply_entry_policy_event(actor, source_id, kind)?;
                 continue;
             }
             if let EffectOp::Object18(inspection) = op {
@@ -3328,7 +3334,7 @@ impl Engine {
                 }
                 (ConflictPolicyKind::InsufficientSupport, targets.first().cloned())
             }
-            Some("stakes-marks") => {
+            Some(kind @ ("stakes-marks" | "exclude-neutral" | "dangerous-game")) => {
                 if let Some(target) = targets.first()
                     && !self.state.conflicts.iter().any(|conflict| {
                         conflict.id == *target && conflict.status == ConflictStateStatus::Initiated
@@ -3336,7 +3342,12 @@ impl Engine {
                 {
                     return Err(EngineError::Rejected("Choose an active conflict.".to_owned()));
                 }
-                (ConflictPolicyKind::StakesMarks, targets.first().cloned())
+                let kind = match kind {
+                    "exclude-neutral" => ConflictPolicyKind::ExcludeNeutral,
+                    "dangerous-game" => ConflictPolicyKind::DangerousGame,
+                    _ => ConflictPolicyKind::StakesMarks,
+                };
+                (kind, targets.first().cloned())
             }
             _ => return Err(EngineError::Unsupported("conflictPolicy: another timed policy")),
         };
@@ -3561,7 +3572,7 @@ impl Engine {
                 self.add_native_conflict_modifier(actor, source_id, target, modifier)
             }
             "retrieveTopNamedDiscard" => self.retrieve_top_named(actor, source_id, op),
-            "responseCard" => self.apply_response_card(actor, source_id, op),
+            "responseCard" => self.apply_response_card(actor, source_id, op, targets),
             "reduceAllFromSelectedPsi" => {
                 self.apply_reduce_all_from_selected_psi(actor, source_id, targets)
             }

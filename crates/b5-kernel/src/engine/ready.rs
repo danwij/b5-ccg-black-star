@@ -147,6 +147,7 @@ impl Engine {
         self.record_beginning_turn_values()?;
         self.reconcile_diplomatic_ratings()?;
         self.state.phase = PhaseName::Ready;
+        self.reconcile_response_recalled()?;
         self.ready_opening_guards()?;
         self.check_penalized_characters()?;
         self.refresh_scheduled_influence()?;
@@ -334,16 +335,9 @@ impl Engine {
         Ok(())
     }
 
-    /// `reconcileResponseRecalled`, `responseLorienReady` and `applyBeginningTurnMarkFloors`.
+    /// `responseLorienReady` and `applyBeginningTurnMarkFloors`.
     fn ready_opening_guards(&self) -> EngineResult<()> {
         let turn = self.state.turn;
-        guard(
-            self.state
-                .instances
-                .values()
-                .any(|card| card.response_recalled.is_some()),
-            "reconcileResponseRecalled",
-        )?;
         for source in self.response_sources(ResponseCardPolicy::Lorien)? {
             guard(
                 !self.reaction_card_ready_skip(source)

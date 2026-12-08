@@ -1688,11 +1688,10 @@ impl Engine {
                     .push((option_id(&option).to_owned(), card.id.clone()));
                 collected.options.push(option);
             }
-            if let Some(contingency) = behavior.as_ref().and_then(|b| b.contingency.as_ref()) {
-                guard(
-                    contingency.first_action_only.unwrap_or(false),
-                    "contingencyHosts",
-                )?;
+            if let Some(contingency) = behavior.as_ref().and_then(|b| b.contingency.as_ref())
+                && (!contingency.first_action_only.unwrap_or(false)
+                    || !self.contingency_hosts(actor, card, contingency)?.is_empty())
+            {
                 collected.push(
                     format!("place:{}", card.id),
                     format!("Place {} face down.", definition.name),

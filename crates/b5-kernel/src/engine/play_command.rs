@@ -5,6 +5,7 @@
 //! may refuse more than TypeScript would act on, never less.
 
 use super::error::guard_named;
+use crate::model::EntryPolicyEventKind;
 use super::helpers::action_active;
 use super::{
     payments::restricted_restored,
@@ -24,7 +25,7 @@ use crate::model::{
     EventBehaviorChooseInfluence, EventBehaviorDamageEvent, EventBehaviorTarget, EventPlayRecord,
     FactionStateRestrictedRestorations, IdAmount, IdentityClass, MarkName, OngoingCardPolicy, SupportOrOppose,
     PremonitionReplaysResumeStackType,
-    ResponseCardPolicy, VariableInfluenceSpec, ZoneName, js,
+    VariableInfluenceSpec, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -1005,6 +1006,10 @@ impl Engine {
         if !self.round_event_legal(actor, card)? {
             return rejected("That event has no current legal timing opportunity.");
         }
+        if self.prepare_response_event(actor, card_id)? {
+            return Ok(None);
+        }
+        let card = self.instance(card_id)?;
         if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism) {
             if !self.schism_selection_legal(actor, card.event_treatment_targets.as_deref().unwrap_or(&[]))? {
                 return rejected("The Schism selection changed.");
@@ -1012,13 +1017,6 @@ impl Engine {
         } else {
             guard(event.condition_event.is_some(), "finishPlay: a condition event")?;
         }
-        guard(
-            matches!(
-                self.response_kind(Some(card))?,
-                Some(ResponseCardPolicy::Priorities | ResponseCardPolicy::RoundTable)
-            ),
-            "prepareResponseEvent",
-        )?;
         guard(card.copied_application.is_some(), "finishPlay: a copied event")?;
         guard(
             event.choose_influence == Some(EventBehaviorChooseInfluence::Retributive),
@@ -1051,16 +1049,16 @@ impl Engine {
                 }
             Some(crate::model::RecoveryEventKind::Ideals) | None => {}
         }
-        guard(event.tactical_event.is_some(), "prepareTacticalEvent")?;
+        if let Some(kind) = event.tactical_event
+            && self.prepare_tactical_event(actor, card_id, kind)?
+        {
+            return Ok(None);
+        }
         guard(event.combat_search_policy.is_some(), "finishPlay: a combat search")?;
-        match event.entry_policy_event {
-            Some(crate::model::EntryPolicyEventKind::Chart) if self.instance(card_id)?.definition_id == "owner:229" => {
-                if self.prepare_charting_agenda(actor, card_id)? {
-                    return Ok(None);
-                }
-            }
-            Some(_) => return Err(EngineError::Unsupported("prepareEntryPolicyEvent")),
-            None => {}
+        if let Some(kind) = event.entry_policy_event
+            && self.prepare_entry_policy_event(actor, card_id, kind)?
+        {
+            return Ok(None);
         }
         if let Some(kind) = event.faction_event
             && self.prepare_faction_event(actor, card_id, kind, target_id)?
@@ -4062,16 +4060,18 @@ impl Engine {
         Ok(())
     }
 
-    pub(crate) fn charting_agendas(&self, actor: &str) -> EngineResult<Vec<crate::model::IdGenerationKey>> {
+    // ts: Engine.entryPolicyCandidates
+    pub(crate) fn entry_policy_candidates(
+        &self,
+        actor: &str,
+        kind: EntryPolicyEventKind,
+    ) -> EngineResult<Vec<crate::model::IdGenerationKey>> {
         let seat = faction(&self.state, actor)?;
-        if self.state.instances.values().any(|card| card.zone == ZoneName::Agenda && card.controller_seat == actor) {
-            return Ok(Vec::new());
-        }
+        let chart = kind == EntryPolicyEventKind::Chart;
+        let (zone, card_type) = if chart { (ZoneName::Deck, CardType::Agenda) } else { (ZoneName::Discard, CardType::Fleet) };
         let mut candidates = Vec::new();
         for card in self.state.instances.values() {
-            if card.owner_seat != actor || card.zone != ZoneName::Deck
-                || self.def(card)?.primary_type != CardType::Agenda
-            {
+            if card.owner_seat != actor || card.zone != zone || self.def(card)?.primary_type != card_type {
                 continue;
             }
             let mut in_hand = card.clone();
@@ -4087,34 +4087,72 @@ impl Engine {
         Ok(candidates)
     }
 
-    fn prepare_charting_agenda(&mut self, actor: &str, id: &str) -> EngineResult<bool> {
-        let candidates = self.charting_agendas(actor)?;
-        if candidates.is_empty() {
+    // ts: Engine.entryPolicyEventLegal
+    pub(crate) fn entry_policy_event_legal(&self, actor: &str, kind: EntryPolicyEventKind) -> EngineResult<bool> {
+        Ok(match kind {
+            EntryPolicyEventKind::Circle => true,
+            EntryPolicyEventKind::Working => self.working_race_count(actor)? >= 0,
+            EntryPolicyEventKind::Chart => {
+                !controlled(&self.state.instances, actor).any(|card| card.zone == ZoneName::Agenda)
+                    && !self.entry_policy_candidates(actor, kind)?.is_empty()
+            }
+        })
+    }
+
+    // ts: Engine.prepareEntryPolicyEvent
+    /// True once it has asked for the cards to enter play.
+    fn prepare_entry_policy_event(&mut self, actor: &str, id: &str, kind: EntryPolicyEventKind) -> EngineResult<bool> {
+        if !self.entry_policy_event_legal(actor, kind)? {
             return rejected("That entry policy's requirements are not met.");
         }
+        if kind == EntryPolicyEventKind::Circle {
+            return Ok(false);
+        }
+        let chart = kind == EntryPolicyEventKind::Chart;
+        let candidates = self.entry_policy_candidates(actor, kind)?;
+        let max = if chart {
+            1
+        } else {
+            usize::try_from(self.working_race_count(actor)?).unwrap_or(0).min(candidates.len())
+        };
         let source = self.instance(id)?;
         if let Some(choice) = &source.entry_policy_choice {
             if choice.generation.0 != source.entry_generation as f64
-                || !matches!(choice.entries.as_slice(), [entry] if candidates.contains(entry))
+                || choice.entries.len() > max
+                || chart && choice.entries.len() != 1
+                || choice.entries.iter().any(|entry| !candidates.contains(entry))
             {
                 return rejected("That entry selection changed.");
             }
+            return Ok(false);
+        }
+        let generation = source.entry_generation;
+        if max == 0 {
+            self.instance_mut(id)?.entry_policy_choice = Some(Box::new(crate::model::CardInstanceEntryPolicyChoice {
+                generation: crate::model::JsNumber(generation as f64),
+                entries: Vec::new(),
+            }));
             return Ok(false);
         }
         let mut options = Vec::new();
         for entry in &candidates {
             options.push(json!({"id":entry.id,"label":self.def(self.instance(&entry.id)?)?.name}));
         }
+        let prompt = if chart {
+            "Choose an eligible agenda from your deck to put into play as a Major Agenda.".to_owned()
+        } else {
+            format!("Choose up to {max} eligible discard fleets to return to play.")
+        };
         let partial = json!({
-            "questionSourceId":id,"chooserSeat":actor,"kind":"target","optional":false,
-            "visibility":"chooser","prompt":"Choose an eligible agenda from your deck to put into play as a Major Agenda.",
+            "questionSourceId":id,"chooserSeat":actor,"kind":"target","optional":kind == EntryPolicyEventKind::Working,
+            "visibility":if chart { "chooser" } else { "public" },"prompt":prompt,
             "publicPrompt":format!("{} is choosing cards to enter play.",self.name(actor)),
-            "options":options,"min":1,"max":1,
+            "options":options,"min":if chart { 1 } else { 0 },"max":max,
         });
         let resume = Map::from_iter([
             ("flow".to_owned(),json!("entry-policy-selection")),
             ("sourceId".to_owned(),json!(id)),
-            ("generation".to_owned(),json!(source.entry_generation)),
+            ("generation".to_owned(),json!(generation)),
             ("entries".to_owned(),json!(candidates)),
         ]);
         let choice = self.choice(partial, resume)?;
@@ -4122,50 +4160,83 @@ impl Engine {
         Ok(true)
     }
 
-    pub(crate) fn finish_charting_agenda(
-        &mut self, actor: &str, pending: &crate::model::PendingChoice, option: &str,
+    // ts: Engine.resolveOptionNative, the entry-policy-selection answer
+    pub(crate) fn finish_entry_policy_selection(
+        &mut self, actor: &str, pending: &crate::model::PendingChoice, option_ids: &[String],
     ) -> EngineResult<()> {
-        let id = pending.resume.get("sourceId").and_then(Value::as_str)
-            .ok_or(EngineError::Invariant("entry-policy-selection: source"))?;
-        let source = self.must_control_hand(actor, id)?;
-        if source.definition_id != "owner:229" || source.controller_seat != actor
-            || Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
-        {
+        let id = match pending.resume.get("sourceId") {
+            Some(Value::String(id)) => id.clone(),
+            _ => String::new(),
+        };
+        let Some(source) = self.state.instances.get(&id).filter(|source| {
+            source.controller_seat == actor && source.zone == ZoneName::Hand
+                && Some(source.entry_generation) == pending.resume.get("generation").and_then(Value::as_i64)
+        }) else {
             return rejected("That event changed.");
-        }
-        let entries = pending.resume.get("entries").and_then(Value::as_array)
-            .ok_or(EngineError::Invariant("entry-policy-selection: entries"))?;
-        let Some(value) = entries.iter().find(|value| value.get("id").and_then(Value::as_str) == Some(option))
-        else { return rejected("Choose an offered card."); };
-        let entry = literal::<crate::model::IdGenerationKey>(value.clone())?;
-        if !self.charting_agendas(actor)?.contains(&entry) {
-            return rejected("That entry selection changed.");
-        }
+        };
         let generation = crate::model::JsNumber(source.entry_generation as f64);
-        self.instance_mut(id)?.entry_policy_choice = Some(Box::new(crate::model::CardInstanceEntryPolicyChoice {
-            generation, entries: vec![entry],
-        }));
-        self.finish_play(actor, id, None)
+        let offered = pending.resume.get("entries").and_then(Value::as_array);
+        let mut entries = Vec::new();
+        for option in option_ids {
+            let Some(value) = offered.into_iter().flatten()
+                .find(|value| value.get("id").and_then(Value::as_str) == Some(option.as_str()))
+            else {
+                return rejected("Choose an offered card.");
+            };
+            entries.push(literal::<crate::model::IdGenerationKey>(value.clone())?);
+        }
+        self.instance_mut(&id)?.entry_policy_choice =
+            Some(Box::new(crate::model::CardInstanceEntryPolicyChoice { generation, entries }));
+        self.finish_play(actor, &id, None)
     }
 
-    // ts: Engine.applyEntryPolicyEvent, the chart kind
-    pub(super) fn apply_charting_agenda(&mut self, actor: &str, id: &str) -> EngineResult<()> {
-        let source = self.instance(id)?;
-        guard(source.definition_id != "owner:229", "applyEntryPolicyEvent")?;
-        let Some(choice) = &source.entry_policy_choice else {
-            return rejected("That entry selection changed.");
-        };
-        let [entry] = choice.entries.as_slice() else {
-            return rejected("That entry selection changed.");
-        };
-        if choice.generation.0 != source.entry_generation as f64 || !self.charting_agendas(actor)?.contains(entry) {
+    // ts: Engine.applyEntryPolicyEvent
+    pub(super) fn apply_entry_policy_event(&mut self, actor: &str, id: &str, kind: EntryPolicyEventKind) -> EngineResult<()> {
+        if !self.entry_policy_event_legal(actor, kind)? {
             return rejected("That entry policy changed.");
         }
-        let id = entry.id.clone();
-        self.enter_play_by(&id, ZoneName::Agenda, actor, actor, super::entry::EntryMethod::PutIntoPlay)?;
-        let card = self.instance_mut(&id)?;
-        card.major_agenda_generation = Some(crate::model::JsNumber(card.entry_generation as f64));
-        self.shuffle_owned_deck(actor, "charting-course")
+        if kind == EntryPolicyEventKind::Circle {
+            let agendas: Vec<String> = self.state.instances.values()
+                .filter(|card| card.zone == ZoneName::Agenda)
+                .map(|card| card.id.clone())
+                .collect();
+            for agenda in agendas {
+                let key = self.def(self.instance(&agenda)?)?.identity_key.clone();
+                let effect = format!("unique-agenda-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                self.state.unique_agenda_effects.get_or_insert_default()
+                    .push(literal(json!({"id": effect, "key": key}))?);
+                let keys = self.state.unique_agenda_keys.get_or_insert_default();
+                if !keys.contains(&key) {
+                    keys.push(key);
+                }
+                self.consume_unique(&agenda)?;
+                self.record_benefit(json!({"kind": "uniqueAgenda", "seatId": actor, "amount": 1, "ruleEffectId": effect}))?;
+            }
+            return Ok(());
+        }
+        let chart = kind == EntryPolicyEventKind::Chart;
+        let entries = self.instance(id)?.entry_policy_choice.as_ref()
+            .ok_or(EngineError::Invariant("applyEntryPolicyEvent: the selection"))?
+            .entries.clone();
+        for entry in entries {
+            if chart {
+                self.enter_play_by(&entry.id, ZoneName::Agenda, actor, actor, super::entry::EntryMethod::PutIntoPlay)?;
+                let card = self.instance_mut(&entry.id)?;
+                card.major_agenda_generation = Some(crate::model::JsNumber(card.entry_generation as f64));
+            } else {
+                self.enter_play_by(&entry.id, ZoneName::Support, actor, actor, super::entry::EntryMethod::ReturnToPlay)?;
+                let generation = self.instance(&entry.id)?.entry_generation;
+                self.record_benefit(json!({
+                    "kind": "eventEntry", "entryOrigin": "discard", "seatId": actor, "amount": 1,
+                    "targetInstanceId": entry.id, "targetEntryGeneration": generation, "sourceInstanceId": id,
+                }))?;
+            }
+        }
+        if chart {
+            self.shuffle_owned_deck(actor, "charting-course")?;
+        }
+        Ok(())
     }
 
     /// The effects of `finishPlay`, between its recording flags.
