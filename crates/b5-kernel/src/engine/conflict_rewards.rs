@@ -5003,6 +5003,9 @@ impl Engine {
                     Some("intervention") => self.install_conflict_entry_policy(
                         actor, source_id, targets, crate::model::ConflictEntryPoliciesKind::Intervention,
                     ),
+                    Some("retaliation") => self.install_conflict_entry_policy(
+                        actor, source_id, targets, crate::model::ConflictEntryPoliciesKind::Retaliation,
+                    ),
                     _ => Err(EngineError::Unsupported("conflictEntryPolicy: another entry policy")),
                 }
             }

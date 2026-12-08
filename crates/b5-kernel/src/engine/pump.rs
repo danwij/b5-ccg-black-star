@@ -1972,17 +1972,8 @@ impl Engine {
         if self.state.pending.is_none() && self.state.inspection_queue.is_some() {
             self.prompt_paid_deck_offer()?;
         }
-        if self.pending_flow() != Some("entry-retaliation")
-            && !self
-                .entry_policies(crate::model::ConflictEntryPoliciesKind::Retaliation)
-                .is_empty()
-            && self
-                .state
-                .attack_history
-                .as_ref()
-                .is_some_and(|h| !h.is_empty())
-        {
-            return unsupported("promptEntryRetaliation");
+        if self.prompt_entry_retaliation()? {
+            return Ok(true);
         }
         // ts: Engine.promptDrawRotationOffer
         let draw_offer = self.state.phase == PhaseName::Draw

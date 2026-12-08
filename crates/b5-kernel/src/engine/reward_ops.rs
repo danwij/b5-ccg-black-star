@@ -1796,3 +1796,154 @@ impl Engine {
         self.prompt_trait_benefit()
     }
 }
+
+impl Engine {
+    // ts: Engine.retaliationTargets
+    fn retaliation_targets(&self, entry: &crate::model::EntryRetaliations) -> EngineResult<Vec<&crate::model::CardInstance>> {
+        let mut out = Vec::new();
+        for card in self.state.instances.values() {
+            if card.zone == ZoneName::InnerCircle
+                && self.def(card)?.primary_type == CardType::Character
+                && self.loyal_to(card, entry.race.as_deref())?
+                && !self.event_host_protected(&entry.actor, Some(&card.id), Some("character"), None)?
+            {
+                out.push(card);
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.promptEntryRetaliation
+    pub(crate) fn prompt_entry_retaliation(&mut self) -> EngineResult<bool> {
+        if self.pending_flow() == Some("entry-retaliation") {
+            return Ok(false);
+        }
+        let turn = self.state.turn;
+        let mut queued = Vec::new();
+        for policy in self.state.conflict_entry_policies.iter_mut().flatten() {
+            if policy.kind != crate::model::ConflictEntryPoliciesKind::Retaliation
+                || policy.turn != turn
+                || policy.canceled.unwrap_or(false)
+            {
+                continue;
+            }
+            for attack in self.state.attack_history.iter().flatten() {
+                if !attack.completed || attack.turn != policy.turn || attack.sequence <= policy.start_sequence {
+                    continue;
+                }
+                let victims = match &attack.neutralized_targets {
+                    Some(victims) => victims.iter()
+                        .map(|victim| (victim.id.clone(), victim.generation, victim.seat_id.clone(), victim.r#type.clone()))
+                        .collect(),
+                    None if attack.neutralized == Some(true) => vec![(
+                        attack.target_id.clone(), attack.target_generation, attack.target_seat.clone(),
+                        attack.target_type.clone().unwrap_or_default(),
+                    )],
+                    None => Vec::new(),
+                };
+                for (id, generation, seat, kind) in victims {
+                    if seat != policy.actor || !matches!(kind.as_str(), "character" | "fleet") {
+                        continue;
+                    }
+                    let key = format!("{}:{id}:{generation}", attack.id);
+                    if policy.seen.contains(&key) {
+                        continue;
+                    }
+                    policy.seen.push(key.clone());
+                    queued.push(crate::model::EntryRetaliations {
+                        policy_id: policy.id.clone(),
+                        key,
+                        race: attack.attacker_race.clone().flatten(),
+                        actor: policy.actor.clone(),
+                    });
+                }
+            }
+        }
+        if !queued.is_empty() {
+            self.state.entry_retaliations.get_or_insert_with(Vec::new).extend(queued);
+        }
+        while let Some(entry) = self.state.entry_retaliations.as_ref().and_then(|queue| queue.first()).cloned() {
+            let source = self.entry_policies(crate::model::ConflictEntryPoliciesKind::Retaliation)
+                .into_iter().find(|policy| policy.id == entry.policy_id).map(|policy| policy.source.id.clone());
+            let mut options = Vec::new();
+            let mut generations = serde_json::Map::new();
+            if source.is_some() {
+                for card in self.retaliation_targets(&entry)? {
+                    options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+                    generations.insert(card.id.clone(), json!(card.entry_generation));
+                }
+            }
+            if options.is_empty() {
+                if let Some(queue) = self.state.entry_retaliations.as_mut() {
+                    queue.remove(0);
+                }
+                continue;
+            }
+            let prior = serde_json::to_value(&self.state.pending).map_err(|error| {
+                EngineError::Unrepresentable(format!("a pending choice did not serialize: {error}"))
+            })?;
+            let choice = self.choice(
+                json!({
+                    "questionSourceId": source, "chooserSeat": entry.actor, "kind": "target", "optional": false,
+                    "visibility": "public",
+                    "prompt": "Choose an Inner Circle character loyal to the attacker's race to suffer 2 damage.",
+                    "publicPrompt": format!("{} chooses a retaliation target.", self.name(&entry.actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                literal(json!({
+                    "flow": "entry-retaliation", "policyId": entry.policy_id, "key": entry.key,
+                    "priorPending": prior, "generations": generations,
+                }))?,
+            )?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: the entry-retaliation flow of Engine.resolveOptionNative
+    pub(crate) fn finish_entry_retaliation(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let entry = self.state.entry_retaliations.as_ref().and_then(|queue| queue.first()).cloned();
+        let policy = self.state.conflict_entry_policies.iter().flatten()
+            .find(|policy| resume.get("policyId").and_then(Value::as_str) == Some(policy.id.as_str()))
+            .cloned();
+        let legal = match (&entry, &policy, self.state.instances.get(option)) {
+            (Some(entry), Some(policy), Some(target)) => {
+                resume.get("key").and_then(Value::as_str) == Some(entry.key.as_str())
+                    && !policy.canceled.unwrap_or(false)
+                    && policy.turn == self.state.turn
+                    && resume.get("generations").and_then(|entries| entries.get(&target.id))
+                        .and_then(Value::as_i64) == Some(target.entry_generation)
+                    && self.retaliation_targets(entry)?.iter().any(|card| card.id == target.id)
+            }
+            _ => false,
+        };
+        let (true, Some(policy)) = (legal, policy) else {
+            return rejected("That retaliation choice changed.");
+        };
+        if let Some(queue) = self.state.entry_retaliations.as_mut() {
+            queue.remove(0);
+        }
+        self.state.pending = match resume.get("priorPending") {
+            Some(Value::Null) | None => None,
+            Some(prior) => Some(literal(prior.clone())?),
+        };
+        // shortcut: TypeScript falls back to the stored source copy once the source left the
+        // instances; that case stays guarded until a test reaches it.
+        if !self.state.instances.contains_key(&policy.source.id) {
+            return Err(EngineError::Unsupported("entry-retaliation: a removed policy source"));
+        }
+        let target = option.to_owned();
+        let op: EffectOp = literal(json!({"op": "dealDamage", "amount": 2, "attack": false}))?;
+        self.record_conflict_entry_policy_effects(&policy.id, |engine| {
+            engine.apply_ops(actor, &policy.source.id, &[op], std::slice::from_ref(&target))
+        })?;
+        self.pump()
+    }
+}
