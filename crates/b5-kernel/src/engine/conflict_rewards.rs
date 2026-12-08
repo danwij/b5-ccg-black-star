@@ -7005,17 +7005,19 @@ impl Engine {
         {
             return Ok(());
         }
-        guard(
-            gaining
-                && self.state.turn_rules.iter().flatten().any(|rule| {
-                    matches!(
-                        rule.kind,
-                        TurnRuleKind::AlliesIncomeBan | TurnRuleKind::NoConflictIncome
-                    ) && rule.start_turn <= turn
-                        && rule.end_turn >= turn
-                }),
-            "gainInfluence: an income ban",
-        )?;
+        if gaining
+            && self.state.isa.exists
+            && self.state.isa.members.iter().any(|member| member == seat)
+            && self.state.turn_rules.iter().flatten().any(|rule| {
+                rule.kind == TurnRuleKind::AlliesIncomeBan
+                    && rule.actor_seat.as_deref() != Some(seat)
+                    && rule.start_turn <= turn
+                    && rule.end_turn >= turn
+            })
+        {
+            return Ok(());
+        }
+        let mut seat = seat.to_owned();
         let conflict = conflict_id.and_then(|id| self.state.conflicts.iter().find(|c| c.id == id));
         if let Some(conflict) = conflict {
             if !printed_reward && !truthy(conflict.declaration_blanked_at_reveal)
@@ -7057,41 +7059,61 @@ impl Engine {
                 }),
                 "gainInfluence: conflict policies",
             )?;
-            guard(
-                gaining
-                    && self
-                        .state
-                        .conflict_income_redirects
-                        .iter()
-                        .flatten()
-                        .any(|redirect| {
-                            redirect.canceled != Some(true)
-                                && redirect.conflict_id == conflict.id
-                                && redirect.turn.0 == turn as f64
-                        }),
-                "gainInfluence: redirected income",
-            )?;
+            let no_income = |engine: &Self, seat: &str| {
+                engine.state.turn_rules.iter().flatten().any(|rule| {
+                    rule.kind == TurnRuleKind::NoConflictIncome
+                        && rule.target_seat.as_deref() == Some(seat)
+                        && rule.start_turn <= turn
+                        && rule.end_turn >= turn
+                })
+            };
+            if no_income(self, &seat) {
+                return Ok(());
+            }
+            if gaining {
+                for redirect in self.state.conflict_income_redirects.iter().flatten() {
+                    if redirect.canceled != Some(true)
+                        && redirect.conflict_id == conflict.id
+                        && redirect.turn.0 == turn as f64
+                        && self
+                            .state
+                            .factions
+                            .iter()
+                            .any(|f| f.seat_id == redirect.actor && !f.eliminated)
+                    {
+                        seat = redirect.actor.clone();
+                    }
+                }
+            }
+            if no_income(self, &seat) {
+                return Ok(());
+            }
         }
         let intercepted = if gaining && self.state.phase == PhaseName::Action {
-            self.intercepted_recipient(seat)?
+            self.intercepted_recipient(&seat)?
         } else {
             None
         };
-        let seat = intercepted.as_deref().unwrap_or(seat);
+        let seat = intercepted.unwrap_or(seat);
+        let seat = seat.as_str();
+        let mut amount = amount;
+        if gaining && self.demonstrative_limited(seat, catalog)? {
+            let gained: i64 = self
+                .state
+                .operations
+                .iter()
+                .filter(|op| {
+                    op.kind == crate::model::OperationKind::GainInfluence
+                        && op.seat_id == seat
+                        && op.effect_turn == Some(turn)
+                        && op.amount > 0
+                })
+                .map(|op| op.amount)
+                .sum();
+            amount = amount.min(js::max(0.0, 1.0 - gained as f64));
+        }
         guard(
-            gaining
-                && self.state.instances.values().any(|card| {
-                    matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
-                        && !card.face_down
-                        && card
-                            .demonstrative_victims
-                            .as_ref()
-                            .is_some_and(|victims| victims.iter().any(|v| v == seat))
-                }),
-            "gainInfluence: a demonstrative limit",
-        )?;
-        guard(
-            gaining
+            amount > 0.0
                 && catalog
                 && conflict_id.is_some()
                 && !self
@@ -7129,6 +7151,45 @@ impl Engine {
         let record: OperationRecord = literal(record)?;
         self.state.operations.push(record);
         Ok(())
+    }
+
+    // ts: gainInfluence (stats.ts), Demonstrative's limit: a public victim card in play limits a
+    // seat to 1 influence a turn, unless (with the catalog) a homeworld of its race is in play.
+    fn demonstrative_limited(&self, seat: &str, catalog: bool) -> EngineResult<bool> {
+        let race = faction(&self.state, seat)?.race.clone();
+        let mut limited = false;
+        for card in self.state.instances.values() {
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && !card.face_down
+                && card.demonstrative_victims.as_ref().is_some_and(|v| v.iter().any(|v| v == seat))
+                && !(if catalog { self.reader().card_text_blanked(card)? } else { card.suppressed })
+            {
+                limited = true;
+                break;
+            }
+        }
+        if !limited || !catalog {
+            return Ok(limited);
+        }
+        for card in self.state.instances.values() {
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                continue;
+            }
+            let home = match card.racial_homeworld_race.as_deref() {
+                Some(own) => own == race && !own.is_empty(),
+                None => {
+                    let definition = self.def(card)?;
+                    self.reader().effective_race(card, &definition)?.as_deref() == Some(race.as_str())
+                        && self.definition_behavior(&definition)?.is_some_and(|b| {
+                            b.location.as_ref().is_some_and(|l| l.racial_homeworld.unwrap_or(false))
+                        })
+                }
+            };
+            if home {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     // ts: gainInfluence (stats.ts), the intercept-influence chain of an Action round gain
