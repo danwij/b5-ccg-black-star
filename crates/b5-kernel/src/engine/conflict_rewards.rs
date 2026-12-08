@@ -1715,6 +1715,10 @@ impl Engine {
                 self.apply_tactical_event(actor, source_id, tactical.kind)?;
                 continue;
             }
+            if op.op() == "notAlone" {
+                self.begin_not_alone(actor, source_id)?;
+                continue;
+            }
             if op.op() == "playerVoteTakeOutsideIntoHand" {
                 self.open_secrets_of_success_vote(actor, source_id, targets)?;
                 return self.record_babylon_milestone();

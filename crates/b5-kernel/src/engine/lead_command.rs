@@ -139,8 +139,6 @@ impl Engine {
     }
 
     // ts: Engine.lead
-    /// `ensureMasterPermission` needs a Master Manipulation source, which the participation check
-    /// above refuses; without one, its strict check is the one that just passed.
     pub(crate) fn lead(
         &mut self,
         actor: &str,
@@ -205,6 +203,9 @@ impl Engine {
         let action = format!("{}:{character_id}:{fleet_id}", if alyt { "alyt" } else { "lead" });
         let joined: Vec<String> = self.state.conflicts.iter()
             .filter(|conflict| committed_to(conflict, fleet_id)).map(|conflict| conflict.id.clone()).collect();
+        for conflict in &joined {
+            self.ensure_master_permission(actor, character_id, conflict, true)?;
+        }
         for conflict in joined {
             if self.request_media_permission(actor, character_id, &conflict, &action, "lead")? {
                 return Ok(());

@@ -93,6 +93,7 @@ mod father_search;
 mod control_previews;
 mod immediate_declarations;
 mod extra_conflict;
+mod not_alone;
 mod paid_cycle;
 mod racial_choice;
 mod drakh_activations;
@@ -146,6 +147,7 @@ mod play_fees;
 mod play_negation;
 mod play_rotation;
 mod tactical_events;
+mod post_attack;
 mod post_dispatch;
 mod promotion;
 mod projection;
@@ -370,6 +372,8 @@ pub(crate) struct CommandContext {
     pub(super) recording_conflict_discard: bool,
     /// ts: the `expendableEntry` argument of `Engine.enterPlay`.
     pub(crate) expendable_entry: bool,
+    /// ts: Engine.masterStrict: Master Manipulation gives no permission that is not paid yet.
+    pub(crate) master_strict: bool,
     /// ts: Engine.conditionalEffectActor: the actor of the ops being applied.
     pub(crate) conditional_effect_actor: Option<String>,
     /// ts: Engine.aftermathPlayContextId: the aftermath play whose ops are being applied.

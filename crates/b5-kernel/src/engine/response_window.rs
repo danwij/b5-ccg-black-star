@@ -68,66 +68,6 @@ impl Engine {
         Ok(sources)
     }
 
-    // ts: Engine.contingencyMatchesTrigger, for Newton's postAttack
-    pub(crate) fn newton_post_attack_matches(&self, source: &CardInstance) -> EngineResult<bool> {
-        if !self.behavior(source)?.is_some_and(|behavior| {
-            behavior.id == "contingency.newtons-third-law"
-                && behavior.contingency.as_ref().is_some_and(|spec| {
-                    spec.trigger == ContingencyTrigger::HostAttacksForeignCharacter
-                        && spec.continuity_policy.is_none()
-                        && spec.response_policy.is_none()
-                        && spec.damage_response.is_none()
-                })
-        }) {
-            return unsupported("contingencyMatchesTrigger: a different contingency");
-        }
-        if source.face_down && !self.recurring_free_reveal(source) {
-            if self.state.card_play_window.is_some() {
-                return unsupported("contingencyMatchesTrigger: reveal inside a card play window");
-            }
-            if self.actor_spendable(&source.controller_seat)? < self.agenda_round_fee(&source.controller_seat)? {
-                return Ok(false);
-            }
-        }
-        if self.bluff_reveal_banned(source) {
-            return Ok(false);
-        }
-        let Some(context) = self.state.attack_context.as_ref() else {
-            return Ok(false);
-        };
-        let (Some(attacker), Some(target)) = (
-            self.state.instances.get(&context.attacker_id),
-            self.state.instances.get(&context.target_id),
-        ) else {
-            return Ok(false);
-        };
-        if source.attached_to.as_deref() != Some(attacker.id.as_str())
-            || !self.in_play(attacker)
-            || context.attacker_generation.is_some_and(|generation| generation != attacker.entry_generation)
-        {
-            return Ok(false);
-        }
-        let target_type = match context.target_type {
-            Some(kind) => kind,
-            None => self.def(target)?.primary_type,
-        };
-        if target_type != CardType::Character {
-            return Ok(false);
-        }
-        let loyalties = |saved: Option<&Vec<Option<String>>>, race: Option<&Option<String>>, card| {
-            match (saved, race) {
-                (Some(saved), _) => Ok(saved.clone()),
-                (None, Some(race)) => Ok(vec![race.clone()]),
-                (None, None) => self.race(card).map(|race| vec![race]),
-            }
-        };
-        let from = loyalties(context.attacker_loyalties.as_ref(), context.attacker_race.as_ref(), attacker)?;
-        let to = loyalties(context.target_loyalties.as_ref(), context.target_race.as_ref(), target)?;
-        let is_race = |race: &str| !race.is_empty() && race != "Neutral";
-        Ok(from.iter().flatten().any(|race| is_race(race))
-            && to.iter().any(|race| race.as_deref().is_some_and(is_race) && !from.contains(race)))
-    }
-
     // ts: Engine.reactionProtectionEligible
     pub(crate) fn reaction_protection_eligible(&self, card: &CardInstance) -> EngineResult<bool> {
         if !card.face_down || !self.in_play(card) || self.host_text_blanked(card)? {
@@ -400,7 +340,7 @@ impl Engine {
     }
 
     // ts: Engine.judgementAttacker, as whether there is one
-    fn judgement_attacker(
+    pub(super) fn judgement_attacker(
         &self,
         attacker: &CardInstance,
         host: &CardInstance,
@@ -505,7 +445,7 @@ impl Engine {
         self.prompt_response_choice(&seat_id, "preAttack", options, entries, &revealable)
     }
 
-    fn prompt_response_choice(
+    pub(super) fn prompt_response_choice(
         &mut self,
         seat_id: &str,
         trigger: &str,
@@ -521,7 +461,7 @@ impl Engine {
             "chooserSeat": seat_id,
             "kind": "response",
             "optional": true,
-            "visibility": if several || matches!(trigger, "duringCouncilVote" | "councilVotePassed") { "chooser" } else { "public" },
+            "visibility": if several || matches!(trigger, "duringCouncilVote" | "councilVotePassed" | "hostConflictResolved" | "hostConflictResolving") { "chooser" } else { "public" },
             "prompt": "You may reveal a contingency.",
             "publicPrompt": "A response window is open.",
             "options": options,
@@ -849,7 +789,6 @@ impl Engine {
     }
 
     // ts: Engine.resolveResponse
-    /// Reveals are translated for `preAttack` only, and every other window's answer is not.
     pub(crate) fn resolve_response(
         &mut self,
         actor: &str,
@@ -857,6 +796,13 @@ impl Engine {
         pending: &PendingChoice,
     ) -> EngineResult<()> {
         let trigger = match pending.resume.get("trigger").and_then(Value::as_str) {
+            Some("postAttack") => {
+                if let Some(card_id) = option.strip_prefix("reveal:") {
+                    return self.reveal_post_attack(actor, card_id, pending.resume.get("entries"));
+                }
+                self.state.response_index += 1;
+                return self.prompt_post_attack_response();
+            }
             Some("preAttack") => None,
             Some("characterSponsored") => Some(ContingencyTrigger::CharacterSponsored),
             Some("buildInfluence") => Some(ContingencyTrigger::BuildInfluence),
@@ -1813,7 +1759,7 @@ impl Engine {
         self.log("public", &summary, None)?;
         let followup = contingency.and_then(|c| c.attack_followup);
         if let Some(followup) = followup
-            && self.continue_attack_followup(actor, card_id, followup)?
+            && self.continue_attack_followup(actor, card_id, "preAttack", followup)?
         {
             return Ok(());
         }
@@ -1822,10 +1768,11 @@ impl Engine {
 
     // ts: Engine.continueAttackFollowup
     /// Whether a prompt is now open.
-    fn continue_attack_followup(
+    pub(super) fn continue_attack_followup(
         &mut self,
         actor: &str,
         card_id: &str,
+        trigger: &str,
         followup: ContingencyBehaviorAttackFollowup,
     ) -> EngineResult<bool> {
         let context = self
@@ -1835,7 +1782,7 @@ impl Engine {
             .ok_or_else(|| EngineError::Rejected("That attack changed.".to_owned()))?;
         let mut resume = json!({
             "flow": "attack-hand-discard",
-            "trigger": "preAttack",
+            "trigger": trigger,
             "sourceId": card_id,
         });
         let fields = resume
@@ -1999,9 +1946,7 @@ impl Engine {
         let Some(context) = current else {
             return rejected("That attack changed.");
         };
-        if text("trigger") != Some("preAttack") {
-            return unsupported("finishAttackRevealChoice: another window");
-        }
+        let after = text("trigger") == Some("postAttack");
         if text("flow") == Some("attack-mark-choice") {
             let mark = match option_ids {
                 [mark] if actor == pending.chooser_seat => match mark.as_str() {
@@ -2046,7 +1991,7 @@ impl Engine {
                 context.deferred_attacker_mark_source = source;
                 context.deferred_attacker_mark_actor = Some(actor.to_owned());
             }
-            return self.prompt_pre_attack_response();
+            return if after { self.prompt_post_attack_response() } else { self.prompt_pre_attack_response() };
         }
         let controller = text("controller").unwrap_or_default().to_owned();
         let distinct = option_ids
@@ -2079,7 +2024,7 @@ impl Engine {
             }
         }
         self.discard_attacker_hand(&controller, option_ids)?;
-        self.prompt_pre_attack_response()
+        if after { self.prompt_post_attack_response() } else { self.prompt_pre_attack_response() }
     }
 
     // ts: Engine.discardAttackerHand

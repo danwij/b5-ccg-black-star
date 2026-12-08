@@ -1727,6 +1727,9 @@ impl Engine {
         if flow == Some("pressure-hand-discard") {
             return self.finish_pressure_hand_discard(actor, pending, first);
         }
+        if flow == Some("transfer-squadrons") {
+            return self.finish_transfer_squadrons(actor, first);
+        }
         if flow == Some("group-effect-race") {
             return self.finish_group_effect_race(actor, first, pending);
         }

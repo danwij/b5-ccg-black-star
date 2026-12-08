@@ -10,7 +10,7 @@ use super::{
     monitored_contracts::wire,
 };
 use crate::model::{
-    AbilityName, ActionGrant, ActionGrantKind, CardType, CommitmentRole, ConflictState,
+    AbilityName, ActionGrant, ActionGrantKind, CardType, CharacterOrFleet, CommitmentRole, ConflictState,
     ConflictStateStatus, DrawRecordKind,
     EffectOp, EffectOpObject335, EffectOpObject335FleetDestination, MarkName,
     OperationKind, TurnRuleKind, ZoneName, js,
@@ -387,6 +387,11 @@ impl Engine {
             "rescueNeutralizedFleetLeader" => {
                 self.rescue_fleet_leader(actor, source_id, targets)?;
             }
+            "grantOtherConflictParticipantsCannotBeAttacked" => {
+                let peer = if text(op, "peerType")? == "fleet" { CharacterOrFleet::Fleet } else { CharacterOrFleet::Character };
+                self.protect_conflict_peers(actor, targets, peer)?;
+            }
+            "neutralizeAttackerIfReady" => self.neutralize_ready_attacker()?,
             "removeFromGame" => self.remove_from_game(targets)?,
             "discardTopOfDeck" => self.discard_top_of_deck(actor, source_id, op)?,
             "startShadowWar" => {

@@ -26,7 +26,7 @@ use super::{
 use crate::model::{
     AbilityName, ActionGrantKind, CardInstance, CardType, Commitment, CommitmentRole, FleetBehaviorUnitedFleet,
     ConflictBehavior, ConflictBehaviorSearchOutcome, ConflictModifierKind, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
-    EnhancementBehaviorAttachmentPolicy, MarkName, NativeCharacterActionKind, OngoingCardPolicy,
+    EnhancementBehaviorAttachmentPolicy, MarkName, NativeCharacterActionKind,
     ParticipationEffectKind, ResponseCardPolicy, ShadowOrVorlon, SupportOrOppose, TurnRuleKind,
     ZoneName,
 };
@@ -188,8 +188,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        // participation_scope_guard already excludes live Irrelevant fees.
-        self.attack_ability_use_allowed(card,AbilityName::Military,AbilityName::Military)
+        Ok(self.participation_fee_affordable(card, conflict)?
+            && self.attack_ability_use_allowed(card,AbilityName::Military,AbilityName::Military)?)
     }
 
     /// The state and conflict mechanisms the participation path does not translate. Each one
@@ -234,12 +234,6 @@ impl Engine {
             self.foreign_seat_frame(),
             "participation: foreign character frames",
         )?;
-        guard(
-            !self
-                .continuity_sources(ContinuityCardPolicy::MasterManipulation, false)?
-                .is_empty(),
-            "participation: Master Manipulation",
-        )?;
         let behavior = printed_conflict(conflict)?;
         if let Some(rule) = conflict_part(&behavior) {
             guard_named(
@@ -262,7 +256,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
                         | ContinuityCardPolicy::Incarnate | ContinuityCardPolicy::MasterPlan
                         | ContinuityCardPolicy::Government | ContinuityCardPolicy::Implants
                         | ContinuityCardPolicy::FastTransport | ContinuityCardPolicy::Unsung
-                        | ContinuityCardPolicy::Pak))
+                        | ContinuityCardPolicy::Pak | ContinuityCardPolicy::MasterManipulation))
             });
             guard_named(enhancement.then_some(behavior.id.as_str()), "participation: an enhancement mechanism")?;
             guard_named(
@@ -272,10 +266,6 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
                         || a.recovery_constraint.is_some()
                 })).then_some(behavior.id.as_str()),
 "participation: an aftermath mechanism",
-            )?;
-            guard(
-                self.ongoing_kind(card)? == Some(OngoingCardPolicy::Irrelevant),
-                "participation: Irrelevant",
             )?;
         }
         Ok(())
@@ -701,7 +691,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             }
         }
         let ignore_race =
-            self.citizen_permission(card)? || self.mobilization_president(card, conflict)?
+            self.master_permission(card, conflict)? || self.mobilization_president(card, conflict)?
                 || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race();
         if !ignore_race
             && declared
@@ -1275,7 +1265,7 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             _ => {}
         }
         let ignore_race =
-            self.citizen_permission(card)? || self.mobilization_president(card, conflict)?
+            self.master_permission(card, conflict)? || self.mobilization_president(card, conflict)?
                 || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race();
         if !truthy(conflict.declaration_blanked_at_reveal)
             && rule.is_some_and(|rule| truthy(rule.original_race_characters_only))
@@ -1283,13 +1273,8 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             if self.def(card)?.primary_type != CardType::Character {
                 return Ok(false);
             }
-            let master_permission = card.master_race_permission.iter().flatten().any(|grant| {
-                grant.conflict_id == conflict.id && grant.generation.0 == card.entry_generation as f64
-                    && grant.turn.0 == self.state.turn as f64
-            });
             let initiator = faction(&self.state, &conflict.initiator_seat)?;
-            if !ignore_race && !master_permission
-                && !self.loyal_to(card, Some(&initiator.original_race))?
+            if !ignore_race && !self.loyal_to(card, Some(&initiator.original_race))?
             {
                 return Ok(false);
             }
@@ -1779,6 +1764,9 @@ rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str
             guard(true, "participation: a converted character")?;
         }
         if role == SupportOrOppose::Support && !conflict.multi_side && self.opposed_elder_support_blocked(card, conflict)? {
+            return Ok(false);
+        }
+        if !self.participation_fee_affordable(card, conflict)? {
             return Ok(false);
         }
         let blanked = self.host_text_blanked(card)?;

@@ -1,7 +1,7 @@
 //! Coordinated fire: two fleets attack one participant together. The target and return-damage
 //! choices and the joint attack that runs both registered attacks through one exchange; the
-//! quotes are in `coordinated_previews.rs`. Not Alone, which shares the joint attack in
-//! TypeScript, keeps a named stop.
+//! quotes are in `coordinated_previews.rs`. Not Alone (`not_alone.rs`) shares the joint attack:
+//! one character attacks two targets, each of which returns its own damage.
 
 use super::{
     Engine,
@@ -13,7 +13,7 @@ use super::{
 use crate::model::{
     AbilityName, AttackDamageBatch, AttackDamageStage, AttackInterruptionsContext, CardInstance,
     Commitment, CommitmentRole, ConflictState, ConflictStateStatus, CoordinatedAttack,
-    CoordinatedAttackPhase, CoordinatedAttackStage, PendingChoice, js,
+    CoordinatedAttackNotAloneTargets, CoordinatedAttackPhase, CoordinatedAttackStage, PendingChoice, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -27,6 +27,11 @@ fn attack_commitment<'a>(conflict: &'a ConflictState, id: &str) -> Option<&'a Co
         .iter()
         .rev()
         .find(|entry| entry.instance_id == id && entry.role == CommitmentRole::Attack)
+}
+
+/// Not Alone's own target for the attack at `index`.
+fn joint_pair(joint: &CoordinatedAttack, index: i64) -> Option<&CoordinatedAttackNotAloneTargets> {
+    joint.not_alone.as_ref()?.targets.get(usize::try_from(index).ok()?)
 }
 
 fn joint_option(context: &AttackInterruptionsContext) -> EngineResult<String> {
@@ -63,8 +68,14 @@ impl Engine {
                     .ok()
                     .and_then(|index| joint.attackers.get(index))
                     .is_some_and(|entry| entry.id == attacker.id && entry.generation == attacker.entry_generation)
-                && joint.target_id == target.id
-                && joint.target_generation == target.entry_generation
+                && match joint_pair(joint, joint.index - 1) {
+                    Some(pair) => {
+                        pair.id == target.id && pair.generation.0 == target.entry_generation as f64
+                    }
+                    None => {
+                        joint.target_id == target.id && joint.target_generation == target.entry_generation
+                    }
+                }
         })
     }
 
@@ -253,7 +264,7 @@ impl Engine {
             .to_owned();
         let mut attackers = Vec::new();
         for id in ids {
-            self.rotate_fleet_to_attack(id, actor, &conflict_id)?;
+            self.rotate_to_joint_attack(id, actor, &conflict_id)?;
             attackers.push(json!({
                 "id": id,
                 "generation": plan.get("generations").and_then(|all| all.get(id)),
@@ -267,8 +278,8 @@ impl Engine {
         Ok(())
     }
 
-    /// ts: `rotateCard(fleet, actor, "attack", conflict)`
-    fn rotate_fleet_to_attack(&mut self, id: &str, actor: &str, conflict_id: &str) -> EngineResult<()> {
+    /// ts: `rotateCard(attacker, actor, "attack", conflict)`
+    pub(super) fn rotate_to_joint_attack(&mut self, id: &str, actor: &str, conflict_id: &str) -> EngineResult<()> {
         let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id).cloned();
         self.rotate_into_conflict(id, actor, conflict.as_ref(), |engine, card| {
             engine.can_rotate_to_attack(card, Some(conflict_id), actor)
@@ -350,9 +361,6 @@ impl Engine {
         if self.state.pending.is_some() {
             return Ok(());
         }
-        if joint.not_alone.is_some() {
-            return Err(EngineError::Unsupported("continueCoordinatedAttack: not alone"));
-        }
         let actor = joint.actor.clone();
         if joint.phase == CoordinatedAttackPhase::Event {
             let joint = self.joint_mut()?;
@@ -386,6 +394,18 @@ impl Engine {
             self.state.attack_context = Some(context);
             return self.finish_attack_damage(&actor, &option);
         }
+        let joint = self.joint_mut()?.clone();
+        if joint.not_alone.is_some()
+            && let Some(entry) = joint.attackers.first()
+            && self.state.instances.get(&entry.id).is_some_and(|card| {
+                self.in_play(card) && card.entry_generation == entry.generation
+            })
+        {
+            let discard = literal(json!({"op": "discardEnhancementReversibly"}))?;
+            self.joint_attack_receipt(|engine| {
+                engine.apply_ops(&actor, &joint.source_id, &[discard], std::slice::from_ref(&entry.id))
+            })?;
+        }
         self.state.coordinated_attack = None;
         self.state.attack_context = None;
         self.after_action(&actor, true)
@@ -402,13 +422,12 @@ impl Engine {
             else {
                 return Ok(None);
             };
+            let (target_id, generation, conflict_id) = match joint_pair(joint, joint.index) {
+                Some(pair) => (pair.id.clone(), pair.generation.0, pair.conflict_id.clone()),
+                None => (joint.target_id.clone(), joint.target_generation as f64, joint.conflict_id.clone()),
+            };
+            let actor = joint.actor.clone();
             joint.index += 1;
-            let (actor, target_id, generation, conflict_id) = (
-                joint.actor.clone(),
-                joint.target_id.clone(),
-                joint.target_generation,
-                joint.conflict_id.clone(),
-            );
             let (Some(attacker), Some(target), Some(conflict)) = (
                 self.state.instances.get(&entry.id),
                 self.state.instances.get(&target_id),
@@ -417,7 +436,7 @@ impl Engine {
                 continue;
             };
             if attacker.entry_generation == entry.generation
-                && target.entry_generation == generation
+                && target.entry_generation as f64 == generation
                 && self
                     .calculate_attack_targets(attacker, conflict, &actor, true, None)?
                     .iter()
@@ -452,8 +471,15 @@ impl Engine {
             }
             return Ok(true);
         }
-        let joint = self.joint_mut()?.clone();
-        if joint.contexts.is_empty() || !self.joint_target_committed(&joint.conflict_id, &joint.target_id) {
+        let mut joint = self.joint_mut()?.clone();
+        if joint.not_alone.is_some() {
+            joint.contexts.retain(|context| self.coordinated_context_live(context));
+            joint.return_id = joint.attackers.first().map(|entry| entry.id.clone());
+            self.state.coordinated_attack = Some(joint.clone());
+        }
+        if joint.contexts.is_empty()
+            || joint.not_alone.is_none() && !self.joint_target_committed(&joint.conflict_id, &joint.target_id)
+        {
             self.state.coordinated_attack = None;
             self.after_action(actor, true)?;
             return Ok(true);
@@ -518,6 +544,8 @@ impl Engine {
             .ok_or(EngineError::Invariant("a joint attack without attacks"))?;
         self.state.attack_context = Some(chosen.clone());
         let (mut early_ids, mut return_early) = (joint.early_ids.clone(), joint.return_early);
+        let mut early_returns =
+            joint.not_alone.as_ref().and_then(|pair| pair.early_returns.clone()).unwrap_or_default();
         if joint.stage == CoordinatedAttackStage::Early && early_ids.is_none() {
             let mut early = Vec::new();
             for context in &joint.contexts {
@@ -528,18 +556,34 @@ impl Engine {
                         false,
                     )?
                 {
-                    early.push(context.attacker_id.clone());
+                    early.push(match &context.history_id {
+                        Some(history) if joint.not_alone.is_some() => history.clone(),
+                        _ => context.attacker_id.clone(),
+                    });
                 }
             }
             early_ids = Some(early);
-            return_early = Some(self.applies_first_strike(
-                self.instance(&joint.target_id)?,
-                self.instance(&returned)?,
-                true,
-            )?);
+            if joint.not_alone.is_some() {
+                for context in &joint.contexts {
+                    let (attacker, target) =
+                        (self.instance(&context.attacker_id)?, self.instance(&context.target_id)?);
+                    if self.applies_first_strike(target, attacker, true)? {
+                        early_returns.extend(context.history_id.clone());
+                    }
+                }
+            } else {
+                return_early = Some(self.applies_first_strike(
+                    self.instance(&joint.target_id)?,
+                    self.instance(&returned)?,
+                    true,
+                )?);
+            }
             let stored = self.joint_mut()?;
             stored.early_ids.clone_from(&early_ids);
             stored.return_early = return_early;
+            if let Some(pair) = stored.not_alone.as_mut() {
+                pair.early_returns = Some(early_returns.clone());
+            }
         }
         let mut proposals = Vec::new();
         for context in &joint.contexts {
@@ -574,16 +618,24 @@ impl Engine {
                 continue;
             }
             let early = joint.stage == CoordinatedAttackStage::Early;
-            let attacker_early = early_ids.iter().flatten().any(|id| id == attacker_id);
+            let pair = joint.not_alone.is_some();
+            let key = if pair { context.history_id.as_deref() } else { Some(attacker_id) };
+            let attacker_early = early_ids.iter().flatten().any(|id| Some(id.as_str()) == key);
+            let target_early = if pair {
+                early_returns.iter().any(|id| Some(id.as_str()) == key)
+            } else {
+                return_early.unwrap_or(false)
+            };
             let prevented = context.prevent_damage == Some(true);
             let mut outgoing = None;
             if early == attacker_early {
-                let source = own.map_or(ability, |entry| entry.source_ability);
+                let source = if pair { context.source_ability } else { own.map(|entry| entry.source_ability) }
+                    .unwrap_or(ability);
                 let amount = self.joint_outgoing(context, attacker, target, source)?;
                 outgoing = Some(if prevented { 0.0 } else { amount });
             }
             let mut back = None;
-            if attacker_id == returned.as_str() && early == return_early.unwrap_or(false) {
+            if (pair || attacker_id == returned.as_str()) && early == target_early {
                 let commitment = conflict
                     .commitments
                     .iter()

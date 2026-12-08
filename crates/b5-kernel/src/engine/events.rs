@@ -2994,7 +2994,9 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if behavior.not_alone.unwrap_or(false) && !self.not_alone_attackers_any(actor, 0.0)? {
+        if behavior.not_alone.unwrap_or(false)
+            && !self.not_alone_attackers_any(actor, self.event_influence_cost(actor, card, None)?)?
+        {
             return Ok(false);
         }
         if behavior.doomed_expedition.unwrap_or(false) {
@@ -3470,7 +3472,7 @@ impl Engine {
     }
 
     // ts: Engine.ongoingParticipationFee
-    fn ongoing_participation_fee(
+    pub(super) fn ongoing_participation_fee(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
@@ -3491,8 +3493,20 @@ impl Engine {
         Ok(fee)
     }
 
+    /// ts: `abilityUseAllowed`: the card can pay for its rotation and the Irrelevant fees.
+    pub(super) fn participation_fee_affordable(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        let fee = self.ongoing_participation_fee(card, conflict)?;
+        Ok(fee <= 0.0
+            || self.payment_spendable(faction(&self.state, &card.controller_seat)?)?
+                >= self.host_rotate_influence_cost(card)? + fee)
+    }
+
     // ts: Engine.notAlonePairCost
-    fn not_alone_pair_cost(
+    pub(super) fn not_alone_pair_cost(
         &self,
         attacker: &CardInstance,
         conflict_ids: &[&str],
@@ -3512,7 +3526,7 @@ impl Engine {
 
     // ts: Engine.notAloneTargets
     /// (target id, conflict id) for every attack `attacker` may make in a conflict.
-    fn not_alone_targets(
+    pub(super) fn not_alone_targets(
         &self,
         actor: &str,
         attacker: &CardInstance,
@@ -3538,15 +3552,27 @@ impl Engine {
     pub(crate) fn not_alone_attackers_any(&self, actor: &str, reserve: f64) -> EngineResult<bool> {
         let available = self.payment_spendable(faction(&self.state, actor)?)? - reserve;
         for attacker in controlled(&self.state.instances, actor) {
-            let targets = self.not_alone_targets(actor, attacker)?;
-            for (first, first_conflict) in &targets {
-                for (second, second_conflict) in &targets {
-                    if first != second
-                        && self.not_alone_pair_cost(attacker, &[first_conflict, second_conflict])?
-                            <= available
-                    {
-                        return Ok(true);
-                    }
+            if self.not_alone_affordable(actor, attacker, available)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Whether `attacker` has two different targets its faction can pay to attack together.
+    pub(super) fn not_alone_affordable(
+        &self,
+        actor: &str,
+        attacker: &CardInstance,
+        available: f64,
+    ) -> EngineResult<bool> {
+        let targets = self.not_alone_targets(actor, attacker)?;
+        for (first, first_conflict) in &targets {
+            for (second, second_conflict) in &targets {
+                if first != second
+                    && self.not_alone_pair_cost(attacker, &[first_conflict, second_conflict])? <= available
+                {
+                    return Ok(true);
                 }
             }
         }

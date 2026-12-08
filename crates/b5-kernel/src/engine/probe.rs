@@ -3398,7 +3398,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(arguments.error(args.len(), "expected 2 argument(s)"));
             }
             match arguments.text(1)? {
-                "postAttack" => json(engine.newton_post_attack_matches(arguments.card(0)?)?),
+                "postAttack" => json(engine.matches_post_attack(arguments.card(0)?)?),
                 "buildInfluence" => json(engine.corporate_connections_eligible(arguments.card(0)?)?),
                 _ => Err(arguments.error(1, "expected a translated contingency trigger")),
             }
