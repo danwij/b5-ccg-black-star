@@ -516,12 +516,14 @@ impl Engine {
             if !legal {
                 return rejected("That faction enhancement target is not legal.");
             }
-            guard(
-                resume.get("restorePending").is_some(),
-                "enhance-faction: a restored prompt",
-            )?;
             self.instance_mut(&instance_id)?.enhanced_faction_seat = Some(option.to_owned());
-            self.propaganda_race_guard(&instance_id)?;
+            if super::zones::js_truthy(resume.get("restorePending")) {
+                self.state.pending = literal(resume.get("previous").cloned().unwrap_or(Value::Null))?;
+                return Ok(());
+            }
+            if self.prompt_propaganda_race(&instance_id)? {
+                return Ok(());
+            }
             return self.open_character_sponsored_responses();
         }
         let generations = resume.get("sponsorGenerations").and_then(Value::as_object);
@@ -1498,7 +1500,9 @@ impl Engine {
         self.instance_mut(instance_id)?.sponsorship_faction_destination = None;
         if let Some(seat) = faction_destination {
             self.instance_mut(instance_id)?.enhanced_faction_seat = Some(seat);
-            self.propaganda_race_guard(instance_id)?;
+            if self.prompt_propaganda_race(instance_id)? {
+                return Ok(());
+            }
             return self.open_character_sponsored_responses();
         }
         if let Some(enhancement) = behavior.as_ref().and_then(|b| b.enhancement.as_ref())
@@ -1748,23 +1752,6 @@ impl Engine {
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(())
-    }
-
-    // ts: Engine.promptPropagandaRace, when the card has no race to choose
-    fn propaganda_race_guard(&self, instance_id: &str) -> EngineResult<()> {
-        let card = self
-            .state
-            .instances
-            .get(instance_id)
-            .ok_or(EngineError::Invariant("an enhancement: the card"))?;
-        guard(
-            self.behavior(card)?.is_some_and(|b| {
-                b.enhancement
-                    .as_ref()
-                    .is_some_and(|e| e.propaganda == Some(true))
-            }),
-            "promptPropagandaRace",
-        )
     }
 
     /// `legalIsaEnhancementHosts`: empty unless a raceless faction enhancement could be shared

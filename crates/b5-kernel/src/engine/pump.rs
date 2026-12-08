@@ -197,7 +197,9 @@ impl Engine {
         self.reconcile_continuity_cards()?;
         self.reconcile_service_attachments()?;
         self.reconcile_timing_enhancements()?;
-        // ts: Engine.promptMissingTimingDesignation (no timing enhancement: false)
+        if self.prompt_missing_timing_designation()? {
+            return Ok(true);
+        }
         if self.prompt_settlement_partner()? {
             return Ok(true);
         }
@@ -613,8 +615,6 @@ impl Engine {
     }
 
     // ts: Engine.reconcileTimingEnhancements with Engine.timingEnhancements
-    /// A propaganda war is not translated; Calling the Shots needs the designation prompt that
-    /// follows this reconcile.
     pub(super) fn reconcile_timing_enhancements(&mut self) -> EngineResult<()> {
         let mut sources = Vec::new();
         for source in self.state.instances.values() {
@@ -633,12 +633,6 @@ impl Engine {
             let Some(effect) = behavior.as_deref().and_then(|rule| rule.enhancement.as_ref()) else {
                 continue;
             };
-            if effect.calling_shots == Some(true)
-                && !js::truthy_str(source.enhanced_faction_seat.as_deref())
-                && source.isa_enhancement_relay.is_none()
-            {
-                return unsupported("reconcileTimingEnhancements: Calling the Shots");
-            }
             if effect.underground_resistance == Some(true)
                 && let Some(host) = source.attached_to.as_deref().and_then(|host| self.state.instances.get(host))
             {
@@ -649,7 +643,14 @@ impl Engine {
                 }
             }
             if effect.propaganda == Some(true) {
-                return unsupported("reconcileTimingEnhancements: propaganda");
+                let card = self.instance(&id)?;
+                let seat = self.faction_enhancement_targets(card)?.into_iter().next();
+                if let Some(seat) = seat
+                    && js::truthy_str(card.designated_race.as_deref())
+                    && !self.propaganda_war_active(card, &seat)?
+                {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                }
             }
             if effect.corporations_go_on == Some(true) {
                 let seat = self.faction_enhancement_targets(self.instance(&id)?)?.into_iter().next();

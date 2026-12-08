@@ -229,6 +229,7 @@ mod setup;
 mod shadow_war;
 mod sponsor_acolyte;
 mod sponsor_command;
+mod sponsor_timing;
 mod sponsor_costs;
 mod sponsor_discounts;
 mod sponsor_events;

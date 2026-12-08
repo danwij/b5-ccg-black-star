@@ -2129,6 +2129,8 @@ impl Engine {
                     | "civic-counterpart"
                     | "participant-tension-benefit"
                     | "timing-resolution"
+                    | "calling-shots"
+                    | "propaganda-race"
                     | "rose-killer"
                     | "nug-destiny"
                     | "generated-discard-type"
@@ -2448,6 +2450,9 @@ impl Engine {
         }
         if flow == Some("resolution-reaction-tension") {
             return self.finish_treachery_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if matches!(flow, Some("calling-shots" | "propaganda-race")) {
+            return self.finish_timing_designation(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("timing-resolution") {
             return self.finish_timing_resolution(actor, option_ids.first().map_or("", String::as_str), pending);
