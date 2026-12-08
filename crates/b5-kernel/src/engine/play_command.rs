@@ -1234,8 +1234,10 @@ impl Engine {
         {
             return Ok(None);
         }
+        if set(event.ambassador_attack_rebuke) && self.prompt_rebuke_attack(actor, card_id, target_id)? {
+            return Ok(None);
+        }
         let card = self.instance(card_id)?;
-        guard(set(event.ambassador_attack_rebuke), "finishPlay: the rebuked attack")?;
         let influence = self.event_influence_cost(actor, card, target_id)?;
         let reversal = is_reversal(event);
         if reversal
@@ -4343,6 +4345,111 @@ impl Engine {
         let (instance, target) = (text("instanceId"), text("targetId"));
         let choices = PlayChoices { signed_amount: Some(amount), ..PlayChoices::default() };
         self.finish_play_with(actor, &instance, (!target.is_empty()).then_some(target.as_str()), &choices)
+    }
+
+    // ts: Engine.finishPlayWithBudgetQuote, its ambassadorAttackRebuke choice
+    /// True once it has prompted for the attack.
+    fn prompt_rebuke_attack(&mut self, actor: &str, card_id: &str, target_id: Option<&str>) -> EngineResult<bool> {
+        let attacks: Vec<(String, String, i64)> = self
+            .rebuke_attacks(actor, target_id)?
+            .into_iter()
+            .map(|attack| (attack.id.clone(), attack.attacker_id.clone(), attack.damage))
+            .collect();
+        if attacks.is_empty() {
+            return rejected("No eligible attack on your ambassador remains.");
+        }
+        let card = self.instance(card_id)?;
+        let Some(selected) = card.selected_attack_id.as_deref().filter(|id| !id.is_empty()) else {
+            if let [(only, _, _)] = attacks.as_slice() {
+                let only = only.clone();
+                self.instance_mut(card_id)?.selected_attack_id = Some(only);
+                return Ok(false);
+            }
+            let mut options = Vec::new();
+            for (id, attacker, damage) in &attacks {
+                let name = &self.def(self.instance(attacker)?)?.name;
+                let inflict = damage.saturating_add(1).div_euclid(2);
+                options.push(json!({
+                    "id": id,
+                    "label": format!("{name}: {damage} damage to your ambassador; inflict {inflict}"),
+                }));
+            }
+            let generation = card.entry_generation;
+            let target_generation = target_id
+                .and_then(|id| self.state.instances.get(id))
+                .map(|target| target.entry_generation);
+            let mut resume = Map::new();
+            resume.insert("flow".to_owned(), json!("rebuke-attack"));
+            resume.insert("sourceId".to_owned(), json!(card_id));
+            resume.insert("generation".to_owned(), json!(generation));
+            if let Some(target_id) = target_id {
+                resume.insert("targetId".to_owned(), json!(target_id));
+            }
+            if let Some(target_generation) = target_generation {
+                resume.insert("targetGeneration".to_owned(), json!(target_generation));
+            }
+            let choice = self.choice(
+                json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "Choose the attack to rebuke.",
+                    "publicPrompt": format!("{} is choosing an attack to rebuke.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                resume,
+            )?;
+            self.prompt(choice);
+            return Ok(true);
+        };
+        if !attacks.iter().any(|(id, _, _)| id == selected) {
+            return rejected("That attack occurrence is no longer eligible.");
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.resolveOptionNative, the rebuke-attack answer
+    pub(crate) fn answer_rebuke_attack(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source_id, target_id) = (text("sourceId"), text("targetId"));
+        let current = |id: &str, key: &str| {
+            self.state.instances.get(id).is_some_and(|card| {
+                Some(card.entry_generation) == pending.resume.get(key).and_then(Value::as_i64)
+            })
+        };
+        if !current(&source_id, "generation")
+            || !current(&target_id, "targetGeneration")
+            || !self.rebuke_attacks(actor, Some(&target_id))?.iter().any(|attack| attack.id == option)
+        {
+            return rejected("That attack choice changed.");
+        }
+        self.instance_mut(&source_id)?.selected_attack_id = Some(option.to_owned());
+        self.finish_play(actor, &source_id, Some(&target_id))
+    }
+
+    // ts: Engine.applyOps, the ambassadorAttackDamage op
+    pub(crate) fn ambassador_attack_damage(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let selected = self.instance(source_id)?.selected_attack_id.clone();
+        let Some((attacker, damage)) = self
+            .rebuke_attacks(actor, targets.first().map(String::as_str))?
+            .into_iter()
+            .find(|attack| Some(&attack.id) == selected.as_ref())
+            .map(|attack| (attack.attacker_id.clone(), attack.damage))
+        else {
+            return rejected("That ambassador attack is no longer eligible.");
+        };
+        let op: EffectOp = literal(json!({
+            "op": "dealDamage", "amount": damage.saturating_add(1).div_euclid(2), "attack": false,
+        }))?;
+        self.apply_ops(actor, source_id, &[op], &[attacker])
     }
 
     // ts: Engine.finishPlayWithBudgetQuote, its chooseParticipantRole prompt

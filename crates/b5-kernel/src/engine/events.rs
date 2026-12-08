@@ -2344,8 +2344,12 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.rebukeAttacks, as attacker ids
-    pub(crate) fn rebuke_attacks(&self, actor: &str, target: Option<&str>) -> EngineResult<Vec<String>> {
+    // ts: Engine.rebukeAttacks
+    pub(crate) fn rebuke_attacks(
+        &self,
+        actor: &str,
+        target: Option<&str>,
+    ) -> EngineResult<Vec<&crate::model::AttackHistory>> {
         let seat = faction(&self.state, actor)?;
         let since = seat.last_substantive_sequence.max(seat.last_pass_sequence.unwrap_or(-1));
         Ok(self
@@ -2363,7 +2367,6 @@ impl Engine {
                         self.in_play(card) && card.entry_generation == attack.attacker_generation
                     })
             })
-            .map(|attack| attack.attacker_id.clone())
             .collect())
     }
 
