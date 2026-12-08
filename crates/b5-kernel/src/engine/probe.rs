@@ -33,6 +33,7 @@ pub const METHODS: &[&str] = &[
     "abilityUseAllowed",
     "abilityUseSources",
     "action-lifetime.beginCardAction",
+    "action-lifetime.ignoresNormalDamage",
     "action-lifetime.latestCardAction",
     "action-lifetime.ledFleetIds",
     "action-lifetime.reverseActionDisposition",
@@ -144,6 +145,7 @@ pub const METHODS: &[&str] = &[
     "beginConferenceOutcome",
     "beginDeckOrderInspection",
     "beginDraw",
+    "beginKnowledgeDiscard",
     "beginPlay",
     "beginPlayReadied",
     "beginReady",
@@ -245,6 +247,8 @@ pub const METHODS: &[&str] = &[
     "conflictStrength",
     "conflictTargetsController",
     "contextual-marks.addContextualMark",
+    "contextual-marks.contextualMarkTotal",
+    "contextual-marks.purgeContextualMarks",
     "contextualParticipationOptions",
     "contingencyActionLegal",
     "contingencyFleetTargets",
@@ -257,7 +261,9 @@ pub const METHODS: &[&str] = &[
     "continuityCarnage",
     "continuityEntry",
     "continuityKind",
+    "continuityLegacyCharacters",
     "continuityReady",
+    "continuitySearchCandidates",
     "continuitySources",
     "contribution",
     "controlMeasure",
@@ -266,8 +272,10 @@ pub const METHODS: &[&str] = &[
     "coordinatedFireMeasure",
     "coordinatedFirePreviews",
     "coordinatedOptions",
+    "copied-definition.effectiveCardDefinition",
     "copiedApplicationCapacity",
     "copiedEventPayment",
+    "copyEntryNetCanSustain",
     "corporateProtection",
     "cosmicDatabaseResistance",
     "councilVoteController",
@@ -352,6 +360,7 @@ pub const METHODS: &[&str] = &[
     "exportReplay",
     "extraCardConflictAvailable",
     "eyeDevelopmentPreviews",
+    "faction-enhancement-targets.factionEnhancementSeats",
     "factionConflictTargetLegal",
     "factionCostDelta",
     "factionEnhancementTargets",
@@ -407,6 +416,7 @@ pub const METHODS: &[&str] = &[
     "healAnswer",
     "heuristicRank",
     "hiddenAgentSources",
+    "hiddenPressureOptions",
     "highestBid",
     "highestParticipationPreviews",
     "highestPsiRaceTension",
@@ -670,6 +680,7 @@ pub const METHODS: &[&str] = &[
     "resolveNextConflict",
     "resolvedParticipationSource",
     "responseEventLegal",
+    "responseFirstOne",
     "responseMilitaryAllowed",
     "responsePowerTargets",
     "responseStealCount",
@@ -678,6 +689,7 @@ pub const METHODS: &[&str] = &[
     "restore",
     "restoreRaceStatPlans",
     "restrictedCount",
+    "retaliationTargets",
     "retributionTargets",
     "returnToPlayFromDiscard",
     "revealConflicts",
@@ -762,6 +774,7 @@ pub const METHODS: &[&str] = &[
     "stopSustainedAbility",
     "strengthParticipationOptions",
     "strifeAttackDamage",
+    "supportAffinityResistance",
     "supportAffinitySources",
     "supportProviders",
     "supportSideLabel",
@@ -804,6 +817,7 @@ pub const METHODS: &[&str] = &[
     "warTargetCosts",
     "warTruceBlocks",
     "weaknessResistance",
+    "zathrasEntryDonors",
     "zathrasNextCardCost",
     "zathrasPlayCount",
 ];
@@ -1102,6 +1116,12 @@ pub fn set_fixture_flag(engine: &mut Engine, name: &str, value: &Value) -> bool 
         _ => return false,
     }
     true
+}
+
+/// `powerOf(seat, state, catalog, false, rows)`: the power and the rows it fills.
+#[doc(hidden)]
+pub fn power_rows(engine: &Engine, seat: &str) -> Result<(f64, Vec<Value>), EngineError> {
+    engine.power_breakdown(super::helpers::faction(&engine.state, seat)?)
 }
 
 /// Apply the stats helper to a faction during fixture execution, without payment policy or receipts.
@@ -5961,6 +5981,70 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.begin_deck_order_inspection(actor, source, deck, amount))
         }
         "reconcileDiplomaticRatings" => mutate(engine, Engine::reconcile_diplomatic_ratings),
+        "supportAffinityResistance" => {
+            json(JsNumber(engine.support_affinity_resistance(arguments.card(0)?, None)?))
+        }
+        "responseFirstOne" => json(engine.response_first_one(arguments.text(0)?)?),
+        "beginKnowledgeDiscard" => {
+            let conflict = conflict_id(&arguments, 0)?;
+            let count: i64 = arguments.parsed(1)?;
+            mutate(engine, |copy| copy.begin_knowledge_discard(conflict, count))
+        }
+        "hiddenPressureOptions" => {
+            json(labelled(engine.hidden_pressure_options(arguments.text(0)?, arguments.card(1)?)?))
+        }
+        "retaliationTargets" => {
+            let ids: Vec<String> =
+                engine.retaliation_targets(&arguments.parsed(0)?)?.iter().map(|card| card.id.clone()).collect();
+            cards(engine, &ids)
+        }
+        "continuitySearchCandidates" => cards(
+            engine,
+            &engine.continuity_search_candidates(arguments.text(0)?, &arguments.card(1)?.id, arguments.text(2)?)?,
+        ),
+        "copyEntryNetCanSustain" => json(engine.copy_entry_net_can_sustain(arguments.card(0)?)?),
+        "zathrasEntryDonors" => {
+            cards(engine, &engine.zathras_entry_donors(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "continuityLegacyCharacters" => cards(engine, &engine.continuity_legacy_characters(arguments.text(0)?)?),
+        // With `sourceActive` = the source's text is not blanked.
+        "contextual-marks.contextualMarkTotal" => {
+            json(JsNumber(engine.reader().contextual_mark_total(arguments.card(0)?, arguments.parsed(1)?)?))
+        }
+        // With `sourceActive` = always, which a blanked source would answer differently here.
+        "contextual-marks.purgeContextualMarks" => {
+            let recipient = arguments.card(0)?;
+            let (mark, amount) = (arguments.parsed(1)?, arguments.parsed(2)?);
+            for grant in recipient.contextual_mark_grants.iter().flatten() {
+                if let Some(source) = grant.source.as_ref().and_then(|entry| engine.state.instances.get(&entry.id))
+                    && engine.reader().card_text_blanked(source)?
+                {
+                    return Err(EngineError::Unsupported("purgeContextualMarks: a blanked source").into());
+                }
+            }
+            mutate(engine, |copy| {
+                let deltas = copy.purge_contextual_marks(&recipient.id, mark, amount)?;
+                Ok(deltas.into_iter().map(|(id, amount)| serde_json::json!({"id": id, "amount": amount})).collect::<Vec<_>>())
+            })
+        }
+        "copied-definition.effectiveCardDefinition" => {
+            optional(engine.reader().effective_catalog_definition(arguments.card(0)?)?)
+        }
+        "action-lifetime.ignoresNormalDamage" => {
+            let card = arguments.card(0)?;
+            json(card.ignore_normal_damage_until_eot == Some(true)
+                || engine.reader().action_grant_amount(card, crate::model::ActionGrantKind::IgnoreDamage, None)? > 0)
+        }
+        // With the cases' context: text active while the card is not suppressed, identity from the catalog.
+        "faction-enhancement-targets.factionEnhancementSeats" => {
+            let text_active = |card: &CardInstance| Ok(!card.suppressed);
+            json(engine.reader().faction_enhancement_seats_with(
+                arguments.card(0)?,
+                Some(&text_active),
+                super::blanking::Identity::Strict,
+                None,
+            )?)
+        }
         "callForHelpOptions" => json(labelled(engine.call_for_help_options(arguments.text(0)?, arguments.text(1)?)?)),
         "antiPsiOptions" => json(labelled(engine.anti_psi_options(arguments.text(0)?)?)),
         "replacementTransferOptions" => json(labelled(engine.replacement_transfer_options(arguments.card(0)?)?)),

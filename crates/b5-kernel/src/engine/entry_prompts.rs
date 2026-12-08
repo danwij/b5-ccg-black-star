@@ -74,7 +74,7 @@ impl Engine {
     }
 
     // ts: Engine.zathrasEntryDonors
-    fn zathras_entry_donors(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<String>> {
+    pub(super) fn zathras_entry_donors(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<String>> {
         let mut donors = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             let character = match card.converted_card_type {

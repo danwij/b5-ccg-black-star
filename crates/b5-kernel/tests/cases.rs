@@ -1780,11 +1780,14 @@ impl Run<'_> {
         let args = step.get("args").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
         let is_state = |arg: &Value| arg.get("$ref").and_then(Value::as_str) == Some("state");
         let is_catalog = |arg: &Value| arg.get("$catalog") == Some(&Value::Bool(true));
+        let is_live_card = |card: &Value| card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                });
         if (step.get("live") == Some(&Value::Bool(true))
             && function != "action-lifetime.setActionDisposition"
             && function != "action-lifetime.beginCardAction"
             && function != "card-behaviors.getBehavior")
-            || (step.get("throws").is_some() && function != "discard-order.finishDiscardOrder") {
+            || (step.get("throws").is_some() && !["discard-order.finishDiscardOrder", "public-action-sandbox.simulatePublicHealing"].contains(&function)) {
             return unsupported(format!("`call` with a live result or exception assertion: {function}"));
         }
         let result = match (function, args) {
@@ -2233,6 +2236,106 @@ impl Run<'_> {
                     Ok(packet) => packet,
                     Err(_) => json!({"$undefined": true}),
                 }
+            }
+            // `simulatePublicHealing(packet, option, expected, definitions, secondOption?)`
+            ("public-action-sandbox.simulatePublicHealing", [packet, option, expected, definitions, second @ ..])
+                if definitions.get("$catalogValues") == Some(&Value::Bool(true)) && second.len() <= 1 =>
+            {
+                let packet = self.argument(packet)?;
+                let option = as_text(&self.argument(option)?);
+                let expected = self.argument(expected)?;
+                let second = second.first().map(|second| self.argument(second)).transpose()?
+                    .and_then(|second| second.as_str().map(str::to_owned));
+                let throws = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?;
+                let mut engine = self.engine()?;
+                // TypeScript's `new Engine("public-simulation", packet.manifest, packet.factions, 1)`.
+                let seats = packet.get("factions").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+                let manifest = packet.get("manifest").cloned().unwrap_or(Value::Null);
+                let outcome = Engine::fresh_match_state("public-simulation", &manifest, seats, 1.0).and_then(|state| {
+                    engine.state = Box::new(state);
+                    engine.simulate_public_healing(&packet, &option, &expected, second.as_deref())
+                });
+                match (outcome, throws) {
+                    (Ok(value), None) => value,
+                    (Ok(_), Some(pattern)) => {
+                        self.expectations.push((index, Some(format!("expected {function} to throw /{}/, it returned", as_text(&pattern)))));
+                        return Ok(());
+                    }
+                    (Err(EngineError::Rejected(message)), Some(pattern)) => {
+                        let ok = pattern == Value::Bool(true) || text_matches(&as_text(&pattern), &message, "i")?;
+                        self.expectations.push((index, (!ok).then(|| format!("expected /{}/, threw {message}", as_text(&pattern)))));
+                        return Ok(());
+                    }
+                    (Err(error), _) => return engine_failure(function, error),
+                }
+            }
+            ("copied-definition.effectiveCardDefinition", [state, card, catalog])
+                if is_state(state) && is_catalog(catalog) && is_live_card(card) =>
+            {
+                let card = self.argument(card)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card])?
+            }
+            ("action-lifetime.ignoresNormalDamage", [state, card]) if is_state(state) && is_live_card(card) => {
+                let card = self.argument(card)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card])?
+            }
+            ("contextual-marks.contextualMarkTotal", [state, card, mark, active])
+                if is_state(state) && is_live_card(card)
+                    && active == &json!({"$fn": {"$not": {"$invoke": {"method": "hostTextBlanked", "args": ["${card}"]}}}, "param": "card"}) =>
+            {
+                let args = [self.argument(card)?, self.argument(mark)?];
+                Self::read_helper_probe(&self.engine()?, function, &args)?
+            }
+            ("contextual-marks.purgeContextualMarks", [state, card, mark, amount, active])
+                if is_state(state) && is_live_card(card) && active == &json!({"$fn": true}) =>
+            {
+                let args = [self.argument(card)?, self.argument(mark)?, self.argument(amount)?];
+                match probe::call(&self.engine()?, function, &args) {
+                    Ok(probe::ProbeValue::Mutated { result, state }) => {
+                        self.slot_mut()?.state = serde_json::from_str(state.get())?;
+                        result
+                    }
+                    Ok(probe::ProbeValue::Plain(_)) => return failed(format!("{function} did not return fixture state")),
+                    Err(error) if error.is_unsupported() => return unsupported(error.to_string()),
+                    Err(error) => return failed(format!("{function}: {error}")),
+                }
+            }
+            ("faction-enhancement-targets.factionEnhancementSeats", [state, card, context])
+                if is_state(state) && is_live_card(card)
+                    && context == &json!({
+                        "textActive": {"$fn": {"$not": "${card.suppressed}"}, "param": "card"},
+                        "identity": {"$fn": {"$path": "catalog.${card.definitionId}.identityKey"}, "param": "card"},
+                    }) =>
+            {
+                let card = self.argument(card)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card])?
+            }
+            // Without state or catalog only the card itself counts: no ruler, attachment or Psi Corps seat.
+            ("effectiveRace" | "stats.effectiveRace", [card, definition]) if is_live_card(card) => {
+                let card = self.argument(card)?;
+                let definition = self.definition_argument(definition)?;
+                let mut engine = self.engine()?;
+                let id = as_text(&card);
+                let alone = engine.state.instances.get(&id).cloned()
+                    .ok_or_else(|| Stop::Failed(format!("effectiveRace: no instance {id}")))?;
+                engine.state.instances = Default::default();
+                engine.state.instances.insert(id, alone)?;
+                engine.state.factions.clear();
+                engine.state.abandoned_sources = None;
+                Self::read_helper_probe(&engine, "stats.effectiveRace", &[card, definition])?
+            }
+            // `powerOf(seat, state, catalog, false, rows)`, where `rows` is an out-parameter.
+            ("stats.powerOf", [seat, state, catalog, Value::Bool(false), out])
+                if is_state(state) && is_catalog(catalog) && out.get("$out").is_some_and(Value::is_string) =>
+            {
+                let Some(path) = seat.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
+                    return unsupported("powerOf: faction outside the current state");
+                };
+                let seat = self.value(path)?.get("seatId").map(as_text)
+                    .ok_or_else(|| Stop::Failed(format!("powerOf: no faction at {path}")))?;
+                let (power, rows) = probe::power_rows(&self.engine()?, &seat).or_else(|error| engine_failure(function, error))?;
+                self.bind_value(out.get("$out").map(as_text).unwrap_or_default(), Value::Array(rows));
+                serde_json::to_value(b5_kernel::model::JsNumber(power))?
             }
             _ => return unsupported(format!("`call` of the TypeScript helper {function}")),
         };

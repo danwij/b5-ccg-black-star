@@ -1799,7 +1799,7 @@ impl Engine {
 
 impl Engine {
     // ts: Engine.retaliationTargets
-    fn retaliation_targets(&self, entry: &crate::model::EntryRetaliations) -> EngineResult<Vec<&crate::model::CardInstance>> {
+    pub(super) fn retaliation_targets(&self, entry: &crate::model::EntryRetaliations) -> EngineResult<Vec<&crate::model::CardInstance>> {
         let mut out = Vec::new();
         for card in self.state.instances.values() {
             if card.zone == ZoneName::InnerCircle

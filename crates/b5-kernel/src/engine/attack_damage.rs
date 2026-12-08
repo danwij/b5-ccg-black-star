@@ -1171,7 +1171,7 @@ impl Engine {
     }
 
     // ts: Engine.supportAffinityResistance
-    fn support_affinity_resistance(
+    pub(super) fn support_affinity_resistance(
         &self,
         card: &CardInstance,
         mut trace: Option<&mut ResistanceTrace<'_>>,
