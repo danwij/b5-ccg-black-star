@@ -11,7 +11,7 @@ use super::{
     participation::{ABILITIES, ability_text, conflict_part, printed_conflict},
 };
 use crate::model::{
-    AbilityName, BehaviorIsaAftermathPolicy, CardInstance, ConflictBehaviorCivicOutcome, ConflictBehaviorCosmicOutcome, ConflictBehaviorLateConflictKind,
+    AbilityName, CardInstance, ConflictBehaviorCivicOutcome, ConflictBehaviorCosmicOutcome, ConflictBehaviorLateConflictKind,
     ConflictBehaviorRankedResolution, ConflictPolicyKind, ConflictStatePrintedSourceKind, EnhancementBehaviorAttachmentPolicy, CardType, Commitment, CommitmentRole,
     ConflictModifierKind, ConflictState, ConflictStateRecurringKind, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementOrContingencyOrAftermath, MarkName, ConflictBehaviorMultilateralOutcome, OngoingCardPolicy, PhaseName, ShadowOrVorlon,
@@ -125,35 +125,6 @@ impl Engine {
             "conflictStrength: conflict policies",
         )?;
 
-        guard(
-            !self
-                .reader()
-                .active_isa_aftermaths(BehaviorIsaAftermathPolicy::UniversalPoliceman)?
-                .is_empty(),
-            "universalPolicemanOpposition",
-        )?;
-        for card in state.instances.values() {
-            if !self.in_play(card) {
-                continue;
-            }
-            let Some(behavior) = self.behavior(card)? else {
-                continue;
-            };
-            guard(
-                behavior.group.as_ref().is_some_and(|g| {
-                    g.opposing_character_bonus_against_marked_supporter
-                        .is_some()
-                }),
-                "markedSupporterOppositionBonus",
-            )?;
-            guard(
-                behavior
-                    .fleet
-                    .as_ref()
-                    .is_some_and(|f| f.elder_conflict_opposition.is_some()),
-                "elderConflictOpposition",
-            )?;
-        }
         Ok(())
     }
 
@@ -227,6 +198,53 @@ impl Engine {
                 "conflictStrength: a scoped participation effect")?;
         }
         Ok(suppressed)
+    }
+
+    // ts: Engine.resolutionParticipantSuppressed
+    fn resolution_participant_suppressed(&self, entry: &Commitment, conflict: &ConflictState) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Resolution {
+            return Ok(false);
+        }
+        let duel = conflict.commitments.iter().any(|listed| std::ptr::eq(listed, entry))
+            && entry.seat_id != conflict.initiator_seat
+            && self.has_current_duel(conflict)
+            && !self.conflict_targets_controller(conflict, &entry.seat_id)?;
+        let demons = conflict.modifiers.iter().flatten().any(|modifier| {
+            modifier.kind == ConflictModifierKind::Demons && modifier.turn == self.state.turn
+                && modifier.canceled != Some(true)
+                && entry.unpaid_conflict_modifiers.iter().flatten().any(|id| id == &modifier.id)
+        });
+        if duel || self.momentum_suppresses(conflict, entry) || demons {
+            return Ok(true);
+        }
+        let generation = self.state.instances.get(&entry.instance_id).map(|card| card.entry_generation);
+        Ok(entry.role == CommitmentRole::Oppose && self.active_participation_effects().any(|effect| {
+            effect.kind == crate::model::ParticipationEffectKind::SuppressOpposition
+                && effect.conflict_id.as_deref().is_none_or(|id| id.is_empty() || id == conflict.id)
+                && effect.target_id.as_deref() == Some(entry.instance_id.as_str())
+                && effect.generation == generation
+        }))
+    }
+
+    // ts: Engine.participantFleetOppositionBonus
+    fn participant_fleet_opposition_bonus(&self, entry: &Commitment, conflict: &ConflictState) -> EngineResult<f64> {
+        let Some(fleet) = self.state.instances.get(&entry.instance_id) else {
+            return Ok(0.0);
+        };
+        if entry.role != CommitmentRole::Oppose
+            || self.resolution_participant_suppressed(entry, conflict)?
+            || fleet.neutralized
+            || !self.in_play(fleet)
+            || self.host_text_blanked(fleet)?
+            || entry.entry_generation.is_some_and(|generation| generation != fleet.entry_generation)
+            || !action_active(&self.state, entry.card_action_id.as_deref())
+            || !self.elder_restricted_conflict(conflict)?
+        {
+            return Ok(0.0);
+        }
+        Ok(self.behavior(fleet)?
+            .and_then(|behavior| behavior.fleet.as_ref()?.elder_conflict_opposition)
+            .map_or(0.0, |amount| amount.0))
     }
 
     // ts: Engine.vipCharacter
@@ -644,10 +662,13 @@ impl Engine {
                 }
             }
         }
+        opposition += self.universal_policeman_opposition(conflict)?;
         for commitment in &conflict.commitments {
             let amount = self.contribution(commitment, conflict)?;
             match commitment.role {
-                CommitmentRole::Oppose => opposition += amount,
+                CommitmentRole::Oppose => {
+                    opposition += amount + self.participant_fleet_opposition_bonus(commitment, conflict)?;
+                }
                 CommitmentRole::Support => {
                     if commitment.seat_id == conflict.initiator_seat
                         || commitment.side_seat == conflict.initiator_seat
@@ -898,6 +919,9 @@ impl Engine {
         // The role is support or oppose: other entries returned 0 above.
         if source == AbilityName::Psi {
             value += self.sustained_psi_modifier(card, true);
+        }
+        if source != as_ability && !self.host_blocks_ability_increases(card)? {
+            value += self.reader().marked_supporter_opposition_bonus(card, as_ability.into())?;
         }
         if conflict.status == ConflictStateStatus::Canceled {
             return Ok(0.0);
