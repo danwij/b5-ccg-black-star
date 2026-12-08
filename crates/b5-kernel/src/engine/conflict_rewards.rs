@@ -2029,6 +2029,7 @@ impl Engine {
                             || kind == "rotateAmbassador"
                             || kind == "ambassadorAttackDamage"
                             || kind == "sortieGrant"
+                            || kind == "grantSpecialAttack"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
@@ -3617,6 +3618,7 @@ impl Engine {
             "cancelConflict" => self.cancel_effect_conflict(targets),
             "discardHalfTargetHand" => self.discard_half_target_hand(actor, source_id, targets),
             "readyWithdrawHost" => self.ready_withdraw_host(actor, source_id, targets),
+            "grantSpecialAttack" => self.grant_special_attack(op, targets),
             "enhancementUltimatum" => self.begin_enhancement_ultimatum(actor, source_id, targets),
             "findFocusAgenda" => self.open_find_focus(actor, source_id),
             "cancelWarOrCardConflict" => self.begin_elder_cancel(actor, source_id),
