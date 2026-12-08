@@ -1253,28 +1253,32 @@ impl Engine {
             enhancement.and_then(|e| js_name(&e.fleet_policy)).as_deref() == Some("shadow-tech"),
             "finishSponsor: a Shadow Mark payment",
         )?;
-        // The copies TypeScript quotes are not the state's seats, so each is just its spendable.
-        let mut quoted = seat.clone();
-        quoted.reaction_budget_quote = None;
+        self.pay_sponsor_action_event(actor, instance_id)?;
+        let seat = faction(&self.state, actor)?;
+        let card = self.must_control_hand(actor, instance_id)?;
         let mut sprach_sponsors = Vec::new();
-        let mut sprach_rotation_cost = 0.0;
+        let mut rotation_cost = 0.0;
         if sprach
             && self.agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(actor))?.is_empty()
         {
             for sponsor in self.sprach_sponsors(actor)? {
-                sprach_rotation_cost += self.host_rotate_influence_cost(sponsor)?;
+                rotation_cost += self.host_rotate_influence_cost(sponsor)?;
                 sprach_sponsors.push(sponsor.id.clone());
             }
         }
-        let location = self.selected_sponsor_location(card, Some(sponsor_id))?;
-        let location_cost = location.map_or(Ok(0.0), |source| self.host_rotate_influence_cost(source))?;
-        let location_id = location.map(|source| source.id.clone());
-        let spendable = self.payment_spendable(&quoted)?;
-        if sprach_rotation_cost + location_cost > spendable
-            || payable + investment + sprach_rotation_cost + location_cost > spendable {
+        let location_id = self.selected_sponsor_location(card, Some(sponsor_id))?.map(|source| source.id.clone());
+        // The copies TypeScript quotes are not the state's seats, so each is just its spendable.
+        let mut quoted = seat.clone();
+        quoted.reaction_budget_quote = None;
+        let ordinary = self.payment_spendable(&quoted)?;
+        quoted.reaction_budget_quote = Some(crate::model::FactionStateReactionBudgetQuote {
+            card_id: card.id.clone(),
+            amount: crate::model::JsNumber(self.reaction_card_budget(actor, Some(card))?),
+            active: true,
+        });
+        if rotation_cost > ordinary || rotation_cost + payable + investment > self.payment_spendable(&quoted)? {
             return rejected("The required rotations are unaffordable.");
         }
-        self.pay_sponsor_action_event(actor, instance_id)?;
         let seat = faction(&self.state, actor)?;
         let applied_before = seat.applied_influence;
         let temporary_before = seat.temporary_influence;
