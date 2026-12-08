@@ -1145,10 +1145,7 @@ pub(crate) fn js_string(value: Option<&Value>) -> EngineResult<String> {
         // Array.prototype.join: null and undefined items are empty.
         Some(Value::Array(items)) => items
             .iter()
-            .map(|item| match item {
-                Value::Null => Ok(String::new()),
-                other => js_string(Some(other)),
-            })
+            .map(|item| if item.is_null() { Ok(String::new()) } else { js_string(Some(item)) })
             .collect::<EngineResult<Vec<_>>>()?
             .join(","),
         Some(Value::Object(_)) => "[object Object]".to_owned(),

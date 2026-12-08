@@ -234,8 +234,6 @@ impl Engine {
             } else {
                 return self.prompt_participation_side(actor, &card, &conflict, option, ability);
             }
-        } else if selected_side.is_some() {
-            return rejected("Choose an active supported player.");
         }
         self.bind_participant_policies(&card, &conflict, role, ability)?;
         let support_cost = self.host_rotate_influence_cost(&card)?
