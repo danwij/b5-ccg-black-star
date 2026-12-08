@@ -518,7 +518,7 @@ impl Engine {
     }
 
     /// `addRelation` with the attribution `declareWar` sets around it, a nested civil war included.
-    fn add_attributed_war(
+    pub(super) fn add_attributed_war(
         &mut self,
         from: &str,
         to: &str,

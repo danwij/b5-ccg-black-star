@@ -2246,25 +2246,42 @@ fields
         if self.host_text_blanked(card)? {
             return rejected("That ability is not available.");
         }
+        let turn = self.state.turn;
+        if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Within)
+            && activated.choice_id.as_deref() == Some("accident")
+            && !card.continuity_within_payment.as_ref().is_some_and(|payment| {
+                payment.turn == js::JsNumber(turn as f64)
+                    && payment.generation == js::JsNumber(card.entry_generation as f64)
+            })
+        {
+            if let Some(host) = card.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.character_service_ready(actor, host, "within-search")?
+                && self.payment_spendable(faction(&self.state, actor)?)?
+                    >= 2.0 + self.host_rotate_influence_cost(host)?
+                        + if activated.rotate { self.host_rotate_influence_cost(card)? } else { 0.0 }
+            {
+                // continuityPrompt "within-discount" resumes with structuredClone(arguments) of finishActivate.
+                return Err(EngineError::Unsupported("finishActivate: the Within discount prompt"));
+            }
+            let generation = card.entry_generation;
+            self.instance_mut(instance_id)?.continuity_within_payment =
+                Some(Box::new(crate::model::CardInstanceContinuityWithinPayment {
+                    turn: js::JsNumber(turn as f64),
+                    generation: js::JsNumber(generation as f64),
+                    use_host: false,
+                    host_id: None,
+                    host_generation: None,
+                }));
+        }
+        let Some(card) = self.state.instances.get(instance_id) else {
+            return rejected("That ability is not available.");
+        };
         if activated.policy_action.is_some() && self.action_banned(card, "activate:default")? {
             return rejected("That canceled ability cannot be repeated this turn.");
         }
         if super::activation_options::direct_host_activation(activated) {
             return self.finish_direct_host_participation(actor, instance_id, target_id);
         }
-        guard(
-            matches!(
-                self.continuity_kind(card)?,
-                Some(
-                    ContinuityCardPolicy::Within
-                        | ContinuityCardPolicy::Feast
-                        | ContinuityCardPolicy::Onslaught
-                        | ContinuityCardPolicy::SearchHome
-                        | ContinuityCardPolicy::Colony
-                )
-            ),
-            "finishActivate: a continuity card",
-        )?;
         if super::activation_options::reprogram_activation(activated)
             && self.reprogram_destination_pending(actor, instance_id, target_id, tension_destination)?
         {
@@ -3154,6 +3171,25 @@ fields
         if self.action_banned(card, &key)? {
             return rejected("That canceled ability cannot be repeated this turn.");
         }
+        let within = self.continuity_kind(card)? == Some(ContinuityCardPolicy::Within);
+        if within && activated.choice_id.as_deref() == Some("accident")
+            && let Some(payment) = card.continuity_within_payment.clone().filter(|payment| payment.use_host)
+        {
+            let host = payment.host_id.as_deref().and_then(|id| self.state.instances.get(id));
+            let ready = match host {
+                Some(host) => Some(js::JsNumber(host.entry_generation as f64)) == payment.host_generation
+                    && self.character_service_ready(actor, host, "within-search")?,
+                None => false,
+            };
+            let Some(host_id) = host.filter(|_| ready).map(|host| host.id.clone()) else {
+                return rejected("The host search payment changed.");
+            };
+            self.rotate_for_activation(&host_id, actor)?;
+            self.begin_card_action(&host_id, "within-search")?;
+        }
+        if within {
+            self.instance_mut(instance_id)?.continuity_within_payment = None;
+        }
         let action_id = self.begin_card_action(instance_id, &key)?;
         // ts: Engine.finishActivate, `action.factionAttackWardRace`
         if let Some(race) = activated.faction_attack_ward_race.as_ref().filter(|race| !race.is_empty())
@@ -3599,6 +3635,7 @@ fields
         strength: Option<&StrengthChoice>,
         tension_destination: Option<&str>,
     ) -> EngineResult<()> {
+        let within = self.continuity_kind(self.instance(instance_id)?)? == Some(ContinuityCardPolicy::Within);
         if super::activation_options::galen_storage_activation(activated) {
             return self.prompt_galen_store(actor, instance_id);
         }
@@ -3923,6 +3960,9 @@ fields
             }
             self.apply_ops(actor, instance_id, &ops, &targets)?;
         } else if !activated.ops.is_empty() || self.def(source)?.primary_type == CardType::Group {
+            if within && flag(activated.discard_self) {
+                self.remove_instance(instance_id, ZoneName::Discard)?;
+            }
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
         }
         // A Rising Power's support is applied by its own branch above, with the multi-side rule.
@@ -3955,7 +3995,7 @@ fields
         if let Some(entry) = kullenbrak_use {
             self.instance_mut(instance_id)?.activation_target_uses.get_or_insert_default().push(entry);
         }
-        if flag(activated.discard_self) {
+        if flag(activated.discard_self) && !within {
             self.remove_instance(instance_id, ZoneName::Discard)?;
         }
         Ok(())

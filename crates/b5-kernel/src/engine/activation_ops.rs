@@ -1423,6 +1423,111 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.agendaVictoryOperation
+    fn agenda_victory_operation(
+        &mut self, actor: &str, source_id: &str, kind: &str, targets: &[String],
+    ) -> EngineResult<()> {
+        if kind == "feast" {
+            let pairs = self.agenda_victory_feast_pairs()?;
+            let mut choices = Vec::new();
+            for (from, to) in &pairs {
+                let label = format!("{} declares war on {}",
+                    faction(&self.state, from)?.display_name, faction(&self.state, to)?.display_name);
+                choices.push(json!({"id": json!({"from": from, "to": to}).to_string(), "label": label}));
+            }
+            let ids: Vec<String> = choices.iter()
+                .filter_map(|choice| choice.get("id").and_then(Value::as_str).map(str::to_owned)).collect();
+            let parts = vec![json!(self.state.turn)];
+            let Some(answer) = self.continuity_rule_decision(actor, source_id, "feast-war", parts, choices, false)? else {
+                return Ok(());
+            };
+            let pair: Value = serde_json::from_str(&answer)
+                .map_err(|error| EngineError::Unrepresentable(format!("a Feast of Strife war: {error}")))?;
+            if !ids.contains(&answer) {
+                return rejected("The tension-five war changed.");
+            }
+            let from = pair.get("from").and_then(Value::as_str).unwrap_or_default().to_owned();
+            let to = pair.get("to").and_then(Value::as_str).unwrap_or_default().to_owned();
+            return self.declare_forced_war(&from, &to, source_id, actor);
+        }
+        if kind == "onslaught" {
+            return rejected("Onslaught initiates its ordinary conflict during the Conflict round.");
+        }
+        let target_id = targets.first().cloned().unwrap_or_default();
+        let source = self.instance(source_id)?;
+        if !self.agenda_victory_home_legal(actor, source, self.state.instances.get(&target_id))? {
+            return rejected("Choose a legal Homeworld and pay printed Military from this agenda's Chaos Tokens.");
+        }
+        let target = self.instance(&target_id)?;
+        let definition = self.def(target)?;
+        let military = self.reader().effective_printed_ability(target, &definition, crate::model::AbilityName::Military)?;
+        let paid = super::helpers::safe_integer(military, "a Search for Home payment")?;
+        let source = self.instance_mut(source_id)?;
+        source.chaos -= paid;
+        let transfer = super::control_transfer::ControlTransfer {
+            until_end_of_turn: false,
+            capture: Some(crate::model::WarOrEffect::Effect),
+            conflict: None,
+        };
+        self.transfer_control(&target_id, actor, &transfer)?;
+        if self.in_play(self.instance(&target_id)?) {
+            for mark in [crate::model::MarkName::Shadow, crate::model::MarkName::Vorlon] {
+                let total = self.mark_total(self.instance(&target_id)?, mark)?;
+                if !self.mark_compatible(faction(&self.state, actor)?, mark)? && total > 0.0 {
+                    let amount = super::helpers::safe_integer(total, "a purged mark total")?;
+                    let op = literal(json!({"op": "purgeMark", "mark": mark, "amount": amount, "upTo": true}))?;
+                    self.apply_ops(actor, source_id, &[op], std::slice::from_ref(&target_id))?;
+                }
+            }
+            let target = self.instance_mut(&target_id)?;
+            target.suppressed = true;
+            target.agenda_victory_home_capture_revision = target.location_control_revision.map(|revision| js::JsNumber(revision as f64));
+            let generation = target.entry_generation;
+            target.agenda_victory_home.get_or_insert_default().push(crate::model::CardInstanceAgendaVictoryHome {
+                actor: actor.to_owned(),
+                generation: js::JsNumber(generation as f64),
+                printed_military: js::JsNumber(military),
+            });
+        }
+        self.agenda_victory_home_allowances()
+    }
+
+    // ts: Engine.declareWar with the cause "forced" and the semantic {actor, origin: "voluntary"}
+    fn declare_forced_war(&mut self, from: &str, to: &str, source_id: &str, actor: &str) -> EngineResult<()> {
+        let ended: Vec<String> = self.state.relations.iter().filter(|relation| {
+            relation.kind == "free-trade" && self.reader().diplomatic_state_active(relation)
+                && relation.parties.iter().any(|seat| seat == from) && relation.parties.iter().any(|seat| seat == to)
+        }).map(|relation| relation.id.clone()).collect();
+        self.state.relations.retain(|relation| !ended.contains(&relation.id));
+        self.add_attributed_war(from, to, actor, source_id, actor.to_owned(),
+            crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
+        self.log("public", &format!("{} is at war with {} (forced).", self.name(from), self.name(to)), None)
+    }
+
+    // ts: Engine.politicsOperation, colony
+    fn politics_colony(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target = targets.first().and_then(|id| self.state.instances.get(id));
+        let legal = match target {
+            Some(target) => self.politics_colony_target(actor, self.instance(source_id)?, target)?,
+            None => false,
+        };
+        let Some(target) = target.filter(|_| legal) else {
+            return rejected("Choose another player's legal location.");
+        };
+        let (target_id, target_generation) = (target.id.clone(), target.entry_generation);
+        let generated = self.conflict_source(self.instance(source_id)?)?;
+        let partial: Map<String, Value> = literal(json!({
+            "origin": "agenda", "generatedSource": generated, "initiatorSeat": actor, "type": "diplomacy",
+            "cardInstanceId": null, "behaviorId": "conflict.telepath-colony", "status": "initiated", "faceDown": false,
+            "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false, "automaticOpposition": 0,
+        }))?;
+        let id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&id)?;
+        conflict.target_location_id = Some(target_id);
+        conflict.target_location_generation = Some(target_generation);
+        Ok(())
+    }
+
     // ts: Engine.reactionOperation, nexus
     fn continuity_nexus(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let target = targets.first().and_then(|id| self.state.instances.get(id));
@@ -1766,6 +1871,26 @@ impl Engine {
         targets: &[String],
     ) -> EngineResult<()> {
         let kind = op.get("kind").and_then(Value::as_str);
+        if matches!(kind, Some("feast" | "onslaught" | "search-home")) {
+            return self.agenda_victory_operation(actor, source_id, kind.unwrap_or_default(), targets);
+        }
+        if kind == Some("colony") {
+            return self.politics_colony(actor, source_id, targets);
+        }
+        if kind == Some("within") {
+            let key = self.context.current_source_action_id.as_ref().and_then(|current| {
+                self.state.source_actions.iter().flatten().find(|record| &record.id == current).map(|record| record.key.clone())
+            });
+            let behavior = self.behavior(self.instance(source_id)?)?;
+            let ability_one = behavior.as_deref().and_then(|behavior| behavior.aftermath.as_ref())
+                .and_then(|aftermath| aftermath.activated_choices.as_ref())
+                .and_then(|choices| choices.iter().find(|choice| {
+                    key.as_deref() == Some(format!("activate:{}", choice.choice_id.as_deref().unwrap_or("undefined")).as_str())
+                }))
+                .is_some_and(|choice| choice.choice_id.as_deref() == Some("ability-one"));
+            let mode = if ability_one { "ability-one" } else { "accident" };
+            return self.continuity_ordered_search(actor, source_id, mode, false);
+        }
         if kind == Some("nexus") {
             return self.continuity_nexus(actor, source_id, targets);
         }
