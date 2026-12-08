@@ -607,6 +607,9 @@ impl Engine {
         if !mercenary && self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
             collected.options.extend(self.inspection_declaration_options(actor)?);
         }
+        if !mercenary {
+            self.leaders_world_options(actor, &mut collected)?;
+        }
         collected.options.extend(self.ongoing_counter_actions(actor)?);
         collected.options.extend(self.martial_law_actions(actor)?);
         self.reaction_actions(actor, mercenary, &mut collected)?;
@@ -905,8 +908,7 @@ impl Engine {
             })?,
             "weaknessActions",
         )?;
-        self.late_conflict_machine_guard()?;
-        self.leaders_world_options_guard(actor)
+        self.late_conflict_machine_guard()
     }
 
     /// `lateConflictMachineActions`: only an initiated, unsacrificed Great Machine Diplomacy
@@ -935,44 +937,6 @@ impl Engine {
             guard(machine, "lateConflictMachineActions")?;
         }
         Ok(())
-    }
-
-    // ts: Engine.leadersWorldOptions
-    fn leaders_world_options_guard(&self, actor: &str) -> EngineResult<()> {
-        if self.state.phase != PhaseName::Action {
-            return Ok(());
-        }
-        guard(
-            self.any_live_behavior(|_, behavior| {
-                behavior
-                    .group
-                    .as_ref()
-                    .is_some_and(|g| g.leaders_world_hive.is_some())
-                    || behavior.character.as_ref().is_some_and(|c| {
-                        matches!(
-                            c.leaders_world_character
-                                .as_ref()
-                                .and_then(super::sponsor_costs::js_name)
-                                .as_deref(),
-                            Some("theo")
-                        ) || (super::sponsor_costs::js_name(&c.leaders_world_character).as_deref() == Some("kosh")
-                            && self.state.conflicts.iter().any(|conflict| {
-                                conflict.r#type == "diplomacy" && conflict.status == ConflictStateStatus::Initiated
-                            }))
-                    })
-            })?,
-            "leadersWorldOptions",
-        )?;
-        // leadersWorldBurnSponsorLegal and leadersWorldBurnSources need the Burn agenda.
-        let burn = self.any_behavior(|card, behavior| {
-            card.zone == ZoneName::Agenda
-                && card.controller_seat == actor
-                && behavior
-                    .agenda
-                    .as_ref()
-                    .is_some_and(|a| a.leaders_world_burn.is_some())
-        })?;
-        guard(burn, "leadersWorldOptions: Let the Galaxy Burn")
     }
 
     // ts: Engine.martialLawActions

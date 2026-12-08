@@ -340,6 +340,12 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.resolve_shadowwatch(actor, option);
         }
+        if ["leaders-burn-sponsor:", "leaders-burn-war:", "leaders-hive:", "leaders-kosh:", "leaders-theo:"]
+            .iter().any(|prefix| option.starts_with(prefix))
+        {
+            self.action_answer_preamble(actor, option)?;
+            return self.leaders_world_action(actor, option);
+        }
         if option.starts_with("martial-law:") {
             self.action_answer_preamble(actor, option)?;
             return self.resolve_martial_law(actor, option);

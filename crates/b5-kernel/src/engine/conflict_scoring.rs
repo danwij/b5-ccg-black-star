@@ -2288,7 +2288,9 @@ impl Engine {
             self.prompt(choice);
             return Ok(());
         }
-        self.leaders_world_roam_guard(id)?;
+        if self.leaders_world_prompt_roam(id)? {
+            return Ok(());
+        }
         self.open_aftermath(id)
     }
 
@@ -3329,22 +3331,6 @@ impl Engine {
             *self = checkpoint;
         }
         result
-    }
-
-    /// `leadersWorldPromptRoam`: only a roaming location of the winner prompts.
-    fn leaders_world_roam_guard(&self, id: &str) -> EngineResult<()> {
-        let conflict = self.conflict(id)?;
-        guard(
-            truthy(conflict.won)
-                && self.any_in_play(|card, behavior| {
-                    card.controller_seat == conflict.initiator_seat
-                        && behavior
-                            .location
-                            .as_ref()
-                            .is_some_and(|l| l.leaders_world_roam.is_some())
-                })?,
-            "leadersWorldPromptRoam",
-        )
     }
 
     // ts: Engine.openAftermath

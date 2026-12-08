@@ -388,10 +388,16 @@ impl Engine {
                     && action.preserved
                     && !action.canceled
             });
-            if source.neutralized && source.leaders_world_theo.is_some() {
-                return unsupported("leadersWorldTheoSustained");
-            }
-            if !source.rotated && !preserved || source.neutralized || !self.in_play(source) {
+            // ts: Engine.leadersWorldTheoSustained
+            let theo = source.neutralized && {
+                let record = self.state.source_actions.iter().flatten().find(|record| {
+                    record.source_id == source.id
+                        && record.generation == source.entry_generation
+                        && record.boost.as_ref().is_some_and(|boost| boost.id == ability.id)
+                });
+                self.reader().theo_action_neutralization_allowed(source, record.map(|record| record.id.as_str()))
+            };
+            if !source.rotated && !preserved || source.neutralized && !theo || !self.in_play(source) {
                 self.stop_sustained_ability(&id)?;
             }
         }

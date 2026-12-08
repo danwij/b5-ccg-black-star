@@ -1924,7 +1924,10 @@ impl Engine {
             self.state.banned_identity_keys.push(identity);
         }
         // A replaced location earns no burn counter; `moveZone` refuses a live burn source.
-        self.remove_instance(&target_id, ZoneName::Removed)?;
+        let replacing = self.context.leaders_world_replacing_location.replace(target_id.clone());
+        let removed = self.remove_instance(&target_id, ZoneName::Removed);
+        self.context.leaders_world_replacing_location = replacing;
+        removed?;
         self.enter_play_by(
             &replacement_id,
             ZoneName::Support,
