@@ -1724,6 +1724,9 @@ impl Engine {
         if flow == Some("ready-healing") {
             return self.finish_ready_healing(actor, pending, first);
         }
+        if flow == Some("event-conflict-order") {
+            return self.finish_event_conflict_order(actor, pending, first);
+        }
         if flow == Some("pressure-hand-discard") {
             return self.finish_pressure_hand_discard(actor, pending, first);
         }

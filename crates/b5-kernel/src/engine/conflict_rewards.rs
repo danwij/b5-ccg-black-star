@@ -4318,6 +4318,20 @@ impl Engine {
                 }
                 Ok(())
             }
+            // ts: Engine.applyOps, the reorderConflicts op
+            "reorderConflicts" => {
+                let order = self.instance(source_id)?.event_conflict_order.clone().unwrap_or_default();
+                self.validate_conflict_order(&order)?;
+                let id = format!("conflict-order-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                let turn = self.state.turn;
+                self.state.conflict_order_effects.get_or_insert_with(Vec::new).push(
+                    crate::model::ConflictOrderEffect { id: id.clone(), turn, conflict_ids: order },
+                );
+                self.record_benefit(json!({"kind": "conflictOrder", "seatId": actor, "amount": 1, "ruleEffectId": id}))?;
+                self.instance_mut(source_id)?.event_conflict_order = None;
+                Ok(())
+            }
             "spreadUnrestFromShadowInfluence" => {
                 let amount = safe_integer((self.play_shadow_influence(actor, self.instance(source_id)?)? / 10.0 + 0.5).floor(), "spread unrest")?;
                 let mut recipients = Vec::new();
