@@ -6,8 +6,7 @@ use super::{
     helpers::faction,
 };
 use crate::model::{
-    CardType, ConquestResponses, ConquestResponsesKind, ContingencyTrigger,
-    InfluenceLossResponsesEntries, WarOrEffect, ZoneName,
+    CardType, ConquestResponsesKind, WarOrEffect, ZoneName,
 };
 use serde_json::json;
 
@@ -164,50 +163,6 @@ impl Engine {
             }
         }
         Ok(false)
-    }
-
-    // ts: Engine.queueConquestResponse
-    pub(crate) fn queue_conquest_response(
-        &mut self, kind: ConquestResponsesKind, actor: &str, location: &str, conflict: Option<&str>,
-    ) -> EngineResult<()> {
-        let trigger = match kind {
-            ConquestResponsesKind::ConquerLocation => ContingencyTrigger::ConquerLocation,
-            ConquestResponsesKind::HostConquestThreat => ContingencyTrigger::HostConquestThreat,
-        };
-        let mut sources = Vec::new();
-        for source in self.state.instances.values() {
-            if !source.face_down || !self.in_play(source) || self.host_text_blanked(source)? {
-                continue;
-            }
-            let triggered = self.behavior(source)?
-                .is_some_and(|b| b.contingency.as_ref().is_some_and(|c| c.trigger == trigger));
-            let related = match kind {
-                ConquestResponsesKind::ConquerLocation => source.controller_seat == actor,
-                ConquestResponsesKind::HostConquestThreat => source.attached_to.as_deref() == Some(location),
-            };
-            if !triggered || !related {
-                continue;
-            }
-            if let Some(host) = source.attached_to.as_deref().and_then(|host| self.state.instances.get(host))
-                .filter(|host| self.in_play(host))
-            {
-                sources.push(InfluenceLossResponsesEntries {
-                    id: source.id.clone(), generation: source.entry_generation,
-                    host_id: host.id.clone(), host_generation: host.entry_generation,
-                });
-            }
-        }
-        if sources.is_empty() {
-            return Ok(());
-        }
-        let location_generation = self.instance(location)?.entry_generation;
-        let id = format!("conquest-{}", self.state.next_serial);
-        self.state.next_serial += 1;
-        self.state.conquest_responses.get_or_insert_default().push(ConquestResponses {
-            id, kind, actor: actor.to_owned(), location_id: location.to_owned(), location_generation,
-            conflict_id: conflict.map(str::to_owned), sources, revealed: Vec::new(),
-        });
-        Ok(())
     }
 
     // ts: Engine.notifyLocationCaptured
