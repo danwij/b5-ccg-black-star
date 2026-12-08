@@ -11,7 +11,7 @@ use super::{
 use crate::model::{
     ActWarOrRamming, AttackHistory, CardType, ContinuityCardPolicy, DirectedChangeRecord,
     EffectOp, MarkName, OngoingCardPolicy, Relations,
-    TurnRuleKind, ZoneName, js,
+    TurnRuleKind, VoluntaryOrMandatoryOrReversal, ZoneName, js,
 };
 use serde_json::{Value, json};
 
@@ -209,7 +209,7 @@ impl Engine {
     }
 
     // ts: Engine.previewTension
-    fn preview_tension(&self, key: &str, proposed: f64) -> EngineResult<f64> {
+    pub(super) fn preview_tension(&self, key: &str, proposed: f64) -> EngineResult<f64> {
         let before = self.state.tensions.get(key).copied().unwrap_or(2) as f64;
         let (origin, target) = key
             .split_once("->")
@@ -424,6 +424,19 @@ impl Engine {
     // ts: Engine.declareWar with the cause "self", and Engine.addRelation for a war
     /// `source_id` is the effect's source (ts: damageSourceId), which a civil war's unrest reads.
     pub(crate) fn declare_own_war(&mut self, from: &str, to: &str, source_id: &str) -> EngineResult<()> {
+        let responsible = self.monitored_responsible_actor(from, None);
+        self.declare_war_as(from, to, source_id, responsible, VoluntaryOrMandatoryOrReversal::Voluntary)
+    }
+
+    /// `actor` and `origin` are the `semantic` argument: who answers to a monitored agreement.
+    fn declare_war_as(
+        &mut self,
+        from: &str,
+        to: &str,
+        source_id: &str,
+        actor: String,
+        origin: VoluntaryOrMandatoryOrReversal,
+    ) -> EngineResult<()> {
         let parties = [from.to_owned(), to.to_owned()];
         let mut ended = Vec::new();
         for relation in &self.state.relations {
@@ -437,7 +450,7 @@ impl Engine {
         self.state
             .relations
             .retain(|relation| !ended.contains(&relation.id));
-        self.add_native_war(from, to, from, source_id)?;
+        self.add_attributed_war(from, to, from, source_id, actor, origin)?;
         let race = faction(&self.state, from)?.race.clone();
         if self.state.isa.exists
             && self.state.isa.members.iter().any(|seat| seat == from)
@@ -475,7 +488,8 @@ impl Engine {
                         && relation.parties.contains(from) && relation.parties.contains(to)
                 }).map(|relation| relation.id.clone()).collect::<Vec<_>>();
                 self.state.relations.retain(|relation| !free_trade.contains(&relation.id));
-                self.add_native_war(from, to, actor, "")?;
+                let responsible = self.monitored_responsible_actor(from, None);
+                self.add_attributed_war(from, to, actor, "", responsible, VoluntaryOrMandatoryOrReversal::Mandatory)?;
                 if let Some(war) = self.state.relations.last() {
                     created.push(war.id.clone());
                 }
@@ -503,6 +517,26 @@ impl Engine {
         });
     }
 
+    /// `addRelation` with the attribution `declareWar` sets around it, a nested civil war included.
+    fn add_attributed_war(
+        &mut self,
+        from: &str,
+        to: &str,
+        actor: &str,
+        source_id: &str,
+        responsible: String,
+        origin: VoluntaryOrMandatoryOrReversal,
+    ) -> EngineResult<()> {
+        let previous = self.context.monitored_war.replace(super::MonitoredWar {
+            actor: responsible,
+            origin,
+            declaring_seat: from.to_owned(),
+        });
+        let result = self.add_native_war(from, to, actor, source_id);
+        self.context.monitored_war = previous;
+        result
+    }
+
     // ts: Engine.addRelation, for a war
     fn add_native_war(&mut self, from: &str, to: &str, actor: &str, source_id: &str) -> EngineResult<()> {
         let parties = [from.to_owned(), to.to_owned()];
@@ -511,9 +545,8 @@ impl Engine {
                 && relation.parties.len() == parties.len()
                 && parties.iter().all(|seat| relation.parties.contains(seat))
         });
-        // ts: Engine.monitoredCheck of the war; its assessment is not translated.
-        if !at_war && self.state.monitored_deals.is_some() {
-            return unsupported("declareWar: a monitored agreement");
+        if !at_war {
+            self.monitored_war(from, to)?;
         }
         let race = faction(&self.state, from)?.race.clone();
         let other_race = faction(&self.state, to)?.race.clone();
@@ -565,16 +598,10 @@ impl Engine {
 
     pub(super) fn apply_popular_war(&mut self, actor: &str, source: &str) -> EngineResult<()> {
         let card = self.instance(source)?;
-        if !self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.war-by-popular-decree")
-            || self.state.monitored_deals.is_some()
-        {
-            return unsupported("politicalEvent: a monitored or distinct popular war");
-        }
-        let pair = card.political_event_choice.as_ref()
-            .ok_or(EngineError::Invariant("Popular War: missing pair"))?.pair.clone();
-        if !self.popular_war_pairs()?.contains(&pair) {
-            return rejected("That political pair is no longer legal.");
-        }
+        let Some(choice) = card.political_event_choice.as_ref() else {
+            return rejected("Choose political targets first.");
+        };
+        let pair = choice.pair.clone();
         let (from, to) = (pair.0.as_str(), pair.1.as_str());
         let target_race = self.political_race(faction(&self.state, to)?);
         let source_race = self.political_race(faction(&self.state, from)?);
@@ -592,7 +619,9 @@ impl Engine {
             }
         }
         next.state.relations.retain(|relation| !free_trade.contains(&relation.id));
-        next.declare_own_war(from, to, source)?;
+        let responsible = next.monitored_responsible_actor(actor, None);
+        let origin = next.effect_origin();
+        next.declare_war_as(from, to, source, responsible, origin)?;
         let seats: Vec<_> = active_factions(&next.state).map(|seat| {
             (seat.seat_id.clone(), next.political_race(seat))
         }).collect();

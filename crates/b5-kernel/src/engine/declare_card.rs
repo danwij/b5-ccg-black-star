@@ -3203,7 +3203,7 @@ impl Engine {
         if behavior.as_ref().is_some_and(|b| {
             b.copy_entry_kind == Some(BehaviorCopyEntryKind::Reverse)
         }) {
-            return unsupported("promptCopyEnhancementDestination");
+            return self.prompt_copy_enhancement_destination(actor, &conflict_id, target_id);
         }
         if spec.is_some_and(|s| {
             s.continuity_policy == Some(crate::model::ContinuityCardPolicy::ContestPresident)

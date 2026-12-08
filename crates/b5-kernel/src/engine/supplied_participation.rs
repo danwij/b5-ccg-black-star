@@ -213,10 +213,10 @@ impl Engine {
         if one_conflict && plans.len() != 1 {
             return rejected("Choose one conflict role.");
         }
-        guard(
-            plans.iter().any(|plan| text(plan, "role") == "oppose") && self.state.monitored_deals.is_some(),
-            "strengthParticipation: monitored opposition",
-        )?;
+        for plan in plans.iter().filter(|plan| text(plan, "role") == "oppose") {
+            let voluntary = crate::model::VoluntaryOrMandatoryOrReversal::Voluntary;
+            self.monitored_opposition(actor, text(plan, "conflictId"), voluntary)?;
+        }
         if (base != 0.0 || extra != 0.0)
             && let Some(error) = self.pay_influence(actor, base + extra)?
         {

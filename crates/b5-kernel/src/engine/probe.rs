@@ -24,6 +24,7 @@ use std::{borrow::Cow, error::Error, fmt};
 
 /// The TypeScript names of the methods [`call`] can run.
 pub const METHODS: &[&str] = &[
+    "abilityAftermathPreview",
     "abilityDevelopmentPreview",
     "abilityDevelopmentPreviewBoard",
     "action-lifetime.beginCardAction",
@@ -693,10 +694,10 @@ impl ProbeError {
 
     /// The message of a rejection, which a TypeScript `throw` with the same message matches.
     pub fn rejection(&self) -> Option<&str> {
-        if let Self::Engine(EngineError::Rejected(message)) = self {
-            Some(message)
-        } else {
-            None
+        match self {
+            Self::Engine(EngineError::Rejected(message)) => Some(message),
+            Self::Engine(error) => error.warning(),
+            Self::UnknownMethod(_) | Self::Argument { .. } | Self::Result(_) => None,
         }
     }
 }
@@ -2346,6 +2347,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let ids = engine.father_agendas(arguments.text(0)?, Some(arguments.card(1)?))?;
             json(ids.iter().map(|id| engine.instance(id)).collect::<Result<Vec<_>, _>>()?)
         }
+        "abilityAftermathPreview" => {
+            let preview = engine.ability_aftermath_preview(
+                arguments.text(0)?,
+                &*arguments.card_value(1)?,
+                &*arguments.conflict_value(2)?,
+            )?;
+            json(preview.unwrap_or_else(|| serde_json::json!({"$undefined": true})))
+        }
         "abilityDevelopmentPreview" => json(engine.leader_development_preview(
             arguments.text(0)?,
             arguments.card(1)?,
@@ -3335,7 +3344,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(arguments.error(args.len(), "expected 2 argument(s)"));
             }
             match arguments.text(1)? {
-                "postAttack" => json(engine.newton_post_attack_matches(arguments.card(0)?)?),
+                "postAttack" => json(engine.matches_post_attack(arguments.card(0)?)?),
                 "buildInfluence" => json(engine.corporate_connections_eligible(arguments.card(0)?)?),
                 _ => Err(arguments.error(1, "expected a translated contingency trigger")),
             }

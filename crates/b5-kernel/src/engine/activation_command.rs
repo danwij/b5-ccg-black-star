@@ -242,6 +242,8 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "restoreAppliedInfluence" && super::activation_options::yellow_journalism_restore(ability))
                 && !(matches!(name, "adjustTensionFromTargetRace" | "adjustUnrest")
                     && super::activation_options::nightwatch_tension(ability))
+                && !(name == "adjustTensionFromTargetRace" && super::ability_payment::ability_payment(ability).is_some())
+                && !(name == "isaAdmissionVote" && flag(ability.isa_admission))
                 && !(matches!(name, "adjustTension" | "adjustTensionBetweenFactions")
                     && super::activation_options::signed_tension(ability))
                 && !(name == "promoteTargetToInnerCircle" && super::activation_options::species_promotion(ability))
@@ -784,6 +786,9 @@ fields
                         && super::activation_options::yellow_journalism_restore(ability))
                     || (matches!(key.as_str(), "pickOwnTensionRace" | "signedDelta")
                         && super::activation_options::nightwatch_tension(ability))
+                    || (matches!(key.as_str(), "pickOwnTensionRace" | "rotateAbilityCost")
+                        && super::ability_payment::ability_payment(ability).is_some())
+                    || key == "isaAdmission"
                     || (matches!(key.as_str(), "targetChosenEffectRace" | "payTargetPrintedCost" | "payTargetPrintedCostWithoutDiscount")
                         && super::activation_options::government_opposition(ability))
                     || (matches!(key.as_str(), "requireFactionInfluenceReward" | "fixedRewardSupport")
@@ -1761,6 +1766,9 @@ fields
         }
         if super::activation_options::nightwatch_tension(activated) {
             return self.prompt_nightwatch_tension_race(actor, instance_id);
+        }
+        if super::ability_payment::ability_payment(activated).is_some() {
+            return self.activate_ability_payment(actor, instance_id, None, &[]);
         }
         if super::activation_options::watch_your_back(activated) {
             let target = target_id.ok_or(EngineError::Invariant("Watch Your Back: a restoration target"))?;

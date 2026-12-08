@@ -134,6 +134,11 @@ impl Engine {
     // ts: Engine.removeInstance
     /// Remove a card from play (or from wherever it is) into the discard pile or out of the game.
     pub(crate) fn remove_instance(&mut self, id: &str, zone: ZoneName) -> EngineResult<()> {
+        self.remove_instance_forcing(id, zone, false)
+    }
+
+    /// `force_major` also discards a major agenda.
+    pub(super) fn remove_instance_forcing(&mut self, id: &str, zone: ZoneName, force_major: bool) -> EngineResult<()> {
         if !self.effect_application_allows(id)? {
             return Ok(());
         }
@@ -142,11 +147,10 @@ impl Engine {
         if self.late_conflict_locked_president(card)? {
             return Ok(());
         }
-        if discard && card.zone == ZoneName::Agenda
+        if discard && !force_major && card.zone == ZoneName::Agenda
             && self.behavior(card)?.is_some_and(|behavior| behavior.agenda.as_ref().is_some_and(|agenda| agenda.major))
         {
-            // Major protection holds even when its text is blanked. A forced major removal
-            // has a different command route and cannot pass through this ordinary discard.
+            // Major protection holds even when its text is blanked.
             self.remember_character_controllers()?;
             return Ok(());
         }

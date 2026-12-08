@@ -1719,6 +1719,9 @@ impl Engine {
             }
             return self.continue_mass_carnage(source_id, 0);
         }
+        if kind == Some("compensation") {
+            return self.call_compensation_vote(source_id);
+        }
         if kind == Some("heavy") {
             let source = self.instance(source_id)?;
             if source.definition_id != "owner:627" {

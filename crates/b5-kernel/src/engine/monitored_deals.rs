@@ -3,8 +3,8 @@
 //! commands and the fulfillment menu, with the support evaluation, declaration preflight and
 //! declared-target and round-closing checks of milestone 17. The contract logic is in [`super::monitored_contracts`].
 //!
-//! Guarded, by name: an open vote round (its ballot facts), a voluntary action that would breach
-//! (the staged warning), confirming or cancelling a warning, and reversing a penalty.
+//! The warnings of a voluntary breach and the ballot facts are in [`super::monitored_warnings`].
+//! Reversing a penalty is not translated.
 
 use super::{
     Engine,
@@ -12,21 +12,17 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{active_factions, faction, literal},
     monitored_contracts::{
-        self as contracts, Action, ConflictFact, Contribution, Effect, EntryFact, Event, EventKind, Facts,
+        self as contracts, ConflictFact, Contribution, Effect, EntryFact, Event, EventKind, Facts,
         Reduction, wire,
     },
 };
 use crate::model::{
     CardInstance, Commitment, CommitmentRole, ConflictState, ConflictStateStatus, IdGeneration,
     MonitoredClause, MonitoredClock, MonitoredContext, MonitoredContextStatus, MonitoredContractStatus, MonitoredDealState, MonitoredSource, MonitoredFulfillment, MonitoredPenaltyEffects, MonitoredSeen, MonitoredSeenCommitments,
-    MonitoredSeenConflicts, PendingChoice, Status, VoluntaryOrMandatoryOrReversal, VoteRoundPhase,
+    MonitoredSeenConflicts, PendingChoice, Status, VoluntaryOrMandatoryOrReversal,
     js::JsRecord,
 };
-use serde_json::{Map, Value, json};
-
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
+use serde_json::{Value, json};
 
 fn rejected(message: &str) -> EngineError {
     EngineError::Rejected(message.to_owned())
@@ -53,7 +49,7 @@ fn commitment_key(conflict: &ConflictState, commitment: &Commitment) -> EngineRe
 
 impl Engine {
     // ts: Engine.monitoredClock
-    fn monitored_clock(&self) -> EngineResult<MonitoredClock> {
+    pub(super) fn monitored_clock(&self) -> EngineResult<MonitoredClock> {
         Ok(MonitoredClock {
             turn: self.state.turn,
             sequence: self.state.sequence,
@@ -126,8 +122,6 @@ impl Engine {
     }
 
     // ts: Engine.monitoredDealFacts
-    /// Without the ballots, which only validation, acceptance and fulfillment read: see
-    /// [`Self::monitored_ballot_guard`].
     pub(crate) fn monitored_deal_facts(&self) -> EngineResult<Facts> {
         let mut conflicts = Vec::new();
         for conflict in &self.state.conflicts {
@@ -160,29 +154,14 @@ impl Engine {
                 .collect(),
             entries: self.monitored_entry_facts()?,
             conflicts,
+            ballots: self.monitored_ballot_facts(self.state.pending.as_ref())?,
         })
     }
 
-    /// `monitoredBallotFacts` is empty without an open vote round and not translated with one.
-    fn monitored_ballot_guard(&self) -> EngineResult<()> {
-        if self.state.vote_round.as_ref().is_some_and(|round| {
-            !matches!(round.phase, VoteRoundPhase::Done | VoteRoundPhase::Passed)
-        }) {
-            return unsupported("monitoredBallotFacts");
-        }
-        Ok(())
-    }
-
-    /// The public authoring facts, including the empty ballot list outside an open vote.
+    /// The public authoring facts.
     pub(crate) fn monitored_authoring_facts(&self) -> EngineResult<Value> {
-        self.monitored_ballot_guard()?;
-        let mut facts = serde_json::to_value(self.monitored_deal_facts()?)
-            .map_err(|error| EngineError::Unrepresentable(format!("facts: {error}")))?;
-        facts
-            .as_object_mut()
-            .ok_or(EngineError::Invariant("facts did not serialize as an object"))?
-            .insert("ballots".to_owned(), Value::Array(Vec::new()));
-        Ok(facts)
+        serde_json::to_value(self.monitored_deal_facts()?)
+            .map_err(|error| EngineError::Unrepresentable(format!("facts: {error}")))
     }
 
     // ts: Engine.monitoredAcceptanceOpen
@@ -219,7 +198,7 @@ impl Engine {
     }
 
     // ts: Engine.monitoredApply
-    fn monitored_apply(&mut self, result: Reduction) -> EngineResult<()> {
+    pub(super) fn monitored_apply(&mut self, result: Reduction) -> EngineResult<()> {
         let Reduction { state, effects } = result;
         self.state.monitored_deals = Some(state);
         for effect in effects {
@@ -316,7 +295,7 @@ impl Engine {
     }
 
     // ts: Engine.monitoredObserve
-    fn monitored_observe(&mut self, event: Event) -> EngineResult<()> {
+    pub(super) fn monitored_observe(&mut self, event: Event) -> EngineResult<()> {
         if self.state.monitored_deals.is_none() {
             return Ok(());
         }
@@ -326,69 +305,6 @@ impl Engine {
         };
         let result = contracts::observe(deals, &event, &facts)?;
         self.monitored_apply(result)
-    }
-
-    /// `monitoredAssert`: a voluntary action that needs no confirmation passes; the staged
-    /// warning is not translated.
-    pub(crate) fn monitored_assert(&self, actor: &str, action: &Action) -> EngineResult<()> {
-        if self.context.command_checkpoint.is_none() || self.context.executing_command.is_none() {
-            return Ok(());
-        }
-        let Some(deals) = self.state.monitored_deals.as_ref().filter(|deals| {
-            deals.contracts.iter().any(|contract| {
-                contract.status == MonitoredContractStatus::Active && !contract.reversed
-            })
-        }) else {
-            return Ok(());
-        };
-        if contracts::assess(deals, actor, action, &self.monitored_deal_facts()?)?.is_empty() {
-            return Ok(());
-        }
-        unsupported("stageMonitoredWarning")
-    }
-
-    // ts: Engine.monitoredCheck
-    /// `intent` holds the native action's fields apart from `actor` and `origin`, which the
-    /// fingerprinted intent ID of a mandatory action also covers.
-    fn monitored_check(
-        &mut self,
-        actor: &str,
-        origin: VoluntaryOrMandatoryOrReversal,
-        action: &Action,
-        mut intent: Map<String, Value>,
-    ) -> EngineResult<()> {
-        match origin {
-            VoluntaryOrMandatoryOrReversal::Voluntary => {
-                return self.monitored_assert(actor, action);
-            }
-            VoluntaryOrMandatoryOrReversal::Reversal => return Ok(()),
-            VoluntaryOrMandatoryOrReversal::Mandatory => {}
-        }
-        let Some(deals) = self.state.monitored_deals.as_ref() else {
-            return Ok(());
-        };
-        let matches = contracts::assess(deals, actor, action, &self.monitored_deal_facts()?)?;
-        if matches.is_empty() {
-            return Ok(());
-        }
-        intent.insert("actor".to_owned(), Value::from(actor));
-        intent.insert("origin".to_owned(), Value::from("mandatory"));
-        let intent_id = contracts::fingerprint(&Value::Object(intent));
-        for (contract_id, clause_ids) in matches {
-            let event = Event {
-                id: format!("mandatory:{intent_id}:{contract_id}"),
-                at: self.monitored_clock()?,
-                kind: EventKind::ObjectiveInability {
-                    contract_id,
-                    seat: actor.to_owned(),
-                    clause_ids,
-                    reason: "A mandatory native effect made this occurrence impossible."
-                        .to_owned(),
-                },
-            };
-            self.monitored_observe(event)?;
-        }
-        Ok(())
     }
 
     // ts: Engine.primeMonitoredPublicState
@@ -543,22 +459,10 @@ impl Engine {
                     .map_or(VoluntaryOrMandatoryOrReversal::Mandatory, |cause| {
                         cause.origin
                     });
-                let mut intent = Map::new();
-                intent.insert("kind".to_owned(), Value::from("initiate-conflict"));
-                intent.insert(
-                    "actionFaction".to_owned(),
-                    Value::from(conflict.initiator_seat.as_str()),
-                );
-                intent.insert("type".to_owned(), Value::from(current.r#type.as_str()));
-                intent.insert(
-                    "targetSeats".to_owned(),
-                    Value::from(current.target_seats.clone()),
-                );
-                let action = Action::InitiateConflict {
-                    r#type: current.r#type.clone(),
-                    target_seats: current.target_seats.clone(),
-                };
-                self.monitored_check(&director, origin, &action, intent)?;
+                self.monitored_check(json!({
+                    "kind": "initiate-conflict", "actor": director, "actionFaction": conflict.initiator_seat,
+                    "origin": origin, "type": current.r#type, "targetSeats": current.target_seats,
+                }))?;
                 self.monitored_observe(native(
                     format!("initiated:{}", conflict.id),
                     EventKind::ConflictInitiated(current),
@@ -603,22 +507,11 @@ impl Engine {
                         .map_or(VoluntaryOrMandatoryOrReversal::Mandatory, |cause| {
                             cause.origin
                         });
-                    let mut intent = Map::new();
-                    intent.insert("kind".to_owned(), Value::from("oppose"));
-                    intent.insert(
-                        "actionFaction".to_owned(),
-                        Value::from(commitment.seat_id.as_str()),
-                    );
-                    intent.insert("physicalController".to_owned(), Value::from(controller));
-                    intent.insert("conflictId".to_owned(), Value::from(conflict.id.as_str()));
-                    intent.insert(
-                        "initiatorSeat".to_owned(),
-                        Value::from(conflict.initiator_seat.as_str()),
-                    );
-                    let action = Action::Oppose {
-                        initiator_seat: conflict.initiator_seat.clone(),
-                    };
-                    self.monitored_check(&actor, origin, &action, intent)?;
+                    self.monitored_check(json!({
+                        "kind": "oppose", "actor": actor, "actionFaction": commitment.seat_id,
+                        "physicalController": controller, "origin": origin, "conflictId": conflict.id,
+                        "initiatorSeat": conflict.initiator_seat,
+                    }))?;
                 }
                 self.monitored_observe(native(
                     format!("commit:{key}"),
@@ -794,19 +687,10 @@ impl Engine {
             let origin = cause.map_or(VoluntaryOrMandatoryOrReversal::Mandatory, |cause| {
                 cause.origin
             });
-            let mut intent = Map::new();
-            intent.insert("kind".to_owned(), Value::from("initiate-conflict"));
-            intent.insert(
-                "actionFaction".to_owned(),
-                Value::from(conflict.initiator_seat.as_str()),
-            );
-            intent.insert("type".to_owned(), Value::from(conflict.r#type.as_str()));
-            intent.insert("targetSeats".to_owned(), Value::from(targets.clone()));
-            let action = Action::InitiateConflict {
-                r#type: conflict.r#type.clone(),
-                target_seats: targets,
-            };
-            self.monitored_check(&director, origin, &action, intent)?;
+            self.monitored_check(json!({
+                "kind": "initiate-conflict", "actor": director, "actionFaction": conflict.initiator_seat,
+                "origin": origin, "type": conflict.r#type, "targetSeats": targets,
+            }))?;
         }
         Ok(())
     }
@@ -855,13 +739,10 @@ impl Engine {
             return Ok(());
         }
         let responsible = self.monitored_responsible_actor(actor, None);
-        self.monitored_assert(
-            &responsible,
-            &Action::InitiateConflict {
-                r#type: spec.conflict_type.clone(),
-                target_seats: targets,
-            },
-        )
+        self.monitored_assert(json!({
+            "kind": "initiate-conflict", "actor": responsible, "actionFaction": actor, "origin": "voluntary",
+            "type": spec.conflict_type, "targetSeats": targets,
+        }))
     }
 
     // ts: Engine.monitoredNativeCommand
@@ -875,8 +756,9 @@ impl Engine {
         let text = |key: &str| args.get(key).and_then(Value::as_str);
         let op = text("op");
         match op {
-            Some("confirm-breach" | "cancel-breach") => {
-                return unsupported("finishMonitoredWarning");
+            Some(op @ ("confirm-breach" | "cancel-breach")) => {
+                let flow = self.state.pending.as_ref().and_then(|pending| pending.flow()).map(str::to_owned);
+                return self.finish_monitored_warning(actor, text("key"), op == "confirm-breach", flow.as_deref());
             }
             Some("fulfill") => {
                 return self.perform_monitored_fulfillment(
@@ -894,7 +776,6 @@ impl Engine {
         if !active_factions(&self.state).any(|seat| seat.seat_id == actor) {
             return Err(rejected("Only an active monitored party may negotiate."));
         }
-        self.monitored_ballot_guard()?;
         let facts = self.monitored_deal_facts()?;
         let before = deals.contracts.len();
         let context_id = text("contextId");
@@ -969,7 +850,7 @@ impl Engine {
 
     // ts: Engine.monitoredFulfillmentChoices
     /// The native actions that would fulfill each of the chooser's due duties, as TypeScript's
-    /// `{ contractId, clauseId, actions }` rows. A vote duty offers none without an open ballot.
+    /// `{ contractId, clauseId, actions }` rows.
     pub(crate) fn monitored_fulfillment_choices(&self, actor: &str) -> EngineResult<Vec<Value>> {
         let Some(pending) = self
             .state
@@ -985,11 +866,10 @@ impl Engine {
         if self.state.monitored_breach.is_some() {
             return Ok(Vec::new());
         }
-        self.monitored_ballot_guard()?;
         let facts = self.monitored_deal_facts()?;
         let mut rows = Vec::new();
         for (contract, clause, progress) in contracts::active_clauses(deals, actor, &facts)? {
-            let actions = self.fulfilling_options(pending, clause, progress);
+            let actions = self.fulfilling_options(pending, clause, progress, &facts);
             if !actions.is_empty() {
                 rows.push(json!({
                     "contractId": contract.id,
@@ -1006,7 +886,31 @@ impl Engine {
         pending: &PendingChoice,
         clause: &MonitoredClause,
         progress: &crate::model::MonitoredClauseProgress,
+        facts: &Facts,
     ) -> Vec<Value> {
+        if let MonitoredClause::Vote(vote) = clause {
+            let unit = match pending.flow() {
+                Some("leaders-kosh-vote" | "vorlon-proxy-vote") => Some("vorlon"),
+                _ => {
+                    let index = pending.resume.get("index").and_then(Value::as_u64).unwrap_or(0);
+                    usize::try_from(index).ok()
+                        .and_then(|index| pending.resume.get("order").and_then(|order| order.get(index)))
+                        .and_then(Value::as_str)
+                }
+            };
+            if facts.ballots.first().is_none_or(|ballot| ballot.id != vote.ballot_id)
+                || !unit.is_some_and(|unit| vote.entitlement_ids.iter().any(|id| id == unit))
+            {
+                return Vec::new();
+            }
+            return pending.options.iter()
+                .filter(|option| {
+                    option.id == vote.option_id
+                        || option.id.strip_suffix(vote.option_id.as_str()).is_some_and(|rest| rest.ends_with('|'))
+                })
+                .map(|option| json!({"id": option.id, "label": option.label}))
+                .collect();
+        }
         if !matches!(
             clause,
             MonitoredClause::Support(_) | MonitoredClause::Commit(_)
@@ -1066,10 +970,10 @@ impl Engine {
             return Err(rejected("Choose a current native fulfillment action."));
         };
         let decision_id = pending.decision_id.clone();
-        // Only `support:` actions are offered while no ballot is open.
         let entry = action_id
             .strip_prefix("support:")
             .and_then(|rest| rest.split(':').next())
+            .or_else(|| action_id.split_once('|').map(|(id, _)| id))
             .and_then(|id| self.state.instances.get(id))
             .map(|entry| IdGeneration {
                 id: entry.id.clone(),
@@ -1092,8 +996,7 @@ impl Engine {
     }
 
     // ts: Engine.monitoredClosingAction
-    /// Closing the round breaches a due commitment the actor could still make. Offering it needs a
-    /// ready participant; the breach itself would stage a warning, which is not translated.
+    /// Closing the round breaches a due commitment the actor could still make.
     pub(crate) fn monitored_closing_action(&self) -> EngineResult<()> {
         let (Some(command), Some(deals)) = (
             self.context.executing_command.as_ref(),
@@ -1126,18 +1029,15 @@ impl Engine {
                     option.get("id").and_then(Value::as_str) == Some(offered.as_str())
                 })
             {
-                due.push((contract.id.clone(), commit.id.clone()));
+                due.push(json!({"contractId": contract.id, "clauseId": commit.id}));
             }
         }
         if due.is_empty() {
             return Ok(());
         }
-        self.monitored_assert(
-            actor,
-            &Action::CloseActionRound {
-                unfulfilled_duties: due,
-            },
-        )
+        self.monitored_assert(json!({
+            "kind": "close-action-round", "actor": actor, "origin": "voluntary", "unfulfilledDuties": due,
+        }))
     }
 }
 

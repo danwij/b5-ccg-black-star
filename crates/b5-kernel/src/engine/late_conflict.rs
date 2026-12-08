@@ -415,7 +415,7 @@ impl Engine {
     }
 
     // ts: Engine.lateConflictConverted
-    fn late_conflict_converted(&self, kind: ConflictBehaviorLateConflictKind) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn late_conflict_converted(&self, kind: ConflictBehaviorLateConflictKind) -> EngineResult<Vec<&CardInstance>> {
         let mut out = Vec::new();
         for card in self.state.instances.values() {
             if self.in_play(card)

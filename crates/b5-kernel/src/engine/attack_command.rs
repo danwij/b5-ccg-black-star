@@ -25,7 +25,7 @@ use crate::model::{
     ContinuityCardPolicy, ForeignCharacterActionKind, NativeCharacterActionKind, OngoingCardPolicy,
     SevereOrNormal,
     IdGeneration, SpecialAttackSpecRetaliation, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
-    MarkName, PendingChoice,
+    MarkName, PendingChoice, PremonitionReplaysResumeStackType,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
@@ -169,17 +169,6 @@ impl Engine {
         Ok(false)
     }
 
-    /// A face-down attached card, which a contingency trigger might reveal.
-    fn face_down_contingency(&self) -> bool {
-        self.state.instances.values().any(|card| {
-            card.face_down
-                && card
-                    .attached_to
-                    .as_deref()
-                    .is_some_and(|host| !host.is_empty())
-        })
-    }
-
     // ts: Engine.ongoingConsent, for an attack
     /// Only a protected Exodus fleet or Galen's ship of another seat asks for consent, which is
     /// not translated.
@@ -320,26 +309,18 @@ impl Engine {
             return rejected("That attack is not legal.");
         }
         let responsible = self.monitored_responsible_actor(actor, Some(attacker));
-        self.monitored_assert(
-            &responsible,
-            &super::monitored_contracts::Action::Attack {
-                fleet_target: self.def(target)?.primary_type == CardType::Fleet,
-                target_controller: target.controller_seat.clone(),
-            },
-        )?;
-        // `ensureMasterPermission`
-        if let Some(conflict) = conflict
-            && !self.citizen_permission(attacker)?
-        {
-            guard(
-                !self
-                    .continuity_sources(ContinuityCardPolicy::MasterManipulation, true)?
-                    .is_empty()
-                    || !self.participation_text_allows(attacker, conflict, false)?,
-                "ensureMasterPermission",
-            )?;
+        let target_type = if self.def(target)?.primary_type == CardType::Fleet { "fleet" } else { "character" };
+        self.monitored_assert(json!({
+            "kind": "attack", "actor": responsible, "actionFaction": actor,
+            "physicalController": attacker.controller_seat, "origin": "voluntary", "targetType": target_type,
+            "targetController": target.controller_seat,
+            "target": {"id": target.id, "generation": target.entry_generation},
+        }))?;
+        let conflict_id = conflict.map(|conflict| conflict.id.clone());
+        if let Some(conflict_id) = conflict_id.as_deref() {
+            self.ensure_master_permission(actor, &attack.attacker, conflict_id, false)?;
         }
-        if let Some(conflict_id) = conflict.map(|conflict| conflict.id.clone())
+        if let Some(conflict_id) = conflict_id
             && self.request_media_permission(actor, &attack.attacker, &conflict_id, option, "attack")?
         {
             return Ok(());
@@ -458,16 +439,6 @@ impl Engine {
             source
         };
         let target = self.attack_card(&attack.target)?;
-        // `ongoingParticipationFee`
-        if index.is_some() {
-            for card in self.state.instances.values() {
-                guard(
-                    self.in_play(card)
-                        && self.ongoing_kind(card)? == Some(OngoingCardPolicy::Irrelevant),
-                    "ongoingIrrelevantFee",
-                )?;
-            }
-        }
         let target_controller = target.controller_seat.clone();
         // ts: Engine.noteTrapAttack, before rotation or damage
         if attacker_type == CardType::Fleet && target_type == CardType::Fleet {
@@ -499,7 +470,10 @@ impl Engine {
         if attack.outside() && attacker_type == CardType::Fleet && target_type == CardType::Fleet {
             self.raise_led_fleet_tension(attack)?;
         }
-        // The event that starts a joint attack has already rotated both fleets.
+        if let Some(index) = index {
+            self.pay_attack_fee(&attack.attacker, index)?;
+        }
+        // The event that starts a joint attack has already rotated its attackers.
         if !self.coordinated_registration(
             self.attack_card(&attack.attacker)?,
             self.attack_card(&attack.target)?,
@@ -571,7 +545,7 @@ impl Engine {
             self.attack_card_mut(&id)?.face_down = false;
         }
         self.reconcile_fleet_attack_marks()?;
-        let action = self.begin_card_action(&attack.attacker, "attack")?;
+        let action = self.attack_action(actor, &attack.attacker)?;
         // The combat conversions this attack uses last for the turn.
         let attacker = self.attack_card(&attack.attacker)?;
         let target = self.attack_card(&attack.target)?;
@@ -616,20 +590,34 @@ impl Engine {
                     crate::model::SupportOrOppose::Support,
                 )?;
             let side = if skirmish { conflict.initiator_seat.clone() } else { controller.clone() };
-            let commitment = record(
-                "an attack commitment",
-                json!({
-                    "instanceId": attack.attacker,
-                    "seatId": controller,
-                    "sideSeat": side,
-                    "role": "attack",
-                    "sourceAbility": text(source)?,
-                    "asAbility": text(ability)?,
-                }),
-            )?;
-            self.conflict_at_mut(index)?.commitments.push(commitment);
-            self.apply_participation_entry(index, &attack.attacker, true, Some(CommitmentRole::Attack))?;
-            self.join_fleet_leaders(index, &attack.attacker)?;
+            let mut commitment = json!({
+                "instanceId": attack.attacker,
+                "seatId": controller,
+                "sideSeat": side,
+                "role": "attack",
+                "sourceAbility": text(source)?,
+                "asAbility": text(ability)?,
+            });
+            let pair = self.not_alone_attack();
+            if pair && let Some(fields) = commitment.as_object_mut() {
+                let generation = self.attack_card(&attack.attacker)?.entry_generation;
+                fields.insert("entryGeneration".to_owned(), json!(generation));
+                fields.insert("cardActionId".to_owned(), json!(action));
+            }
+            // Both of Not Alone's attacks in one conflict are one participation.
+            let joined = pair && prior.iter().any(|entry| {
+                entry.instance_id == attack.attacker
+                    && entry.card_action_id.as_ref() == Some(&action)
+                    && entry.role == CommitmentRole::Attack
+            });
+            if !joined {
+                self.conflict_at_mut(index)?.commitments.push(record("an attack commitment", commitment)?);
+                self.apply_participation_entry(index, &attack.attacker, true, Some(CommitmentRole::Attack))?;
+                self.join_fleet_leaders(index, &attack.attacker)?;
+            }
+            if pair {
+                self.record_not_alone_entry(actor, &attack.attacker, index, prior.len())?;
+            }
         }
         let attacker = self.attack_card(&attack.attacker)?;
         if attacker.neutralized {
@@ -1457,6 +1445,13 @@ impl Engine {
                 .special_attack_spec(attacker, granted)?
                 .and_then(|spec| spec.discard_after_attack),
         };
+        if !attack.outside()
+            && self.not_alone_attack()
+            && let Some(fields) = context.as_object_mut()
+        {
+            fields.insert("attackAbility".to_owned(), text(ability)?);
+            fields.insert("sourceAbility".to_owned(), text(source)?);
+        }
         if attack.outside()
             && let Some(fields) = context.as_object_mut()
         {
@@ -1707,32 +1702,14 @@ impl Engine {
         self.state.attack_context = Some(context);
         self.apply_deferred_attacker_mark()?;
         self.apply_deferred_attacker_discard()?;
-        // `anyContingencyMatches` for `postAttack`
-        guard(
-            self.face_down_contingency(),
-            "anyContingencyMatches: postAttack",
-        )?;
+        if self.any_post_attack_response()? {
+            self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)?;
+            return self.open_post_attack_responses();
+        }
         self.state.attack_context = None;
         self.check_neutralization(&attack.attacker)?;
-        // `promptSquadronTransferIfNeeded`
-        if self.state.pending.is_none() {
-            for id in [&attack.target, &attack.attacker] {
-                let fleet = self.attack_card(id)?;
-                if !fleet.neutralized || self.def(fleet)?.primary_type != CardType::Fleet {
-                    continue;
-                }
-                for card in self.state.instances.values() {
-                    guard(
-                        card.attached_to.as_deref() == Some(id.as_str())
-                            && self.behavior(card)?.is_some_and(|b| {
-                                b.enhancement
-                                    .as_ref()
-                                    .is_some_and(|e| e.squadron == Some(true))
-                            }),
-                        "promptSquadronTransferIfNeeded",
-                    )?;
-                }
-            }
+        if self.prompt_squadron_transfer(&attack.target)? || self.prompt_squadron_transfer(&attack.attacker)? {
+            return self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction);
         }
         self.after_action(actor, true)
     }
@@ -2660,6 +2637,7 @@ impl Engine {
                 recipient.entry_generation,
                 recipient.normal_damage,
             );
+            self.record_joint_damage(&id, after - before)?;
             if proposal.attack == Some(true)
                 && proposal.was_attacked
                 && let Some(history) = self

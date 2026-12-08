@@ -692,7 +692,15 @@ impl Engine {
             return Ok(());
         }
         if oppose && amount > 0 && self.state.monitored_deals.is_some() {
-            return Err(EngineError::Unsupported("monitoredOpposition"));
+            let voluntary = self.context.current_source_action_id.is_some()
+                || self.state.phase == crate::model::PhaseName::Action
+                    && self.behavior(self.instance(source_id)?)?.is_some_and(|behavior| behavior.event.is_some());
+            let origin = if voluntary {
+                crate::model::VoluntaryOrMandatoryOrReversal::Voluntary
+            } else {
+                crate::model::VoluntaryOrMandatoryOrReversal::Mandatory
+            };
+            self.monitored_opposition(actor, &conflict_id, origin)?;
         }
         let source = self.instance(source_id)?;
         let legacy = self.continuity_kind(source)?

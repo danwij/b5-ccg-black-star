@@ -1697,6 +1697,11 @@ impl Engine {
         if flow == Some("monitored-psi") {
             return self.finish_monitored_psi(actor, first, pending);
         }
+        if flow == Some("monitored-breach") {
+            let key = pending.resume.get("key").and_then(Value::as_str);
+            self.finish_monitored_warning(actor, key, first == "confirm", flow)?;
+            return if first == "cancel" { Err(EngineError::Settled) } else { Ok(()) };
+        }
         if flow == Some("monitored-deal-start") {
             return self.finish_monitored_opening(actor, first, pending);
         }
@@ -1747,6 +1752,9 @@ impl Engine {
         }
         if flow == Some("pressure-hand-discard") {
             return self.finish_pressure_hand_discard(actor, pending, first);
+        }
+        if flow == Some("transfer-squadrons") {
+            return self.finish_transfer_squadrons(actor, first);
         }
         if flow == Some("group-effect-race") {
             return self.finish_group_effect_race(actor, first, pending);
@@ -1851,6 +1859,7 @@ impl Engine {
                     | "vote"
                     | "council-vote-order"
                     | "leaders-kosh-vote"
+                    | "vorlon-proxy-vote"
                     | "league-support-vote"
                     | "leaders-backroom"
                     | "council-discard"
@@ -1893,6 +1902,8 @@ impl Engine {
                     | "location-conflict-target"
                     | "fleet-conflict-target"
                     | "any-in-play-conflict-target"
+                    | "copy-enhancement-destination"
+                    | "activate-ability-payment"
                     | "race-conflict-target"
                     | "bluff-target"
                     | "war-target"
@@ -2093,6 +2104,9 @@ impl Engine {
         }
         if flow == Some("leaders-kosh-vote") {
             return self.answer_kosh_council_vote(actor,pending,option_ids);
+        }
+        if flow == Some("vorlon-proxy-vote") {
+            return self.answer_proxy_council_vote(actor, pending, first);
         }
         if flow == Some("league-support-vote") {
             return self.answer_league_support_vote(actor, option_ids);
@@ -2421,6 +2435,9 @@ impl Engine {
             && self.nightwatch_tension_pending(pending)?
         {
             return self.answer_nightwatch_tension(actor, &option, pending);
+        }
+        if self.ability_payment_pending(pending)? {
+            return self.answer_ability_payment(actor, &option, pending);
         }
         if flow == Some("flagship-transfer") {
             return self.finish_flagship_transfer(actor, &option, pending);
@@ -2878,6 +2895,9 @@ impl Engine {
         ) = flow
         {
             return self.finish_target_answer(actor, flow, &option, pending);
+        }
+        if flow == Some("copy-enhancement-destination") {
+            return self.finish_copy_enhancement_destination(actor, &option, pending);
         }
         if flow == Some("race-conflict-target") {
             return self.finish_race_conflict_target(actor, &option, pending);

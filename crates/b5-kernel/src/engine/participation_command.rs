@@ -12,7 +12,7 @@ use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{faction, literal, safe_integer},
-    monitored_contracts::{Action, wire},
+    monitored_contracts::wire,
     participation::{
         Chosen, ability_named, ability_text, conflict_part, printed_conflict, role_text,
     },
@@ -151,15 +151,14 @@ impl Engine {
         let card = card.clone();
         if role == SupportOrOppose::Oppose {
             let responsible = self.monitored_responsible_actor(actor, Some(&card));
-            self.monitored_assert(
-                &responsible,
-                &Action::Oppose {
-                    initiator_seat: conflict.initiator_seat.clone(),
-                },
-            )?;
+            self.monitored_assert(json!({
+                "kind": "oppose", "actor": responsible, "actionFaction": actor,
+                "physicalController": card.controller_seat, "origin": "voluntary",
+                "conflictId": conflict.id, "initiatorSeat": conflict.initiator_seat,
+            }))?;
         }
-        // `ensureMasterPermission`: without a Master Manipulation source, which `canParticipate`
-        // refused, its strict check is the one that just passed.
+        self.ensure_master_permission(actor, &id, &conflict.id, false)?;
+        let card = self.instance(&id)?.clone();
         if self.request_media_permission(actor, &id, &conflict.id, option, "participate")? {
             return Ok(());
         }
@@ -232,11 +231,6 @@ impl Engine {
                                 == Some(crate::model::AftermathBehaviorRecoveryConstraint::Futility),
                         "Holo-Demons: Futility participation cost",
                     )?;
-                    guard(
-                        self.state.vorlon_influence > 0 && self.in_play(source)
-                            && self.ongoing_kind(source)? == Some(crate::model::OngoingCardPolicy::Irrelevant),
-                        "Holo-Demons: ongoing participation fee",
-                    )?;
                 }
             }
             for modifier in &demons {
@@ -274,6 +268,12 @@ impl Engine {
                     unpaid.push(modifier.id.clone());
                 }
             }
+        }
+        let fee = self.ongoing_participation_fee(&card, &conflict)?;
+        if fee != 0.0
+            && let Some(error) = self.pay_influence(&card.controller_seat, fee)?
+        {
+            return rejected(&error);
         }
         if ability.half && self.snapshot_half_psi(&card.id, ability.counts_as)? {
             ability = Chosen { highest: false,

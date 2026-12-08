@@ -103,6 +103,7 @@ mod father_search;
 mod control_previews;
 mod immediate_declarations;
 mod extra_conflict;
+mod not_alone;
 mod paid_cycle;
 mod racial_choice;
 mod drakh_activations;
@@ -113,7 +114,9 @@ mod council_outcomes;
 mod deck_order_inspection;
 mod blind_discard;
 mod conflict_benefits;
+mod ability_payment;
 mod coordinated_fire;
+mod copy_conflict;
 mod coordinated_previews;
 mod final_temporal;
 mod inspected_hand_entry;
@@ -132,6 +135,7 @@ mod minor_action_probes;
 mod minor_actions;
 pub(crate) mod monitored_contracts;
 mod monitored_deals;
+mod monitored_warnings;
 mod ongoing_cards;
 mod reward_rules;
 mod borrow_discard;
@@ -156,6 +160,7 @@ mod play_fees;
 mod play_negation;
 mod play_rotation;
 mod tactical_events;
+mod post_attack;
 mod post_dispatch;
 mod promotion;
 mod projection;
@@ -384,10 +389,14 @@ pub(crate) struct CommandContext {
     pub(super) recording_conflict_discard: bool,
     /// ts: the `expendableEntry` argument of `Engine.enterPlay`.
     pub(crate) expendable_entry: bool,
+    /// ts: Engine.masterStrict: Master Manipulation gives no permission that is not paid yet.
+    pub(crate) master_strict: bool,
     /// ts: Engine.conditionalEffectActor: the actor of the ops being applied.
     pub(crate) conditional_effect_actor: Option<String>,
     /// ts: Engine.aftermathPlayContextId: the aftermath play whose ops are being applied.
     pub(crate) aftermath_play_context_id: Option<String>,
+    /// ts: Engine.monitoredWarAttribution: who answers for the war being declared.
+    pub(crate) monitored_war: Option<MonitoredWar>,
     /// ts: Engine.currentSourceActionId: the card action whose ops are being applied.
     pub(crate) current_source_action_id: Option<String>,
     /// ts: Engine.leadersWorldReplacingLocation: a replaced Homeworld leaves without feeding Burn.
@@ -431,6 +440,14 @@ pub(crate) struct NativeCharacterActor {
     pub(crate) id: String,
     pub(crate) generation: i64,
     pub(crate) kind: crate::model::NativeCharacterActionKind,
+}
+
+/// ts: Engine.monitoredWarAttribution.
+#[derive(Debug, Clone)]
+pub(crate) struct MonitoredWar {
+    pub(crate) actor: String,
+    pub(crate) origin: crate::model::VoluntaryOrMandatoryOrReversal,
+    pub(crate) declaring_seat: String,
 }
 
 /// ts: CharacterPaymentContext (final-payments.ts).

@@ -344,7 +344,7 @@ impl Engine {
             Ok(Err(error)) => self.fail(backup, command, &error.code, &error.message),
             Err(EngineError::Rejected(message)) => self.fail(backup, command, "illegal", &message),
             // The control-flow exceptions: the scopes the throw left unwind, and `success()` runs.
-            Err(EngineError::Paused | EngineError::Settled) => {
+            Err(error @ (EngineError::Paused | EngineError::Settled | EngineError::Warned(_))) => {
                 let context = std::mem::take(&mut self.context);
                 self.context = super::CommandContext {
                     executing_command: context.executing_command,
@@ -355,7 +355,15 @@ impl Engine {
                     crossed_deck: context.crossed_deck,
                     ..super::CommandContext::default()
                 };
-                self.succeed(command)
+                let staged = if let EngineError::Warned(warning) = &error {
+                    self.context.replaying_command = context.replaying_command;
+                    let staged = self.stage_monitored_warning(warning);
+                    self.context.replaying_command = None;
+                    staged
+                } else {
+                    Ok(())
+                };
+                staged.and_then(|()| self.succeed(command))
             }
             Err(error) if foreign_sponsor_unrest_started => {
                 *self.state = backup;
@@ -470,7 +478,7 @@ impl Engine {
         });
         if let Some(checkpoint) = recovery_checkpoint.or(schism_checkpoint).or(resolution_checkpoint)
             && outcome.as_ref().is_err_and(|error| {
-                !matches!(error, EngineError::Rejected(_) | EngineError::Paused | EngineError::Settled)
+                !matches!(error, EngineError::Rejected(_) | EngineError::Paused | EngineError::Settled | EngineError::Warned(_))
             })
         {
             *self = checkpoint;

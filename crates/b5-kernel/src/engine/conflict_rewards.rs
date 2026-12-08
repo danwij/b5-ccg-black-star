@@ -1179,7 +1179,9 @@ impl Engine {
 
     /// The part of `applyConflictCardRewards` that reads the printed card's behavior.
     fn printed_reward(&mut self, id: &str, card_id: &str) -> EngineResult<()> {
-        guard(self.printed_conflict_is_copy(id)?, "copyConflictReward")?;
+        if self.copy_conflict_reward(id)? {
+            return Ok(());
+        }
         let Some(card) = self.state.instances.get(card_id) else {
             return Ok(());
         };
@@ -1244,16 +1246,6 @@ impl Engine {
             *self = checkpoint;
         }
         result
-    }
-
-    fn printed_conflict_is_copy(&self, id: &str) -> EngineResult<bool> {
-        let conflict = self.conflict(id)?;
-        Ok(get_behavior(Some(&conflict.behavior_id))?
-            .as_ref()
-            .and_then(|b| b.copy_entry_kind.as_ref())
-            .is_some_and(|kind| {
-                serde_json::to_value(kind).is_ok_and(|kind| kind == "reverse" || kind == "agenda")
-            }))
     }
 
     #[expect(
@@ -1872,6 +1864,10 @@ impl Engine {
                 self.apply_tactical_event(actor, source_id, tactical.kind)?;
                 continue;
             }
+            if op.op() == "notAlone" {
+                self.begin_not_alone(actor, source_id)?;
+                continue;
+            }
             if op.op() == "playerVoteTakeOutsideIntoHand" {
                 self.open_secrets_of_success_vote(actor, source_id, targets)?;
                 return self.record_babylon_milestone();
@@ -2264,6 +2260,7 @@ impl Engine {
                             || kind == "protectFleetLeader"
                             || kind == "inspectHandForEntry"
                             || kind == "councilVote"
+                            || kind == "isaAdmissionVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
                             || kind == "raceDrink"
@@ -2475,6 +2472,14 @@ impl Engine {
             if op.op() == "transferInfluenceFromTarget"
                 && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
             {
+                continue;
+            }
+            if op.op() == "isaAdmissionVote" {
+                if !self.isa_admission_allowed(actor, self.instance(source_id)?)? {
+                    return Err(EngineError::Rejected("This faction cannot apply for ISA membership.".to_owned()));
+                }
+                let spec = json!({"pass": [{"kind": "isaAdmission", "seat": actor}], "fail": []});
+                self.open_named_council_vote(actor, source_id, &spec, &[])?;
                 continue;
             }
             if op.op() == "councilVote" {
@@ -4042,12 +4047,15 @@ impl Engine {
             }
             "adjustTensionFromTargetRace" => {
                 let delta = amount()?;
-                guard(!matches!(delta, -2.0 | 2.0) || !self.behavior(self.instance(source_id)?)?
-                    .is_some_and(|behavior| behavior.id == "group.nightwatch-enforcers"), "adjustTensionFromTargetRace")?;
-                let from = faction(&self.state, actor)?.race.clone();
+                let from = faction(&self.state, &self.target_seat(&borrowed(targets), actor))?;
                 let destination = targets.iter().find_map(|value| value.strip_prefix("race:"))
+                    .filter(|race| !race.is_empty())
                     .ok_or_else(|| EngineError::Rejected("Choose a destination race.".to_owned()))?;
-                let key = super::sponsor_costs::tension_key(&from, destination);
+                let same_race = self.state.factions.iter()
+                    .any(|seat| seat.faction_id == destination && seat.race == from.race);
+                let key = super::sponsor_costs::tension_key(
+                    if same_race { &from.faction_id } else { &from.race }, destination,
+                );
                 let before = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
                 self.set_tension(&key, before + delta, None)?;
                 let after = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
