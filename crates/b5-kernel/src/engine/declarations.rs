@@ -2307,6 +2307,7 @@ impl Engine {
                     | "activated-conflict-strength"
                     | "activate-group-support-side"
                     | "activated-paid-healing"
+                    | "initiate-conflict-extra"
                     | "activate-own-tension-race"
                     | "signed-delta"
                     | "free-draw-count"
@@ -2962,6 +2963,14 @@ impl Engine {
                 return self.answer_event_signed_amount(actor, pending, &option);
             }
             return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", flow.unwrap_or("none")));
+        }
+        if flow == Some("initiate-conflict-extra") {
+            let instance = match pending.resume.get("instanceId") {
+                Some(Value::String(id)) => id.clone(),
+                Some(other) => other.to_string(),
+                None => "undefined".to_owned(),
+            };
+            return self.finish_initiate_conflict_extra(actor, &instance, &option);
         }
         if flow == Some("activated-paid-healing") {
             return self.finish_paid_healing(actor, &option, pending);

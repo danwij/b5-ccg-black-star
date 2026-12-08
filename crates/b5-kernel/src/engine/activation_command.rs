@@ -478,10 +478,9 @@ impl Engine {
         if behavior.character.as_ref().is_some_and(|c| flag(c.initiate_hand_conflict_extra)) {
             return self.begin_extra_hand_conflict(actor, instance_id);
         }
-        guard(
-            behavior.character.as_ref().is_some_and(|c| c.initiate_conflict_extra.is_some()),
-            "beginActivate: beginInitiateConflictExtra",
-        )?;
+        if behavior.character.as_ref().is_some_and(|c| flag(c.initiate_conflict_extra)) {
+            return self.begin_initiate_conflict_extra(actor, instance_id);
+        }
         if check.is_some_and(|initial| initial.policy_action.is_some()) && self.action_banned(card, "activate:default")? {
             return rejected("That canceled ability cannot be repeated this turn.");
         }
@@ -2320,6 +2319,111 @@ fields
         self.finish_activate_with_destination(
             actor, instance_id, target_id, activated, variable_amount, strength, named_payer, None,
         )
+    }
+
+    /// The conflict cards Sheridan Reborn may initiate.
+    fn extra_conflict_cards(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let mut out = Vec::new();
+        for card in self.agenda_round_conflict_cards(actor)? {
+            if self.behavior(card)?.is_some_and(|behavior| behavior.conflict.is_some()) {
+                out.push(card.id.clone());
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.beginInitiateConflictExtra
+    fn begin_initiate_conflict_extra(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
+        if !self.state.instances.get(instance_id).is_some_and(|card| card.controller_seat == actor) {
+            return rejected("That ability is not available.");
+        }
+        let conflicts = self.extra_conflict_cards(actor)?;
+        if conflicts.is_empty() {
+            return rejected("Sheridan Reborn needs a conflict card in hand.");
+        }
+        let prior = self.state.action_ordinal.get(actor).copied().unwrap_or(0);
+        if self.payment_spendable(faction(&self.state, actor)?)? < (3 * prior) as f64 {
+            return rejected("Not enough influence for the additional conflict.");
+        }
+        if let [only] = conflicts.as_slice() {
+            return self.finish_initiate_conflict_extra(actor, instance_id, only);
+        }
+        let mut options = Vec::new();
+        for id in &conflicts {
+            options.push(json!({"id": id, "label": self.def(self.instance(id)?)?.name}));
+        }
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("initiate-conflict-extra"));
+        resume.insert("instanceId".to_owned(), json!(instance_id));
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "initiate-conflict-extra", "optional": false, "visibility": "public",
+            "prompt": "Choose a conflict card to initiate (additional conflict).",
+            "publicPrompt": format!("{} is initiating an additional conflict.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishInitiateConflictExtra
+    pub(crate) fn finish_initiate_conflict_extra(
+        &mut self, actor: &str, instance_id: &str, conflict_card_id: &str,
+    ) -> EngineResult<()> {
+        let illegal = || EngineError::Rejected("That additional conflict is not legal.".to_owned());
+        let sheridan = self.state.instances.get(instance_id).ok_or_else(illegal)?;
+        let card = self.state.instances.get(conflict_card_id).ok_or_else(illegal)?;
+        let behavior = self.behavior(card)?;
+        if !self.agenda_round_conflict_available(actor, card)? {
+            return Err(illegal());
+        }
+        let Some(spec) = behavior.as_deref().and_then(|behavior| behavior.conflict.as_ref()) else {
+            return Err(illegal());
+        };
+        let behavior_id = behavior.as_deref().map(|behavior| behavior.id.clone()).unwrap_or_default();
+        let spec = serde_json::to_value(spec)
+            .map_err(|_| EngineError::Invariant("an additional conflict: the conflict behavior"))?;
+        let sheridan_name = self.def(sheridan)?.name.clone();
+        let definition = self.def(card)?;
+        let seat = faction(&self.state, actor)?;
+        let prior = self.state.action_ordinal.get(actor).copied().unwrap_or(0) as f64;
+        let cost = if card.zone == ZoneName::Discard { 5.0 } else { 0.0 } + self.agenda_round_fee(actor)?
+            + (3.0 * prior + self.shadow_card_surcharge(seat, &definition)?
+                - self.mark_required_play_discount(seat, &definition)?).max(0.0);
+        let unique = definition.identity_class == crate::model::IdentityClass::Unique;
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return rejected(&error);
+        }
+        self.mark_rotated(instance_id)?;
+        self.move_zone(conflict_card_id, ZoneName::Support)?;
+        let card = self.instance_mut(conflict_card_id)?;
+        actor.clone_into(&mut card.controller_seat);
+        card.face_down = false;
+        if unique {
+            self.consume_unique(conflict_card_id)?;
+        }
+        let mut partial = Map::new();
+        partial.insert("origin".to_owned(), json!("card"));
+        partial.insert("initiatorSeat".to_owned(), json!(actor));
+        for (from, to) in [("conflictType", "type")] {
+            if let Some(value) = spec.get(from) {
+                partial.insert(to.to_owned(), value.clone());
+            }
+        }
+        partial.insert("cardInstanceId".to_owned(), json!(conflict_card_id));
+        partial.insert("behaviorId".to_owned(), json!(behavior_id));
+        partial.insert("faceDown".to_owned(), json!(false));
+        for key in ["resolveFirst", "rewardMargin", "multiSide", "war", "automaticOpposition"] {
+            if let Some(value) = spec.get(key) {
+                partial.insert(key.to_owned(), value.clone());
+            }
+        }
+        partial.insert("status".to_owned(), json!("initiated"));
+        self.add_conflict(&partial)?;
+        let kind = spec.get("conflictType").and_then(Value::as_str).unwrap_or("undefined");
+        let text = format!("{} initiates an additional {kind} conflict with {sheridan_name}.", self.name(actor));
+        self.log("public", &text, None)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
     }
 
     // ts: Engine.finishActivate, Stephen Franklin's severe healing once the target became neutralized
