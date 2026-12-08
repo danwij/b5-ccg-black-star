@@ -2,7 +2,7 @@
 // change the TypeScript types and regenerate with `node tools/kernel-parity/rust-model.mjs`.
 // 1879 types: 1193 struct, 662 literals, 15 tagged, 9 untagged.
 // Number fields: 961 i64 (only safe integers in the census; 491 of them seen at only some of their
-// positions); JsNumber for 4 with fractional or unsafe values and 234 never seen. Census: generated/number-kinds.json.
+// positions); JsNumber for 4 with fractional or unsafe values and 235 never seen. Census: generated/number-kinds.json.
 
 use super::{JsNumber, JsRecord, present, required_nullable};
 use serde::{Deserialize, Serialize};
@@ -11126,6 +11126,12 @@ pub struct ConflictStateAttacks {
     pub target_seat: String,
     #[serde(rename = "targetType")]
     pub target_type: String,
+    /// Not declared in TypeScript: fixture-set attack records carry attackerId.
+    #[serde(rename = "attackerId", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
+    pub attacker_id: Option<String>,
+    /// Not declared in TypeScript: fixture-set attack records carry targetId.
+    #[serde(rename = "targetId", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
+    pub target_id: Option<String>,
 }
 
 /// `ConflictStateAttackNeutralizations`
@@ -11745,6 +11751,12 @@ pub struct TurnRuleEffect {
     pub kind: TurnRuleKind,
     #[serde(rename = "sourceId")]
     pub source_id: String,
+    /// Not declared in TypeScript: fixture-set turn rules (meddling tax) carry sourceGeneration.
+    #[serde(rename = "sourceGeneration", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
+    pub source_generation: Option<JsNumber>,
+    /// Not declared in TypeScript: fixture-set turn rules (meddling tax) carry actor.
+    #[serde(rename = "actor", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
+    pub actor: Option<String>,
     #[serde(rename = "startTurn")]
     pub start_turn: i64,
     #[serde(rename = "endTurn")]
