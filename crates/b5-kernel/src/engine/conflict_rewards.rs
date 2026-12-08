@@ -359,6 +359,7 @@ impl Engine {
     // ts: Engine.applyConflictCardRewards
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
         self.recurring_rewards(id)?;
+        self.agenda_victory_rewards(id)?;
         let (inspection, deep_scan) = self.conflict_reward_guards(id)?;
         self.apply_requested_conflict_rewards(id)?;
         self.apply_vital_interests(id)?;
@@ -391,6 +392,14 @@ impl Engine {
         self.apply_elder_target_reward(id)?;
         self.record_conflict_victory(id)?;
         self.settle_generated_reward(id)?;
+        let conflict = self.conflict(id)?;
+        if conflict.r#type == "military" && conflict.status == ConflictStateStatus::Resolved {
+            let peace: Vec<String> = self.continuity_sources(ContinuityCardPolicy::Maintain, false)?
+                .into_iter().map(|source| source.id.clone()).collect();
+            for source in peace {
+                self.instance_mut(&source)?.effect_counters.get_or_insert_default().insert("peace".to_owned(), 0)?;
+            }
+        }
         let conflict = self.conflict(id)?;
         let Some(card_id) = conflict.card_instance_id.clone() else {
             return Ok(());
@@ -767,10 +776,6 @@ impl Engine {
             "lateConflictRewards",
         )?;
         if let Some(rule) = rule {
-            guard(
-                rule.continuity_policy.is_some(),
-                "applyConflictCardRewards: an agenda victory conflict",
-            )?;
             guard(rule.civic_outcome.is_some_and(|kind| !matches!(kind,
                     crate::model::ConflictBehaviorCivicOutcome::Agitation | crate::model::ConflictBehaviorCivicOutcome::Euphrates)),
                 "applyCivicOutcome")?;
