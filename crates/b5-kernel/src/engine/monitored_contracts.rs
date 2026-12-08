@@ -1574,6 +1574,37 @@ fn sorted_pair(first: &str, second: &str) -> Vec<String> {
     pair
 }
 
+// ts: createMonitoredContext
+pub(crate) fn create_context(
+    state: &MonitoredDealState,
+    context: MonitoredContext,
+) -> EngineResult<Reduction> {
+    if state.contexts.iter().any(|entry| {
+        entry.id == context.id || entry.source.source_play_id == context.source.source_play_id
+    }) {
+        return Err(rejected("This event play already has a monitored context."));
+    }
+    // `integer(value, min)`: a safe integer of at least `min`.
+    let safe = |value: i64, min: i64| value >= min && (value as f64).abs() <= MAX_SAFE_INTEGER;
+    let source = &context.source;
+    if context.id.is_empty()
+        || context.proposer_seat.is_empty()
+        || source.source_id.is_empty()
+        || source.source_play_id.is_empty()
+        || source.monitor.id.is_empty()
+        || !safe(source.monitor.generation, 0)
+        || !safe(source.source_generation, 0)
+        || !safe(source.rotation_sequence, 1)
+        || context.status != MonitoredContextStatus::Available
+        || context.expires_turn != context.created_at.turn
+    {
+        return Err(rejected("Invalid Monitored Deal source provenance."));
+    }
+    let mut result = reduction(state);
+    result.state.contexts.push(context);
+    Ok(result)
+}
+
 // ts: closeMonitoredContext
 pub(crate) fn close(
     state: &MonitoredDealState,

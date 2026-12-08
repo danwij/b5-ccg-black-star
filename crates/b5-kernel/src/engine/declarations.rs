@@ -1696,6 +1696,22 @@ impl Engine {
         option_ids: &[String],
     ) -> EngineResult<()> {
         let flow = pending.flow();
+        let first = option_ids.first().map_or("", String::as_str);
+        if flow == Some("monitored-psi") {
+            return self.finish_monitored_psi(actor, first, pending);
+        }
+        if flow == Some("monitored-deal-start") {
+            return self.finish_monitored_opening(actor, first, pending);
+        }
+        if flow == Some("development-ability") {
+            return self.finish_development_ability(actor, first, pending);
+        }
+        if flow == Some("global-paid-draw") {
+            return self.finish_global_draw(actor, first, pending);
+        }
+        if flow == Some("group-effect-race") {
+            return self.finish_group_effect_race(actor, first, pending);
+        }
         if !matches!(
             flow,
             Some(
@@ -1710,6 +1726,7 @@ impl Engine {
                     | "requested-agenda-target"
                     | "participant-tactic-target"
                     | "conflict-modifier-payment"
+                    | "queued-holo-payment"
                     | "crusade-pile"
                     | "action"
                     | "aftermath"
@@ -1733,6 +1750,7 @@ impl Engine {
                     | "accommodation-reward"
                     | "zathras-replacement-return"
                     | "casualty-aftermath"
+                    | "aftermath-settlement"
                     | "casualty-selection"
                     | "host-tool-elder-loss"
                     | "target"
@@ -1905,6 +1923,8 @@ impl Engine {
                     | "event-participant-role"
                     | "sortie-conflict"
                     | "rebuke-attack"
+                    | "tactical-plan"
+                    | "dragon-rotations"
                     | "event-target-conflict"
                     | "special-attack-ability"
                     | "fleet-withdrawal"
@@ -1939,6 +1959,11 @@ impl Engine {
                     | "resolution-reaction-tension"
                     | "council-location"
                     | "immediate-declaration-source"
+                    | "settlement-reward"
+                    | "resolution-package"
+                    | "fleet-resolution-support"
+                    | "resolution-location-opposition"
+                    | "resolution-character-opposition"
             )
         ) {
             return Err(match flow {
@@ -2083,6 +2108,9 @@ impl Engine {
         if flow == Some("rebuke-attack") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_rebuke_attack(actor, pending, option);
+        }
+        if matches!(flow, Some("tactical-plan" | "dragon-rotations")) {
+            return self.finish_tactical_choice(actor, pending, option_ids);
         }
         if flow == Some("sortie-conflict") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -2537,6 +2565,9 @@ impl Engine {
         if flow == Some("accommodation-reward") {
             return self.finish_accommodation_reward(actor, &option, pending);
         }
+        if flow == Some("queued-holo-payment") {
+            return self.finish_queued_holo(actor, &option, pending);
+        }
         if flow == Some("conflict-modifier-payment") {
             return self.finish_holo_payment(actor, &option, pending);
         }
@@ -2550,6 +2581,9 @@ impl Engine {
         }
         if flow == Some("aftermath-recovery") {
             return self.finish_aftermath_discard_recovery(actor, pending, option_ids);
+        }
+        if flow == Some("aftermath-settlement") {
+            return self.finish_settlement_choice(pending, option_ids);
         }
         if flow == Some("casualty-aftermath") {
             return self.finish_casualty_aftermath_choice(actor, option_ids, pending);
@@ -2582,7 +2616,7 @@ impl Engine {
             return self.finish_business_entry_choice(actor, pending, option_ids);
         }
         if flow == Some("entry-policy-selection") {
-            return self.finish_charting_agenda(actor, pending, &option);
+            return self.finish_entry_policy_selection(actor, pending, option_ids);
         }
         if flow == Some("ability-permission-target") {
             return self.finish_ability_action_choice(actor, pending, &option);

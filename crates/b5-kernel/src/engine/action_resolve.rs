@@ -455,7 +455,8 @@ impl Engine {
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.
-        let answers: [(&str, bool, Answer); 17] = [
+        let answers: [(&str, bool, Answer); 18] = [
+            ("global-draw:", false, Engine::begin_global_draw),
             ("bureaucratic-counter:", true, Engine::begin_ongoing_counter),
             ("assist:", true, Engine::assist),
             ("heal:", false, Engine::heal),
@@ -946,10 +947,9 @@ impl Engine {
         if self.state.status == Status::Finished {
             return Ok(());
         }
-        guard(
-            self.state.pending.is_none() && waiting(&self.state.holo_payment_queue),
-            "promptQueuedHolo",
-        )?;
+        if self.prompt_queued_holo(&json!({"kind": "action", "actor": actor, "substantive": substantive}))? {
+            return Ok(());
+        }
         if self.state.event_ready_queue.is_some() {
             self.continue_event_readies()?;
         }

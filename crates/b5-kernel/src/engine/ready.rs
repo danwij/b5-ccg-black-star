@@ -147,6 +147,7 @@ impl Engine {
         self.record_beginning_turn_values()?;
         self.reconcile_diplomatic_ratings()?;
         self.state.phase = PhaseName::Ready;
+        self.reconcile_response_recalled()?;
         self.ready_opening_guards()?;
         self.check_penalized_characters()?;
         self.refresh_scheduled_influence()?;
@@ -334,16 +335,9 @@ impl Engine {
         Ok(())
     }
 
-    /// `reconcileResponseRecalled`, `responseLorienReady` and `applyBeginningTurnMarkFloors`.
+    /// `responseLorienReady` and `applyBeginningTurnMarkFloors`.
     fn ready_opening_guards(&self) -> EngineResult<()> {
         let turn = self.state.turn;
-        guard(
-            self.state
-                .instances
-                .values()
-                .any(|card| card.response_recalled.is_some()),
-            "reconcileResponseRecalled",
-        )?;
         for source in self.response_sources(ResponseCardPolicy::Lorien)? {
             guard(
                 !self.reaction_card_ready_skip(source)
@@ -2230,7 +2224,7 @@ impl Engine {
 
     // ts: Engine.finishReadyBenefits
     fn finish_ready_benefits(&mut self) -> EngineResult<()> {
-        self.apocalypse_ready_guard()?;
+        self.apocalypse_ready()?;
         let mut gains: Vec<(String, i64)> = Vec::new();
         for card in self.state.instances.values() {
             if !in_play_zone(card.zone) || card.neutralized {
@@ -2301,11 +2295,9 @@ impl Engine {
         self.prompt_flagship_transfers(TransferTiming::EndReady, &seats)
     }
 
-    // ts: Engine.apocalypseReady
-    fn apocalypse_ready_guard(&self) -> EngineResult<()> {
-        if self.state.phase != PhaseName::Ready {
-            return Ok(());
-        }
+    // ts: Engine.apocalypseBoxes
+    fn apocalypse_boxes(&self) -> EngineResult<Vec<String>> {
+        let mut boxes = Vec::new();
         for card in self.state.instances.values() {
             if self.in_play(card)
                 && !card.face_down
@@ -2319,7 +2311,151 @@ impl Engine {
                 })
                 && !self.reaction_card_ready_skip(card)
             {
-                return unsupported("apocalypseReady");
+                boxes.push(card.id.clone());
+            }
+        }
+        Ok(boxes)
+    }
+
+    // ts: Engine.apocalypseReady
+    fn apocalypse_ready(&mut self) -> EngineResult<()> {
+        if self.state.phase != PhaseName::Ready {
+            return Ok(());
+        }
+        let rounds = self.state.ready_rounds;
+        for source_id in self.apocalypse_boxes()? {
+            let source = self.instance(&source_id)?;
+            let actor = source.controller_seat.clone();
+            let rotation = source.rotation_sequence;
+            let declined = source
+                .effect_counters
+                .as_ref()
+                .and_then(|counters| counters.get("apocalypseDeclined").copied())
+                == Some(rounds);
+            let Some(host) = source
+                .attached_to
+                .as_deref()
+                .and_then(|id| self.state.instances.get(id))
+                .filter(|host| self.in_play(host))
+            else {
+                continue;
+            };
+            if self.def(host)?.primary_type != CardType::Character
+                || !self.can_rotate_card_for_cost(source)?
+                || declined
+            {
+                continue;
+            }
+            let (host_id, host_generation) = (host.id.clone(), host.entry_generation);
+            let cards: Vec<String> = self.deck(&actor).into_iter().take(5).collect();
+            let fee = self.agenda_round_fee(&actor)?;
+            let cost = self.host_rotate_influence_cost(source)?;
+            if self.payment_spendable(faction(&self.state, &actor)?)? < cost + cards.len() as f64 * fee {
+                continue;
+            }
+            let use_box = self.continuity_rule_decision(
+                &actor,
+                &source_id,
+                "apocalypse-ready",
+                vec![json!(rounds), json!(host_id), json!(host_generation), json!(rotation)],
+                vec![
+                    json!({ "id": "decline", "label": "Do not rotate Apocalypse Box" }),
+                    json!({ "id": "use", "label": "Rotate Apocalypse Box and reveal the deck prefix" }),
+                ],
+                false,
+            )?;
+            if use_box.as_deref() != Some("use") {
+                self.instance_mut(&source_id)?
+                    .effect_counters
+                    .get_or_insert_default()
+                    .insert("apocalypseDeclined".to_owned(), rounds)?;
+                continue;
+            }
+            self.rotate_for_cost(&source_id, &actor)?;
+            self.begin_card_action(&source_id, "apocalypse-box")?;
+            let observers: Vec<String> = active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect();
+            for (position, card_id) in cards.iter().enumerate() {
+                // ts: Engine.agendaRoundRequiredInformationReveal
+                let fee = self.agenda_round_fee(&actor)?;
+                if fee != 0.0 && !fee.is_nan() && self.pay_influence(&actor, fee)?.is_some() {
+                    return Err(EngineError::Rejected("The additional reveal requirement cannot be paid.".to_owned()));
+                }
+                let card = self.instance(card_id)?;
+                let (definition_id, name) = (card.definition_id.clone(), self.def(card)?.name.clone());
+                self.log("public", &format!("{} reveals {name} for Apocalypse Box.", self.name(&actor)), None)?;
+                for observer in &observers {
+                    self.remember_deck_positions(observer, &actor, &[(safe_integer(position as f64, "a deck position")?, definition_id.clone())])?;
+                }
+            }
+            let mut amounts = literal::<crate::model::PublicCardMarks>(json!({}))?;
+            for mark in [MarkName::Destiny, MarkName::Doom, MarkName::Conspiracy, MarkName::Strife] {
+                let mut count = 0;
+                for card_id in &cards {
+                    let printed = &self.def(self.instance(card_id)?)?.printed_marks;
+                    count += match mark {
+                        MarkName::Destiny => printed.destiny,
+                        MarkName::Doom => printed.doom,
+                        MarkName::Conspiracy => printed.conspiracy,
+                        MarkName::Strife | MarkName::Shadow | MarkName::Vorlon => printed.strife,
+                    }
+                    .unwrap_or(0);
+                }
+                if count == 0 {
+                    continue;
+                }
+                let before = self.mark_total(self.instance(&host_id)?, mark)?;
+                let op = literal(json!({ "op": "addMark", "mark": mark, "amount": count }))?;
+                self.apply_ops(&actor, &source_id, &[op], std::slice::from_ref(&host_id))?;
+                let gained = safe_integer((self.mark_total(self.instance(&host_id)?, mark)? - before).max(0.0), "an Apocalypse mark gain")?;
+                match mark {
+                    MarkName::Destiny => amounts.destiny = Some(gained),
+                    MarkName::Conspiracy => amounts.conspiracy = Some(gained),
+                    MarkName::Strife => amounts.strife = Some(gained),
+                    MarkName::Doom | MarkName::Shadow | MarkName::Vorlon => {}
+                }
+            }
+            let turn = self.state.turn;
+            self.state.apocalypse_purges.get_or_insert_default().push(crate::model::ApocalypsePurges {
+                host_id: host_id.clone(),
+                generation: host_generation,
+                source_id: source_id.clone(),
+                turn,
+                amounts,
+                done: None,
+            });
+            let mut order: Vec<String> = Vec::new();
+            let entries: Vec<Value> = cards
+                .iter()
+                .map(|id| Ok(json!([id, self.instance(id)?.entry_generation])))
+                .collect::<EngineResult<_>>()?;
+            while order.len() < cards.len() {
+                let mut choices = Vec::new();
+                for id in cards.iter().filter(|id| !order.contains(id)) {
+                    choices.push(json!({ "id": id, "label": self.def(self.instance(id)?)?.name }));
+                }
+                let picked = self.continuity_rule_decision(
+                    &actor,
+                    &source_id,
+                    "apocalypse-order",
+                    vec![json!(rounds), json!(entries), json!(order)],
+                    choices,
+                    true,
+                )?;
+                let Some(id) = picked.filter(|id| cards.contains(id) && !order.contains(id)) else {
+                    return Err(EngineError::Rejected("Choose the next card in the deck prefix.".to_owned()));
+                };
+                order.push(id);
+            }
+            if !cards.is_empty() {
+                let rest: Vec<String> = self.state.deck_order.get(&actor).into_iter().flatten().skip(cards.len()).cloned().collect();
+                let mut deck = order.clone();
+                deck.extend(rest);
+                self.set_deck_order(&actor, deck)?;
+                let mut known = Vec::new();
+                for (position, id) in order.iter().enumerate() {
+                    known.push((safe_integer(position as f64, "a deck position")?, self.instance(id)?.definition_id.clone()));
+                }
+                self.remember_deck_positions(&actor, &actor, &known)?;
             }
         }
         Ok(())

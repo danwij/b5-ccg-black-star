@@ -350,15 +350,9 @@ impl Engine {
 
     // ts: Engine.resolveNextConflict
     pub(crate) fn resolve_next_conflict(&mut self) -> EngineResult<()> {
-        guard(
-            self.state.pending.is_none()
-                && self
-                    .state
-                    .holo_payment_queue
-                    .as_ref()
-                    .is_some_and(|queue| !queue.is_empty()),
-            "promptQueuedHolo",
-        )?;
+        if self.prompt_queued_holo(&json!({"kind": "resolution"}))? {
+            return Ok(());
+        }
         guard(
             self.any_in_play(|card, behavior| {
                 !card.face_down

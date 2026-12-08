@@ -13,7 +13,8 @@ use super::{
 use crate::model::{
     AbilityName, AttackInterruptionsContextDeferredAttackerMark, CardInstance, CardType,
     CommitmentRole, ConflictStateStatus,
-    ContingencyBehaviorAttackFollowup, ContingencyTrigger, ContinuityCardPolicy, MarkName, PendingChoice, ZoneName,
+    ContingencyBehaviorAttackFollowup, ContingencyTrigger, ContinuityCardPolicy, MarkName, PendingChoice,
+    ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -165,6 +166,40 @@ impl Engine {
                 >= self.host_rotate_influence_cost(host)?)
     }
 
+    // ts: Engine.responseContingencyEligible
+    /// Only `preAttack` can match; the `response-participation` window is not a trigger here.
+    fn response_contingency_eligible(&self, source: &CardInstance, pre_attack: bool) -> EngineResult<bool> {
+        if !self.reveal_affordable(source)? {
+            return Ok(false);
+        }
+        let kind = self.response_kind(Some(source))?;
+        let Some(host) = self.contingency_host_live(source) else {
+            return Ok(false);
+        };
+        if self.host_text_blanked(source)? {
+            return Ok(false);
+        }
+        let Some(context) = self.state.attack_context.as_ref().filter(|_| pre_attack) else {
+            return Ok(false);
+        };
+        let Some(target) = self.state.instances.get(&context.target_id).filter(|target| {
+            self.in_play(target) && Some(target.entry_generation) == context.target_generation
+        }) else {
+            return Ok(false);
+        };
+        let fleet = self.def(target)?.primary_type == CardType::Fleet;
+        Ok(match kind {
+            Some(ResponseCardPolicy::Confrontation) => {
+                fleet && self.state.conflicts.iter().any(|conflict| {
+                    conflict.id == context.conflict_id && conflict.card_instance_id.as_deref() == Some(host.id.as_str())
+                })
+            }
+            Some(ResponseCardPolicy::Getaway) => fleet && target.controller_seat == source.controller_seat,
+            Some(ResponseCardPolicy::Protected | ResponseCardPolicy::Gathering) => host.id == target.id,
+            _ => false,
+        })
+    }
+
     // ts: Engine.contingencyMatchesTrigger, for `preAttack`
     fn matches_pre_attack(
         &self,
@@ -198,7 +233,7 @@ impl Engine {
             _ => {}
         }
         if contingency.response_policy.is_some() {
-            return unsupported("responseContingencyEligible");
+            return self.response_contingency_eligible(card, true);
         }
         if contingency.damage_response.is_some() {
             return Ok(false);
@@ -562,7 +597,7 @@ impl Engine {
             _ => {}
         }
         if contingency.response_policy.is_some() {
-            return unsupported("responseContingencyEligible");
+            return self.response_contingency_eligible(card, false);
         }
         if contingency.damage_response.is_some() || contingency.trigger != trigger {
             return Ok(false);
@@ -1748,6 +1783,13 @@ impl Engine {
         }
         if self.state.revealed_this_trigger.contains(&card.definition_id) {
             return Err(rejected("That contingency already answered this occurrence."));
+        }
+        if matches!(
+            self.response_kind(Some(card))?,
+            Some(ResponseCardPolicy::Confrontation | ResponseCardPolicy::TacticalError | ResponseCardPolicy::Protected
+                | ResponseCardPolicy::Getaway | ResponseCardPolicy::Gathering)
+        ) {
+            return unsupported("responseReveal");
         }
         let definition_id = card.definition_id.clone();
         let behavior = self.behavior(card)?;

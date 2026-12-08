@@ -2734,8 +2734,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.issue_entry_character_marks(&entered.id, &definition))
         }
         "enterPlay" => {
-            if !(3..=4).contains(&args.len())
-                || args.get(3).is_some_and(|method| method != "putIntoPlay" && method != "returnToPlay")
+            // ts: Engine.enterPlay(card, zone, controller, method, sponsoringSeat, sponsorInstanceId)
+            let method = args.get(3).map_or(Some("putIntoPlay"), Value::as_str);
+            if !(3..=6).contains(&args.len())
+                || !matches!(method, Some("putIntoPlay" | "returnToPlay" | "sponsor" | "replace"))
             {
                 return Err(EngineError::Unsupported("enterPlay: direct entry method or options").into());
             }
@@ -2748,24 +2750,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(EngineError::Unsupported("enterPlay: direct entry destination").into());
             }
             let controller = arguments.text(2)?;
-            let method = if args.get(3).and_then(Value::as_str) == Some("returnToPlay") {
-                if zone != ZoneName::Support || !engine.behavior(card)?.is_some_and(|behavior| {
-                    behavior.character.as_ref().is_some_and(|character| character.discard_named_and_ban_on_entry.is_some())
-                }) {
-                    return Err(EngineError::Unsupported("enterPlay: direct return scope").into());
-                }
-                super::entry::EntryMethod::ReturnToPlay
-            } else {
-                super::entry::EntryMethod::PutIntoPlay
+            let sponsoring = if args.len() > 4 { arguments.text(4)? } else { controller };
+            let sponsor_id = if args.len() > 5 { Some(arguments.text(5)?) } else { None };
+            let method = match method {
+                Some("returnToPlay") => super::entry::EntryMethod::ReturnToPlay,
+                Some("sponsor") => super::entry::EntryMethod::Sponsor { sponsor_id },
+                Some("replace") => super::entry::EntryMethod::Replace { explicit: false },
+                _ => super::entry::EntryMethod::PutIntoPlay,
             };
             mutate(engine, |copy| {
-                copy.enter_play_by(
-                    &card.id,
-                    zone,
-                    controller,
-                    controller,
-                    method,
-                )
+                copy.enter_play_by(&card.id, zone, controller, sponsoring, method)
             })
         }
         "moveZone" => {

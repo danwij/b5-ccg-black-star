@@ -90,7 +90,7 @@ impl Engine {
     }
 
     // ts: Engine.settlementParticipant
-    fn settlement_participant(&self, card: &CardInstance, conflict: &ConflictState) -> bool {
+    pub(super) fn settlement_participant(&self, card: &CardInstance, conflict: &ConflictState) -> bool {
         conflict.commitments.iter().any(|c| {
             c.instance_id == card.id
                 && c.entry_generation
@@ -120,7 +120,7 @@ impl Engine {
     }
 
     // ts: Engine.settlementPayers
-    fn settlement_payers(&self, actor: &str, kind: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn settlement_payers(&self, actor: &str, kind: &str) -> EngineResult<Vec<&CardInstance>> {
         let word = match kind {
             "front-page" => "Media",
             "techno-virus" | "incantation" => "Techno-mage",
@@ -174,14 +174,51 @@ impl Engine {
         Ok(true)
     }
 
-    // ts: Engine.resolutionAftermathPayers, the Pundits payer branch
+    // ts: Engine.aloneVictims
+    pub(crate) fn alone_victims(&self, conflict: &ConflictState) -> Vec<&CardInstance> {
+        let won = conflict.aftermath_outcome.as_ref().is_some_and(|outcome| outcome.margin.is_some())
+            || conflict.won == Some(true);
+        let role = if won { CommitmentRole::Oppose } else { CommitmentRole::Support };
+        let mut ids: Vec<&str> = Vec::new();
+        for entry in self.resolution_participant_entries(conflict) {
+            if entry.role == role && !ids.contains(&entry.instance_id.as_str()) {
+                ids.push(&entry.instance_id);
+            }
+        }
+        ids.into_iter().filter_map(|id| self.state.instances.get(id)).collect()
+    }
+
+    // ts: Engine.resolutionAftermathPayers
     pub(crate) fn resolution_aftermath_payers(
         &self,
         actor: &str,
-        _conflict: &ConflictState,
+        conflict: &ConflictState,
         kind: &str,
     ) -> EngineResult<Vec<&CardInstance>> {
-        guard(kind != "pundits", "resolutionAftermathPayers: another resolution change")?;
+        if kind == "alone" {
+            return Ok(Vec::new());
+        }
+        if kind == "better-place" {
+            let participants: Vec<&str> = self
+                .resolution_participant_entries(conflict)
+                .into_iter()
+                .map(|entry| entry.instance_id.as_str())
+                .collect();
+            let mut payers = Vec::new();
+            for card in controlled(&self.state.instances, actor) {
+                if !self.in_play(card) || card.zone != ZoneName::InnerCircle || !participants.contains(&card.id.as_str()) {
+                    continue;
+                }
+                let definition = self.def(card)?;
+                if definition.primary_type == CardType::Character
+                    && matches!(text(&definition.identity_class)?.as_str(), "limited" | "unique")
+                    && self.is_teep(card)?
+                {
+                    payers.push(card);
+                }
+            }
+            return Ok(payers);
+        }
         let mut payers = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if !self.in_play(card)
@@ -441,7 +478,12 @@ impl Engine {
         }
         if let Some(settlement) = &effect.settlement {
             let settlement = text(settlement)?;
-            guard(settlement == "front-page", "aftermathTargets: a settlement")?;
+            if settlement == "front-page" {
+                let target_seat = self.target_seat(&[id], actor);
+                if self.faction_mark_total(faction(&self.state, &target_seat)?, MarkName::Conspiracy)? < 1.0 {
+                    return Ok(false);
+                }
+            }
             if settlement == "rivalry" {
                 let cards = self.settlement_entries(actor, &settlement, conflict, &[id.to_owned()])?;
                 if cards.len() < 2 || !cards.iter().any(|card| self.settlement_participant(card, conflict)) {
@@ -1006,17 +1048,63 @@ impl Engine {
             {
                 return self.hatred_targets(conflict);
             }
-            guard(
-                effect.recovery_service.as_ref().is_some_and(|service| {
-                    text(service).is_ok_and(|s| {
-                        matches!(
-                            s.as_str(),
-                            "refusal" | "reparations" | "relationship" | "reprisal"
-                        )
-                    })
-                }),
-                "aftermathTargets: a recovery service",
-            )?;
+            match effect.recovery_service.as_ref().map(text).transpose()?.as_deref() {
+                Some("refusal") => {
+                    let master = super::content::get_behavior(Some(&conflict.behavior_id))?
+                        .as_ref()
+                        .and_then(|b| b.conflict.as_ref())
+                        .is_some_and(|c| c.ongoing_policy == Some(crate::model::OngoingCardPolicy::MasterAll));
+                    let has_card = conflict.card_instance_id.as_deref().is_some_and(|id| !id.is_empty());
+                    return Ok(if (has_card || master) && conflict.initiator_seat == actor {
+                        vec![format!("seat:{actor}")]
+                    } else {
+                        Vec::new()
+                    });
+                }
+                Some("reparations") => {
+                    if conflict.initiator_seat == actor
+                        || !self.conflict_targets_controller(conflict, actor)?
+                        || conflict.initiated_turn.is_some_and(|turn| turn != 0 && turn != self.state.turn)
+                    {
+                        return Ok(Vec::new());
+                    }
+                    for card in self.state.instances.values() {
+                        if self.in_play(card)
+                            && self.behavior(card)?.is_some_and(|b| {
+                                b.aftermath.as_ref().is_some_and(|a| {
+                                    a.recovery_service.as_ref().map(text).transpose().ok().flatten().as_deref()
+                                        == Some("reparations")
+                                })
+                            })
+                            && self.faction_enhancement_targets(card)?.contains(&conflict.initiator_seat)
+                        {
+                            return Ok(Vec::new());
+                        }
+                    }
+                    return Ok(vec![format!("seat:{}", conflict.initiator_seat)]);
+                }
+                Some("relationship") => {
+                    if conflict.initiator_seat != actor {
+                        return Ok(Vec::new());
+                    }
+                    let mut found = Vec::new();
+                    for entry in self.resolution_participant_entries(conflict) {
+                        if entry.role != CommitmentRole::Support {
+                            continue;
+                        }
+                        if let Some(card) = self.state.instances.get(&entry.instance_id)
+                            && card.zone == ZoneName::Support
+                            && card.controller_seat != actor
+                            && self.def(card)?.primary_type == CardType::Character
+                        {
+                            found.push(card.id.clone());
+                        }
+                    }
+                    return Ok(found);
+                }
+                Some("reprisal") => return Err(EngineError::Unsupported("aftermathTargets: a reprisal recovery service")),
+                _ => {}
+            }
             if truthy(effect.line_of_duty) {
                 return self.line_of_duty_targets(conflict);
             }
@@ -1193,16 +1281,18 @@ impl Engine {
         conflict: &ConflictState,
         effect: Option<&AftermathBehavior>,
     ) -> EngineResult<Vec<String>> {
-        guard(
-            effect.is_some_and(|e| truthy(e.led_astray)),
-            "aftermathTargets: led astray",
-        )?;
+        let led_astray = effect.is_some_and(|e| truthy(e.led_astray));
         let friendless = effect.is_some_and(|e| truthy(e.friendless_forgotten));
         let mut targets = Vec::new();
         for card in controlled(&self.state.instances, &conflict.initiator_seat) {
             if card.zone == ZoneName::Agenda
                 && !card.face_down
                 && (!friendless || self.friendless_agenda_target(card)?)
+                && (!led_astray
+                    || conflict.origin == crate::model::ConflictStateOrigin::Agenda
+                        && conflict.generated_source.as_ref().and_then(|source| source.entry.as_ref()).is_some_and(
+                            |entry| entry.id == card.id && entry.generation == card.entry_generation,
+                        ))
             {
                 targets.push(card.id.clone());
             }
@@ -1386,6 +1476,32 @@ impl Engine {
         Ok(found)
     }
 
+    /// The `requireTargetSupportedElderConflict` clause of `aftermathTargets`.
+    fn supported_elder_conflict(&self, fleet: &CardInstance) -> EngineResult<bool> {
+        for conflict in &self.state.conflicts {
+            if !matches!(conflict.status, crate::model::ConflictStateStatus::Initiated | crate::model::ConflictStateStatus::Resolved) {
+                continue;
+            }
+            let elder = super::content::get_behavior(Some(&conflict.behavior_id))?
+                .as_ref()
+                .and_then(|b| b.conflict.as_ref())
+                .and_then(|c| c.require_faction_marks.as_ref())
+                .is_some_and(|marks| matches!(marks.mark, MarkName::Shadow | MarkName::Vorlon));
+            if elder
+                && (conflict.commitments.iter().any(|entry| {
+                    entry.instance_id == fleet.id
+                        && entry.role == CommitmentRole::Support
+                        && entry.entry_generation.is_none_or(|generation| generation == fleet.entry_generation)
+                }) || conflict.fleet_support_entries.iter().flatten().any(|entry| {
+                    entry.id == fleet.id && entry.generation == fleet.entry_generation
+                }))
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     fn participant_fleet_targets(
         &self,
         actor: &str,
@@ -1399,10 +1515,11 @@ impl Engine {
                 continue;
             }
             if let Some(effect) = effect {
-                guard(
-                    truthy(effect.require_target_supported_elder_conflict),
-                    "aftermathTargets: a supported elder conflict",
-                )?;
+                if truthy(effect.require_target_supported_elder_conflict)
+                    && !self.supported_elder_conflict(fleet)?
+                {
+                    continue;
+                }
                 if truthy(effect.require_target_other_controller) && fleet.controller_seat == actor {
                     continue;
                 }

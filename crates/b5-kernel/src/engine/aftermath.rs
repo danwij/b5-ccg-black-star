@@ -10,7 +10,7 @@ use super::{
     helpers::{active_factions, controlled, faction},
 };
 use crate::model::{
-    AftermathBehavior, CardInstance, CardType, CommitmentRole, ConflictPolicyKind, ConflictState,
+    AbilityName, AftermathBehavior, BetterPlaceOrAloneOrPundits, CardInstance, CardType, OpportunityOrRise, CommitmentRole, ConflictPolicyKind, ConflictState,
     ConflictStateStatus, ContinuityCardPolicy, MarkName, OperationRecord, PhaseName,
     ResponseCardPolicy, TurnRuleKind, ZoneName,
 };
@@ -383,6 +383,59 @@ impl Engine {
     }
 
     // ts: Engine.aftermathProtected
+    // ts: Engine.surrenderPair
+    pub(crate) fn surrender_pair(&self, conflict: &ConflictState) -> Option<[String; 2]> {
+        let location = conflict.target_location_id.as_deref().and_then(|id| self.state.instances.get(id));
+        let defender = conflict
+            .war_defender_seat
+            .clone()
+            .or_else(|| conflict.target_faction_seat.clone())
+            .or_else(|| location.and_then(|card| card.captured_from_seat.clone()))
+            .or_else(|| location.map(|card| card.controller_seat.clone()))?;
+        (conflict.war && !defender.is_empty() && defender != conflict.initiator_seat)
+            .then(|| [conflict.initiator_seat.clone(), defender])
+    }
+
+    // ts: Engine.benefitPayers
+    pub(crate) fn benefit_payers(&self, actor: &str, kind: OpportunityOrRise) -> EngineResult<Vec<&CardInstance>> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref();
+        let mut payers = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character
+                || !self.search_cost_character_ready(actor, card)?
+                || !self.can_rotate_card_for_cost(card)?
+            {
+                continue;
+            }
+            let eligible = match kind {
+                OpportunityOrRise::Opportunity => self.has_character_trait(Some(card), &definition, "Corporate")?,
+                OpportunityOrRise::Rise => {
+                    ambassador != Some(card.id.as_str())
+                        && self.reader().current_ability(card, &definition, AbilityName::Intrigue)? >= 3.0
+                }
+            };
+            if eligible {
+                payers.push(card);
+            }
+        }
+        Ok(payers)
+    }
+
+    // ts: Engine.mostOpposition
+    pub(crate) fn most_opposition(&self, conflict: &ConflictState) -> EngineResult<Option<String>> {
+        let totals = match &conflict.resolved_opposition_by_seat {
+            Some(totals) => totals.clone(),
+            None => self.opposition_providers(conflict)?,
+        };
+        let max = totals.values().copied().fold(0, i64::max);
+        let mut best = totals.iter().filter(|(_, amount)| **amount == max && **amount > 0);
+        Ok(match (best.next(), best.next()) {
+            (Some((seat, _)), None) => Some(seat.clone()),
+            _ => None,
+        })
+    }
+
     pub(crate) fn aftermath_protected(&self, seat: &str) -> bool {
         self.live_conflict_policies(ConflictPolicyKind::ProtectAftermath)
             .any(|effect| effect.seat_id == seat)
@@ -548,10 +601,38 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            behavior.resolution_change.is_some(),
-            "aftermathLegal: a resolution change",
-        )?;
+        let alone = behavior.resolution_change == Some(BetterPlaceOrAloneOrPundits::Alone);
+        match behavior.resolution_change {
+            Some(BetterPlaceOrAloneOrPundits::BetterPlace) => {
+                if self.resolution_aftermath_payers(seat_id, conflict, "better-place")?.is_empty() {
+                    return Ok(false);
+                }
+            }
+            Some(BetterPlaceOrAloneOrPundits::Pundits) => {
+                let seat = faction(&self.state, seat_id)?;
+                let budget = self.payment_spendable(seat)?
+                    - (self.shadow_card_surcharge(seat, &definition)?
+                        - self.mark_required_play_discount(seat, &definition)?)
+                    .max(0.0);
+                let mut affordable = false;
+                for payer in self.resolution_aftermath_payers(seat_id, conflict, "pundits")? {
+                    affordable |= self.host_rotate_influence_cost(payer)? <= budget;
+                }
+                if !affordable {
+                    return Ok(false);
+                }
+            }
+            Some(BetterPlaceOrAloneOrPundits::Alone) => {
+                for victim in self.alone_victims(conflict) {
+                    if self.aftermath_protected(&victim.controller_seat)
+                        || self.aftermath_name_banned(&definition.name, &victim.controller_seat)
+                    {
+                        return Ok(false);
+                    }
+                }
+            }
+            None => {}
+        }
         let won = conflict.won == Some(true);
         if let Some(margin) = behavior.won_margin_at_least {
             let rival = if conflict.multi_side {
@@ -571,20 +652,39 @@ impl Engine {
             .target
             .as_ref()
             .is_some_and(|target| spelled(target).as_deref() != Some("none"));
-        if !targeted && self.aftermath_name_banned(&definition.name, seat_id) {
+        if !alone && !targeted && self.aftermath_name_banned(&definition.name, seat_id) {
             return Ok(false);
         }
         if !self.casualty_settlement_legal(seat_id, behavior, conflict)? {
             return Ok(false);
         }
-        guard(
-            truthy(behavior.war_surrender),
-            "aftermathLegal: a war surrender",
-        )?;
-        guard(
-            behavior.benefit_settlement.is_some(),
-            "aftermathLegal: a benefit settlement",
-        )?;
+        if truthy(behavior.war_surrender) {
+            let Some([first, second]) = self.surrender_pair(conflict) else {
+                return Ok(false);
+            };
+            if !self.war_end_target_allowed(seat_id, [&first, &second])?
+                || self.aftermath_protected(&first)
+                || self.aftermath_protected(&second)
+            {
+                return Ok(false);
+            }
+        }
+        if let Some(kind) = behavior.benefit_settlement {
+            let illegal = self.benefit_payers(seat_id, kind)?.is_empty()
+                || (kind == OpportunityOrRise::Opportunity && self.most_opposition(conflict)?.is_none())
+                || (kind == OpportunityOrRise::Rise && {
+                    let ambassador = self.ambassador_card(faction(&self.state, seat_id)?);
+                    conflict.initiator_seat != seat_id
+                        || match ambassador {
+                            None => true,
+                            Some(card) => !self.search_cost_character_ready(seat_id, card)?
+                                || !self.can_rotate_card_for_cost(card)?,
+                        }
+                });
+            if illegal {
+                return Ok(false);
+            }
+        }
         if truthy(behavior.once_per_turn_global) {
             let id = rule.as_ref().map(|rule| rule.id.clone());
             for play in &self.state.aftermath_plays {
@@ -699,6 +799,7 @@ impl Engine {
             }
         }
         if self.aftermath_protected(seat_id)
+            && !alone
             && !targeted
             && !behavior
                 .ops

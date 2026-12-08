@@ -211,7 +211,7 @@ impl Engine {
         guard_named(
             state.conflict_policies.iter().flatten().find(|policy| {
                 !matches!(policy.kind, crate::model::ConflictPolicyKind::StakesMarks
-                    | crate::model::ConflictPolicyKind::DangerousGame | crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
+                    | crate::model::ConflictPolicyKind::DangerousGame | crate::model::ConflictPolicyKind::ExcludeNeutral | crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
             }).and_then(|policy| super::sponsor_costs::js_name(&policy.kind)).as_deref(),
             "participation: conflict policies",
         )?;
@@ -395,7 +395,8 @@ impl Engine {
         role: SupportOrOppose,
         rotation_payer: &str,
     ) -> EngineResult<bool> {
-        if unstuck_placeholder(Some(card)) || self.council_entry_banned() {
+        // A supply-only character does not enter, so calculateParticipation answers for it before the entry ban.
+        if unstuck_placeholder(Some(card)) || self.council_entry_banned() && !self.supply_only(card)? {
             return Ok(false);
         }
         let turn = self.state.turn;
@@ -1403,6 +1404,18 @@ impl Engine {
                     && entry.turn == turn && entry.conflict_id == conflict.id
             }) {
                 return Ok(false);
+            }
+        }
+        // ts: the exclude-neutral conflict policy of Engine.canParticipate
+        if !ignore_race && self.state.conflict_policies.iter().flatten().any(|effect| {
+            effect.kind == crate::model::ConflictPolicyKind::ExcludeNeutral
+                && effect.start_turn <= turn && effect.end_turn >= turn
+                && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+        }) {
+            for participant in &restricted {
+                if self.race(participant)?.is_none() || self.loyal_to(participant, Some("Neutral"))? {
+                    return Ok(false);
+                }
             }
         }
         for participant in &restricted {

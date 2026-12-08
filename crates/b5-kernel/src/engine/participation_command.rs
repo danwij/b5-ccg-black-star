@@ -20,7 +20,7 @@ use super::{
 };
 use crate::model::{
     AftermathBehaviorRecoveryService, CardInstance, CardType, CombatSearchPolicy, Commitment,
-    CommitmentRole, ConflictBehaviorInspectionReward, ConflictModifierKind, ConflictState, ConflictStateModifiers,
+    CommitmentRole, ConflictBehaviorInspectionReward, ConflictModifierKind, ConflictState, ConflictStateModifiers, HoloPaymentQueue,
     ConflictStateFirstRotatedSupporter,
     ContingencyBehaviorRecoveryService, ContinuityCardPolicy, EventBehaviorRoundEvent, IdGeneration,
     MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PendingChoice, PhaseName,
@@ -449,6 +449,125 @@ impl Engine {
         let modifier = modifier.ok_or(EngineError::Invariant("Holo-Demons: modifier"))?;
         payments.insert(modifier.to_owned(), Value::Bool(answer == "pay"));
         self.participate_with(actor, action, Some(selected), &payments, None, false)
+    }
+
+    /// The live Holo-Demons modifier and commitment index of a queued payment, if both still stand.
+    fn queued_holo_entry(&self, queued: &HoloPaymentQueue) -> Option<(ConflictStateModifiers, usize)> {
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == queued.conflict_id)?;
+        let entry = conflict.commitments.iter().position(|entry| {
+            entry.instance_id == queued.target_id && entry.entry_generation == Some(queued.generation)
+                && entry.card_action_id == queued.action_id
+        })?;
+        let modifier = conflict.modifiers.iter().flatten().find(|modifier| {
+            modifier.id == queued.modifier_id && modifier.turn == self.state.turn && modifier.canceled != Some(true)
+        })?;
+        Some((modifier.clone(), entry))
+    }
+
+    /// ts: Engine.applyParticipationEntry, the payments of an opposition that rotated outside `participate`
+    pub(super) fn queue_holo_payments(&mut self, index: usize, id: &str) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let card = self.instance(id)?;
+        let (generation, actor) = (card.entry_generation, card.controller_seat.clone());
+        let action = self.latest_card_action(id, generation).map(|action| action.id.clone());
+        let conflict = self.state.conflicts.get_mut(index).ok_or(EngineError::Invariant("Holo-Demons: conflict"))?;
+        let demons: Vec<String> = conflict.modifiers.iter().flatten()
+            .filter(|modifier| modifier.kind == ConflictModifierKind::Demons && modifier.turn == turn && modifier.canceled != Some(true))
+            .map(|modifier| modifier.id.clone()).collect();
+        let Some(entry) = conflict.commitments.iter_mut().rev().find(|entry| {
+            entry.instance_id == id && entry.role == CommitmentRole::Oppose
+                && (entry.card_action_id == action || entry.card_action_id.is_none())
+        }) else {
+            return Ok(());
+        };
+        if demons.is_empty() || entry.unpaid_conflict_modifiers.is_some() {
+            return Ok(());
+        }
+        if entry.card_action_id.is_none() {
+            entry.card_action_id = action;
+        }
+        entry.unpaid_conflict_modifiers = Some(demons.clone());
+        let (action_id, conflict_id) = (entry.card_action_id.clone(), conflict.id.clone());
+        self.state.holo_payment_queue.get_or_insert_default().extend(demons.into_iter().map(|modifier_id| HoloPaymentQueue {
+            actor: actor.clone(), target_id: id.to_owned(), generation, action_id: action_id.clone(),
+            conflict_id: conflict_id.clone(), modifier_id,
+        }));
+        Ok(())
+    }
+
+    // ts: Engine.promptQueuedHolo
+    pub(crate) fn prompt_queued_holo(&mut self, continuation: &Value) -> EngineResult<bool> {
+        if self.state.pending.is_some() {
+            return Ok(false);
+        }
+        while let Some(queued) = self.state.holo_payment_queue.as_ref().and_then(|queue| queue.first()).cloned() {
+            let live = self.state.instances.get(&queued.target_id)
+                .is_some_and(|target| target.entry_generation == queued.generation && self.in_play(target));
+            let Some((modifier, _)) = self.queued_holo_entry(&queued).filter(|_| live) else {
+                self.shift_holo_queue();
+                continue;
+            };
+            let mut options = vec![json!({"id":"decline", "label":"Apply no opposition at resolution"})];
+            if self.payment_spendable(faction(&self.state, &queued.actor)?)? >= 2.0 {
+                options.push(json!({"id":"pay", "label":"Apply 2 influence"}));
+            }
+            let mut resume = json!({"flow":"queued-holo-payment", "actor":queued.actor, "targetId":queued.target_id,
+                "generation":queued.generation, "conflictId":queued.conflict_id, "modifierId":queued.modifier_id,
+                "continuation":continuation});
+            if let (Some(action), Some(fields)) = (&queued.action_id, resume.as_object_mut()) {
+                fields.insert("actionId".to_owned(), json!(action));
+            }
+            let pending = self.choice(json!({
+                "questionSourceId":modifier.source_id,"chooserSeat":queued.actor,"kind":"list",
+                "optional":false,"visibility":"public",
+                "prompt":"Apply 2 influence for Holo-Demons, or supply no opposition at resolution?",
+                "publicPrompt":format!("{} is choosing whether to pay for opposition.", self.name(&queued.actor)),
+                "options":options,"min":1,"max":1,
+            }), literal(resume)?)?;
+            self.prompt(pending);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    fn shift_holo_queue(&mut self) {
+        if let Some(queue) = self.state.holo_payment_queue.as_mut().filter(|queue| !queue.is_empty()) {
+            queue.remove(0);
+        }
+    }
+
+    // ts: Engine.resolveOption, queued-holo-payment
+    pub(super) fn finish_queued_holo(&mut self, actor: &str, answer: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let queued = self.state.holo_payment_queue.as_ref().and_then(|queue| queue.first()).cloned().filter(|queued| {
+            queued.actor == actor
+                && pending.resume.get("modifierId").and_then(Value::as_str) == Some(queued.modifier_id.as_str())
+                && self.state.instances.get(&queued.target_id).is_some_and(|target| target.entry_generation == queued.generation)
+        });
+        let Some((queued, (modifier, entry))) = queued.and_then(|queued| {
+            let live = self.queued_holo_entry(&queued)?;
+            Some((queued, live))
+        }) else {
+            return rejected("That Holo-Demons entry changed.");
+        };
+        if answer == "pay" {
+            self.pay_holo_modifier(actor, &modifier)?;
+            if let Some(unpaid) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == queued.conflict_id)
+                .and_then(|conflict| conflict.commitments.get_mut(entry))
+                .and_then(|entry| entry.unpaid_conflict_modifiers.as_mut())
+            {
+                unpaid.retain(|id| *id != modifier.id);
+            }
+        }
+        self.shift_holo_queue();
+        let next = pending.resume.get("continuation").cloned().unwrap_or_default();
+        if self.prompt_queued_holo(&next)? {
+            return Ok(());
+        }
+        if next.get("kind").and_then(Value::as_str) == Some("action") {
+            let actor = next.get("actor").and_then(Value::as_str).ok_or(EngineError::Invariant("Holo-Demons: the action's actor"))?;
+            return self.after_action(actor, next.get("substantive").and_then(Value::as_bool) == Some(true));
+        }
+        self.resolve_next_conflict()
     }
 
     fn pay_holo_modifier(&mut self, actor: &str, modifier: &ConflictStateModifiers) -> EngineResult<()> {
@@ -1307,6 +1426,73 @@ impl Engine {
             self.state.active_seat = saved.active_seat;
         }
         Ok(())
+    }
+
+    // ts: Engine.finishMonitoredPsi
+    pub(crate) fn finish_monitored_psi(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let number = |key: &str| resume.get(key).and_then(Value::as_i64);
+        let (source_id, target_id) = (text("sourceId"), text("targetId"));
+        let has_entry = self
+            .state
+            .monitored_psi
+            .as_ref()
+            .is_some_and(|queue| !queue.entries.is_empty());
+        let source_ok = match self.state.instances.get(&source_id) {
+            Some(source) => {
+                source.controller_seat == actor
+                    && Some(source.entry_generation) == number("sourceGeneration")
+                    && self.arbitrators(source)?
+            }
+            None => false,
+        };
+        let target_ok = self.state.instances.get(&target_id).is_some_and(|target| {
+            Some(target.entry_generation) == number("targetGeneration")
+                && target.rotation_sequence.is_some()
+                && target.rotation_sequence == number("rotationSequence")
+                && target.rotated
+        });
+        if !has_entry || !source_ok || !target_ok {
+            return rejected("That Psi Arbitrators response changed.");
+        }
+        match option {
+            "decline" => {
+                if let Some(entry) = self
+                    .state
+                    .monitored_psi
+                    .as_mut()
+                    .and_then(|queue| queue.entries.first_mut())
+                    && !entry.groups.is_empty()
+                {
+                    entry.groups.remove(0);
+                }
+            }
+            "ready" => {
+                if let Some(queue) = self.state.monitored_psi.as_mut() {
+                    queue.readying = Some(true);
+                }
+                let spec = literal(json!({ "preserve": false, "own": false }))?;
+                self.begin_ready_action(actor, &source_id, &target_id, &spec)?;
+                if let Some(next) = self.state.pending.as_mut()
+                    && next.flow() == Some("ready-action-cost")
+                {
+                    next.resume.insert("monitoredPsi".to_owned(), Value::from(true))?;
+                    return Ok(());
+                }
+                if let Some(queue) = self.state.monitored_psi.as_mut() {
+                    queue.readying = Some(false);
+                }
+                self.shift_psi_entry();
+            }
+            _ => return rejected("Choose ready or decline."),
+        }
+        self.prompt_monitored_psi()
     }
 
     fn shift_psi_entry(&mut self) {

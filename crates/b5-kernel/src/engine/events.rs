@@ -559,12 +559,12 @@ impl Engine {
     }
 
     // ts: Engine.responsePrioritiesPayers
-    fn response_priorities_payers(
+    pub(crate) fn response_priorities_payers(
         &self,
         actor: &str,
         source: &CardInstance,
-    ) -> EngineResult<usize> {
-        let mut count = 0;
+    ) -> EngineResult<Vec<String>> {
+        let mut ids = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if card.zone != ZoneName::Support
                 || card.id == source.id
@@ -580,15 +580,15 @@ impl Engine {
                 && !definition.undefined_influence_cost.unwrap_or(false)
                 && !self.event_host_protected(actor, Some(&card.id), Some("any-in-play"), None)?
             {
-                count += 1;
+                ids.push(card.id.clone());
             }
         }
-        Ok(count)
+        Ok(ids)
     }
 
     // ts: Engine.responseRoundCharacters
-    fn response_round_characters(&self, actor: &str, own: bool) -> EngineResult<usize> {
-        let mut count = 0;
+    pub(crate) fn response_round_characters(&self, actor: &str, own: bool) -> EngineResult<Vec<String>> {
+        let mut ids = Vec::new();
         for card in self.state.instances.values() {
             if card.zone != ZoneName::InnerCircle
                 || self.def(card)?.primary_type != CardType::Character
@@ -608,10 +608,10 @@ impl Engine {
                     && self.state.isa.members.contains(&card.controller_seat)
             };
             if side && !self.event_host_protected(actor, Some(&card.id), Some("character"), None)? {
-                count += 1;
+                ids.push(card.id.clone());
             }
         }
-        Ok(count)
+        Ok(ids)
     }
 
     // ts: Engine.responseEventLegal
@@ -622,12 +622,12 @@ impl Engine {
     ) -> EngineResult<bool> {
         match self.response_kind(Some(source))? {
             Some(ResponseCardPolicy::Priorities) => {
-                Ok(self.response_priorities_payers(actor, source)? > 0)
+                Ok(!self.response_priorities_payers(actor, source)?.is_empty())
             }
             Some(ResponseCardPolicy::RoundTable) => Ok(self.state.isa.exists
                 && self.state.isa.members.iter().any(|member| member == actor)
-                && self.response_round_characters(actor, true)? > 0
-                && self.response_round_characters(actor, false)? > 0),
+                && !self.response_round_characters(actor, true)?.is_empty()
+                && !self.response_round_characters(actor, false)?.is_empty()),
             _ => Ok(true),
         }
     }
@@ -2506,21 +2506,10 @@ impl Engine {
         {
             return Ok(false);
         }
-        if let Some(policy) = behavior.entry_policy_event {
-            // ts: Engine.entryPolicyEventLegal
-            let legal = match policy {
-                crate::model::EntryPolicyEventKind::Circle => true,
-                crate::model::EntryPolicyEventKind::Working => self.working_race_count(actor)? >= 0,
-                crate::model::EntryPolicyEventKind::Chart => {
-                    if card.definition_id != "owner:229" {
-                        return unsupported("entryPolicyEventLegal: another chart event");
-                    }
-                    !self.charting_agendas(actor)?.is_empty()
-                }
-            };
-            if !legal {
-                return Ok(false);
-            }
+        if let Some(policy) = behavior.entry_policy_event
+            && !self.entry_policy_event_legal(actor, policy)?
+        {
+            return Ok(false);
         }
         if behavior.faction_event == Some(FactionEventKind::AllCards) {
             for agenda in

@@ -18,7 +18,7 @@ use super::{
 };
 use crate::model::{
     CardInstance, Commitment, CommitmentRole, ConflictState, ConflictStateStatus, IdGeneration,
-    MonitoredClause, MonitoredClock, MonitoredContractStatus, MonitoredFulfillment, MonitoredPenaltyEffects, MonitoredSeen, MonitoredSeenCommitments,
+    MonitoredClause, MonitoredClock, MonitoredContext, MonitoredContextStatus, MonitoredContractStatus, MonitoredDealState, MonitoredSource, MonitoredFulfillment, MonitoredPenaltyEffects, MonitoredSeen, MonitoredSeenCommitments,
     MonitoredSeenConflicts, PendingChoice, Status, VoluntaryOrMandatoryOrReversal, VoteRoundPhase,
     js::JsRecord,
 };
@@ -1146,7 +1146,7 @@ impl Engine {
     /// Prime the supplied deals, age what was seen as `edit` says, and observe.
     pub(crate) fn probe_monitored_observe(
         &mut self,
-        deals: crate::model::MonitoredDealState,
+        deals: MonitoredDealState,
         edit: &str,
         play: crate::model::EventPlayRecord,
     ) -> EngineResult<()> {
@@ -1205,7 +1205,7 @@ impl Engine {
 
     pub(crate) fn probe_support_checkpoint(
         &mut self,
-        deals: crate::model::MonitoredDealState,
+        deals: MonitoredDealState,
         conflict_id: &str,
         play: crate::model::EventPlayRecord,
     ) -> EngineResult<()> {
@@ -1222,7 +1222,7 @@ impl Engine {
     /// recorded initiator, so the declaration is a mandatory one.
     pub(crate) fn probe_declared_targets(
         &mut self,
-        deals: crate::model::MonitoredDealState,
+        deals: MonitoredDealState,
         conflict_id: &str,
         target: &str,
         play: crate::model::EventPlayRecord,
@@ -1245,7 +1245,7 @@ impl Engine {
 
     pub(crate) fn probe_declaration_preflight(
         &mut self,
-        deals: crate::model::MonitoredDealState,
+        deals: MonitoredDealState,
         actor: &str,
         card_id: &str,
     ) -> EngineResult<()> {
@@ -1272,7 +1272,7 @@ impl Engine {
 
     pub(crate) fn probe_closing_action(
         &mut self,
-        deals: crate::model::MonitoredDealState,
+        deals: MonitoredDealState,
         actor: &str,
     ) -> EngineResult<()> {
         self.state.monitored_deals = Some(deals);
@@ -1282,7 +1282,7 @@ impl Engine {
 
     pub(crate) fn probe_monitored_attack(
         &mut self,
-        deals: crate::model::MonitoredDealState,
+        deals: MonitoredDealState,
         actor: &str,
         option: &str,
     ) -> EngineResult<()> {
@@ -1297,7 +1297,7 @@ impl Engine {
         &mut self,
         actor: &str,
         option: &str,
-        deals: Option<crate::model::MonitoredDealState>,
+        deals: Option<MonitoredDealState>,
     ) -> EngineResult<()> {
         self.state.pending = None;
         if let Some(deals) = deals {
@@ -1324,7 +1324,7 @@ impl Engine {
 
     pub(crate) fn probe_monitored_command(
         &mut self,
-        deals: crate::model::MonitoredDealState,
+        deals: MonitoredDealState,
         actor: &str,
         intent: &JsRecord<Value>,
     ) -> EngineResult<()> {
@@ -1334,10 +1334,73 @@ impl Engine {
 
     pub(crate) fn probe_monitored_choices(
         &mut self,
-        deals: crate::model::MonitoredDealState,
+        deals: MonitoredDealState,
         actor: &str,
     ) -> EngineResult<Vec<Value>> {
         self.state.monitored_deals = Some(deals);
         self.monitored_fulfillment_choices(actor)
+    }
+    // ts: Engine.finishMonitoredOpening
+    pub(crate) fn finish_monitored_opening(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let opening = self
+            .state
+            .monitored_opening
+            .clone()
+            .filter(|opening| opening.actor == actor && matches!(option, "yes" | "no"))
+            .filter(|_| pending.flow() == Some("monitored-deal-start"))
+            .ok_or_else(|| rejected("That monitored opening changed."))?;
+        let play_id = pending.resume.get("playId").and_then(Value::as_str);
+        let play = self
+            .state
+            .event_plays
+            .iter()
+            .find(|play| Some(play.id.as_str()) == play_id)
+            .filter(|play| !play.reversed)
+            .ok_or_else(|| rejected("That Monitored Deal was reversed."))?;
+        let play_id = play.id.clone();
+        if option == "yes" {
+            let deals = self.state.monitored_deals.clone().unwrap_or_else(|| MonitoredDealState {
+                contexts: Vec::new(),
+                drafts: Vec::new(),
+                contracts: Vec::new(),
+                processed_event_ids: Vec::new(),
+            });
+            let created_at = self.monitored_clock()?;
+            let context = MonitoredContext {
+                id: format!("monitored:{play_id}"),
+                proposer_seat: actor.to_owned(),
+                source: MonitoredSource {
+                    source_id: opening.source_id.clone(),
+                    source_generation: opening.source_generation,
+                    source_play_id: play_id,
+                    monitor: opening.monitor.clone(),
+                    rotation_sequence: opening.rotation_sequence,
+                    rotation_effect_id: opening.operation_ids.first().cloned(),
+                },
+                expires_turn: self.state.turn,
+                created_at,
+                status: MonitoredContextStatus::Available,
+                close_reason: None,
+                reversed_from: None,
+            };
+            self.state.monitored_deals = Some(deals);
+            let reduction = contracts::create_context(
+                self.state.monitored_deals.as_ref().ok_or(EngineError::Invariant("monitored deals"))?,
+                context,
+            )?;
+            self.monitored_apply(reduction)?;
+            if self.state.monitored_seen.is_none() {
+                self.prime_monitored_public_state()?;
+            }
+        }
+        self.state.monitored_opening = None;
+        self.state.pending = None;
+        // `finishCopiedEventChoice`: only a stored event replay of this seat does anything.
+        self.copied_event_choice_guard(actor)
     }
 }

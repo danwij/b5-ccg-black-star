@@ -1203,6 +1203,9 @@ impl Engine {
             .map(|action| action.id.clone());
         let conflict_id = conflict.id.clone();
         let turn = self.state.turn;
+        if role == Some(CommitmentRole::Oppose) && (fleet || definition.primary_type == CardType::Character) {
+            self.queue_holo_payments(index, id)?;
+        }
         let conflict = self.conflict_at_mut(index)?;
         if role == Some(CommitmentRole::Oppose) && fleet {
             for modifier in conflict.modifiers.iter_mut().flatten().filter(|modifier| {

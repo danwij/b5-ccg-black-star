@@ -1468,7 +1468,7 @@ impl Engine {
 
     // ts: Engine.canUseGlobalDraw
     /// The cost of an available draw.
-    fn global_draw_cost(&self, actor: &str, source: &CardInstance) -> EngineResult<Option<f64>> {
+    pub(crate) fn global_draw_cost(&self, actor: &str, source: &CardInstance) -> EngineResult<Option<f64>> {
         let Some(cost) = self.behavior(source)?.and_then(|b| {
             b.enhancement
                 .as_ref()?
@@ -1693,11 +1693,10 @@ impl Engine {
                     .push((option_id(&option).to_owned(), card.id.clone()));
                 collected.options.push(option);
             }
-            if let Some(contingency) = behavior.as_ref().and_then(|b| b.contingency.as_ref()) {
-                guard(
-                    contingency.first_action_only.unwrap_or(false),
-                    "contingencyHosts",
-                )?;
+            if let Some(contingency) = behavior.as_ref().and_then(|b| b.contingency.as_ref())
+                && (!contingency.first_action_only.unwrap_or(false)
+                    || !self.contingency_hosts(actor, card, contingency)?.is_empty())
+            {
                 collected.push(
                     format!("place:{}", card.id),
                     format!("Place {} face down.", definition.name),
