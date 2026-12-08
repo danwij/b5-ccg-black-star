@@ -294,10 +294,10 @@ impl Engine {
     fn fifty_credits_ordered_search(&mut self, actor: &str, source: &str, op: &Value) -> EngineResult<()> {
         use crate::model::{IdGeneration, PhaseName};
         let card = self.instance(source)?;
-        if !self.behavior(card)?.is_some_and(|b| b.id == "event.50-credits-a-week")
-            || op.get("trait").and_then(Value::as_str) != Some("Nightwatch")
-            || op.get("count").and_then(Value::as_i64) != Some(2)
-        {
+        let wanted = op.get("trait").and_then(Value::as_str).unwrap_or_default();
+        let count = op.get("count").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        // `new RegExp("\b"+trait+"\b","i")` over the joined name and traits; a trait with a space spans them.
+        if wanted.contains(char::is_whitespace) || wanted.is_empty() {
             return Err(EngineError::Unsupported("orderedDistinctTraitSearch: another search"));
         }
         let source_generation = card.entry_generation;
@@ -311,13 +311,13 @@ impl Engine {
             let kind = definition.primary_type;
             if kind == CardType::Event || types.contains(&kind)
                 || !std::iter::once(&definition.name).chain(definition.bold_traits.iter())
-                    .any(|text| contains_word_ignore_ascii_case(text, "Nightwatch"))
+                    .any(|text| contains_word_ignore_ascii_case(text, wanted))
             {
                 continue;
             }
             picked.push(IdGeneration { id, generation:card.entry_generation });
             types.push(kind);
-            if picked.len() == 2 {
+            if (1..=picked.len()).map(|_| 1.0).sum::<f64>() >= count {
                 break;
             }
         }
@@ -2244,9 +2244,6 @@ impl Engine {
     ) -> EngineResult<()> {
         let changed = || EngineError::Rejected("That conflict reward entry changed.".to_owned());
         let data = &pending.resume;
-        if data.get("kind").and_then(Value::as_str) != Some("complete-support") {
-            return Err(EngineError::Unsupported("resolution-package: another reward"));
-        }
         let id = data.get("conflictId").and_then(Value::as_str).ok_or_else(changed)?;
         let source = data.get("sourceId").and_then(Value::as_str).and_then(|id| self.state.instances.get(id))
             .filter(|card| self.in_play(card) && Some(card.entry_generation) == data.get("generation").and_then(Value::as_i64))
@@ -3093,7 +3090,7 @@ impl Engine {
                 let conflict = self.conflict(id)?;
                 let per = value.get("per").and_then(Value::as_f64)
                     .filter(|value| *value > 0.0 && value.is_finite())
-                    .ok_or(EngineError::Unsupported("scheduleMarginInfluence: invalid divisor"))?;
+                    .ok_or(EngineError::Invariant("scheduleMarginInfluence: invalid divisor"))?;
                 let amount = ((conflict.support - conflict.opposition).max(0) as f64 / per).floor();
                 if amount > 0.0 {
                     let grant = literal(json!({
@@ -3187,7 +3184,6 @@ impl Engine {
             if let EffectOp::Object2(reveal) = op {
                 self.reveal_selected_card_type(actor, reveal, targets)?;
             } else if let EffectOp::Object32(draw) = op {
-                guard(!targets.is_empty(), "drawThenDiscardDrawn: a targeted draw")?;
                 self.draw_then_discard_drawn(actor, source_id, draw.draw.0, draw.discard.0)?;
             } else if let EffectOp::Object33(filter) = op {
                 self.draw_then_bottom_hand(actor, source_id, filter.draw.0, filter.bottom.0)?;
@@ -3259,7 +3255,7 @@ impl Engine {
         let kind = op
             .get("kind")
             .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported("turnRule: no kind"))?;
+            .ok_or(EngineError::Invariant("turnRule: no kind"))?;
         let card_action = if matches!(kind, "ignore-player-power" | "meddling-fleet-tax") {
             None
         } else {
@@ -3383,15 +3379,17 @@ impl Engine {
         if self.draws_forbidden(actor)? {
             return Ok(());
         }
-        let count = usize::try_from(safe_integer(amount, "a Crusade draw")?)
-            .map_err(|_| EngineError::Unsupported("drawCrusadeCards: a negative amount"))?;
+        let amount = safe_integer(amount, "a Crusade draw")?;
         let mut order = self
             .state
             .crusade_order
             .get(actor)
             .cloned()
             .unwrap_or_default();
-        let rest = order.split_off(count.min(order.len()));
+        // `order.slice(0, amount)`: a negative amount counts from the end.
+        let size = usize::try_from(amount.unsigned_abs()).unwrap_or(usize::MAX);
+        let count = if amount < 0 { order.len().saturating_sub(size) } else { size.min(order.len()) };
+        let rest = order.split_off(count);
         for id in order {
             if self
                 .state
@@ -3478,7 +3476,8 @@ impl Engine {
                 let mark = literal(json!({ "op": "addMark", "mark": "doom", "amount": 1 }))?;
                 self.apply_ops(actor, source_id, &[mark], &[attacker])?;
             }
-            _ => return Err(EngineError::Unsupported("modifyPendingAttack: another effect")),
+            // TypeScript ignores another effect.
+            _ => {}
         }
         Ok(())
     }
@@ -3495,7 +3494,7 @@ impl Engine {
         let kind = op
             .get("kind")
             .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported("scheduleDrawObligation: no kind"))?;
+            .ok_or(EngineError::Invariant("scheduleDrawObligation: no kind"))?;
         let serial = self.state.next_serial;
         self.state.next_serial += 1;
         let id = format!("draw-obligation-{serial}");
@@ -4497,11 +4496,11 @@ impl Engine {
         let kind = op
             .get("op")
             .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported("applyOps: an op without a name"))?;
+            .ok_or(EngineError::Invariant("applyOps: an op without a name"))?;
         let amount = || {
             op.get("amount")
                 .and_then(Value::as_f64)
-                .ok_or(EngineError::Unsupported(
+                .ok_or(EngineError::Invariant(
                     "applyOps: an op without an amount",
                 ))
         };
@@ -4522,7 +4521,7 @@ impl Engine {
                 let per = op
                     .get("per")
                     .and_then(Value::as_f64)
-                    .ok_or(EngineError::Unsupported("repairPerBaseMilitary: no step"))?;
+                    .ok_or(EngineError::Invariant("repairPerBaseMilitary: no step"))?;
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
             }
             "becomePsiCorps" => self.resolve_become_psi_corps(actor),
@@ -4595,7 +4594,7 @@ impl Engine {
                     .get("count")
                     .and_then(Value::as_u64)
                     .and_then(|count| usize::try_from(count).ok())
-                    .ok_or(EngineError::Unsupported("applyOps: a search count"))?;
+                    .ok_or(EngineError::Invariant("applyOps: a search count"))?;
                 self.open_search(actor, count, source_id)
             }
             "scheduleEconomy" => self.apply_schedule_economy(actor, source_id, op, targets),
@@ -4668,10 +4667,10 @@ impl Engine {
                 let kind = op
                     .get("kind")
                     .and_then(Value::as_str)
-                    .ok_or(EngineError::Unsupported("playerIntervention: no kind"))?;
+                    .ok_or(EngineError::Invariant("playerIntervention: no kind"))?;
                 let target = targets
                     .first()
-                    .ok_or(EngineError::Unsupported("playerIntervention: no target"))?;
+                    .ok_or(EngineError::Invariant("playerIntervention: no target"))?;
                 self.begin_player_intervention(actor, source_id, kind, target)
             }
             "damageAttackingParticipantCharactersBeforeExchange" => {
@@ -4699,10 +4698,10 @@ impl Engine {
                 let spec = op
                     .get("spec")
                     .cloned()
-                    .ok_or(EngineError::Unsupported("readyAction: no spec"))?;
+                    .ok_or(EngineError::Invariant("readyAction: no spec"))?;
                 let target = targets
                     .first()
-                    .ok_or(EngineError::Unsupported("readyAction: no target"))?;
+                    .ok_or(EngineError::Invariant("readyAction: no target"))?;
                 self.begin_ready_action(actor, source_id, target, &literal(spec)?)
             }
             "monitoredDealContext" => self.begin_monitored_opening(
@@ -4830,7 +4829,7 @@ impl Engine {
                 Ok(())
             }
             "discardOtherPlayersCardsWithTrait" => {
-                let wanted = op.get("trait").and_then(Value::as_str).ok_or(EngineError::Unsupported("discardOtherPlayersCardsWithTrait: no trait"))?.to_lowercase();
+                let wanted = op.get("trait").and_then(Value::as_str).ok_or(EngineError::Invariant("discardOtherPlayersCardsWithTrait: no trait"))?.to_lowercase();
                 let suppress = self
                     .behavior(self.instance(source_id)?)?
                     .is_some_and(|behavior| behavior.id == "conflict.suppress-the-media");
@@ -4996,7 +4995,7 @@ impl Engine {
                 let base = op.get("base").and_then(Value::as_f64)
                     .ok_or(EngineError::Invariant("an outcome-mark base is missing"))?;
                 let divisor = op.get("per").and_then(Value::as_f64).filter(|value| *value > 0.0)
-                    .ok_or(EngineError::Unsupported("addMarksPerOutcomeMargin: invalid divisor"))?;
+                    .ok_or(EngineError::Invariant("addMarksPerOutcomeMargin: invalid divisor"))?;
                 let mark = op.get("mark").ok_or(EngineError::Invariant("an outcome mark is missing"))?;
                 let amount = safe_integer(base + (margin / divisor).floor(), "outcome marks")?;
                 let grant = literal(json!({ "op": "addMark", "mark": mark, "amount": amount }))?;
@@ -5845,10 +5844,10 @@ impl Engine {
                     self.target_seat(&borrowed(targets), actor)
                 };
                 let names = op.get("marks").and_then(Value::as_array)
-                    .ok_or(EngineError::Unsupported("loseInfluencePerFactionMarks: missing marks"))?;
+                    .ok_or(EngineError::Invariant("loseInfluencePerFactionMarks: missing marks"))?;
                 let divisor = op.get("divisor").and_then(Value::as_f64)
                     .filter(|value| *value > 0.0 && value.is_finite())
-                    .ok_or(EngineError::Unsupported("loseInfluencePerFactionMarks: invalid divisor"))?;
+                    .ok_or(EngineError::Invariant("loseInfluencePerFactionMarks: invalid divisor"))?;
                 let mut total = 0.0;
                 let mut labels = Vec::new();
                 for name in names {
@@ -6001,7 +6000,7 @@ impl Engine {
                 let mark = literal(op.get("mark").cloned().ok_or(EngineError::Invariant("unrest mark"))?)?;
                 let divisor = op.get("divisor").and_then(Value::as_f64)
                     .filter(|value| *value > 0.0 && value.is_finite())
-                    .ok_or(EngineError::Unsupported("adjustUnrestPerFactionMarks: invalid divisor"))?;
+                    .ok_or(EngineError::Invariant("adjustUnrestPerFactionMarks: invalid divisor"))?;
                 let total = self.faction_mark_total(faction(&self.state, marks_id)?, mark)?;
                 let delta = (total / divisor).floor();
                 if delta != 0.0 {
@@ -6762,7 +6761,7 @@ impl Engine {
             .get("conversion")
             .and_then(Value::as_object)
             .cloned()
-            .ok_or(EngineError::Unsupported("applyOps: a conversion without fields"))?;
+            .ok_or(EngineError::Invariant("applyOps: a conversion without fields"))?;
         fields.insert("untilTurn".to_owned(), json!(self.state.turn));
         if let Some(action_id) = self.ongoing_action_id(source_id)? {
             fields.insert("cardActionId".to_owned(), json!(action_id));
@@ -6798,7 +6797,7 @@ impl Engine {
         let kind = op
             .get("kind")
             .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported("applyOps: a participation policy without a kind"))?;
+            .ok_or(EngineError::Invariant("applyOps: a participation policy without a kind"))?;
         let named: Vec<&str> = targets.iter().map(String::as_str).collect();
         let affected = self.target_seat(&named, actor);
         let require_initiated = op.get("requireInitiated").and_then(Value::as_bool) == Some(true);
@@ -6879,7 +6878,7 @@ impl Engine {
         let mark: MarkName = literal(
             op.get("mark")
                 .cloned()
-                .ok_or(EngineError::Unsupported("applyOps: a mark op without a mark"))?,
+                .ok_or(EngineError::Invariant("applyOps: a mark op without a mark"))?,
         )?;
         let to_ambassador = op.get("toActorAmbassador").and_then(Value::as_bool) == Some(true);
         let host = match targets.first().filter(|_| !to_ambassador) {
@@ -7048,7 +7047,7 @@ impl Engine {
         let kind = op
             .get("restriction")
             .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported(
+            .ok_or(EngineError::Invariant(
                 "applyOps: a restriction without a kind",
             ))?;
         let list = op.get("recipients").and_then(Value::as_str);

@@ -2706,7 +2706,8 @@ impl Engine {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("arrest-dissidents") {
                 return self.finish_arrest_dissidents_reward(actor, option_ids, pending);
             }
-            if pending.resume.get("kind").and_then(Value::as_str) == Some("make-angry") {
+            // ts: every kind but these two takes finishResolutionPackage's last branch
+            if pending.resume.get("kind").and_then(Value::as_str) != Some("complete-support") {
                 return self.finish_make_angry_reward(actor, option_ids, pending);
             }
             return self.finish_complete_support_reward(actor, option_ids, pending);
