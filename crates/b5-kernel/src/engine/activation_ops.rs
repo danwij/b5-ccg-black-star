@@ -1652,6 +1652,49 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.applyContinuityCard, syria
+    /// Syria Planum opposes a Military conflict against its faction with its current Military.
+    fn continuity_syria(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let index = targets.first().and_then(|id| self.state.conflicts.iter().position(|c| &c.id == id));
+        let legal = match index {
+            Some(index) => {
+                let conflict = super::helpers::at(&self.state.conflicts, index, "conflicts")?;
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.r#type == "military"
+                    && self.conflict_targets_controller(conflict, actor)?
+            }
+            None => false,
+        };
+        let Some(index) = index.filter(|_| legal) else {
+            return rejected("Syria Planum needs a Military conflict targeting its faction or a card there.");
+        };
+        let card_action_id = match self.context.current_source_action_id.clone() {
+            Some(id) => Some(id),
+            None => self.latest_card_action(&source.id, source.entry_generation).map(|action| action.id.clone()),
+        };
+        let source_generation = source.entry_generation;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        super::helpers::at_mut(&mut self.state.conflicts, index, "conflicts")?
+            .strength_adjustments
+            .get_or_insert_with(Vec::new)
+            .push(crate::model::ConflictStateStrengthAdjustments {
+                contests: None,
+                actor_seat: None,
+                source_generation: Some(source_generation),
+                card_action_id,
+                turn: None,
+                id: format!("syria-{serial}"),
+                source_instance_id: source_id.to_owned(),
+                amount: 0,
+                amount_from_ability: Some(crate::model::AbilityName::Military),
+                role: crate::model::SupportOrOppose::Oppose,
+                side_seat: None,
+            });
+        Ok(())
+    }
+
     // ts: Engine.applyContinuityCard, maintain-create
     fn maintain_peace_create(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let target = targets.first().and_then(|id| self.state.conflicts.iter().find(|c| &c.id == id));
@@ -1706,6 +1749,9 @@ impl Engine {
         }
         if kind == Some("maintain-create") {
             return self.maintain_peace_create(actor, source_id, targets);
+        }
+        if kind == Some("syria") {
+            return self.continuity_syria(actor, source_id, targets);
         }
         if kind == Some("martial") {
             let before = faction(&self.state, actor)?.unrest;
