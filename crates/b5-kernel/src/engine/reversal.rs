@@ -566,16 +566,7 @@ impl Engine {
         if op.reversed || !op.reversible {
             return Ok(false);
         }
-        if grant.is_some()
-            && (op.reaction_attachment.is_some()
-                || matches!(
-                    op.kind,
-                    OperationKind::ProlongedTalks | OperationKind::AgendaVictoryStandard | OperationKind::TimeJumpPermission
-                        | OperationKind::LateConflictPresident
-                        | OperationKind::PoliticsUnrest | OperationKind::PoliticsRefuge | OperationKind::ReadyLock
-                        | OperationKind::CopyAgendaEntry | OperationKind::MajorVictory | OperationKind::ContextualMarkGrant
-                ))
-        {
+        if grant.is_some() && op.reaction_attachment.is_some() {
             let kind = serde_json::to_value(op.kind).ok();
             let kind = kind.as_ref().and_then(Value::as_str).unwrap_or("unknown");
             return Err(EngineError::unsupported_named("reverseBenefit: a stolen benefit", kind));
@@ -1545,6 +1536,74 @@ impl Engine {
 
     // ts: Engine.reverseBenefit, the record kinds that cancel or remove one rule or grant
     /// Returns false for a kind this port does not translate.
+    // ts: Engine.reverseProlongedTalks with grantToSeat
+    fn steal_prolonged_talks(&mut self, op: &OperationRecord, seat: &str) -> EngineResult<()> {
+        let Some(record) = self.state.prolonged_talks.iter().flatten()
+            .find(|record| Some(&record.id) == op.rule_effect_id.as_ref() && record.revoked != Some(true))
+        else {
+            return Ok(());
+        };
+        let (id, conflict) = (record.id.clone(), record.conflict_id.clone());
+        let previous = record.beneficiary.clone()
+            .or_else(|| self.state.conflicts.iter().find(|entry| entry.id == conflict).map(|entry| entry.initiator_seat.clone()))
+            .unwrap_or_else(|| record.actor.clone());
+        if let Some(record) = self.state.prolonged_talks.iter_mut().flatten().find(|record| record.id == id) {
+            record.beneficiary = Some(seat.to_owned());
+        }
+        let mut benefit = json!({
+            "kind": "prolongedTalks", "seatId": seat, "amount": 1, "ruleEffectId": id, "conflictId": conflict,
+            "prolongedTransfer": {"beneficiary": previous, "operationId": op.id},
+        });
+        if let (Some(fields), Some(turn)) = (benefit.as_object_mut(), op.effect_turn) {
+            fields.insert("effectTurn".into(), json!(turn));
+        }
+        self.record_benefit(benefit)
+    }
+
+    // ts: Engine.politicsReverse, a stolen pacification boost
+    fn steal_pacification(&mut self, op: &OperationRecord, seat: &str) -> EngineResult<bool> {
+        let Some(action) = self.state.source_actions.iter().flatten()
+            .find(|action| action.boost.as_ref().is_some_and(|boost| Some(&boost.id) == op.rule_effect_id.as_ref()))
+            .cloned()
+        else {
+            return Ok(false);
+        };
+        let Some(before) = action.boost.clone().filter(|boost| boost.spec.pacification.is_some()) else { return Ok(false) };
+        let Some(host) = self.state.instances.get(&action.source_id)
+            .filter(|host| host.entry_generation == action.generation)
+            .map(|host| (host.id.clone(), host.entry_generation))
+        else {
+            return Ok(false);
+        };
+        if !super::helpers::action_active(&self.state, Some(&action.id)) {
+            return Ok(false);
+        }
+        let mut boost = before.clone();
+        boost.id = format!("pacification-stolen-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let race = self.political_race(faction(&self.state, seat)?);
+        if let Some(pacification) = boost.spec.pacification.as_mut() {
+            pacification.race = race;
+        }
+        if let Some(entry) = self.state.source_actions.iter_mut().flatten().find(|entry| entry.id == action.id) {
+            entry.boost = Some(boost.clone());
+        }
+        let card = self.instance_mut(&host.0)?;
+        if card.sustained_ability.as_ref().is_some_and(|ability| ability.id == before.id) {
+            card.sustained_ability = Some(Box::new(boost.clone()));
+        }
+        let mut record = json!({
+            "kind": "readyLock", "seatId": seat, "amount": op.amount, "targetInstanceId": host.0,
+            "targetEntryGeneration": host.1, "ruleEffectId": boost.id,
+            "pacificationTransfer": {"actionId": action.id, "before": before, "afterId": boost.id, "operationId": op.id},
+        });
+        if let (Some(fields), Some(conflict)) = (record.as_object_mut(), op.conflict_id.as_ref()) {
+            fields.insert("conflictId".into(), json!(conflict));
+        }
+        self.record_benefit(record)?;
+        Ok(true)
+    }
+
     /// TS reverseBenefit conflictControl: restore the initiation effects This Was a Mistake negated.
     fn restore_negated_initiation(
         &mut self, negated: &[crate::model::ConflictStateInitiationOperations],
@@ -1604,8 +1663,137 @@ impl Engine {
             return Ok(true);
         }
         match op.kind {
-            // ts: Engine.reverseProlongedTalks, without a new beneficiary
-            OperationKind::ProlongedTalks => self.reverse_prolonged_talks(op)?,
+            // ts: Engine.reverseProlongedTalks
+            OperationKind::ProlongedTalks => match grant {
+                Some(seat) => self.steal_prolonged_talks(op, seat)?,
+                None => self.reverse_prolonged_talks(op)?,
+            },
+            OperationKind::MajorVictory => {
+                if let Some(records) = self.state.ongoing_major_victories.as_mut() {
+                    records.retain(|record| Some(record.id.as_str()) != rule);
+                }
+                if let Some(seat) = grant {
+                    let id = format!("master-victory-{}", self.state.next_serial);
+                    self.state.next_serial += 1;
+                    let victory = super::helpers::literal(json!({"id": id, "actor": seat, "turn": op.effect_turn.unwrap_or(turn)}))?;
+                    self.state.ongoing_major_victories.get_or_insert_default().push(victory);
+                    let mut record = json!({"kind": "majorVictory", "ruleEffectId": id, "seatId": seat, "amount": 1});
+                    if let Some(fields) = record.as_object_mut() {
+                        if let Some(effect_turn) = op.effect_turn {
+                            fields.insert("effectTurn".into(), json!(effect_turn));
+                        }
+                        if let Some(conflict) = op.conflict_id.as_ref() {
+                            fields.insert("conflictId".into(), json!(conflict));
+                        }
+                    }
+                    self.record_benefit(record)?;
+                }
+            }
+            // ts: Engine.lateConflictReversePresident
+            OperationKind::LateConflictPresident => {
+                if let (Some(after), Some(before)) = (op.late_president_after.as_ref(), op.late_president_before.as_ref())
+                    && self.state.instances.get(target).is_some_and(|president| {
+                        same_entry(president) && president.attached_to.as_deref() == Some(after.host.as_str())
+                            && president.controller_seat == op.seat_id
+                    })
+                {
+                    let host = match grant {
+                        Some(seat) => self.ambassador_card(faction(&self.state, seat)?).map(|card| card.id.clone()),
+                        None => Some(before.host.clone()),
+                    };
+                    if let Some(host) = host
+                        && self.state.instances.get(&host).is_some_and(|card| {
+                            self.in_play(card) && (grant.is_some() || card.entry_generation == before.generation)
+                        })
+                    {
+                        let saved = json!({"host": after.host, "generation": after.generation, "controller": op.seat_id});
+                        self.attach_with_mark_gain(target, &host)?;
+                        let president = self.instance_mut(target)?;
+                        president.controller_seat = grant.unwrap_or(&before.controller).to_owned();
+                        let generation = president.entry_generation;
+                        if let Some(seat) = grant {
+                            let host_generation = self.instance(&host)?.entry_generation;
+                            let mut record = json!({
+                                "kind": "lateConflictPresident", "seatId": seat, "amount": 1, "targetInstanceId": target,
+                                "targetEntryGeneration": generation, "latePresidentBefore": saved,
+                                "latePresidentAfter": {"host": host, "generation": host_generation},
+                                "latePresidentTransfer": op.id,
+                            });
+                            if let (Some(fields), Some(conflict)) = (record.as_object_mut(), op.conflict_id.as_ref()) {
+                                fields.insert("conflictId".into(), json!(conflict));
+                            }
+                            self.record_benefit(record)?;
+                        } else if let Some(original) = op.late_president_transfer.as_deref() {
+                            self.restore_operation(original);
+                        }
+                    }
+                }
+            }
+            // ts: Engine.politicsReverse, politicsUnrest
+            OperationKind::PoliticsUnrest => {
+                let before = faction(&self.state, &op.seat_id)?.unrest;
+                self.set_unrest(&op.seat_id, (before - op.amount) as f64, "", &op.seat_id)?;
+                let delta = faction(&self.state, &op.seat_id)?.unrest - before;
+                if let Some(change) = self.state.change_log.iter_mut().find(|change| Some(change.id.as_str()) == rule) {
+                    change.reversed = true;
+                }
+                if let Some(prior) = op.politics_unrest_transfer.as_ref().filter(|_| grant.is_none()) {
+                    let unrest = faction(&self.state, &prior.prior_seat)?.unrest;
+                    self.set_unrest(&prior.prior_seat, (unrest - prior.prior_delta) as f64, "", &prior.prior_seat)?;
+                    self.restore_operation(&prior.operation_id);
+                }
+                if let Some(seat) = grant {
+                    let prior = faction(&self.state, seat)?.unrest;
+                    let start = self.state.change_log.len();
+                    self.set_unrest(seat, (prior + op.amount) as f64, "", seat)?;
+                    let after = faction(&self.state, seat)?.unrest;
+                    self.record_unrest_change(seat, after - prior)?;
+                    let changes: Vec<(String, i64)> = self.state.change_log.get(start..).unwrap_or_default()
+                        .iter().map(|change| (change.id.clone(), change.amount)).collect();
+                    for (id, amount) in changes {
+                        let mut record = json!({
+                            "kind": "politicsUnrest", "seatId": seat, "amount": amount, "ruleEffectId": id,
+                            "politicsUnrestTransfer": {"priorSeat": op.seat_id, "priorDelta": delta, "operationId": op.id},
+                        });
+                        if let (Some(fields), Some(conflict)) = (record.as_object_mut(), op.conflict_id.as_ref()) {
+                            fields.insert("conflictId".into(), json!(conflict));
+                        }
+                        self.record_benefit(record)?;
+                    }
+                }
+            }
+            OperationKind::CopyAgendaEntry => {
+                let live = self.state.instances.get(target).filter(|source| {
+                    same_entry(source) && source.controller_seat == op.seat_id && source.zone == ZoneName::Agenda
+                        && source.copied_card.as_ref()
+                            .is_some_and(|copied| copied.scope == crate::model::CardInstanceCopiedCardScope::All)
+                }).cloned();
+                if let Some(source) = live {
+                    let mut allowed = false;
+                    if let (Some(seat), Some(copied)) = (grant, source.copied_card.as_ref()) {
+                        allowed = self.copy_agenda_formation_allowed(seat, &copied.definition, &source)?;
+                    }
+                    match grant {
+                        Some(seat) if allowed => {
+                            let transfers = self.remove_prior_agendas_for_replacement(seat, target)?;
+                            self.transfer_control(target, seat, &super::control_transfer::ControlTransfer::default())?;
+                            for attachment in transfers {
+                                self.instance_mut(&attachment)?.attached_to = Some(target.to_owned());
+                            }
+                            let generation = self.instance(target)?.entry_generation;
+                            let mut record = json!({
+                                "kind": "copyAgendaEntry", "seatId": seat, "amount": 1,
+                                "targetInstanceId": target, "targetEntryGeneration": generation,
+                            });
+                            if let (Some(fields), Some(conflict)) = (record.as_object_mut(), op.conflict_id.as_ref()) {
+                                fields.insert("conflictId".into(), json!(conflict));
+                            }
+                            self.record_benefit(record)?;
+                        }
+                        _ => self.remove_instance_forcing(target, ZoneName::Discard, true)?,
+                    }
+                }
+            }
             OperationKind::LateConflictSanction => {
                 if let Some(rules) = self.state.late_conflict_sanctions.as_mut() {
                     rules.retain(|item| Some(item.id.as_str()) != rule);
@@ -1776,7 +1964,34 @@ impl Engine {
                 }
             }
             OperationKind::ReadyLock => {
-                guard(op.pacification_transfer.is_some(), "reverseBenefit: a pacification transfer")?;
+                // ts: Engine.politicsReverse, readyLock
+                if let Some(transfer) = op.pacification_transfer.as_ref().filter(|_| grant.is_none()) {
+                    let action = self.state.source_actions.iter().flatten()
+                        .find(|action| action.id == transfer.action_id).cloned();
+                    if let Some(action) = action
+                        && self.state.instances.get(&action.source_id)
+                            .is_some_and(|host| host.entry_generation == action.generation)
+                        && super::helpers::action_active(&self.state, Some(&action.id))
+                        && action.boost.as_ref().is_some_and(|boost| boost.id == transfer.after_id)
+                    {
+                        if let Some(entry) = self.state.source_actions.iter_mut().flatten()
+                            .find(|entry| entry.id == action.id)
+                        {
+                            entry.boost = Some(transfer.before.clone());
+                        }
+                        let host = self.instance_mut(&action.source_id)?;
+                        if host.sustained_ability.as_ref().is_some_and(|ability| ability.id == transfer.after_id) {
+                            host.sustained_ability = Some(Box::new(transfer.before.clone()));
+                        }
+                        self.restore_operation(&transfer.operation_id);
+                    }
+                    return Ok(true);
+                }
+                if let Some(seat) = grant
+                    && self.steal_pacification(op, seat)?
+                {
+                    return Ok(true);
+                }
                 for action in self.state.source_actions.iter_mut().flatten() {
                     if action.boost.as_ref().is_some_and(|boost| Some(boost.id.as_str()) == rule) {
                         action.stopped = Some(true);
@@ -2005,26 +2220,50 @@ impl Engine {
                     && conflict.agenda_victory_win.as_ref()
                         .is_some_and(|win| Some(win.turn) == op.effect_turn && win.actor == op.seat_id)
                 {
-                    match (restore, conflict.agenda_victory_win.as_mut()) {
-                        (Some(transfer), Some(win)) => {
+                    match (restore, grant, conflict.agenda_victory_win.as_mut()) {
+                        (Some(transfer), None, Some(win)) => {
                             win.actor = transfer.actor;
                             self.restore_operation(&transfer.operation_id);
+                        }
+                        (_, Some(grant), Some(win)) => {
+                            win.actor = grant.to_owned();
+                            let effect_turn = win.turn;
+                            self.record_benefit(json!({
+                                "kind": "agendaVictoryStandard", "seatId": grant, "amount": 1, "ruleEffectId": rule_id,
+                                "effectTurn": effect_turn, "conflictId": rule_id,
+                                "agendaVictoryTransfer": {"actor": op.seat_id, "operationId": op.id},
+                            }))?;
                         }
                         _ => conflict.agenda_victory_win = None,
                     }
                 }
             }
             OperationKind::TimeJumpPermission => {
+                let steal = grant;
+                let mut stolen = None;
                 if let Some(grant) = self.state.time_jump_grants.iter_mut().flatten()
                     .find(|grant| Some(grant.id.as_str()) == rule)
                     && grant.used != Some(true) && grant.revoked != Some(true) && grant.actor == op.seat_id
                 {
-                    if let Some(transfer) = op.time_jump_transfer.as_ref() {
+                    if let Some(seat) = steal {
+                        let previous = std::mem::replace(&mut grant.actor, seat.to_owned());
+                        let mut record = json!({
+                            "kind": "timeJumpPermission", "seatId": seat, "amount": 1, "ruleEffectId": grant.id,
+                            "timeJumpTransfer": {"actor": previous, "operationId": op.id},
+                        });
+                        if let (Some(fields), Some(conflict)) = (record.as_object_mut(), op.conflict_id.as_ref()) {
+                            fields.insert("conflictId".into(), json!(conflict));
+                        }
+                        stolen = Some(record);
+                    } else if let Some(transfer) = op.time_jump_transfer.as_ref() {
                         grant.actor.clone_from(&transfer.actor);
                         self.restore_operation(&transfer.operation_id);
                     } else {
                         grant.revoked = Some(true);
                     }
+                }
+                if let Some(record) = stolen {
+                    self.record_benefit(record)?;
                 }
             }
             OperationKind::LateConflictAftermath => {
@@ -2125,11 +2364,29 @@ impl Engine {
             }
             // ts: without a new beneficiary (grantToSeat)
             OperationKind::ContextualMarkGrant if !target.is_empty() => {
-                let grant = op.combat_restriction_id.as_deref();
+                let grant_id = op.combat_restriction_id.as_deref();
+                let stolen = self.state.instances.get(target).filter(|host| same_entry(host)).and_then(|host| {
+                    host.contextual_mark_grants.iter().flatten().find(|entry| Some(entry.id.as_str()) == grant_id).cloned()
+                });
                 for card in self.state.instances.values_mut() {
                     if let Some(grants) = card.contextual_mark_grants.as_mut() {
-                        grants.retain(|entry| Some(entry.id.as_str()) != grant && entry.origin_id.as_deref() != grant);
+                        grants.retain(|entry| Some(entry.id.as_str()) != grant_id && entry.origin_id.as_deref() != grant_id);
                     }
+                }
+                if let (Some(seat), Some(mark)) = (grant, stolen)
+                    && mark.amount > mark.purged
+                    && let Some(dest) = self.ambassador_card(faction(&self.state, seat)?).map(|card| card.id.clone())
+                {
+                    let id = format!("stolen-mark-{}", self.state.next_serial);
+                    self.state.next_serial += 1;
+                    let amount = (mark.amount - mark.purged).max(0);
+                    let mut value = serde_json::to_value(&mark)
+                        .map_err(|error| EngineError::InvalidContent(format!("contextual mark: {error}")))?;
+                    if let Some(fields) = value.as_object_mut() {
+                        fields.insert("id".into(), json!(id));
+                        fields.insert("amount".into(), json!(amount));
+                    }
+                    self.add_attack_mark(&dest, value)?;
                 }
             }
             OperationKind::AttachedMarkPurge if !target.is_empty() && op.mark.is_some() => {
@@ -2199,6 +2456,7 @@ impl Engine {
                 if !self.state.instances.get(target).is_some_and(|card| self.in_play(card) && same_entry(card)) {
                     return Ok(true);
                 }
+                let mut restored = receipt.prior_controller.is_none();
                 let card = self.instance_mut(target)?;
                 if let Some(tokens) = card.politics_refuge.as_mut() {
                     tokens.retain(|token| token.id != receipt.id);
@@ -2227,6 +2485,17 @@ impl Engine {
                         let restored = serde_json::from_value(merged).map_err(|_| EngineError::Invariant("a refuge attachment"))?;
                         *self.instance_mut(&saved.id)? = restored;
                     }
+                    restored = true;
+                }
+                if let Some(seat) = grant
+                    && restored
+                    && let Some(conflict) = op.conflict_id.as_deref()
+                        .filter(|id| self.state.conflicts.iter().any(|conflict| conflict.id == *id))
+                {
+                    let capture = receipt.prior_controller.is_some();
+                    self.with_conflict_benefit(conflict, |engine| {
+                        engine.politics_grant_refuge(seat, target, conflict, capture)
+                    })?;
                 }
             }
             OperationKind::ReactionPurse => self.refund_entry_purse(op)?,
@@ -2234,7 +2503,7 @@ impl Engine {
                 let seat = self.faction_mut(&op.seat_id)?;
                 seat.applied_influence = seat.influence_rating.min(seat.applied_influence + op.amount);
             }
-            OperationKind::Chaos | OperationKind::Damage | OperationKind::MonitoredSource | OperationKind::MonitoredPenalty | OperationKind::AgendaConspiracy | OperationKind::CopyAgendaEntry | OperationKind::ControlConversion | OperationKind::ControlAlienTransfer | OperationKind::ControlAmbassador | OperationKind::Feint | OperationKind::LateConflictPresident | OperationKind::ConflictModifier | OperationKind::EventRotation | OperationKind::EventEntry | OperationKind::CardReturn | OperationKind::RestrictedRestoration | OperationKind::LocationHealing | OperationKind::CouncilSuccessPenalty | OperationKind::NeutralizationState | OperationKind::PoliticsUnrest | OperationKind::ReactionNuclearBlank | OperationKind::RacePsiWard | OperationKind::ReactionRestriction | OperationKind::ReactionChange | OperationKind::ConflictCardTarget | OperationKind::ConflictControl | OperationKind::TraitGrant | OperationKind::ParticipationEffect | OperationKind::DirectedChange | OperationKind::ReadyAction | OperationKind::ForcedRotation | OperationKind::ScheduledInfluence | OperationKind::CouncilAbstention | OperationKind::DrawObligation | OperationKind::EventZoneChange | OperationKind::ConflictStrength | OperationKind::PairRule | OperationKind::RelationRemoval | OperationKind::CivilWarEnd | OperationKind::PoliticalSchedule | OperationKind::CouncilVoteControl | OperationKind::RelationCreation | OperationKind::ConflictPolicy | OperationKind::ReadySkip | OperationKind::TurnRule | OperationKind::HandDiscard | OperationKind::HandReductionReversal | OperationKind::EffectTextApplication | OperationKind::DamageRemoval | OperationKind::ConflictParticipationMark | OperationKind::MajorVictory | OperationKind::ConflictDiscard | OperationKind::OppositionPermission | OperationKind::ForcedApplication | OperationKind::TextSuppression | OperationKind::GainInfluence | OperationKind::LoseInfluence | OperationKind::BuildInfluence | OperationKind::UniqueUse | OperationKind::Other | OperationKind::PowerBonus | OperationKind::MarkGrant | OperationKind::DiscardRetrieval | OperationKind::BabylonInfluence | OperationKind::EntryPolicy | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence | OperationKind::PrintedAbility | OperationKind::ContinuousAbility | OperationKind::SponsorAction => return Ok(false),
+            OperationKind::Chaos | OperationKind::Damage | OperationKind::MonitoredSource | OperationKind::MonitoredPenalty | OperationKind::AgendaConspiracy | OperationKind::ControlConversion | OperationKind::ControlAlienTransfer | OperationKind::ControlAmbassador | OperationKind::Feint | OperationKind::ConflictModifier | OperationKind::EventRotation | OperationKind::EventEntry | OperationKind::CardReturn | OperationKind::RestrictedRestoration | OperationKind::LocationHealing | OperationKind::CouncilSuccessPenalty | OperationKind::NeutralizationState | OperationKind::ReactionNuclearBlank | OperationKind::RacePsiWard | OperationKind::ReactionRestriction | OperationKind::ReactionChange | OperationKind::ConflictCardTarget | OperationKind::ConflictControl | OperationKind::TraitGrant | OperationKind::ParticipationEffect | OperationKind::DirectedChange | OperationKind::ReadyAction | OperationKind::ForcedRotation | OperationKind::ScheduledInfluence | OperationKind::CouncilAbstention | OperationKind::DrawObligation | OperationKind::EventZoneChange | OperationKind::ConflictStrength | OperationKind::PairRule | OperationKind::RelationRemoval | OperationKind::CivilWarEnd | OperationKind::PoliticalSchedule | OperationKind::CouncilVoteControl | OperationKind::RelationCreation | OperationKind::ConflictPolicy | OperationKind::ReadySkip | OperationKind::TurnRule | OperationKind::HandDiscard | OperationKind::HandReductionReversal | OperationKind::EffectTextApplication | OperationKind::DamageRemoval | OperationKind::ConflictParticipationMark | OperationKind::ConflictDiscard | OperationKind::OppositionPermission | OperationKind::ForcedApplication | OperationKind::TextSuppression | OperationKind::GainInfluence | OperationKind::LoseInfluence | OperationKind::BuildInfluence | OperationKind::UniqueUse | OperationKind::Other | OperationKind::PowerBonus | OperationKind::MarkGrant | OperationKind::DiscardRetrieval | OperationKind::BabylonInfluence | OperationKind::EntryPolicy | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence | OperationKind::PrintedAbility | OperationKind::ContinuousAbility | OperationKind::SponsorAction => return Ok(false),
         }
         Ok(true)
     }

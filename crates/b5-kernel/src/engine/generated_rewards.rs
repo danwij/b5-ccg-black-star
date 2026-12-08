@@ -100,7 +100,7 @@ impl Engine {
     }
 
     // ts: Engine.politicsGrantRefuge
-    fn politics_grant_refuge(&mut self, actor: &str, target_id: &str, conflict_id: &str, capture: bool) -> EngineResult<()> {
+    pub(super) fn politics_grant_refuge(&mut self, actor: &str, target_id: &str, conflict_id: &str, capture: bool) -> EngineResult<()> {
         let generation = self.instance(target_id)?.entry_generation;
         let id = format!("refuge-{}", self.state.next_serial);
         self.state.next_serial += 1;
