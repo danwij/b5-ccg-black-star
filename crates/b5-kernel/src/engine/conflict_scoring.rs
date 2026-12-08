@@ -3758,10 +3758,9 @@ impl Engine {
             return self.open_aftermath(&id);
         }
         // With no conflict every reward prompt declines.
-        guard(
-            self.state.holo_payment_queue.as_ref().is_some_and(|queue| !queue.is_empty()),
-            "promptQueuedHolo",
-        )?;
+        if self.prompt_queued_holo(&json!({"kind": "aftermath"}))? {
+            return Ok(());
+        }
         self.begin_aftermath_round()
     }
 
