@@ -571,8 +571,10 @@ impl Engine {
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.
-        let answers: [(&str, bool, Answer); 21] = [
+        let answers: [(&str, bool, Answer); 23] = [
             ("sortie:", false, Engine::use_sortie),
+            ("consultants-store:", true, Engine::consultants_store_option),
+            ("consultants-deploy:", false, Engine::consultants_deploy),
             ("tension-support:", false, Engine::begin_tension_support),
             ("global-draw:", false, Engine::begin_global_draw),
             ("bureaucratic-counter:", true, Engine::begin_ongoing_counter),

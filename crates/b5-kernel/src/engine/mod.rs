@@ -207,6 +207,7 @@ mod raid_search;
 mod recovery_services;
 mod anti_psi;
 mod racial_command;
+mod consultants;
 mod entry_prompts;
 mod leaders_world;
 mod random;

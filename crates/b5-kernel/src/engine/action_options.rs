@@ -3063,13 +3063,8 @@ impl Engine {
             })?,
             "control bids",
         )?;
-        for card in controlled(&self.state.instances, actor) {
-            guard(
-                self.behaves(card, |b| {
-                    b.group.as_ref().is_some_and(|g| g.consultants.is_some())
-                })?,
-                "consultants",
-            )?;
+        for (id, label) in self.consultants_options(actor)? {
+            collected.push(id, label);
         }
         if let Some(host) = self
             .state
