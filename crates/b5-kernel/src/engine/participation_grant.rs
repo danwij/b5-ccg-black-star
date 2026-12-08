@@ -271,12 +271,11 @@ impl Engine {
                 return Err(EngineError::Rejected("That directed participation is no longer legal.".to_owned()));
             }
         }
-        guard(
-            choice.role == Some(SupportOrOppose::Oppose)
-                && self.state.monitored_deals.is_some()
-                && self.state.conflicts.iter().any(|conflict| choice.conflict_id.as_deref() == Some(conflict.id.as_str())),
-            "monitoredOpposition",
-        )?;
+        if choice.role == Some(SupportOrOppose::Oppose)
+            && let Some(conflict) = choice.conflict_id.as_deref()
+        {
+            self.monitored_opposition(actor, conflict, crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
+        }
         self.instance_mut(card_id)?.directed_event_plan = Some(Box::new(CardInstanceDirectedEventPlan {
             generation, target_id: target_id.map(str::to_owned), choice,
         }));

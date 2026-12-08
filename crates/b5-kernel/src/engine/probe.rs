@@ -692,10 +692,10 @@ impl ProbeError {
 
     /// The message of a rejection, which a TypeScript `throw` with the same message matches.
     pub fn rejection(&self) -> Option<&str> {
-        if let Self::Engine(EngineError::Rejected(message)) = self {
-            Some(message)
-        } else {
-            None
+        match self {
+            Self::Engine(EngineError::Rejected(message)) => Some(message),
+            Self::Engine(error) => error.warning(),
+            _ => None,
         }
     }
 }

@@ -25,6 +25,9 @@ pub enum EngineError {
     /// An index or lookup the engine established itself did not hold: a port bug, reported instead
     /// of a panic.
     Invariant(&'static str),
+    /// `MonitoredCommandWarning`: the command would breach a monitored agreement. It holds the
+    /// action, its assessment, the clock and the public entries; `apply` stages the warning.
+    Warned(Box<serde_json::Value>),
     /// `RuleCommandPaused`: the command waits for a choice; `apply` records it as successful.
     Paused,
     /// `RuleCommandSettled`: a replayed command finished the work of the answering command.
@@ -34,6 +37,14 @@ pub enum EngineError {
 pub type EngineResult<T> = Result<T, EngineError>;
 
 impl EngineError {
+    /// The text a monitored warning asks its player to confirm.
+    pub(crate) fn warning(&self) -> Option<&str> {
+        match self {
+            Self::Warned(warning) => warning.pointer("/assessment/warning").and_then(serde_json::Value::as_str),
+            _ => None,
+        }
+    }
+
     /// `Unsupported` naming what is missing, as `path: name`.
     pub(crate) fn unsupported_named(path: &str, name: &str) -> Self {
         // Names come from content and op tags, so the leaked set stays small.
@@ -62,6 +73,7 @@ impl fmt::Display for EngineError {
             Self::InvalidContent(reason) => write!(formatter, "invalid content: {reason}"),
             Self::Unrepresentable(reason) => write!(formatter, "not representable: {reason}"),
             Self::Invariant(what) => write!(formatter, "engine invariant broken: {what}"),
+            Self::Warned(_) => formatter.write_str(self.warning().unwrap_or_default()),
             Self::Paused => formatter.write_str("the command paused for a choice"),
             Self::Settled => formatter.write_str("a replayed command settled the command"),
         }

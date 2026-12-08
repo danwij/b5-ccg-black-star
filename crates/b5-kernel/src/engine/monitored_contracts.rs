@@ -1,23 +1,22 @@
 //! The Monitored Deal contract reducer (`monitored-contracts.ts`): the owner-approved finite
 //! policy for structured two-party agreements, over the typed monitored state. It translates the
-//! operations the structural engine runs: observing native events, assessing a native action,
-//! and validating, revising, accepting and closing a negotiation. Authorizing a context,
-//! confirming a breach and reversing a source are reached only through untranslated flows.
-//! Events no translated flow emits (votes, ballot closing) are not modeled, so the clause
-//! branches that only they reach are not here.
+//! operations the structural engine runs: observing native events, assessing a native action and
+//! confirming its breach, and authorizing, validating, revising, accepting and closing a
+//! negotiation. Reversing a source is reached only through an untranslated flow.
 
 use super::{
     error::{EngineError, EngineResult},
     helpers::{literal, safe_integer},
 };
 use crate::model::{
-    BreachOrInability, ConflictStateStatus, IdGeneration, MonitoredClause, MonitoredClauseProgress,
+    BreachOrInability, CharacterOrFleet, ConflictStateStatus, IdGeneration, MonitoredClause, MonitoredClauseProgress,
     MonitoredClauseVoteVotes, MonitoredClock, MonitoredCondition, MonitoredConflictSelector,
     MonitoredConflictType, MonitoredContext, MonitoredContextReversedFrom,
     MonitoredContextStatus, MonitoredContract, MonitoredContractStatus, MonitoredDealState,
+    MonitoredAction, MonitoredBreachAssessment, MonitoredBreachMatch, MonitoredClauseProgressVoteUnits,
     MonitoredDraft, MonitoredEnd, MonitoredEntryRef, MonitoredFulfillmentReceipt,
     MonitoredPenaltyReceipt, MonitoredProgressStatus, MonitoredPublicCondition, MonitoredTerms,
-    js,
+    JsNumber, js,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
@@ -108,8 +107,28 @@ pub(crate) struct ConflictFact {
     pub(crate) initiated_sequence: i64,
 }
 
-/// `MonitoredFacts`, without the ballots: an open vote round is refused by the callers that
-/// would read them, and a closed one has none.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct EntitlementFact {
+    pub(crate) id: String,
+    pub(crate) seat: String,
+    pub(crate) controller_seat: String,
+    pub(crate) votes: i64,
+    pub(crate) remaining_votes: i64,
+    pub(crate) option_ids: Vec<String>,
+}
+
+/// The open vote round's ballot.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct BallotFact {
+    pub(crate) id: String,
+    pub(crate) open: bool,
+    pub(crate) option_ids: Vec<String>,
+    pub(crate) entitlements: Vec<EntitlementFact>,
+}
+
+/// `MonitoredFacts`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Facts {
@@ -117,6 +136,7 @@ pub(crate) struct Facts {
     pub(crate) active_seats: Vec<String>,
     pub(crate) entries: Vec<EntryFact>,
     pub(crate) conflicts: Vec<ConflictFact>,
+    pub(crate) ballots: Vec<BallotFact>,
 }
 
 impl Facts {
@@ -280,6 +300,14 @@ pub(crate) enum EventKind {
         conflict_id: String,
         support: bool,
     },
+    VoteCast {
+        actor: String,
+        ballot_id: String,
+        entitlement_id: String,
+        option_id: String,
+        votes: i64,
+    },
+    BallotClosed(String),
     WarStarted(Vec<String>),
     Eliminated(String),
     /// The initiator's supporters at resolution.
@@ -645,6 +673,7 @@ fn observe_clauses(
             fail(effects, contract, clause, index, event, reason)?;
             continue;
         }
+        let accepted = contract.accepted_at.sequence;
         let progress = progress_mut(contract, index)?;
         if let EventKind::ConflictInitiated(conflict) = &event.kind
             && let Some(selector @ MonitoredConflictSelector::Next(_)) = conflict_selector(clause)
@@ -675,7 +704,7 @@ fn observe_clauses(
                     && actor == &commit.obligated_seat
                     && commit.entry.id == entry.id
                     && commit.entry.generation == entry.generation
-                    && event.at.sequence > contract.accepted_at.sequence) =>
+                    && event.at.sequence > accepted) =>
             {
                 fulfill(contract, index, event)?;
             }
@@ -729,6 +758,43 @@ fn observe_clauses(
                     event,
                     "commitment-deadline-missed",
                 )?;
+            }
+            EventKind::VoteCast { actor, ballot_id, entitlement_id, option_id, votes } => {
+                if let MonitoredClause::Vote(vote) = clause
+                    && vote.ballot_id == *ballot_id
+                    && vote.obligated_seat == *actor
+                    && vote.option_id == *option_id
+                    && vote.entitlement_ids.contains(entitlement_id)
+                {
+                    let units = progress.vote_units.get_or_insert_default();
+                    units.push(MonitoredClauseProgressVoteUnits {
+                        event_id: event.id.clone(),
+                        entitlement_id: entitlement_id.clone(),
+                        votes: JsNumber(*votes as f64),
+                    });
+                    let complete = match vote.votes {
+                        MonitoredClauseVoteVotes::Literal(_) => vote.entitlement_ids.iter()
+                            .all(|id| units.iter().any(|unit| unit.entitlement_id == *id)),
+                        MonitoredClauseVoteVotes::Number(_) => {
+                            units.iter().map(|unit| unit.votes.0).sum::<f64>()
+                                >= progress.required_votes.unwrap_or(0) as f64
+                        }
+                    };
+                    if complete {
+                        fulfill(contract, index, event)?;
+                    }
+                }
+            }
+            EventKind::BallotClosed(ballot_id) => {
+                if let MonitoredClause::Vote(vote) = clause
+                    && vote.ballot_id == *ballot_id
+                {
+                    if matches!(&vote.votes, MonitoredClauseVoteVotes::Number(votes) if votes.0 == 0.0) {
+                        fulfill(contract, index, event)?;
+                    } else {
+                        fail(effects, contract, clause, index, event, "ballot-closed-unfulfilled")?;
+                    }
+                }
             }
             EventKind::ActionRoundClosed
             | EventKind::TurnEnded
@@ -921,97 +987,133 @@ pub(crate) fn active_clauses<'s>(
     Ok(found)
 }
 
-/// The native actions the translated flows assess.
-#[derive(Debug, Clone)]
-pub(crate) enum Action {
-    /// An attack on a character (anything but a fleet) or a fleet of `target_controller`.
-    Attack {
-        fleet_target: bool,
-        target_controller: String,
-    },
-    Oppose {
-        initiator_seat: String,
-    },
-    War {
-        affected_seats: Vec<String>,
-    },
-    InitiateConflict {
-        r#type: String,
-        target_seats: Vec<String>,
-    },
-    /// Ending the Action Round with commitments still unmade, as `(contractId, clauseId)`.
-    CloseActionRound {
-        unfulfilled_duties: Vec<(String, String)>,
-    },
+fn breaches(
+    contract_id: &str,
+    clause: &MonitoredClause,
+    progress: &MonitoredClauseProgress,
+    action: &MonitoredAction,
+    facts: &Facts,
+) -> bool {
+    let unmade = |action: &MonitoredAction| {
+        matches!(action, MonitoredAction::CloseActionRound(close) if close.unfulfilled_duties.iter()
+            .any(|duty| duty.contract_id == contract_id && duty.clause_id == parts(clause).id))
+    };
+    let attacks = |fleet: bool, beneficiary: &str| {
+        matches!(action, MonitoredAction::Attack(attack) if attack.target_controller == beneficiary
+            && (attack.target_type == CharacterOrFleet::Fleet) == fleet)
+    };
+    match clause {
+        MonitoredClause::NoCharacterAttack(clause) => attacks(false, &clause.beneficiary_seat),
+        MonitoredClause::NoFleetAttack(clause) => attacks(true, &clause.beneficiary_seat),
+        MonitoredClause::NoOpposition(clause) => {
+            matches!(action, MonitoredAction::Oppose(oppose) if oppose.initiator_seat == clause.beneficiary_seat)
+        }
+        MonitoredClause::NoWar(clause) => {
+            matches!(action, MonitoredAction::War(war) if war.affected_seats.contains(&clause.beneficiary_seat))
+        }
+        MonitoredClause::NoTargetedConflict(clause) => {
+            matches!(action, MonitoredAction::InitiateConflict(conflict)
+                if conflict.target_seats.contains(&clause.beneficiary_seat)
+                    && clause.types.as_ref().is_none_or(|types| types.contains(&conflict.r#type)))
+        }
+        MonitoredClause::Commit(commit) => match action {
+            MonitoredAction::AbandonEntryDuty(exit) => {
+                let expires = matches!(&commit.until, MonitoredEnd::EntryLeaves(end) if end.entry == exit.entry);
+                commit.entry == exit.entry && !expires
+            }
+            _ => unmade(action),
+        },
+        MonitoredClause::Support(_) => unmade(action),
+        MonitoredClause::Vote(vote) => {
+            let MonitoredAction::CastVote(cast) = action else { return false };
+            if vote.ballot_id != cast.ballot_id
+                || !vote.entitlement_ids.contains(&cast.entitlement_id)
+                || vote.option_id == cast.option_id
+            {
+                return false;
+            }
+            let supplied: f64 = progress.vote_units.iter().flatten().map(|unit| unit.votes.0).sum();
+            let remaining: i64 = facts.ballots.iter().find(|ballot| ballot.id == vote.ballot_id)
+                .map_or(0, |ballot| {
+                    ballot.entitlements.iter().filter(|unit| {
+                        unit.id != cast.entitlement_id
+                            && vote.entitlement_ids.contains(&unit.id)
+                            && unit.controller_seat == vote.obligated_seat
+                            && unit.option_ids.contains(&vote.option_id)
+                    }).map(|unit| unit.remaining_votes).sum()
+                });
+            matches!(vote.votes, MonitoredClauseVoteVotes::Literal(_))
+                || supplied + (remaining as f64) < progress.required_votes.unwrap_or(0) as f64
+        }
+    }
 }
 
-fn breaches(contract_id: &str, clause: &MonitoredClause, action: &Action) -> EngineResult<bool> {
-    Ok(match (clause, action) {
-        (MonitoredClause::NoOpposition(clause), Action::Oppose { initiator_seat }) => {
-            *initiator_seat == clause.beneficiary_seat
-        }
-        (MonitoredClause::NoWar(clause), Action::War { affected_seats }) => {
-            affected_seats.contains(&clause.beneficiary_seat)
-        }
-        (
-            MonitoredClause::NoTargetedConflict(clause),
-            Action::InitiateConflict {
-                r#type,
-                target_seats,
-            },
-        ) => {
-            let mut listed = clause.types.is_none();
-            for entry in clause.types.iter().flatten() {
-                listed |= wire(entry)? == *r#type;
-            }
-            target_seats.contains(&clause.beneficiary_seat) && listed
-        }
-        (
-            MonitoredClause::NoCharacterAttack(clause),
-            Action::Attack {
-                fleet_target: false,
-                target_controller,
-            },
-        ) => *target_controller == clause.beneficiary_seat,
-        (
-            MonitoredClause::NoFleetAttack(clause),
-            Action::Attack {
-                fleet_target: true,
-                target_controller,
-            },
-        ) => *target_controller == clause.beneficiary_seat,
-        (
-            MonitoredClause::Commit(_) | MonitoredClause::Support(_),
-            Action::CloseActionRound { unfulfilled_duties },
-        ) => unfulfilled_duties
-            .iter()
-            .any(|(contract, id)| contract == contract_id && id == parts(clause).id),
-        (
-            MonitoredClause::NoCharacterAttack(_)
-            | MonitoredClause::NoFleetAttack(_)
-            | MonitoredClause::NoOpposition(_)
-            | MonitoredClause::NoWar(_)
-            | MonitoredClause::NoTargetedConflict(_)
-            | MonitoredClause::Support(_)
-            | MonitoredClause::Commit(_)
-            | MonitoredClause::Vote(_),
-            _,
-        ) => false,
-    })
+/// The warning a voluntary breach must be confirmed against.
+const BREACH_WARNING: &str = "Confirming ends both parties' future obligations and loses 2 influence per affected deal, at most once per player per deal including earlier inability losses.";
+
+/// The assessment of a voluntary action; `None` allows it.
+pub(crate) fn assessment(
+    state: &MonitoredDealState,
+    actor: &str,
+    action: &MonitoredAction,
+    facts: &Facts,
+) -> EngineResult<Option<MonitoredBreachAssessment>> {
+    let matches = assess(state, actor, action, facts)?;
+    if matches.is_empty() {
+        return Ok(None);
+    }
+    let mut affected = Vec::new();
+    for (id, _) in &matches {
+        let contract = state.contracts.iter().find(|contract| contract.id == *id)
+            .ok_or(EngineError::Invariant("a breached contract is missing"))?;
+        let penalties: Vec<_> = contract.penalties.iter().map(|penalty| &penalty.id).collect();
+        affected.push(json!({"id": id, "fingerprint": contract.fingerprint, "penalties": penalties}));
+    }
+    let matches: Vec<_> = matches.into_iter()
+        .map(|(contract_id, clause_ids)| MonitoredBreachMatch { contract_id, clause_ids }).collect();
+    let key = fingerprint(&json!({
+        "policy": POLICY_VERSION, "action": to_value(action)?,
+        "at": {"turn": facts.clock.turn, "phase": facts.clock.phase},
+        "matches": to_value(&matches)?, "contracts": affected,
+    }));
+    Ok(Some(MonitoredBreachAssessment {
+        kind: crate::model::MonitoredBreachAssessmentKind::RequiresConfirmation,
+        key, actor: actor.to_owned(), matches, warning: BREACH_WARNING.to_owned(),
+    }))
+}
+
+// ts: confirmMonitoredBreach
+pub(crate) fn confirm_breach(
+    state: &MonitoredDealState,
+    actor: &str,
+    action: &MonitoredAction,
+    key: &str,
+    facts: &Facts,
+) -> EngineResult<Reduction> {
+    let assessment = assessment(state, actor, action, facts)?.filter(|found| found.key == key)
+        .ok_or_else(|| rejected("The monitored breach warning is stale; reassess this exact native action."))?;
+    let mut result = reduction(state);
+    for found in &assessment.matches {
+        let contract = result.state.contracts.iter_mut().find(|contract| contract.id == found.contract_id)
+            .ok_or(EngineError::Invariant("a breached contract is missing"))?;
+        penalty(&mut result.effects, contract, actor, BreachOrInability::Breach, &found.clause_ids, &facts.clock);
+        end_contract(&mut result.effects, contract, "confirmed-voluntary-breach");
+    }
+    Ok(result)
 }
 
 // ts: assessMonitoredAction
 /// The contracts a voluntary action would breach, as `(contractId, clauseIds)` in TypeScript's
 /// sorted order. Empty means the action is allowed.
-pub(crate) fn assess(
+fn assess(
     state: &MonitoredDealState,
     actor: &str,
-    action: &Action,
+    action: &MonitoredAction,
     facts: &Facts,
 ) -> EngineResult<Vec<(String, Vec<String>)>> {
     let mut matches: Vec<(String, Vec<String>)> = Vec::new();
-    for (contract, clause, _) in active_clauses(state, actor, facts)? {
-        if !breaches(&contract.id, clause, action)? {
+    for (contract, clause, progress) in active_clauses(state, actor, facts)? {
+        if !breaches(&contract.id, clause, progress, action, facts) {
             continue;
         }
         let id = parts(clause).id.to_owned();
@@ -1391,13 +1493,52 @@ fn clause_errors(
         errors.push(format!("{path}: invalid conflict categories."));
     }
     if kind == "vote" {
-        // No ballot is open here (the callers refuse an open vote round), so no vote clause
-        // can bind one.
+        vote_errors(clause, obligated, facts, errors, &path);
+    }
+    Ok(())
+}
+
+fn vote_errors(
+    clause: &Map<String, Value>,
+    obligated: Option<&str>,
+    facts: &Facts,
+    errors: &mut Vec<String>,
+    path: &str,
+) {
+    let field = |key: &str| clause.get(key).and_then(Value::as_str);
+    let all = field("votes") == Some("all");
+    let amount = integer(clause.get("votes"), 0.0);
+    let ballot = facts.ballots.iter().find(|ballot| field("ballotId") == Some(ballot.id.as_str()) && ballot.open);
+    let ids: &[Value] = clause.get("entitlementIds").and_then(Value::as_array).map_or(&[], Vec::as_slice);
+    let mut remaining = 0;
+    let legal = ballot.is_some_and(|ballot| {
+        let Some(option) = field("optionId").filter(|option| ballot.option_ids.iter().any(|id| id == option)) else {
+            return false;
+        };
+        !ids.is_empty()
+            && ids.iter().enumerate().all(|(index, id)| {
+                let unit = ballot.entitlements.iter().find(|unit| {
+                    id.as_str() == Some(unit.id.as_str())
+                        && obligated == Some(unit.controller_seat.as_str())
+                        && unit.remaining_votes > 0
+                        && unit.option_ids.iter().any(|id| id == option)
+                });
+                !ids.iter().take(index).any(|prior| prior == id) && unit.is_some()
+            })
+            && {
+                remaining = ballot.entitlements.iter()
+                    .filter(|unit| ids.iter().any(|id| id.as_str() == Some(unit.id.as_str())))
+                    .map(|unit| unit.remaining_votes).sum();
+                all || amount.is_some()
+            }
+    });
+    if !legal {
         errors.push(format!(
             "{path}: select a current legal ballot, controlled entitlement, option and vote quantity."
         ));
+    } else if !all && amount.is_some_and(|amount| amount > remaining as f64) {
+        errors.push(format!("{path}: promised quantity exceeds these remaining entitlements."));
     }
-    Ok(())
 }
 
 fn unique(errors: Vec<String>) -> Vec<String> {
@@ -1703,23 +1844,23 @@ pub(crate) fn revise(
     Ok(result)
 }
 
-/// `initialProgress`. A vote clause never reaches a draft here: no ballot is open.
+/// `initialProgress`.
 fn initial_progress(
     clause: &MonitoredClause,
     facts: &Facts,
 ) -> EngineResult<MonitoredClauseProgress> {
-    if let MonitoredClause::Vote(vote) = clause
-        && matches!(vote.votes, MonitoredClauseVoteVotes::Literal(_))
-    {
-        return Err(EngineError::Unsupported("initialProgress: all votes"));
-    }
     let view = parts(clause);
     let active = view.condition.is_none() && within_period(&view, facts.clock.turn);
     let period = js::max(0.0, period_at(&view, facts.clock.turn));
     let required_votes = match clause {
         MonitoredClause::Vote(vote) => match &vote.votes {
             MonitoredClauseVoteVotes::Number(votes) => Some(safe_integer(votes.0, "requiredVotes")?),
-            MonitoredClauseVoteVotes::Literal(_) => None,
+            MonitoredClauseVoteVotes::Literal(_) => {
+                let ballot = facts.ballots.iter().find(|ballot| ballot.id == vote.ballot_id)
+                    .ok_or(EngineError::Invariant("the promised ballot is closed"))?;
+                Some(ballot.entitlements.iter().filter(|unit| vote.entitlement_ids.contains(&unit.id))
+                    .map(|unit| unit.remaining_votes).sum())
+            }
         },
         MonitoredClause::NoCharacterAttack(_)
         | MonitoredClause::NoFleetAttack(_)

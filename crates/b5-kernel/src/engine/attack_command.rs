@@ -309,13 +309,13 @@ impl Engine {
             return rejected("That attack is not legal.");
         }
         let responsible = self.monitored_responsible_actor(actor, Some(attacker));
-        self.monitored_assert(
-            &responsible,
-            &super::monitored_contracts::Action::Attack {
-                fleet_target: self.def(target)?.primary_type == CardType::Fleet,
-                target_controller: target.controller_seat.clone(),
-            },
-        )?;
+        let target_type = if self.def(target)?.primary_type == CardType::Fleet { "fleet" } else { "character" };
+        self.monitored_assert(json!({
+            "kind": "attack", "actor": responsible, "actionFaction": actor,
+            "physicalController": attacker.controller_seat, "origin": "voluntary", "targetType": target_type,
+            "targetController": target.controller_seat,
+            "target": {"id": target.id, "generation": target.entry_generation},
+        }))?;
         let conflict_id = conflict.map(|conflict| conflict.id.clone());
         if let Some(conflict_id) = conflict_id.as_deref() {
             self.ensure_master_permission(actor, &attack.attacker, conflict_id, false)?;

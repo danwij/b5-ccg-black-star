@@ -3505,22 +3505,29 @@ impl Engine {
                 self.political_race(faction(&self.state, from)?),
                 self.political_race(faction(&self.state, to)?),
             ];
-            let affected_seats = active_factions(&self.state)
+            let affected: Vec<&str> = active_factions(&self.state)
                 .filter(|seat| races.contains(&self.political_race(seat)))
-                .map(|seat| seat.seat_id.clone())
+                .map(|seat| seat.seat_id.as_str())
                 .collect();
-            self.monitored_assert(
-                &self.monitored_responsible_actor(actor, None),
-                &super::monitored_contracts::Action::War { affected_seats },
-            )?;
+            self.monitored_assert(json!({
+                "kind": "war", "actor": self.monitored_responsible_actor(actor, None), "actionFaction": from,
+                "origin": "voluntary", "affectedSeats": affected,
+            }))?;
         }
-        guard(
-            self.state.monitored_deals.is_some()
-                && self.state.conflicts.iter().any(|c| Some(c.id.as_str()) == target_id)
-                && (event.conflict_strength.is_some()
-                    || event.ops.iter().any(|op| op.op() == "conflictStrength")),
-            "monitoredOpposition",
-        )?;
+        if self.state.monitored_deals.is_some()
+            && let Some(target) = target_id
+        {
+            let mut opposes = choices.participant_role == Some(SupportOrOppose::Oppose)
+                && event.conflict_strength.is_some();
+            for op in event.ops.iter().filter(|op| op.op() == "conflictStrength") {
+                let op = json!(op);
+                opposes |= op.get("role").and_then(Value::as_str) == Some("oppose")
+                    && op.get("amount").and_then(Value::as_f64).is_some_and(|amount| amount > 0.0);
+            }
+            if opposes {
+                self.monitored_opposition(actor, target, crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
+            }
+        }
         let mut rotations = Vec::new();
         if let Some(rotation) = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty())
             && !set(event.rotation_selection_only)

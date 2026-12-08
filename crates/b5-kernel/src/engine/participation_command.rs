@@ -12,7 +12,7 @@ use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{faction, literal, safe_integer},
-    monitored_contracts::{Action, wire},
+    monitored_contracts::wire,
     participation::{
         Chosen, ability_named, ability_text, conflict_part, printed_conflict, role_text,
     },
@@ -150,12 +150,11 @@ impl Engine {
         let card = card.clone();
         if role == SupportOrOppose::Oppose {
             let responsible = self.monitored_responsible_actor(actor, Some(&card));
-            self.monitored_assert(
-                &responsible,
-                &Action::Oppose {
-                    initiator_seat: conflict.initiator_seat.clone(),
-                },
-            )?;
+            self.monitored_assert(json!({
+                "kind": "oppose", "actor": responsible, "actionFaction": actor,
+                "physicalController": card.controller_seat, "origin": "voluntary",
+                "conflictId": conflict.id, "initiatorSeat": conflict.initiator_seat,
+            }))?;
         }
         self.ensure_master_permission(actor, &id, &conflict.id, false)?;
         let card = self.instance(&id)?.clone();

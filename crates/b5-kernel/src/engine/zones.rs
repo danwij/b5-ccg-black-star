@@ -337,13 +337,7 @@ impl Engine {
                 Ok(())
             }
         };
-        // ts: Engine.monitoredEntryExit
-        refuse(
-            self.state.monitored_deals.is_some()
-                && (self.context.event_payment_source.is_some()
-                    || self.context.native_character_actor.is_some()),
-            "monitoredEntryExit",
-        )?;
+        self.monitored_entry_exit(card)?;
         let location = match card.converted_card_type {
             Some(_) => false,
             None => self.def(card)?.primary_type == CardType::Location,

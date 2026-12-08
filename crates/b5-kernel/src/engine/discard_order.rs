@@ -503,12 +503,7 @@ impl Engine {
     /// Run the paused command again from its checkpoint with the answers collected so far, then
     /// settle: the answering command does nothing after it.
     pub(super) fn replay_rule_command(&mut self, frame: Box<DiscardCommandContinuation>) -> EngineResult<()> {
-        // `monitoredNegotiationTransport` carries nothing without monitored deals.
-        if self.state.monitored_deals.is_some() {
-            return Err(EngineError::Unsupported(
-                "replayRuleCommand: monitored negotiation",
-            ));
-        }
+        let negotiation = self.monitored_negotiation_transport();
         let version = self.state.version;
         let receipts = std::mem::take(&mut self.state.receipts);
         *self.state = (*frame.checkpoint).clone();
@@ -531,6 +526,7 @@ impl Engine {
         for (id, receipt) in receipts.into_inner() {
             self.state.receipts.insert(id, receipt)?;
         }
+        self.restore_monitored_negotiation(negotiation);
         if let Some(error) = outcome? {
             return Err(EngineError::Rejected(error.message));
         }

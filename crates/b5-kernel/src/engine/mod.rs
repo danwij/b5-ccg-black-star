@@ -123,6 +123,7 @@ mod minor_action_probes;
 mod minor_actions;
 pub(crate) mod monitored_contracts;
 mod monitored_deals;
+mod monitored_warnings;
 mod ongoing_cards;
 mod reward_rules;
 mod borrow_discard;
@@ -378,6 +379,8 @@ pub(crate) struct CommandContext {
     pub(crate) conditional_effect_actor: Option<String>,
     /// ts: Engine.aftermathPlayContextId: the aftermath play whose ops are being applied.
     pub(crate) aftermath_play_context_id: Option<String>,
+    /// ts: Engine.monitoredWarAttribution: who answers for the war being declared.
+    pub(crate) monitored_war: Option<MonitoredWar>,
     /// ts: Engine.currentSourceActionId: the card action whose ops are being applied.
     pub(crate) current_source_action_id: Option<String>,
     /// ts: Engine.continuityDiscardHeavy: a heavy card's own discard is allowed.
@@ -419,6 +422,14 @@ pub(crate) struct NativeCharacterActor {
     pub(crate) id: String,
     pub(crate) generation: i64,
     pub(crate) kind: crate::model::NativeCharacterActionKind,
+}
+
+/// ts: Engine.monitoredWarAttribution.
+#[derive(Debug, Clone)]
+pub(crate) struct MonitoredWar {
+    pub(crate) actor: String,
+    pub(crate) origin: crate::model::VoluntaryOrMandatoryOrReversal,
+    pub(crate) declaring_seat: String,
 }
 
 /// ts: CharacterPaymentContext (final-payments.ts).

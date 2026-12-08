@@ -53,7 +53,7 @@ fn ban_key(view: &Value) -> Option<String> {
 fn guard_text(error: &EngineError) -> Option<String> {
     match error {
         EngineError::Unsupported(path) => Some((*path).to_owned()),
-        EngineError::Rejected(_) | EngineError::InvalidContent(_) | EngineError::Unrepresentable(_) | EngineError::Invariant(_) | EngineError::Paused | EngineError::Settled => None,
+        EngineError::Rejected(_) | EngineError::InvalidContent(_) | EngineError::Unrepresentable(_) | EngineError::Invariant(_) | EngineError::Warned(_) | EngineError::Paused | EngineError::Settled => None,
     }
 }
 

@@ -6,7 +6,7 @@ use super::{
     helpers::{active_factions, faction, literal},
     sponsor_costs::js_name,
 };
-use crate::model::{CardType, ContingencyTrigger, JsRecord, ZoneName, PendingChoice, PhaseName, VoteRoundAfter, VoteRoundKind, VoteRoundPhase, VoteRoundYesAmbassadors};
+use crate::model::{CardType, ContingencyTrigger, JsRecord, ZoneName, PendingChoice, VoteRoundAfter, VoteRoundKind, VoteRoundPhase, VoteRoundYesAmbassadors};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
@@ -24,7 +24,26 @@ struct Ballot {
     cancel_entries: Map<String, Value>,
 }
 
-const SPECIAL: EngineError = EngineError::Unsupported("callVote: a special Council rule");
+const NO_ROUND: EngineError = EngineError::Invariant("a Council ballot without its round");
+const OVERFLOW: EngineError = EngineError::Invariant("a Council vote total overflowed");
+
+/// The controller of each bound seat's ballot, with the order the controls were given in.
+type VoteControls = std::collections::BTreeMap<String, (String, usize)>;
+
+/// Follow the controls from `seat`; in a circle the latest control decides.
+fn vote_control<'a>(bindings: &'a VoteControls, seat: &'a str) -> &'a str {
+    let mut chain = Vec::new();
+    let mut current = seat;
+    while let Some((actor, _)) = bindings.get(current) {
+        if let Some(start) = chain.iter().position(|entry| *entry == current) {
+            return chain.iter().skip(start).filter_map(|seat| bindings.get(*seat))
+                .max_by_key(|(_, index)| *index).map_or(current, |(actor, _)| actor);
+        }
+        chain.push(current);
+        current = actor;
+    }
+    current
+}
 
 impl Engine {
     pub(crate) fn payoff_ambassador(&self, actor: &str) -> EngineResult<Option<&crate::model::CardInstance>> {
@@ -69,53 +88,6 @@ impl Engine {
                 other.race == seat.race && !other.home_faction && !other.psi_corps
                     && self.ambassador_card(other).is_some()
             }))
-    }
-
-    fn ordinary_council_guard(&self) -> EngineResult<()> {
-        let marker_resolution = self.current_resolving()?.is_some_and(|conflict| {
-            conflict.behavior_id == "conflict.call-in-a-marker"
-                && conflict.status == crate::model::ConflictStateStatus::Resolved
-        });
-        if (self.state.council_vote_effect.is_none() && self.state.phase != PhaseName::Action
-            && !(self.state.phase == PhaseName::Resolution && marker_resolution))
-            || self.state.isa.exists
-            || self.state.monitored_deals.is_some()
-        {
-            return Err(SPECIAL);
-        }
-        for card in self.state.instances.values().filter(|card| self.in_play(card)) {
-            if card.face_down
-                && card.attached_to.as_ref().is_some_and(|host| !host.is_empty())
-                && self.def(card)?.primary_type == CardType::Contingency
-                && !self.behavior(card)?.is_some_and(|behavior| matches!(
-                    behavior.id.as_str(), "contingency.centauri-festival" | "contingency.diplomatic-payoff"
-                ))
-            {
-                return Err(SPECIAL);
-            }
-            if self.behavior(card)?.is_some_and(|behavior| {
-                behavior.character.as_ref().is_some_and(|value| {
-                    matches!(js_name(&value.leaders_world_character).as_deref(), Some("citizen"))
-                }) || behavior.enhancement.as_ref().is_some_and(|value| {
-                    (value.leaders_world_backroom == Some(true) && behavior.id != "enhancement.backroom-dealing")
-                        || value.vorlon_proxy == Some(true)
-                }) || behavior.aftermath.as_ref().is_some_and(|value| {
-                    value.next_council_race_abstention == Some(true) && behavior.id != "aftermath.ostracized"
-                })
-            }) {
-                return Err(SPECIAL);
-            }
-            if js_name(&card.converted_card_type).as_deref() == Some("aftermath")
-                && self.definition_behavior(self.def(card)?.as_ref())?.is_some_and(|behavior| {
-                    behavior.conflict.as_ref().is_some_and(|conflict| {
-                        js_name(&conflict.late_conflict_kind).as_deref() == Some("legitimacy")
-                    })
-                })
-            {
-                return Err(SPECIAL);
-            }
-        }
-        Ok(())
     }
 
     fn recognition_targets(&self) -> EngineResult<Vec<&crate::model::CardInstance>> {
@@ -182,10 +154,9 @@ impl Engine {
             let ambassador = self.point_of_no_return_payer(actor, source)?.ok_or_else(invalid)?;
             return self.call_point_of_no_return_vote(actor, source_id, &ambassador);
         }
-        if !behavior.is_some_and(|behavior| behavior.id == "enhancement.diplomatic-recognition") {
-            return Err(SPECIAL);
-        }
-        if !self.recognition_legal(actor, source, None)? {
+        if !behavior.is_some_and(|behavior| behavior.id == "enhancement.diplomatic-recognition")
+            || !self.recognition_legal(actor, source, None)?
+        {
             return Err(invalid());
         }
         let targets = self.recognition_targets()?;
@@ -395,10 +366,6 @@ impl Engine {
         if self.state.isa.exists {
             return self.open_native_isa_vote(actor);
         }
-        self.ordinary_council_guard()?;
-        if self.state.vote_round.is_some() {
-            return Err(SPECIAL);
-        }
         let factions = active_factions(&self.state).collect::<Vec<_>>();
         let chair = self.state.council_vote_effect.as_ref().map_or_else(
             || factions.iter().find(|seat| seat.race == "Human").map_or(actor, |seat| seat.seat_id.as_str()),
@@ -415,20 +382,145 @@ impl Engine {
             order.insert(0, chair);
         }
         let id = format!("vote-{}", self.state.next_serial);
-        let controllers = self.bind_council_vote_controllers(&id)?;
         self.state.next_serial += 1;
         let abstention_ids: Vec<_> = self.state.council_abstentions.iter().flatten()
             .filter(|rule| rule.source_vote_id != id).map(|rule| rule.id.clone()).collect();
-        let race_abstentions = self.ostracized_round_entries()?;
+        let race_abstentions = self.council_race_abstentions()?;
         self.state.vote_round = Some(literal(json!({
-            "id": id, "kind": "council", "phase": "ballot",
-            "yesAmbassadors": [], "abstentionIds": abstention_ids, "raceAbstentions": race_abstentions,
-            "leagueBallotSeats": {}, "voteControllers": controllers,
+            "id": id, "kind": "council", "phase": "before", "yesAmbassadors": [],
+            "abstentionIds": abstention_ids, "raceAbstentions": race_abstentions, "leagueBallotSeats": {},
         }))?);
-        if self.offer_kosh_council_vote(&id, &order)? {
+        self.add_legitimacy_ballots(&mut order)?;
+        if self.offer_kosh_council_vote(&id, &order)? || self.offer_proxy_council_vote(&id, &order)? {
             return Ok(());
         }
-        self.ask_ordinary_council_vote(&id, &order, 0, &JsRecord::new())
+        self.ask_ordinary_council_vote(&id, &order, 0, &JsRecord::new(), false)
+    }
+
+    // ts: Engine.lateConflictConverted
+    fn late_conflict_converted(
+        &self, kind: crate::model::ConflictBehaviorLateConflictKind,
+    ) -> EngineResult<Vec<&crate::model::CardInstance>> {
+        let mut found = Vec::new();
+        for card in self.state.instances.values() {
+            if self.in_play(card) && !card.face_down
+                && card.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
+                && self.definition_behavior(self.def(card)?.as_ref())?.is_some_and(|behavior| {
+                    behavior.conflict.as_ref().is_some_and(|conflict| conflict.late_conflict_kind == Some(kind))
+                })
+                && !self.host_text_blanked(card)?
+            {
+                found.push(card);
+            }
+        }
+        Ok(found)
+    }
+
+    // ts: Engine.lateConflictExtraBallots
+    /// Each recognized race's character casts a ballot of its own.
+    fn add_legitimacy_ballots(&mut self, order: &mut Vec<String>) -> EngineResult<()> {
+        let mut ballots = Vec::new();
+        for source in self.late_conflict_converted(crate::model::ConflictBehaviorLateConflictKind::Legitimacy)? {
+            let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+                .filter(|host| self.in_play(host))
+            else {
+                continue;
+            };
+            let voter = source.designated_player.as_ref()
+                .filter(|chosen| chosen.generation == source.entry_generation)
+                .map_or(&host.controller_seat, |chosen| &chosen.seat_id);
+            if source.designated_race.as_deref().is_some_and(|race| !race.is_empty())
+                && active_factions(&self.state).any(|seat| seat.seat_id == *voter)
+                && !self.controls_citizen(voter)?
+            {
+                ballots.push((host.id.clone(), voter.clone()));
+            }
+        }
+        for (host, voter) in ballots {
+            if let Some(seats) = self.state.council_vote_effect.as_mut().and_then(|effect| effect.ballot_seats.as_mut()) {
+                seats.insert(host.clone(), voter.clone())?;
+            }
+            if let Some(round) = self.state.vote_round.as_mut() {
+                round.league_ballot_seats.get_or_insert_default().insert(host.clone(), voter)?;
+            }
+            order.push(host);
+        }
+        Ok(())
+    }
+
+    fn controls_citizen(&self, seat: &str) -> EngineResult<bool> {
+        Ok(self.leaders_world_sources(crate::model::CharacterBehaviorLeadersWorldCharacter::Citizen)?
+            .iter().any(|source| source.controller_seat == seat))
+    }
+
+    fn vorlon_proxy_source(&self, source: &crate::model::CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(source) && self.behavior(source)?.is_some_and(|behavior| {
+            behavior.enhancement.as_ref().is_some_and(|effect| effect.vorlon_proxy == Some(true))
+        }) && !self.host_text_blanked(source)?)
+    }
+
+    // ts: Engine.leadersWorldOfferProxyVote
+    fn offer_proxy_council_vote(&mut self, round_id: &str, order: &[String]) -> EngineResult<bool> {
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            if self.vorlon_proxy_source(source)? {
+                sources.push(source);
+            }
+        }
+        let Some(actor) = sources.first().map(|source| source.controller_seat.clone()) else { return Ok(false) };
+        let mut entries = Map::new();
+        let mut choices = vec![json!({"id": "decline", "label": "Decline"})];
+        for source in sources {
+            entries.insert(source.id.clone(), json!(source.entry_generation));
+            if source.controller_seat == actor {
+                let name = &self.def(source)?.name;
+                for vote in ["yes", "no", "abstain"] {
+                    choices.push(json!({"id": format!("{}|{vote}", source.id), "label": format!("{name}: {vote}")}));
+                }
+            }
+        }
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": true, "visibility": "public",
+            "prompt": "Discard Vorlon Proxy to cast the Vorlon vote?",
+            "publicPrompt": format!("{} may cast the Vorlon vote.", self.name(&actor)),
+            "options": choices, "min": 1, "max": 1,
+        }), literal(json!({
+            "flow": "vorlon-proxy-vote", "order": order, "roundId": round_id, "entries": entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: the vorlon-proxy-vote flow of Engine.resolveChoice
+    pub(super) fn answer_proxy_council_vote(&mut self, actor: &str, pending: &PendingChoice, answer: &str) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That council vote changed.".to_owned());
+        let invalid = || EngineError::Rejected("That proxy is no longer available.".to_owned());
+        let round_id = self.state.vote_round.as_ref().filter(|round| round.kind == VoteRoundKind::Council
+            && pending.resume.get("roundId").and_then(Value::as_str) == Some(round.id.as_str()))
+            .ok_or_else(changed)?.id.clone();
+        let order: Vec<String> = literal(pending.resume.get("order").cloned().ok_or_else(changed)?)?;
+        if answer != "decline" {
+            let (id, vote) = answer.split_once('|').ok_or_else(invalid)?;
+            let source = self.state.instances.get(id).filter(|source| source.controller_seat == actor
+                && pending.resume.get("entries").and_then(|entries| entries.get(id)).and_then(Value::as_i64)
+                    == Some(source.entry_generation))
+                .ok_or_else(invalid)?;
+            if !self.vorlon_proxy_source(source)? || !matches!(vote, "yes" | "no" | "abstain") {
+                return Err(invalid());
+            }
+            let marks = self.faction_mark_total(faction(&self.state, actor)?, crate::model::MarkName::Vorlon)?;
+            for seat in active_factions(&self.state).filter(|seat| seat.seat_id != actor) {
+                if self.faction_mark_total(seat, crate::model::MarkName::Vorlon)? > marks {
+                    return Err(invalid());
+                }
+            }
+            self.monitored_proxy_vote(actor, vote)?;
+            self.remove_instance(id, ZoneName::Discard)?;
+            self.state.vote_round.as_mut().ok_or_else(changed)?.proxy_vote = Some(crate::model::VoteRoundProxyVote {
+                actor: actor.to_owned(), vote: vote.to_owned(),
+            });
+        }
+        self.ask_ordinary_council_vote(&round_id, &order, 0, &JsRecord::new(), false)
     }
 
     fn kosh_vorlon_leader(&self) -> EngineResult<Option<String>> {
@@ -469,6 +561,9 @@ impl Engine {
             return Ok(false);
         }
         let Some(actor) = self.kosh_vorlon_leader()? else { return Ok(false) };
+        if self.controls_citizen(&actor)? {
+            return Ok(false);
+        }
         let mut entries = Map::new();
         let mut choices = vec![json!({"id":"decline", "label":"Decline"})];
         for source in sources {
@@ -485,7 +580,6 @@ impl Engine {
         if entries.is_empty() {
             return Ok(false);
         }
-        self.state.vote_round.as_mut().ok_or(SPECIAL)?.phase = VoteRoundPhase::Before;
         let choice = self.choice(json!({
             "chooserSeat":actor,"kind":"list","optional":true,"visibility":"public",
             "prompt":"Rotate Ambassador Kosh to cast the Vorlon vote?",
@@ -503,7 +597,7 @@ impl Engine {
         let invalid = || EngineError::Rejected("Ambassador Kosh cannot cast that vote.".to_owned());
         let [answer] = options else { return Err(invalid()) };
         let round = self.state.vote_round.as_ref().filter(|round| round.kind == VoteRoundKind::Council
-            && round.phase == VoteRoundPhase::Before && pending.resume.get("roundId").and_then(Value::as_str)
+            && pending.resume.get("roundId").and_then(Value::as_str)
                 == Some(round.id.as_str())).ok_or_else(changed)?;
         let round_id = round.id.clone();
         let order: Vec<String> = literal(pending.resume.get("order").cloned().ok_or_else(changed)?)?;
@@ -518,21 +612,24 @@ impl Engine {
                 return Err(invalid());
             }
             let cost = self.host_rotate_influence_cost(source)?;
+            self.monitored_proxy_vote(actor, vote)?;
             if cost > 0.0 && let Some(error) = self.pay_influence(actor,cost)? {
                 return Err(EngineError::Rejected(error));
             }
             self.mark_rotated_for_cost(id)?;
             self.begin_card_action(id,"leaders-kosh-vote")?;
-            self.state.vote_round.as_mut().ok_or(SPECIAL)?.proxy_vote = Some(crate::model::VoteRoundProxyVote {
+            self.state.vote_round.as_mut().ok_or(NO_ROUND)?.proxy_vote = Some(crate::model::VoteRoundProxyVote {
                 actor: actor.to_owned(), vote: vote.to_owned(),
             });
+        } else if self.offer_proxy_council_vote(&round_id, &order)? {
+            return Ok(());
         }
-        self.ask_ordinary_council_vote(&round_id, &order, 0, &JsRecord::new())
+        self.ask_ordinary_council_vote(&round_id, &order, 0, &JsRecord::new(), false)
     }
 
     fn bind_council_vote_controllers(&mut self, round_id: &str) -> EngineResult<JsRecord<String>> {
         let active: Vec<_> = active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect();
-        let mut bindings = std::collections::BTreeMap::new();
+        let mut bindings = VoteControls::new();
         for (index, rule) in self.state.council_vote_controls.iter_mut().flatten().enumerate() {
             if rule.round_id.is_none() && active.contains(&rule.actor) {
                 rule.round_id = Some(round_id.to_owned());
@@ -541,21 +638,28 @@ impl Engine {
         }
         let mut controllers = JsRecord::new();
         for seat in &active {
-            let mut chain = Vec::new();
-            let mut current = seat;
-            while let Some((actor, _)) = bindings.get(current) {
-                if let Some(start) = chain.iter().position(|entry| *entry == current) {
-                    let latest = chain.iter().skip(start).filter_map(|seat| bindings.get(*seat))
-                        .max_by_key(|(_, index)| *index).ok_or(SPECIAL)?;
-                    current = &latest.0;
-                    break;
-                }
-                chain.push(current);
-                current = actor;
-            }
-            controllers.insert(seat.clone(), current.clone())?;
+            controllers.insert(seat.clone(), vote_control(&bindings, seat).to_owned())?;
         }
         Ok(controllers)
+    }
+
+    // ts: Engine.monitoredVoteController
+    /// Who casts a seat's ballot, read without binding the permissions of the next vote.
+    pub(super) fn monitored_vote_controller(&self, seat: &str) -> String {
+        let Some(round) = self.state.vote_round.as_ref().filter(|round| round.kind == VoteRoundKind::Council)
+        else { return seat.to_owned() };
+        if round.vote_controllers.is_some() {
+            return self.council_chooser(seat).to_owned();
+        }
+        let mut bindings = VoteControls::new();
+        for (index, rule) in self.state.council_vote_controls.iter().flatten().enumerate() {
+            if rule.round_id.as_ref().is_none_or(|id| id.is_empty() || *id == round.id)
+                && active_factions(&self.state).any(|seat| seat.seat_id == rule.actor)
+            {
+                bindings.insert(rule.target.clone(), (rule.actor.clone(), index));
+            }
+        }
+        vote_control(&bindings, seat).to_owned()
     }
 
     pub(super) fn open_secrets_of_success_vote(
@@ -627,10 +731,6 @@ impl Engine {
     }
 
     fn open_native_isa_vote(&mut self, actor: &str) -> EngineResult<()> {
-        self.seat_vote_guard(VoteRoundKind::Isa)?;
-        if self.state.player_vote_effect.is_some() || self.state.vote_round.is_some() {
-            return Err(SPECIAL);
-        }
         let mut order: Vec<_> = self.state.isa.members.iter()
             .filter(|id| active_factions(&self.state).any(|seat| seat.seat_id.as_str() == id.as_str()))
             .cloned().collect();
@@ -650,24 +750,12 @@ impl Engine {
     }
 
     // ts: Engine.lateConflictTyrant, whose controller casts every ISA ballot
-    fn isa_ballot_chooser(&self, seat: &str) -> EngineResult<String> {
-        for card in self.state.instances.values() {
-            if self.in_play(card) && !card.face_down
-                && card.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
-                && self.behavior(card)?.is_some_and(|behavior| {
-                    behavior.conflict.as_ref().is_some_and(|conflict| {
-                        conflict.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
-                    })
-                })
-                && !self.host_text_blanked(card)?
-            {
-                return Ok(card.controller_seat.clone());
-            }
-        }
-        Ok(seat.to_owned())
+    pub(super) fn isa_ballot_chooser(&self, seat: &str) -> EngineResult<String> {
+        let tyrants = self.late_conflict_converted(crate::model::ConflictBehaviorLateConflictKind::Tyranny)?;
+        Ok(tyrants.first().map_or(seat, |tyrant| tyrant.controller_seat.as_str()).to_owned())
     }
 
-    fn native_isa_vote_weight(&self, id: &str) -> EngineResult<i128> {
+    pub(super) fn native_isa_vote_weight(&self, id: &str) -> EngineResult<i64> {
         let seat = faction(&self.state, id)?;
         if let Some(ambassador) = self.ambassador_card(seat)
             && ambassador.controller_seat == id
@@ -685,7 +773,7 @@ impl Engine {
     }
 
     fn seat_vote_guard(&self, kind: VoteRoundKind) -> EngineResult<()> {
-        if (kind == VoteRoundKind::Player && self.state.council_vote_effect.is_some()) || self.state.monitored_deals.is_some() {
+        if kind == VoteRoundKind::Player && self.state.council_vote_effect.is_some() {
             return Err(EngineError::Unsupported("player vote: a distinct settlement effect"));
         }
         Ok(())
@@ -702,10 +790,14 @@ impl Engine {
     ) -> EngineResult<()> {
         let isa = kind == VoteRoundKind::Isa;
         let Some(seat) = order.get(index) else {
+            if self.offer_backroom(order, votes, isa, false, !isa)? {
+                return Ok(());
+            }
+            self.monitored_ballot_closed()?;
             let mut yes = 0i128;
             let mut no = 0i128;
             for id in order {
-                let weight = if isa { self.native_isa_vote_weight(id)? } else { 1 };
+                let weight = if isa { i128::from(self.native_isa_vote_weight(id)?) } else { 1 };
                 match votes.get(id).map(String::as_str) {
                     Some("yes") => yes += weight,
                     Some("no") => no += weight,
@@ -783,9 +875,6 @@ impl Engine {
         let kind = round.kind;
         let isa = kind == VoteRoundKind::Isa;
         self.seat_vote_guard(kind)?;
-        if isa && self.state.player_vote_effect.is_some() {
-            return Err(SPECIAL);
-        }
         let chooser = if isa { self.isa_ballot_chooser(seat)? } else { seat.clone() };
         if kind == VoteRoundKind::Council || round.phase != VoteRoundPhase::Ballot
             || round.id != ballot.vote_round_id || ballot.player_vote == isa || ballot.isa != isa || ballot.league
@@ -799,10 +888,12 @@ impl Engine {
         if !matches!(option.as_str(), "yes" | "no" | "abstain") {
             return Err(EngineError::Rejected("Choose one player vote.".to_owned()));
         }
+        let seat = seat.clone();
+        self.monitored_cast_vote(actor, pending, option)?;
         if option == "no" {
             self.war_crimes_no_vote(&ballot.ballot_seat)?;
         }
-        ballot.votes.insert(seat.clone(), option.clone())?;
+        ballot.votes.insert(seat, option.clone())?;
         self.ask_native_seat_ballot(kind, &ballot.vote_round_id, &ballot.order, ballot.index + 1, &ballot.votes, false)
     }
 
@@ -812,7 +903,7 @@ impl Engine {
         if round.vote_controllers.is_none() {
             let id = round.id.clone();
             let controllers = self.bind_council_vote_controllers(&id)?;
-            self.state.vote_round.as_mut().ok_or(SPECIAL)?.vote_controllers = Some(controllers);
+            self.state.vote_round.as_mut().ok_or(NO_ROUND)?.vote_controllers = Some(controllers);
         }
         Ok(self.council_chooser(seat).to_owned())
     }
@@ -836,12 +927,11 @@ impl Engine {
         })
     }
 
-    fn ostracized_round_entries(&self) -> EngineResult<Vec<crate::model::VoteRoundRaceAbstentions>> {
+    fn council_race_abstentions(&self) -> EngineResult<Vec<crate::model::VoteRoundRaceAbstentions>> {
         let mut entries = Vec::new();
         for source in self.state.instances.values() {
             if !self.in_play(source) || source.neutralized || !self.behavior(source)?.is_some_and(|behavior| {
-                behavior.id == "aftermath.ostracized"
-                    && behavior.aftermath.as_ref().is_some_and(|effect| effect.next_council_race_abstention == Some(true))
+                behavior.aftermath.as_ref().is_some_and(|effect| effect.next_council_race_abstention == Some(true))
             }) || self.host_text_blanked(source)? {
                 continue;
             }
@@ -901,29 +991,38 @@ impl Engine {
     fn backroom_available(&self, source: &crate::model::CardInstance) -> EngineResult<bool> {
         let seat = faction(&self.state, &source.controller_seat)?;
         Ok(self.in_play(source) && !source.face_down && !self.host_text_blanked(source)?
-            && self.behavior(source)?.is_some_and(|behavior| behavior.id == "enhancement.backroom-dealing")
+            && self.behavior(source)?.is_some_and(|behavior| {
+                behavior.enhancement.as_ref().is_some_and(|effect| effect.leaders_world_backroom == Some(true))
+            })
             && source.attached_to.as_deref().is_some_and(|id| {
                 seat.ambassador_instance_id.as_deref() == Some(id)
                     && self.state.instances.get(id).is_some_and(|host| self.in_play(host))
             }))
     }
 
-    fn backroom_targets(&self, order: &[String], votes: &JsRecord<String>) -> EngineResult<Vec<Value>> {
+    fn backroom_targets(&self, order: &[String], votes: &JsRecord<String>, virtual_races: bool) -> EngineResult<Vec<Value>> {
         let mut targets = Vec::new();
-        for id in order {
-            if votes.get(id).is_some_and(|vote| vote == "abstain") {
-                let seat = faction(&self.state, id)?;
-                if seat.race != "Vorlon" && self.ambassador_card(seat).is_some() {
-                    targets.push(json!({"id": id, "label": format!("{}'s abstention", self.name(id))}));
-                }
+        for id in order.iter().filter(|id| votes.get(id.as_str()).is_some_and(|vote| vote == "abstain")) {
+            let owner = self.council_ballot_owner(id);
+            let seat = faction(&self.state, owner)?;
+            let Some(ambassador) = self.state.instances.get(id).or_else(|| self.ambassador_card(seat)) else {
+                continue;
+            };
+            if seat.race != "Vorlon"
+                && (seat.ambassador_instance_id.as_ref() == Some(&ambassador.id) || self.species_ambassador(ambassador)?)
+            {
+                targets.push(json!({"id": id, "label": format!("{}'s abstention", self.name(owner))}));
             }
         }
-        let round = self.state.vote_round.as_ref().ok_or(SPECIAL)?;
+        if !virtual_races {
+            return Ok(targets);
+        }
+        let round = self.state.vote_round.as_ref().ok_or(NO_ROUND)?;
         for race in ["Human", "Minbari", "Centauri", "Narn"] {
             let id = format!("absent-{race}");
             if !active_factions(&self.state).any(|seat| seat.race == race)
                 && round.backroom_virtual_votes.as_ref().and_then(|votes| votes.get(&id))
-                    .is_none_or(|vote| vote == "abstain")
+                    .is_none_or(|vote| vote.is_empty() || vote == "abstain")
             {
                 targets.push(json!({"id": id, "label": format!("{race} ambassador's abstention (race not being played)")}));
             }
@@ -931,44 +1030,48 @@ impl Engine {
         Ok(targets)
     }
 
-    fn offer_ordinary_backroom(&mut self, order: &[String], votes: &JsRecord<String>, league: bool) -> EngineResult<bool> {
+    // ts: Engine.leadersWorldOfferBackroom
+    fn offer_backroom(
+        &mut self, order: &[String], votes: &JsRecord<String>, isa: bool, league: bool, player: bool,
+    ) -> EngineResult<bool> {
         let Some(round) = self.state.vote_round.as_ref() else { return Ok(false) };
         let stage = if league { "league" } else { "ordinary" };
         let mut found = None;
         for card in self.state.instances.values() {
-            if !self.in_play(card) || card.face_down || !self.behavior(card)?.is_some_and(|behavior| {
-                behavior.id == "enhancement.backroom-dealing"
-            }) || !self.backroom_available(card)? {
-                continue;
-            }
             let key = format!("{stage}:{}:{}", card.id, card.entry_generation);
-            if !round.backroom_used.as_ref().is_some_and(|used| used.contains(&key)) {
+            if self.backroom_available(card)? && !round.backroom_used.as_ref().is_some_and(|used| used.contains(&key)) {
                 found = Some((card.id.clone(), card.entry_generation, card.controller_seat.clone(), key));
                 break;
             }
         }
         let Some((source, generation, actor, key)) = found else { return Ok(false) };
-        if league {
-            if order.iter().any(|id| votes.get(id).is_some_and(|vote| vote == "abstain")) {
-                return Err(EngineError::Unsupported("Backroom Dealing: a League ballot"));
-            }
-            return Ok(false);
-        }
-        let mut options = self.backroom_targets(order, votes)?;
+        let mut options = self.backroom_targets(order, votes, !isa && !league && !player)?;
         if options.is_empty() {
             return Ok(false);
         }
         let round_id = round.id.clone();
-        options.insert(0,json!({"id": "decline", "label": "Decline"}));
-        self.state.vote_round.as_mut().ok_or(SPECIAL)?.backroom_used.get_or_insert_default().push(key);
+        options.insert(0, json!({"id": "decline", "label": "Decline"}));
+        self.state.vote_round.as_mut().ok_or(NO_ROUND)?.backroom_used.get_or_insert_default().push(key);
         let resume = literal(json!({
             "flow": "leaders-backroom", "stage": "target", "sourceId": source, "generation": generation,
-            "roundId": round_id, "votes": votes, "isa": false, "order": order, "league": false, "playerVote": false
+            "roundId": round_id, "votes": votes, "isa": isa, "order": order, "league": league, "playerVote": player,
         }))?;
         self.prompt_backroom(&source, &actor, "list", true,
             "Backroom Dealing: choose an abstaining ambassador's vote to alter.",
             &format!("{} may alter an abstaining vote.", self.name(&actor)), options, resume)?;
         Ok(true)
+    }
+
+    // ts: Engine.leadersWorldBackroomTally
+    fn tally_backroom(&mut self, round_id: &str, resume: &Map<String, Value>, votes: &JsRecord<String>) -> EngineResult<()> {
+        let flag = |key: &str| resume.get(key).and_then(Value::as_bool) == Some(true);
+        let order: Vec<String> = literal(resume.get("order").cloned().ok_or(NO_ROUND)?)?;
+        let kind = match (flag("isa"), flag("playerVote")) {
+            (true, _) => VoteRoundKind::Isa,
+            (false, true) => VoteRoundKind::Player,
+            (false, false) => return self.finish_ordinary_council_tally(&order, votes, flag("league")),
+        };
+        self.ask_native_seat_ballot(kind, round_id, &order, order.len(), votes, false)
     }
 
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
@@ -999,11 +1102,11 @@ impl Engine {
         let source = text("sourceId")?;
         let round_id = text("roundId")?;
         let stage = text("stage")?;
-        self.state.vote_round.as_ref().filter(|round| round.id == round_id
-            && round.kind == VoteRoundKind::Council).ok_or_else(changed)?;
-        if pending.resume.get("league").and_then(Value::as_bool) != Some(false) {
-            return Err(SPECIAL);
+        if self.state.vote_round.as_ref().is_none_or(|round| round.id != round_id) {
+            return Err(EngineError::Rejected("That vote has ended.".to_owned()));
         }
+        let virtual_races = !["isa", "league", "playerVote"].iter()
+            .any(|key| pending.resume.get(*key).and_then(Value::as_bool) == Some(true));
         let order: Vec<String> = literal(pending.resume.get("order").cloned().ok_or_else(changed)?)?;
         let mut votes: JsRecord<String> = literal(pending.resume.get("votes").cloned().ok_or_else(changed)?)?;
         if stage != "counter" {
@@ -1016,9 +1119,9 @@ impl Engine {
             }
         }
         match stage {
-            "target" if option == "decline" => self.ask_ordinary_council_vote(round_id, &order, order.len(), &votes),
+            "target" if option == "decline" => self.tally_backroom(round_id, &resume, &votes),
             "target" => {
-                if !self.backroom_targets(&order,&votes)?.iter().any(|target| target["id"].as_str() == Some(option)) {
+                if !self.backroom_targets(&order, &votes, virtual_races)?.iter().any(|target| target["id"].as_str() == Some(option)) {
                     return Err(EngineError::Rejected("Choose a current non-Vorlon abstention.".to_owned()));
                 }
                 resume.insert("stage".to_owned(),json!("direction"));
@@ -1036,13 +1139,15 @@ impl Engine {
                 self.prompt_backroom(source, actor, "amount", false, "Apply influence with Backroom Dealing.",
                     &format!("{} is choosing the Backroom Dealing payment.", self.name(actor)), rows, resume)
             }
+            "direction" => Err(EngineError::Rejected("Choose yes or no.".to_owned())),
             "payment" => {
                 let target = text("targetId")?;
                 let maximum = pending.resume.get("maximum").and_then(Value::as_i64).ok_or_else(changed)?;
                 let amount = option.strip_prefix("amount:").and_then(|text| text.parse::<i64>().ok())
-                    .filter(|amount| (0..=maximum).contains(amount)).ok_or_else(changed)?;
+                    .filter(|amount| (0..=maximum).contains(amount))
+                    .ok_or_else(|| EngineError::Rejected("Choose an offered influence amount.".to_owned()))?;
                 let vote = text("vote")?;
-                if !matches!(vote, "yes" | "no") || !self.backroom_targets(&order,&votes)?.iter()
+                if !matches!(vote, "yes" | "no") || !self.backroom_targets(&order, &votes, virtual_races)?.iter()
                     .any(|row| row["id"].as_str() == Some(target)) {
                     return Err(EngineError::Rejected("That ambassador is no longer abstaining.".to_owned()));
                 }
@@ -1062,14 +1167,14 @@ impl Engine {
                 let index = pending.resume.get("counterIndex").and_then(Value::as_u64)
                     .and_then(|value| usize::try_from(value).ok()).ok_or_else(changed)?;
                 if counters.get(index).map(String::as_str) != Some(actor) {
-                    return Err(changed());
+                    return Err(EngineError::Rejected("It is another player's counterpayment opportunity.".to_owned()));
                 }
                 if option == "pass" {
                     resume.insert("counterIndex".to_owned(),json!(index + 1));
                     return self.advance_backroom_counter(resume);
                 }
                 if option != "counter" {
-                    return Err(changed());
+                    return Err(EngineError::Rejected("Choose whether to counter the altered vote.".to_owned()));
                 }
                 let amount = pending.resume.get("amount").and_then(Value::as_i64)
                     .and_then(|amount| amount.checked_add(1)).ok_or_else(changed)?;
@@ -1078,7 +1183,7 @@ impl Engine {
                     return Err(EngineError::Rejected(error));
                 }
                 self.set_backroom_vote(target, "abstain", &mut votes)?;
-                self.ask_ordinary_council_vote(round_id, &order, order.len(), &votes)
+                self.tally_backroom(round_id, &resume, &votes)
             }
             _ => Err(changed()),
         }
@@ -1086,15 +1191,23 @@ impl Engine {
 
     fn set_backroom_vote(&mut self, target: &str, vote: &str, votes: &mut JsRecord<String>) -> EngineResult<()> {
         if target.starts_with("absent-") {
-            self.state.vote_round.as_mut().ok_or(SPECIAL)?.backroom_virtual_votes
+            self.state.vote_round.as_mut().ok_or(NO_ROUND)?.backroom_virtual_votes
                 .get_or_insert_default().insert(target.to_owned(),vote.to_owned())?;
         } else {
             votes.insert(target.to_owned(),vote.to_owned())?;
-            let ambassador = self.ambassador_card(faction(&self.state,target)?).map(|card| VoteRoundYesAmbassadors {
-                id: card.id.clone(), generation: card.entry_generation, seat_id: target.to_owned(),
+            if self.state.vote_round.as_ref().is_none_or(|round| round.kind != VoteRoundKind::Council) {
+                return Ok(());
+            }
+            let seat = self.council_ballot_owner(target).to_owned();
+            let card = match self.state.instances.get(target) {
+                Some(card) => Some(card),
+                None => self.ambassador_card(faction(&self.state, &seat)?),
+            };
+            let ambassador = card.map(|card| VoteRoundYesAmbassadors {
+                id: card.id.clone(), generation: card.entry_generation, seat_id: seat.clone(),
             });
             if let Some(ambassador) = ambassador {
-                let round = self.state.vote_round.as_mut().ok_or(SPECIAL)?;
+                let round = self.state.vote_round.as_mut().ok_or(NO_ROUND)?;
                 round.yes_ambassadors.retain(|entry| entry.id != ambassador.id);
                 let no = round.no_ambassadors.get_or_insert_default();
                 no.retain(|entry| entry.id != ambassador.id);
@@ -1109,10 +1222,10 @@ impl Engine {
     }
 
     fn advance_backroom_counter(&mut self, mut resume: Map<String, Value>) -> EngineResult<()> {
-        let counters: Vec<String> = literal(resume.get("counters").cloned().ok_or(SPECIAL)?)?;
-        let index = resume.get("counterIndex").and_then(Value::as_u64).and_then(|value| usize::try_from(value).ok()).ok_or(SPECIAL)?;
-        let amount = resume.get("amount").and_then(Value::as_i64).and_then(|amount| amount.checked_add(1)).ok_or(SPECIAL)?;
-        let source = resume.get("sourceId").and_then(Value::as_str).ok_or(SPECIAL)?.to_owned();
+        let counters: Vec<String> = literal(resume.get("counters").cloned().ok_or(NO_ROUND)?)?;
+        let index = resume.get("counterIndex").and_then(Value::as_u64).and_then(|value| usize::try_from(value).ok()).ok_or(NO_ROUND)?;
+        let amount = resume.get("amount").and_then(Value::as_i64).and_then(|amount| amount.checked_add(1)).ok_or(NO_ROUND)?;
+        let source = resume.get("sourceId").and_then(Value::as_str).ok_or(NO_ROUND)?.to_owned();
         for (index, actor) in counters.iter().enumerate().skip(index) {
             if faction(&self.state,actor)?.eliminated || self.actor_spendable(actor)? < amount as f64 {
                 continue;
@@ -1124,22 +1237,27 @@ impl Engine {
                 vec![json!({"id": "pass", "label": "Pass"}),
                      json!({"id": "counter", "label": format!("Apply {amount}; return vote to abstain")})], resume);
         }
-        let round = resume.get("roundId").and_then(Value::as_str).ok_or(SPECIAL)?;
-        let order: Vec<String> = literal(resume.get("order").cloned().ok_or(SPECIAL)?)?;
-        let votes: JsRecord<String> = literal(resume.get("votes").cloned().ok_or(SPECIAL)?)?;
-        self.ask_ordinary_council_vote(round, &order, order.len(), &votes)
+        let round = resume.get("roundId").and_then(Value::as_str).ok_or(NO_ROUND)?;
+        let votes: JsRecord<String> = literal(resume.get("votes").cloned().ok_or(NO_ROUND)?)?;
+        self.tally_backroom(round, &resume, &votes)
     }
 
-    fn league_ballot(&self) -> bool {
+    fn ballot_seats(&self) -> Option<&JsRecord<String>> {
         self.state.council_vote_effect.as_ref().and_then(|effect| effect.ballot_seats.as_ref())
             .or_else(|| self.state.vote_round.as_ref().and_then(|round| round.league_ballot_seats.as_ref()))
-            .is_some_and(|seats| seats.iter().next().is_some())
     }
 
-    fn council_ballot_owner<'a>(&'a self, voter: &'a str) -> &'a str {
-        self.state.council_vote_effect.as_ref().and_then(|effect| effect.ballot_seats.as_ref())
-            .or_else(|| self.state.vote_round.as_ref().and_then(|round| round.league_ballot_seats.as_ref()))
-            .and_then(|seats| seats.get(voter)).map_or(voter, String::as_str)
+    /// The card a ballot belongs to: the listed card itself, or its seat's ambassador.
+    fn ballot_ambassador(&self, voter: &str, seat: &str) -> EngineResult<Option<&crate::model::CardInstance>> {
+        if self.ballot_seats().is_some_and(|seats| seats.get(voter).is_some()) {
+            return Ok(self.state.instances.get(voter));
+        }
+        Ok(self.ambassador_card(faction(&self.state, seat)?))
+    }
+
+    // ts: Engine.lateConflictBallotOwner
+    pub(super) fn council_ballot_owner<'a>(&'a self, voter: &'a str) -> &'a str {
+        self.ballot_seats().and_then(|seats| seats.get(voter)).map_or(voter, String::as_str)
     }
 
     fn open_league_support_vote(
@@ -1148,7 +1266,6 @@ impl Engine {
         votes: &JsRecord<String>,
         yes: i128,
         no: i128,
-        no_races: &[String],
         yes_seats: &[String],
     ) -> EngineResult<bool> {
         if active_factions(&self.state).any(|seat| seat.race == "Non-Aligned") {
@@ -1159,12 +1276,12 @@ impl Engine {
         }) else { return Ok(false) };
         let mut seats = JsRecord::new();
         seats.insert("league".to_owned(), actor.clone())?;
-        let round = self.state.vote_round.as_mut().ok_or(SPECIAL)?;
-        round.no_races = Some(no_races.to_vec());
-        round.league_ballot_seats = Some(seats.clone());
+        if let Some(round) = self.state.vote_round.as_mut() {
+            round.league_ballot_seats = Some(seats.clone());
+        }
         if let Some(effect) = self.state.council_vote_effect.as_mut() {
-            effect.council_yes = Some(i64::try_from(yes).map_err(|_| SPECIAL)?);
-            effect.council_no = Some(i64::try_from(no).map_err(|_| SPECIAL)?);
+            effect.council_yes = Some(i64::try_from(yes).map_err(|_| OVERFLOW)?);
+            effect.council_no = Some(i64::try_from(no).map_err(|_| OVERFLOW)?);
             effect.yes_seats = yes_seats.to_vec();
             effect.ballot_seats = Some(seats);
         }
@@ -1185,57 +1302,56 @@ impl Engine {
     pub(super) fn answer_league_support_vote(&mut self, actor: &str, options: &[String]) -> EngineResult<()> {
         let changed = || EngineError::Rejected("That League vote changed.".to_owned());
         let [answer] = options else { return Err(changed()) };
-        let round = self.state.vote_round.as_ref().filter(|round| round.kind == VoteRoundKind::Council
-            && round.phase == VoteRoundPhase::Ballot
-            && round.league_ballot_seats.as_ref().and_then(|seats| seats.get("league")).map(String::as_str) == Some(actor))
-            .ok_or_else(changed)?;
         if self.state.league_support_seat.as_deref() != Some(actor)
             || !matches!(answer.as_str(), "yes" | "no" | "abstain")
         {
             return Err(changed());
         }
-        let id = round.id.clone();
         let mut votes = JsRecord::new();
         votes.insert("league".to_owned(), answer.clone())?;
-        self.ask_ordinary_council_vote(&id, &["league".to_owned()], 1, &votes)
+        self.finish_ordinary_council_tally(&["league".to_owned()], &votes, true)
     }
 
     fn open_league_tie_break(
         &mut self,
         yes: i128,
         no: i128,
-        no_races: &[String],
         yes_seats: &[String],
     ) -> EngineResult<bool> {
-        if !active_factions(&self.state).any(|seat| seat.race == "Non-Aligned") {
-            return Ok(false);
-        }
         let mut order = Vec::new();
         let mut seats = JsRecord::new();
-        for card in self.state.instances.values() {
-            if self.in_play(card) && self.def(card)?.primary_type == CardType::Character
-                && self.loyal_to(card, Some("Non-Aligned"))? && self.species_ambassador(card)?
-                && !faction(&self.state, &card.controller_seat)?.eliminated
-            {
-                order.push(card.id.clone());
-                seats.insert(card.id.clone(), card.controller_seat.clone())?;
+        if active_factions(&self.state).any(|seat| seat.race == "Non-Aligned") {
+            for card in self.state.instances.values() {
+                if self.in_play(card) && self.def(card)?.primary_type == CardType::Character
+                    && self.loyal_to(card, Some("Non-Aligned"))? && self.species_ambassador(card)?
+                    && !faction(&self.state, &card.controller_seat)?.eliminated
+                {
+                    order.push(card.id.clone());
+                    seats.insert(card.id.clone(), card.controller_seat.clone())?;
+                }
             }
+        }
+        let id = self.state.vote_round.as_ref().map(|round| round.id.clone()).unwrap_or_default();
+        let effect = self.state.council_vote_effect.as_mut();
+        let has_effect = effect.is_some();
+        if let Some(effect) = effect {
+            effect.council_yes = Some(i64::try_from(yes).map_err(|_| OVERFLOW)?);
+            effect.council_no = Some(i64::try_from(no).map_err(|_| OVERFLOW)?);
+            effect.yes_seats = yes_seats.to_vec();
+            if !order.is_empty() {
+                effect.ballot_seats = Some(seats.clone());
+            }
+        }
+        // Without a League vote through the effect, the round's own ballots are the League's.
+        if (!has_effect || order.is_empty())
+            && let Some(round) = self.state.vote_round.as_mut()
+        {
+            round.league_ballot_seats = Some(seats);
         }
         if order.is_empty() {
             return Ok(false);
         }
-        let round = self.state.vote_round.as_mut().ok_or(SPECIAL)?;
-        let id = round.id.clone();
-        round.no_races = Some(no_races.to_vec());
-        if let Some(effect) = self.state.council_vote_effect.as_mut() {
-            effect.council_yes = Some(i64::try_from(yes).map_err(|_| SPECIAL)?);
-            effect.council_no = Some(i64::try_from(no).map_err(|_| SPECIAL)?);
-            effect.yes_seats = yes_seats.to_vec();
-            effect.ballot_seats = Some(seats);
-        } else {
-            round.league_ballot_seats = Some(seats);
-        }
-        self.ask_ordinary_council_vote(&id, &order, 0, &JsRecord::new())?;
+        self.ask_ordinary_council_vote(&id, &order, 0, &JsRecord::new(), true)?;
         Ok(true)
     }
 
@@ -1278,7 +1394,7 @@ impl Engine {
         let round_id = round.id.clone();
         let ballot = round.ballot.clone().ok_or(EngineError::Invariant("Council response: missing ballot"))?;
         let index = usize::try_from(ballot.index).map_err(|_| EngineError::Invariant("Council response: ballot index"))?;
-        self.ask_ordinary_council_ballot(&round_id, &ballot.order, index, &ballot.votes, true, ballot.ordered)
+        self.ask_ordinary_council_ballot(&round_id, &ballot.order, index, &ballot.votes, ballot.league, true, ballot.ordered)
     }
 
     fn ask_ordinary_council_vote(
@@ -1287,8 +1403,9 @@ impl Engine {
         order: &[String],
         index: usize,
         votes: &JsRecord<String>,
+        league: bool,
     ) -> EngineResult<()> {
-        self.ask_ordinary_council_ballot(round, order, index, votes, false, false)
+        self.ask_ordinary_council_ballot(round, order, index, votes, league, false, false)
     }
 
     fn finish_ordinary_council_tally(
@@ -1297,30 +1414,31 @@ impl Engine {
         votes: &JsRecord<String>,
         league: bool,
     ) -> EngineResult<()> {
-        if self.offer_ordinary_backroom(order, votes, league)? {
+        if self.offer_backroom(order, votes, false, league, false)? {
             return Ok(());
         }
+        self.monitored_ballot_closed()?;
         let mut yes = 0i128;
         let mut no = 0i128;
-        let mut no_races = Vec::new();
-        for seat in order {
-            let faction = (!league).then(|| faction(&self.state, self.council_ballot_owner(seat))).transpose()?;
-            let weight = faction.map_or(1, |faction| i128::from(faction.vote_weight) + 1);
-            match votes.get(seat).map(String::as_str) {
+        let mut no_races = self.state.vote_round.as_ref().and_then(|round| round.no_races.clone()).unwrap_or_default();
+        let mut voter_races = Vec::new();
+        for id in order {
+            let weight = if league {
+                1
+            } else {
+                i128::from(faction(&self.state, self.council_ballot_owner(id))?.vote_weight) + 1
+            };
+            match votes.get(id).map(String::as_str) {
                 Some("yes") => yes += weight,
                 Some("no") => {
                     no += weight;
-                    if let Some(faction) = faction && !no_races.contains(&faction.race) {
-                        no_races.push(faction.race.clone());
+                    if !league {
+                        voter_races.push(match self.state.instances.get(id) {
+                            Some(card) => self.race(card)?.unwrap_or_default(),
+                            None => faction(&self.state, id)?.race.clone(),
+                        });
                     }
                 }
-                _ => {}
-            }
-        }
-        if !league && let Some(proxy) = self.state.vote_round.as_ref().and_then(|round| round.proxy_vote.as_ref()) {
-            match proxy.vote.as_str() {
-                "yes" => yes += 1,
-                "no" => no += 1,
                 _ => {}
             }
         }
@@ -1330,51 +1448,67 @@ impl Engine {
                     "yes" => yes += 1,
                     "no" => {
                         no += 1;
-                        if let Some(race) = id.strip_prefix("absent-") && !no_races.iter().any(|entry| entry == race) {
-                            no_races.push(race.to_owned());
-                        }
+                        no_races.extend(id.strip_prefix("absent-").map(str::to_owned));
                     }
                     _ => {}
                 }
             }
+            match round.proxy_vote.as_ref().map(|proxy| proxy.vote.as_str()) {
+                Some("yes") => yes += 1,
+                Some("no") => no += 1,
+                _ => {}
+            }
         }
-        let yes_seats: Vec<_> = order.iter().filter(|id| votes.get(id.as_str()).is_some_and(|vote| vote == "yes"))
-            .map(|id| self.council_ballot_owner(id).to_owned()).collect();
-        if !league && yes == no
-            && self.open_league_support_vote(order, votes, yes, no, &no_races, &yes_seats)?
-        {
-            return Ok(());
-        }
-        if !league && yes == no && self.open_league_tie_break(yes, no, &no_races, &yes_seats)? {
-            return Ok(());
-        }
+        no_races.extend(voter_races);
         if league && no > yes {
             no_races.push("Non-Aligned".to_owned());
         }
-        let (passed, opposed) = (yes > no, no > yes);
+        if let Some(round) = self.state.vote_round.as_mut() {
+            let mut races: Vec<String> = Vec::new();
+            for race in no_races {
+                if !races.contains(&race) {
+                    races.push(race);
+                }
+            }
+            round.no_races = Some(races);
+        }
+        let yes_seats = |engine: &Self| -> Vec<String> {
+            order.iter().filter(|id| votes.get(id.as_str()).is_some_and(|vote| vote == "yes"))
+                .map(|id| engine.council_ballot_owner(id).to_owned()).collect()
+        };
+        if !league && yes == no {
+            let voters = yes_seats(self);
+            if self.open_league_support_vote(order, votes, yes, no, &voters)?
+                || self.open_league_tie_break(yes, no, &voters)?
+            {
+                return Ok(());
+            }
+        }
         if league && yes != no {
             self.award_ordinary_league_power()?;
         }
-        if self.state.vote_round.is_some() {
-            self.apply_ordinary_council_outcome(passed, no_races)?;
-        }
-        let message = if passed { "The measure passes." }
-            else if league && yes == no && self.state.council_vote_effect.is_none() { "The League tie vote abstains." }
-            else { "The measure fails." };
-        self.log("public", message, None)?;
         if let Some(effect) = self.state.council_vote_effect.as_ref() {
             let mut voters: Vec<String> = Vec::new();
-            for seat in effect.yes_seats.iter().chain(&yes_seats) {
-                if !voters.contains(seat) {
-                    voters.push(seat.clone());
+            // A tie without League ambassadors cleared the listed ballots by now, as in TypeScript.
+            for seat in effect.yes_seats.iter().cloned().chain(yes_seats(self)) {
+                if !voters.contains(&seat) {
+                    voters.push(seat);
                 }
             }
             if league {
+                let (passed, opposed) = (yes > no, no > yes);
                 yes = i128::from(effect.council_yes.unwrap_or(0)) + i128::from(passed);
                 no = i128::from(effect.council_no.unwrap_or(0)) + i128::from(opposed);
             }
+            self.note_native_vote_result(yes > no)?;
+            self.log("public", if yes > no { "The measure passes." } else { "The measure fails." }, None)?;
             return self.resolve_council_vote(yes, no, &voters);
         }
+        self.note_native_vote_result(yes > no)?;
+        let message = if league && yes == no { "The League tie vote abstains." }
+            else if yes > no { "The measure passes." }
+            else { "The measure fails." };
+        self.log("public", message, None)?;
         self.complete_vote_round(VoteRoundAfter { aftermath_play_id: None, after_conflict_id: None })
     }
 
@@ -1425,7 +1559,7 @@ impl Engine {
         player: bool,
     ) -> EngineResult<()> {
         if (player && self.state.council_vote_effect.is_some()) || self.state.player_vote_effect.is_some()
-            || self.state.monitored_deals.is_some() || (isa && league) || (player && (isa || league))
+            || (isa && league) || (player && (isa || league))
         {
             return Err(EngineError::Unsupported("finishVoteTally: a distinct ballot settlement"));
         }
@@ -1457,14 +1591,7 @@ impl Engine {
             .ok_or(EngineError::Unsupported("askVote: a distinct ballot round"))?;
         let id = round.id.clone();
         if kind == VoteRoundKind::Council {
-            if league != self.league_ballot() {
-                return Err(EngineError::Unsupported("askVote: a distinct League ballot"));
-            }
-            if let Some(voter) = order.get(index) {
-                let seat = self.council_ballot_owner(voter).to_owned();
-                self.native_council_vote_controller(&seat)?;
-            }
-            return self.ask_ordinary_council_ballot(&id, order, index, votes, responded, ordered);
+            return self.ask_ordinary_council_ballot(&id, order, index, votes, league, responded, ordered);
         }
         if league || (isa && player) {
             return Err(EngineError::Unsupported("askVote: a distinct seat ballot"));
@@ -1472,16 +1599,19 @@ impl Engine {
         self.ask_native_seat_ballot(kind, &id, order, index, votes, ordered)
     }
 
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn ask_ordinary_council_ballot(
         &mut self,
         round: &str,
         order: &[String],
         index: usize,
         votes: &JsRecord<String>,
+        league: bool,
         responded: bool,
         ordered: bool,
     ) -> EngineResult<()> {
-        let league = self.league_ballot();
+        // Binds the vote controls of this round; the chooser is read below.
+        self.native_council_vote_controller("")?;
         let Some(voter) = order.get(index) else {
             return self.finish_ordinary_council_tally(order, votes, league);
         };
@@ -1504,8 +1634,8 @@ impl Engine {
             let options: Vec<_> = order.iter().skip(index).map(|id| {
                 let owner = self.name(self.council_ballot_owner(id));
                 let label = match self.state.instances.get(id) {
-                    Some(card) if league => format!("{owner}: {}", self.def(card)?.name),
-                    _ => owner,
+                    Some(card) => format!("{owner}: {}", self.def(card)?.name),
+                    None => owner,
                 };
                 Ok(json!({"id": id, "label": label}))
             }).collect::<EngineResult<_>>()?;
@@ -1524,7 +1654,7 @@ impl Engine {
         let seat = self.council_ballot_owner(voter);
         let chooser = self.council_chooser(seat);
         let prompt = if league {
-            match self.state.instances.get(voter) {
+            match self.ballot_ambassador(voter, seat)? {
                 Some(card) => format!("League tie-break: {}: yes, no, or abstain.", self.def(card)?.name),
                 None => "League tie-break: yes, no, or abstain.".to_owned(),
             }
@@ -1532,7 +1662,7 @@ impl Engine {
             "Council vote: yes, no, or abstain.".to_owned()
         };
         let mut options = Vec::new();
-        if !self.council_ambassador_must_abstain(voter, seat, league)? {
+        if !self.council_ambassador_must_abstain(voter, seat)? {
             options.push(json!({"id": "yes", "label": "Yes"}));
             options.push(json!({"id": "no", "label": "No"}));
         }
@@ -1561,16 +1691,13 @@ impl Engine {
         Ok(())
     }
 
-    fn council_ambassador_must_abstain(&self, voter: &str, seat: &str, league: bool) -> EngineResult<bool> {
-        let ambassador = if league {
-            self.state.instances.get(voter)
-        } else {
-            self.ambassador_card(faction(&self.state, seat)?)
-        };
-        let round = self.state.vote_round.as_ref().ok_or(SPECIAL)?;
-        let race = match (league, ambassador) {
-            (true, Some(card)) => self.race(card)?,
-            _ => Some(faction(&self.state, seat)?.race.clone()),
+    pub(super) fn council_ambassador_must_abstain(&self, voter: &str, seat: &str) -> EngineResult<bool> {
+        let ambassador = self.ballot_ambassador(voter, seat)?;
+        let round = self.state.vote_round.as_ref().ok_or(NO_ROUND)?;
+        let listed = self.ballot_seats().is_some_and(|seats| seats.get(voter).is_some());
+        let race = match ambassador.filter(|_| listed) {
+            Some(card) => self.race(card)?,
+            None => Some(faction(&self.state, seat)?.race.clone()),
         };
         if round.race_abstentions.iter().flatten().any(|rule| Some(rule.race.as_str()) == race.as_deref()) {
             return Ok(true);
@@ -1580,23 +1707,6 @@ impl Engine {
             round.abstention_ids.as_ref().is_some_and(|ids| ids.contains(&rule.id))
                 && rule.ambassador_id == card.id && rule.generation == card.entry_generation
         }))
-    }
-
-    // TS finishVoteTally prepares the opposition races before noteVoteResult.
-    fn apply_ordinary_council_outcome(
-        &mut self,
-        passed: bool,
-        no_races: Vec<String>,
-    ) -> EngineResult<()> {
-        let round = self.state.vote_round.as_mut()
-            .ok_or(EngineError::Invariant("a Council vote round"))?;
-        let races = round.no_races.get_or_insert_default();
-        for race in no_races {
-            if !races.contains(&race) {
-                races.push(race);
-            }
-        }
-        self.note_native_vote_result(passed)
     }
 
     pub(crate) fn note_native_vote_result(&mut self, passed: bool) -> EngineResult<()> {
@@ -1698,7 +1808,7 @@ impl Engine {
     }
 
     pub(super) fn answer_ordinary_council_order(&mut self, actor: &str, pending: &PendingChoice, options: &[String]) -> EngineResult<()> {
-        self.state.council_vote_effect.as_ref().filter(|effect| effect.chair == actor).ok_or(SPECIAL)?;
+        self.state.council_vote_effect.as_ref().filter(|effect| effect.chair == actor).ok_or(NO_ROUND)?;
         #[derive(Deserialize)]
         struct Order {
             order: Vec<String>,
@@ -1711,26 +1821,21 @@ impl Engine {
         let kind = if saved.isa { VoteRoundKind::Isa } else { VoteRoundKind::Council };
         if saved.isa {
             self.seat_vote_guard(kind)?;
-        } else {
-            self.ordinary_council_guard()?;
         }
         let round_id = self.state.vote_round.as_ref()
             .filter(|round| round.kind == kind && round.phase == VoteRoundPhase::Ballot)
-            .ok_or(SPECIAL)?.id.clone();
-        let [answer] = options else { return Err(SPECIAL) };
+            .ok_or(NO_ROUND)?.id.clone();
+        let [answer] = options else { return Err(NO_ROUND) };
         let mut order = saved.order;
         let position = order.iter().enumerate().skip(saved.index).find(|(_, id)| *id == answer)
             .map(|(index, _)| index)
             .ok_or_else(|| EngineError::Rejected("That voter is no longer available.".to_owned()))?;
-        if !saved.isa && saved.league != self.league_ballot() {
-            return Err(SPECIAL);
-        }
         let voter = order.remove(position);
         order.insert(saved.index, voter);
         if saved.isa {
             return self.ask_native_seat_ballot(kind, &round_id, &order, saved.index, &saved.votes, true);
         }
-        self.ask_ordinary_council_ballot(&round_id, &order, saved.index, &saved.votes, false, true)
+        self.ask_ordinary_council_ballot(&round_id, &order, saved.index, &saved.votes, saved.league, false, true)
     }
 
     pub(crate) fn finish_ordinary_council_vote(
@@ -1739,28 +1844,27 @@ impl Engine {
         pending: &PendingChoice,
         options: &[String],
     ) -> EngineResult<()> {
-        self.ordinary_council_guard()?;
         let ballot: Ballot = literal(serde_json::to_value(&pending.resume).map_err(|error| {
             EngineError::Unrepresentable(format!("Council ballot: {error}"))
         })?)?;
         let Some(round) = self.state.vote_round.as_ref() else {
-            return Err(SPECIAL);
+            return Err(NO_ROUND);
         };
         if round.kind != VoteRoundKind::Council
             || round.phase != VoteRoundPhase::Ballot
             || round.id != ballot.vote_round_id
-            || ballot.isa || ballot.league != self.league_ballot() || ballot.player_vote
+            || ballot.isa || ballot.player_vote
             || round.ballot.as_ref().is_some_and(|saved| {
                 saved.isa || saved.player_vote
             })
             || round.after.is_some()
         {
-            return Err(SPECIAL);
+            return Err(NO_ROUND);
         }
         let [option] = options else {
             return Err(EngineError::Rejected("Choose one Council vote.".to_owned()));
         };
-        let voter = ballot.order.get(ballot.index).ok_or(SPECIAL)?;
+        let voter = ballot.order.get(ballot.index).ok_or(NO_ROUND)?;
         let ballot_seat = self.council_ballot_owner(voter);
         if self.council_chooser(ballot_seat) != actor || ballot.ballot_seat != ballot_seat {
             return Err(EngineError::Rejected("That Council ballot changed.".to_owned()));
@@ -1776,20 +1880,16 @@ impl Engine {
             return self.cancel_native_council_vote(actor);
         }
         if !matches!(option.as_str(), "yes" | "no" | "abstain")
-            || option != "abstain" && self.council_ambassador_must_abstain(voter, &ballot.ballot_seat, ballot.league)?
+            || option != "abstain" && self.council_ambassador_must_abstain(voter, &ballot.ballot_seat)?
         {
             return Err(EngineError::Rejected("That Council ballot changed.".to_owned()));
         }
         let ballot_seat = ballot_seat.to_owned();
+        self.monitored_cast_vote(actor, pending, option)?;
         if option == "no" {
             self.war_crimes_no_vote(&ballot_seat)?;
         }
-        let seat = faction(&self.state, &ballot_seat)?;
-        let ambassador = if ballot.league {
-            self.state.instances.get(voter)
-        } else {
-            self.ambassador_card(seat)
-        }.map(|card| VoteRoundYesAmbassadors {
+        let ambassador = self.ballot_ambassador(voter, &ballot_seat)?.map(|card| VoteRoundYesAmbassadors {
             id: card.id.clone(),
             generation: card.entry_generation,
             seat_id: ballot_seat.clone(),
@@ -1805,6 +1905,6 @@ impl Engine {
         }
         let mut votes = ballot.votes;
         votes.insert(voter.clone(), option.clone())?;
-        self.ask_ordinary_council_vote(&ballot.vote_round_id, &ballot.order, ballot.index + 1, &votes)
+        self.ask_ordinary_council_vote(&ballot.vote_round_id, &ballot.order, ballot.index + 1, &votes, ballot.league)
     }
 }

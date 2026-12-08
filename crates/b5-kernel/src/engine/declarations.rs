@@ -1697,6 +1697,11 @@ impl Engine {
         if flow == Some("monitored-psi") {
             return self.finish_monitored_psi(actor, first, pending);
         }
+        if flow == Some("monitored-breach") {
+            let key = pending.resume.get("key").and_then(Value::as_str);
+            self.finish_monitored_warning(actor, key, first == "confirm", flow)?;
+            return if first == "cancel" { Err(EngineError::Settled) } else { Ok(()) };
+        }
         if flow == Some("monitored-deal-start") {
             return self.finish_monitored_opening(actor, first, pending);
         }
@@ -1832,6 +1837,7 @@ impl Engine {
                     | "vote"
                     | "council-vote-order"
                     | "leaders-kosh-vote"
+                    | "vorlon-proxy-vote"
                     | "league-support-vote"
                     | "leaders-backroom"
                     | "council-discard"
@@ -2069,6 +2075,9 @@ impl Engine {
         }
         if flow == Some("leaders-kosh-vote") {
             return self.answer_kosh_council_vote(actor,pending,option_ids);
+        }
+        if flow == Some("vorlon-proxy-vote") {
+            return self.answer_proxy_council_vote(actor, pending, first);
         }
         if flow == Some("league-support-vote") {
             return self.answer_league_support_vote(actor, option_ids);
