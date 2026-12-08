@@ -83,8 +83,8 @@ pub(super) struct DamageContingencyOption {
     pub(super) recipient_generation: i64,
     /// The card rotated as the protection's cost (`rotate`).
     pub(super) rotate_id: String,
-    mandatory: bool,
-    no_rotation: bool,
+    pub(super) mandatory: bool,
+    pub(super) no_rotation: bool,
     /// A damage-response contingency rather than a protector.
     pub(super) contingency: bool,
 }

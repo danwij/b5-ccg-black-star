@@ -1383,7 +1383,7 @@ impl Engine {
     // ts: Engine.applySponsoredAbilityRules, for a character or fleet
     /// Each active halve-sponsored-abilities rule records the card's halved abilities once per
     /// entry; the card is then checked for neutralization.
-    fn apply_sponsored_ability_rules(&mut self, id: &str, definition: &CardDefinition) -> EngineResult<()> {
+    pub(super) fn apply_sponsored_ability_rules(&mut self, id: &str, definition: &CardDefinition) -> EngineResult<()> {
         let card = self.instance(id)?;
         let generation = card.entry_generation;
         let turn = self.state.turn;

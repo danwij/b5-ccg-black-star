@@ -415,7 +415,7 @@ impl Engine {
 
 impl Engine {
     // ts: Engine.controlMeasure's recruitments: the cheapest sponsorship of each hand character
-    fn control_recruits(&self, actor: &str) -> EngineResult<Vec<Value>> {
+    pub(super) fn control_recruits(&self, actor: &str) -> EngineResult<Vec<Value>> {
         use super::sponsor_costs::Price;
         let seat = faction(&self.state, actor)?;
         let mut out = Vec::new();

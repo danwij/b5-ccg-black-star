@@ -1106,7 +1106,7 @@ impl Engine {
     }
 
     // ts: Engine.foreignCharacterBarred
-    fn foreign_character_barred(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn foreign_character_barred(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         let seat = faction(&self.state, actor)?;
         let ambassador = self.ambassador_card(seat);
         let race = match ambassador {

@@ -77,7 +77,12 @@ const CARD_ID_RESULTS: [(&str, &str); 16] = [
 /// own types do not (an event play without `id`, an invented field); Rust cannot hold that state, so
 /// the test is unsupported rather than failed.
 fn typed_state(state: &Value) -> Step<MatchState> {
-    MatchState::from_value(state.clone()).or_else(|error| unsupported(format!("state outside the typed model: {error}")))
+    let mut state = state.clone();
+    // Authored attack contexts may leave out the conflict; no conflict has the empty ID.
+    if let Some(context) = state.get_mut("attackContext").and_then(Value::as_object_mut) {
+        context.entry("conflictId").or_insert_with(|| json!(""));
+    }
+    MatchState::from_value(state).or_else(|error| unsupported(format!("state outside the typed model: {error}")))
 }
 
 // TypeScript's invariants.invariantProblems on a representable match state.
@@ -1258,8 +1263,8 @@ impl Run<'_> {
         if let Some(path) = arg.get("$jsonCopy").and_then(Value::as_str) {
             return self.value(path);
         }
-        // This fixture expression is intentionally limited to the pure behavior lookup
-        // used by authored legality cases; arbitrary mutating engine invocations remain guarded.
+        // This fixture expression is intentionally limited to the pure lookups used by authored
+        // cases; arbitrary mutating engine invocations remain guarded.
         if let Some(spec) = arg.get("$invoke") {
             let Some(fields) = spec.as_object() else {
                 return unsupported("nested `$invoke`: expected an object");
@@ -1268,18 +1273,26 @@ impl Run<'_> {
                 return unsupported("nested `$invoke`: unsupported fields");
             }
             let Some(method) = spec.get("method").and_then(Value::as_str)
-                .filter(|method| *method == "behavior")
+                .filter(|method| ["behavior", "deck", "def", "sponsorshipRace"].contains(method))
             else {
-                return unsupported("nested `$invoke`: expected the pure `behavior` helper");
+                return unsupported("nested `$invoke`: expected a pure lookup");
             };
-            let Some(args) = spec.get("args").and_then(Value::as_array).filter(|args| args.len() == 1) else {
-                return unsupported("nested `behavior` invocation: expected one argument");
+            let count = if method == "sponsorshipRace" { 2 } else { 1 };
+            let Some(args) = spec.get("args").and_then(Value::as_array).filter(|args| args.len() == count) else {
+                return unsupported("nested `$invoke`: unexpected argument count");
             };
-            let args = args.iter().map(|arg| self.argument(arg)).collect::<Step<Vec<_>>>()?;
+            let args = args.iter().map(|arg| {
+                if let Some(id) = arg.get("$card") {
+                    let id = as_text(&self.substitute(id)?);
+                    return self.slot()?.catalog.get(&id).cloned()
+                        .ok_or_else(|| Stop::Failed(format!("no catalog definition {id}")));
+                }
+                self.argument(arg)
+            }).collect::<Step<Vec<_>>>()?;
             let mut value = Self::read_helper_probe(&self.engine_now()?, method, &args)?;
             let path = match spec.get("path") {
                 Some(Value::String(path)) => Some(path.as_str()),
-                Some(_) => return unsupported("nested `behavior` path must be a string"),
+                Some(_) => return unsupported("nested `$invoke` path must be a string"),
                 None => None,
             };
             if let Some(path) = path {
@@ -2410,22 +2423,22 @@ impl Run<'_> {
                 }
                 return Ok(partial);
             }
-            if method == "calculateAttackTargets" && index == 1
+            if ["calculateAttackTargets", "aftermathTargets"].contains(&method.as_str()) && index == 1
                 && arg.get("commitments").is_some()
             {
                 let mut request = self.substitute(arg)?;
                 let fields = request.as_object_mut().ok_or_else(|| {
-                    Stop::Unsupported("calculateAttackTargets: expected a conflict object".to_owned())
+                    Stop::Unsupported("partial conflict: expected a conflict object".to_owned())
                 })?;
                 if let Some(initiator) = fields.get_mut("initiatorSeat") {
                     *initiator = self.argument(initiator)?;
                 }
                 let Some(entries) = fields.get_mut("commitments").and_then(Value::as_array_mut) else {
-                    return unsupported("calculateAttackTargets: expected commitment records");
+                    return unsupported("partial conflict: expected commitment records");
                 };
                 for entry in entries {
                     let Some(entry) = entry.as_object_mut() else {
-                        return unsupported("calculateAttackTargets: expected a commitment record");
+                        return unsupported("partial conflict: expected a commitment record");
                     };
                     for key in ["seatId", "sideSeat", "entryGeneration"] {
                         if let Some(value) = entry.get_mut(key) {
@@ -2679,7 +2692,7 @@ impl Run<'_> {
             }
             // Records the probe reads whole: a `$ref` to a named binding (possibly outside the state) passes
             // the record itself, as TypeScript does, not its ID.
-            if [("participationTextAllows", 1), ("participationTextAllowsUncached", 1), ("attackPacketAmount", 0)]
+            if [("participationTextAllows", 1), ("participationTextAllowsUncached", 1), ("attackPacketAmount", 0), ("damageProtectionOptions", 0)]
                 .contains(&(method.as_str(), index))
                 && let Some(path) = arg.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with('$'))
             {

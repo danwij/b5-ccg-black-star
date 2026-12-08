@@ -22,7 +22,7 @@ use std::collections::BTreeSet;
 
 impl Engine {
     // ts: Engine.bestPublicParticipation
-    fn best_public_participation(
+    pub(super) fn best_public_participation(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,

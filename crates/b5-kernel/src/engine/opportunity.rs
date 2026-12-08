@@ -120,6 +120,10 @@ impl Engine {
 
     // ts: Engine.controlMeasure, without recruitments; `attacks` off is coordinatedFireMeasure
     pub(crate) fn control_measure(&mut self, actor: &str, attacks: bool) -> EngineResult<Value> {
+        self.control_measure_with(actor, attacks, false)
+    }
+
+    pub(super) fn control_measure_with(&mut self, actor: &str, attacks: bool, fleets: bool) -> EngineResult<Value> {
         let conflicts: Vec<&ConflictState> = self.state.conflicts.iter()
             .filter(|conflict| {
                 conflict.status == ConflictStateStatus::Initiated
@@ -177,7 +181,7 @@ impl Engine {
                 "people": people,
             }));
         }
-        let threats = if attacks { self.attack_threats(&conflicts, false)? } else { Vec::new() };
+        let threats = if attacks { self.attack_threats(&conflicts, fleets)? } else { Vec::new() };
         let features = self.opportunity_power()?.into_iter().map(|row| Ok(json!({
             "seatId": row.seat_id,
             "power": number(row.power)?,

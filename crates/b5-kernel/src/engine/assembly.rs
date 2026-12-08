@@ -19,7 +19,7 @@ fn changed<T>(message: &str) -> EngineResult<T> {
 
 impl Engine {
     // ts: Engine.assemblyTargets
-    fn assembly_targets(&self, actor: &str, kind: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn assembly_targets(&self, actor: &str, kind: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut targets = Vec::new();
         for card in self.state.instances.values() {
             if kind == "return" {

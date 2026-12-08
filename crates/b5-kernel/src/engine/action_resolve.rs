@@ -621,7 +621,7 @@ impl Engine {
     }
 
     // ts: Engine.supportSideLabel
-    fn support_side_label(&self, conflict: &crate::model::ConflictState, actor: &str, side: &str) -> EngineResult<String> {
+    pub(super) fn support_side_label(&self, conflict: &crate::model::ConflictState, actor: &str, side: &str) -> EngineResult<String> {
         let standing = self.side_standing_phrase(conflict, if conflict.multi_side { side } else { &conflict.initiator_seat })?;
         let name = self.name(side);
         // /^the\s/i
@@ -944,7 +944,7 @@ impl Engine {
     }
 
     // ts: Engine.queueChaos
-    fn queue_chaos(&mut self, actor: &str) -> EngineResult<()> {
+    pub(super) fn queue_chaos(&mut self, actor: &str) -> EngineResult<()> {
         if !faction(&self.state, actor)?.drakh {
             return Ok(());
         }

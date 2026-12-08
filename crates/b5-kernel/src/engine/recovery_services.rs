@@ -75,7 +75,7 @@ impl Engine {
     }
 
     // ts: Engine.factionServiceTargets
-    fn faction_service_targets(
+    pub(super) fn faction_service_targets(
         &self,
         actor: &str,
         source: &CardInstance,

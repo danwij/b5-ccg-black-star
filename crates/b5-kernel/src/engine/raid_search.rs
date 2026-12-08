@@ -54,12 +54,15 @@ impl Engine {
             && self.payment_spendable(faction(&self.state, actor)?)? >= self.host_rotate_influence_cost(source)?)
     }
 
-    // ts: Engine.positiveAbilityEvent
     fn natchok_ability_event(&self, card: &crate::model::CardInstance) -> EngineResult<bool> {
+        self.positive_ability_event(self.def(card)?.as_ref())
+    }
+
+    // ts: Engine.positiveAbilityEvent
+    pub(super) fn positive_ability_event(&self, definition: &crate::model::CardDefinition) -> EngineResult<bool> {
         use crate::card_rules::CardRulePack;
         use std::sync::OnceLock;
         static RULE_PACK: OnceLock<Result<CardRulePack, String>> = OnceLock::new();
-        let definition = self.def(card)?;
         if definition.primary_type != CardType::Event {
             return Ok(false);
         }
@@ -72,7 +75,7 @@ impl Engine {
         if pack.search_lists().character_ability_increase.contains(&normalized) {
             return Ok(true);
         }
-        let behavior = self.definition_behavior(&definition)?;
+        let behavior = self.definition_behavior(definition)?;
         let Some(event) = behavior.as_ref().and_then(|behavior| behavior.event.as_ref()) else {
             return Ok(false);
         };

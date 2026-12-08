@@ -37,7 +37,7 @@ impl Engine {
     }
 
     // ts: Engine.fleetRecoveryGenerals
-    fn fleet_recovery_generals(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<String>> {
+    pub(super) fn fleet_recovery_generals(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<String>> {
         let trait_name = self.behavior(source)?.and_then(|behavior| {
             behavior.fleet.as_ref().and_then(|fleet| fleet.neutralized_fleet_recovery.as_ref().map(|spec| spec.rotate_trait.clone()))
         });

@@ -41,7 +41,7 @@ fn whole(value: f64) -> EngineResult<i64> {
 }
 
 #[derive(Serialize)]
-struct Offer {
+pub(super) struct Offer {
     id: String,
     #[serde(rename = "sourceId")]
     source_id: String,
@@ -265,7 +265,7 @@ impl Engine {
     }
 
     // ts: Engine.declaredPlayTargets
-    fn declared_play_targets(&self, targets: &[String]) -> Vec<String> {
+    pub(super) fn declared_play_targets(&self, targets: &[String]) -> Vec<String> {
         let mut seats: Vec<String> = Vec::new();
         for id in targets {
             let seat = match id.strip_prefix("seat:") {
@@ -432,7 +432,7 @@ impl Engine {
     }
 
     // ts: Engine.playNegationOffers, for an event
-    fn play_negation_offers(
+    pub(super) fn play_negation_offers(
         &mut self,
         frame: &CardPlayWindow,
         actor: &str,

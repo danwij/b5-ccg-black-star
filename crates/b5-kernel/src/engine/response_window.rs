@@ -865,7 +865,7 @@ impl Engine {
         Ok(!self.mistaken_identity_targets(host)?.is_empty())
     }
 
-    fn mistaken_identity_targets(&self, host: &CardInstance) -> EngineResult<Vec<(String, String, i64, String)>> {
+    pub(super) fn mistaken_identity_targets(&self, host: &CardInstance) -> EngineResult<Vec<(String, String, i64, String)>> {
         if !self.in_play(host) {
             return Ok(Vec::new());
         }
@@ -1305,7 +1305,7 @@ impl Engine {
         self.finish_last_ditch(actor,choice,pending)
     }
 
-    fn reaction_join_plans(
+    pub(super) fn reaction_join_plans(
         &self, host: &CardInstance, conflict: &crate::model::ConflictState,
     ) -> EngineResult<Vec<Value>> {
         use crate::model::SupportOrOppose::{Oppose, Support};

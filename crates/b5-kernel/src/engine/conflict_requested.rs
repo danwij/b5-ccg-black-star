@@ -220,7 +220,7 @@ impl Engine {
     }
 
     // ts: Engine.addRelation, for the kinds other than war
-    fn add_relation(&mut self, kind: &str, parties: [&str; 2], source: Option<&str>) -> EngineResult<()> {
+    pub(super) fn add_relation(&mut self, kind: &str, parties: [&str; 2], source: Option<&str>) -> EngineResult<()> {
         if kind == "war" {
             return Err(EngineError::Unsupported("addRelation: war"));
         }

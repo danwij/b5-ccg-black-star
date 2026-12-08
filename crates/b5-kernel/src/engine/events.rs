@@ -3922,7 +3922,7 @@ impl Engine {
     }
 
     // ts: Engine.retributionTargets
-    fn retribution_targets(&self, actor: &str, stage: i64) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn retribution_targets(&self, actor: &str, stage: i64) -> EngineResult<Vec<&CardInstance>> {
         let mut targets = Vec::new();
         for card in self.state.instances.values() {
             if !self.in_play(card) || card.face_down {

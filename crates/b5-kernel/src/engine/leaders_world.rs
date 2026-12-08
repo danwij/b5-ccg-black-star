@@ -48,7 +48,7 @@ impl Engine {
     }
 
     // ts: Engine.leadersWorldHivePairs
-    fn leaders_world_hive_pairs(&self) -> EngineResult<Vec<(String, String)>> {
+    pub(super) fn leaders_world_hive_pairs(&self) -> EngineResult<Vec<(String, String)>> {
         let mut characters = Vec::new();
         for card in self.state.instances.values() {
             if self.in_play(card)

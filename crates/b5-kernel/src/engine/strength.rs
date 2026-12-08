@@ -223,7 +223,7 @@ impl Engine {
     }
 
     // ts: Engine.vipCharacter
-    fn vip_character(&self, card: &CardInstance, definition: &crate::model::CardDefinition) -> EngineResult<bool> {
+    pub(super) fn vip_character(&self, card: &CardInstance, definition: &crate::model::CardDefinition) -> EngineResult<bool> {
         for name in ["Grey Council Member", "Senator", "General", "Lord", "Minister", "Kha'Ri", "Species Ambassador"] {
             if self.has_character_trait(Some(card), definition, name)? {
                 return Ok(true);
@@ -459,7 +459,7 @@ impl Engine {
     }
 
     // ts: Engine.seasonsOpposition
-    fn seasons_opposition(&self, conflict: &ConflictState) -> EngineResult<f64> {
+    pub(super) fn seasons_opposition(&self, conflict: &ConflictState) -> EngineResult<f64> {
         if conflict.multi_side {
             return Ok(0.0);
         }

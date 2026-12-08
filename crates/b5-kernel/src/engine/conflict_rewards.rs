@@ -7935,7 +7935,7 @@ impl Engine {
     }
 
     // ts: Engine.resolveBecomePsiCorps
-    fn resolve_become_psi_corps(&mut self, actor: &str) -> EngineResult<()> {
+    pub(super) fn resolve_become_psi_corps(&mut self, actor: &str) -> EngineResult<()> {
         if self.state.factions.iter().any(|seat| !seat.eliminated && seat.psi_corps) {
             return Err(EngineError::Rejected("A Psi Corps faction is already in the game.".to_owned()));
         }

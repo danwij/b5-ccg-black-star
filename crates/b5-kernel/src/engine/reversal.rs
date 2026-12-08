@@ -413,7 +413,7 @@ impl Engine {
     }
 
     // ts: Engine.reverseReadyAction. Restore only effects recorded by the current entry.
-    fn reverse_ready_action(&mut self, receipt: &crate::model::ReadyActionReceipt) -> EngineResult<()> {
+    pub(super) fn reverse_ready_action(&mut self, receipt: &crate::model::ReadyActionReceipt) -> EngineResult<()> {
         if !receipt.applied || receipt.turn != self.state.turn
             || !self.state.instances.get(&receipt.target_id).is_some_and(|target|
                 target.entry_generation == receipt.generation && self.in_play(target))
