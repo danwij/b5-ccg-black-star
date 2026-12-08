@@ -536,7 +536,7 @@ impl Engine {
         self.can_named_replace_with_search(target, replacement, false)
     }
 
-    fn can_named_replace_with_search(
+    pub(crate) fn can_named_replace_with_search(
         &self, target: &CardInstance, replacement: &CardInstance, search_only: bool,
     ) -> EngineResult<bool> {
         let behavior = self.behavior(replacement)?;

@@ -4774,7 +4774,7 @@ impl Engine {
                 }
                 Ok(())
             }
-            "filteredDeckSearch" => self.open_filtered_search(actor, source_id, op, targets),
+            "filteredDeckSearch" => self.open_filtered_search(actor, source_id, op),
             "forceApplyInfluence" => {
                 let recipient = self.target_seat(&borrowed(targets), actor);
                 let event_payment = self.context.event_payment_source.take();
@@ -7307,11 +7307,8 @@ impl Engine {
     }
 
     // ts: Engine.openFilteredSearch
-    fn open_filtered_search(&mut self, actor: &str, source_id: &str, op: &Value, targets: &[String]) -> EngineResult<()> {
+    fn open_filtered_search(&mut self, actor: &str, source_id: &str, op: &Value) -> EngineResult<()> {
         let filter = op.get("filter").and_then(Value::as_str).ok_or(EngineError::Invariant("a search filter is missing"))?;
-        if !targets.is_empty() || op.get("reveal").and_then(Value::as_bool) == Some(true) {
-            return Err(EngineError::Unsupported("filteredDeckSearch: targets or a reveal"));
-        }
         let source = self.instance(source_id)?;
         let generation = source.entry_generation;
         let trace = if self.def(source)?.primary_type == CardType::Event {
@@ -7340,6 +7337,10 @@ impl Engine {
             let selected: Vec<IdGeneration> = matches.iter().take(count)
                 .map(|(id, generation, _)| IdGeneration { id: id.clone(), generation: *generation })
                 .collect();
+            if op.get("reveal").and_then(Value::as_bool) == Some(true) && !selected.is_empty() {
+                let ids: Vec<String> = selected.iter().map(|entry| entry.id.clone()).collect();
+                self.reveal_filtered_search(actor, &ids)?;
+            }
             self.finish_recovery_deck_search(actor, &selected)?;
             if let Some(Value::Object(mut row)) = trace && !selected.is_empty() {
                 let mut cards = Vec::new();

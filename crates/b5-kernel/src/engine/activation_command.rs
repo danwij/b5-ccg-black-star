@@ -645,7 +645,7 @@ impl Engine {
         let mut options = Vec::new();
         for (index, (choice, supported)) in open.iter().zip(checked).enumerate() {
             if (rotated && !flag(choice.allow_rotated))
-                || spendable < self.activation_cost(card, supported)?
+                || spendable < self.activation_cost(actor, card, supported)?
                 || (flag(choice.require_crusade_pile) && !crusade)
                 || ((grouped || super::activation_options::abbut_conversion(choice))
                     && !self.activation_has_target(actor, card, choice)?)
@@ -741,6 +741,8 @@ fields
                         && super::activation_options::condition_activation(ability))
                     || (matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
                         && super::activation_options::kullenbrak_event_gain(ability))
+                    || (matches!(key.as_str(), "directHostParticipation" | "requireConvertedType")
+                        && super::activation_options::direct_host_activation(ability))
                     || (key == "variableInfluence" && super::activation_options::hobbs_variable_healing(ability))
                     || (key == "variableInfluence" && super::activation_options::variable_ability_gain(ability).is_some())
                     || (matches!(key.as_str(), "healing" | "healingNoElderMarks" | "healingReadyTarget")
@@ -1440,11 +1442,78 @@ fields
                     }
                 }
             }
-            ActivatedBehaviorTarget::NoneValue
-            | ActivatedBehaviorTarget::Faction
-            | ActivatedBehaviorTarget::DiscardFleet
-            | ActivatedBehaviorTarget::DiscardLocationOther
-            | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
+            // ts: Engine.beginActivateWithChoice, a faction target: the seat's ambassador or the seat
+            ActivatedBehaviorTarget::Faction => {
+                let names: Vec<String> = ability.require_target_discard_named.iter().flatten()
+                    .map(|name| name.to_lowercase()).collect();
+                for seat in self.turn_order() {
+                    if ability.allow_self_faction_target != Some(true) && seat == actor {
+                        continue;
+                    }
+                    if !names.is_empty() {
+                        let mut has = false;
+                        for entry in self.state.instances.values() {
+                            if entry.zone == ZoneName::Discard
+                                && entry.owner_seat == seat
+                                && names.contains(&self.def(entry)?.name.to_lowercase())
+                            {
+                                has = true;
+                                break;
+                            }
+                        }
+                        if !has {
+                            continue;
+                        }
+                    }
+                    if validates
+                        && !self.activation_target_legal(actor, source, activated, None, Some(&format!("seat:{seat}")))?
+                    {
+                        continue;
+                    }
+                    let id = match self.ambassador_card(faction(&self.state, &seat)?) {
+                        Some(ambassador) => ambassador.id.clone(),
+                        None => format!("seat:{seat}"),
+                    };
+                    // The closing activatedTargetLegal filter reads the option id as an instance.
+                    if (validates || fleet_ability)
+                        && !self.activation_target_legal(actor, source, activated, self.state.instances.get(&id), Some(&id))?
+                    {
+                        continue;
+                    }
+                    options.push((id, self.name(&seat).to_string()));
+                }
+            }
+            // ts: Engine.beginActivateWithChoice, another player's discarded priced location
+            ActivatedBehaviorTarget::DiscardLocationOther => {
+                for entry in self.state.instances.values() {
+                    if entry.zone == ZoneName::Discard && entry.owner_seat != actor {
+                        let definition = self.def(entry)?;
+                        if definition.primary_type == CardType::Location
+                            && self.identity_allows(&definition, None)?
+                            && definition.printed_cost.is_some()
+                        {
+                            candidates.push(entry);
+                        }
+                    }
+                }
+            }
+            // ts: Engine.beginActivateWithChoice, a captured location that is no Homeworld
+            ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
+                for entry in controlled(&self.state.instances, actor) {
+                    let definition = self.def(entry)?;
+                    if definition.primary_type != CardType::Location
+                        || entry.captured_from_seat.as_deref().is_none_or(str::is_empty)
+                        || self.is_homeworld(entry)?
+                        || definition.bold_traits.join(" ").to_lowercase().contains("homeworld")
+                    {
+                        continue;
+                    }
+                    candidates.push(entry);
+                }
+            }
+            // TypeScript has no branch for a discarded fleet: no options.
+            ActivatedBehaviorTarget::DiscardFleet => {}
+            ActivatedBehaviorTarget::NoneValue => {
                 return Err(EngineError::Unsupported("activate: a target kind"));
             }
         }
@@ -2177,22 +2246,42 @@ fields
         if self.host_text_blanked(card)? {
             return rejected("That ability is not available.");
         }
+        let turn = self.state.turn;
+        if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Within)
+            && activated.choice_id.as_deref() == Some("accident")
+            && !card.continuity_within_payment.as_ref().is_some_and(|payment| {
+                payment.turn == js::JsNumber(turn as f64)
+                    && payment.generation == js::JsNumber(card.entry_generation as f64)
+            })
+        {
+            if let Some(host) = card.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.character_service_ready(actor, host, "within-search")?
+                && self.payment_spendable(faction(&self.state, actor)?)?
+                    >= 2.0 + self.host_rotate_influence_cost(host)?
+                        + if activated.rotate { self.host_rotate_influence_cost(card)? } else { 0.0 }
+            {
+                // continuityPrompt "within-discount" resumes with structuredClone(arguments) of finishActivate.
+                return Err(EngineError::Unsupported("finishActivate: the Within discount prompt"));
+            }
+            let generation = card.entry_generation;
+            self.instance_mut(instance_id)?.continuity_within_payment =
+                Some(Box::new(crate::model::CardInstanceContinuityWithinPayment {
+                    turn: js::JsNumber(turn as f64),
+                    generation: js::JsNumber(generation as f64),
+                    use_host: false,
+                    host_id: None,
+                    host_generation: None,
+                }));
+        }
+        let Some(card) = self.state.instances.get(instance_id) else {
+            return rejected("That ability is not available.");
+        };
         if activated.policy_action.is_some() && self.action_banned(card, "activate:default")? {
             return rejected("That canceled ability cannot be repeated this turn.");
         }
-        guard(
-            matches!(
-                self.continuity_kind(card)?,
-                Some(
-                    ContinuityCardPolicy::Within
-                        | ContinuityCardPolicy::Feast
-                        | ContinuityCardPolicy::Onslaught
-                        | ContinuityCardPolicy::SearchHome
-                        | ContinuityCardPolicy::Colony
-                )
-            ),
-            "finishActivate: a continuity card",
-        )?;
+        if super::activation_options::direct_host_activation(activated) {
+            return self.finish_direct_host_participation(actor, instance_id, target_id);
+        }
         if super::activation_options::reprogram_activation(activated)
             && self.reprogram_destination_pending(actor, instance_id, target_id, tension_destination)?
         {
@@ -2999,7 +3088,7 @@ fields
                 let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
                 self.sniper_target_cost(actor, self.instance(target)?)?
             } else {
-                self.activation_cost(self.instance(instance_id)?, supported)?
+                self.activation_cost(actor, self.instance(instance_id)?, supported)?
             };
             let ready_cost = if let Some(spec) = super::activation_options::sector_90_ready(activated) {
                 let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
@@ -3081,6 +3170,25 @@ fields
             .ok_or(EngineError::Invariant("an activation: the source"))?;
         if self.action_banned(card, &key)? {
             return rejected("That canceled ability cannot be repeated this turn.");
+        }
+        let within = self.continuity_kind(card)? == Some(ContinuityCardPolicy::Within);
+        if within && activated.choice_id.as_deref() == Some("accident")
+            && let Some(payment) = card.continuity_within_payment.clone().filter(|payment| payment.use_host)
+        {
+            let host = payment.host_id.as_deref().and_then(|id| self.state.instances.get(id));
+            let ready = match host {
+                Some(host) => Some(js::JsNumber(host.entry_generation as f64)) == payment.host_generation
+                    && self.character_service_ready(actor, host, "within-search")?,
+                None => false,
+            };
+            let Some(host_id) = host.filter(|_| ready).map(|host| host.id.clone()) else {
+                return rejected("The host search payment changed.");
+            };
+            self.rotate_for_activation(&host_id, actor)?;
+            self.begin_card_action(&host_id, "within-search")?;
+        }
+        if within {
+            self.instance_mut(instance_id)?.continuity_within_payment = None;
         }
         let action_id = self.begin_card_action(instance_id, &key)?;
         // ts: Engine.finishActivate, `action.factionAttackWardRace`
@@ -3527,6 +3635,7 @@ fields
         strength: Option<&StrengthChoice>,
         tension_destination: Option<&str>,
     ) -> EngineResult<()> {
+        let within = self.continuity_kind(self.instance(instance_id)?)? == Some(ContinuityCardPolicy::Within);
         if super::activation_options::galen_storage_activation(activated) {
             return self.prompt_galen_store(actor, instance_id);
         }
@@ -3851,6 +3960,9 @@ fields
             }
             self.apply_ops(actor, instance_id, &ops, &targets)?;
         } else if !activated.ops.is_empty() || self.def(source)?.primary_type == CardType::Group {
+            if within && flag(activated.discard_self) {
+                self.remove_instance(instance_id, ZoneName::Discard)?;
+            }
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
         }
         // A Rising Power's support is applied by its own branch above, with the multi-side rule.
@@ -3883,7 +3995,7 @@ fields
         if let Some(entry) = kullenbrak_use {
             self.instance_mut(instance_id)?.activation_target_uses.get_or_insert_default().push(entry);
         }
-        if flag(activated.discard_self) {
+        if flag(activated.discard_self) && !within {
             self.remove_instance(instance_id, ZoneName::Discard)?;
         }
         Ok(())
@@ -4243,12 +4355,10 @@ fields
                 AbilityName::Leadership,
             ],
             SustainedBoostSpecKind::Nonzero => super::participation::ABILITIES.to_vec(),
-            SustainedBoostSpecKind::SuppressStrife
-            | SustainedBoostSpecKind::ReadyLock
-            | SustainedBoostSpecKind::SheridanMarks
-            | SustainedBoostSpecKind::Pacification => {
-                return Err(EngineError::Unsupported("startSustainedBoost: a boost kind"));
-            }
+            // These two return before any ability changes.
+            SustainedBoostSpecKind::SuppressStrife | SustainedBoostSpecKind::SheridanMarks => Vec::new(),
+            // TypeScript's fallback ability.
+            SustainedBoostSpecKind::ReadyLock | SustainedBoostSpecKind::Pacification => vec![AbilityName::Intrigue],
         };
         let source = self
             .state
@@ -4282,6 +4392,7 @@ fields
         };
         source.sustained_ability = Some(Box::new(boost.clone()));
         // `latestCardAction`
+        let mut latest = None;
         if let Some(action) = self
             .state
             .source_actions
@@ -4291,6 +4402,34 @@ fields
             .find(|action| action.source_id == source_id && action.generation == generation)
         {
             action.boost = Some(boost);
+            latest = Some(action.id.clone());
+        }
+        if spec.kind == SustainedBoostSpecKind::SheridanMarks {
+            return Ok(());
+        }
+        // ts: Engine.startSustainedBoost, suppressStrife: an action grant per target
+        if spec.kind == SustainedBoostSpecKind::SuppressStrife {
+            let Some(action_id) = latest else {
+                return Err(EngineError::Rejected(
+                    "A sustained damage modifier requires an authoritative source action.".to_owned(),
+                ));
+            };
+            let turn = self.state.turn;
+            let grants = self.state.action_grants.get_or_insert_with(Vec::new);
+            for recipient in &recipients {
+                grants.push(crate::model::ActionGrant {
+                    action_id: action_id.clone(),
+                    target_id: recipient.id.clone(),
+                    generation: recipient.generation,
+                    turn,
+                    kind: crate::model::ActionGrantKind::SuppressStrife,
+                    sustain_action_id: Some(id.clone()),
+                    amount: None,
+                    ability: None,
+                    seat_id: None,
+                });
+            }
+            return Ok(());
         }
         let source = self
             .state

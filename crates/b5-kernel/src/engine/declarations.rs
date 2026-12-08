@@ -2527,6 +2527,9 @@ impl Engine {
         if flow == Some("conflict-verdict") {
             return self.finish_blackmail_verdict(actor, option_ids.first().map_or("", String::as_str), pending);
         }
+        if flow == Some("continuity-card") && pending.resume.get("kind").and_then(Value::as_str) == Some("react-misdirection-cost") {
+            return self.answer_misdirection_cost(actor, option_ids, pending);
+        }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
         if flow == Some("search") {
             return self.finish_open_search(actor, pending, &option);

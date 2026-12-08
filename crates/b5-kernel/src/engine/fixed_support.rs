@@ -174,7 +174,7 @@ impl Engine {
                 q.enter_play_sponsored(&source.id, ZoneName::Support, actor, actor, sponsor)?;
             }
             if let Some(conflict) = target {
-                let cost = q.activation_cost(q.instance(&source.id)?, supported(choice)?)?;
+                let cost = q.activation_cost(actor, q.instance(&source.id)?, supported(choice)?)?;
                 if q.pay_influence(actor, cost)?.is_some() {
                     return Ok(false);
                 }
@@ -223,7 +223,7 @@ impl Engine {
                     {
                         return Ok(());
                     }
-                    cost += settled.activation_cost(active, supported(choice)?)?
+                    cost += settled.activation_cost(actor, active, supported(choice)?)?
                         + settled.host_rotate_influence_cost(active)?;
                 }
             }

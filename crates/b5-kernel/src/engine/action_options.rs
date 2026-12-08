@@ -587,20 +587,24 @@ impl Engine {
             self.batch_and_foreign_actions(actor, &mut collected)?;
         }
         collected.options.extend(foreign);
-        // messiahRemoval
-        guard(
-            !mercenary
-                && !self.bogged_down(actor)
-                && self.any_live_behavior(|card, behavior| {
-                    !card.face_down && self.is_foreign_action(behavior, "messiah")
-                })?,
-            "messiahRemoval",
-        )?;
+        if !mercenary && !self.bogged_down(actor) {
+            for source in self.state.instances.values() {
+                if self.messiah_removal(actor, source)?.is_some() {
+                    collected.options.push(json!({
+                        "id": format!("messiah-remove:{}:{}", source.id, source.entry_generation),
+                        "label": format!("Purge non-Doom marks to discard {}", self.def(source)?.name),
+                    }));
+                }
+            }
+        }
         if !mercenary && self.bogged_down(actor) {
             return self.filtered_options(collected, &[]);
         }
         self.entry_and_special_actions_guard(actor)?;
         self.fast_transport_options(actor, &mut collected)?;
+        if !mercenary {
+            collected.options.extend(self.valarius_sponsorship_options(actor)?);
+        }
         if !mercenary && self.state.substep != "mercenary" {
             collected.options.extend(self.delenn_entry_promotion_options(actor)?);
         }
@@ -858,20 +862,6 @@ impl Engine {
         Ok(self.has_marked_fleet_duty(actor)? || self.has_tension_opposition_duty(actor)?)
     }
 
-    fn is_foreign_action(&self, behavior: &Behavior, kind: &str) -> bool {
-        let character = behavior
-            .character
-            .as_ref()
-            .and_then(|c| c.foreign_action.as_ref())
-            .and_then(super::sponsor_costs::js_name);
-        let enhancement = behavior
-            .enhancement
-            .as_ref()
-            .and_then(|e| e.foreign_action.as_ref())
-            .and_then(super::sponsor_costs::js_name);
-        character.as_deref() == Some(kind) || enhancement.as_deref() == Some(kind)
-    }
-
     /// `drakhBatchActions`, `foreignFleetActions`, `copyEntryNetActions` and
     /// `copyEntryShadowActions`.
     fn batch_and_foreign_actions(
@@ -1010,28 +1000,6 @@ impl Engine {
             }),
             "unstuckReplacementActions",
         )?;
-        // valariusSponsorshipActions
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                card.controller_seat == actor
-                    && behavior
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.valarius.is_some())
-            })?,
-            "valariusSponsorshipActions",
-        )?;
-        // entryPromotionActions
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                card.controller_seat == actor
-                    && behavior
-                        .group
-                        .as_ref()
-                        .is_some_and(|g| g.entry_promotion_rumors.is_some())
-            })?,
-            "entryPromotionActions",
-        )?;
         // loyaltyBidOptions
         guard(
             self.state
@@ -1072,6 +1040,35 @@ impl Engine {
     }
 
     // ts: Engine.reactionRotators
+    // ts: Engine.reactionMindwalkerActions
+    pub(crate) fn reaction_mindwalker_actions(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        let rotators = self.reaction_rotators(actor, None)?;
+        for provider in self.continuity_sources(ContinuityCardPolicy::Mindwalkers, false)? {
+            for id in &rotators {
+                let teep = self.instance(id)?;
+                if !self.is_teep(teep)? || self.action_banned(teep, "mindwalkers")?
+                    || !self.effect_source_applies(provider, teep, Some(actor), &[])?
+                {
+                    continue;
+                }
+                let mut any = false;
+                for card in self.state.instances.values() {
+                    if self.reaction_mindwalker_target(teep, card)? {
+                        any = true;
+                        break;
+                    }
+                }
+                if any {
+                    self.character_action_offer(collected, teep, json!({
+                        "id": format!("reaction-action:mindwalkers:{}:{}:{}:{}", provider.id, provider.entry_generation, teep.id, teep.entry_generation),
+                        "label": format!("Rotate {} to use Mindwalkers", self.def(teep)?.name),
+                    }), NativeCharacterActionKind::Effect, None)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn reaction_rotators(&self, actor: &str, mark: Option<&str>) -> EngineResult<Vec<String>> {
         let mut out = Vec::new();
         for card in self.character_action_sources(actor, None)? {
@@ -1103,6 +1100,7 @@ impl Engine {
         if mercenary {
             return Ok(());
         }
+        self.reaction_mindwalker_actions(actor, collected)?;
         let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
         for card in self.state.instances.values() {
             if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Unity)
@@ -1156,8 +1154,68 @@ impl Engine {
                     }));
                 }
             }
+            for source in self.continuity_sources(ContinuityCardPolicy::Misdirection, false)? {
+                if source.controller_seat != actor {
+                    continue;
+                }
+                let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+                    continue;
+                };
+                if !self.in_play(host) || host.controller_seat != actor {
+                    continue;
+                }
+                let mut marked = 0;
+                for id in self.reaction_rotators(actor, Some("conspiracy"))? {
+                    if self.instance(&id)?.zone == ZoneName::InnerCircle {
+                        marked += 1;
+                    }
+                }
+                if marked >= 3 && !self.reaction_retargets()?.is_empty() {
+                    collected.options.push(json!({
+                        "id": format!("reaction-action:misdirection:{}:{}", source.id, source.entry_generation),
+                        "label": "Discard Misdirection and rotate three marked Inner Circle characters to change a conflict target",
+                    }));
+                }
+            }
         }
         Ok(())
+    }
+
+    // ts: Engine.messiahRemoval
+    /// The host, the number of purges (twice the actor's unrest) and the purgeable marks.
+    pub(crate) fn messiah_removal(
+        &self, actor: &str, source: &CardInstance,
+    ) -> EngineResult<Option<(String, i64, Vec<crate::model::MarkName>)>> {
+        if !self.in_play(source) || self.host_text_blanked(source)? || source.face_down
+            || !self.behavior(source)?.is_some_and(|behavior| behavior.enhancement.as_ref()
+                .and_then(|enhancement| enhancement.foreign_action.as_ref())
+                .and_then(super::sponsor_costs::js_name).as_deref() == Some("messiah"))
+        {
+            return Ok(None);
+        }
+        let Some(target) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(None);
+        };
+        if !self.in_play(target) || target.controller_seat != actor || super::blanking::unstuck_placeholder(Some(target)) {
+            return Ok(None);
+        }
+        let base = 2 * faction(&self.state, actor)?.unrest;
+        let mut marks = Vec::new();
+        for mark in [crate::model::MarkName::Destiny, crate::model::MarkName::Conspiracy, crate::model::MarkName::Strife,
+            crate::model::MarkName::Shadow, crate::model::MarkName::Vorlon]
+        {
+            if !self.purge_mark_blocked(mark)? {
+                marks.push(mark);
+            }
+        }
+        let mut sum = 0.0;
+        for mark in &marks {
+            sum += (self.simple_purgeable_total(target, *mark)? / self.required_purge(1.0)?).floor();
+        }
+        if sum < base as f64 {
+            return Ok(None);
+        }
+        Ok(Some((target.id.clone(), base, marks)))
     }
 
     // ts: Engine.shadowwatchActions
@@ -1238,15 +1296,6 @@ impl Engine {
     /// The families from `ongoingCounterActions` to `canReturnHostEnhancement`.
     fn board_action_guards(&self, _actor: &str) -> EngineResult<()> {
         let turn = self.state.turn;
-        // martialLawActions, shadowwatchActions and the reactionActions continuity sources
-        for (kind, name) in [
-            (ContinuityCardPolicy::Misdirection, "misdirection"),
-            (ContinuityCardPolicy::Mindwalkers, "mindwalkers"),
-        ] {
-            if self.any_continuity_source(&[kind])? {
-                return Err(EngineError::unsupported_named("continuity actions", name));
-            }
-        }
         // sanctityActions
         guard(
             self.state.condition_rules.iter().flatten().any(|rule| {
@@ -2230,17 +2279,34 @@ impl Engine {
     // Read the installment choices independently of dispatching their costs or movement.
     pub(crate) fn delenn_entry_promotion_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
         let seat = faction(&self.state, actor)?;
-        for card in controlled(&self.state.instances, actor) {
-            if self.in_play(card) && !card.face_down && !card.rotated && !card.neutralized
-                && !self.host_text_blanked(card)?
-                && self.behavior(card)?.is_some_and(|behavior| {
-                    behavior.group.as_ref().is_some_and(|group| group.entry_promotion_rumors == Some(true))
+        let mut out = Vec::new();
+        for group in controlled(&self.state.instances, actor) {
+            if !self.in_play(group) || group.face_down || group.rotated || group.neutralized
+                || self.host_text_blanked(group)?
+                || !self.behavior(group)?.is_some_and(|behavior| {
+                    behavior.group.as_ref().is_some_and(|spec| spec.entry_promotion_rumors == Some(true))
                 })
+                || self.action_banned(group, "entry-promotion-rumor")?
+                || !self.can_rotate_card(group, actor, super::sponsor_sources::RotationPurpose::Cost)?
+                || self.payment_spendable(seat)?
+                    < 1.0 + self.agenda_round_fee(actor)? + self.host_rotate_influence_cost(group)?
             {
-                return Err(EngineError::Unsupported("entryPromotionActions: Rumors"));
+                continue;
+            }
+            for target in self.hand(actor)? {
+                let definition = self.def(target)?;
+                if definition.primary_type == CardType::Character
+                    && definition.identity_class == IdentityClass::Limited
+                    && self.play_definition_allowed(&definition, Some(actor))?
+                {
+                    out.push(json!({
+                        "id": format!("entry-promotion:rumor:{}:{}:{}:{}", group.id, group.entry_generation, target.id, target.entry_generation),
+                        "label": format!("Rotate {}, apply 1 plus requirements: play {} as its enhancement",
+                            self.def(group)?.name, definition.name),
+                    }));
+                }
             }
         }
-        let mut out = Vec::new();
         for source in controlled(&self.state.instances, actor) {
             if !self.in_play(source) || source.face_down || source.neutralized || self.host_text_blanked(source)?
                 || !self.behavior(source)?.is_some_and(|behavior| {

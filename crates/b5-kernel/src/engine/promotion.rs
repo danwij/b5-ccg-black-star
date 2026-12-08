@@ -26,7 +26,34 @@ impl Engine {
         }) {
             return Err(stale());
         }
-        if let Some(id) = option.strip_prefix("entry-promotion:finish:") {
+        if let Some(rest) = option.strip_prefix("entry-promotion:rumor:") {
+            let parts: Vec<_> = rest.split(':').collect();
+            let [group_id, _, target_id, _] = parts.as_slice() else { return Err(stale()); };
+            let (group_id, target_id) = ((*group_id).to_owned(), (*target_id).to_owned());
+            let version = self.def(self.instance(&target_id)?)?.name.clone();
+            let cost = 1.0 + self.agenda_round_fee(actor)?;
+            if let Some(error) = self.pay_influence(actor, cost)? {
+                return Err(EngineError::Rejected(error));
+            }
+            self.rotate_for_cost(&group_id, actor)?;
+            self.begin_card_action(&group_id, "entry-promotion-rumor")?;
+            let target = self.instance_mut(&target_id)?;
+            target.converted_card_type = Some(EnhancementOrContingencyOrAftermath::Enhancement);
+            target.converted_subtypes = Some(vec!["Group".to_owned()]);
+            let before = self.context.entry_promotion_rumor_entering.replace(target_id.clone());
+            let entered = self.enter_play_by(&target_id, ZoneName::Support, actor, actor,
+                super::entry::EntryMethod::PutIntoPlay);
+            self.context.entry_promotion_rumor_entering = before;
+            entered?;
+            let group_generation = self.instance(&group_id)?.entry_generation;
+            let target = self.instance_mut(&target_id)?;
+            target.attached_to = Some(group_id.clone());
+            target.entry_promotion_rumor = Some(Box::new(crate::model::CardInstanceEntryPromotionRumor {
+                generation: target.entry_generation, group_generation, version,
+            }));
+            self.log("public", &format!("{} enhances {}.", self.def(self.instance(&target_id)?)?.name,
+                self.def(self.instance(&group_id)?)?.name), None)?;
+        } else if let Some(id) = option.strip_prefix("entry-promotion:finish:") {
             let (index, due) = self.state.entry_promotion_installments.iter().flatten()
                 .enumerate().find(|(_, due)| due.id == id).ok_or_else(stale)?;
             let target = due.target_id.clone();

@@ -127,13 +127,28 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.finishFilteredSearch, the reveal through Engine.agendaRoundInformationPrefix
+    /// Each revealed card pays the agenda round's information fee; the reveal stops at the first unpaid one.
+    pub(crate) fn reveal_filtered_search(&mut self, actor: &str, ids: &[String]) -> EngineResult<()> {
+        let mut names = Vec::new();
+        for id in ids {
+            let fee = self.agenda_round_fee(actor)?;
+            if fee != 0.0 && !fee.is_nan() && self.pay_influence(actor, fee)?.is_some() {
+                break;
+            }
+            names.push(self.def(self.instance(id)?)?.name.clone());
+        }
+        if names.is_empty() {
+            return Ok(());
+        }
+        self.log("public", &format!("{} reveals {}.", self.name(actor), names.join(", ")), None)
+    }
+
     pub(super) fn finish_shadow_medallion_search(
         &mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice,
     ) -> EngineResult<()> {
         let source = pending.question_source_id.as_deref().and_then(|id| self.state.instances.get(id));
-        if pending.resume.get("reveal").and_then(Value::as_bool) == Some(true)
-            || source.is_none()
-        {
+        if source.is_none() {
             return unsupported("filtered-deck-search: a different source or filter");
         }
         let card = self.instance(option)?;
@@ -150,6 +165,9 @@ impl Engine {
             return rejected("That search entry changed.");
         }
         let entry = crate::model::IdGeneration { id:option.to_owned(), generation:card.entry_generation };
+        if pending.resume.get("reveal").and_then(Value::as_bool) == Some(true) {
+            self.reveal_filtered_search(actor, &[option.to_owned()])?;
+        }
         self.finish_recovery_deck_search(actor, &[entry])?;
         if let Some(Value::Object(trace)) = pending.resume.get("trace") {
             let mut row = trace.clone();
@@ -1405,6 +1423,673 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.agendaVictoryOperation
+    fn agenda_victory_operation(
+        &mut self, actor: &str, source_id: &str, kind: &str, targets: &[String],
+    ) -> EngineResult<()> {
+        if kind == "feast" {
+            let pairs = self.agenda_victory_feast_pairs()?;
+            let mut choices = Vec::new();
+            for (from, to) in &pairs {
+                let label = format!("{} declares war on {}",
+                    faction(&self.state, from)?.display_name, faction(&self.state, to)?.display_name);
+                choices.push(json!({"id": json!({"from": from, "to": to}).to_string(), "label": label}));
+            }
+            let ids: Vec<String> = choices.iter()
+                .filter_map(|choice| choice.get("id").and_then(Value::as_str).map(str::to_owned)).collect();
+            let parts = vec![json!(self.state.turn)];
+            let Some(answer) = self.continuity_rule_decision(actor, source_id, "feast-war", parts, choices, false)? else {
+                return Ok(());
+            };
+            let pair: Value = serde_json::from_str(&answer)
+                .map_err(|error| EngineError::Unrepresentable(format!("a Feast of Strife war: {error}")))?;
+            if !ids.contains(&answer) {
+                return rejected("The tension-five war changed.");
+            }
+            let from = pair.get("from").and_then(Value::as_str).unwrap_or_default().to_owned();
+            let to = pair.get("to").and_then(Value::as_str).unwrap_or_default().to_owned();
+            return self.declare_forced_war(&from, &to, source_id, actor);
+        }
+        if kind == "onslaught" {
+            return rejected("Onslaught initiates its ordinary conflict during the Conflict round.");
+        }
+        let target_id = targets.first().cloned().unwrap_or_default();
+        let source = self.instance(source_id)?;
+        if !self.agenda_victory_home_legal(actor, source, self.state.instances.get(&target_id))? {
+            return rejected("Choose a legal Homeworld and pay printed Military from this agenda's Chaos Tokens.");
+        }
+        let target = self.instance(&target_id)?;
+        let definition = self.def(target)?;
+        let military = self.reader().effective_printed_ability(target, &definition, crate::model::AbilityName::Military)?;
+        let paid = super::helpers::safe_integer(military, "a Search for Home payment")?;
+        let source = self.instance_mut(source_id)?;
+        source.chaos -= paid;
+        let transfer = super::control_transfer::ControlTransfer {
+            until_end_of_turn: false,
+            capture: Some(crate::model::WarOrEffect::Effect),
+            conflict: None,
+        };
+        self.transfer_control(&target_id, actor, &transfer)?;
+        if self.in_play(self.instance(&target_id)?) {
+            for mark in [crate::model::MarkName::Shadow, crate::model::MarkName::Vorlon] {
+                let total = self.mark_total(self.instance(&target_id)?, mark)?;
+                if !self.mark_compatible(faction(&self.state, actor)?, mark)? && total > 0.0 {
+                    let amount = super::helpers::safe_integer(total, "a purged mark total")?;
+                    let op = literal(json!({"op": "purgeMark", "mark": mark, "amount": amount, "upTo": true}))?;
+                    self.apply_ops(actor, source_id, &[op], std::slice::from_ref(&target_id))?;
+                }
+            }
+            let target = self.instance_mut(&target_id)?;
+            target.suppressed = true;
+            target.agenda_victory_home_capture_revision = target.location_control_revision.map(|revision| js::JsNumber(revision as f64));
+            let generation = target.entry_generation;
+            target.agenda_victory_home.get_or_insert_default().push(crate::model::CardInstanceAgendaVictoryHome {
+                actor: actor.to_owned(),
+                generation: js::JsNumber(generation as f64),
+                printed_military: js::JsNumber(military),
+            });
+        }
+        self.agenda_victory_home_allowances()
+    }
+
+    // ts: Engine.declareWar with the cause "forced" and the semantic {actor, origin: "voluntary"}
+    fn declare_forced_war(&mut self, from: &str, to: &str, source_id: &str, actor: &str) -> EngineResult<()> {
+        let ended: Vec<String> = self.state.relations.iter().filter(|relation| {
+            relation.kind == "free-trade" && self.reader().diplomatic_state_active(relation)
+                && relation.parties.iter().any(|seat| seat == from) && relation.parties.iter().any(|seat| seat == to)
+        }).map(|relation| relation.id.clone()).collect();
+        self.state.relations.retain(|relation| !ended.contains(&relation.id));
+        self.add_attributed_war(from, to, actor, source_id, actor.to_owned(),
+            crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
+        self.log("public", &format!("{} is at war with {} (forced).", self.name(from), self.name(to)), None)
+    }
+
+    // ts: Engine.reactionRetargets
+    /// Each option: `{id, label, conflictId, key, targetId, generation?}`.
+    pub(crate) fn reaction_retargets(&self) -> EngineResult<Vec<Value>> {
+        let mut out = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated || conflict.face_down {
+                continue;
+            }
+            let behavior = super::content::get_behavior(Some(&conflict.behavior_id))?;
+            let Some(rule) = behavior.as_deref().and_then(|behavior| behavior.conflict.as_ref()) else { continue };
+            let name = |id: Option<&str>, kind: &str| -> EngineResult<String> {
+                Ok(match id {
+                    Some(id) => self.def(self.instance(id)?)?.name.clone(),
+                    None => kind.to_owned(),
+                })
+            };
+            let mut targets: Vec<(String, Option<i64>, String)> = Vec::new();
+            let (key, current) = if let Some(current) = conflict.target_conflict_id.as_deref() {
+                if rule.continuity_policy == Some(crate::model::ContinuityCardPolicy::Defuse) {
+                    return unsupported("reactionRetargets: defuseTargets");
+                }
+                if rule.target_conflict_income == Some(true) {
+                    return unsupported("reactionRetargets: takingCreditTargets");
+                }
+                for other in &self.state.conflicts {
+                    if other.id != conflict.id && other.status == ConflictStateStatus::Initiated && other.r#type == "military" {
+                        targets.push((other.id.clone(), None, name(other.card_instance_id.as_deref(), &other.r#type)?));
+                    }
+                }
+                ("targetConflictId", current.to_owned())
+            } else if let Some(current) = conflict.target_location_id.as_deref() {
+                for card in self.state.instances.values() {
+                    if self.def(card)?.primary_type == CardType::Location && self.in_play(card)
+                        && !self.effect_untargetable(card)?
+                        && self.reviewed_conflict_target_legal(&conflict.initiator_seat, rule, &card.id)?
+                    {
+                        targets.push((card.id.clone(), Some(card.entry_generation), self.def(card)?.name.clone()));
+                    }
+                }
+                ("targetLocationId", current.to_owned())
+            } else if let Some(current) = conflict.target_card_id.as_deref() {
+                if rule.time_jump == Some(true) {
+                    for id in self.time_jump_candidates(&conflict.initiator_seat)? {
+                        let card = self.instance(&id)?;
+                        targets.push((id.clone(), Some(card.entry_generation), self.def(card)?.name.clone()));
+                    }
+                } else {
+                    for card in self.state.instances.values() {
+                        if !self.in_play(card) || card.face_down || self.effect_untargetable(card)? {
+                            continue;
+                        }
+                        let legal = if rule.target_any_in_play == Some(true) {
+                            self.conflict_asset_legal(&conflict.initiator_seat, card, &conflict.behavior_id, Some(rule))?
+                        } else {
+                            self.reviewed_conflict_target_legal(&conflict.initiator_seat, rule, &card.id)?
+                        };
+                        if legal {
+                            targets.push((card.id.clone(), Some(card.entry_generation), self.def(card)?.name.clone()));
+                        }
+                    }
+                }
+                ("targetCardId", current.to_owned())
+            } else if let Some(current) = conflict.target_faction_seat.as_deref() {
+                if let Some(gate) = rule.target_faction.as_ref() {
+                    let kind = super::declare_admission::DeclaredKind {
+                        conflict_type: &conflict.r#type, behavior_id: &conflict.behavior_id,
+                    };
+                    for seat in active_factions(&self.state) {
+                        if self.faction_conflict_target_legal(&conflict.initiator_seat, seat, gate, &kind)? {
+                            targets.push((seat.seat_id.clone(), None, seat.display_name.clone()));
+                        }
+                    }
+                }
+                ("targetFactionSeat", current.to_owned())
+            } else if let Some(current) = conflict.target_race.as_deref() {
+                let kind = super::declare_admission::DeclaredKind {
+                    conflict_type: &conflict.r#type, behavior_id: &conflict.behavior_id,
+                };
+                for race in self.civic_endpoints() {
+                    if race == current {
+                        continue;
+                    }
+                    let allowed = match rule.target_faction.as_ref() {
+                        None => true,
+                        Some(gate) => {
+                            let mut any = false;
+                            for seat in active_factions(&self.state) {
+                                if self.political_race(seat) == race
+                                    && self.faction_conflict_target_legal(&conflict.initiator_seat, seat, gate, &kind)?
+                                {
+                                    any = true;
+                                    break;
+                                }
+                            }
+                            any
+                        }
+                    };
+                    if allowed {
+                        targets.push((race.clone(), None, race));
+                    }
+                }
+                ("targetRace", current.to_owned())
+            } else {
+                continue;
+            };
+            let conflict_name = name(conflict.card_instance_id.as_deref(), &conflict.r#type)?;
+            for (target, generation, label) in targets {
+                if target == current {
+                    continue;
+                }
+                let mut option = Map::new();
+                option.insert("id".to_owned(), json!(format!("{}|{target}", conflict.id)));
+                option.insert("label".to_owned(), json!(format!("{conflict_name}: {label}")));
+                option.insert("conflictId".to_owned(), json!(conflict.id));
+                option.insert("key".to_owned(), json!(key));
+                option.insert("targetId".to_owned(), json!(target));
+                if let Some(generation) = generation {
+                    option.insert("generation".to_owned(), json!(generation));
+                }
+                out.push(Value::Object(option));
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.reactionChoice, react-misdirection-cost
+    pub(super) fn answer_misdirection_cost(&mut self, actor: &str, options: &[String], pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        let source_id = self.continuity_answer_source(pending)?;
+        let changed = || EngineError::Rejected("Those rotation costs changed.".to_owned());
+        let mut unique = options.to_vec();
+        unique.sort();
+        unique.dedup();
+        if options.len() != 3 || unique.len() != 3 {
+            return Err(changed());
+        }
+        let rotators = self.reaction_rotators(actor, Some("conspiracy"))?;
+        for id in options {
+            let card = self.state.instances.get(id).ok_or_else(changed)?;
+            if pending.resume.get("entries").and_then(|entries| entries.get(id)).and_then(Value::as_i64)
+                != Some(card.entry_generation)
+                || !rotators.contains(id)
+                || card.zone != ZoneName::InnerCircle
+            {
+                return Err(changed());
+            }
+        }
+        for id in options {
+            self.rotate_for_cost(id, actor)?;
+            self.begin_card_action(id, "misdirection-cost")?;
+        }
+        let retargets = self.reaction_retargets()?;
+        if retargets.is_empty() {
+            return rejected("No conflict has another legal target.");
+        }
+        self.remove_instance(&source_id, ZoneName::Discard)?;
+        let choices: Vec<Value> = retargets.iter()
+            .map(|option| json!({"id": option.get("id"), "label": option.get("label")})).collect();
+        let mut data = Map::new();
+        data.insert("options".to_owned(), Value::Array(retargets));
+        self.continuity_prompt_with(actor, &source_id, "react-retarget", choices, data)
+    }
+
+    // ts: Engine.reactionChoice, react-retarget
+    fn answer_retarget(&mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        self.continuity_answer_source(pending)?;
+        let changed = || EngineError::Rejected("That conflict target changed.".to_owned());
+        let chosen = self.reaction_retargets()?.into_iter()
+            .find(|candidate| candidate.get("id").and_then(Value::as_str) == Some(option)).ok_or_else(changed)?;
+        let old = pending.resume.get("options").and_then(Value::as_array)
+            .and_then(|list| list.iter().find(|candidate| candidate.get("id").and_then(Value::as_str) == Some(option)))
+            .ok_or_else(changed)?;
+        if old.get("key") != chosen.get("key") || old.get("generation") != chosen.get("generation") {
+            return Err(changed());
+        }
+        let text = |field: &str| chosen.get(field).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (conflict_id, key, target) = (text("conflictId"), text("key"), text("targetId"));
+        let generation = chosen.get("generation").and_then(Value::as_i64);
+        let conflict = self.conflict_mut(&conflict_id)?;
+        let revision = conflict.control_revision.unwrap_or(0) + 1;
+        conflict.control_revision = Some(revision);
+        let (before, before_generation) = match key.as_str() {
+            "targetCardId" => {
+                let before = conflict.target_card_id.replace(target.clone());
+                let before_generation = conflict.target_card_generation;
+                conflict.target_card_generation = generation;
+                (before, before_generation)
+            }
+            "targetLocationId" => {
+                let before = conflict.target_location_id.replace(target.clone());
+                let before_generation = conflict.target_location_generation;
+                conflict.target_location_generation = generation;
+                (before, before_generation)
+            }
+            "targetFactionSeat" => (conflict.target_faction_seat.replace(target.clone()), None),
+            "targetRace" => (conflict.target_race.replace(target.clone()), None),
+            _ => (conflict.target_conflict_id.replace(target.clone()), None),
+        };
+        let mut retarget = Map::new();
+        retarget.insert("id".to_owned(), json!(conflict_id));
+        retarget.insert("revision".to_owned(), json!(revision));
+        retarget.insert("key".to_owned(), json!(key));
+        retarget.insert("before".to_owned(), json!(before));
+        retarget.insert("after".to_owned(), json!(target));
+        if let Some(before_generation) = before_generation {
+            retarget.insert("beforeGeneration".to_owned(), json!(before_generation));
+        }
+        if let Some(generation) = generation {
+            retarget.insert("afterGeneration".to_owned(), json!(generation));
+        }
+        self.record_benefit(json!({"kind":"reactionChange","seatId":actor,"amount":1,"reactionRetarget":retarget}))?;
+        self.state.pending = None;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.beginMindwalkers
+    fn begin_mindwalkers(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let mut probe = super::action_options::Collected::default();
+        self.reaction_mindwalker_actions(actor, &mut probe)?;
+        if !probe.options.iter().any(|o| o.get("id").and_then(Value::as_str) == Some(option)) {
+            return rejected("That Mindwalkers action changed.");
+        }
+        let parts: Vec<&str> = option.split(':').collect();
+        let (Some(provider_id), Some(teep_id)) = (parts.get(2), parts.get(4)) else {
+            return rejected("That Mindwalkers action changed.");
+        };
+        let teep = self.instance(teep_id)?;
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in self.state.instances.values() {
+            if self.reaction_mindwalker_target(teep, card)? {
+                options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+                entries.insert(card.id.clone(), json!(card.entry_generation));
+            }
+        }
+        let mut data = Map::new();
+        data.insert("teepId".to_owned(), json!(teep.id));
+        data.insert("teepGeneration".to_owned(), json!(teep.entry_generation));
+        data.insert("entries".to_owned(), Value::Object(entries));
+        let provider_id = (*provider_id).to_owned();
+        self.continuity_prompt_with(actor, &provider_id, "react-mindwalkers", options, data)
+    }
+
+    // ts: Engine.reactionChoice, react-mindwalkers
+    fn answer_mindwalkers(&mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        let source_id = self.continuity_answer_source(pending)?;
+        let resume = &pending.resume;
+        let changed = || EngineError::Rejected("That Mindwalkers target changed.".to_owned());
+        let teep_id = resume.get("teepId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let teep = self.state.instances.get(&teep_id)
+            .filter(|teep| resume.get("teepGeneration").and_then(Value::as_i64) == Some(teep.entry_generation))
+            .ok_or_else(changed)?;
+        let target = self.state.instances.get(option)
+            .filter(|target| resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64)
+                == Some(target.entry_generation))
+            .ok_or_else(changed)?;
+        let source = self.instance(&source_id)?;
+        if !self.reaction_rotators(actor, None)?.contains(&teep_id) || !self.is_teep(teep)?
+            || self.action_banned(teep, "mindwalkers")? || !self.reaction_mindwalker_target(teep, target)?
+            || !self.in_play(source) || self.host_text_blanked(source)?
+            || !self.effect_source_applies(source, teep, Some(actor), &[])?
+        {
+            return Err(changed());
+        }
+        let (target_id, target_generation) = (target.id.clone(), target.entry_generation);
+        let source_generation = source.entry_generation;
+        self.rotate_for_cost(&teep_id, actor)?;
+        let action_id = self.begin_card_action(&teep_id, "mindwalkers")?;
+        let boost_id = format!("mindwalkers-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let generation = self.instance(&teep_id)?.entry_generation;
+        let boost: crate::model::CardActionRecordBoost = literal(json!({
+            "id": boost_id, "generation": generation,
+            "spec": {"kind": "ability", "ability": "psi", "amount": 0, "whileRotated": true, "blankText": true,
+                "mindwalkers": true, "permissionSourceId": source_id, "permissionSourceGeneration": source_generation},
+            "targets": [{"id": target_id, "generation": target_generation}],
+        }))?;
+        self.instance_mut(&teep_id)?.sustained_ability = Some(Box::new(boost.clone()));
+        if let Some(record) = self.state.source_actions.iter_mut().flatten().find(|record| record.id == action_id) {
+            record.boost = Some(boost);
+        }
+        self.state.pending = None;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.reactionPresidentTargets
+    fn reaction_president_targets(&self, president: &CardInstance) -> EngineResult<Vec<String>> {
+        let identity = &self.def(president)?.identity_key;
+        if president.zone == ZoneName::Discard {
+            for card in self.state.instances.values() {
+                if card.id != president.id && self.in_play(card) && &self.def(card)?.identity_key == identity {
+                    return Ok(Vec::new());
+                }
+            }
+        }
+        let members = self.active_isa_members();
+        let mut out = Vec::new();
+        for seat in active_factions(&self.state) {
+            if !members.contains(&seat.seat_id) {
+                continue;
+            }
+            let Some(host) = self.ambassador_card(seat) else { continue };
+            let mut moved = president.clone();
+            moved.controller_seat = host.controller_seat.clone();
+            if self.in_play(host) && self.enhancement_attachment_legal(&moved, host)? {
+                out.push(host.id.clone());
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.reactionOperation, contest-president
+    fn reaction_contest_president(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some(conflict) = self.current_resolving()? else {
+            return Ok(());
+        };
+        let conflict_id = conflict.id.clone();
+        let president_id = conflict.target_card_id.clone().filter(|id| self.state.instances.contains_key(id));
+        let previous = conflict.reaction_president_seat.clone();
+        if let Some(previous) = previous.as_deref() {
+            let turn = self.state.turn + 1;
+            self.faction_mut(previous)?.reaction_ready_skips.get_or_insert_default().push(turn);
+            self.record_benefit(json!({"kind":"reactionChange","conflictId":conflict_id,"seatId":previous,"amount":1,
+                "reactionFactionReadySkip":{"actor":previous,"turn":turn}}))?;
+        }
+        let Some(president_id) = president_id else {
+            return Ok(());
+        };
+        let president = self.instance(&president_id)?;
+        if !matches!(president.zone, ZoneName::Support | ZoneName::Discard) {
+            return Ok(());
+        }
+        let possible = self.reaction_president_targets(president)?;
+        if possible.is_empty() {
+            return Ok(());
+        }
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for id in &possible {
+            let card = self.instance(id)?;
+            options.push(json!({"id": id, "label": self.def(card)?.name}));
+            entries.insert(id.clone(), json!(card.entry_generation));
+        }
+        let mut data = Map::new();
+        data.insert("conflictId".to_owned(), json!(conflict_id));
+        data.insert("presidentId".to_owned(), json!(president_id));
+        data.insert("presidentGeneration".to_owned(), json!(president.entry_generation));
+        data.insert("previousSeat".to_owned(), json!(previous.unwrap_or_else(|| president.controller_seat.clone())));
+        data.insert("entries".to_owned(), Value::Object(entries));
+        self.continuity_prompt_with(actor, source_id, "react-president", options, data)
+    }
+
+    // ts: Engine.reactionChoice, react-president
+    fn answer_react_president(&mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        let source_id = self.continuity_answer_source(pending)?;
+        let resume = &pending.resume;
+        let changed = || EngineError::Rejected("That Presidency transfer changed.".to_owned());
+        let president_id = resume.get("presidentId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let conflict_id = resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let president = self.state.instances.get(&president_id)
+            .filter(|card| resume.get("presidentGeneration").and_then(Value::as_i64) == Some(card.entry_generation))
+            .ok_or_else(changed)?;
+        let host = self.state.instances.get(option)
+            .filter(|card| resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64)
+                == Some(card.entry_generation))
+            .ok_or_else(changed)?;
+        if !self.reaction_president_targets(president)?.iter().any(|id| id == option)
+            || !self.state.conflicts.iter().any(|conflict| conflict.id == conflict_id)
+        {
+            return Err(changed());
+        }
+        let host_id = host.id.clone();
+        let host_controller = host.controller_seat.clone();
+        let mut before = Map::new();
+        before.insert("zone".to_owned(), json!(president.zone));
+        before.insert("controller".to_owned(), json!(president.controller_seat));
+        if let Some(old) = president.attached_to.as_deref() {
+            before.insert("host".to_owned(), json!(old));
+            if let Some(old) = self.state.instances.get(old) {
+                before.insert("hostGeneration".to_owned(), json!(old.entry_generation));
+            }
+        }
+        if president.zone == ZoneName::Discard {
+            self.enter_play_by(&president_id, ZoneName::Support, &host_controller, actor, super::entry::EntryMethod::PutIntoPlay)?;
+        }
+        let president = self.instance_mut(&president_id)?;
+        president.controller_seat = host_controller.clone();
+        president.attached_to = Some(host_id.clone());
+        president.face_down = false;
+        let generation = president.entry_generation;
+        self.record_benefit(json!({"kind":"reactionChange","sourceInstanceId":source_id,"conflictId":conflict_id,
+            "seatId":host_controller,"amount":1,"reactionAttachment":{"id":president_id,"generation":generation,
+            "before":before,"after":{"controller":host_controller,"host":host_id}}}))?;
+        self.state.pending = None;
+        let resolved = self.state.conflicts.iter()
+            .any(|conflict| conflict.id == conflict_id && conflict.status == ConflictStateStatus::Resolved);
+        if self.state.phase == crate::model::PhaseName::Resolution && resolved {
+            self.continue_resolved_conflict(&conflict_id)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.omenInevitable
+    fn omen_inevitable(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some(conflict_id) = self.current_resolving()?.map(|conflict| conflict.id.clone()) else {
+            return rejected("Inevitable Destiny needs the just-resolved conflict.");
+        };
+        let source = self.instance(source_id)?;
+        let immediate = self.behavior(source)?.as_deref().and_then(|behavior| behavior.aftermath.as_ref())
+            .is_some_and(|aftermath| aftermath.immediate);
+        let marker = format!("{}:{conflict_id}", source.definition_id);
+        let mut selected = None;
+        let mut inspected = Vec::new();
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            inspected.push(self.def(card)?.name.clone());
+            if self.def(card)?.primary_type != CardType::Aftermath {
+                continue;
+            }
+            let mut copy = Engine::new(self.state.clone(), self.content.clone());
+            if immediate {
+                copy.conflict_mut(&conflict_id)?.immediate_aftermaths.push(marker.clone());
+            }
+            copy.instance_mut(&id)?.zone = ZoneName::Hand;
+            if copy.aftermath_legal(actor, &id, &conflict_id)? {
+                selected = Some(id);
+                break;
+            }
+        }
+        let names = if inspected.is_empty() { "an empty deck".to_owned() } else { inspected.join(", ") };
+        self.log("chooser", &format!("Inevitable Destiny inspects, from the top: {names}."), Some(actor))?;
+        let Some(selected) = selected else {
+            return self.shuffle_owned_deck(actor, "inevitable-destiny");
+        };
+        self.move_zone(&selected, ZoneName::Hand)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self.instance_mut(&selected)?;
+        card.face_down = true;
+        card.secret_key = format!("hand-{actor}-{serial}");
+        let entry: crate::model::OmenInevitable = literal(json!({
+            "actor": actor, "sourceId": source_id, "conflictId": conflict_id, "selectedId": selected, "stage": "waiting",
+        }))?;
+        self.state.omen_inevitable.get_or_insert_default().push(entry);
+        Ok(())
+    }
+
+    // ts: Engine.politicsOperation, pacification
+    fn politics_pacification(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some(conflict) = self.current_resolving()? else {
+            return Ok(());
+        };
+        let amount = (conflict.support - conflict.opposition).div_euclid(5);
+        if amount <= 0 {
+            return Ok(());
+        }
+        let conflict_id = conflict.id.clone();
+        let before = faction(&self.state, actor)?.unrest;
+        let start = self.state.change_log.len();
+        self.set_unrest(actor, (before - amount) as f64, source_id, actor)?;
+        let after = faction(&self.state, actor)?.unrest;
+        self.record_unrest_change(actor, after - before)?;
+        let changes: Vec<_> = self.state.change_log.iter().skip(start).map(|change| (change.id.clone(), change.amount)).collect();
+        for (id, amount) in changes {
+            self.record_benefit(json!({"kind":"politicsUnrest","seatId":actor,"amount":amount,"ruleEffectId":id}))?;
+        }
+        let conflict = self.conflict(&conflict_id)?;
+        let initiator = conflict.initiator_seat.clone();
+        let entries: Vec<(String, String, Option<String>, bool)> = self.resolution_participant_entries(conflict).into_iter()
+            .map(|entry| (entry.instance_id.clone(), entry.side_seat.clone(), entry.card_action_id.clone(),
+                entry.role == crate::model::CommitmentRole::Support))
+            .collect();
+        for (host_id, side, action_id, support) in entries {
+            let side = if side.is_empty() { initiator.as_str() } else { side.as_str() };
+            let Some(host) = self.state.instances.get(&host_id) else { continue };
+            let action = action_id.as_deref().and_then(|id| self.state.source_actions.iter().flatten().find(|action| action.id == id));
+            let Some(action_id) = action.map(|action| action.id.clone()) else { continue };
+            if !support || side != initiator || !self.is_teep(host)?
+                || !super::helpers::action_active(&self.state, Some(&action_id))
+            {
+                continue;
+            }
+            let generation = host.entry_generation;
+            let race = self.political_race(faction(&self.state, actor)?);
+            let boost_id = format!("pacification-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let boost: crate::model::CardActionRecordBoost = literal(json!({
+                "id": boost_id, "generation": generation,
+                "spec": {"kind": "pacification", "whileRotated": true,
+                    "pacification": {"race": race, "conflictId": conflict_id, "limit": amount}},
+                "targets": [{"id": host_id, "generation": generation}],
+            }))?;
+            if let Some(record) = self.state.source_actions.iter_mut().flatten().find(|record| record.id == action_id) {
+                record.boost = Some(boost.clone());
+            }
+            self.instance_mut(&host_id)?.sustained_ability = Some(Box::new(boost));
+            self.record_benefit(json!({"kind":"readyLock","seatId":actor,"amount":1,"targetInstanceId":host_id,
+                "targetEntryGeneration":generation,"ruleEffectId":boost_id}))?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.reactionOperation, nuclear-bluff
+    fn reaction_nuclear_bluff(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let target = match self.current_resolving()? {
+            Some(conflict) => self.live_conflict_card_target(conflict).map(|card| card.id.clone()),
+            None => None,
+        };
+        if let Some(target_id) = target {
+            let rotate = literal(json!({"op": "rotateTargetIfReady", "record": true}))?;
+            self.apply_ops(actor, source_id, &[rotate], std::slice::from_ref(&target_id))?;
+            let blank_id = format!("nuclear-blank-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let target = self.instance_mut(&target_id)?;
+            let (generation, controller) = (target.entry_generation, target.controller_seat.clone());
+            let rotation = target.rotation_sequence.unwrap_or(0);
+            target.reaction_nuclear_blanks.get_or_insert_default().push(crate::model::CardInstanceReactionNuclearBlanks {
+                id: blank_id.clone(), generation, rotation,
+            });
+            self.record_benefit(json!({"kind":"reactionNuclearBlank","seatId":controller,"amount":1,
+                "targetInstanceId":target_id,"targetEntryGeneration":generation,"sourceInstanceId":source_id,
+                "ruleEffectId":blank_id}))?;
+        }
+        let convert = literal(json!({"op": "convertConflict", "cardType": "aftermath", "target": "faction", "subtypes": ["Won"]}))?;
+        self.apply_ops(actor, source_id, &[convert], &[])
+    }
+
+    // ts: Engine.applyContinuityCard, destroy-babylon
+    fn destroy_babylon(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let count = self.state.babylon_destroyed_count.map_or(0.0, |count| count.0);
+        self.state.babylon_destroyed_count = Some(js::JsNumber(count + 1.0));
+        let before = self.state.babylon5_influence;
+        self.state.babylon5_influence = 0;
+        self.record_benefit(json!({"kind":"babylonInfluence","seatId":actor,"amount":-before}))?;
+        let raise = literal(json!({"op": "adjustAllTensions", "amount": 1}))?;
+        self.apply_ops(actor, source_id, &[raise], &[])?;
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let Some(card) = self.state.instances.get(&id) else { continue };
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            let kind = match card.converted_card_type {
+                Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath) => CardType::Aftermath,
+                Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement) => CardType::Enhancement,
+                Some(crate::model::EnhancementOrContingencyOrAftermath::Contingency) => CardType::Contingency,
+                None => definition.primary_type,
+            };
+            let babylon = definition.printed_race.as_deref() == Some("Babylon 5")
+                || definition.subtypes.iter().any(|subtype| {
+                    subtype.to_lowercase().strip_prefix("babylon").is_some_and(|rest| rest.trim_start() == "5")
+                });
+            if matches!(kind, CardType::Aftermath | CardType::Enhancement | CardType::Fleet) && babylon {
+                let remove = literal(json!({"op": "removeFromGame"}))?;
+                self.apply_ops(actor, source_id, &[remove], std::slice::from_ref(&id))?;
+            }
+        }
+        self.record_benefit(json!({"kind":"babylonDestroyed","seatId":actor,"amount":1}))
+    }
+
+    // ts: Engine.politicsOperation, colony
+    fn politics_colony(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target = targets.first().and_then(|id| self.state.instances.get(id));
+        let legal = match target {
+            Some(target) => self.politics_colony_target(actor, self.instance(source_id)?, target)?,
+            None => false,
+        };
+        let Some(target) = target.filter(|_| legal) else {
+            return rejected("Choose another player's legal location.");
+        };
+        let (target_id, target_generation) = (target.id.clone(), target.entry_generation);
+        let generated = self.conflict_source(self.instance(source_id)?)?;
+        let partial: Map<String, Value> = literal(json!({
+            "origin": "agenda", "generatedSource": generated, "initiatorSeat": actor, "type": "diplomacy",
+            "cardInstanceId": null, "behaviorId": "conflict.telepath-colony", "status": "initiated", "faceDown": false,
+            "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false, "automaticOpposition": 0,
+        }))?;
+        let id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&id)?;
+        conflict.target_location_id = Some(target_id);
+        conflict.target_location_generation = Some(target_generation);
+        Ok(())
+    }
+
     // ts: Engine.reactionOperation, nexus
     fn continuity_nexus(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let target = targets.first().and_then(|id| self.state.instances.get(id));
@@ -1510,7 +2195,7 @@ impl Engine {
             return self.open_discard_retrieve_responses();
         }
         if option.starts_with("reaction-action:mindwalkers:") {
-            return unsupported("beginReactionAction: mindwalkers");
+            return self.begin_mindwalkers(actor, option);
         }
         let mut probe = super::action_options::Collected::default();
         self.reaction_actions(actor, false, &mut probe)?;
@@ -1543,6 +2228,21 @@ impl Engine {
             }
             self.note_chance(actor, true)?;
             return self.after_action(actor, true);
+        }
+        if kind == "misdirection" {
+            let mut cards = Vec::new();
+            for id in self.reaction_rotators(actor, Some("conspiracy"))? {
+                let card = self.instance(&id)?;
+                if card.zone == ZoneName::InnerCircle {
+                    cards.push((id.clone(), self.def(card)?.name.clone()));
+                }
+            }
+            self.card_effect_prompt(actor, &source_id, "continuity-card", "react-misdirection-cost", &cards, false)?;
+            if let Some(pending) = self.state.pending.as_mut() {
+                pending.min = 3;
+                pending.max = 3;
+            }
+            return Ok(());
         }
         // master-plan: pay a ready Teep
         let mut cards = Vec::new();
@@ -1649,7 +2349,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaConflictBlocked
-    fn agenda_conflict_blocked(&self, source_id: &str) -> EngineResult<bool> {
+    pub(super) fn agenda_conflict_blocked(&self, source_id: &str) -> EngineResult<bool> {
         for aftermath in self.state.instances.values() {
             if aftermath.attached_to.as_deref() != Some(source_id)
                 || !self.in_play(aftermath)
@@ -1748,6 +2448,41 @@ impl Engine {
         targets: &[String],
     ) -> EngineResult<()> {
         let kind = op.get("kind").and_then(Value::as_str);
+        if matches!(kind, Some("feast" | "onslaught" | "search-home")) {
+            return self.agenda_victory_operation(actor, source_id, kind.unwrap_or_default(), targets);
+        }
+        if kind == Some("colony") {
+            return self.politics_colony(actor, source_id, targets);
+        }
+        if kind == Some("contest-president") {
+            return self.reaction_contest_president(actor, source_id);
+        }
+        if kind == Some("inevitable") {
+            return self.omen_inevitable(actor, source_id);
+        }
+        if kind == Some("pacification") {
+            return self.politics_pacification(actor, source_id);
+        }
+        if kind == Some("nuclear-bluff") {
+            return self.reaction_nuclear_bluff(actor, source_id);
+        }
+        if kind == Some("destroy-babylon") {
+            return self.destroy_babylon(actor, source_id);
+        }
+        if kind == Some("within") {
+            let key = self.context.current_source_action_id.as_ref().and_then(|current| {
+                self.state.source_actions.iter().flatten().find(|record| &record.id == current).map(|record| record.key.clone())
+            });
+            let behavior = self.behavior(self.instance(source_id)?)?;
+            let ability_one = behavior.as_deref().and_then(|behavior| behavior.aftermath.as_ref())
+                .and_then(|aftermath| aftermath.activated_choices.as_ref())
+                .and_then(|choices| choices.iter().find(|choice| {
+                    key.as_deref() == Some(format!("activate:{}", choice.choice_id.as_deref().unwrap_or("undefined")).as_str())
+                }))
+                .is_some_and(|choice| choice.choice_id.as_deref() == Some("ability-one"));
+            let mode = if ability_one { "ability-one" } else { "accident" };
+            return self.continuity_ordered_search(actor, source_id, mode, false);
+        }
         if kind == Some("nexus") {
             return self.continuity_nexus(actor, source_id, targets);
         }
@@ -1805,6 +2540,20 @@ impl Engine {
             self.apply_ops(actor, source_id, &[rule], &[])?;
             return self.refresh_continuity_applications();
         }
+        if matches!(kind, Some("incarnate" | "quadrant")) {
+            let kind = kind.unwrap_or_default();
+            return self.continuity_ordered_search(actor, source_id, kind, kind == "quadrant");
+        }
+        if kind == Some("legacy") {
+            if let Some(target) = targets.first().filter(|target| !target.is_empty()) {
+                let op = literal(json!({"op": "conflictStrength", "role": "support", "amount": 0}))?;
+                return self.apply_ops(actor, source_id, &[op], std::slice::from_ref(target));
+            }
+            return self.continuity_ordered_search(actor, source_id, "legacy", true);
+        }
+        if kind == Some("not-one") {
+            return self.begin_not_one(actor, source_id);
+        }
         if kind != Some("legend") {
             return Err(EngineError::unsupported_named("applyContinuityCard: another kind", kind.unwrap_or("none")));
         }
@@ -1827,7 +2576,7 @@ impl Engine {
     }
 
     // ts: Engine.continuityCarnage
-    fn continue_mass_carnage(&mut self, source: &str, index: usize) -> EngineResult<()> {
+    pub(super) fn continue_mass_carnage(&mut self, source: &str, index: usize) -> EngineResult<()> {
         let mut targets = Map::new();
         let mut entries = Map::new();
         let mut options = Vec::new();
@@ -1951,6 +2700,15 @@ impl Engine {
         if kind == "react-prediction" {
             return self.answer_prediction(actor, option, pending);
         }
+        if kind == "react-retarget" {
+            return self.answer_retarget(actor, option, pending);
+        }
+        if kind == "react-mindwalkers" {
+            return self.answer_mindwalkers(actor, option, pending);
+        }
+        if kind == "react-president" {
+            return self.answer_react_president(actor, option, pending);
+        }
         if matches!(kind, "fast-fleet" | "fast-leader") {
             return self.answer_fast_transport(actor, kind, option, pending);
         }
@@ -1962,6 +2720,12 @@ impl Engine {
         }
         if kind == "carnage" {
             return self.answer_mass_carnage(actor, option, pending);
+        }
+        if kind == "search" {
+            return self.finish_continuity_search(actor, option, pending);
+        }
+        if matches!(kind, "zathras" | "zathras-target") {
+            return self.finish_zathras(actor, kind, option, pending);
         }
         if matches!(kind, "priorities-cost" | "priorities-type" | "round-own" | "round-other" | "round-agree") {
             return self.finish_response_zone(actor, kind, option, pending);

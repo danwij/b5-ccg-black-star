@@ -32,13 +32,81 @@ fn waiting<T>(queue: &Option<Vec<T>>) -> bool {
 }
 
 impl Engine {
+    // ts: Engine.removeMessiah
+    fn remove_messiah(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some((target_id, base, marks)) = self.messiah_removal(actor, self.instance(source_id)?)? else {
+            return Err(EngineError::Rejected("That Messiah Effect removal cannot be paid.".to_owned()));
+        };
+        let source_generation = self.instance(source_id)?.entry_generation;
+        let target_generation = self.instance(&target_id)?.entry_generation;
+        let mut chosen: Vec<(MarkName, i64)> = Vec::new();
+        for index in 0..base {
+            let target = self.instance(&target_id)?;
+            let mut legal = Vec::new();
+            for mark in &marks {
+                let count = chosen.iter().find(|(chosen, _)| chosen == mark).map_or(0, |(_, count)| *count);
+                if self.simple_purgeable_total(target, *mark)? >= self.required_purge((count + 1) as f64)? {
+                    legal.push(*mark);
+                }
+            }
+            let mut options = Vec::new();
+            for mark in &legal {
+                let name = json!(mark);
+                let name = name.as_str().unwrap_or_default();
+                options.push(json!({"id": name, "label": format!("Purge {} {name} mark(s)",
+                    js::number_to_string(self.required_purge(1.0)?))}));
+            }
+            let picked: Vec<Value> = chosen.iter().map(|(mark, count)| json!([mark, count])).collect();
+            let parts = vec![json!(source_generation), json!(target_id), json!(target_generation), json!(self.state.turn),
+                json!(base), json!(index), json!(picked)];
+            let answer = self.continuity_rule_decision(actor, source_id, "messiah-purge", parts, options, false)?;
+            let Some(mark) = legal.into_iter().find(|mark| json!(mark).as_str() == answer.as_deref()) else {
+                return Err(EngineError::Rejected("Choose an available non-Doom mark.".to_owned()));
+            };
+            match chosen.iter_mut().find(|(chosen, _)| *chosen == mark) {
+                Some((_, count)) => *count += 1,
+                None => chosen.push((mark, 1)),
+            }
+        }
+        for (mark, amount) in chosen {
+            let op = literal(json!({"op": "purgeMark", "mark": mark, "amount": amount}))?;
+            self.apply_ops(actor, source_id, &[op], std::slice::from_ref(&target_id))?;
+        }
+        self.remove_instance(source_id, ZoneName::Discard)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.beginValariusSponsorship
+    fn begin_valarius_sponsorship(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if !self.valarius_sponsorship_options(actor)?.iter()
+            .any(|choice| choice.get("id").and_then(Value::as_str) == Some(option))
+        {
+            return Err(EngineError::Rejected("That Valarius sponsorship changed.".to_owned()));
+        }
+        let parts: Vec<&str> = option.split(':').collect();
+        let (Some(card_id), Some(source_id)) = (parts.get(1), parts.get(3)) else {
+            return Err(EngineError::Rejected("That Valarius sponsorship changed.".to_owned()));
+        };
+        let card = self.must_control_hand(actor, card_id)?;
+        let card_id = card.id.clone();
+        let source = self.instance(source_id)?;
+        let grant = crate::model::CardInstanceValariusFaction {
+            generation: self.instance(&card_id)?.entry_generation,
+            seat_id: actor.to_owned(),
+            source_id: source.id.clone(),
+            source_generation: source.entry_generation,
+        };
+        self.instance_mut(&card_id)?.valarius_faction = Some(Box::new(grant));
+        self.begin_sponsor(actor, &card_id, None)
+    }
+
     // ts: Engine.resolveAction
     /// The performer records decide whose credit the action gets.
     pub(crate) fn resolve_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        guard(
-            option.starts_with("valarius-sponsor:"),
-            "beginValariusSponsorship",
-        )?;
+        if option.starts_with("valarius-sponsor:") {
+            return self.begin_valarius_sponsorship(actor, option);
+        }
         guard(
             option.starts_with("unstuck-replace:"),
             "finishUnstuckReplacement",
@@ -239,6 +307,14 @@ impl Engine {
                 ));
             }
             return self.start_foreign_character_action(actor, option);
+        }
+        if option.starts_with("messiah-remove:") {
+            self.action_answer_preamble(actor, option)?;
+            let source = self.state.instances.values()
+                .find(|card| option == format!("messiah-remove:{}:{}", card.id, card.entry_generation))
+                .map(|card| card.id.clone())
+                .ok_or_else(|| EngineError::Rejected("That Messiah Effect entry is gone.".to_owned()))?;
+            return self.remove_messiah(actor, &source);
         }
         if option.starts_with("release-recovery:") {
             self.action_answer_preamble(actor, option)?;
@@ -513,7 +589,9 @@ impl Engine {
             ("united-fleet:", false, Engine::begin_united_fleet),
             ("shadow-entry:", false, Engine::copy_entry_shadow_act),
         ];
-        if option.starts_with("entry-promotion:start:") || option.starts_with("entry-promotion:finish:") {
+        if option.starts_with("entry-promotion:start:") || option.starts_with("entry-promotion:finish:")
+            || option.starts_with("entry-promotion:rumor:")
+        {
             self.action_answer_preamble(actor, option)?;
             return self.delenn_entry_promotion(actor, option);
         }

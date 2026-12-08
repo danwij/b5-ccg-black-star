@@ -276,7 +276,7 @@ impl Engine {
     }
 
     // ts: Engine.recordIntervention
-    fn record_intervention(
+    pub(super) fn record_intervention(
         &mut self,
         source_id: &str,
         perform: impl FnOnce(&mut Self) -> EngineResult<()>,

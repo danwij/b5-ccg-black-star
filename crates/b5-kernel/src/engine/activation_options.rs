@@ -229,6 +229,11 @@ pub(super) fn condition_activation(ability: &ActivatedBehavior) -> bool {
     })
 }
 
+/// An enhancement that has its host join a conflict (`directHostParticipation`).
+pub(super) fn direct_host_activation(ability: &ActivatedBehavior) -> bool {
+    ability.direct_host_participation == Some(true)
+}
+
 pub(super) fn quest_activation(ability: &ActivatedBehavior) -> bool {
     super::sponsor_costs::js_name(&ability.condition_action).as_deref() == Some("quest")
 }
@@ -1308,6 +1313,7 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
 fields.keys().find(|&key| {
             !(SUPPORTED_KEYS.contains(&key.as_str())
                 || key == "conditionAction" && quest_activation(ability)
+                || matches!(key.as_str(), "directHostParticipation" | "requireConvertedType") && direct_host_activation(ability)
                 || matches!(key.as_str(), "conditionAction" | "requireSourceTrait" | "requireTargetControlled"
                     | "requireReadyTarget" | "rotateTargetCost") && condition_activation(ability)
                 || matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
@@ -1578,13 +1584,10 @@ impl Engine {
     /// `otherPlayerInfluenceCost` and the discount fields are not supported fields.
     pub(super) fn activation_cost(
         &self,
+        actor: &str,
         source: &CardInstance,
         ability: Supported<'_>,
     ) -> EngineResult<f64> {
-        guard(
-            self.continuity_kind(source)? == Some(ContinuityCardPolicy::Within),
-            "activatedInfluenceCost: a continuity card",
-        )?;
         // ts: Engine.activatedInfluenceCost, an incarnation costs its host's printed cost
         if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Incarnate) {
             return Ok(self.incarnate_host_cost(source)?.unwrap_or(9_007_199_254_740_991.0));
@@ -1601,7 +1604,25 @@ impl Engine {
             return Ok(cheapest);
         }
         let base = ability.ability.influence_cost.map_or(0.0, |cost| cost.0);
-        Ok(js::max(0.0, if sniper_activation(ability.ability) { base - 2.0 } else { base }))
+        let mut cost = if sniper_activation(ability.ability) { base - 2.0 } else { base };
+        // ts: Engine.activatedInfluenceCost, Within's Accident search: 3 less when its host rotates
+        if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Within)
+            && ability.ability.choice_id.as_deref() == Some("accident")
+        {
+            let paid = source.continuity_within_payment.as_ref().filter(|payment| {
+                payment.turn.0 == self.state.turn as f64 && payment.generation.0 == source.entry_generation as f64
+            });
+            if let Some(payment) = paid {
+                if payment.use_host {
+                    cost -= 3.0;
+                }
+            } else if let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.character_service_ready(actor, host, "within-search")?
+            {
+                cost = js::min(cost, js::max(0.0, cost - 3.0) + self.host_rotate_influence_cost(host)?);
+            }
+        }
+        Ok(js::max(0.0, cost))
     }
 
     /// `canRotateCard(card, actor)` inside the card's own quoted effect action.
@@ -1623,6 +1644,161 @@ impl Engine {
             "withEffectRecipient",
         )?;
         self.rotation_allowed(card, actor, super::sponsor_sources::RotationPurpose::Cost)
+    }
+
+    // ts: Engine.agendaVictoryActionLegal
+    /// None for a source that is not a feast, onslaught or search-home agenda.
+    pub(crate) fn agenda_victory_action_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target: Option<&CardInstance>,
+    ) -> EngineResult<Option<bool>> {
+        Ok(match self.continuity_kind(source)? {
+            Some(ContinuityCardPolicy::Feast) => Some(!self.agenda_victory_feast_pairs()?.is_empty()),
+            Some(ContinuityCardPolicy::Onslaught) => Some(
+                self.agenda_victory_ready_military(actor)? >= 50.0
+                    && !self.agenda_conflict_blocked(&source.id)?
+                    && !self.no_conflicts_rule()
+                    && self.isa_declaration_allowed(actor, "military", "conflict.onslaught", None, None)?
+                    && self.agenda_victory_standstill_allowed(actor)?,
+            ),
+            Some(ContinuityCardPolicy::SearchHome) => Some(self.agenda_victory_home_legal(actor, source, target)?),
+            _ => None,
+        })
+    }
+
+    // ts: Engine.agendaVictoryFeastPairs
+    /// The (from, to) seat pairs that may declare war, one per political tension key.
+    pub(crate) fn agenda_victory_feast_pairs(&self) -> EngineResult<Vec<(String, String)>> {
+        let mut out = Vec::new();
+        let mut seen = Vec::new();
+        for from in active_factions(&self.state) {
+            for to in active_factions(&self.state) {
+                if from.seat_id == to.seat_id
+                    || from.drakh
+                    || to.drakh
+                    || self.tension_toward_seat(&from.seat_id, &to.seat_id)? < 5.0
+                    || self.war_enemy_seats(&from.seat_id).contains(&to.seat_id.as_str())
+                {
+                    continue;
+                }
+                let key = super::sponsor_costs::tension_key(&self.political_race(from), &self.political_race(to));
+                if seen.contains(&key) {
+                    continue;
+                }
+                seen.push(key);
+                out.push((from.seat_id.clone(), to.seat_id.clone()));
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.agendaVictoryStandstillAllowed
+    pub(crate) fn agenda_victory_standstill_allowed(&self, actor: &str) -> EngineResult<bool> {
+        let Some(ambassador) = self.ambassador_card(faction(&self.state, actor)?) else {
+            return Ok(true);
+        };
+        let mut gated = false;
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() == Some(ambassador.id.as_str())
+                && !card.neutralized
+                && self.in_play(card)
+                && self.behavior(card)?.is_some_and(|behavior| behavior.aftermath.as_ref()
+                    .is_some_and(|aftermath| aftermath.host_faction_must_rotate_ic_to_initiate == Some(true)))
+            {
+                gated = true;
+                break;
+            }
+        }
+        if !gated {
+            return Ok(true);
+        }
+        for card in controlled(&self.state.instances, actor) {
+            if card.zone == ZoneName::InnerCircle
+                && !card.rotated
+                && !card.neutralized
+                && self.def(card)?.primary_type == CardType::Character
+                && self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Cost)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.agendaVictoryHomeLegal
+    pub(crate) fn agenda_victory_home_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target: Option<&CardInstance>,
+    ) -> EngineResult<bool> {
+        let Some(target) = target else { return Ok(false) };
+        if !self.in_play(target)
+            || (target.face_down && !target.neutralized)
+            || !self.is_homeworld(target)?
+            || self.effect_untargetable(target)?
+            || !self.round_control_allowed(actor, target)?
+            || !self.flagship_control_allowed(target, actor)?
+        {
+            return Ok(false);
+        }
+        if self.state.instances.values().any(|card| {
+            self.in_play(card)
+                && card.controller_seat == actor
+                && card.agenda_victory_home.iter().flatten().any(|grant| {
+                    grant.actor == actor && grant.generation == card.entry_generation
+                })
+        }) {
+            return Ok(false);
+        }
+        let definition = self.def(target)?;
+        let military = self.reader().effective_printed_ability(target, &definition, AbilityName::Military)?;
+        if (source.chaos as f64) < military {
+            return Ok(false);
+        }
+        let seat = faction(&self.state, actor)?;
+        for mark in [MarkName::Shadow, MarkName::Vorlon] {
+            if !(self.mark_compatible(seat, mark)?
+                || self.mark_total(target, mark)? == 0.0
+                || !self.purge_mark_blocked(mark)?)
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.politicsColonyTarget
+    pub(crate) fn politics_colony_target(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.in_play(target)
+            || target.face_down
+            || target.controller_seat == actor
+            || self.def(target)?.primary_type != CardType::Location
+            || self.effect_untargetable(target)?
+            || self.agenda_conflict_blocked(&source.id)?
+            || self.no_conflicts_rule()
+        {
+            return Ok(false);
+        }
+        let behavior = super::content::get_behavior(Some("conflict.telepath-colony"))?;
+        let Some(spec) = behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref()) else {
+            return Err(EngineError::InvalidContent("conflict.telepath-colony has no conflict behavior".to_owned()));
+        };
+        Ok(self.reviewed_conflict_target_legal(actor, spec, &target.id)?
+            && self.isa_declaration_allowed(
+                actor,
+                "diplomacy",
+                "conflict.telepath-colony",
+                Some(&target.controller_seat),
+                Some(&target.id),
+            )?)
     }
 
     // ts: Engine.isaAdmissionAllowed
@@ -2329,18 +2505,18 @@ impl Engine {
             }
         }
         let continuity = self.continuity_kind(source)?;
-        guard(
-            matches!(
-                continuity,
-                Some(
-                    ContinuityCardPolicy::Feast
-                        | ContinuityCardPolicy::Onslaught
-                        | ContinuityCardPolicy::SearchHome
-                        | ContinuityCardPolicy::Colony
-                )
-            ),
-            "activatedTargetLegal: a continuity card",
-        )?;
+        if self.agenda_victory_action_legal(actor, source, target)? == Some(false) {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, a colony agenda needs a legal location target
+        if continuity == Some(ContinuityCardPolicy::Colony)
+            && !match target {
+                Some(target) => self.politics_colony_target(actor, source, target)?,
+                None => false,
+            }
+        {
+            return Ok(false);
+        }
         // ts: Engine.activatedTargetLegal, an incarnation needs a priced host in play
         if continuity == Some(ContinuityCardPolicy::Incarnate) && self.incarnate_host_cost(source)?.is_none() {
             return Ok(false);
@@ -2985,6 +3161,26 @@ impl Engine {
         if !self.named_discards_available(actor, ability)? {
             return Ok(false);
         }
+        // ts: Engine.activatedTargetLegal, directHostParticipation: the ready host may join the conflict
+        if direct_host_activation(ability) {
+            if let Some(target) = target
+                && self.effect_untargetable(target)?
+            {
+                return Ok(false);
+            }
+            let host = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
+            let conflict = self.conflict_by_id(target_id);
+            let (Some(host), Some(conflict)) = (host, conflict) else { return Ok(false) };
+            if host.rotated || host.neutralized || host.neutralized_at_turn == Some(self.state.turn) {
+                return Ok(false);
+            }
+            for role in [crate::model::SupportOrOppose::Support, crate::model::SupportOrOppose::Oppose] {
+                if self.directed_join_legal(actor, host, conflict, role, super::participation_grant::GrantCount::Director, false)? {
+                    return Ok(true);
+                }
+            }
+            return Ok(false);
+        }
         if let Some(target) = target {
             if self.effect_untargetable(target)? {
                 return Ok(false);
@@ -2992,7 +3188,7 @@ impl Engine {
             // ts: Engine.activatedTargetLegal, the healing points the target's controller can pay
             if self.healing_influence_cost(target, 1.0)? != 0.0 {
                 use crate::model::ActivatedBehaviorHealing as Healing;
-                let reserve = self.activation_cost(source, activated)?
+                let reserve = self.activation_cost(actor, source, activated)?
                     + if ability.rotate { self.host_rotate_influence_cost(source)? } else { 0.0 };
                 let normal = (target.normal_damage as f64 - self.normal_damage_floor(target)?).max(0.0);
                 let healed = if ability.choose_normal_healing.is_some()
@@ -4401,7 +4597,7 @@ impl Engine {
         }
         let activated = supported(choice)?;
         if self.activation_spendable(actor, source)?
-            < self.activation_cost(source, activated)?
+            < self.activation_cost(actor, source, activated)?
         {
             return Ok(false);
         }
@@ -4673,7 +4869,7 @@ impl Engine {
             return Ok(None);
         };
         let checked = supported(activated)?;
-        let price = self.activation_cost(source, checked)? + self.host_rotate_influence_cost(source)?;
+        let price = self.activation_cost(actor, source, checked)? + self.host_rotate_influence_cost(source)?;
         if amount <= 0.0 {
             return Ok(None);
         }
@@ -4837,7 +5033,7 @@ impl Engine {
                 "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original")
             && let Some(ability) = activated_of(behavior)
         {
-            let cost = self.activation_cost(card, supported(ability)?)?
+            let cost = self.activation_cost(actor, card, supported(ability)?)?
                 + self.host_rotate_influence_cost(card)?;
             if let Some(fields) = option.as_object_mut() {
                 fields.insert("influenceCost".to_owned(), super::participation::number(cost)?);
@@ -5131,7 +5327,7 @@ impl Engine {
             }
             let activated = supported(ability)?;
             if self.activation_spendable(actor, card)?
-                < self.activation_cost(card, activated)?
+                < self.activation_cost(actor, card, activated)?
             {
                 return Ok(());
             }
@@ -5220,7 +5416,7 @@ impl Engine {
                 }
                 let activated = supported(choice)?;
                 if self.activation_spendable(actor, card)?
-                    < self.activation_cost(card, activated)?
+                    < self.activation_cost(actor, card, activated)?
                 {
                     continue;
                 }

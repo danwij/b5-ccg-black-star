@@ -214,6 +214,7 @@ pub const METHODS: &[&str] = &[
     "contingencyRevealAnswer",
     "continueResolvedConflict",
     "continuityAgendaPower",
+    "continuityCarnage",
     "continuityEntry",
     "continuityKind",
     "continuityReady",
@@ -2444,6 +2445,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.continuity_agenda_power(arguments.card(0)?)?)
         }
         "continuityReady" if args.is_empty() => mutate(engine, Engine::continuity_ready),
+        "continuityCarnage" => {
+            let index = args.get(1).and_then(Value::as_u64).and_then(|index| usize::try_from(index).ok());
+            let (2, Some(index)) = (args.len(), index) else {
+                return Err(arguments.error(args.len(), "expected a live card and an index"));
+            };
+            let id = &arguments.card(0)?.id;
+            mutate(engine, |copy| copy.continue_mass_carnage(id, index))
+        }
         "continuityEntry" => {
             if args.len() != 1 {
                 return Err(arguments.error(args.len(), "expected one live card"));
