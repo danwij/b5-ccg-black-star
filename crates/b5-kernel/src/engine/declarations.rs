@@ -1799,6 +1799,8 @@ impl Engine {
                     | "corporate-promotion"
                     | "character-reaction"
                     | "reprogram-host"
+                    | "policy-action"
+                    | "half-hand-discard"
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
                     | "chrysalis-choice"
@@ -2633,6 +2635,12 @@ impl Engine {
         }
         if flow == Some("character-reaction") {
             return self.finish_character_reaction(actor, pending, &option);
+        }
+        if flow == Some("half-hand-discard") {
+            return self.finish_half_hand_discard(actor, pending, option_ids);
+        }
+        if flow == Some("policy-action") {
+            return self.finish_policy_action(actor, pending, &option);
         }
         if flow == Some("reprogram-host") {
             return self.finish_reprogram_host(actor, pending, &option);

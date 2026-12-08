@@ -114,7 +114,9 @@ const SUPPORTED_KEYS: [&str; 82] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 61] = [
+const SUPPORTED_OPS: [&str; 63] = [
+    "readyWithdrawHost",
+    "discardHalfTargetHand",
     "dealSevereDamage",
     "neutralizeTarget",
     "gainShadowInfluence",
@@ -617,6 +619,97 @@ pub(super) fn ranger_strike(ability: &ActivatedBehavior) -> bool {
         && ability.choice_id.is_none()
 }
 
+/// Forced Evolution: rotate, purge a Shadow mark and pay a weak fleet's printed cost to neutralize it.
+pub(super) fn forced_evolution_neutralize(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.choice_id.as_deref() == Some("neutralize")
+        && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.fleet_target_any_faction == Some(true)
+        && ability.military_below_shadow_influence == Some(true)
+        && ability.require_defined_printed_cost == Some(true)
+        && ability.pay_target_printed_cost == Some(true)
+        && ability.pay_target_printed_cost_without_discount == Some(true)
+        && ability.purge_faction_mark_cost.as_ref().is_some_and(|cost| cost.mark == MarkName::Shadow && cost.amount == 1)
+        && ability.validate_targets == Some(true)
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "neutralizeTarget")
+        && ability.influence_cost.is_none()
+}
+
+/// Shadow Aid: purge two Shadow marks to boost a fleet supporting a war conflict against a location.
+pub(super) fn shadow_aid_boost(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate
+        && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.fleet_target_any_faction == Some(true)
+        && ability.target_supporting_war_location == Some(true)
+        && ability.half_elder_fleet_boost.is_some()
+        && ability.purge_faction_mark_cost.as_ref().is_some_and(|cost| cost.mark == MarkName::Shadow && cost.amount == 2)
+        && ability.validate_targets == Some(true)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
+/// Master of Deception: rotate to ready and withdraw its host from an intrigue conflict.
+pub(super) fn deception_withdrawal(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.withdraw_host_conflict_type.is_some()
+        && ability.validate_targets == Some(true)
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "readyWithdrawHost")
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
+/// Conquest Fleet: spend Chaos to negate an active Free Trade this turn.
+pub(super) fn free_trade_negation(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate
+        && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::State
+        && ability.negate_free_trade_chaos.is_some()
+        && ability.validate_targets == Some(true)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
+/// Cynthia Torqueman: rotate to join several conflicts at once.
+pub(super) fn cynthia_participation(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.multi_conflict_participation == Some(true)
+        && ability.validate_targets == Some(true)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+        && ability.supplied_participation.is_none()
+}
+
+/// You Have a Destiny: rotate to purge a destiny or conspiracy mark and suppress a supporter.
+pub(super) fn destiny_policy(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::CharacterOrFleet
+        && ability.fleet_target_any_faction == Some(true)
+        && ability.validate_targets == Some(true)
+        && ability.policy_action == Some(crate::model::ActivatedBehaviorPolicyAction::Destiny)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
+/// Racial Cooperation: apply influence to grant half of it to a faction of the same race.
+pub(super) fn racial_cooperation_policy(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate
+        && ability.any_player == Some(true)
+        && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Faction
+        && ability.validate_targets == Some(true)
+        && ability.policy_action == Some(crate::model::ActivatedBehaviorPolicyAction::RacialCooperation)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
 /// Suarez: rotate to rotate a group and blank it until it readies.
 pub(super) fn suarez_group_blank(ability: &ActivatedBehavior) -> bool {
     ability.rotate
@@ -1051,7 +1144,7 @@ pub(super) fn lise_mercenary_bid(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::AnyInPlay
         && ability.choice_id.as_deref() == Some("bid") && ability.validate_targets == Some(true)
         && ability.require_target_trait.as_deref() == Some("Mercenary")
-        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object111(op)] if op.amount.0 == 2.0)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object111(op)] if matches!(op.amount.0, 2.0 | 4.0))
 }
 
 pub(super) fn shelah_ability_penalty(ability: &ActivatedBehavior) -> bool {
@@ -1227,6 +1320,7 @@ fields.keys().find(|&key| {
                 || key == "deckService" && tech_mage_recovery(ability)
                 || key == "deckService" && reprogram_activation(ability)
                 || matches!(key.as_str(), "policyAction" | "rotateTargetCost") && ranger_strike(ability)
+                || key == "policyAction" && (destiny_policy(ability) || racial_cooperation_policy(ability))
                 || key == "specialistAction" && suarez_group_blank(ability)
                 || matches!(key.as_str(), "beneficiaryOnly" | "conflictTargetsLocation" | "paidConflictStrength")
                     && assault_troops_paid_strength(ability)
@@ -1273,6 +1367,12 @@ fields.keys().find(|&key| {
                 || (key == "requireLeadingFleet" && lennan_repair(ability))
                 || (key == "requireFactionEnhancement" && looking_ahead_inspection(ability))
                 || key == "suppliedParticipation"
+                || key == "multiConflictParticipation" && cynthia_participation(ability)
+                || key == "negateFreeTradeChaos" && free_trade_negation(ability)
+                || key == "withdrawHostConflictType" && deception_withdrawal(ability)
+                || matches!(key.as_str(), "targetSupportingWarLocation" | "halfElderFleetBoost") && shadow_aid_boost(ability)
+                || matches!(key.as_str(), "militaryBelowShadowInfluence" | "requireDefinedPrintedCost" | "payTargetPrintedCost"
+                    | "payTargetPrintedCostWithoutDiscount") && forced_evolution_neutralize(ability)
                 || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
                     && super::drakh_activations::shivkala_unrest(ability)
                 || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf") && abbut_conversion(ability)
@@ -1979,7 +2079,9 @@ impl Engine {
             return Ok(false);
         }
         if lise_mercenary_bid(ability)
-            && !self.behavior(source)?.is_some_and(|rule| rule.id == "character.lise-hampton-edgars")
+            && !self.behavior(source)?.is_some_and(|rule| {
+                matches!(rule.id.as_str(), "character.lise-hampton-edgars" | "character.william-edgars")
+            })
         {
             return Ok(false);
         }
@@ -2284,6 +2386,81 @@ impl Engine {
             {
                 return Ok(false);
             }
+        }
+        // ts: Engine.activatedTargetLegal, payTargetPrintedCostWithoutDiscount, militaryBelowShadowInfluence
+        // and requireDefinedPrintedCost
+        if forced_evolution_neutralize(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let definition = self.def(target)?;
+            let Some(cost) = definition.printed_cost else { return Ok(false); };
+            let price = cost as f64 + self.host_rotate_influence_cost(source)?;
+            if definition.undefined_influence_cost == Some(true)
+                || self.payment_spendable(faction(&self.state, actor)?)? < price
+                || target.neutralized
+                || self.reader().current_ability(target, definition.as_ref(), AbilityName::Military)?
+                    >= self.state.shadow_influence as f64
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, targetSupportingWarLocation
+        if shadow_aid_boost(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let mut supported = false;
+            for conflict in &self.state.conflicts {
+                let location = conflict.target_location_id.is_some()
+                    || match conflict.target_card_id.as_deref().and_then(|id| self.state.instances.get(id)) {
+                        Some(card) => self.def(card)?.primary_type == CardType::Location,
+                        None => false,
+                    };
+                supported |= conflict.status == ConflictStateStatus::Initiated
+                    && conflict.war
+                    && location
+                    && conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == target.id
+                            && entry.role == crate::model::CommitmentRole::Support
+                            && entry.entry_generation.is_none_or(|generation| generation == target.entry_generation)
+                            && action_active(&self.state, entry.card_action_id.as_deref())
+                    });
+            }
+            if !supported {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, withdrawHostConflictType
+        if let Some(kind) = ability.withdraw_host_conflict_type.as_deref().filter(|_| deception_withdrawal(ability)) {
+            let spec = crate::model::ReadyActionSpec {
+                preserve: false, own: Some(true), cost: None, withdraw: None, inner_circle: None,
+                other_controller: None, withdraw_only_conflict: None, no_repeat_only_conflict: None,
+                no_repeat_conflict: None, ban_previous_action: None,
+            };
+            let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+                return Ok(false);
+            };
+            if !self.in_play(host)
+                || host.controller_seat != actor
+                || !self.ready_target_legal(actor, &spec, host)?
+                || !self.state.conflicts.iter().any(|conflict| {
+                    Some(conflict.id.as_str()) == target_id
+                        && conflict.r#type == kind
+                        && conflict.status == ConflictStateStatus::Initiated
+                        && conflict.commitments.iter().any(|entry| {
+                            entry.instance_id == host.id
+                                && entry.role != crate::model::CommitmentRole::Leader
+                                && entry.entry_generation.is_none_or(|generation| generation == host.entry_generation)
+                                && action_active(&self.state, entry.card_action_id.as_deref())
+                        })
+                })
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.policyTargetLegal, destiny and racial-cooperation
+        if (destiny_policy(ability) || racial_cooperation_policy(ability))
+            && let Some(kind) = ability.policy_action
+            && !self.policy_target_legal(actor, source, kind, target, target_id)?
+        {
+            return Ok(false);
         }
         // ts: Engine.specialistTargetLegal, suarez
         if suarez_group_blank(ability) {
@@ -2785,10 +2962,20 @@ impl Engine {
         if !self.activation_actor_allowed(actor, source, ability)? {
             return Ok(false);
         }
-        guard(
-            ability.target == ActivatedBehaviorTarget::State,
-            "activatedTargetLegal: a state target",
-        )?;
+        // ts: Engine.activatedTargetLegal, a free-trade state target
+        if ability.target == ActivatedBehaviorTarget::State {
+            guard(!free_trade_negation(ability), "activatedTargetLegal: a state target")?;
+            let Some(relation) = self.state.relations.iter()
+                .find(|relation| Some(relation.id.as_str()) == target_id && relation.kind == "free-trade")
+            else {
+                return Ok(false);
+            };
+            let cost = ability.negate_free_trade_chaos.map_or(0.0, |cost| cost.0);
+            return Ok(self.reader().active_free_trade(relation)?
+                && source.chaos as f64 >= cost
+                && !self.state.state_negations.iter().flatten()
+                    .any(|negation| negation.turn == self.state.turn && negation.relation_id == relation.id));
+        }
         if let Some(target) = target
             && self.def(source)?.primary_type == CardType::Enhancement
             && !self.host_text_blanked(target)?
@@ -5031,9 +5218,18 @@ impl Engine {
                     }
                 }
                 ActivatedBehaviorTarget::State => {
-                    return Err(EngineError::Unsupported(
-                        "activatedTargetLegal: a state target",
-                    ));
+                    if !another {
+                        let mut found = false;
+                        for relation in &self.state.relations {
+                            if self.activation_target_legal(actor, card, activated, None, Some(&relation.id))? {
+                                found = true;
+                                break;
+                            }
+                        }
+                        if !found {
+                            return Ok(());
+                        }
+                    }
                 }
                 ActivatedBehaviorTarget::Conflict => {
                     if !another {

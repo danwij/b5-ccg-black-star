@@ -112,7 +112,9 @@ const COMMAND_KEYS: [&str; 73] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 59] = [
+const COMMAND_OPS: [&str; 61] = [
+    "readyWithdrawHost",
+    "discardHalfTargetHand",
     "dealSevereDamage",
     "neutralizeTarget",
     "gainShadowInfluence",
@@ -479,7 +481,9 @@ impl Engine {
             behavior.character.as_ref().is_some_and(|c| c.initiate_conflict_extra.is_some()),
             "beginActivate: beginInitiateConflictExtra",
         )?;
-        // A `policyAction` is not a supported field, so `supported` refuses one.
+        if check.is_some_and(|initial| initial.policy_action.is_some()) && self.action_banned(card, "activate:default")? {
+            return rejected("That canceled ability cannot be repeated this turn.");
+        }
         if let Some(initial) = check {
             let supported = super::activation_options::supported(initial)?;
             if initial
@@ -757,6 +761,9 @@ fields
                     || (key == "deckService" && super::activation_options::reprogram_activation(ability))
                     || (matches!(key.as_str(), "policyAction" | "rotateTargetCost")
                         && super::activation_options::ranger_strike(ability))
+                    || (key == "policyAction"
+                        && (super::activation_options::destiny_policy(ability)
+                            || super::activation_options::racial_cooperation_policy(ability)))
                     || (key == "specialistAction" && super::activation_options::suarez_group_blank(ability))
                     || (matches!(key.as_str(), "signedDelta" | "pickTensionDestinationFaction" | "allowSelfFactionTarget")
                         && super::activation_options::signed_tension(ability))
@@ -846,6 +853,14 @@ fields
                     || (key == "requireFactionEnhancement"
                         && super::activation_options::looking_ahead_inspection(ability))
                     || key == "suppliedParticipation"
+                    || (key == "multiConflictParticipation" && super::activation_options::cynthia_participation(ability))
+                    || (key == "negateFreeTradeChaos" && super::activation_options::free_trade_negation(ability))
+                    || (key == "withdrawHostConflictType" && super::activation_options::deception_withdrawal(ability))
+                    || (matches!(key.as_str(), "targetSupportingWarLocation" | "halfElderFleetBoost")
+                        && super::activation_options::shadow_aid_boost(ability))
+                    || (matches!(key.as_str(), "militaryBelowShadowInfluence" | "requireDefinedPrintedCost"
+                        | "payTargetPrintedCost" | "payTargetPrintedCostWithoutDiscount")
+                        && super::activation_options::forced_evolution_neutralize(ability))
                     || matches!(key.as_str(), "requireActorDrakh" | "requireActorUnrestAbove")
                         && super::drakh_activations::shivkala_unrest(ability)
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
@@ -1395,9 +1410,17 @@ fields
                 options = self.inspection_activation_faction_options(actor, source, activated)?;
                 options.retain(|(id, _)| self.target_seat(&[id.as_str()], actor) != actor);
             }
+            // ts: Engine.beginActivateWithChoice, a state target
+            ActivatedBehaviorTarget::State => {
+                for relation in &self.state.relations {
+                    if self.activation_target_legal(actor, source, activated, None, Some(&relation.id))? {
+                        let names: Vec<String> = relation.parties.iter().map(|seat| self.name(seat).to_string()).collect();
+                        options.push((relation.id.clone(), format!("Negate Free Trade: {}", names.join(" / "))));
+                    }
+                }
+            }
             ActivatedBehaviorTarget::NoneValue
             | ActivatedBehaviorTarget::Faction
-            | ActivatedBehaviorTarget::State
             | ActivatedBehaviorTarget::DiscardFleet
             | ActivatedBehaviorTarget::DiscardLocationOther
             | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
@@ -1643,6 +1666,9 @@ fields
         if self.host_text_blanked(card)? {
             return rejected("That ability is not available.");
         }
+        if activated.policy_action.is_some() && self.action_banned(card, "activate:default")? {
+            return rejected("That canceled ability cannot be repeated this turn.");
+        }
         guard(
             matches!(
                 self.continuity_kind(card)?,
@@ -1700,6 +1726,17 @@ fields
                 return rejected("Choose a legal target.");
             }
         }
+        // ts: Engine.preparePolicyAction; the answered selection rides on the destination argument.
+        let policy = activated.policy_action.filter(|_| {
+            super::activation_options::destiny_policy(activated)
+                || super::activation_options::racial_cooperation_policy(activated)
+        });
+        if let Some(kind) = policy
+            && self.prepare_policy_action(actor, instance_id, kind, target_id, tension_destination)?
+        {
+            return Ok(());
+        }
+        let card = self.instance(instance_id)?;
         if super::activation_options::psi_suppressors(activated) {
             let host = self.psi_suppression_host(actor, card, target_id)
                 .ok_or_else(|| EngineError::Rejected("That suppression target changed.".to_owned()))?
@@ -1931,7 +1968,8 @@ fields
             self.prompt(pending);
             return Ok(());
         }
-        if activated.supplied_participation == Some(true) {
+        if activated.supplied_participation == Some(true) || super::activation_options::cynthia_participation(activated) {
+            let target_id = target_id.filter(|_| activated.supplied_participation == Some(true));
             return self.strength_participation(actor, instance_id, Vec::new(), false, target_id.map(str::to_owned));
         }
         if activated.peace_tension == Some(true) && self.prepare_peace_tension(actor, instance_id)? {
@@ -2414,6 +2452,9 @@ fields
         } else {
             None
         };
+        if super::activation_options::racial_cooperation_policy(activated) {
+            self.pay_policy_selection(actor, tension_destination)?;
+        }
         // Trace rotates its target as a cost, like Ranger training.
         if super::activation_options::ranger_training(activated)
             || super::activation_options::ranger_strike(activated)
@@ -2447,7 +2488,10 @@ fields
                 return Err(EngineError::Rejected(error));
             }
         }
-        if super::activation_options::government_opposition(activated) {
+        // ts: Engine.finishActivate, payTargetPrintedCost without the banked discount
+        if super::activation_options::government_opposition(activated)
+            || super::activation_options::forced_evolution_neutralize(activated)
+        {
             let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
             let printed = self.def(self.instance(target)?)?.printed_cost
                 .ok_or_else(|| EngineError::Rejected("That target has no printed cost.".to_owned()))?;
@@ -2534,6 +2578,35 @@ fields
         ).and_then(|()| {
             if let Some(military) = strike_military {
                 self.apply_ranger_strike(actor, instance_id, military)?;
+            }
+            if let Some(kind) = policy {
+                self.apply_policy_action(actor, instance_id, kind, target_id, tension_destination)?;
+            }
+            // ts: Engine.finishActivate, halfElderFleetBoost
+            if let (Some(elder), Some(target)) = (activated.half_elder_fleet_boost, target_id)
+                && super::activation_options::shadow_aid_boost(activated)
+            {
+                let influence = if elder == crate::model::ShadowOrVorlon::Shadow {
+                    self.state.shadow_influence
+                } else {
+                    self.state.vorlon_influence
+                };
+                let op = super::helpers::literal(json!({
+                    "op": "continuousAbility", "ability": "military", "amount": (influence + 1).div_euclid(2), "until": "endOfTurn",
+                }))?;
+                self.apply_ops(actor, instance_id, &[op], &[target.to_owned()])?;
+            }
+            // ts: Engine.finishActivate, negateFreeTradeChaos
+            if let (Some(cost), Some(relation)) = (activated.negate_free_trade_chaos, target_id)
+                && super::activation_options::free_trade_negation(activated)
+            {
+                let cost = super::helpers::safe_integer(cost.0, "a Free Trade negation cost")?;
+                let card = self.instance_mut(instance_id)?;
+                card.chaos -= cost;
+                let negation = super::helpers::literal(json!({
+                    "relationId": relation, "turn": self.state.turn, "sourceId": instance_id,
+                }))?;
+                self.state.state_negations.get_or_insert_default().push(negation);
             }
             if activated.rotate_target_and_purge_mark == Some(true)
                 && let (Some(mark), Some(target)) = (named_payer, target_id)
