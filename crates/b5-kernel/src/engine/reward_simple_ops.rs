@@ -93,9 +93,45 @@ impl Engine {
                 self.take_discarded_target_if_margin_covers_cost(actor, targets)?
             }
             "selectAftermathFilter" => self.prompt_destined_filter(actor, source_id, targets)?,
+            "takeNamedOutsideIntoSupport" => self.take_named_outside_into_support(actor, op)?,
             _ => return Ok(false),
         }
         Ok(true)
+    }
+
+    // ts: Engine.applyOps, the takeNamedOutsideIntoSupport op (Honored Position)
+    fn take_named_outside_into_support(&mut self, actor: &str, op: &Value) -> EngineResult<()> {
+        let name = op.get("name").and_then(Value::as_str)
+            .ok_or(EngineError::InvalidContent("takeNamedOutsideIntoSupport without a name".to_owned()))?;
+        let needle = name.to_lowercase();
+        let mut picked = None;
+        for card in self.state.instances.values() {
+            if card.owner_seat == actor && card.zone == ZoneName::Outside && card.stored_on_instance_id.is_none()
+                && self.def(card)?.name.to_lowercase() == needle
+            {
+                picked = Some(card.id.clone());
+                break;
+            }
+        }
+        let picked = match picked {
+            Some(id) => id,
+            None => {
+                let ruleset = &self.state.manifest.ruleset_id;
+                let definition = self.content.definitions()
+                    .find(|entry| entry.name.to_lowercase() == needle && entry.coverage_by_ruleset.contains_key(ruleset))
+                    .map(|entry| entry.id.clone());
+                let Some(definition) = definition else {
+                    return rejected(&format!("{name} is not available outside the game."));
+                };
+                self.make_instance(actor, &definition, ZoneName::Outside)?
+            }
+        };
+        self.enter_play_by(&picked, ZoneName::Support, actor, actor, EntryMethod::PutNamedIntoPlay)?;
+        if let Some(grant) = op.get("grantFreeReplaceWith").and_then(Value::as_str) {
+            self.instance_mut(&picked)?.free_replace_with_name = Some(grant.to_owned());
+        }
+        let text = format!("{} puts {} into support from outside the game.", self.name(actor), self.def(self.instance(&picked)?)?.name);
+        self.log("public", &text, None)
     }
 
     /// `this.currentResolving() ?? this.state.conflicts.find((entry) => entry.status === "resolved")`

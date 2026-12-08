@@ -40,6 +40,8 @@ pub(crate) enum EntryMethod<'a> {
     /// `explicit` is TypeScript's `explicitNamedEntry`: a free replacement.
     Replace { explicit: bool },
     PutIntoPlay,
+    /// `putIntoPlay` with TypeScript's `explicitNamedEntry` (Honored Position's named card).
+    PutNamedIntoPlay,
     /// TypeScript's `consultants` entry: a deployment, not a sponsorship.
     Consultants,
     /// `putIntoPlay` with TypeScript's `copiedEntry`: the copied definition stays with the new entry.
@@ -53,6 +55,11 @@ pub(crate) enum EntryMethod<'a> {
 impl EntryMethod<'_> {
     fn sponsored(self) -> bool {
         matches!(self, Self::Sponsor { .. })
+    }
+
+    /// TypeScript's `explicitNamedEntry`.
+    fn explicit_named(self) -> bool {
+        matches!(self, Self::Replace { explicit: true } | Self::PutNamedIntoPlay)
     }
 }
 
@@ -175,8 +182,7 @@ impl Engine {
             .state
             .banned_identity_keys
             .contains(&definition.identity_key)
-            && !(matches!(method, EntryMethod::Replace { explicit: true })
-                && definition.name == "Jeffrey Sinclair")
+            && !(method.explicit_named() && definition.name == "Jeffrey Sinclair")
         {
             return rejected("That card identity cannot reenter play.");
         }
@@ -193,7 +199,7 @@ impl Engine {
             return rejected("Only one Ranger One may be in play.");
         }
         if character.is_some_and(|c| yes(c.entilzha_entry_gate))
-            && !(card.definition_id == "owner:456" && matches!(method, EntryMethod::Replace { explicit: true }))
+            && !(card.definition_id == "owner:456" && method.explicit_named())
             && !self.sheridan_history_satisfied()?
         {
             return rejected("Entil'zha requires John Sheridan to have replaced Jeffrey Sinclair.");
@@ -243,7 +249,7 @@ impl Engine {
         if enhancement.is_some_and(|e| yes(e.drakh_sponsorship_only)) {
             let entry_sponsor = match method {
                 EntryMethod::Sponsor { sponsor_id } => sponsor_id.and_then(|sponsor| self.state.instances.get(sponsor)),
-                EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::Consultants | EntryMethod::PutCopyIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
+                EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::PutNamedIntoPlay | EntryMethod::Consultants | EntryMethod::PutCopyIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
             };
             let allowed = match entry_sponsor {
                 Some(sponsor) => {
@@ -702,7 +708,7 @@ impl Engine {
         card.last_entry_method = Some(match method {
             EntryMethod::Sponsor { .. } => CardInstanceLastEntryMethod::Sponsor,
             EntryMethod::Replace { .. } => CardInstanceLastEntryMethod::Replace,
-            EntryMethod::PutIntoPlay | EntryMethod::PutCopyIntoPlay => CardInstanceLastEntryMethod::PutIntoPlay,
+            EntryMethod::PutIntoPlay | EntryMethod::PutNamedIntoPlay | EntryMethod::PutCopyIntoPlay => CardInstanceLastEntryMethod::PutIntoPlay,
             EntryMethod::Consultants => CardInstanceLastEntryMethod::Consultants,
             EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => CardInstanceLastEntryMethod::ReturnToPlay,
         });
@@ -723,7 +729,7 @@ impl Engine {
         let sponsored = method.sponsored();
         let sponsor_id = match method {
             EntryMethod::Sponsor { sponsor_id } => sponsor_id,
-            EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::Consultants | EntryMethod::PutCopyIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
+            EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::PutNamedIntoPlay | EntryMethod::Consultants | EntryMethod::PutCopyIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
         };
         let primary = definition.primary_type;
         let character = b.and_then(|b| b.character.as_ref());
