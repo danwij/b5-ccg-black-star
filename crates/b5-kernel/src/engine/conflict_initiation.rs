@@ -252,9 +252,6 @@ impl Engine {
         if status == "initiated" && sibling_parent.is_none() && war {
             return Err(EngineError::unsupported_named("addConflict: an initiated war", text(partial, "behaviorId").unwrap_or("none")));
         }
-        if self.state.unexpected_declaration.is_some() {
-            return unsupported("addConflict: Unexpected Activity");
-        }
         let behavior_id = text(partial, "behaviorId")
             .ok_or(EngineError::Unsupported("addConflict: a conflict without a behavior"))?
             .to_owned();
@@ -426,7 +423,27 @@ impl Engine {
         }) {
             duty.conflict_id = Some(conflict.id.clone());
         }
+        let unexpected = self.state.unexpected_declaration.clone().filter(|permission| {
+            permission.actor == conflict.initiator_seat
+                && conflict.card_instance_id.as_deref() == Some(permission.card_id.as_str())
+        });
         self.state.conflicts.push(conflict);
+        if let Some(permission) = unexpected {
+            if self.state.instances.contains_key(&permission.source_id) {
+                let play_id = self.state.event_plays.iter().rev()
+                    .find(|play| play.source_instance_id.as_deref() == Some(permission.source_id.as_str()) && !play.reversed)
+                    .map(|play| play.id.clone());
+                let record = json!({
+                    "kind": "conflictGeneration", "seatId": permission.actor, "amount": 1, "effectTurn": self.state.turn,
+                    "generatedConflicts": [{
+                        "id": id, "cardId": permission.card_id,
+                        "generation": self.instance(&permission.card_id)?.entry_generation,
+                    }],
+                });
+                self.assembly_receipt(play_id.as_deref(), |engine| engine.record_benefit(record))?;
+            }
+            self.state.unexpected_declaration = None;
+        }
         // ts: `if (conflict.status === "initiated")`: siblings and the initiated (generated) conflicts
         // admitted above.
         if sibling_parent.is_some() || status == "initiated" {

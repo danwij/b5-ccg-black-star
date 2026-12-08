@@ -17,7 +17,7 @@ use crate::model::{
     HiddenAgentSchedule, HiddenAgentScheduleStack,
     AftermathBehaviorConflictControl, AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ConflictStateStatus,
     ContinuityCardPolicy, FactionStateFirstFreeDrawDeclaration, JsNumber, OngoingCardPolicy, PhaseName,
-    PendingChoice, ProlongedTalksStage, TurnRuleKind, ZoneName,
+    PendingChoice, ProlongedTalksStage, TurnRuleKind, UnexpectedDeclaration, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -1606,9 +1606,9 @@ impl Engine {
 
 
     // ts: Engine.offerUnexpectedActivity
-    /// Only a live Unexpected Activity grant for this seat offers anything; that is not
-    /// translated yet.
-    pub(crate) fn offer_unexpected_activity(&self, actor: &str) -> EngineResult<bool> {
+    /// The holder of an Unexpected Activity grant may play a conflict from hand for this seat;
+    /// whether one was played.
+    pub(crate) fn offer_unexpected_activity(&mut self, actor: &str) -> EngineResult<bool> {
         if self.state.phase != PhaseName::Conflict || self.state.unexpected_declaration.is_some() {
             return Ok(false);
         }
@@ -1633,16 +1633,71 @@ impl Engine {
         if already {
             return Ok(false);
         }
-        let live = self.state.unexpected_activities.iter().flatten().any(|grant| {
-            grant.target == actor
-                && grant.turn == turn
-                && grant.used != Some(true)
-                && grant.canceled != Some(true)
-                && self.state.instances.contains_key(&grant.source_id)
-                && active_factions(&self.state).any(|seat| seat.seat_id == grant.actor)
-        });
-        if live {
-            return unsupported("offerUnexpectedActivity");
+        for index in 0..self.state.unexpected_activities.as_ref().map_or(0, Vec::len) {
+            let Some(grant) = self.state.unexpected_activities.as_ref().and_then(|list| list.get(index)).cloned() else {
+                continue;
+            };
+            if grant.target != actor
+                || grant.turn != turn
+                || grant.used == Some(true)
+                || grant.canceled == Some(true)
+                || !self.state.instances.contains_key(&grant.source_id)
+                || !active_factions(&self.state).any(|seat| seat.seat_id == grant.actor)
+            {
+                continue;
+            }
+            let mut options = vec![json!({"id": "decline", "label": "Do not play a conflict for this player"})];
+            let mut entries = Vec::new();
+            for card in self.hand(&grant.actor)? {
+                let definition = self.def(card)?;
+                if definition.primary_type == CardType::Conflict
+                    && self.behavior(card)?.is_some_and(|behavior| behavior.conflict.is_some())
+                {
+                    options.push(json!({
+                        "id": card.id, "label": format!("Play {} for {}", definition.name, self.name(actor)),
+                    }));
+                    entries.push((card.id.clone(), card.entry_generation));
+                }
+            }
+            let parts = vec![json!(grant.id), json!(actor), json!(turn), json!(entries)];
+            let Some(selected) = self.continuity_rule_decision(
+                &grant.actor, &grant.source_id, "unexpected-activity", parts, options, true,
+            )? else {
+                return Ok(false);
+            };
+            if let Some(live) = self.state.unexpected_activities.as_mut().and_then(|list| list.get_mut(index)) {
+                live.used = Some(true);
+            }
+            if selected == "decline" {
+                continue;
+            }
+            if !entries.iter().any(|(id, _)| *id == selected) {
+                return Err(EngineError::Rejected("Choose a current conflict card from your own hand.".to_owned()));
+            }
+            let card = self.instance(&selected)?;
+            let key = card.secret_key.clone();
+            let name = self.def(card)?.name.clone();
+            self.state.unexpected_declaration = Some(UnexpectedDeclaration {
+                actor: actor.to_owned(),
+                owner: grant.actor.clone(),
+                card_id: selected.clone(),
+                generation: card.entry_generation,
+                key: key.clone(),
+                source_id: grant.source_id.clone(),
+                grant_id: grant.id.clone(),
+                turn,
+            });
+            let open = self.open_conflict_declarations();
+            if !self.card_conflict_offer_legal(actor, self.instance(&selected)?, false, open)? {
+                return Err(EngineError::Rejected(
+                    "The selected conflict cannot validly be initiated by that player.".to_owned(),
+                ));
+            }
+            self.instance_mut(&selected)?.revealed_hand_key = Some(key);
+            let summary = format!("{} plays {name} for {} using Unexpected Activity.", self.name(&grant.actor), self.name(actor));
+            self.log("public", &summary, None)?;
+            self.resolve_declare(actor, &format!("declare:{selected}"))?;
+            return Ok(true);
         }
         Ok(false)
     }

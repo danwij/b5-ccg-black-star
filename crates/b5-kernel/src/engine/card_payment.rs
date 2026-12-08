@@ -12,14 +12,6 @@ use super::sponsor_sources::RotationPurpose;
 use crate::model::{CardInstance, CardType, ZoneName};
 use serde_json::json;
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
 }
@@ -33,17 +25,10 @@ impl Engine {
         instance_id: &str,
     ) -> EngineResult<&CardInstance> {
         if let Some(card) = self.state.instances.get(instance_id)
-            && self.discard_event_permission_legal(actor, card)?
+            && (self.discard_event_permission_legal(actor, card)? || self.unexpected_hand_permission(actor, card)?)
         {
             return Ok(card);
         }
-        guard(
-            self.state
-                .unexpected_declaration
-                .as_ref()
-                .is_some_and(|permission| permission.card_id == instance_id),
-            "unexpectedHandPermission",
-        )?;
         match self.state.instances.get(instance_id) {
             Some(card) if self.zone_seat(card) == actor && card.zone == ZoneName::Hand => Ok(card),
             _ => rejected("That card is not in your hand."),
