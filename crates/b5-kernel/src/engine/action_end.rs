@@ -908,18 +908,36 @@ impl Engine {
         Ok(())
     }
 
-    /// The Draw cleanup: delayed discards and neutralized supporting cards. A random discard is
-    /// not translated.
+    /// The Draw cleanup: random discards, delayed discards and neutralized supporting cards.
     fn draw_cleanup(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
-        self.refuse_in_play("searchReactionFinishDrawStart: random discards", |card, behavior| {
-            card.zone != ZoneName::InnerCircle
-                && card.draw_penalty_turn.map(|due| due.0) != Some(turn as f64)
-                && behavior.character.as_ref().is_some_and(|c| {
-                    c.random_discard_at_draw_unless_inner_circle == Some(true)
-                })
-        })?;
         let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in &ids {
+            let source = self.instance(id)?;
+            if !self.in_play(source) || source.zone == ZoneName::InnerCircle || self.host_text_blanked(source)?
+                || !self.behavior(source)?.as_deref().and_then(|behavior| behavior.character.as_ref())
+                    .is_some_and(|c| c.random_discard_at_draw_unless_inner_circle == Some(true))
+                || source.draw_penalty_turn.map(|due| due.0) == Some(turn as f64)
+            {
+                continue;
+            }
+            let (seat, generation) = (source.controller_seat.clone(), source.entry_generation);
+            self.instance_mut(id)?.draw_penalty_turn = Some(JsNumber(turn as f64));
+            let hand: Vec<String> = self.hand(&seat)?.into_iter().map(|card| card.id.clone()).collect();
+            if hand.is_empty() {
+                continue;
+            }
+            let label = format!("draw-penalty:{id}:{generation}:{turn}");
+            let shuffled = super::random::random_shuffle(&mut self.state, hand, &label)?;
+            let selected = shuffled.first().ok_or(EngineError::Invariant("a random discard"))?.clone();
+            self.move_zone(&selected, ZoneName::Discard)?;
+            self.instance_mut(&selected)?.face_down = false;
+            let text = format!(
+                "{} randomly discards {} for {}.",
+                self.name(&seat), self.def(self.instance(&selected)?)?.name, self.def(self.instance(id)?)?.name,
+            );
+            self.log("public", &text, None)?;
+        }
         for id in ids {
             let card = self
                 .state
