@@ -5637,12 +5637,7 @@ impl Engine {
                 return self.boost_highest_abilities(actor, card_id, target);
             }
             EventBehaviorDamageEvent::JunkFood => {
-                let card = self.instance(target)?;
-                guard(
-                    self.is_species_member(card, "Pak'ma'ra")?,
-                    "isSpeciesMember",
-                )?;
-                1.0
+                if self.is_species_member(self.instance(target)?, "Pak'ma'ra")? { 2.0 } else { 1.0 }
             }
             EventBehaviorDamageEvent::ChosenOnes => {
                 let payer = payer.ok_or(EngineError::Unsupported("applyDamageEvent: no payer"))?;

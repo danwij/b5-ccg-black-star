@@ -1611,14 +1611,15 @@ impl Engine {
             };
             if slot.as_deref() == Some(retarget.after.as_str()) {
                 *slot = Some(retarget.before.clone());
-                let before_generation = retarget.before_generation.map(|generation| generation.0 as i64);
+                let before_generation = retarget.before_generation
+                    .map(|generation| super::helpers::safe_integer(generation.0, "a retarget generation")).transpose()?;
                 if retarget.key == Key::TargetCardId {
                     conflict.target_card_generation = before_generation;
                 }
                 if retarget.key == Key::TargetLocationId {
                     conflict.target_location_generation = before_generation;
                 }
-                conflict.control_revision = Some(((retarget.revision.0 - 1.0).max(0.0)) as i64);
+                conflict.control_revision = Some(super::helpers::safe_integer((retarget.revision.0 - 1.0).max(0.0), "a control revision")?);
             }
         }
         Ok(true)
