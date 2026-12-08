@@ -199,7 +199,9 @@ impl Engine {
         let state = &self.state;
         let mut effect_kind = None;
         for effect in state.participation_effects.iter().flatten() {
-            if effect.turn == state.turn && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect) {
+            if effect.turn == state.turn && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect)
+                && effect.kind != ParticipationEffectKind::BanAbility
+            {
                 effect_kind = Some(super::sponsor_costs::js_name(&effect.kind).unwrap_or_default());
                 break;
             }
@@ -1764,7 +1766,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if self.participation_ability_banned()? {
+        self.participation_effects_guard()?;
+        if self.participation_ability_banned(card, conflict, source, effective, true) {
             return Ok(false);
         }
         let Some(restriction) = character
@@ -1780,9 +1783,8 @@ impl Engine {
         )
     }
 
-    /// `participationAbilityBanned`: bans are participation effects, which the scope guard
-    /// refuses, so a scoped state bans nothing.
-    pub(crate) fn participation_ability_banned(&self) -> EngineResult<bool> {
+    /// The participation effects whose reads are not translated yet.
+    pub(crate) fn participation_effects_guard(&self) -> EngineResult<()> {
         let turn = self.state.turn;
         guard(
             self.state
@@ -1791,10 +1793,34 @@ impl Engine {
                 .flatten()
                 .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)
                     && !sourceless_entry_ban(effect)
-                    && effect.kind != ParticipationEffectKind::ResolutionPsi),
+                    && effect.kind != ParticipationEffectKind::ResolutionPsi
+                    && effect.kind != ParticipationEffectKind::BanAbility),
             "participation: participation effects",
-        )?;
-        Ok(false)
+        )
+    }
+
+    // ts: Engine.activeParticipationEffects
+    /// Engine methods run with no effect recipient, so every source is in scope.
+    pub(crate) fn active_participation_effects(&self) -> impl Iterator<Item = &crate::model::ParticipationEffect> {
+        self.state.participation_effects.iter().flatten()
+            .filter(|effect| effect.turn == self.state.turn && action_active(&self.state, effect.action_id.as_deref()))
+    }
+
+    // ts: Engine.participationAbilityBanned
+    pub(crate) fn participation_ability_banned(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        source: AbilityName,
+        effective: AbilityName,
+        prospective: bool,
+    ) -> bool {
+        self.active_participation_effects().any(|effect| {
+            effect.kind == ParticipationEffectKind::BanAbility
+                && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                && (effect.active == Some(true) || prospective && effect.source_seat == card.controller_seat)
+                && (effect.ability == Some(source) || effect.ability == Some(effective))
+        })
     }
 
     // ts: Engine.participationAbility

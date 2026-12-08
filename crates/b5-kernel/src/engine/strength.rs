@@ -41,13 +41,6 @@ fn treachery_support_effect(effect: &crate::model::ParticipationEffect) -> bool 
         && effect.ability.is_none() && effect.trigger_action_id.is_none() && effect.consumed.is_none()
 }
 
-fn matching_sourceless_psi_ban(effect: &crate::model::ParticipationEffect) -> bool {
-    effect.kind == crate::model::ParticipationEffectKind::BanAbility
-        && effect.ability == Some(AbilityName::Psi)
-        && effect.source_id.is_none()
-        && effect.action_id.is_none()
-}
-
 fn filled<T>(list: &Option<Vec<T>>) -> bool {
     list.as_ref().is_some_and(|entries| !entries.is_empty())
 }
@@ -128,7 +121,7 @@ impl Engine {
                     && !self.milashi_participation_effect(effect)
                     && !super::participation::sourceless_entry_ban(effect)
                     && !treachery_support_effect(effect)
-                    && !matching_sourceless_psi_ban(effect)),
+                    && effect.kind != crate::model::ParticipationEffectKind::BanAbility),
             "conflictStrength: participation effects",
         )?;
         guard(
@@ -707,14 +700,7 @@ impl Engine {
         }
         let source = if substitute_psi { AbilityName::Psi } else { commitment.source_ability };
         let as_ability = if substitute_psi { AbilityName::Psi } else { commitment.as_ability };
-        if (source == AbilityName::Psi || as_ability == AbilityName::Psi)
-            && self.state.participation_effects.iter().flatten().any(|effect| {
-                matching_sourceless_psi_ban(effect)
-                    && effect.turn == self.state.turn
-                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
-                    && effect.active == Some(true)
-            })
-        {
+        if self.participation_ability_banned(card, conflict, source, as_ability, false) {
             return Ok(0.0);
         }
         let mut value = self.reader().current_ability(card, &definition, source)?;
