@@ -1404,7 +1404,7 @@ impl Engine {
     }
 
     // ts: Engine.sanctityActions
-    fn sanctity_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
+    pub(super) fn sanctity_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
         let mut options = Vec::new();
         if self.payment_spendable(faction(&self.state, actor)?)? < 1.0 {
             return Ok(options);

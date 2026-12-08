@@ -102,7 +102,7 @@ impl Engine {
     }
 
     // ts: Engine.continuityPromotionTargets
-    fn continuity_promotion_targets(&self, actor: &str, conflict: &ConflictState) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn continuity_promotion_targets(&self, actor: &str, conflict: &ConflictState) -> EngineResult<Vec<&CardInstance>> {
         let mut cards: Vec<&CardInstance> = Vec::new();
         for entry in self.resolution_participant_entries(conflict) {
             let card = self.instance(&entry.instance_id)?;

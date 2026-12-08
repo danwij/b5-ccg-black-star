@@ -3356,7 +3356,8 @@ impl Run<'_> {
             }
             // Records the probe reads whole: a `$ref` to a named binding (possibly outside the state) passes
             // the record itself, as TypeScript does, not its ID.
-            if [("participationTextAllows", 1), ("participationTextAllowsUncached", 1), ("attackPacketAmount", 0), ("damageProtectionOptions", 0)]
+            if [("participationTextAllows", 1), ("participationTextAllowsUncached", 1), ("attackPacketAmount", 0), ("damageProtectionOptions", 0),
+                ("applyDamageContingency", 0), ("applyDamageContingency", 1)]
                 .contains(&(method.as_str(), index))
                 && let Some(path) = arg.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with('$'))
             {
@@ -3431,6 +3432,12 @@ impl Run<'_> {
                             });
                         if let Some((name, after)) = scored {
                             self.bindings.insert(name, after);
+                        }
+                        // TypeScript changes the bound damage proposal it is handed; the probe answers with it.
+                        if method == "applyDamageContingency"
+                            && let Some(name) = step.pointer("/args/1/$ref").and_then(Value::as_str).and_then(|path| path.strip_prefix('$'))
+                        {
+                            self.bindings.insert(name.to_owned(), result.clone());
                         }
                         let slot = self.slot_mut()?;
                         slot.state = state;
