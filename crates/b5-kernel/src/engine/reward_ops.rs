@@ -605,7 +605,7 @@ impl Engine {
             return Ok(());
         }
         let before = self.instance(id)?.normal_damage;
-        self.add_direct_damage(id, amount)?;
+        self.add_damage_from(Some(source_id), id, amount)?;
         let card = self.instance(id)?;
         let record = json!({
             "kind": "damage",
@@ -644,7 +644,7 @@ impl Engine {
         }
         for id in fleets {
             self.damage_recipient_reached(actor, source_id, targets, &id)?;
-            self.add_direct_damage(&id, amount)?;
+            self.add_damage_from(Some(source_id), &id, amount)?;
             self.check_neutralization(&id)?;
         }
         Ok(())
@@ -743,7 +743,10 @@ impl Engine {
     // ts: Engine.addSevereDamage, after the caller validates effect applicability.
     pub(super) fn add_scoped_severe_damage(&mut self, source_id: &str, id: &str, amount: f64) -> EngineResult<()> {
         if !super::blanking::unstuck_placeholder(Some(self.instance(id)?)) && amount > 0.0 {
-            self.command_damage_protection_guard(id, amount, crate::model::SevereOrNormal::Severe)?;
+            let amount = self.protect_command_damage(Some(source_id), id, amount, crate::model::SevereOrNormal::Severe)?;
+            if amount <= 0.0 {
+                return Ok(());
+            }
             self.sanctuary_guard(id)?;
             self.note_draw_damage(id)?;
             let amount = safe_integer(amount, "addSevereDamage")?;

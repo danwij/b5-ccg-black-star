@@ -199,7 +199,6 @@ impl Engine {
         };
         // The ordinary non-neutralizing rotation does not need damage-source-aware followups.
         if stim_damage > 0.0 {
-            self.command_damage_protection_guard(id, stim_damage, crate::model::SevereOrNormal::Normal)?;
             self.sanctuary_guard(id)?;
             guard(!character || card.neutralized || card.medical_treatment.is_some()
                 || card.normal_damage as f64 + stim_damage >= self.neutralization_threshold(card)?,
@@ -226,7 +225,20 @@ impl Engine {
         }
         if stim_damage > 0.0 {
             // Damage is part of paying to rotate, so it has no event-benefit receipt.
-            self.add_direct_damage(id, stim_damage)?;
+            let mut refs = Vec::new();
+            for source in &stim_sources {
+                refs.push(crate::model::IdGeneration {
+                    id: source.clone(), generation: self.instance(source)?.entry_generation,
+                });
+            }
+            let single = match stim_sources.as_slice() {
+                [source] => Some(source.as_str()),
+                [] | [_, _, ..] => None,
+            };
+            let previous = self.context.damage_source_refs.replace(refs);
+            let damaged = self.add_damage_from(single, id, stim_damage);
+            self.context.damage_source_refs = previous;
+            damaged?;
             self.check_neutralization(id)?;
         }
         self.apply_doom_rotation_damage(id)?;

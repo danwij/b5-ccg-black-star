@@ -329,7 +329,7 @@ impl Engine {
         damage.retain(|entry| entry.turn.0 > turn_number);
         self.state.delayed_character_damage = Some(damage);
         for id in due {
-            self.add_direct_damage(&id, 2.0)?;
+            self.add_damage_from(Some(&id), &id, 2.0)?;
             self.check_neutralization(&id)?;
         }
         if let Some(penalties) = self.state.character_penalties.as_mut() {

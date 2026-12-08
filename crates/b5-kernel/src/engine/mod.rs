@@ -44,6 +44,7 @@ mod card_target_ops;
 mod casualty_aftermath;
 mod casualty_probes;
 mod command;
+mod command_damage;
 pub mod content;
 mod continuity;
 mod consumed_by_shadows;
@@ -299,6 +300,14 @@ pub(crate) struct CommandContext {
     /// ts: Engine.discardAnswerCursor: the replayed discard orders used so far.
     pub(crate) discard_answer_cursor: usize,
     pub(crate) guard_answer_cursor: usize,
+    /// ts: Engine.damageAnswerCursor: the replayed damage protections used so far.
+    pub(crate) damage_answer_cursor: usize,
+    /// ts: Engine.damagePacketSerial: the protectable damage packets seen in this command.
+    pub(crate) damage_packet_serial: i64,
+    /// ts: Engine.damageSourceRefs: the cards that deal the current damage together.
+    pub(crate) damage_source_refs: Option<Vec<crate::model::IdGeneration>>,
+    /// ts: Engine.bypassDamageProtection: redirected damage offers no further protection.
+    pub(crate) bypass_damage_protection: bool,
     /// ts: Engine.discardBatchSerial: the multi-card discard batches seen in this command.
     pub(crate) discard_batch_serial: i64,
     /// ts: Engine.eventPaymentSource: the event whose influence is being paid.

@@ -62,18 +62,18 @@ struct Attack {
 }
 
 #[derive(Debug, Clone)]
-struct DamageContingencyOption {
-    id: String,
-    source_id: String,
-    recipient_id: String,
-    source_generation: i64,
-    recipient_generation: i64,
+pub(super) struct DamageContingencyOption {
+    pub(super) id: String,
+    pub(super) source_id: String,
+    pub(super) recipient_id: String,
+    pub(super) source_generation: i64,
+    pub(super) recipient_generation: i64,
     /// The card rotated as the protection's cost (`rotate`).
-    rotate_id: String,
+    pub(super) rotate_id: String,
     mandatory: bool,
     no_rotation: bool,
     /// A damage-response contingency rather than a protector.
-    contingency: bool,
+    pub(super) contingency: bool,
 }
 
 impl Attack {
@@ -2073,71 +2073,30 @@ impl Engine {
         self.continue_attack_damage_batch(attack, next)
     }
 
-    /// `damageProtectionOptions` besides the Direct Link branch and the allocations, which are not
-    /// translated: nothing else that could offer one may be present for a packet that would deal
-    /// damage.
-    fn damage_protection_guard(&self, proposal: &DamageProposal) -> EngineResult<()> {
+    /// Dividing damage between several recipients is not translated: a grant that could divide
+    /// this packet stops it.
+    pub(super) fn damage_allocation_guard(&self, proposal: &DamageProposal) -> EngineResult<()> {
         let Some(recipient) = self.state.instances.get(&proposal.recipient_id) else {
             return Ok(());
         };
-        let source = proposal
-            .source_id
-            .as_deref()
-            .and_then(|id| self.state.instances.get(id));
+        let source = proposal.source_id.as_deref().and_then(|id| self.state.instances.get(id));
         if recipient.entry_generation != proposal.recipient_generation
             || !self.in_play(recipient)
             || (recipient.neutralized && proposal.kind == SevereOrNormal::Normal)
             || proposal.amount <= 0
+            || self.attack_packet_amount(Packet::of(proposal), recipient, source)? <= 0.0
         {
             return Ok(());
         }
-        if self.ignores_attack_damage_reductions(recipient)? {
-            return Ok(());
-        }
-        if self.attack_packet_amount(Packet::of(proposal), recipient, source)? <= 0.0 {
-            return Ok(());
-        }
-        // Direct Link is built below. Other damage-response contingencies still need the complete
-        // TypeScript option builder before this packet can safely continue.
-        for card in self.state.instances.values() {
-            if !card.face_down
-                || proposal.declined_seats.contains(&card.controller_seat)
-            {
-                continue;
-            }
-            let behavior = self.behavior(card)?;
-            let Some(response) = behavior.as_ref()
-                .and_then(|behavior| behavior.contingency.as_ref())
-                .and_then(|contingency| contingency.damage_response)
-            else {
-                continue;
-            };
-            if response != ContingencyBehaviorDamageResponse::DirectLink
-                && self.contingency_host_live(card).is_some()
-                && !self.host_text_blanked(card)?
-                && self.reveal_affordable(card)?
-                && !proposal.revealed_contingencies.as_ref().is_some_and(|revealed| {
-                    revealed.contains(&card.definition_id)
-                })
-            {
-                return unsupported("damageContingencyOptions: a non-Direct Link response");
-            }
-        }
         guard(
-            self.state
-                .tactics_three
-                .as_ref()
-                .is_some_and(|t| !t.is_empty()),
+            self.state.tactics_three.as_ref().is_some_and(|t| !t.is_empty()),
             "tacticsThreeAllocate",
         )?;
-        guard(
-            self.state.gestalts.as_ref().is_some_and(|g| !g.is_empty()),
-            "promptGestalt",
-        )
+        guard(self.state.gestalts.as_ref().is_some_and(|g| !g.is_empty()), "promptGestalt")
     }
 
     // ts: Engine.damageProtectionOptions
-    fn damage_protection_options(&self, proposal: &DamageProposal) -> EngineResult<Vec<DamageContingencyOption>> {
+    pub(super) fn damage_protection_options(&self, proposal: &DamageProposal) -> EngineResult<Vec<DamageContingencyOption>> {
         use crate::model::DamageProtectionSpec;
         let Some(recipient) = self.state.instances.get(&proposal.recipient_id) else { return Ok(Vec::new()) };
         let opponent = proposal.source_id.as_deref().and_then(|id| self.state.instances.get(id));
@@ -2153,7 +2112,8 @@ impl Engine {
         if attack && self.ignores_attack_damage_reductions(recipient)? {
             return Ok(Vec::new());
         }
-        if self.attack_packet_amount(Packet::of(proposal), recipient, opponent)? <= 0.0 {
+        let pending = self.attack_packet_amount(Packet::of(proposal), recipient, opponent)?;
+        if pending <= 0.0 {
             return Ok(Vec::new());
         }
         let rotations: Vec<crate::model::AttackDamageBatchRotations> = self.state.attack_damage_batch.as_ref()
@@ -2252,15 +2212,17 @@ impl Engine {
                 DamageProtectionSpec::RedirectToSelf(_) | DamageProtectionSpec::RedirectToLedFleet(_) => {}
             }
         }
-        result.extend(self.damage_contingency_options(proposal)?);
+        result.extend(self.damage_contingency_options(proposal, recipient, opponent, pending)?);
         Ok(result)
     }
 
     // ts: Engine.damageProtectionLabel
-    fn damage_protection_label(&self, option: &DamageContingencyOption) -> EngineResult<String> {
+    pub(super) fn damage_protection_label(&self, option: &DamageContingencyOption) -> EngineResult<String> {
         let source = self.def(self.instance(&option.source_id)?)?.name.clone();
         let recipient = self.def(self.instance(&option.recipient_id)?)?.name.clone();
-        Ok(if option.contingency {
+        Ok(if option.contingency && self.contingency_prevents_damage(&option.source_id)? {
+            format!("Reveal {source}: prevent the damage")
+        } else if option.contingency {
             format!("Reveal {source}: {recipient} takes the damage")
         } else if option.mandatory {
             format!("{recipient} takes the damage")
@@ -2273,82 +2235,139 @@ impl Engine {
         })
     }
 
+    // ts: Engine.damageContingencyOptions
     fn damage_contingency_options(
-        &self,
-        proposal: &DamageProposal,
+        &self, proposal: &DamageProposal, victim: &CardInstance, attacker: Option<&CardInstance>, pending: f64,
     ) -> EngineResult<Vec<DamageContingencyOption>> {
-        let Some(victim) = self.state.instances.get(&proposal.recipient_id) else {
-            return Ok(Vec::new());
-        };
-        if proposal.allocated_amount.is_some()
-            || victim.entry_generation != proposal.recipient_generation
-            || !self.in_play(victim)
-            || (victim.neutralized && proposal.kind == SevereOrNormal::Normal)
-            || proposal.amount <= 0
-        {
-            return Ok(Vec::new());
-        }
-        let source = proposal.source_id.as_deref().and_then(|id| self.state.instances.get(id));
-        if proposal.source_id.is_some()
-            && source.is_none_or(|source| Some(source.entry_generation) != proposal.source_generation)
-        {
-            return Ok(Vec::new());
-        }
+        use ContingencyBehaviorDamageResponse as Response;
+        use crate::model::{ActionGrantKind, MarkName};
         let mut options = Vec::new();
-        for contingency in self.state.instances.values() {
-            let behavior = self.behavior(contingency)?;
-            let Some(response) = behavior.as_ref()
-                .and_then(|behavior| behavior.contingency.as_ref())
-                .and_then(|spec| spec.damage_response)
-            else {
+        let attacked = proposal.attack == Some(true) && proposal.was_attacked && !proposal.redirected;
+        for source in self.state.instances.values() {
+            let response = self.behavior(source)?
+                .and_then(|behavior| behavior.contingency.as_ref().and_then(|spec| spec.damage_response));
+            let (Some(response), Some(host)) = (response, self.contingency_host_live(source)) else {
                 continue;
             };
-            if response != ContingencyBehaviorDamageResponse::DirectLink
-                || !contingency.face_down
-                || !self.in_play(contingency)
-                || self.host_text_blanked(contingency)?
-                || proposal.declined_seats.contains(&contingency.controller_seat)
-                || proposal.revealed_contingencies.as_ref().is_some_and(|revealed| {
-                    revealed.contains(&contingency.definition_id)
-                })
-                || !self.reveal_affordable(contingency)?
+            let seat = source.controller_seat.as_str();
+            if !source.face_down
+                || proposal.declined_seats.iter().any(|declined| declined == seat)
+                || proposal.revealed_contingencies.as_ref()
+                    .is_some_and(|revealed| revealed.contains(&source.definition_id))
+                || self.host_text_blanked(source)?
+                || !self.reveal_affordable(source)?
             {
                 continue;
             }
-            let Some(host) = self.contingency_host_live(contingency) else {
-                continue;
-            };
-            if host.id != victim.id {
-                continue;
-            }
-            for recipient in controlled(&self.state.instances, &contingency.controller_seat) {
-                if recipient.id == victim.id
-                    || !self.in_play(recipient)
-                    || recipient.neutralized
-                    || !self.is_teep(recipient)?
-                {
-                    continue;
+            let mut recipients = Vec::new();
+            match response {
+                Response::DirectLink if host.id == victim.id => {
+                    for recipient in controlled(&self.state.instances, seat) {
+                        if recipient.id != victim.id && self.in_play(recipient) && !recipient.neutralized
+                            && self.is_teep(recipient)?
+                        {
+                            recipients.push(recipient);
+                        }
+                    }
                 }
+                Response::PurpleFiles if host.id == victim.id => {
+                    if proposal.kind == SevereOrNormal::Normal
+                        && !victim.neutralized
+                        && victim.ignore_normal_damage_until_eot != Some(true)
+                        && self.reader().action_grant_amount(victim, ActionGrantKind::IgnoreDamage, None)? <= 0
+                        && victim.normal_damage as f64 + pending
+                            >= crate::model::js::max(1.0, self.neutralization_threshold(victim)?)
+                    {
+                        recipients.push(victim);
+                    }
+                }
+                Response::Screened if host.id == victim.id && attacked => {
+                    for recipient in controlled(&self.state.instances, seat) {
+                        if recipient.id != victim.id && self.in_play(recipient) && !recipient.rotated
+                            && !recipient.neutralized && self.def(recipient)?.primary_type == CardType::Fleet
+                        {
+                            recipients.push(recipient);
+                        }
+                    }
+                }
+                Response::RangerOne => {
+                    if host.id != victim.id && !host.rotated && !host.neutralized
+                        && self.effective_bold_traits(victim)?.iter()
+                            .any(|text| contains_word_ignore_ascii_case(text, "Ranger One"))
+                    {
+                        recipients.push(host);
+                    }
+                }
+                Response::FirstOne if attacked && victim.controller_seat == seat => {
+                    let owner = faction(&self.state, seat)?;
+                    if let Some(attacker) = attacker
+                        && self.faction_mark_total(owner, MarkName::Shadow)? == 0.0
+                        && self.faction_mark_total(owner, MarkName::Vorlon)? == 0.0
+                    {
+                        let definition = self.def(attacker)?;
+                        let elder_fleet = definition.primary_type == CardType::Fleet
+                            && self.reader().effective_loyalties(attacker, &definition)?.iter().flatten()
+                                .any(|race| race == "Shadow" || race == "Vorlon");
+                        if elder_fleet
+                            || self.mark_total(attacker, MarkName::Shadow)? > 0.0
+                            || self.mark_total(attacker, MarkName::Vorlon)? > 0.0
+                        {
+                            recipients.push(victim);
+                        }
+                    }
+                }
+                Response::DirectLink | Response::PurpleFiles | Response::Screened | Response::FirstOne => {}
+            }
+            for recipient in recipients {
                 options.push(DamageContingencyOption {
-                    id: format!("reveal:{}|{}", contingency.id, recipient.id),
-                    source_id: contingency.id.clone(),
+                    id: format!("reveal:{}|{}", source.id, recipient.id),
+                    source_id: source.id.clone(),
                     recipient_id: recipient.id.clone(),
-                    source_generation: contingency.entry_generation,
+                    source_generation: source.entry_generation,
                     recipient_generation: recipient.entry_generation,
-                    rotate_id: contingency.id.clone(),
+                    rotate_id: source.id.clone(),
                     mandatory: false,
                     no_rotation: true,
                     contingency: true,
                 });
             }
         }
-        if options.is_empty()
-            || (proposal.attack == Some(true) && self.ignores_attack_damage_reductions(victim)?)
-            || self.attack_packet_amount(Packet::of(proposal), victim, source)? <= 0.0
-        {
-            return Ok(Vec::new());
-        }
         Ok(options)
+    }
+
+    /// Whether the contingency prevents the damage instead of moving it.
+    fn contingency_prevents_damage(&self, source_id: &str) -> EngineResult<bool> {
+        Ok(self.behavior(self.instance(source_id)?)?.is_some_and(|behavior| {
+            matches!(
+                behavior.contingency.as_ref().and_then(|spec| spec.damage_response),
+                Some(ContingencyBehaviorDamageResponse::PurpleFiles | ContingencyBehaviorDamageResponse::FirstOne)
+            )
+        }))
+    }
+
+    // ts: Engine.applyDamageContingency
+    pub(super) fn apply_damage_contingency(
+        &mut self, option: &DamageContingencyOption, proposal: &mut DamageProposal,
+    ) -> EngineResult<()> {
+        let source = self.instance(&option.source_id)?;
+        let (definition_id, seat) = (source.definition_id.clone(), source.controller_seat.clone());
+        let name = self.def(source)?.name.clone();
+        let prevents = self.contingency_prevents_damage(&option.source_id)?;
+        proposal.revealed_contingencies.get_or_insert_with(Vec::new).push(definition_id);
+        proposal.used_protections.push(format!("{}:{}", option.source_id, option.source_generation));
+        self.agenda_round_reveal(&option.source_id, &seat)?;
+        self.instance_mut(&option.source_id)?.face_down = false;
+        self.remove_instance(&option.source_id, ZoneName::Discard)?;
+        self.instance_mut(&option.source_id)?.attached_to = None;
+        self.log("public", &format!("{} reveals {name}.", self.name(&seat)), None)?;
+        if prevents {
+            proposal.amount = 0;
+        } else {
+            proposal.recipient_id = option.recipient_id.clone();
+            proposal.recipient_generation = option.recipient_generation;
+            proposal.redirected = true;
+        }
+        Ok(())
     }
 
     fn prompt_damage_contingency(
@@ -2425,7 +2444,7 @@ impl Engine {
         while index < batch.proposals.len() {
             let proposal = batch.proposals.get(index)
                 .ok_or(EngineError::Invariant("The current attack damage proposal is missing."))?;
-            self.damage_protection_guard(proposal)?;
+            self.damage_allocation_guard(proposal)?;
             let options = if proposal.allocated_amount.is_some() { Vec::new() } else { self.damage_protection_options(proposal)? };
             if !options.is_empty() {
                 let chooser = self.turn_order().into_iter().find(|seat| {
@@ -2533,7 +2552,7 @@ impl Engine {
             .filter(|proposal| pending.resume.get("proposalId").and_then(Value::as_str) == Some(proposal.id.as_str()))
             .cloned()
             .ok_or(EngineError::Rejected("That damage proposal is no longer current.".to_owned()))?;
-        self.damage_protection_guard(&proposal)?;
+        self.damage_allocation_guard(&proposal)?;
         if option_id == "decline" {
             if self.damage_protection_options(&proposal)?.iter().any(|option| option.mandatory) {
                 return rejected("This damage replacement is mandatory.");
@@ -2594,40 +2613,15 @@ impl Engine {
                 AttackStage::from_record(batch.next_stage)?,
             );
         }
-        let definition_id = self.instance(&current.source_id)?.definition_id.clone();
-        let current_proposal = self.state.attack_damage_batch.as_mut()
+        let mut proposal = proposal;
+        self.apply_damage_contingency(&current, &mut proposal)?;
+        *self.state.attack_damage_batch.as_mut()
             .and_then(|batch| batch.proposals.get_mut(index))
-            .ok_or(EngineError::Invariant("The current damage proposal is missing."))?;
-        current_proposal.revealed_contingencies.get_or_insert_with(Vec::new).push(definition_id);
-        current_proposal.used_protections.push(format!("{}:{}", current.source_id, source_generation));
-
-        self.agenda_round_reveal(&current.source_id, actor)?;
-        self.instance_mut(&current.source_id)?.face_down = false;
-        self.remove_instance(&current.source_id, ZoneName::Discard)?;
-        self.instance_mut(&current.source_id)?.attached_to = None;
-        let source_name = self.def(self.instance(&current.source_id)?)?.name.clone();
-        self.log("public", &format!("{} reveals {source_name}.", self.name(actor)), None)?;
-        let current_proposal = self.state.attack_damage_batch.as_mut()
-            .and_then(|batch| batch.proposals.get_mut(index))
-            .ok_or(EngineError::Invariant("The current damage proposal is missing."))?;
-        current_proposal.recipient_id = current.recipient_id;
-        current_proposal.recipient_generation = recipient_generation;
-        current_proposal.redirected = true;
+            .ok_or(EngineError::Invariant("The current damage proposal is missing."))? = proposal;
         self.continue_attack_damage_batch(
             &Attack::parse(&batch.actor, &batch.option),
             AttackStage::from_record(batch.next_stage)?,
         )
-    }
-
-    // ts: Engine.addNormalDamage outside an attack and an effect, from no damage source
-    /// The command protection TypeScript offers first is not translated: nothing that could
-    /// offer one may be present.
-    pub(super) fn add_direct_damage(&mut self, id: &str, amount: f64) -> EngineResult<()> {
-        if amount <= 0.0 {
-            return Ok(());
-        }
-        self.command_damage_protection_guard(id, amount, SevereOrNormal::Normal)?;
-        self.add_attack_damage(id, amount)
     }
 
     // ts: Engine.applyConflictTraitParticipateDamage
@@ -2658,37 +2652,14 @@ impl Engine {
         if self.effect_application_allows(joining)?
             && self.effect_source_applies(source, card, None, &[])?
         {
-            self.add_direct_damage(joining, gate.amount.0)?;
+            let source = source.id.clone();
+            self.add_damage_from(Some(&source), joining, gate.amount.0)?;
         }
         self.check_neutralization(joining)
     }
 
-    // ts: Engine.protectCommandDamage, up to its first protection choice
-    /// TypeScript settles a command packet nobody can protect unchanged; one with a protection
-    /// option (or a sanctuary to absorb it) keeps a named stop.
-    pub(super) fn command_damage_protection_guard(&self, id: &str, amount: f64, kind: SevereOrNormal) -> EngineResult<()> {
-        if amount <= 0.0 {
-            return Ok(());
-        }
-        guard(
-            self.any_live(|b| b.aftermath.as_ref().is_some_and(|a| a.sanctuary.is_some()))?,
-            "protectCommandDamage: a sanctuary",
-        )?;
-        let card = self.instance(id)?;
-        let packet: DamageProposal = super::helpers::literal(json!({
-            "id": "command-damage-quote", "sourceId": null, "sourceGeneration": null, "sourceRefs": [],
-            "originalTargetId": card.id, "originalTargetGeneration": card.entry_generation,
-            "recipientId": card.id, "recipientGeneration": card.entry_generation,
-            "kind": kind, "amount": safe_integer(amount, "a command damage packet")?,
-            "attack": false, "wasAttacked": false, "forceHalf": false, "redirected": false, "reduction": 0,
-            "declinedSeats": [], "usedProtections": [],
-        }))?;
-        self.damage_protection_guard(&packet)?;
-        guard(!self.damage_protection_options(&packet)?.is_empty(), "protectCommandDamage: a protection choice")
-    }
-
     // ts: Engine.addNormalDamage, with the batch's protection bypass
-    fn add_attack_damage(&mut self, id: &str, amount: f64) -> EngineResult<()> {
+    pub(super) fn add_attack_damage(&mut self, id: &str, amount: f64) -> EngineResult<()> {
         guard(
             self.context.effect_application.is_some(),
             "addNormalDamage: during an effect",
@@ -3012,11 +2983,17 @@ impl Engine {
 
     // ts: Engine.damage(card, amount, false, sourceId, record)
     pub(crate) fn rotation_rule_damage(&mut self, id: &str, amount: f64, source_id: &str, record: bool) -> EngineResult<()> {
+        self.rule_damage(id, amount, Some(source_id), record)
+    }
+
+    pub(super) fn rule_damage(
+        &mut self, id: &str, amount: f64, source_id: Option<&str>, record: bool,
+    ) -> EngineResult<()> {
         if !self.effect_application_allows(id)? {
             return Ok(());
         }
         let card = self.instance(id)?;
-        if let Some(source) = self.state.instances.get(source_id)
+        if let Some(source) = source_id.and_then(|id| self.state.instances.get(id))
             && !self.effect_source_applies(source, card, None, &[])?
         {
             return Ok(());
@@ -3025,21 +3002,23 @@ impl Engine {
             return Ok(());
         }
         let before = card.normal_damage;
-        self.add_direct_damage(id, amount)?;
+        self.add_damage_from(source_id, id, amount)?;
         if !record {
-            return self.check_neutralization_from(id, Some(source_id));
+            return self.check_neutralization_from(id, source_id);
         }
         let card = self.instance(id)?;
-        let record = serde_json::json!({
+        let mut record = json!({
             "kind": "damage",
             "seatId": card.controller_seat,
             "amount": card.normal_damage - before,
-            "sourceInstanceId": source_id,
             "targetInstanceId": card.id,
             "targetEntryGeneration": card.entry_generation,
         });
+        if let (Some(source), Some(fields)) = (source_id, record.as_object_mut()) {
+            fields.insert("sourceInstanceId".to_owned(), json!(source));
+        }
         self.record_benefit(record)?;
-        self.check_neutralization_from(id, Some(source_id))
+        self.check_neutralization_from(id, source_id)
     }
 
     // ts: Engine.checkNeutralization

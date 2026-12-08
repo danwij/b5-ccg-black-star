@@ -1,9 +1,6 @@
 //! Action opportunity previews: what a seat's menu says a lead would change, measured on a
 //! redacted what-if copy of the match.
 //!
-//! Only the lead preview is translated. The activation previews and a discounted leader's
-//! recruits are reported as untranslated.
-//!
 //! The lead itself also lives here: the Action round's `lead` answer runs the same code on the
 //! match (milestone 19).
 
@@ -842,13 +839,6 @@ impl Engine {
         fleet_id: &str,
         context: &Context,
     ) -> EngineResult<Option<Value>> {
-        let discounted = self.behavior(source)?.is_some_and(|behavior| {
-            behavior
-                .character
-                .as_ref()
-                .is_some_and(|c| c.sponsor_discount_while_leading.is_some())
-        });
-        guard(discounted, "actionOpportunityPreview: a discounted leader")?;
         let preview = caught(self.measure_lead(actor, source, fleet_id, context))?;
         Ok(preview.flatten())
     }
@@ -897,7 +887,14 @@ impl Engine {
         {
             return Ok(None);
         }
-        let plan = Self::fleet_opportunity_plan(actor, fleet_id, context, &world, before_view)?;
+        let mut plan = Self::fleet_opportunity_plan(actor, fleet_id, context, &world, before_view)?;
+        let discounted = self.behavior(source)?.is_some_and(|behavior| {
+            behavior.character.as_ref().is_some_and(|c| c.sponsor_discount_while_leading.is_some())
+        });
+        if discounted && let Some(fields) = plan.as_object_mut() {
+            let recruits = recruit_costs(&initial.planning_recruitments(actor)?, &world.planning_recruitments(actor)?)?;
+            fields.insert("recruits".to_owned(), recruits);
+        }
         Ok(Some(json!({"kind":"lead","sourceRef":source.id,"before":context.before,"plans":[plan]})))
     }
 
@@ -2472,23 +2469,28 @@ impl ActivationWalk<'_> {
             "after": world.known_transfers_with_war_agenda(self.actor)?,
             "impact": impact,
         }));
-        let mut recruits = Vec::new();
-        for recruit in self.recruits {
-            let view = recruit.card.get("viewRef");
-            let mut row = Map::new();
-            row.insert("card".to_owned(), recruit.card.clone());
-            if let Some(cost) = recruit.cost {
-                row.insert("beforeCost".to_owned(), number(cost)?);
-            }
-            if let Some(cost) = next.iter().find(|r| r.card.get("viewRef") == view).and_then(|r| r.cost) {
-                row.insert("afterCost".to_owned(), number(cost)?);
-            }
-            recruits.push(Value::Object(row));
-        }
-        plan.insert("recruits".to_owned(), Value::Array(recruits));
+        plan.insert("recruits".to_owned(), recruit_costs(self.recruits, &next)?);
         self.plans.push(Value::Object(plan));
         Ok(true)
     }
+}
+
+/// What each recruit costs before and after the action.
+fn recruit_costs(before: &[super::what_if::Recruit], after: &[super::what_if::Recruit]) -> EngineResult<Value> {
+    let mut rows = Vec::new();
+    for recruit in before {
+        let view = recruit.card.get("viewRef");
+        let mut row = Map::new();
+        row.insert("card".to_owned(), recruit.card.clone());
+        if let Some(cost) = recruit.cost {
+            row.insert("beforeCost".to_owned(), number(cost)?);
+        }
+        if let Some(cost) = after.iter().find(|r| r.card.get("viewRef") == view).and_then(|r| r.cost) {
+            row.insert("afterCost".to_owned(), number(cost)?);
+        }
+        rows.push(Value::Object(row));
+    }
+    Ok(Value::Array(rows))
 }
 
 /// `String(value)` for a resume field.

@@ -1817,6 +1817,7 @@ impl Engine {
                     | "first-free-type"
                     | "damage-protection"
                     | "discard-command-order"
+                    | "damage-command-protection"
                     | "guarded-discard"
                     | "continuity-rule-choice"
                     | "ordered-discard-ready"
@@ -2120,6 +2121,10 @@ impl Engine {
         if flow == Some("continuity-rule-choice") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_continuity_rule_choice(actor, pending, option);
+        }
+        if flow == Some("damage-command-protection") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_damage_command_protection(actor, pending, option);
         }
         if flow == Some("discard-command-order") {
             let option = option_ids.first().map_or("", String::as_str);

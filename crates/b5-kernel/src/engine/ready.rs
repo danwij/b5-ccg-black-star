@@ -746,7 +746,7 @@ impl Engine {
             if self.effect_application_allows(&target)?
                 && self.effect_source_applies(self.instance(&source)?, self.instance(&target)?, None, &[])?
             {
-                self.add_direct_damage(&target, 4.0)?;
+                self.add_damage_from(Some(&source), &target, 4.0)?;
                 self.check_neutralization(&target)?;
             }
         }
