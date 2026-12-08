@@ -197,7 +197,7 @@ impl Engine {
 
     /// The state and conflict mechanisms the participation path does not translate. Each one
     /// leaves TypeScript's answer unchanged when its list is empty.
-    pub(crate) fn participation_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
+    pub(crate) fn participation_scope_guard(&self, _conflict: &ConflictState) -> EngineResult<()> {
         let state = &self.state;
         let mut effect_kind = None;
         for effect in state.participation_effects.iter().flatten() {
@@ -220,35 +220,9 @@ impl Engine {
             "participation: conflict policies",
         )?;
         guard(
-            conflict.modifiers.iter().flatten().any(|modifier| {
-                !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost
-                    | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
-                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons | ConflictModifierKind::Duel
-                    | ConflictModifierKind::Allow | ConflictModifierKind::Change)
-            }),
-            "participation: conflict modifiers",
-        )?;
-        guard(
             filled(&state.abandoned_sources),
             "participation: abandoned sources",
         )?;
-        for card in state.instances.values() {
-            if !self.in_play(card) {
-                continue;
-            }
-            let Some(behavior) = self.behavior(card)? else {
-                continue;
-            };
-            // These continuity kinds act outside participation and strength.
-            let enhancement = behavior.enhancement.as_ref().is_some_and(|e| {
-                e.continuity_policy.is_some_and(|p| !matches!(p, ContinuityCardPolicy::IsaPresident
-                        | ContinuityCardPolicy::Incarnate | ContinuityCardPolicy::MasterPlan
-                        | ContinuityCardPolicy::Government | ContinuityCardPolicy::Implants
-                        | ContinuityCardPolicy::FastTransport | ContinuityCardPolicy::Unsung
-                        | ContinuityCardPolicy::Pak | ContinuityCardPolicy::MasterManipulation))
-            });
-            guard_named(enhancement.then_some(behavior.id.as_str()), "participation: an enhancement mechanism")?;
-        }
         Ok(())
     }
 
@@ -710,10 +684,12 @@ impl Engine {
         let definition = self.def(card)?;
         if definition.primary_type == CardType::Fleet {
             for leader in leaders_for_fleet(&self.state, &card.id) {
-                guard(
-                    leader.controller_seat != card.controller_seat,
-                    "participation: a foreign fleet leader",
-                )?;
+                if leader.controller_seat != card.controller_seat
+                    && self.officer_exchange_between(&leader.controller_seat, &card.controller_seat)?
+                    && !self.participation_text_allows(leader, conflict, true)?
+                {
+                    return Ok(false);
+                }
             }
         }
         if !blanked {
@@ -1338,7 +1314,15 @@ impl Engine {
                 .active_turn_rules(TurnRuleKind::MilitaryElderFleetsOnly)
                 .is_empty()
         {
-            return Err(EngineError::Unsupported("military-elder-fleets-only"));
+            for member in &restricted {
+                let definition = self.def(member)?;
+                if definition.primary_type != CardType::Fleet
+                    || !self.reader().effective_loyalties(member, &definition)?.iter()
+                        .any(|race| matches!(race.as_deref(), Some("Shadow" | "Vorlon")))
+                {
+                    return Ok(false);
+                }
+            }
         }
         let declared = !truthy(conflict.declaration_blanked_at_reveal);
         if !ignore_race
@@ -1743,7 +1727,7 @@ impl Engine {
         effective: AbilityName,
     ) -> EngineResult<bool> {
         let generation = card.entry_generation;
-        if card.converted_card_type.is_some()
+        if card.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement)
             && (card
                 .entry_promotion_rumor
                 .as_ref()
@@ -1753,7 +1737,7 @@ impl Engine {
                     .as_ref()
                     .is_some_and(|h| h.generation == generation))
         {
-            guard(true, "participation: a converted character")?;
+            return Ok(false);
         }
         if role == SupportOrOppose::Support && !conflict.multi_side && self.opposed_elder_support_blocked(card, conflict)? {
             return Ok(false);

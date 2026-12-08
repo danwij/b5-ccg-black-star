@@ -96,10 +96,10 @@ impl Engine {
     }
 
     /// State, conflict and board mechanisms that change strength and are not translated.
-    pub(super) fn strength_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
+    pub(super) fn strength_scope_guard(&self, _conflict: &ConflictState) -> EngineResult<()> {
         let state = &self.state;
         if state.phase == PhaseName::Resolution {
-            self.resolution_strength_guard(conflict)?;
+            self.resolution_strength_guard()?;
         }
         guard(
             state
@@ -158,16 +158,7 @@ impl Engine {
     }
 
     /// The mechanisms that only change strength in the Resolution round.
-    fn resolution_strength_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
-        guard(
-            conflict.modifiers.iter().flatten().any(|modifier| {
-                !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost
-                    | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
-                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons | ConflictModifierKind::Duel
-                    | ConflictModifierKind::Allow | ConflictModifierKind::Change)
-            }),
-            "conflictStrength: conflict modifiers",
-        )?;
+    fn resolution_strength_guard(&self) -> EngineResult<()> {
         // Only these policies change what a participant contributes.
         guard(
             self.active_participant_policies().iter().any(|policy| policy.kind == ParticipationPolicyKind::FullAbility),
