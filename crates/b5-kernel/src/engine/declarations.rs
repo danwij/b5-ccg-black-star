@@ -1794,6 +1794,7 @@ impl Engine {
                     | "united-fleet"
                     | "participation-ability"
                     | "participation-side"
+                    | "wush-purge"
                     | "event-strength-choice"
                     | "event-rotation-cost"
                     | "player-intervention-prevent"
@@ -2402,6 +2403,7 @@ impl Engine {
             Some("participation-side") => {
                 return self.finish_participation_side(actor, &option, pending);
             }
+            Some("wush-purge") => return self.finish_wush_purge(actor, &option, pending),
             Some("participation-ability") => {
                 return self.finish_participation_ability(actor, &option, pending);
             }

@@ -1982,6 +1982,7 @@ impl Engine {
                                 || (kind == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism"))
                                 || kind == "declareWarState"
                                 || kind == "purgeMark"
+                                || kind == "removeMark"
                                 || kind == "purgeFactionMark"
                                 || (kind == "turnRule"
                                     && matches!(value.get("kind").and_then(Value::as_str),
@@ -4703,6 +4704,7 @@ impl Engine {
                 self.begin_oblivion(actor, source_id)
             }
             "timeJumpWin" => self.time_jump_win(actor, source_id),
+            "removeMark" => self.purge_mark(source_id, op, targets),
             "purgeMark" => {
                 let source = self.instance(source_id)?;
                 if op.get("mark").and_then(Value::as_str) == Some("strife")
