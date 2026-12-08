@@ -55,19 +55,6 @@ impl Engine {
         })
     }
 
-    /// `lateConflictKind(card)` is set: the card's printed conflict is a legitimacy or tyranny.
-    fn late_conflict_kind(&self, card: &CardInstance) -> EngineResult<bool> {
-        let definition = self.def(card)?;
-        let reference = definition
-            .behavior_refs_by_ruleset
-            .get(&self.state.manifest.ruleset_id)
-            .map(String::as_str);
-        Ok(get_behavior(reference)?
-            .as_ref()
-            .and_then(|behavior| behavior.conflict.as_ref())
-            .is_some_and(|conflict| conflict.late_conflict_kind.is_some()))
-    }
-
     // ts: Engine.neutralizationThreshold, with calculateNeutralizationThreshold
     pub(crate) fn neutralization_threshold(&self, card: &CardInstance) -> EngineResult<f64> {
         let base = self.def(card)?;
@@ -1580,20 +1567,13 @@ impl Engine {
                 return unsupported("pump board discard checks");
             }
         }
+        self.late_conflict_reconcile_tyranny()?;
         self.reconcile_response_recalled()?;
         self.reconcile_ongoing_characters()?;
         // ts: Engine.reconcileConditionalEnhancements, its sub-reconciles
         for card in self.state.instances.values() {
             if card.response_kulan_lease.is_some() {
                 return unsupported("reconcileResponseCharacters");
-            }
-            if self.in_play(card)
-                && card.converted_card_type
-                    == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
-                && !card.face_down
-                && self.late_conflict_kind(card)?
-            {
-                return unsupported("lateConflictConverted");
             }
         }
         // ts: Engine.pressureSources("capturedHomeworldIncome")

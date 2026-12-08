@@ -252,9 +252,6 @@ impl Engine {
         if status == "initiated" && sibling_parent.is_none() && war {
             return Err(EngineError::unsupported_named("addConflict: an initiated war", text(partial, "behaviorId").unwrap_or("none")));
         }
-        if status != "declared" && status != "initiated" && sibling_parent.is_none() {
-            return Err(EngineError::unsupported_named("addConflict: another status", &status));
-        }
         if self.state.unexpected_declaration.is_some() {
             return unsupported("addConflict: Unexpected Activity");
         }
@@ -680,23 +677,18 @@ impl Engine {
         let generation = card.entry_generation;
         let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
         let rule = behavior.as_ref().and_then(|b| b.conflict.as_ref());
-        let tyranny = behavior_id == "conflict.tyranny-enthroned"
-            && rule.is_some_and(|rule| {
-                rule.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
-                    && rule.dual_conflict_type.is_none()
-            });
-        let sleeper = behavior_id == "conflict.sleeper-personality" && rule.is_some_and(|rule| {
-            rule.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Sleeper)
-                && rule.dual_conflict_type.as_deref() == Some("psi")
-        });
-        if !tyranny && !sleeper
-            && rule.is_some_and(|r| r.late_conflict_kind.is_some() || r.dual_conflict_type.is_some())
+        let late_kind = rule.and_then(|rule| rule.late_conflict_kind);
+        let dual_type = rule.and_then(|rule| rule.dual_conflict_type.clone()).filter(|t| !t.is_empty());
+        self.conflict_mut(id)?.declaration_source_generation = Some(generation);
+        if late_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Legitimacy)
+            && let Some(target_id) = self.conflict(id)?.target_card_id.clone().filter(|t| !t.is_empty())
         {
-            return unsupported("determineDeclarationConflict: a late conflict");
+            let target = self.instance(&target_id)?;
+            let race = self.race(target)?;
+            self.conflict_mut(id)?.target_race = race;
         }
-        if sleeper {
-            self.conflict_mut(id)?.declaration_source_generation = Some(generation);
-            self.expand_sleeper_conflict(id)?;
+        if let Some(dual_type) = dual_type {
+            self.late_conflict_expand(id, &dual_type)?;
         }
         let card = self.instance(&card_id)?;
         let blanked = self.reader().declaration_blanks(card)?;
@@ -707,12 +699,18 @@ impl Engine {
         let vorlon = self.play_vorlon_influence(&initiator_seat, card)?;
         let conflict = self.conflict_mut(id)?;
         conflict.declaration_source_generation = Some(generation);
-        if tyranny {
-            let abilities = vec![
+        let late_abilities = match late_kind {
+            Some(crate::model::ConflictBehaviorLateConflictKind::Mercy) => {
+                Some(crate::engine::participation::ABILITIES.to_vec())
+            }
+            Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny) => Some(vec![
                 crate::model::AbilityName::Diplomacy,
                 crate::model::AbilityName::Intrigue,
                 crate::model::AbilityName::Military,
-            ];
+            ]),
+            _ => None,
+        };
+        if let Some(abilities) = late_abilities {
             conflict.chosen_participation_abilities = Some(abilities.clone());
             conflict.alternate_participation_abilities = abilities.clone();
             conflict.alternate_opposition_abilities = Some(abilities);
@@ -758,23 +756,20 @@ impl Engine {
         Ok(())
     }
 
-    fn expand_sleeper_conflict(&mut self, id: &str) -> EngineResult<()> {
+    // ts: Engine.lateConflictExpand
+    fn late_conflict_expand(&mut self, id: &str, dual_type: &str) -> EngineResult<()> {
         let parent = self.conflict(id)?;
         if parent.late_conflict_root_id.is_some() || parent.late_conflict_sibling == Some(true) {
             return Ok(());
         }
-        if parent.status != ConflictStateStatus::Initiated || parent.r#type != "intrigue"
-            || parent.face_down || parent.war
-        {
-            return unsupported("lateConflictExpand: a distinct Sleeper declaration");
-        }
         let parent = parent.clone();
         let Value::Object(mut partial) = serde_json::to_value(&parent).map_err(|error| {
-            EngineError::Unrepresentable(format!("Sleeper declaration: {error}"))
+            EngineError::Unrepresentable(format!("dual declaration: {error}"))
         })? else {
-            return Err(EngineError::Invariant("a Sleeper conflict is not an object"));
+            return Err(EngineError::Invariant("a dual conflict is not an object"));
         };
-        partial.insert("type".to_owned(), json!("psi"));
+        partial.insert("type".to_owned(), json!(dual_type));
+        partial.insert("status".to_owned(), json!("initiated"));
         partial.insert("lateConflictSibling".to_owned(), json!(true));
         partial.insert("lateConflictRootId".to_owned(), json!(id));
         partial.insert("agendaRoundSeparateReveal".to_owned(), json!(false));

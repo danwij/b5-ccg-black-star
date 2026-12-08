@@ -19,21 +19,9 @@ fn unsupported<T>(path: &'static str) -> EngineResult<T> {
 
 impl Engine {
     // ts: Engine.lateConflictRewards
-    /// The control outcome; the late conflict kinds themselves are not translated.
     pub(super) fn late_conflict_rewards(&mut self, id: &str) -> EngineResult<()> {
         self.control_conflict_outcome(id)?;
-        let conflict = self.conflict(id)?;
-        let late = get_behavior(Some(&conflict.behavior_id))?
-            .as_ref()
-            .and_then(|behavior| behavior.conflict.as_ref())
-            .is_some_and(|rule| rule.late_conflict_kind.is_some());
-        let source_live = conflict.card_instance_id.as_deref().is_some_and(|card| self.state.instances.contains_key(card));
-        if late && source_live && conflict.late_conflict_reward_done != Some(true)
-            && conflict.declaration_blanked_at_reveal != Some(true) && conflict.won.is_some()
-        {
-            return unsupported("lateConflictRewards");
-        }
-        Ok(())
+        self.late_conflict_kind_rewards(id)
     }
 
     // ts: Engine.anarchyCandidates

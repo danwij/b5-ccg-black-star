@@ -108,6 +108,16 @@ impl Engine {
             }
             return self.call_war_crimes_vote(actor, conflict);
         }
+        if self.state.substep != "mercenary" && option.starts_with("machine-sacrifice:") {
+            self.activate_participation_bans(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected("That canceled action cannot be repeated this turn.".to_owned()));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
+            }
+            return self.late_conflict_machine_action(actor, option);
+        }
         if option.starts_with("attack:") {
             self.next_action_duties_guard(actor)?;
             return self.attack_option(actor, option);

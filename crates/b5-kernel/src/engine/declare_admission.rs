@@ -1211,48 +1211,56 @@ impl Engine {
         Ok(admitted || !self.copy_entry_shadow_sources(actor, card)?.is_empty())
     }
 
-    fn mercy_admission_available(&self, actor: &str) -> EngineResult<bool> {
-        if !self.active_isa_members().iter().any(|member| member == actor) {
-            return Ok(false);
-        }
-        let last_turn = self
-            .state
-            .turn
-            .checked_sub(1)
-            .ok_or(EngineError::Invariant("a live turn has a prior turn"))?;
-        let mut seen_races = Vec::new();
+    // ts: Engine.lateConflictRaces
+    pub(crate) fn late_conflict_races(&self, raid: bool, actor: &str) -> EngineResult<Vec<String>> {
+        let mut races: Vec<String> = Vec::new();
         for seat in active_factions(&self.state) {
             let race = self.political_race(seat);
-            if seen_races.contains(&race) {
-                continue;
+            if !races.contains(&race) {
+                races.push(race);
             }
-            seen_races.push(race.clone());
+        }
+        let last_turn = self.state.turn.checked_sub(1);
+        let mut out = Vec::new();
+        for race in races {
             if self.corporate_race_protection(&race)? {
                 continue;
             }
-            for conflict in &self.state.conflicts {
-                let initiated_turn = conflict.initiated_turn.or({
-                    if matches!(
+            let legal = if raid {
+                let mut any = false;
+                for seat in active_factions(&self.state) {
+                    if self.political_race(seat) == race && self.tension_toward_seat(actor, &seat.seat_id)? >= 3.0 {
+                        any = true;
+                        break;
+                    }
+                }
+                any
+            } else {
+                let mut any = false;
+                for conflict in &self.state.conflicts {
+                    let initiated_turn = conflict.initiated_turn.or(if matches!(
                         conflict.status,
                         ConflictStateStatus::Declared | ConflictStateStatus::Canceled
                     ) {
                         None
                     } else {
                         conflict.declared_turn
+                    });
+                    if last_turn.is_some() && initiated_turn == last_turn
+                        && conflict.initiated_type.as_deref().unwrap_or(&conflict.r#type) == "military"
+                        && self.political_race(faction(&self.state, &conflict.initiator_seat)?) == race
+                    {
+                        any = true;
+                        break;
                     }
-                });
-                if initiated_turn != Some(last_turn)
-                    || conflict.initiated_type.as_deref().unwrap_or(&conflict.r#type) != "military"
-                {
-                    continue;
                 }
-                let initiator = faction(&self.state, &conflict.initiator_seat)?;
-                if self.political_race(initiator) == race {
-                    return Ok(true);
-                }
+                any
+            };
+            if legal {
+                out.push(race);
             }
         }
-        Ok(false)
+        Ok(out)
     }
 
     // ts: Engine.lateConflictTarget
@@ -1287,19 +1295,6 @@ impl Engine {
         Ok(true)
     }
 
-    // ts: Engine.lateConflictRaces, for a raid, as "is there one"
-    fn raid_races_available(&self, actor: &str) -> EngineResult<bool> {
-        for seat in active_factions(&self.state) {
-            if self.corporate_race_protection(&self.political_race(seat))? {
-                continue;
-            }
-            if self.tension_toward_seat(actor, &seat.seat_id)? >= 3.0 {
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
-
     // ts: Engine.lateConflictAdmission
     pub(crate) fn late_conflict_admission(
         &self,
@@ -1326,7 +1321,8 @@ impl Engine {
         match kind {
             None => Ok(true),
             Some(crate::model::ConflictBehaviorLateConflictKind::Mercy) => {
-                self.mercy_admission_available(actor)
+                Ok(self.active_isa_members().iter().any(|member| member == actor)
+                    && !self.late_conflict_races(false, actor)?.is_empty())
             }
             Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
                 if self.state.phase != PhaseName::Conflict
@@ -1346,7 +1342,9 @@ impl Engine {
             Some(crate::model::ConflictBehaviorLateConflictKind::Legitimacy)
             | Some(crate::model::ConflictBehaviorLateConflictKind::Sleeper)
             | Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny) => Ok(true),
-            Some(crate::model::ConflictBehaviorLateConflictKind::Raid) => self.raid_races_available(actor),
+            Some(crate::model::ConflictBehaviorLateConflictKind::Raid) => {
+                Ok(!self.late_conflict_races(true, actor)?.is_empty())
+            }
             Some(crate::model::ConflictBehaviorLateConflictKind::Machine) => {
                 let behavior = self.behavior(card)?.map(|b| b.id.clone())
                     .ok_or(EngineError::Invariant("a machine conflict behavior"))?;

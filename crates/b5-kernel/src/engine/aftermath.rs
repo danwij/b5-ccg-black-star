@@ -1722,12 +1722,16 @@ impl Engine {
             && text_is(&card.enhanced_faction_seat).is_none()
             && text_is(&card.attached_to).is_none()
             && !kept;
-        // ts: Engine.lateConflictPending; a late conflict pair is not translated.
-        guard(
-            ordinary && text_is(&conflict.late_conflict_root_id).is_some(),
-            "lateConflictPending",
-        )?;
-        if ordinary {
+        // ts: Engine.lateConflictPending, and a pair discards only the generation it declared.
+        let late = conflict.late_conflict_root_id.is_some();
+        let pending = late && self.late_conflict_pairs(conflict).iter().any(|other| {
+            other != id && self.state.conflicts.iter().any(|entry| {
+                &entry.id == other
+                    && matches!(entry.status, ConflictStateStatus::Declared | ConflictStateStatus::Initiated)
+            })
+        });
+        let same_entry = !late || Some(card.entry_generation) == conflict.declaration_source_generation;
+        if ordinary && !pending && same_entry {
             self.discard_face_up(card_id)?;
         }
         let card = self.aftermath_card(card_id)?;

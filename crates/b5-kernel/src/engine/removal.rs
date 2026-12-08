@@ -137,17 +137,9 @@ impl Engine {
         }
         let card = self.removal_card(id)?;
         let discard = zone == ZoneName::Discard;
-        // ts: Engine.lateConflictLockedPresident; a recorded presidency is not translated.
-        guard(
-            self.state.instances.values().any(|source| {
-                source.linked_instance_id.as_deref() == Some(id)
-                    && source
-                        .effect_counters
-                        .as_ref()
-                        .is_some_and(|c| c.get("president-generation").is_some())
-            }),
-            "lateConflictLockedPresident",
-        )?;
+        if self.late_conflict_locked_president(card)? {
+            return Ok(());
+        }
         if discard && card.zone == ZoneName::Agenda
             && self.behavior(card)?.is_some_and(|behavior| behavior.agenda.as_ref().is_some_and(|agenda| agenda.major))
         {

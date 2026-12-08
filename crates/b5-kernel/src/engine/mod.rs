@@ -6,6 +6,7 @@
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
 mod race_stats;
+mod late_conflict;
 mod discard_responses;
 mod abilities;
 mod ability_actions;

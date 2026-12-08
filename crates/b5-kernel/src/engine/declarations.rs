@@ -1887,6 +1887,7 @@ impl Engine {
                     | "neutralization-restore"
                     | "event-state-targets"
                     | "time-jump-target"
+                    | "late-conflict-race"
                     | "sponsor-pick"
                     | "sponsor-destination"
                     | "enhance-faction"
@@ -2846,6 +2847,10 @@ impl Engine {
         }
         if flow == Some("faction-pair-conflict-target") {
             return self.finish_faction_pair_target(actor, &option, pending);
+        }
+        if flow == Some("late-conflict-race") {
+            let id = option_ids.first().map_or("", String::as_str);
+            return self.late_conflict_race_finish(actor, id, pending);
         }
         if flow == Some("time-jump-target") {
             let id = option_ids.first().map_or("", String::as_str);
