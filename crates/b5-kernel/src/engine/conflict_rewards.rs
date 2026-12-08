@@ -3328,7 +3328,7 @@ impl Engine {
     }
 
     // ts: Engine.ignoreFirstAttackPoints
-    fn ignore_first_attack_points(&self, card: &CardInstance, amount: f64) -> EngineResult<f64> {
+    pub(super) fn ignore_first_attack_points(&self, card: &CardInstance, amount: f64) -> EngineResult<f64> {
         let ignored = if self.host_text_blanked(card)? {
             0.0
         } else {
@@ -7758,7 +7758,7 @@ impl Engine {
     }
 
     // ts: Engine.applyOps, the damagePerTargetDoomAndLostAftermath op
-    fn damage_per_doom_and_lost(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+    fn damage_per_doom_and_lost(&mut self, _actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let Some(target) = targets.first().and_then(|id| self.state.instances.get(id)) else {
             return Err(EngineError::Rejected("Choose a character.".to_owned()));
         };
@@ -7777,7 +7777,7 @@ impl Engine {
             }
         }
         let amount = self.mark_total(target, MarkName::Doom)? + lost;
-        self.recorded_effect_damage(actor, source_id, targets, &id, amount)
+        self.recorded_effect_damage(source_id, &id, amount)
     }
 
     // ts: Engine.applyOps, the recoverZathras op
