@@ -978,7 +978,7 @@ impl Engine {
                 "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
                 "visibility": "public", "prompt": "Choose states to end, or choose none.",
                 "publicPrompt": format!("{} may end non-war states.", self.name(actor)),
-                "options": options, "min": 0, "max": maximum.min(relations.len() as i64),
+                "options": options, "min": 0, "max": maximum.min(i64::try_from(relations.len()).unwrap_or(i64::MAX)),
             });
             let resume = serde_json::Map::from_iter([
                 ("flow".to_owned(), json!("sever-states")), ("conflictId".to_owned(), json!(id)),

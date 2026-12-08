@@ -2355,6 +2355,7 @@ impl Engine {
                             || kind == "dustBoost"
                             || kind == "clearSevereDamage"
                             || kind == "foreignCharacterAction"
+                            || kind == "shadowAssaultWinChoice"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
