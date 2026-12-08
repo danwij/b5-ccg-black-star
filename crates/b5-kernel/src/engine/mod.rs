@@ -11,6 +11,7 @@ mod abilities;
 mod ability_actions;
 mod action_end;
 mod condition_events;
+mod main_gun;
 mod action_options;
 mod action_previews;
 mod conflict_previews;
