@@ -712,10 +712,6 @@ impl Engine {
             }),
             "finishAftermathPlay: a chosen mark or ability",
         )?;
-        guard(
-            truthy(effect.learned_participation),
-            "finishAftermathPlay: learned participation",
-        )?;
         // Rules bug 7: Secondary Experience stays on its target; its row in matrix/rules-aftermath-lasting.json checks it.
         guard(
             effect.boost_ability_used_in_conflict.is_some(),
@@ -900,6 +896,14 @@ impl Engine {
                 Some((spec, choices.swap_remove(index)))
             }
             None => None,
+        };
+        let development = if truthy(effect.learned_participation) {
+            match self.learned_participation_ability(actor, card_id, conflict_id, targets, development)? {
+                Some(ability) => Some(ability),
+                None => return Ok(()),
+            }
+        } else {
+            development
         };
         if truthy(effect.choose_ability_per_supporting_faction)
             && !self.choose_aftermath_development(actor, card_id, conflict_id, targets, development)?
@@ -1158,6 +1162,17 @@ impl Engine {
             self.state.aftermath_plays.push(play);
         }
         self.settle_aftermath_card(actor, card_id, conflict_id, &effect_targets, &effect)?;
+        if truthy(effect.learned_participation) {
+            let host = effect_targets
+                .first()
+                .and_then(|id| self.state.instances.get(id))
+                .ok_or(EngineError::Rejected("Missing aftermath host.".to_owned()))?;
+            let conflict_type = self.conflict(conflict_id)?.r#type.clone();
+            let control = literal(json!({
+                "hostGeneration": host.entry_generation, "conflictType": conflict_type, "ability": development,
+            }))?;
+            self.instance_mut(card_id)?.aftermath_control = Some(Box::new(control));
+        }
         if let Some(seat) = designated_seat {
             let host = effect_targets
                 .first()
@@ -1801,6 +1816,85 @@ impl Engine {
     }
 
     // ts: Engine.resolveOptionNative, flow development-ability
+    // ts: Engine.finishAftermathPlay, the ability a learned participation remembers
+    /// The chosen ability, or `None` after asking for it.
+    fn learned_participation_ability(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        conflict_id: &str,
+        targets: &[String],
+        development: Option<AbilityName>,
+    ) -> EngineResult<Option<AbilityName>> {
+        let conflict = self.conflict(conflict_id)?;
+        let host = targets.first().and_then(|id| self.state.instances.get(id));
+        let mut used = Vec::new();
+        for entry in &conflict.commitments {
+            if host.is_some_and(|host| {
+                entry.instance_id == host.id && entry.entry_generation.is_none_or(|generation| generation == host.entry_generation)
+            }) && matches!(entry.role, crate::model::CommitmentRole::Support | crate::model::CommitmentRole::Oppose)
+            {
+                let ability = self.resolved_participation_source(entry, conflict);
+                if !used.contains(&ability) {
+                    used.push(ability);
+                }
+            }
+        }
+        let Some(host) = host.filter(|_| !used.is_empty()) else {
+            return rejected("The character must have supported or opposed.");
+        };
+        if development.is_none() && used.len() > 1 {
+            let options: Vec<Value> = used
+                .iter()
+                .map(|ability| Ok(json!({"id": format!("ability:{}", text(ability)?), "label": text(ability)?})))
+                .collect::<EngineResult<_>>()?;
+            let generation = self.instance(card_id)?.entry_generation;
+            let (host_id, host_generation) = (host.id.clone(), host.entry_generation);
+            let choice = self.choice(
+                json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "Choose the ability used to remember.",
+                    "publicPrompt": format!("{} is choosing a participation ability.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                literal(json!({
+                    "flow": "aftermath-learn", "sourceId": card_id, "generation": generation, "hostId": host_id,
+                    "hostGeneration": host_generation, "conflictId": conflict_id,
+                }))?,
+            )?;
+            self.prompt(choice);
+            return Ok(None);
+        }
+        let ability = development.or_else(|| used.first().copied());
+        match ability.filter(|ability| used.contains(ability)) {
+            Some(ability) => Ok(Some(ability)),
+            None => rejected("Choose an ability used in this conflict."),
+        }
+    }
+
+    // ts: Engine.resolveOptionNative, aftermath-learn
+    pub(crate) fn finish_aftermath_learn(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source_id = super::zones::js_string(resume.get("sourceId"))?;
+        let host_id = super::zones::js_string(resume.get("hostId"))?;
+        let conflict_id = resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let fresh = self.state.instances.get(&source_id)
+            .is_some_and(|source| Some(source.entry_generation) == resume.get("generation").and_then(Value::as_i64))
+            && self.state.instances.get(&host_id)
+                .is_some_and(|host| Some(host.entry_generation) == resume.get("hostGeneration").and_then(Value::as_i64))
+            && self.state.conflicts.iter().any(|conflict| conflict.id == conflict_id);
+        if !fresh {
+            return rejected("That aftermath entry changed.");
+        }
+        let ability: Option<AbilityName> = serde_json::from_value(json!(option.get(8..).unwrap_or_default())).ok();
+        let Some(ability) = ability else {
+            return rejected("Choose an ability used in this conflict.");
+        };
+        self.finish_aftermath_play_with_recovery(
+            actor, &source_id, &conflict_id, &[host_id], CasualtyChoice::default(), None, None, Some(ability),
+        )
+    }
+
     pub(crate) fn finish_development_ability(
         &mut self,
         actor: &str,
