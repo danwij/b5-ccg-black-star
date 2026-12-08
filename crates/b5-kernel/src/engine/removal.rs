@@ -240,7 +240,7 @@ impl Engine {
     }
 
     // ts: Engine.statementLocksAgenda
-    fn statement_locks_agenda(&self, id: &str) -> EngineResult<bool> {
+    pub(super) fn statement_locks_agenda(&self, id: &str) -> EngineResult<bool> {
         for source in self.state.instances.values() {
             if self.in_play(source)
                 && source.attached_to.as_deref() == Some(id)

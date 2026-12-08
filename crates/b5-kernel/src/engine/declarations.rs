@@ -2506,6 +2506,9 @@ impl Engine {
                 return self.answer_income_veto(actor, pending, &option);
             }
             Some("conflict-verdict-choice") => {
+                if matches!(pending.resume.get("mode").and_then(Value::as_str), Some("plans" | "statement")) {
+                    return self.answer_agenda_verdict(actor, pending, &option);
+                }
                 return self.answer_deep_scan_verdict(actor, pending, &option);
             }
             Some("well-hand") => return self.answer_well_hand(actor, pending, &option),

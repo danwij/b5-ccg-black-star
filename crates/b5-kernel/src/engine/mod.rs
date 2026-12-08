@@ -7,6 +7,7 @@
 
 mod race_stats;
 mod late_conflict;
+mod agenda_verdict;
 mod discard_responses;
 mod abilities;
 mod ability_actions;

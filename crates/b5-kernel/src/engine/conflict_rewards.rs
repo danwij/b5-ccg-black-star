@@ -360,7 +360,7 @@ impl Engine {
         self.late_conflict_rewards(id)?;
         self.recurring_rewards(id)?;
         self.agenda_victory_rewards(id)?;
-        let (inspection, deep_scan) = self.conflict_reward_guards(id)?;
+        let (inspection, verdict) = self.conflict_reward_guards(id)?;
         self.apply_requested_conflict_rewards(id)?;
         self.apply_vital_interests(id)?;
         self.record_conflict_turn_obligations(id)?;
@@ -370,8 +370,11 @@ impl Engine {
         self.settle_agitation(id)?;
         self.settle_euphrates(id)?;
         self.prompt_well_hand(id)?;
-        if deep_scan {
-            self.begin_deep_scan(id)?;
+        match verdict {
+            Some(crate::model::ConflictBehaviorInspectionVerdict::DeepScan) => self.begin_deep_scan(id)?,
+            Some(crate::model::ConflictBehaviorInspectionVerdict::Plans) => self.begin_agenda_verdict(id, true)?,
+            Some(crate::model::ConflictBehaviorInspectionVerdict::Statement) => self.begin_agenda_verdict(id, false)?,
+            _ => {}
         }
         match inspection {
             Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard) => self.begin_telepathic_scan(id)?,
@@ -800,14 +803,14 @@ impl Engine {
     /// The reward branches of `applyConflictCardRewards` that are not translated, in order:
     /// each refuses whenever its own conditions could hold. Returns the supported
     /// inspection reward due for this conflict.
-    fn conflict_reward_guards(&self, id: &str) -> EngineResult<(Option<ConflictBehaviorInspectionReward>, bool)> {
+    fn conflict_reward_guards(&self, id: &str) -> EngineResult<(Option<ConflictBehaviorInspectionReward>, Option<crate::model::ConflictBehaviorInspectionVerdict>)> {
         let conflict = self.conflict(id)?;
         let printed = get_behavior(Some(&conflict.behavior_id))?;
         let rule = printed.as_ref().and_then(|b| b.conflict.as_ref());
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
         let won = truthy(conflict.won);
         let mut inspection = None;
-        let mut deep_scan = false;
+        let mut verdict = None;
         if let Some(rule) = rule {
             guard(rule.civic_outcome.is_some_and(|kind| !matches!(kind,
                     crate::model::ConflictBehaviorCivicOutcome::Agitation | crate::model::ConflictBehaviorCivicOutcome::Euphrates)),
@@ -821,8 +824,12 @@ impl Engine {
                 && conflict.status != ConflictStateStatus::Canceled
                 && !truthy(conflict.inspection_reward_done)
                 && (rule.inspection_verdict.is_some() || rule.inspection_reward.is_some());
-            if inspection_due && rule.inspection_verdict == Some(crate::model::ConflictBehaviorInspectionVerdict::DeepScan) {
-                deep_scan = true;
+            if inspection_due && matches!(rule.inspection_verdict, Some(
+                crate::model::ConflictBehaviorInspectionVerdict::DeepScan
+                    | crate::model::ConflictBehaviorInspectionVerdict::Plans
+                    | crate::model::ConflictBehaviorInspectionVerdict::Statement))
+            {
+                verdict = rule.inspection_verdict;
             }
             if inspection_due && rule.inspection_verdict.is_none() {
                 inspection = match rule.inspection_reward {
@@ -836,7 +843,7 @@ impl Engine {
                 };
             }
             guard_named(
-(inspection_due && inspection.is_none() && !deep_scan).then_some(conflict.behavior_id.as_str()),
+(inspection_due && inspection.is_none() && verdict.is_none()).then_some(conflict.behavior_id.as_str()),
 "applyConflictCardRewards: an inspection reward",
             )?;
         }
@@ -858,7 +865,7 @@ impl Engine {
                 && conflict.behavior_id != "conflict.psi-corps-inspection",
             "applyConflictCardRewards: a deck inspection",
         )?;
-        Ok((inspection, deep_scan))
+        Ok((inspection, verdict))
     }
 
     fn apply_vital_interests(&mut self, id: &str) -> EngineResult<()> {
