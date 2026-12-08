@@ -8157,15 +8157,17 @@ impl Engine {
                         entries.insert(location.id.clone(), json!(location.entry_generation));
                     }
                 }
-                let mut resume = json!({"flow": "kemmer-location"});
+                let mut resume = serde_json::Map::new();
+                resume.insert("flow".to_owned(), json!("kemmer-location"));
                 if let Some(conflict) = targets.first() {
-                    resume["conflictId"] = json!(conflict);
+                    resume.insert("conflictId".to_owned(), json!(conflict));
                 }
-                resume["sourceId"] = json!(source_id);
+                resume.insert("sourceId".to_owned(), json!(source_id));
                 if let Some(action) = &self.context.current_source_action_id {
-                    resume["actionId"] = json!(action);
+                    resume.insert("actionId".to_owned(), json!(action));
                 }
-                resume["entries"] = Value::Object(entries);
+                resume.insert("entries".to_owned(), Value::Object(entries));
+                let resume = Value::Object(resume);
                 let choice = self.choice(
                     json!({
                         "questionSourceId": source_id, "chooserSeat": actor, "kind": "target",

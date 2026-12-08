@@ -3037,7 +3037,7 @@ fields
                 return Ok(());
             };
             mark_payment = selected.split(',').map(str::to_owned).collect();
-            if i64::try_from(mark_payment.len()).map_or(true, |len| len != amount)
+            if i64::try_from(mark_payment.len()).ok() != Some(amount)
                 || mark_payment.iter().any(|id| !holders.iter().any(|(holder, _)| holder.id == *id))
                 || holders.iter().any(|(holder, count)| {
                     i64::try_from(mark_payment.iter().filter(|id| **id == holder.id).count()).map_or(true, |held| held > *count)

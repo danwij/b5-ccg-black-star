@@ -1320,15 +1320,17 @@ impl Engine {
                         "label": format!("{role} {conflict_id} of {} using {ability}", self.name(&initiator)),
                     }));
                 }
-                let mut resume = json!({
-                    "flow": "after-attack-role", "sourceId": card_id, "generation": source.entry_generation,
-                });
+                let mut resume = Map::new();
+                resume.insert("flow".to_owned(), json!("after-attack-role"));
+                resume.insert("sourceId".to_owned(), json!(card_id));
+                resume.insert("generation".to_owned(), json!(source.entry_generation));
                 if let Some(target_id) = target_id {
-                    resume["targetId"] = json!(target_id);
+                    resume.insert("targetId".to_owned(), json!(target_id));
                     if let Some(target) = self.state.instances.get(target_id) {
-                        resume["targetGeneration"] = json!(target.entry_generation);
+                        resume.insert("targetGeneration".to_owned(), json!(target.entry_generation));
                     }
                 }
+                let resume = Value::Object(resume);
                 let choice = self.choice(
                     json!({
                         "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
