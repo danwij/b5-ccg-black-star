@@ -92,6 +92,9 @@ impl Engine {
         if self.effective_bold_traits(target)?.iter().any(|text| text.to_lowercase().contains(&wanted)) {
             return Ok(());
         }
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let target = self.instance(&target_id)?;
         if wanted.contains("psi corps")
             && (!self.host_text_blanked(target)?
                 && self.behavior(target)?.is_some_and(|behavior| {
@@ -102,15 +105,12 @@ impl Engine {
         {
             return Ok(());
         }
-        // Only a character earns a group's acquired-trait benefit.
-        if kind == "character" {
-            self.acquired_trait_benefit_guard(target, acquired)?;
-        }
+        // Only a character without the printed trait earns a group's acquired-trait benefit.
+        let benefit = kind == "character"
+            && !self.def(target)?.bold_traits.iter().any(|text| text.to_lowercase().contains(&wanted));
         let generation = target.entry_generation;
         let seat = target.controller_seat.clone();
         let source_generation = self.instance(source_id)?.entry_generation;
-        let serial = self.state.next_serial;
-        self.state.next_serial += 1;
         let id = format!("trait-{serial}");
         self.instance_mut(&target_id)?.acquired_traits.get_or_insert_default().push(
             crate::model::CardInstanceAcquiredTraits {
@@ -121,7 +121,30 @@ impl Engine {
         self.record_benefit(json!({
             "kind": "traitGrant", "seatId": seat, "amount": 1, "targetInstanceId": target_id,
             "targetEntryGeneration": generation, "sourceInstanceId": source_id, "ruleEffectId": id,
-        }))
+        }))?;
+        if !benefit {
+            return Ok(());
+        }
+        let mut groups = Vec::new();
+        for group in controlled(&self.state.instances, &seat) {
+            if self.in_play(group) && !self.host_text_blanked(group)?
+                && self.behavior(group)?.is_some_and(|behavior| {
+                    behavior.group.as_ref().and_then(|group| group.acquired_trait_benefit.as_deref())
+                        .is_some_and(|text| text.to_lowercase() == wanted)
+                })
+            {
+                groups.push((group.id.clone(), group.entry_generation));
+            }
+        }
+        for (group_id, group_generation) in groups {
+            let id = format!("trait-benefit-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            self.state.trait_benefits.get_or_insert_with(Vec::new).push(crate::model::TraitBenefits {
+                id, source_id: group_id, source_generation: group_generation,
+                target_id: target_id.clone(), generation, seat_id: seat.clone(),
+            });
+        }
+        Ok(())
     }
 
     // ts: Engine.applyApplicableOps temporaryMark, one Strife mark.
@@ -1696,5 +1719,80 @@ impl Engine {
         }
         self.instance_mut(target_id)?.severe_damage = 0;
         Ok(())
+    }
+}
+
+impl Engine {
+    // ts: Engine.promptTraitBenefit
+    pub(crate) fn prompt_trait_benefit(&mut self) -> EngineResult<()> {
+        while let Some(item) = self.state.trait_benefits.as_ref().and_then(|queue| queue.first()).cloned() {
+            let live = match self.state.instances.get(&item.target_id) {
+                Some(target) => self.in_play(target) && target.entry_generation == item.generation
+                    && !faction(&self.state, &item.seat_id)?.eliminated,
+                None => false,
+            };
+            if !live {
+                if let Some(queue) = self.state.trait_benefits.as_mut() {
+                    queue.remove(0);
+                }
+                continue;
+            }
+            if self.state.trait_benefit_resume.is_none() {
+                self.state.trait_benefit_resume = Some(crate::model::Pending { pending: self.state.pending.clone() });
+            }
+            let name = self.def(self.instance(&item.target_id)?)?.name.clone();
+            let choice = self.choice(
+                json!({
+                    "questionSourceId": item.source_id, "chooserSeat": item.seat_id, "kind": "list",
+                    "optional": false, "visibility": "public",
+                    "prompt": format!("Choose a Nightwatch Collaborators benefit for {name}."),
+                    "publicPrompt": format!("{} is choosing a Nightwatch benefit.", self.name(&item.seat_id)),
+                    "options": [
+                        {"id": "diplomacy", "label": "Gain +2 Diplomacy"},
+                        {"id": "intrigue", "label": "Gain +1 Intrigue"},
+                        {"id": "conspiracy", "label": "Gain one Conspiracy mark"},
+                    ],
+                    "min": 1, "max": 1,
+                }),
+                literal(json!({"flow": "trait-benefit", "benefitId": item.id}))?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        if let Some(resume) = self.state.trait_benefit_resume.take() {
+            self.state.pending = resume.pending;
+        }
+        Ok(())
+    }
+
+    // ts: the trait-benefit flow of Engine.resolveOptionNative
+    pub(crate) fn finish_trait_benefit(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let item = self.state.trait_benefits.as_ref().and_then(|queue| queue.first()).cloned();
+        let Some(item) = item.filter(|item| {
+            pending.resume.get("benefitId").and_then(Value::as_str) == Some(item.id.as_str()) && actor == item.seat_id
+        }) else {
+            return rejected("That trait benefit changed.");
+        };
+        let live = self.state.instances.contains_key(&item.source_id)
+            && self.state.instances.get(&item.target_id)
+                .is_some_and(|target| self.in_play(target) && target.entry_generation == item.generation);
+        if live {
+            let op: EffectOp = if option == "conspiracy" {
+                literal(json!({"op": "addMark", "mark": "conspiracy", "amount": 1}))?
+            } else {
+                let amount = if option == "diplomacy" { 2 } else { 1 };
+                literal(json!({"op": "continuousAbility", "ability": option, "amount": amount, "until": "permanent"}))?
+            };
+            self.apply_ops(actor, &item.source_id, &[op], std::slice::from_ref(&item.target_id))?;
+        }
+        if let Some(queue) = self.state.trait_benefits.as_mut() {
+            queue.remove(0);
+        }
+        self.prompt_trait_benefit()
     }
 }

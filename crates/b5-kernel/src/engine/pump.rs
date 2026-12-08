@@ -1967,7 +1967,7 @@ impl Engine {
             .is_some_and(|q| !q.is_empty())
             && self.pending_flow() != Some("trait-benefit")
         {
-            return unsupported("promptTraitBenefit");
+            self.prompt_trait_benefit()?;
         }
         if self.state.pending.is_none() && self.state.inspection_queue.is_some() {
             self.prompt_paid_deck_offer()?;
