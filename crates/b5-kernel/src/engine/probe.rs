@@ -1304,6 +1304,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 "sourceId": source, "generation": generation, "turn": engine.state.turn, "amount": amount,
             }))
             .collect::<Vec<_>>()),
+        "resolutionContingencyEligible" => json(engine.resolution_contingency_eligible(arguments.card(0)?)?),
         "resolutionParticipantEntries" => json(engine.resolution_participant_entries(arguments.conflict(0)?)),
         "lastDitchTargets" => json(engine.last_ditch_targets(
             arguments.text(0)?, arguments.conflict(1)?,

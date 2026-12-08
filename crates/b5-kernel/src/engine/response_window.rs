@@ -500,7 +500,7 @@ impl Engine {
     }
 
     // ts: Engine.contingencyMatchesTrigger, for `characterSponsored` and `discardRetrieve`
-    fn matches_board_trigger(
+    pub(super) fn matches_board_trigger(
         &self,
         card: &CardInstance,
         trigger: ContingencyTrigger,
@@ -531,9 +531,12 @@ impl Engine {
                 | ContinuityCardPolicy::UnderProtection
                 | ContinuityCardPolicy::Overwhelmed
                 | ContinuityCardPolicy::Mistaken
-                | ContinuityCardPolicy::Shady,
+                // No One Returns answers only an attack or a participation.
+                | ContinuityCardPolicy::NoReturn,
             ) => return Ok(false),
-            Some(ContinuityCardPolicy::NoReturn) => return unsupported("reactionNoReturnFleet"),
+            Some(ContinuityCardPolicy::Shady) => {
+                return Ok(trigger == ContingencyTrigger::HostConflictResolved && self.shady_dealings_eligible(card)?);
+            }
             _ => {}
         }
         if contingency.response_policy.is_some() {
@@ -564,6 +567,9 @@ impl Engine {
                 }
                 _ => false,
             });
+        }
+        if trigger == ContingencyTrigger::HostConflictResolved && contingency.resolution_outcome.is_some() {
+            return self.resolution_contingency_eligible(card);
         }
         let mode = match trigger {
             ContingencyTrigger::HostConflictResolving => Some(crate::model::ContingencyBehaviorResolutionEffect::UsePsi),
@@ -828,6 +834,9 @@ impl Engine {
                 return self.reveal_council_contingency(actor, card_id, pending, trigger);
             }
             if let Some(trigger @ (ContingencyTrigger::HostConflictResolving | ContingencyTrigger::HostConflictResolved)) = trigger {
+                if self.reveal_outcome_contingency(actor, card_id, pending, trigger)? {
+                    return Ok(());
+                }
                 return self.reveal_resolution_window_card(actor, card_id, pending, trigger);
             }
             if trigger == Some(ContingencyTrigger::DiscardRetrieve) {
@@ -2174,7 +2183,7 @@ impl Engine {
     }
 
     // ts: Engine.promptResponse with Engine.finishResponseWindow, for the board windows
-    fn prompt_board_response(&mut self, trigger: ContingencyTrigger) -> EngineResult<()> {
+    pub(super) fn prompt_board_response(&mut self, trigger: ContingencyTrigger) -> EngineResult<()> {
         let sponsored = trigger == ContingencyTrigger::CharacterSponsored;
         let index = usize::try_from(self.state.response_index)
             .map_err(|_| EngineError::Invariant("promptResponse: a negative index"))?;

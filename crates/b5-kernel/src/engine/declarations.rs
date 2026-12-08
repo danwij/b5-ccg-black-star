@@ -1895,6 +1895,9 @@ impl Engine {
         if flow == Some("ranked-conflict") {
             return self.finish_ranked_resolution(actor, pending, first);
         }
+        if flow == Some("parlay-participant") {
+            return self.finish_parlay_participant(actor, pending, first);
+        }
         if flow == Some("leaders-roam") {
             return self.leaders_world_finish_roam(actor, pending, first);
         }

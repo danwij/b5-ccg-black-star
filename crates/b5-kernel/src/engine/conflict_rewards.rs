@@ -8302,7 +8302,7 @@ impl Engine {
 }
 
 /// The serialized name of an operation's kind.
-fn operation_kind(operation: &OperationRecord) -> EngineResult<String> {
+pub(super) fn operation_kind(operation: &OperationRecord) -> EngineResult<String> {
     serde_json::to_value(operation.kind)
         .ok()
         .and_then(|value| value.as_str().map(str::to_owned))

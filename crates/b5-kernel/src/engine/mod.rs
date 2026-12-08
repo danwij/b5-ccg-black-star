@@ -11,6 +11,7 @@ mod agenda_verdict;
 mod surrender;
 mod psi_bid;
 mod ranked_resolution;
+mod resolution_contingency;
 mod control_transfer;
 mod targeted_ops;
 mod targeted_resolution;
