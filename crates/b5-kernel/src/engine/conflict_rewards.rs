@@ -374,6 +374,16 @@ impl Engine {
             Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard) => self.begin_telepathic_scan(id)?,
             Some(ConflictBehaviorInspectionReward::MatchingInplayHandDiscard) => self.begin_underutilized_review(id)?,
             Some(ConflictBehaviorInspectionReward::MarginHandDiscard) => self.prompt_precision_strike_hand(id)?,
+            Some(ConflictBehaviorInspectionReward::FreeLocation) => self.begin_free_location_inspection(id)?,
+            Some(ConflictBehaviorInspectionReward::RaceHands) => {
+                self.conflict_mut(id)?.inspection_reward_done = Some(true);
+                let conflict = self.conflict(id)?;
+                let seats = active_factions(&self.state)
+                    .filter(|seat| conflict.target_race.as_deref() == Some(seat.race.as_str()))
+                    .map(|seat| seat.seat_id.clone())
+                    .collect();
+                self.prompt_race_hand_inspections(id, seats, false)?;
+            }
             _ => {}
         }
         self.begin_pci_conflict_inspection(id)?;
@@ -389,6 +399,63 @@ impl Engine {
             return Ok(());
         }
         self.printed_reward(id, &card_id)
+    }
+
+    // ts: Engine.beginFollowInspection, free-location
+    fn begin_free_location_inspection(&mut self, id: &str) -> EngineResult<()> {
+        self.conflict_mut(id)?.inspection_reward_done = Some(true);
+        let conflict = self.conflict(id)?;
+        let (Some(seat), Some(source)) = (conflict.target_faction_seat.clone(), conflict.card_instance_id.clone()) else {
+            return Ok(());
+        };
+        if seat.is_empty() {
+            return Ok(());
+        }
+        let actor = conflict.initiator_seat.clone();
+        self.begin_hand_entry_inspection(&actor, &source, &seat, "location", Some(id))
+    }
+
+    // ts: Engine.promptRaceHandInspections
+    pub(super) fn prompt_race_hand_inspections(
+        &mut self,
+        id: &str,
+        mut remaining: Vec<String>,
+        resume: bool,
+    ) -> EngineResult<()> {
+        while !remaining.is_empty() {
+            let seat = remaining.remove(0);
+            let mut cards = Vec::new();
+            let mut names = Vec::new();
+            for card in self.hand(&seat)? {
+                cards.push(crate::model::IdGenerationKey {
+                    id: card.id.clone(),
+                    key: card.secret_key.clone(),
+                    generation: card.entry_generation,
+                });
+                names.push(self.def(card)?.name.clone());
+            }
+            if cards.is_empty() {
+                continue;
+            }
+            let conflict = self.conflict(id)?;
+            let actor = conflict.initiator_seat.clone();
+            let source = conflict
+                .card_instance_id
+                .clone()
+                .ok_or(EngineError::Invariant("promptRaceHandInspections: the conflict card"))?;
+            self.begin_inspection_review(&actor, &source, &cards, &names, crate::model::DeckOrHand::Hand)?;
+            if let Some(pending) = self.state.pending.as_mut() {
+                pending.resume.insert(
+                    "inspectionNext".to_owned(),
+                    json!({"kind": "race-hands", "conflictId": id, "remaining": remaining}),
+                )?;
+            }
+            return Ok(());
+        }
+        if resume {
+            self.finish_telepathic_inspection(id)?;
+        }
+        Ok(())
     }
 
     // ts: Engine.applyCivicOutcome, Agitation
@@ -694,6 +761,7 @@ impl Engine {
                         if conflict.behavior_id == "conflict.underutilized-resources" => rule.inspection_reward,
                     Some(ConflictBehaviorInspectionReward::MarginHandDiscard)
                         if conflict.behavior_id == "conflict.precision-strike" => rule.inspection_reward,
+                    Some(ConflictBehaviorInspectionReward::FreeLocation | ConflictBehaviorInspectionReward::RaceHands) => rule.inspection_reward,
                     _ => None,
                 };
             }
@@ -2042,7 +2110,7 @@ impl Engine {
                 };
                 let raw: Vec<&str> = targets.iter().map(String::as_str).collect();
                 let seat = self.target_seat(&raw, actor);
-                self.begin_hand_entry_inspection(actor, source_id, &seat, entry)?;
+                self.begin_hand_entry_inspection(actor, source_id, &seat, entry, None)?;
                 continue;
             }
             if op.op() == "inspectPaidDecks" {

@@ -878,7 +878,7 @@ impl Engine {
         Ok(())
     }
 
-    fn finish_telepathic_inspection(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn finish_telepathic_inspection(&mut self, id: &str) -> EngineResult<()> {
         if self.state.phase == PhaseName::Resolution
             && self.state.resolving_conflict_id.as_deref() == Some(id)
             && self.state.conflicts.iter().any(|conflict| conflict.id == id)
@@ -1181,6 +1181,21 @@ impl Engine {
             }
             let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(Value::Null))?;
             return self.prompt_inspection_review(actor, source, &entries, inspection_page(option)?, DeckOrHand::Hand, Some(context));
+        }
+        if review
+            && context.get("kind").and_then(Value::as_str) == Some("race-hands")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+        {
+            if option == "done" {
+                let id = context.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+                if self.state.conflicts.iter().any(|conflict| conflict.id == id) {
+                    let remaining: Vec<String> = literal(context.get("remaining").cloned().unwrap_or(Value::Null))?;
+                    return self.prompt_race_hand_inspections(&id, remaining, true);
+                }
+                return Ok(());
+            }
+            let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_inspection_review(actor, source, &cards, inspection_page(option)?, DeckOrHand::Hand, Some(context));
         }
         if review
             && context.get("kind").and_then(Value::as_str) == Some("hand-entry")
