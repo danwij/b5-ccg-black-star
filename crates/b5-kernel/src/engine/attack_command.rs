@@ -338,23 +338,14 @@ impl Engine {
                 "ensureMasterPermission",
             )?;
         }
-        // `requestMediaPermission`
-        if let Some(conflict) = conflict
-            && actor != conflict.initiator_seat
+        if let Some(conflict_id) = conflict.map(|conflict| conflict.id.clone())
+            && self.request_media_permission(actor, &attack.attacker, &conflict_id, option, "attack")?
         {
-            for source in self.sponsorship_discount_sources(&conflict.initiator_seat)? {
-                guard(
-                    self.behavior(source)?.is_some_and(|b| {
-                        b.enhancement.as_ref().is_some_and(|e| {
-                            e.sponsorship_discount.as_ref().is_some_and(|d| {
-                                d.media_participation_permission == Some(true)
-                            })
-                        })
-                    }),
-                    "requestMediaPermission",
-                )?;
-            }
+            return Ok(());
         }
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        let conflict = self.attacked_conflict(&attack)?.map(|index| self.conflict_at(index)).transpose()?;
         let special_abilities = match attack.special() {
             Some(granted) => self.special_attack_abilities(attacker, target, granted)?,
             None => Vec::new(),
@@ -913,7 +904,6 @@ impl Engine {
     // ts: beginCardAction (action-lifetime.ts)
     pub(crate) fn begin_card_action(&mut self, id: &str, key: &str) -> EngineResult<String> {
         let card = self.attack_card(id)?;
-        guard(card.leaders_world_theo.is_some(), "beginCardAction: Theo")?;
         let action_id = format!("card-action-{}", self.state.next_serial);
         let mut value = json!({
             "id": action_id,
@@ -929,6 +919,17 @@ impl Engine {
             && let Some(fields) = value.as_object_mut()
         {
             fields.insert("rotationSequence".to_owned(), json!(sequence));
+        }
+        if card.leaders_world_theo.as_ref().is_some_and(|grant| {
+            grant.used != Some(true) && grant.generation == card.entry_generation && grant.turn == self.state.turn
+        }) && card.neutralized
+            && card.neutralized_at_turn.is_some_and(|turn| turn < self.state.turn)
+            && !matches!(key, "rotation" | "activate-cost")
+            && let Some(fields) = value.as_object_mut()
+        {
+            fields.insert("theoNeutralizedAction".to_owned(), json!({
+                "turn": self.state.turn, "neutralizationSequence": card.neutralized_at_sequence,
+            }));
         }
         self.state.next_serial += 1;
         let action = record("a card action", value)?;

@@ -269,7 +269,7 @@ impl Engine {
     }
 
     // ts: Engine.officerExchangeBetween
-    fn officer_exchange_between(&self, left: &str, right: &str) -> EngineResult<bool> {
+    pub(super) fn officer_exchange_between(&self, left: &str, right: &str) -> EngineResult<bool> {
         if left == right {
             return Ok(false);
         }

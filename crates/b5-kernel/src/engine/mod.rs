@@ -126,6 +126,7 @@ mod borrow_discard;
 mod discard_event;
 mod open_search;
 mod state_treatment;
+mod lead_command;
 mod opportunity;
 mod protection_previews;
 mod outside_attack;

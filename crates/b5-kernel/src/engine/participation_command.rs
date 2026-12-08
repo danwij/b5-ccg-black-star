@@ -149,7 +149,9 @@ impl Engine {
         }
         // `ensureMasterPermission`: without a Master Manipulation source, which `canParticipate`
         // refused, its strict check is the one that just passed.
-        self.media_permission_guard(actor, &conflict)?;
+        if self.request_media_permission(actor, &id, &conflict.id, option, "participate")? {
+            return Ok(());
+        }
         let permissions = self.contextual_participation_options(&card, &conflict, role)?;
         let mut ability = match selected {
             Some(selected) => {
@@ -596,27 +598,6 @@ impl Engine {
                 && play.turn == Some(modifier.turn)
         }) {
             play.operation_ids.extend(receipts);
-        }
-        Ok(())
-    }
-
-    /// `requestMediaPermission`: only a source that grants it asks the initiator.
-    fn media_permission_guard(&self, actor: &str, conflict: &ConflictState) -> EngineResult<()> {
-        if actor == conflict.initiator_seat {
-            return Ok(());
-        }
-        for source in self.state.instances.values() {
-            guard(
-                self.in_play(source)
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.enhancement.as_ref().is_some_and(|e| {
-                            e.sponsorship_discount.as_ref().is_some_and(|discount| {
-                                discount.media_participation_permission == Some(true)
-                            })
-                        })
-                    }),
-                "requestMediaPermission",
-            )?;
         }
         Ok(())
     }

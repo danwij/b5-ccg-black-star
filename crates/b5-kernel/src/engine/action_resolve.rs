@@ -112,7 +112,7 @@ impl Engine {
             self.next_action_duties_guard(actor)?;
             return self.attack_option(actor, option);
         }
-        if is_participation(option) || option.starts_with("lead:") {
+        if is_participation(option) || option.starts_with("lead:") || option.starts_with("alyt:") {
             self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
@@ -125,12 +125,13 @@ impl Engine {
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
             }
-            if let Some(pair) = option.strip_prefix("lead:") {
+            let alyt = option.strip_prefix("alyt:");
+            if let Some(pair) = option.strip_prefix("lead:").or(alyt) {
                 // A missing part names no card, which `lead` rejects as TypeScript does.
                 let mut parts = pair.split(':');
                 let character = parts.next().unwrap_or_default();
                 let fleet = parts.next().unwrap_or_default();
-                return self.lead(actor, character, fleet, None);
+                return self.lead(actor, character, fleet, alyt.is_some(), None);
             }
             return self.participate(actor, option);
         }
@@ -940,6 +941,133 @@ impl Engine {
         self.after_action(actor, true)
     }
 
+    // ts: Engine.afterAction, its Theo grants
+    /// A grant is used once its character has begun an action while neutralized.
+    fn use_theo_grants(&mut self) {
+        let turn = self.state.turn;
+        let used: Vec<String> = self.state.instances.values().filter(|card| {
+            card.leaders_world_theo.as_ref().is_some_and(|grant| {
+                grant.used != Some(true) && grant.generation == card.entry_generation && grant.turn == turn
+                    && self.latest_card_action(&card.id, card.entry_generation).is_some_and(|action| {
+                        action.theo_neutralized_action.as_ref().is_some_and(|permission| permission.turn == turn)
+                            && grant.prior_action_id.as_deref() != Some(action.id.as_str())
+                    })
+            })
+        }).map(|card| card.id.clone()).collect();
+        for id in used {
+            if let Some(grant) = self.state.instances.get_mut(&id).and_then(|card| card.leaders_world_theo.as_mut()) {
+                grant.used = Some(true);
+            }
+        }
+    }
+
+    // ts: Engine.promptMageReady
+    fn prompt_mage_ready(&mut self, actor: &str, substantive: bool) -> EngineResult<bool> {
+        loop {
+            let Some(offers) = self.state.mage_ready_offers.as_mut().filter(|offers| !offers.is_empty()) else {
+                return Ok(false);
+            };
+            let offer = offers.remove(0);
+            let Some(target) = self.state.instances.get(&offer.target_id) else {
+                continue;
+            };
+            let rotation = Some(offer.rotation.0);
+            let Some(action) = self.latest_card_action(&target.id, target.entry_generation) else {
+                continue;
+            };
+            if target.entry_generation as f64 != offer.generation.0
+                || target.rotation_sequence.map(|sequence| sequence as f64) != rotation
+                || !target.rotated
+                || !self.in_play(target)
+                || offer.turn.0 != self.state.turn as f64
+                || action.rotation_sequence.map(|sequence| sequence as f64) != rotation
+                || !super::helpers::action_active(&self.state, Some(&action.id))
+                || matches!(action.key.as_str(), "activate-cost" | "rotation" | "support" | "oppose" | "attack")
+                || self.state.conflicts.iter().any(|conflict| {
+                    matches!(conflict.status, ConflictStateStatus::Initiated | ConflictStateStatus::Resolved)
+                        && conflict.commitments.iter().any(|entry| {
+                            entry.instance_id == target.id && entry.card_action_id.as_deref() == Some(action.id.as_str())
+                        })
+                })
+            {
+                continue;
+            }
+            let mut sources = Vec::new();
+            for reference in &offer.sources {
+                if let Some(source) = self.state.instances.get(&reference.id)
+                    && source.entry_generation == reference.generation
+                    && source.controller_seat == target.controller_seat
+                    && self.mage_ready_source(source)?
+                {
+                    sources.push(source);
+                }
+            }
+            let Some(first) = sources.first() else {
+                continue;
+            };
+            let mut options = vec![json!({"id": "decline", "label": "Leave rotated"})];
+            for source in &sources {
+                options.push(json!({"id": source.id, "label": format!("Use {}", self.def(source)?.name)}));
+            }
+            let partial = json!({
+                "questionSourceId": first.id, "chooserSeat": target.controller_seat, "kind": "list",
+                "optional": true, "visibility": "public",
+                "prompt": format!("Ready {} with Blaylock?", self.def(target)?.name),
+                "publicPrompt": format!("{} may ready a Techno-mage.", self.name(&target.controller_seat)),
+                "options": options, "min": 1, "max": 1,
+            });
+            let resume = literal(json!({
+                "flow": "mage-ready", "offer": offer,
+                "sources": sources.iter().map(|source| json!({"id": source.id, "generation": source.entry_generation}))
+                    .collect::<Vec<_>>(),
+                "actionId": action.id, "actor": actor, "substantive": substantive,
+            }))?;
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+    }
+
+    // ts: Engine.finishMageReady
+    pub(crate) fn finish_mage_ready(&mut self, actor: &str, pending: &PendingChoice, id: &str) -> EngineResult<()> {
+        let resume = &pending.resume;
+        if id != "decline" {
+            let offer: crate::model::MageReadyOffers = literal(resume.get("offer").cloned().unwrap_or_default())?;
+            let offered = |source: &CardInstance| {
+                resume.get("sources").and_then(Value::as_array).into_iter().flatten().any(|reference| {
+                    reference.get("id").and_then(Value::as_str) == Some(source.id.as_str())
+                        && reference.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+                })
+            };
+            let legal = match (self.state.instances.get(id), self.state.instances.get(&offer.target_id)) {
+                (Some(source), Some(target)) => offered(source)
+                    && self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && source.controller_seat == actor
+                    && source.effect_counters.as_ref().and_then(|counters| counters.get("mageReady"))
+                        != Some(&self.state.turn)
+                    && target.entry_generation as f64 == offer.generation.0
+                    && target.rotation_sequence.map(|sequence| sequence as f64) == Some(offer.rotation.0)
+                    && super::helpers::action_active(&self.state, resume.get("actionId").and_then(Value::as_str))
+                    && self.has_character_trait(Some(target), self.def(target)?.as_ref(), "Techno-mage")?,
+                _ => false,
+            };
+            if !legal {
+                return Err(EngineError::Rejected("That Blaylock opportunity changed.".to_owned()));
+            }
+            let turn = self.state.turn;
+            self.instance_mut(id)?.effect_counters.get_or_insert_default().insert("mageReady".to_owned(), turn)?;
+            self.begin_ready_action(actor, id, &offer.target_id, &literal(json!({"preserve": true, "own": true}))?)?;
+        }
+        let seat = resume.get("actor").and_then(Value::as_str).unwrap_or_default();
+        let substantive = resume.get("substantive").and_then(Value::as_bool) == Some(true);
+        if self.state.pending.is_some() {
+            self.defer(seat, substantive, PremonitionReplaysResumeStackType::AfterAction)
+        } else {
+            self.after_action(seat, substantive)
+        }
+    }
+
     // ts: Engine.afterAction
     pub(crate) fn after_action(&mut self, actor: &str, substantive: bool) -> EngineResult<()> {
         self.copied_event_choice_guard(actor)?;
@@ -957,20 +1085,13 @@ impl Engine {
             return Ok(());
         }
         let turn = self.state.turn;
-        guard(
-            self.state.instances.values().any(|card| {
-                card.leaders_world_theo.as_ref().is_some_and(|grant| {
-                    grant.used != Some(true)
-                        && grant.generation == card.entry_generation
-                        && grant.turn == turn
-                })
-            }),
-            "afterAction: a Theo grant",
-        )?;
+        self.use_theo_grants();
         if self.prompt_galen_mark()? {
             return Ok(());
         }
-        guard(waiting(&self.state.mage_ready_offers), "promptMageReady")?;
+        if self.prompt_mage_ready(actor, substantive)? {
+            return Ok(());
+        }
         guard(
             self.state.tactical_attack.is_some(),
             "continueTacticalAttack",

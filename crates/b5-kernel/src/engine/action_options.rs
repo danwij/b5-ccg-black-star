@@ -601,6 +601,7 @@ impl Engine {
             return self.filtered_options(collected, &[]);
         }
         self.entry_and_special_actions_guard(actor)?;
+        self.fast_transport_options(actor, &mut collected)?;
         if !mercenary && self.state.substep != "mercenary" {
             collected.options.extend(self.delenn_entry_promotion_options(actor)?);
         }
@@ -838,7 +839,31 @@ impl Engine {
         Ok(())
     }
 
-    /// The families from Fast Transport to the Leaders' World options.
+    /// The leads a Fast Transport grant lets a rotated character make.
+    fn fast_transport_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        for card in self.character_action_sources(actor, None)? {
+            let Some(fleet) = card.fast_transport.as_ref().and_then(|grant| self.state.instances.get(&grant.fleet_id))
+            else {
+                continue;
+            };
+            if !self.fast_transport_grant(card, fleet)? {
+                continue;
+            }
+            match self.leadership_legal(actor, &card.id, &fleet.id) {
+                Ok(()) => {}
+                Err(EngineError::Rejected(_)) => continue,
+                Err(error) => return Err(error),
+            }
+            let option = json!({
+                "id": format!("lead:{}:{}", card.id, fleet.id),
+                "label": format!("Fast Transport: lead {} with {}", self.def(fleet)?.name, self.def(card)?.name),
+            });
+            self.character_action_offer(collected, card, option, NativeCharacterActionKind::Lead, None)?;
+        }
+        Ok(())
+    }
+
+    /// The families after Fast Transport, up to the Leaders' World options.
     fn entry_and_special_actions_guard(&self, actor: &str) -> EngineResult<()> {
         let turn = self.state.turn;
         guard(
@@ -858,9 +883,6 @@ impl Engine {
                 })?,
             "Psi Corps Intelligence action conflict",
         )?;
-        for card in self.character_action_sources(actor, None)? {
-            guard(card.fast_transport.is_some(), "fastTransportGrant")?;
-        }
         // unstuckReplacementActions
         guard(
             self.state.instances.values().any(|card| {

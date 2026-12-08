@@ -1959,6 +1959,10 @@ impl Engine {
                     | "resolution-reaction-tension"
                     | "council-location"
                     | "ongoing-lead"
+                    | "officer-exchange-lead"
+                    | "defensive-leadership"
+                    | "media-participation"
+                    | "mage-ready"
                     | "immediate-declaration-source"
                     | "settlement-reward"
                     | "resolution-package"
@@ -2681,6 +2685,18 @@ impl Engine {
         }
         if flow == Some("ongoing-lead") {
             return self.finish_ongoing_lead(actor, pending, &option);
+        }
+        if flow == Some("officer-exchange-lead") {
+            return self.finish_officer_exchange_lead(actor, pending, &option);
+        }
+        if flow == Some("defensive-leadership") {
+            return self.finish_defensive_leadership(actor, pending, &option);
+        }
+        if flow == Some("media-participation") {
+            return self.finish_media_permission(actor, pending, &option);
+        }
+        if flow == Some("mage-ready") {
+            return self.finish_mage_ready(actor, pending, &option);
         }
         if flow == Some("promotion-fleet-discount") {
             return self.finish_promotion_fleet(actor,pending,&option);
