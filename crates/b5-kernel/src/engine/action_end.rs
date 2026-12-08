@@ -524,14 +524,7 @@ impl Engine {
     // ts: Engine.searchReactionFinishDrawStart
     fn search_reaction_finish_draw_start(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
-        guard(
-            self.state
-                .condition_rules
-                .iter()
-                .flatten()
-                .any(|rule| named(rule.kind, "nightwatch-purge") && rule.turn == turn),
-            "applyNightwatchPurges",
-        )?;
+        self.apply_nightwatch_purges()?;
         self.apply_table_draw_losses()?;
         self.collect_draw_obligations()?;
         // A seat that left an offered faction duty unpaid forfeits its free draw.

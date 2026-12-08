@@ -2275,6 +2275,12 @@ impl Engine {
                 self.apply_schism(targets)?;
                 continue;
             }
+            if op.op() == "conditionEffect"
+                && let Some(kind) = value.get("kind").and_then(Value::as_str)
+            {
+                self.apply_condition_effect(actor, source_id, kind, targets)?;
+                continue;
+            }
             if op.op() == "transferInfluenceFromTarget"
                 && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
             {

@@ -418,8 +418,6 @@ impl Engine {
             if card.event_treatment_targets.is_none() {
                 return self.prompt_schism(actor, instance_id);
             }
-        } else {
-            guard(event.condition_event.is_some(), "beginPlay: a condition event")?;
         }
         guard(
             event.recovery_service.is_some() && card.event_mode.as_deref() == Some("damage"),
@@ -708,12 +706,10 @@ impl Engine {
             {
                 continue;
             }
-            if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::NightwatchPurge) {
-                if !self.nightwatch_majority(&seat_id)? {
-                    continue;
-                }
-            } else {
-                guard(event.condition_event.is_some(), "faction options: a condition event")?;
+            if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::NightwatchPurge)
+                && !self.nightwatch_majority(&seat_id)?
+            {
+                continue;
             }
             if (!allow_self && seat_id == actor) || (other_race_only && seat.race == race) {
                 continue;
@@ -1014,8 +1010,6 @@ impl Engine {
             if !self.schism_selection_legal(actor, card.event_treatment_targets.as_deref().unwrap_or(&[]))? {
                 return rejected("The Schism selection changed.");
             }
-        } else {
-            guard(event.condition_event.is_some(), "finishPlay: a condition event")?;
         }
         guard(card.copied_application.is_some(), "finishPlay: a copied event")?;
         guard(
