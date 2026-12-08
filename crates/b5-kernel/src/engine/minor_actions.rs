@@ -254,10 +254,6 @@ impl Engine {
         if !self.can_promote(seat, card, false)? {
             return rejected("That promotion is not legal.");
         }
-        guard(
-            card.sponsor_action_mode.is_some(),
-            "beginPromote: a sponsorship action event",
-        )?;
         let hooks = self.final_payment_hooks();
         let mut sponsors = Vec::new();
         for source in self.legal_sponsors(seat, Some("promote"))? {

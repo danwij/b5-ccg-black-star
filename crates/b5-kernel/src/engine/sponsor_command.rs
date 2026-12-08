@@ -241,14 +241,14 @@ impl Engine {
         let seat = faction(&self.state, actor)?;
         let card = self.must_control_hand(actor, instance_id)?;
         guard(talia && card.definition_id != "owner:1448", "beginSponsor: Talia")?;
-        guard(
-            card.sponsor_action_mode.is_some(),
-            "beginSponsor: a sponsorship action event",
-        )?;
-        if destination.is_none() && (destination_mark.is_some() || talia) {
+        let burn = card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::LeadersBurn);
+        if destination.is_none() && (burn || destination_mark.is_some() || talia) {
+            let printed_race = self.def(card)?.printed_race.clone();
             let mut destinations = Vec::new();
             for entry in self.state.factions.iter().filter(|entry| !entry.eliminated) {
-                let allowed = if let Some(need) = &destination_mark {
+                let allowed = if burn {
+                    printed_race.as_deref() == Some(entry.race.as_str())
+                } else if let Some(need) = &destination_mark {
                     self.faction_mark_total(entry, need.mark)? > 0.0
                 } else {
                     self.talia_destination(actor, &entry.seat_id)?
@@ -1143,10 +1143,13 @@ impl Engine {
         guard(free_agenda_entry && (mode.is_some() || card.sponsorship_host_id.is_some()
             || card.sponsorship_faction_destination.is_some()),
             "finishSponsor: a prepared entry on a recovered agenda")?;
-        guard(
-            mode == Some(CardInstanceSponsorActionMode::LeadersBurn),
-            "finishSponsor: Let the Galaxy Burn",
-        )?;
+        let burn = mode == Some(CardInstanceSponsorActionMode::LeadersBurn);
+        if burn
+            && (!self.leaders_world_burn_location(actor, card)?
+                || self.def(card)?.printed_race.as_deref() != Some(faction(&self.state, destination)?.race.as_str()))
+        {
+            return rejected("That racial location needs a current Let the Galaxy Burn permission and a faction of its printed race.");
+        }
         let seductive = mode == Some(CardInstanceSponsorActionMode::Seductive);
         let affirm = mode == Some(CardInstanceSponsorActionMode::AffirmAlliance);
         // ts: freeEntry: an announced free character entry, or the event's free entry.
@@ -1249,7 +1252,7 @@ impl Engine {
             .sponsorship_host_id
             .clone()
             .filter(|host| !host.is_empty());
-        if !free_entry {
+        if !free_entry && !burn {
             if self.sponsor_discount_offers(actor, instance_id, sponsor_id, destination)? {
                 return Ok(());
             }
@@ -1257,7 +1260,7 @@ impl Engine {
                 return Ok(());
             }
         }
-        if !free_entry {
+        if !free_entry && !burn {
             let card = self.must_control_hand(actor, instance_id)?;
             self.sponsor_payment_offers(actor, card)?;
             self.prepare_oqm_payment(actor, instance_id, if faction_sponsor { "faction" } else { sponsor_id })?;
@@ -1346,7 +1349,7 @@ impl Engine {
             self.purge_mark(instance_id, &op, &[payment.id])?;
             self.instance_mut(instance_id)?.upgrade_mark_payment = None;
         }
-        let uses = if free_entry { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };
+        let uses = if free_entry || burn { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };
         let (acolyte_rotations, discards) = self.apply_acolyte_uses(actor, &uses)?;
         if let Some(id) = location_id {
             self.rotate_for_cost(&id, actor)?;
@@ -1456,7 +1459,7 @@ impl Engine {
         };
         self.log("public", &summary, None)?;
         let card = self.instance(instance_id)?;
-        if mode.is_some() && card.sponsor_action_event_id.is_some() {
+        if mode.is_some() && !burn && card.sponsor_action_event_id.is_some() {
             let receipt = SponsorReceipt {
                 character_generation: card.entry_generation,
                 from_zone: "hand",
