@@ -1970,6 +1970,7 @@ impl Engine {
                     | "fleet-conflict-target"
                     | "any-in-play-conflict-target"
                     | "copy-enhancement-destination"
+                    | "copy-entry-drone"
                     | "activate-ability-payment"
                     | "race-conflict-target"
                     | "bluff-target"
@@ -2967,6 +2968,9 @@ impl Engine {
         ) = flow
         {
             return self.finish_target_answer(actor, flow, &option, pending);
+        }
+        if flow == Some("copy-entry-drone") {
+            return self.copy_entry_drone_finish(actor, option_ids, pending);
         }
         if flow == Some("copy-enhancement-destination") {
             return self.finish_copy_enhancement_destination(actor, &option, pending);

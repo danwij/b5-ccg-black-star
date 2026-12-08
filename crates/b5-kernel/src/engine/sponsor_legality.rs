@@ -1777,7 +1777,12 @@ impl Engine {
         requirements_only: bool,
     ) -> EngineResult<bool> {
         if self.copy_entry_unprepared_drone(card)? {
-            return Err(EngineError::Unsupported("copyEntryDroneStage"));
+            for donor in self.copy_entry_drone_donors(&seat.seat_id, card)? {
+                if self.can_sponsor(seat, &self.drone_staged(card, donor)?, free_agenda, requirements_only)? {
+                    return Ok(true);
+                }
+            }
+            return Ok(false);
         }
         self.with_reaction_budget_read(&seat.seat_id, card, |engine| {
             // Only the stored seat carries the quote; a hypothetical seat (You Are Expendable) keeps its changes.

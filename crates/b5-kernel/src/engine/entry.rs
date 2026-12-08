@@ -40,6 +40,8 @@ pub(crate) enum EntryMethod<'a> {
     /// `explicit` is TypeScript's `explicitNamedEntry`: a free replacement.
     Replace { explicit: bool },
     PutIntoPlay,
+    /// `putIntoPlay` with TypeScript's `copiedEntry`: the copied definition stays with the new entry.
+    PutCopyIntoPlay,
     ReturnToPlay,
     /// A return that TypeScript's `dayOfDead` flag lets past the Presidential Coup,
     /// replacement-only and mark rules.
@@ -239,7 +241,7 @@ impl Engine {
         if enhancement.is_some_and(|e| yes(e.drakh_sponsorship_only)) {
             let entry_sponsor = match method {
                 EntryMethod::Sponsor { sponsor_id } => sponsor_id.and_then(|sponsor| self.state.instances.get(sponsor)),
-                EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
+                EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::PutCopyIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
             };
             let allowed = match entry_sponsor {
                 Some(sponsor) => {
@@ -650,6 +652,12 @@ impl Engine {
         {
             shared.generation += 1;
         }
+        if matches!(method, EntryMethod::PutCopyIntoPlay)
+            && let Some(copy) = card.copied_card.as_mut()
+            && copy.generation == generation
+        {
+            copy.generation += 1;
+        }
         card.entry_generation += 1;
         card.acquired_traits = None;
         card.alwyn_ability = None;
@@ -692,7 +700,7 @@ impl Engine {
         card.last_entry_method = Some(match method {
             EntryMethod::Sponsor { .. } => CardInstanceLastEntryMethod::Sponsor,
             EntryMethod::Replace { .. } => CardInstanceLastEntryMethod::Replace,
-            EntryMethod::PutIntoPlay => CardInstanceLastEntryMethod::PutIntoPlay,
+            EntryMethod::PutIntoPlay | EntryMethod::PutCopyIntoPlay => CardInstanceLastEntryMethod::PutIntoPlay,
             EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => CardInstanceLastEntryMethod::ReturnToPlay,
         });
         Ok(())
@@ -712,7 +720,7 @@ impl Engine {
         let sponsored = method.sponsored();
         let sponsor_id = match method {
             EntryMethod::Sponsor { sponsor_id } => sponsor_id,
-            EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
+            EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::PutCopyIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
         };
         let primary = definition.primary_type;
         let character = b.and_then(|b| b.character.as_ref());

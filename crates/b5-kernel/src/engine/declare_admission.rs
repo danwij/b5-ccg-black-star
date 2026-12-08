@@ -1880,7 +1880,17 @@ impl Engine {
             .as_ref()
             .is_some_and(|b| b.copy_entry_kind == Some(crate::model::BehaviorCopyEntryKind::Agenda))
         {
-            return unsupported("copyAgendaAllowed");
+            let mut found = false;
+            for agenda in self.state.instances.values() {
+                if agenda.zone == ZoneName::Agenda
+                    && !agenda.face_down
+                    && self.copy_agenda_allowed(seat_id, &*self.def(agenda)?, Some(card))?
+                {
+                    found = true;
+                    break;
+                }
+            }
+            return Ok(found);
         }
         Ok(true)
     }

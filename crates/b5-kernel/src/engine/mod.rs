@@ -76,6 +76,7 @@ mod discard_order;
 mod draw;
 mod discard_recovery;
 mod drakh_pawn;
+mod drone_entry;
 mod generated_rewards;
 mod agenda_victory_rewards;
 mod control_outcome;

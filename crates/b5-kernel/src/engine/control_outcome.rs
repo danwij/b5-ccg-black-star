@@ -41,7 +41,7 @@ impl Engine {
     }
 
     // ts: Engine.recordControlConversion
-    fn record_control_conversion(&mut self, source_id: &str, beneficiary: &str) -> EngineResult<()> {
+    pub(super) fn record_control_conversion(&mut self, source_id: &str, beneficiary: &str) -> EngineResult<()> {
         let source = self.instance(source_id)?;
         if source.converted_card_type.is_none() || !self.in_play(source) {
             return Ok(());
