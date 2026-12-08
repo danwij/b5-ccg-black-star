@@ -3312,6 +3312,9 @@ impl Engine {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("mothership-cost") {
                 return self.finish_mothership_payment(actor, pending, &option);
             }
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("lobbyists") {
+                return self.finish_lobbyists(actor, pending, &option);
+            }
             if pending.resume.get("kind").and_then(Value::as_str) == Some("kosh") {
                 return self.finish_kosh(actor, pending, &option);
             }

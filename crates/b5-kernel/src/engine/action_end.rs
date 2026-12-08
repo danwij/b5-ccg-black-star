@@ -337,6 +337,75 @@ impl Engine {
         Ok((winner.filter(|_| !tie).map(str::to_owned), tie))
     }
 
+    // ts: Engine.ongoingLobbyTensions
+    fn ongoing_lobby_tensions(&self) -> Vec<String> {
+        let mut endpoints: Vec<String> = Vec::new();
+        for seat in active_factions(&self.state) {
+            let race = self.political_race(seat);
+            if !endpoints.contains(&race) {
+                endpoints.push(race);
+            }
+        }
+        endpoints.iter()
+            .flat_map(|a| endpoints.iter().filter(move |b| a != *b).map(move |b| super::sponsor_costs::tension_key(a, b)))
+            .collect()
+    }
+
+    // ts: Engine.promptLobbyists
+    fn prompt_lobbyists(&mut self) -> EngineResult<bool> {
+        let sources: Vec<String> = self.ongoing_sources(OngoingCardPolicy::Lobbyists)?
+            .into_iter().map(|card| card.id.clone()).collect();
+        let turn = self.state.turn;
+        for id in sources {
+            let counters = self.instance_mut(&id)?.effect_counters.get_or_insert_default();
+            if counters.get("lobbyUsed").copied() == Some(turn) {
+                continue;
+            }
+            counters.insert("lobbyUsed".to_owned(), turn)?;
+            let mut bids: Vec<(String, i64)> = active_factions(&self.state)
+                .map(|seat| (seat.seat_id.clone(), seat.mercenary_bids.get(&id).copied().unwrap_or(0)))
+                .collect();
+            bids.sort_by(|a, b| b.1.cmp(&a.1));
+            let Some((actor, top)) = bids.first().cloned().filter(|(_, amount)| *amount != 0) else {
+                continue;
+            };
+            if bids.get(1).is_some_and(|(_, amount)| *amount == top) {
+                continue;
+            }
+            let options = self.ongoing_lobby_tensions().into_iter()
+                .flat_map(|key| [-1, 1].map(|n| json!({
+                    "id": format!("{key}|{n}"),
+                    "label": format!("{key} {}", if n > 0 { "+1" } else { "−1" }),
+                })))
+                .collect();
+            self.ongoing_prompt(&actor, &id, "lobbyists", options, json!({}))?;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.finishOngoingChoice, lobbyists
+    pub(crate) fn finish_lobbyists(
+        &mut self, actor: &str, pending: &crate::model::PendingChoice, option: &str,
+    ) -> EngineResult<()> {
+        self.ongoing_choice_source(pending)?;
+        let mut parts = option.split('|');
+        let (key, delta) = (parts.next().unwrap_or_default(), parts.next().unwrap_or_default());
+        let amount = match delta {
+            "-1" => -1.0,
+            "1" => 1.0,
+            _ => f64::NAN,
+        };
+        if amount.is_nan() || !self.ongoing_lobby_tensions().iter().any(|k| k == key) {
+            return Err(EngineError::Rejected("Choose a single in-play tension.".to_owned()));
+        }
+        let before = self.state.tensions.get(key).copied().unwrap_or(2);
+        self.set_tension(key, before as f64 + amount, Some(actor))?;
+        let after = self.state.tensions.get(key).copied().unwrap_or(2);
+        self.record_tension_change(key, (after - before) as f64)?;
+        self.begin_resolution()
+    }
+
     // ts: Engine.beginResolution
     pub(crate) fn begin_resolution(&mut self) -> EngineResult<()> {
         if self.prompt_round_final_action()? {
@@ -368,12 +437,8 @@ impl Engine {
                 self.remove_instance(&id, ZoneName::Discard)?;
             }
         }
-        for card in self.state.instances.values() {
-            guard(
-                self.in_play(card)
-                    && self.ongoing_kind(card)? == Some(OngoingCardPolicy::Lobbyists),
-                "promptLobbyists",
-            )?;
+        if self.prompt_lobbyists()? {
+            return Ok(());
         }
         self.bind_favor_obligations()?;
         self.mobilization_start_resolution()?;
