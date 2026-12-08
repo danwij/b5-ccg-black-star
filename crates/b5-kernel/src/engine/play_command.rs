@@ -4,7 +4,6 @@
 //! record and what follows. Event mechanisms that are not translated are refused by name; a guard
 //! may refuse more than TypeScript would act on, never less.
 
-use super::error::guard_named;
 use crate::model::EntryPolicyEventKind;
 use super::helpers::action_active;
 use super::{
@@ -311,6 +310,67 @@ impl Engine {
         Ok(())
     }
 
+    /// The fleets an event's `selectOwnFleetsUpTo` may choose.
+    fn null_field_fleet_legal(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(card)
+            && self.def(card)?.primary_type == CardType::Fleet
+            && !self.event_host_protected(actor, Some(&card.id), Some("fleet"), None)?)
+    }
+
+    // ts: Engine.finishPlay, the selectOwnFleetsUpTo prompt
+    fn prompt_null_field_fleets(&mut self, actor: &str, card_id: &str, up_to: i64) -> EngineResult<()> {
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.null_field_fleet_legal(actor, card)? {
+                options.push(json!({ "id": card.id, "label": self.def(card)?.name }));
+                entries.insert(card.id.clone(), json!(card.entry_generation));
+            }
+        }
+        let generation = self.instance(card_id)?.entry_generation;
+        let max = up_to.min(i64::try_from(options.len()).map_err(|_| EngineError::Invariant("a fleet count"))?);
+        let choice = self.choice(literal(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose up to four fleets to protect.",
+            "publicPrompt": format!("{} is choosing protected fleets.", self.name(actor)),
+            "options": options, "min": 0, "max": max,
+        }))?, literal(json!({
+            "flow": "null-field-fleets", "sourceId": card_id, "generation": generation, "entries": entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the null-field-fleets flow
+    pub(super) fn answer_null_field_fleets(
+        &mut self, actor: &str, pending: &crate::model::PendingChoice, choices: &[String],
+    ) -> EngineResult<()> {
+        let source = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let entries = pending.resume.get("entries");
+        let current = self.state.instances.get(&source)
+            .is_some_and(|card| pending.resume.get("generation").and_then(Value::as_i64) == Some(card.entry_generation));
+        let mut selected = Vec::new();
+        let mut legal = current && choices.len() <= 4;
+        for id in choices {
+            let quoted = entries.and_then(|entries| entries.get(id)).and_then(Value::as_i64);
+            let fits = match (self.state.instances.get(id), quoted) {
+                (Some(card), Some(generation)) => card.entry_generation == generation
+                    && card.controller_seat == actor
+                    && self.null_field_fleet_legal(actor, card)?,
+                _ => false,
+            };
+            legal = legal && fits;
+            if let Some(generation) = quoted {
+                selected.push(IdGeneration { id: id.clone(), generation });
+            }
+        }
+        if !legal {
+            return rejected("Choose current controlled fleets.");
+        }
+        self.instance_mut(&source)?.event_treatment_targets = Some(selected);
+        self.finish_play(actor, &source, None)
+    }
+
     pub(super) fn answer_schism(&mut self, actor: &str, pending: &crate::model::PendingChoice, choices: &[String]) -> EngineResult<()> {
         let source = pending.resume.get("sourceId").and_then(Value::as_str)
             .ok_or(EngineError::Invariant("Schism choice: source"))?;
@@ -430,10 +490,12 @@ impl Engine {
         {
             return self.prompt_schism(actor, instance_id);
         }
-        guard(
-            event.recovery_service.is_some() && card.event_mode.as_deref() == Some("damage"),
-            "prepareRetributive",
-        )?;
+        if event.recovery_service == Some(crate::model::EventBehaviorRecoveryService::Retribution)
+            && card.event_mode.as_deref() == Some("damage")
+            && !self.retribution_prepared(actor, card)?
+        {
+            return self.prepare_retributive(actor, instance_id, 0);
+        }
         if event.modes.is_some() {
             let card_id = card.id.clone();
             return self.prompt_event_mode(actor, &card_id);
@@ -450,7 +512,10 @@ impl Engine {
         if !self.event_play_legal(actor, card)? {
             return rejected("That event's requirements are not met.");
         }
-        guard(set(event.fleet_sponsor_by_race), "beginArmsRace")?;
+        if set(event.fleet_sponsor_by_race) {
+            let card_id = card.id.clone();
+            return self.begin_arms_race(actor, &card_id);
+        }
         if let Some(action) = event.sponsor_action {
             let card_id = card.id.clone();
             return self.begin_sponsor_action_event(actor, &card_id, action);
@@ -579,20 +644,12 @@ impl Engine {
             }) {
                 continue;
             }
-            if let Some(control @ (crate::model::EventBehaviorConflictControl::AgendaNoGain
-                | crate::model::EventBehaviorConflictControl::GeneratedCancel
-                | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
-                | crate::model::EventBehaviorConflictControl::RetargetFaction
-                | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
-                | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-                | crate::model::EventBehaviorConflictControl::TargetedWarning
-                | crate::model::EventBehaviorConflictControl::StrikeBack)) = event.conflict_control
+            if let Some(control) = event.conflict_control
+                && (!self.ordinary_conflict_control_target_legal(actor, control, conflict)?
+                    || self.actor_spendable(actor)?
+                        < self.event_influence_cost(actor, self.instance(card_id)?, Some(&conflict.id))?)
             {
-                if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
-                    continue;
-                }
-            } else {
-                guard(event.conflict_control.is_some(), "conflictControlTargetLegal")?;
+                continue;
             }
             let initiated = conflict.status == ConflictStateStatus::Initiated;
             if set(event.require_opposable_conflict) && !(initiated && !conflict.multi_side) {
@@ -1001,10 +1058,11 @@ impl Engine {
         {
             return rejected("The Schism selection changed.");
         }
-        guard(
-            event.choose_influence == Some(EventBehaviorChooseInfluence::Retributive),
-            "retributionPrepared",
-        )?;
+        if event.choose_influence == Some(EventBehaviorChooseInfluence::Retributive)
+            && !self.retribution_prepared(actor, self.instance(card_id)?)?
+        {
+            return rejected("The damage targets or selected payment changed.");
+        }
         match event.recovery_event {
             Some(crate::model::RecoveryEventKind::Heroic) => {
                 if self.prepare_heroic_aid(actor, card_id)? {
@@ -1040,7 +1098,7 @@ impl Engine {
         if event.combat_search_policy == Some(crate::model::CombatSearchPolicy::ShotDark)
             && !self.instance(card_id)?.combat_search_plan.as_ref().and_then(|plan| plan.shot.as_ref()).is_some_and(|shot| set(shot.paid))
         {
-            return Err(EngineError::unsupported_named("finishPlay: a combat search", "combatSearchShotCosts"));
+            self.combat_search_shot_costs(actor, card_id)?;
         }
         if let Some(kind) = event.entry_policy_event
             && self.prepare_entry_policy_event(actor, card_id, kind)?
@@ -1214,8 +1272,23 @@ impl Engine {
                 return rejected("Choose a legal conflict for this event.");
             }
         }
-        guard(set(event.require_war_or_shadow_military), "finishPlay: a war or shadow conflict effect")?;
-        guard(event.select_own_fleets_up_to.is_some(), "finishPlay: fleet selection")?;
+        if set(event.require_war_or_shadow_military) {
+            let mut legal = false;
+            for conflict in &self.state.conflicts {
+                if Some(conflict.id.as_str()) == target_id && super::events::eyes_conflict_legal(conflict)? {
+                    legal = true;
+                }
+            }
+            if !legal {
+                return rejected("Choose a war or Shadow-required Military conflict.");
+            }
+        }
+        if let Some(up_to) = event.select_own_fleets_up_to
+            && self.instance(card_id)?.event_treatment_targets.is_none()
+        {
+            self.prompt_null_field_fleets(actor, card_id, whole(up_to.0, "selectOwnFleetsUpTo")?)?;
+            return Ok(None);
+        }
         guard(set(event.after_attack_participation), "afterAttackChoices")?;
         if let Some(kind) = event.combat_history
             && self.prompt_combat_history(actor, card_id, kind, target_id)?
@@ -1247,15 +1320,7 @@ impl Engine {
         if !self.event_play_legal(actor, card)? {
             return rejected("That event's requirements are not met.");
         }
-        if let Some(control @ (crate::model::EventBehaviorConflictControl::AgendaNoGain
-            | crate::model::EventBehaviorConflictControl::GeneratedCancel
-            | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
-            | crate::model::EventBehaviorConflictControl::RetargetFaction
-            | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
-            | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-            | crate::model::EventBehaviorConflictControl::TargetedWarning
-            | crate::model::EventBehaviorConflictControl::StrikeBack)) = event.conflict_control
-        {
+        if let Some(control) = event.conflict_control {
             let Some(conflict) = target_id.and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id))
             else { return rejected("That conflict changed."); };
             if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
@@ -1267,8 +1332,6 @@ impl Engine {
                     return Ok(None);
                 }
             }
-        } else {
-            guard(event.conflict_control.is_some(), "conflictControlTargetLegal")?;
         }
         if set(event.choose_species)
             && !self
@@ -1829,10 +1892,6 @@ impl Engine {
                 return rejected("Your ambassador must be ready to rotate.");
             }
         }
-        guard(
-            event.rotation_target_comparison.is_some(),
-            "rotationComparisonLegal",
-        )?;
         let target = target_id.and_then(|id| self.state.instances.get(id));
         let mut candidates = Vec::new();
         for entry in self.event_rotation_candidates(actor, event)? {
@@ -1844,6 +1903,12 @@ impl Engine {
             if set(event.rotation_source_different_from_target)
                 && Some(entry.id.as_str()) == target_id
             {
+                continue;
+            }
+            if event.rotation_target_comparison.is_some() && !match target {
+                Some(target) => self.rotation_comparison_legal(event, entry, target)?,
+                None => false,
+            } {
                 continue;
             }
             candidates.push(entry);
@@ -2000,6 +2065,186 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.combatSearchShotCosts
+    fn combat_search_shot_costs(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+        let source = self.instance(card_id)?;
+        let plan = source.tactical_event_choice.as_ref().map(|choice| choice.plan.clone());
+        let attacker = plan.as_ref().and_then(|plan| self.state.instances.get(&plan.attacker_id));
+        let unit = self.required_purge(actor, 1.0)?;
+        let (Some(plan), Some(attacker)) = (plan, attacker) else {
+            return rejected("The attacker must be ready and possess a purgeable Conspiracy Mark.");
+        };
+        if plan.attacker_generation != attacker.entry_generation
+            || attacker.rotated
+            || self.purge_mark_blocked(MarkName::Conspiracy)?
+            || self.simple_purgeable_total(attacker, MarkName::Conspiracy)? < unit
+        {
+            return rejected("The attacker must be ready and possess a purgeable Conspiracy Mark.");
+        }
+        let mut costs = vec![crate::model::IdGenerationAmount {
+            id: attacker.id.clone(),
+            generation: attacker.entry_generation,
+            amount: whole(unit, "a Conspiracy purge")?,
+        }];
+        let mut held = 0.0;
+        for holder in self.purge_payment_holders(actor, MarkName::Conspiracy)? {
+            held += self.simple_purgeable_total(holder, MarkName::Conspiracy)?;
+        }
+        let maximum = ((held - unit) / unit).floor();
+        let plan_value = serde_json::to_value(&plan)
+            .map_err(|error| EngineError::Unrepresentable(format!("a Shot in the Dark plan: {error}")))?;
+        let mut options = vec![json!({"id": "0", "label": "Purge one mark; triple damage"})];
+        let mut index = 0.0;
+        while index < maximum - 1.0 {
+            options.push(json!({
+                "id": js::number_to_string(index + 2.0),
+                "label": format!("Purge {} marks total; fivefold damage", js::number_to_string(index + 3.0)),
+            }));
+            index += 1.0;
+        }
+        let parts = vec![plan_value.clone(), json!(self.state.turn)];
+        let count = self.continuity_rule_decision(actor, card_id, "combat-shot-extra", parts, options, false)?;
+        // ts: `Number(count)`; undefined is NaN
+        let extra = count.as_deref().and_then(|count| count.parse::<f64>().ok()).unwrap_or(f64::NAN);
+        if extra.fract() != 0.0 || !extra.is_finite() || extra < 0.0 || extra == 1.0 || extra > maximum {
+            return rejected("Choose zero or at least two additional Conspiracy Marks.");
+        }
+        let extra_count = whole(extra * unit, "extra Conspiracy purges")?;
+        for n in 0..extra_count {
+            let mut holders = Vec::new();
+            for card in self.purge_payment_holders(actor, MarkName::Conspiracy)? {
+                let claimed: i64 = costs
+                    .iter()
+                    .filter(|row| row.id == card.id && row.generation == card.entry_generation)
+                    .map(|row| row.amount)
+                    .sum();
+                if self.simple_purgeable_total(card, MarkName::Conspiracy)? > claimed as f64 {
+                    holders.push((card.id.clone(), card.entry_generation, self.def(card)?.name.clone()));
+                }
+            }
+            let options = holders
+                .iter()
+                .map(|(id, _, name)| json!({"id": id, "label": format!("Purge from {name}")}))
+                .collect();
+            let costs_value = serde_json::to_value(&costs)
+                .map_err(|error| EngineError::Unrepresentable(format!("Shot in the Dark costs: {error}")))?;
+            let parts = vec![plan_value.clone(), json!(js::JsNumber(extra)), json!(n), costs_value];
+            let id = self.continuity_rule_decision(actor, card_id, "combat-shot-mark", parts, options, false)?;
+            let Some((holder, generation, _)) = holders.iter().find(|(holder, ..)| Some(holder) == id.as_ref()) else {
+                return rejected("Choose a current purgeable mark.");
+            };
+            match costs.iter_mut().find(|row| &row.id == holder) {
+                Some(row) => row.amount += 1,
+                None => costs.push(crate::model::IdGenerationAmount { id: holder.clone(), generation: *generation, amount: 1 }),
+            }
+        }
+        let attacker_target = literal(json!([{"id": plan.attacker_id, "generation": plan.attacker_generation}]))?;
+        let source = self.instance_mut(card_id)?;
+        source.combat_search_plan = Some(Box::new(crate::model::CardInstanceCombatSearchPlan {
+            generation: source.entry_generation,
+            amount: None,
+            allocations: None,
+            shot: Some(crate::model::CardInstanceCombatSearchPlanShot {
+                costs,
+                purged: whole(unit * (1.0 + extra), "Conspiracy purged")?,
+                extra_paid: Some(extra > 0.0),
+                paid: None,
+            }),
+        }));
+        source.event_treatment_targets = Some(attacker_target);
+        let mut copy = self.clone();
+        copy.combat_search_commit_costs(card_id)?;
+        let candidate = copy.instance(card_id)?;
+        let plans = copy.tactical_event_plans(actor, candidate, crate::model::TacticalEventKind::ShotDark, true)?;
+        let mut legal = false;
+        for candidate in plans {
+            if serde_json::to_string(&candidate).ok() == serde_json::to_string(&plan).ok() {
+                legal = true;
+                break;
+            }
+        }
+        if !legal {
+            return rejected("Purging those marks would make the normal attack illegal.");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.combatSearchCommitCosts
+    pub(crate) fn combat_search_commit_costs(&mut self, card_id: &str) -> EngineResult<()> {
+        let source = self.instance(card_id)?;
+        let Some(plan) = source.combat_search_plan.as_ref() else {
+            return Ok(());
+        };
+        let Some(shot) = plan.shot.as_ref().filter(|shot| !set(shot.paid)) else {
+            return Ok(());
+        };
+        let controller = source.controller_seat.clone();
+        let mut changed = plan.generation != source.entry_generation || self.purge_mark_blocked(MarkName::Conspiracy)?;
+        for row in &shot.costs {
+            changed = changed
+                || match self.state.instances.get(&row.id) {
+                    Some(card) => {
+                        card.entry_generation != row.generation
+                            || card.controller_seat != controller
+                            || !self.in_play(card)
+                            || self.mark_total(card, MarkName::Conspiracy)? < row.amount as f64
+                    }
+                    None => true,
+                };
+        }
+        if changed {
+            return rejected("A declared Conspiracy payment changed.");
+        }
+        let costs = shot.costs.clone();
+        let old = std::mem::replace(&mut self.context.recording_event_effects, false);
+        let mut result = Ok(());
+        for row in &costs {
+            let purge = literal(json!({"op": "purgeMark", "mark": "conspiracy", "amount": row.amount, "exactQuantity": true}));
+            result = purge.and_then(|op| self.apply_ops(&controller, card_id, &[op], std::slice::from_ref(&row.id)));
+            if result.is_err() {
+                break;
+            }
+        }
+        if result.is_ok()
+            && let Some(shot) = self.instance_mut(card_id)?.combat_search_plan.as_mut().and_then(|plan| plan.shot.as_mut())
+        {
+            shot.paid = Some(true);
+        }
+        self.context.recording_event_effects = old;
+        result
+    }
+
+    // ts: Engine.enhancementMoveHosts
+    pub(crate) fn enhancement_move_hosts(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<String>> {
+        if self.late_conflict_locked_president(source)? {
+            return Ok(Vec::new());
+        }
+        let Some(old) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(Vec::new());
+        };
+        if !self.in_play(source) || !self.in_play(old) || old.controller_seat != actor
+            || !self.is_effective_enhancement(source)?
+        {
+            return Ok(Vec::new());
+        }
+        let mut moved = source.clone();
+        moved.controller_seat = actor.to_owned();
+        let mut hosts = Vec::new();
+        for host in controlled(&self.state.instances, actor) {
+            if host.id == old.id || (host.zone == ZoneName::Agenda && host.face_down)
+                || self.behavior(host)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref().is_some_and(|enhancement| enhancement.global == Some(true))
+                })
+            {
+                continue;
+            }
+            if self.enhancement_attachment_legal(&moved, host)? {
+                hosts.push(host.id.clone());
+            }
+        }
+        Ok(hosts)
+    }
+
     /// The checks of `finishPlay` on a chosen influence amount.
     fn chosen_influence_checks(
         &self,
@@ -2011,25 +2256,6 @@ impl Engine {
         rotation_cost_id: Option<&str>,
     ) -> EngineResult<()> {
         let mode = wire(mode)?;
-        guard_named(
-(!matches!(
-                mode.as_str(),
-                "first-one"
-                    | "fireball"
-                    | "military-strength"
-                    | "next-turn-investment"
-                    | "aid-shadow"
-                    | "aid-vorlon"
-                    | "over-brink"
-                    | "hire-raiders"
-                    | "restore-services"
-                    | "draw-return"
-                    | "return-half"
-                    | "reveal-agendas"
-                    | "per-player-inspection"
-            )).then_some(mode.as_str()),
-"finishPlay: a chosen influence",
-        )?;
         if mode == "fireball" && amount > self.techno_mage_count(actor)? {
             return rejected("The payment exceeds your Techno-mage count.");
         }
@@ -2930,7 +3156,9 @@ impl Engine {
         if set(event.ambassador_attack_rebuke) && self.rebuke_attacks(actor, Some(&target.id))?.is_empty() {
             return Ok(false);
         }
-        guard(set(event.move_attached_enhancement), "enhancementMoveHosts")?;
+        if set(event.move_attached_enhancement) && self.enhancement_move_hosts(actor, target)?.is_empty() {
+            return Ok(false);
+        }
         if let Some(mark) = event.target_faction_mark
             && self.faction_mark_total(faction(&self.state, seat)?, mark)? < 1.0
         {
@@ -3221,13 +3449,6 @@ impl Engine {
             .choose_influence
             .ok_or(EngineError::Invariant("an event without a chosen influence"))?;
         let mode = wire(mode)?;
-        guard_named(
-(matches!(
-                mode.as_str(),
-                "retributive"
-            )).then_some(mode.as_str()),
-"finishPlay: a chosen influence",
-        )?;
         let seat = faction(&self.state, actor)?;
         let limit = match mode.as_str() {
             "fireball" => self.techno_mage_count(actor)?,
@@ -3768,6 +3989,18 @@ impl Engine {
             .and_then(|copy| copy.context.variable_amount)
             .map(|amount| PlayChoices { variable_amount: Some(amount as f64), ..choices.clone() });
         let choices = copied.as_ref().unwrap_or(choices);
+        // ts: Retributive Strike's `variableAmount ??= card.recoveryData.amount`
+        let retributive = match self.state.instances.get(instance_id) {
+            Some(card) if choices.variable_amount.is_none()
+                && self.behavior(card)?.and_then(|b| b.event.as_ref()?.choose_influence)
+                    == Some(EventBehaviorChooseInfluence::Retributive) =>
+            {
+                card.recovery_data.as_ref().and_then(|data| data.amount)
+                    .map(|amount| PlayChoices { variable_amount: Some(amount.0), ..choices.clone() })
+            }
+            _ => None,
+        };
+        let choices = retributive.as_ref().unwrap_or(choices);
         self.with_event_payment_source(actor, instance_id, target_id, |engine| {
             engine.with_reaction_budget(actor, Some(instance_id), |engine| {
                 if let Some(reached) = engine.context.spatial_preview.as_mut() {
@@ -3989,6 +4222,7 @@ impl Engine {
             let amount = grant.remaining - remaining;
             (amount > 0).then_some(IdAmount {id: grant.id, amount: crate::model::JsNumber(amount as f64)})
         }).collect();
+        self.combat_search_commit_costs(card_id)?;
         let fleets: Vec<String> = self.instance(card_id)?.racial_event_choice.as_ref()
             .and_then(|choice| choice.fleets.as_ref()).into_iter().flatten().map(|fleet| fleet.id.clone()).collect();
         for id in fleets {
@@ -4248,7 +4482,15 @@ impl Engine {
         if self.state.round_sneak.as_ref().is_some_and(|sneak| sneak.event_id.as_deref() == Some(card_id)) {
             return self.continue_round_sneak();
         }
-        guard(event.foreign_action.is_some(), "promptForeignCharacterAction")?;
+        if event.foreign_action.is_some() {
+            let last = self.state.event_plays.last().map(|play| play.id.clone());
+            let Some(frame) = self.state.foreign_character_action.as_mut().filter(|frame| frame.source_id == card_id) else {
+                return rejected("The Puppeteer action grant is missing.");
+            };
+            frame.event_play_id = last;
+            let frame = frame.clone();
+            return self.prompt_foreign_character_action(&frame);
+        }
         self.note_chance(actor, true)?;
         self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)?;
         if set(event.monitored_deal) {
@@ -4938,7 +5180,8 @@ impl Engine {
             ops.push(self.variable_influence_op(spec, target, paid)?);
             return self.apply_ops(actor, card_id, &ops, targets);
         }
-        if choices.signed_amount.is_none() && choices.participant_role.is_none() && conversion.is_none() {
+        let round_event = event.ops.iter().any(|op| op.op() == "roundEvent");
+        if choices.signed_amount.is_none() && choices.participant_role.is_none() && conversion.is_none() && !round_event {
             return self.apply_ops(actor, card_id, &event.ops, targets);
         }
         // ts: the signed amount and the participant role replace their ops' printed fields.
@@ -4949,6 +5192,8 @@ impl Engine {
                     ("amount", json!(amount))
                 }
                 ("boostConflictParticipantCharacters", _, Some(role)) => ("role", json!(wire(role)?)),
+                // ts: `{...op, amount: variableAmount}`
+                ("roundEvent", ..) if variable.is_some() => ("amount", json!(variable.map(crate::model::JsNumber))),
                 _ => {
                     ops.push(op.clone());
                     continue;
@@ -5943,7 +6188,7 @@ impl Engine {
 impl Engine {
     // ts: Engine.notInVainTarget
     /// A character neutralized this turn that was supporting or opposing in an initiated conflict.
-    fn not_in_vain_target(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn not_in_vain_target(&self, card: &CardInstance) -> EngineResult<bool> {
         if !self.in_play(card)
             || self.def(card)?.primary_type != CardType::Character
             || card.neutralized_at_turn != Some(self.state.turn)

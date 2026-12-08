@@ -407,17 +407,18 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.omenReveal, for Zog! outside a card play window
-    fn reveal_zog(&mut self, source_id: &str, key: Vec<Value>) -> EngineResult<()> {
-        if self.state.card_play_window.is_some() {
-            return Err(EngineError::Unsupported("omenReveal: Zog! in a card play window"));
-        }
+    // ts: Engine.omenReveal, for Zog!
+    pub(super) fn reveal_zog(&mut self, source_id: &str, key: Vec<Value>) -> EngineResult<()> {
         let actor = self.instance(source_id)?.controller_seat.clone();
         self.agenda_round_reveal(source_id, &actor)?;
         self.instance_mut(source_id)?.face_down = false;
         let summary = format!("{} reveals {}.", self.name(&actor), self.def(self.instance(source_id)?)?.name);
         self.log("public", &summary, None)?;
-        if self.payment_spendable(faction(&self.state, &actor)?)? >= 5.0 {
+        let available = match self.state.card_play_window.clone() {
+            Some(frame) => self.round_negation_remaining(&frame, &actor, false)?,
+            None => self.payment_spendable(faction(&self.state, &actor)?)?,
+        };
+        if available >= 5.0 {
             let answer = self.continuity_rule_decision(
                 &actor, source_id, "omen-zog-return", key,
                 vec![

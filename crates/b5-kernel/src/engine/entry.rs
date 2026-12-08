@@ -1193,8 +1193,8 @@ impl Engine {
         };
         self.instance_mut(id)?.fleet_mode = Some(mode);
         self.log("public", &format!("{name} selects {option}."), None)?;
-        if resume.contains_key("armsRaceOrigin") {
-            return Err(EngineError::Unsupported("promptArmsRaceResponse"));
+        if js::truthy_str(resume.get("armsRaceOrigin").and_then(Value::as_str)) {
+            return self.resume_arms_race_response(resume);
         }
         if resume.get("openResponses").and_then(Value::as_bool) == Some(true) {
             self.open_character_sponsored_responses()?;

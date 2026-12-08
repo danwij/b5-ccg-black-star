@@ -2336,6 +2336,9 @@ impl Engine {
                     | "propaganda-race"
                     | "rose-killer"
                     | "red-tape"
+                    | "arms-race-target"
+                    | "arms-race-response"
+                    | "retributive-prepare"
                     | "valens-war"
                     | "cultural-connection"
                     | "nug-destiny"
@@ -2411,6 +2414,9 @@ impl Engine {
         }
         if flow == Some("conflict-declaration-tension") {
             return self.finish_verdict_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("null-field-fleets") {
+            return self.answer_null_field_fleets(actor, pending, option_ids);
         }
         if flow == Some("condition-choice") && pending.resume.get("kind").and_then(Value::as_str) == Some("schism") {
             return self.answer_schism(actor, pending, option_ids);
@@ -2673,6 +2679,15 @@ impl Engine {
         }
         if flow == Some("valens-war") {
             return self.finish_valens_war(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("retributive-prepare") {
+            return self.finish_retributive_preparation(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("arms-race-target") {
+            return self.finish_arms_race_target(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("arms-race-response") {
+            return self.finish_arms_race_response(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("red-tape") {
             return self.finish_red_tape(actor, option_ids.first().map_or("", String::as_str), pending);

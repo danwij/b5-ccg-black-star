@@ -536,6 +536,52 @@ impl Engine {
         self.round_control_allowed(actor, card)
     }
 
+    // ts: Engine.roundConfusion
+    pub(crate) fn round_confusion(&mut self, actor: &str, source_id: &str, amount: f64) -> EngineResult<()> {
+        let source = self.instance_mut(source_id)?;
+        source.public_declaration_key = Some(source.secret_key.clone());
+        source.face_down = false;
+        let mut continued = false;
+        for other in self.turn_order() {
+            let max = self.payment_spendable(faction(&self.state, &other)?)?.floor();
+            let mut choices = vec![json!({"id": "decline", "label": "Let the Action Round end"})];
+            let mut index = 0.0;
+            while index < max - amount {
+                let value = js::number_to_string(amount + index + 1.0);
+                choices.push(json!({"id": value, "label": format!("Apply {value} influence to continue the Action Round")}));
+                index += 1.0;
+            }
+            if choices.len() == 1 {
+                continue;
+            }
+            let parts = vec![json!(self.state.turn), json!(js::JsNumber(amount)), json!(other)];
+            let answer = self.continuity_rule_decision(&other, source_id, "round-confusion", parts, choices, false)?;
+            let Some(answer) = answer.filter(|answer| answer != "decline") else {
+                continue;
+            };
+            // ts: `Number(answer)`
+            let paid = answer.parse::<f64>().unwrap_or(f64::NAN);
+            if !paid.is_finite()
+                || paid.fract() != 0.0
+                || paid <= amount
+                || paid > self.payment_spendable(faction(&self.state, &other)?)?
+            {
+                return Err(EngineError::Rejected("The counter-application is no longer affordable.".to_owned()));
+            }
+            if let Some(error) = self.pay_influence(&other, paid)? {
+                return Err(EngineError::Rejected(error));
+            }
+            continued = true;
+            break;
+        }
+        if !continued {
+            self.state.round_forced_end = Some(crate::model::ActorTurn { actor: actor.to_owned(), turn: self.state.turn });
+            self.instance_mut(source_id)?.event_irreversible_reason =
+                Some("Ending the Action Round is irreversible (R2:p22:e3).".to_owned());
+        }
+        Ok(())
+    }
+
     // ts: Engine.roundEventLegal
     /// A round event is played in the action phase, a Sneak only for its recorded interruption.
     pub(crate) fn round_event_legal(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
@@ -1723,6 +1769,10 @@ impl Engine {
         &self, actor: &str, control: crate::model::EventBehaviorConflictControl,
         conflict: &ConflictState,
     ) -> EngineResult<bool> {
+        // ts: Engine.conflictControlTargetLegal
+        if control == crate::model::EventBehaviorConflictControl::EarlyRacialCancel {
+            return self.early_racial_cancel_target_legal(conflict);
+        }
         if control == crate::model::EventBehaviorConflictControl::StrikeBack {
             // ts: Engine.reactionStrikeTarget
             return Ok(conflict.status == ConflictStateStatus::Initiated
@@ -2001,7 +2051,28 @@ impl Engine {
                 Some(target) => self.in_play(target) && self.is_current_zathras_character(target)?,
                 None => false,
             },
-            "kemmer" => return Err(EngineError::Unsupported("conditionActionLegal: Kemmer")),
+            "kemmer" => match id.and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id)) {
+                Some(conflict) => {
+                    let mut location = false;
+                    for card in controlled(&self.state.instances, actor) {
+                        if self.in_play(card)
+                            && self.def(card)?.primary_type == CardType::Location
+                            && self.loyal_to(card, Some("Human"))?
+                            && !card.rotated
+                            && !card.neutralized
+                        {
+                            location = true;
+                            break;
+                        }
+                    }
+                    conflict.status == ConflictStateStatus::Initiated
+                        && self.conflict_targets_controller(conflict, actor)?
+                        && (conflict.r#type == "military"
+                            || conflict.alternate_participation_abilities.contains(&crate::model::AbilityName::Military))
+                        && location
+                }
+                None => false,
+            },
             _ => {
                 let _ = source;
                 true
@@ -2651,7 +2722,16 @@ impl Engine {
                 return Ok(false);
             }
             if policy.kind == ParticipationPolicyKind::FullAbility {
-                return unsupported("notInVainTarget");
+                let mut any = false;
+                for candidate in self.state.instances.values() {
+                    if self.not_in_vain_target(candidate)? {
+                        any = true;
+                        break;
+                    }
+                }
+                if !any {
+                    return Ok(false);
+                }
             }
         }
         let outside_action =
@@ -3233,23 +3313,8 @@ impl Engine {
                 return Ok(false);
             }
             let control = behavior.conflict_control;
-            if !matches!(control, Some(crate::model::EventBehaviorConflictControl::EarlyRacialCancel
-                | crate::model::EventBehaviorConflictControl::AgendaNoGain
-                | crate::model::EventBehaviorConflictControl::GeneratedCancel
-                | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
-                | crate::model::EventBehaviorConflictControl::RetargetFaction
-                | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
-                | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-                | crate::model::EventBehaviorConflictControl::TargetedWarning
-                | crate::model::EventBehaviorConflictControl::StrikeBack))
-            {
-                return unsupported("conflictControlTargetLegal");
-            }
             for conflict in &self.state.conflicts {
                 let allowed = match control {
-                    Some(crate::model::EventBehaviorConflictControl::EarlyRacialCancel) => {
-                        self.early_racial_cancel_target_legal(conflict)?
-                    }
                     Some(control) => self.ordinary_conflict_control_target_legal(actor, control, conflict)?,
                     None => false,
                 };
@@ -3940,6 +4005,173 @@ impl Engine {
         }
         Ok(targets)
     }
+
+    // ts: Engine.retributionPrepared
+    pub(crate) fn retribution_prepared(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        let Some(data) = source.recovery_data.as_ref() else {
+            return Ok(false);
+        };
+        let entries = data.entries.as_deref().unwrap_or_default();
+        if data.turn != Some(self.state.turn)
+            || data.source_generation != Some(source.entry_generation)
+            || data.amount.is_none()
+            || entries.len() != 2
+        {
+            return Ok(false);
+        }
+        for (stage, entry) in (0_i64..).zip(entries) {
+            if !self.retribution_targets(actor, stage)?.iter().any(|c| c.id == entry.id && c.entry_generation == entry.generation) {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.prepareRetributive
+    pub(crate) fn prepare_retributive(&mut self, actor: &str, source_id: &str, stage: i64) -> EngineResult<()> {
+        let targets: Vec<(String, i64, String)> = self
+            .retribution_targets(actor, stage)?
+            .into_iter()
+            .map(|c| Ok((c.id.clone(), c.entry_generation, self.def(c)?.name.clone())))
+            .collect::<EngineResult<_>>()?;
+        if targets.is_empty() {
+            return Err(EngineError::Rejected("No legal damage target remains.".to_owned()));
+        }
+        let turn = self.state.turn;
+        let source = self.instance_mut(source_id)?;
+        let generation = source.entry_generation;
+        if stage == 0 {
+            source.recovery_data = Some(Box::new(super::helpers::literal(json!({
+                "turn": turn, "sourceGeneration": generation, "entries": [],
+            }))?));
+        }
+        let mut entries = serde_json::Map::new();
+        for (id, entry_generation, _) in &targets {
+            entries.insert(id.clone(), json!(entry_generation));
+        }
+        let partial = json!({
+            "questionSourceId": source_id,
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": if stage == 0 { "Choose your Techno-mage." } else { "Choose a fleet." },
+            "publicPrompt": format!("{} is choosing Retributive Strike targets.", self.name(actor)),
+            "options": targets.iter().map(|(id, _, name)| json!({"id": id, "label": name})).collect::<Vec<_>>(),
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = serde_json::Map::new();
+        resume.insert("flow".to_owned(), json!("retributive-prepare"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("stage".to_owned(), json!(stage));
+        resume.insert("entries".to_owned(), Value::Object(entries));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishRetributivePreparation
+    pub(crate) fn finish_retributive_preparation(
+        &mut self,
+        actor: &str,
+        id: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let r = &pending.resume;
+        let source_id = r.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source = self.must_control_hand(actor, &source_id)?;
+        if r.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || source.recovery_data.as_ref().and_then(|data| data.source_generation) != Some(source.entry_generation)
+        {
+            return Err(EngineError::Rejected("The event entry changed.".to_owned()));
+        }
+        // ts: `Number(r.stage)`
+        let stage = r.get("stage").and_then(Value::as_i64).unwrap_or_default();
+        if stage < 2 {
+            let offered = r.get("entries").and_then(|entries| entries.get(id)).and_then(Value::as_i64);
+            let target = self
+                .retribution_targets(actor, stage)?
+                .into_iter()
+                .find(|c| c.id == id && Some(c.entry_generation) == offered)
+                .map(|c| (c.id.clone(), c.entry_generation));
+            let Some((target_id, target_generation)) = target else {
+                return Err(EngineError::Rejected("That target entry changed.".to_owned()));
+            };
+            if let Some(data) = self.instance_mut(&source_id)?.recovery_data.as_mut() {
+                data.entries.get_or_insert_default().push(crate::model::IdGenerationAmount {
+                    id: target_id,
+                    generation: target_generation,
+                    amount: 0,
+                });
+            }
+            if stage == 0 {
+                return self.prepare_retributive(actor, &source_id, 1);
+            }
+            let source = self.instance(&source_id)?;
+            let max = (self.payment_spendable(faction(&self.state, actor)?)? - self.event_influence_cost(actor, source, None)?).max(0.0);
+            let mut options = Vec::new();
+            let mut amount = 0.0;
+            while amount < max + 1.0 {
+                let label = js::number_to_string(amount);
+                options.push(json!({"id": label, "label": label}));
+                amount += 1.0;
+            }
+            let partial = json!({
+                "questionSourceId": source_id,
+                "chooserSeat": actor,
+                "kind": "list",
+                "optional": false,
+                "visibility": "public",
+                "prompt": "Choose influence to apply as damage to both targets.",
+                "publicPrompt": format!("{} is choosing a damage payment.", self.name(actor)),
+                "options": options,
+                "min": 1,
+                "max": 1,
+            });
+            let mut resume: serde_json::Map<String, Value> = r.iter().map(|(key, value)| (key.clone(), value.clone())).collect();
+            resume.insert("stage".to_owned(), json!(2));
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        // ts: `Number(id)`
+        let amount = id.parse::<f64>().unwrap_or(f64::NAN);
+        if !amount.is_finite() || amount.fract() != 0.0 || amount.abs() > 9_007_199_254_740_991.0 || amount < 0.0 {
+            return Err(EngineError::Rejected("Choose a whole nonnegative payment.".to_owned()));
+        }
+        if let Some(data) = self.instance_mut(&source_id)?.recovery_data.as_mut() {
+            data.amount = Some(js::JsNumber(amount));
+        }
+        let source = self.instance(&source_id)?;
+        if !self.retribution_prepared(actor, source)?
+            || self.payment_spendable(faction(&self.state, actor)?)? < self.event_influence_cost(actor, source, None)?
+        {
+            return Err(EngineError::Rejected("The targets or affordable payment changed.".to_owned()));
+        }
+        self.begin_play(actor, &source_id)
+    }
+
+    // ts: Engine.applyRecoveryService, the retribution kind
+    pub(crate) fn apply_retribution(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let Some(data) = source.recovery_data.as_ref().filter(|data| data.turn == Some(self.state.turn)) else {
+            return Err(EngineError::Rejected("The selected event entry changed.".to_owned()));
+        };
+        let entries = data.entries.clone().unwrap_or_default();
+        let amount = data.amount.map_or(0.0, |amount| amount.0);
+        if entries.len() != 2
+            || entries.iter().any(|e| self.state.instances.get(&e.id).map(|c| c.entry_generation) != Some(e.generation))
+        {
+            return Err(EngineError::Rejected("A selected damage target changed.".to_owned()));
+        }
+        for entry in entries {
+            let op = super::helpers::literal(json!({"op": "dealDamage", "amount": js::JsNumber(amount), "attack": false}))?;
+            self.apply_ops(actor, source_id, &[op], &[entry.id])?;
+        }
+        Ok(())
+    }
 }
 
 /// One Arms Race choice: a target race (its political faction under civil war) and a fleet in hand.
@@ -4276,6 +4508,101 @@ impl Engine {
                 sponsor_id,
                 sponsor_generation,
             }));
+        Ok(())
+    }
+
+    // ts: Engine.entryPromotionExecuteEvent
+    pub(crate) fn entry_promotion_execute_event(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        use crate::model::EventBehaviorEntryPromotionEvent as Kind;
+        let source = self.instance(source_id)?;
+        let choice = source.entry_promotion_choice.clone();
+        let chosen = self.entry_promotion_event_candidates(actor, source, true)?.into_iter().find(|c| {
+            choice.as_ref().is_some_and(|p| {
+                c.target == (p.target_id.clone(), p.target_generation)
+                    && c.incoming == (p.incoming_id.clone(), p.incoming_generation)
+                    && c.sponsor.as_ref().map(|s| &s.0) == p.sponsor_id.as_ref()
+                    && c.sponsor.as_ref().map(|s| s.1) == p.sponsor_generation
+            })
+        });
+        let (Some(_), Some(c)) = (choice.filter(|p| p.generation == source.entry_generation), chosen) else {
+            return Err(EngineError::Rejected("That entry choice changed.".to_owned()));
+        };
+        let seat = faction(&self.state, actor)?;
+        let (ordinary, temporary) = (seat.applied_influence, seat.temporary_influence);
+        let kind = self.behavior(source)?.and_then(|b| b.event.as_ref()?.entry_promotion_event);
+        let rotation = match (kind, c.sponsor.as_ref()) {
+            (Some(Kind::Heart), Some((id, _))) => self.host_rotate_influence_cost(self.instance(id)?)?,
+            _ => 0.0,
+        };
+        let applications = c.cost + rotation;
+        if kind == Some(Kind::Defector) {
+            // finishReplace with the `defector` permission is not translated yet.
+            return Err(EngineError::Unsupported("entryPromotionExecuteEvent: the defector replacement"));
+        }
+        let incoming_id = c.incoming.0.clone();
+        if let Some(error) = self.reaction_card_payment(actor, &incoming_id, c.cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let (sponsor_id, _) = c.sponsor.clone().ok_or(EngineError::Invariant("entryPromotionExecuteEvent: the sponsor"))?;
+        self.rotate_for_cost(&sponsor_id, actor)?;
+        self.begin_card_action(&sponsor_id, "sponsor")?;
+        let preserved = std::mem::replace(&mut self.context.preserve_sponsor_discounts, true);
+        let key = self.def(self.instance(&incoming_id)?)?.identity_key.clone();
+        let old = self.context.entry_promotion_heart_identity.replace(Some(key));
+        let entered = self.enter_play_sponsored(&incoming_id, ZoneName::Support, actor, actor, Some(&sponsor_id));
+        self.context.entry_promotion_heart_identity.replace(old);
+        self.context.preserve_sponsor_discounts = preserved;
+        entered?;
+        self.foreign_character_sponsored(actor, &incoming_id)?;
+        self.ongoing_galen_sponsorship(&incoming_id, actor)?;
+        let seat = faction(&self.state, actor)?;
+        let (ordinary, temporary) = (seat.applied_influence - ordinary, temporary - seat.temporary_influence);
+        let incoming = self.instance(&incoming_id)?;
+        let sponsor = self.instance(&sponsor_id)?;
+        let mut record = json!({
+            "kind": "sponsorAction",
+            "seatId": actor,
+            "amount": js::JsNumber(c.cost),
+            "ordinaryApplied": ordinary,
+            "temporaryApplied": temporary,
+            "sponsorActionReceipt": {
+                "mode": "change-heart",
+                "characterId": incoming.id,
+                "characterGeneration": incoming.entry_generation,
+                "fromZone": "hand",
+                "toZone": "support",
+                "ordinaryApplied": ordinary,
+                "temporaryApplied": temporary,
+                "rotations": [{
+                    "id": sponsor.id,
+                    "generation": sponsor.entry_generation,
+                    "sequence": sponsor.rotation_sequence.unwrap_or(0),
+                }],
+                "discards": [],
+            },
+        });
+        if let (Some(purse), Some(fields)) = (self.incoming_entry_purse(incoming), record.as_object_mut()) {
+            fields.insert("reactionPurse".to_owned(), serde_json::to_value(purse).map_err(|error| {
+                EngineError::Unrepresentable(format!("a Change of Heart reaction purse: {error}"))
+            })?);
+        }
+        self.record_benefit(record)?;
+        let identity = self.def(self.instance(&incoming_id)?)?.identity_key.clone();
+        let mut others = Vec::new();
+        for card in self.state.instances.values() {
+            if card.id != incoming_id && self.in_play(card) && self.def(card)?.identity_key == identity {
+                others.push((card.owner_seat.clone(), card.id.clone()));
+            }
+        }
+        for (owner, id) in others {
+            self.return_ranked_character(&owner, &id, source_id)?;
+        }
+        let source = self.instance_mut(source_id)?;
+        source.entry_promotion_applications = Some(Box::new(crate::model::CardInstanceEntryPromotionApplications {
+            generation: js::JsNumber(source.entry_generation as f64),
+            amount: js::JsNumber(applications),
+        }));
+        source.entry_promotion_choice = None;
         Ok(())
     }
 }

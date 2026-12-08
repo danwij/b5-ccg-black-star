@@ -434,7 +434,7 @@ impl Engine {
     }
 
     // ts: Engine.promptForeignCharacterAction
-    fn prompt_foreign_character_action(
+    pub(crate) fn prompt_foreign_character_action(
         &mut self,
         frame: &ForeignCharacterAction,
     ) -> EngineResult<()> {

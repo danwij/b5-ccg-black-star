@@ -4068,6 +4068,8 @@ impl Engine {
             "blankText" => self.apply_blank_text(targets),
             "removeNamedFromPlay" => self.apply_remove_named(op),
             "protectionExchange" => self.apply_protection_exchange(source_id, op, targets),
+            "entryPromotionEvent" => self.entry_promotion_execute_event(actor, source_id),
+            "roundEvent" => self.round_confusion(actor, source_id, op.get("amount").and_then(Value::as_f64).unwrap_or(0.0)),
             "pushedWar" => self.apply_pushed_war(actor, source_id, targets),
             "grantChaos" => self.apply_grant_chaos(source_id, op, targets),
             "resolutionDouble" => self.apply_resolution_double(targets),
@@ -5067,6 +5069,9 @@ impl Engine {
             "convertConflict" => self.convert_conflict(actor, source_id, op),
             "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("oblivion") => {
                 self.begin_oblivion(actor, source_id)
+            }
+            "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("retribution") => {
+                self.apply_retribution(actor, source_id)
             }
             "recoveryService" if op.get("kind").and_then(Value::as_str) == Some("reprisal") => {
                 self.apply_reprisal(actor, source_id, targets)

@@ -36,6 +36,7 @@ mod activation_ops;
 mod aftermath;
 mod aftermath_previews;
 mod aftermath_play;
+mod arms_race;
 mod aftermath_targets;
 mod agenda;
 mod agenda_rounds;
