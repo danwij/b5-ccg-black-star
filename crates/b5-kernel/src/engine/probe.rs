@@ -79,6 +79,7 @@ pub const METHODS: &[&str] = &[
     "alytLegal",
     "ambassadorAbility",
     "ambassadorAftermathRedirects",
+    "ambassadorOfferPreviews",
     "ancientSponsorshipAvailable",
     "ancientTargetDiscount",
     "anyContingencyMatches",
@@ -4389,6 +4390,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "drawServiceOptions" if args.len() == 1 => {
             json(engine.draw_service_options(arguments.text(0)?)?)
+        }
+        "ambassadorOfferPreviews" if (2..=4).contains(&args.len()) => {
+            let existing: Option<Value> = arguments.optional_parsed(2)?;
+            json(engine.ambassador_offer_previews(
+                arguments.text(0)?,
+                arguments.card(1)?,
+                existing.as_ref(),
+                arguments.optional_parsed(3)?,
+            )?)
         }
         "coordinatedFirePreviews" if (2..=5).contains(&args.len()) => {
             let selection: Option<Vec<String>> = arguments.optional_parsed(2)?;
