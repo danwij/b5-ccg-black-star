@@ -1377,7 +1377,7 @@ impl Engine {
             IdentityClass::Limited | IdentityClass::Unique
         ) {
             for card in self.state.instances.values() {
-                if matches!(
+                if leaving == Some(card.id.as_str()) || matches!(
                     card.zone,
                     ZoneName::Deck
                         | ZoneName::Hand
