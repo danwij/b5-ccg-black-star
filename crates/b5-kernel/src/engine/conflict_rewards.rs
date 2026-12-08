@@ -101,7 +101,6 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "conditionConflict" => "applyOps: conditionConflict",
         "councilOutcome" => "applyOps: councilOutcome",
         "warDiplomacy" => "applyOps: warDiplomacy",
-        "conflictBenefit" => "applyOps: conflictBenefit",
         "dealDamageEqualToWinMargin" => "applyOps: dealDamageEqualToWinMargin",
         "callVote" => "applyOps: callVote",
         "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",
@@ -5931,7 +5930,7 @@ impl Engine {
                 let before = self.state.babylon5_influence;
                 self.state.babylon5_influence =
                     safe_integer(js::max(0.0, before as f64 + requested), "babylon5Influence")?;
-                self.agenda_round_observe_guard()?;
+                self.agenda_round_observe()?;
                 let gained = self.state.babylon5_influence - before;
                 self.record_benefit(json!({
                     "kind": "babylonInfluence",
@@ -6285,9 +6284,10 @@ impl Engine {
     ) -> EngineResult<()> {
         use serde_json::Map;
 
-        let kind = kind
-            .filter(|kind| matches!(*kind, "night" | "ghost"))
-            .ok_or(EngineError::Unsupported("applyOps: conflictBenefit"))?;
+        // TypeScript's promptConflictBenefit: any kind but night and ghost is the squeeze.
+        let Some(kind) = kind.filter(|kind| matches!(*kind, "night" | "ghost")) else {
+            return self.prompt_squeeze_benefit(actor, source_id);
+        };
         let ghost = kind == "ghost";
         let conflict_id = self.context.conflict_reward_context_id.as_deref()
             .ok_or(EngineError::Invariant("Conflict benefit context is missing."))?;
@@ -6365,7 +6365,7 @@ impl Engine {
         let ghost = match data.get("kind").and_then(Value::as_str) {
             Some("ghost") => true,
             Some("night") => false,
-            _ => return Err(EngineError::Unsupported("resolveOptionNative: conflict-benefit")),
+            _ => return Err(EngineError::Invariant("conflict-benefit: the squeeze answer reached the Night path")),
         };
         let changed = || EngineError::Rejected("That conflict reward changed.".to_owned());
         let source_id = data.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
@@ -7066,20 +7066,6 @@ impl Engine {
             self.check_neutralization(recipient_id)?;
         }
         Ok(())
-    }
-
-    /// `agendaRoundObserve`: only a Forging round agenda records a threshold.
-    fn agenda_round_observe_guard(&self) -> EngineResult<()> {
-        guard(
-            self.any_in_play(|card, behavior| {
-                !card.face_down
-                    && behavior.agenda.as_ref().is_some_and(|agenda| {
-                        agenda.agenda_round_policy
-                            == Some(crate::model::AgendaBehaviorAgendaRoundPolicy::Forging)
-                    })
-            })?,
-            "agendaRoundObserve",
-        )
     }
 
     // ts: Engine.additionalConflictIncomeForbidden
@@ -8262,7 +8248,7 @@ impl Engine {
                 self.state.pending_discard_retrieval = Some(retrieval);
                 Ok(())
             }
-            _ => Err(EngineError::Unsupported("entryEconomy: another kind")),
+            _ => Err(EngineError::Invariant("entryEconomy: a kind outside its five")),
         }
     }
 
