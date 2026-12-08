@@ -1,6 +1,6 @@
 //! The condition events' lasting effects: Broken Allegiance's pay-or-discard payment, the
 //! Sanctity and Nightwatch-purge turn rules, and the purge at the start of Draw. Sanctity's
-//! opposition permission (`sanctityActions`, the ability admission) is not translated.
+//! opposition permission is in action_options.rs (`sanctityActions`).
 
 use super::{
     Engine,

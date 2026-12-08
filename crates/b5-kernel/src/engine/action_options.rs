@@ -626,7 +626,7 @@ impl Engine {
         collected.options.extend(self.martial_law_actions(actor)?);
         self.reaction_actions(actor, mercenary, &mut collected)?;
         self.shadowwatch_actions(actor, &mut collected)?;
-        self.board_action_guards(actor)?;
+        collected.options.extend(self.sanctity_actions(actor)?);
         collected.options.extend(self.attachment_action_options(actor)?);
         self.zone_actions(actor, &mut collected)?;
         collected.options.extend(self.oblivion_options(actor)?);
@@ -1366,18 +1366,134 @@ impl Engine {
         self.after_action(actor, true)
     }
 
-    /// The families from `ongoingCounterActions` to `canReturnHostEnhancement`.
-    fn board_action_guards(&self, _actor: &str) -> EngineResult<()> {
+    // ts: Engine.sanctityCandidates
+    /// Ready Inner Circle characters with an ability, not yet admitted to this Psi conflict.
+    fn sanctity_candidates(&self, actor: &str, id: &str) -> EngineResult<Vec<&CardInstance>> {
         let turn = self.state.turn;
-        // sanctityActions
-        guard(
-            self.state.condition_rules.iter().flatten().any(|rule| {
-                super::sponsor_costs::js_name(&rule.kind).as_deref() == Some("sanctity")
-                    && rule.turn == turn
-            }),
-            "sanctityActions",
-        )?;
+        let live = self.state.conflicts.iter().any(|conflict| {
+            conflict.id == id && conflict.r#type == "psi" && conflict.status == ConflictStateStatus::Initiated
+        });
+        if !live {
+            return Ok(Vec::new());
+        }
+        let mut cards = Vec::new();
+        for card in self.character_action_sources(actor, Some(ZoneName::InnerCircle))? {
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character
+                || self.character_action_rotated(card)?
+                || card.neutralized
+                || card.neutralized_at_turn == Some(turn)
+                || self.state.ability_admissions.iter().flatten().any(|entry| {
+                    entry.kind == crate::model::AbilityAdmissionsKind::Sanctity && entry.turn == turn
+                        && entry.target_id == card.id && entry.generation == card.entry_generation
+                        && entry.conflict_id.as_deref() == Some(id)
+                })
+            {
+                continue;
+            }
+            let mut able = false;
+            for ability in super::participation::ABILITIES {
+                if self.reader().current_ability(card, definition.as_ref(), ability)? > 0.0 {
+                    able = true;
+                    break;
+                }
+            }
+            if able {
+                cards.push(card);
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.sanctityActions
+    fn sanctity_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let mut options = Vec::new();
+        if self.payment_spendable(faction(&self.state, actor)?)? < 1.0 {
+            return Ok(options);
+        }
+        for rule in self.state.condition_rules.iter().flatten() {
+            if rule.kind != crate::model::ConditionRulesKind::Sanctity
+                || rule.turn != self.state.turn
+                || self.sanctity_candidates(actor, &rule.target)?.is_empty()
+                || self.state.event_plays.iter().any(|play| Some(&play.id) == rule.play_id.as_ref() && play.reversed)
+            {
+                continue;
+            }
+            options.push(json!({
+                "id": format!("sanctity:{}", rule.id),
+                "label": "Apply 1 influence: allow an Inner Circle character to oppose with any ability",
+            }));
+        }
+        Ok(options)
+    }
+
+    // ts: Engine.beginSanctity
+    pub(crate) fn begin_sanctity(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if !self.sanctity_actions(actor)?.iter().any(|offer| option_id(offer) == option) {
+            return Err(EngineError::Rejected("That Sanctity action is unavailable.".to_owned()));
+        }
+        let rule = self.state.condition_rules.iter().flatten()
+            .find(|rule| format!("sanctity:{}", rule.id) == option)
+            .ok_or(EngineError::Invariant("beginSanctity: the rule"))?;
+        let (rule_id, source_id, conflict_id) = (rule.id.clone(), rule.source_id.clone(), rule.target.clone());
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in self.sanctity_candidates(actor, &conflict_id)? {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        let generation = self.instance(&source_id)?.entry_generation;
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("condition-choice"));
+        resume.insert("kind".to_owned(), json!("sanctity"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("ruleId".to_owned(), json!(rule_id));
+        resume.insert("entries".to_owned(), Value::Object(entries));
+        let choice = self.choice(json!({
+            "questionSourceId": source_id, "chooserSeat": actor, "kind": "target", "optional": false,
+            "visibility": "public", "prompt": "Choose your Inner Circle character (apply 1 influence).",
+            "publicPrompt": format!("{} is buying opposition permission.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
         Ok(())
+    }
+
+    // ts: Engine.finishConditionChoice, sanctity
+    pub(crate) fn finish_sanctity(&mut self, actor: &str, pending: &crate::model::PendingChoice, ids: &[String]) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source_generation = match self.state.instances.get(&source_id) {
+            Some(source) if resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation) => source.entry_generation,
+            _ => return Err(EngineError::Rejected("The source entry changed.".to_owned())),
+        };
+        let rule_id = resume.get("ruleId").and_then(Value::as_str);
+        let turn = self.state.turn;
+        let rule = self.state.condition_rules.iter().flatten().find(|rule| {
+            Some(rule.id.as_str()) == rule_id && rule.kind == crate::model::ConditionRulesKind::Sanctity && rule.turn == turn
+        }).map(|rule| (rule.id.clone(), rule.target.clone()));
+        let chosen = ids.first().map(String::as_str);
+        let target_conflict = rule.as_ref().map_or("", |(_, target)| target.as_str());
+        let target = self.sanctity_candidates(actor, target_conflict)?.into_iter().find(|card| {
+            Some(card.id.as_str()) == chosen
+                && resume.get("entries").and_then(|entries| entries.get(&card.id)).and_then(Value::as_i64) == Some(card.entry_generation)
+        }).map(|card| (card.id.clone(), card.entry_generation));
+        let (Some((rule_id, conflict_id)), Some((target_id, target_generation))) = (rule, target) else {
+            return Err(EngineError::Rejected("That paid opposition permission changed.".to_owned()));
+        };
+        if self.payment_spendable(faction(&self.state, actor)?)? < 1.0 {
+            return Err(EngineError::Rejected("That paid opposition permission changed.".to_owned()));
+        }
+        if let Some(error) = self.pay_influence(actor, 1.0)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let action_id = self.begin_card_action(&source_id, &format!("sanctity:{target_id}"))?;
+        self.state.ability_admissions.get_or_insert_default().push(crate::model::AbilityAdmissions {
+            rule_id: Some(rule_id), source_id, source_generation, target_id, generation: target_generation,
+            conflict_id: Some(conflict_id), turn, kind: crate::model::AbilityAdmissionsKind::Sanctity, action_id,
+        });
+        self.after_action(actor, true)
     }
 
     // ts: Engine.attachmentActionOptions

@@ -573,6 +573,10 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.leaders_world_action(actor, option);
         }
+        if option.starts_with("sanctity:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_sanctity(actor, option);
+        }
         if option.starts_with("martial-law:") {
             self.action_answer_preamble(actor, option)?;
             return self.resolve_martial_law(actor, option);
