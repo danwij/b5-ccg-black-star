@@ -940,6 +940,11 @@ pub(crate) enum Action {
     CloseActionRound {
         unfulfilled_duties: Vec<(String, String)>,
     },
+    /// A committed entry voluntarily leaving play.
+    AbandonEntryDuty {
+        id: String,
+        generation: i64,
+    },
 }
 
 fn breaches(contract_id: &str, clause: &MonitoredClause, action: &Action) -> EngineResult<bool> {
@@ -974,6 +979,11 @@ fn breaches(contract_id: &str, clause: &MonitoredClause, action: &Action) -> Eng
                 target_controller,
             },
         ) => *target_controller == clause.beneficiary_seat,
+        (MonitoredClause::Commit(commit), Action::AbandonEntryDuty { id, generation }) => {
+            let expires = matches!(&commit.until, MonitoredEnd::EntryLeaves(end)
+                if end.entry.id == *id && end.entry.generation == *generation);
+            commit.entry.id == *id && commit.entry.generation == *generation && !expires
+        }
         (
             MonitoredClause::Commit(_) | MonitoredClause::Support(_),
             Action::CloseActionRound { unfulfilled_duties },

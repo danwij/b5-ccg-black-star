@@ -1351,15 +1351,12 @@ impl Engine {
             .instances
             .get(id)
             .ok_or(EngineError::Invariant("enterPlay: the card"))?;
-        let primary = self.def(card)?.primary_type;
-        let ranked = matches!(primary, CardType::Character | CardType::Fleet);
-        guard(
-            ranked
-                && !self
-                    .active_turn_rules(TurnRuleKind::HalveSponsoredAbilities)
-                    .is_empty(),
-            "applySponsoredAbilityRules",
-        )?;
+        let definition = self.def(card)?.into_owned();
+        if matches!(definition.primary_type, CardType::Character | CardType::Fleet) {
+            self.apply_sponsored_ability_rules(id, &definition)?;
+        }
+        self.other_loyal_card_sponsored(sponsoring, id)?;
+        let card = self.instance(id)?;
         // ts: enterPlay queues each agenda that pays income when a Psi Corps card is sponsored.
         let mut income = Vec::new();
         if self.instance_psi_corps(card)? {
@@ -1389,7 +1386,60 @@ impl Engine {
         if !income.is_empty() {
             self.state.corps_sponsor_income.get_or_insert_with(Vec::new).extend(income);
         }
-        self.other_loyal_card_sponsored(sponsoring, id)
+        Ok(())
+    }
+
+    // ts: Engine.applySponsoredAbilityRules, for a character or fleet
+    /// Each active halve-sponsored-abilities rule records the card's halved abilities once per
+    /// entry; the card is then checked for neutralization.
+    fn apply_sponsored_ability_rules(&mut self, id: &str, definition: &CardDefinition) -> EngineResult<()> {
+        let card = self.instance(id)?;
+        let generation = card.entry_generation;
+        let turn = self.state.turn;
+        let mut amounts = crate::model::PublicCardAbilities {
+            diplomacy: None, intrigue: None, military: None, psi: None, leadership: None,
+        };
+        let mut computed = false;
+        let rules: Vec<usize> = self.state.turn_rules.iter().flatten().enumerate()
+            .filter(|(_, effect)| effect.kind == TurnRuleKind::HalveSponsoredAbilities
+                && super::helpers::action_active(&self.state, effect.card_action_id.as_deref())
+                && effect.start_turn <= turn
+                && effect.end_turn >= turn)
+            .map(|(index, _)| index)
+            .collect();
+        for index in rules {
+            let recorded = self.state.turn_rules.iter().flatten().nth(index)
+                .is_some_and(|rule| rule.sponsored_ability_reductions.iter().flatten()
+                    .any(|receipt| receipt.id == id && receipt.generation == generation));
+            if recorded {
+                continue;
+            }
+            if !computed {
+                let card = self.instance(id)?;
+                for ability in super::participation::ABILITIES {
+                    let current = self.reader().current_ability(card, definition, ability)?;
+                    let halved = safe_integer(-js::floor(current / 2.0), "a halved sponsored ability")?;
+                    match ability {
+                        crate::model::AbilityName::Diplomacy => amounts.diplomacy = Some(halved),
+                        crate::model::AbilityName::Intrigue => amounts.intrigue = Some(halved),
+                        crate::model::AbilityName::Military => amounts.military = Some(halved),
+                        crate::model::AbilityName::Psi => amounts.psi = Some(halved),
+                        crate::model::AbilityName::Leadership => amounts.leadership = Some(halved),
+                    }
+                }
+                computed = true;
+            }
+            let rule = self.state.turn_rules.iter_mut().flatten().nth(index)
+                .ok_or(EngineError::Invariant("a halve-sponsored-abilities rule"))?;
+            rule.sponsored_ability_reductions.get_or_insert_with(Vec::new).push(
+                crate::model::TurnRuleEffectSponsoredAbilityReductions {
+                    id: id.to_owned(),
+                    generation,
+                    amounts: amounts.clone(),
+                },
+            );
+        }
+        self.check_neutralization(id)
     }
 
     pub(crate) fn other_loyal_card_sponsored(&mut self, sponsoring: &str, id: &str) -> EngineResult<()> {

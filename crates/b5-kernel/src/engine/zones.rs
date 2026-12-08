@@ -323,6 +323,31 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.monitoredEntryExit
+    /// A committed entry leaving play during an optional action may breach a monitored deal.
+    fn monitored_entry_exit(&self, card: &CardInstance) -> EngineResult<()> {
+        if self.state.monitored_deals.is_none() || !self.in_play(card) {
+            return Ok(());
+        }
+        if self.context.event_payment_source.is_none()
+            && self.context.current_source_action_id.is_none()
+            && self.context.native_character_actor.is_none()
+        {
+            return Ok(());
+        }
+        let actor = self.context.conditional_effect_actor.clone()
+            .or_else(|| self.context.native_character_actor.as_ref().map(|native| native.actor.clone()))
+            .or_else(|| self.context.executing_command.as_ref().map(|command| command.actor.clone()));
+        let Some(actor) = actor else {
+            return Ok(());
+        };
+        let responsible = self.monitored_responsible_actor(&actor, Some(card));
+        self.monitored_assert(&responsible, &super::monitored_contracts::Action::AbandonEntryDuty {
+            id: card.id.clone(),
+            generation: card.entry_generation,
+        })
+    }
+
     /// The reactions of a card leaving play that come before its state is cleared. Each is a
     /// guard that holds whenever TypeScript could act.
     fn leaving_play_guards(&self, id: &str, zone: ZoneName) -> EngineResult<()> {
@@ -334,13 +359,7 @@ impl Engine {
                 Ok(())
             }
         };
-        // ts: Engine.monitoredEntryExit
-        refuse(
-            self.state.monitored_deals.is_some()
-                && (self.context.event_payment_source.is_some()
-                    || self.context.native_character_actor.is_some()),
-            "monitoredEntryExit",
-        )?;
+        self.monitored_entry_exit(card)?;
         let location = match card.converted_card_type {
             Some(_) => false,
             None => self.def(card)?.primary_type == CardType::Location,
