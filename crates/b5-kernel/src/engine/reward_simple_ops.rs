@@ -83,6 +83,8 @@ impl Engine {
                 self.end_civil_war(&race)?
             }
             "denshaWin" => self.resolve_densha_win(actor)?,
+            "denshaLose" => self.resolve_densha_lose(actor)?,
+            "adjustMutualTensionWithRace" => self.adjust_mutual_tension_with_race(actor, op)?,
             "freeTrade" => {
                 let refs: Vec<&str> = targets.iter().map(String::as_str).collect();
                 let target = self.target_seat(&refs, actor);
@@ -591,6 +593,49 @@ impl Engine {
         }
         let seat = self.name(actor);
         self.log("public", &format!("{seat} gains control of {name}."), None)
+    }
+
+    // ts: Engine.resolveDenshaLose
+    fn resolve_densha_lose(&mut self, actor: &str) -> EngineResult<()> {
+        let Some(revealed_id) = self.resolving_or_resolved()?
+            .and_then(|conflict| conflict.revealed_card_id.clone())
+            .filter(|id| !id.is_empty())
+        else {
+            return Ok(());
+        };
+        let Some(revealed) = self.state.instances.get(&revealed_id) else {
+            return Ok(());
+        };
+        if revealed.zone == ZoneName::Hand && self.zone_seat(revealed) == actor {
+            self.remove_instance(&revealed_id, ZoneName::Discard)?;
+            self.instance_mut(&revealed_id)?.face_down = false;
+            let name = self.def(self.instance(&revealed_id)?)?.name.clone();
+            self.log("public", &format!("{name} is discarded (Den'sha failed)."), None)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, the adjustMutualTensionWithRace op
+    fn adjust_mutual_tension_with_race(&mut self, actor: &str, op: &Value) -> EngineResult<()> {
+        let from_race = faction(&self.state, actor)?.race.clone();
+        let to_race = op.get("race").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("adjustMutualTensionWithRace without a race"))?.to_owned();
+        let amount = op.get("amount").and_then(Value::as_f64)
+            .ok_or(EngineError::Invariant("adjustMutualTensionWithRace without an amount"))?;
+        if from_race == to_race {
+            return self.log("public", "Mutual tension with the same race does nothing.", None);
+        }
+        for (from, to) in [(&from_race, &to_race), (&to_race, &from_race)] {
+            let key = super::sponsor_costs::tension_key(from, to);
+            if self.state.tensions.get(&key).is_none() {
+                self.state.tensions.insert(key.clone(), 2)?;
+            }
+            let before = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
+            self.set_tension(&key, before + amount, None)?;
+            let after = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
+            self.record_tension_change(&key, after - before)?;
+        }
+        Ok(())
     }
 
     // ts: Engine.resolveDenshaWin

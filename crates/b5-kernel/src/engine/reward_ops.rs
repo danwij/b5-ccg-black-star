@@ -241,7 +241,7 @@ impl Engine {
                 }
             }
             "ignoreNormalDamageUntilEot" => {
-                self.katz_ignore_normal_damage(source_id, targets)?;
+                self.ignore_normal_damage_until_eot(source_id, targets)?;
             }
             "grantActionAttackResistance" => {
                 self.grant_black_omega_resistance(source_id, op, targets)?;
@@ -530,11 +530,8 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps ignoreNormalDamageUntilEot
-    fn katz_ignore_normal_damage(&mut self, source_id: &str, targets: &[String]) -> EngineResult<()> {
+    fn ignore_normal_damage_until_eot(&mut self, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let source = self.instance(source_id)?;
-        if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "character.katz") {
-            return Err(EngineError::Unsupported("ignoreNormalDamageUntilEot: another source"));
-        }
         let target_id = self.damage_target(targets, "Choose a target.")?;
         let target = self.instance(&target_id)?;
         if !self.effect_source_applies(source, target, None, &[])? {

@@ -397,7 +397,8 @@ impl Engine {
             let cult =
                 enhancement.is_none() && aftermath == Some(AftermathBehaviorRecoveryService::Cult);
             if cult && host.neutralized {
-                return Err(EngineError::Unsupported("removeInstance"));
+                self.remove_instance(&id, ZoneName::Discard)?;
+                continue;
             }
             if enhancement != Some(EnhancementBehaviorRecoveryService::Luxuries) {
                 continue;
