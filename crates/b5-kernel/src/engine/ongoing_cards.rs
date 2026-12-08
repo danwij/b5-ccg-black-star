@@ -102,7 +102,7 @@ impl Engine {
     }
 
     // ts: Engine.ongoingPrompt, a public single choice
-    fn ongoing_prompt(
+    pub(crate) fn ongoing_prompt(
         &mut self,
         actor: &str,
         source_id: &str,
@@ -155,7 +155,7 @@ impl Engine {
     }
 
     // ts: the source check of Engine.finishOngoingChoice
-    fn ongoing_choice_source(&self, pending: &PendingChoice) -> EngineResult<String> {
+    pub(crate) fn ongoing_choice_source(&self, pending: &PendingChoice) -> EngineResult<String> {
         let changed = || EngineError::Rejected("That ongoing-card source changed.".to_owned());
         let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
         let source = self.state.instances.get(id).ok_or_else(changed)?;

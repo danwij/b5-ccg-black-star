@@ -1080,15 +1080,8 @@ impl Engine {
             self.conflict_mut(id)?.agenda_victory_war_vote = Some(vote);
         }
         if initiated && self.conflict(id)?.politics_initiated != Some(true) {
-            // ts: Engine.politicsMilitaryInitiated
             if conflict_type == "military" {
-                for source in self.state.instances.values() {
-                    if self.continuity_kind(source)? == Some(ContinuityCardPolicy::TakingSides)
-                        && self.in_play(source)
-                    {
-                        return unsupported("politicsMilitaryInitiated");
-                    }
-                }
+                self.politics_military_initiated(id)?;
             }
             self.conflict_mut(id)?.politics_initiated = Some(true);
         }

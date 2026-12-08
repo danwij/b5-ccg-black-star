@@ -436,6 +436,67 @@ impl Engine {
     }
 
     // ts: Engine.politicsEndpointWar
+    // ts: Engine.politicsMilitaryInitiated (the caller checked the Military type)
+    /// TypeScript's declareWar reads `this.damageSourceId` for a civil war's unrest; no source is
+    /// set while a conflict is initiated here, so none is passed.
+    pub(crate) fn politics_military_initiated(&mut self, conflict_id: &str) -> EngineResult<()> {
+        let sources: Vec<String> = self.politics_sources(ContinuityCardPolicy::TakingSides)?
+            .into_iter().map(|card| card.id.clone()).collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            let (Some(host), Some(race)) = (
+                source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)),
+                source.politics_side_race.clone(),
+            ) else {
+                continue;
+            };
+            let actor = host.controller_seat.clone();
+            let conflict = self.state.conflicts.iter().find(|c| c.id == conflict_id)
+                .ok_or(EngineError::Invariant("politicsMilitaryInitiated: the conflict"))?;
+            let mut targeted = false;
+            for seat in active_factions(&self.state) {
+                if self.political_race(seat) == race && self.conflict_targets_controller(conflict, &seat.seat_id)? {
+                    targeted = true;
+                    break;
+                }
+            }
+            if !targeted || actor == conflict.initiator_seat {
+                continue;
+            }
+            let initiator = conflict.initiator_seat.clone();
+            let options = vec![
+                serde_json::json!({"id": "decline", "label": "Do not raise tension"}),
+                serde_json::json!({"id": "raise", "label": "Raise tension toward the initiator"}),
+            ];
+            let answer = self.continuity_rule_decision(
+                &actor, &source_id, "taking-sides-trigger", vec![serde_json::json!(conflict_id)], options, false,
+            )?;
+            if answer.as_deref() != Some("raise") {
+                continue;
+            }
+            let from = self.political_race(faction(&self.state, &actor)?);
+            let to = self.political_race(faction(&self.state, &initiator)?);
+            let key = super::sponsor_costs::tension_key(&from, &to);
+            let before = self.state.tensions.get(&key).copied().unwrap_or(2);
+            self.set_tension(&key, before as f64 + 1.0, Some(&actor))?;
+            let after = self.state.tensions.get(&key).copied().unwrap_or(before);
+            self.record_tension_change(&key, (after - before) as f64)?;
+            if before >= 5 && !self.politics_endpoint_war(&actor, &to)? {
+                let options = vec![
+                    serde_json::json!({"id": "decline", "label": "Remain at peace"}),
+                    serde_json::json!({"id": "war", "label": "Declare war immediately"}),
+                ];
+                let war = self.continuity_rule_decision(
+                    &actor, &source_id, "taking-sides-war", vec![serde_json::json!(conflict_id)], options, false,
+                )?;
+                if war.as_deref() == Some("war") {
+                    self.declare_own_war(&actor, &initiator, "")?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn politics_endpoint_war(&self, seat_id: &str, endpoint: &str) -> EngineResult<bool> {
         for enemy in self.war_enemy_seats(seat_id) {
             if self.political_race(faction(&self.state, enemy)?) == endpoint {

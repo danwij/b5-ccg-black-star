@@ -79,7 +79,7 @@ impl Engine {
     }
 
     // ts: Engine.politicsOperation, the colony-conflict kind
-    fn politics_colony_conflict(&mut self, actor: &str) -> EngineResult<()> {
+    pub(crate) fn politics_colony_conflict(&mut self, actor: &str) -> EngineResult<()> {
         let Some(conflict) = self.current_resolving()? else {
             return Ok(());
         };

@@ -478,10 +478,9 @@ impl Engine {
         if behavior.character.as_ref().is_some_and(|c| flag(c.initiate_hand_conflict_extra)) {
             return self.begin_extra_hand_conflict(actor, instance_id);
         }
-        guard(
-            behavior.character.as_ref().is_some_and(|c| c.initiate_conflict_extra.is_some()),
-            "beginActivate: beginInitiateConflictExtra",
-        )?;
+        if behavior.character.as_ref().is_some_and(|c| flag(c.initiate_conflict_extra)) {
+            return self.begin_initiate_conflict_extra(actor, instance_id);
+        }
         if check.is_some_and(|initial| initial.policy_action.is_some()) && self.action_banned(card, "activate:default")? {
             return rejected("That canceled ability cannot be repeated this turn.");
         }
@@ -2322,6 +2321,205 @@ fields
         )
     }
 
+    // ts: Engine.replaceWithSheridanReborn
+    fn replace_with_sheridan_reborn(&mut self, actor: &str) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
+        let ambassador = self.ambassador_card(seat)
+            .filter(|card| self.def(card).is_ok_and(|definition| definition.personality_key.as_deref() == Some("john-sheridan")));
+        let Some(ambassador) = ambassador else {
+            return rejected("Lorien requires John Sheridan as your ambassador.");
+        };
+        let Some(reborn) = self.hand(actor)?.into_iter().find(|card| card.definition_id == "published.sheridan-reborn") else {
+            return rejected("Sheridan Reborn must be in your hand.");
+        };
+        let (ambassador_id, reborn_id, marks) = (ambassador.id.clone(), reborn.id.clone(), ambassador.marks.clone());
+        let attachments: Vec<String> = self.state.instances.values()
+            .filter(|card| card.attached_to.as_deref() == Some(ambassador_id.as_str()))
+            .map(|card| card.id.clone()).collect();
+        // Same personality key: remove John without permanently barring the reborn printing.
+        self.move_zone(&ambassador_id, ZoneName::Removed)?;
+        let john = self.instance_mut(&ambassador_id)?;
+        john.attached_to = None;
+        john.leader_of = None;
+        john.additional_leader_of = None;
+        self.enter_play_by(&reborn_id, ZoneName::InnerCircle, actor, actor, super::entry::EntryMethod::Replace { explicit: false })?;
+        self.instance_mut(&reborn_id)?.marks = marks;
+        for id in attachments {
+            self.instance_mut(&id)?.attached_to = Some(reborn_id.clone());
+            self.move_zone(&id, ZoneName::Support)?;
+        }
+        self.assign_ambassador(actor, &reborn_id)?;
+        let text = format!("{} replaces John Sheridan with Sheridan Reborn (authorized transfer).", self.name(actor));
+        self.log("public", &text, None)
+    }
+
+    /// The conflict cards Sheridan Reborn may initiate.
+    fn extra_conflict_cards(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let mut out = Vec::new();
+        for card in self.agenda_round_conflict_cards(actor)? {
+            if self.behavior(card)?.is_some_and(|behavior| behavior.conflict.is_some()) {
+                out.push(card.id.clone());
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.beginInitiateConflictExtra
+    fn begin_initiate_conflict_extra(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
+        if !self.state.instances.get(instance_id).is_some_and(|card| card.controller_seat == actor) {
+            return rejected("That ability is not available.");
+        }
+        let conflicts = self.extra_conflict_cards(actor)?;
+        if conflicts.is_empty() {
+            return rejected("Sheridan Reborn needs a conflict card in hand.");
+        }
+        let prior = self.state.action_ordinal.get(actor).copied().unwrap_or(0);
+        if self.payment_spendable(faction(&self.state, actor)?)? < (3 * prior) as f64 {
+            return rejected("Not enough influence for the additional conflict.");
+        }
+        if let [only] = conflicts.as_slice() {
+            return self.finish_initiate_conflict_extra(actor, instance_id, only);
+        }
+        let mut options = Vec::new();
+        for id in &conflicts {
+            options.push(json!({"id": id, "label": self.def(self.instance(id)?)?.name}));
+        }
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("initiate-conflict-extra"));
+        resume.insert("instanceId".to_owned(), json!(instance_id));
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "initiate-conflict-extra", "optional": false, "visibility": "public",
+            "prompt": "Choose a conflict card to initiate (additional conflict).",
+            "publicPrompt": format!("{} is initiating an additional conflict.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishInitiateConflictExtra
+    pub(crate) fn finish_initiate_conflict_extra(
+        &mut self, actor: &str, instance_id: &str, conflict_card_id: &str,
+    ) -> EngineResult<()> {
+        let illegal = || EngineError::Rejected("That additional conflict is not legal.".to_owned());
+        let sheridan = self.state.instances.get(instance_id).ok_or_else(illegal)?;
+        let card = self.state.instances.get(conflict_card_id).ok_or_else(illegal)?;
+        let behavior = self.behavior(card)?;
+        if !self.agenda_round_conflict_available(actor, card)? {
+            return Err(illegal());
+        }
+        let Some(spec) = behavior.as_deref().and_then(|behavior| behavior.conflict.as_ref()) else {
+            return Err(illegal());
+        };
+        let behavior_id = behavior.as_deref().map(|behavior| behavior.id.clone()).unwrap_or_default();
+        let spec = serde_json::to_value(spec)
+            .map_err(|_| EngineError::Invariant("an additional conflict: the conflict behavior"))?;
+        let sheridan_name = self.def(sheridan)?.name.clone();
+        let definition = self.def(card)?;
+        let seat = faction(&self.state, actor)?;
+        let prior = self.state.action_ordinal.get(actor).copied().unwrap_or(0) as f64;
+        let cost = if card.zone == ZoneName::Discard { 5.0 } else { 0.0 } + self.agenda_round_fee(actor)?
+            + (3.0 * prior + self.shadow_card_surcharge(seat, &definition)?
+                - self.mark_required_play_discount(seat, &definition)?).max(0.0);
+        let unique = definition.identity_class == crate::model::IdentityClass::Unique;
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return rejected(&error);
+        }
+        self.mark_rotated(instance_id)?;
+        self.move_zone(conflict_card_id, ZoneName::Support)?;
+        let card = self.instance_mut(conflict_card_id)?;
+        actor.clone_into(&mut card.controller_seat);
+        card.face_down = false;
+        if unique {
+            self.consume_unique(conflict_card_id)?;
+        }
+        let mut partial = Map::new();
+        partial.insert("origin".to_owned(), json!("card"));
+        partial.insert("initiatorSeat".to_owned(), json!(actor));
+        for (from, to) in [("conflictType", "type")] {
+            if let Some(value) = spec.get(from) {
+                partial.insert(to.to_owned(), value.clone());
+            }
+        }
+        partial.insert("cardInstanceId".to_owned(), json!(conflict_card_id));
+        partial.insert("behaviorId".to_owned(), json!(behavior_id));
+        partial.insert("faceDown".to_owned(), json!(false));
+        for key in ["resolveFirst", "rewardMargin", "multiSide", "war", "automaticOpposition"] {
+            if let Some(value) = spec.get(key) {
+                partial.insert(key.to_owned(), value.clone());
+            }
+        }
+        partial.insert("status".to_owned(), json!("initiated"));
+        self.add_conflict(&partial)?;
+        let kind = spec.get("conflictType").and_then(Value::as_str).unwrap_or("undefined");
+        let text = format!("{} initiates an additional {kind} conflict with {sheridan_name}.", self.name(actor));
+        self.log("public", &text, None)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.finishActivate, Stephen Franklin's severe healing once the target became neutralized
+    fn prompt_paid_healing(&mut self, actor: &str, source_id: &str, target_id: &str) -> EngineResult<()> {
+        let target = self.instance(target_id)?;
+        let blocked = self.fleet_damage_removal_blocked(target)?;
+        let mut options = Vec::new();
+        for amount in 0..=target.severe_damage.min(2) {
+            options.push(json!({
+                "id": amount.to_string(),
+                "recoveryChoices": [{
+                    "sourceRef": source_id, "targetRef": target.id, "rotatesSource": false, "normalRemoved": 0,
+                    "severeRemoved": if blocked { 0 } else { amount.min(target.severe_damage) },
+                    "unneutralizes": false,
+                    "influenceCost": super::participation::number(self.healing_influence_cost(target, amount as f64)?)?,
+                }],
+                "label": format!("Remove {amount} severe damage"),
+            }));
+        }
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("activated-paid-healing"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("targetId".to_owned(), json!(target.id));
+        resume.insert("targetGeneration".to_owned(), json!(target.entry_generation));
+        resume.insert("actionId".to_owned(), json!(self.context.current_source_action_id));
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose up to two severe damage tokens to remove.",
+            "publicPrompt": format!("{} is choosing how much to heal.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the activated-paid-healing branch of Engine.resolveOptionNative
+    pub(crate) fn finish_paid_healing(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let text = |key: &str| match pending.resume.get(key) {
+            Some(Value::String(id)) => id.clone(),
+            Some(other) => other.to_string(),
+            None => "undefined".to_owned(),
+        };
+        let (source_id, target_id) = (text("sourceId"), text("targetId"));
+        let target = self.state.instances.get(&target_id);
+        if !self.state.instances.contains_key(&source_id) || !target.is_some_and(|target| {
+            pending.resume.get("targetGeneration").and_then(Value::as_i64) == Some(target.entry_generation)
+                && matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && target.neutralized
+        }) {
+            return rejected("That paid healing target changed.");
+        }
+        let severe = target.map_or(0, |target| target.severe_damage);
+        // `Number(option)`
+        let amount = if option.trim().is_empty() { 0.0 } else { option.trim().parse::<f64>().unwrap_or(f64::NAN) };
+        if amount.fract() != 0.0 || amount < 0.0 || amount > severe.min(2) as f64 {
+            return rejected("That healing amount is no longer legal.");
+        }
+        let previous = self.context.current_source_action_id.replace(text("actionId"));
+        let op = super::helpers::literal(json!({"op": "removeDamage", "kind": "severe", "amount": amount}));
+        let result = op.and_then(|op| self.apply_ops(actor, &source_id, &[op], &[target_id]));
+        self.context.current_source_action_id = previous;
+        result
+    }
+
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     pub(super) fn finish_activate_with_destination(
         &mut self,
@@ -2364,8 +2562,24 @@ fields
                     >= 2.0 + self.host_rotate_influence_cost(host)?
                         + if activated.rotate { self.host_rotate_influence_cost(card)? } else { 0.0 }
             {
-                // continuityPrompt "within-discount" resumes with structuredClone(arguments) of finishActivate.
-                return Err(EngineError::Unsupported("finishActivate: the Within discount prompt"));
+                // TypeScript stores structuredClone(Array.from(arguments)); a target-none activation passes
+                // (actor, instanceId, null, undefined, undefined, activated), and undefined reads back as null.
+                let (host_id, host_generation) = (host.id.clone(), host.entry_generation);
+                let mut args = vec![json!(actor), json!(instance_id), json!(target_id), Value::Null,
+                    json!(tension_destination), serde_json::to_value(activated)
+                        .map_err(|_| EngineError::Invariant("an activation: the stored ability"))?];
+                if let Some(amount) = variable_amount {
+                    args.extend([Value::Null, super::participation::number(amount)?]);
+                }
+                let mut data = Map::new();
+                data.insert("activationArgs".to_owned(), Value::Array(args));
+                data.insert("hostId".to_owned(), json!(host_id));
+                data.insert("hostGeneration".to_owned(), json!(host_generation));
+                let options = vec![
+                    json!({"id": "no", "label": "Apply 5 influence"}),
+                    json!({"id": "yes", "label": "Rotate the host and reduce the cost by 3"}),
+                ];
+                return self.continuity_prompt_with(actor, instance_id, "within-discount", options, data, false);
             }
             let generation = card.entry_generation;
             self.instance_mut(instance_id)?.continuity_within_payment =
@@ -2473,6 +2687,40 @@ fields
         }
         if super::activation_options::psi_spies_inspection(activated) {
             return self.prompt_contingency_teep_cost(actor, instance_id, target_id);
+        }
+        if (activated.require_influence_reward_race.is_some() || flag(activated.babylon_support))
+            && let Some(target) = target_id
+            && let Some(conflict) = self.state.conflicts.iter().find(|conflict| conflict.id == target)
+            && conflict.multi_side
+        {
+            let seats: Vec<String> = super::helpers::active_factions(&self.state).map(|f| f.seat_id.clone()).collect();
+            let Some(strength) = strength else {
+                let name = self.def(self.instance(instance_id)?)?.name.clone();
+                let mut options = Vec::new();
+                for id in &seats {
+                    options.push(json!({"id": id, "conflictId": conflict.id, "label": self.support_side_label(conflict, actor, id)?}));
+                }
+                let mut resume = Map::new();
+                resume.insert("flow".to_owned(), json!("activate-group-support-side"));
+                resume.insert("instanceId".to_owned(), json!(instance_id));
+                resume.insert("generation".to_owned(), json!(self.instance(instance_id)?.entry_generation));
+                resume.insert("targetId".to_owned(), json!(target));
+                if let Some(choice) = activated.choice_id.as_deref() {
+                    resume.insert("choiceId".to_owned(), json!(choice));
+                }
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": format!("Choose which side {name} supports in {}.", self.conflict_title(conflict, actor)?),
+                    "publicPrompt": format!("{} is choosing which side {name} supports in {}.",
+                        self.name(actor), self.conflict_short_name(conflict, actor)?),
+                    "options": options, "min": 1, "max": 1,
+                }), resume)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if !strength.side_seat.as_ref().is_some_and(|side| !side.is_empty() && seats.contains(side)) {
+                return rejected("Choose an active conflict side.");
+            }
         }
         // ts: Engine.beginHiddenCardAction, return-contingency
         if super::activation_options::refa_return_contingency(activated) {
@@ -2736,14 +2984,6 @@ fields
             .get(instance_id)
             .ok_or(EngineError::Invariant("an activation: the source"))?;
         let behavior = self.behavior(card)?;
-        guard(
-            behavior.as_deref().is_some_and(|b| {
-                b.character
-                    .as_ref()
-                    .is_some_and(|c| flag(c.replace_sheridan_reborn))
-            }),
-            "replaceWithSheridanReborn",
-        )?;
         if super::activation_options::quest_activation(activated)
             && let Some(target_id) = target_id
         {
@@ -3374,15 +3614,19 @@ fields
                     target.entry_generation == generation && self.in_play(target)
                 })
             {
-                // The target's neutralization is read again after the rotation cost.
-                guard(
-                    self.state.instances.get(&id).is_some_and(|target| target.neutralized != severe),
-                    "activated healing: the target changed while rotating",
-                )?;
-                let op = super::helpers::literal(json!({
-                    "op":"removeDamage","kind":if severe {"severe"} else {"normal"},"amount":amount,
-                }))?;
-                self.apply_ops(actor, instance_id, &[op], &[id])?;
+                // The target's neutralization is read again after the rotation cost: `healingAmount`
+                // is only given when it was neutralized before.
+                let target = self.instance(&id)?;
+                if target.neutralized && !severe {
+                    self.prompt_paid_healing(actor, instance_id, &id)?;
+                } else {
+                    let now = target.neutralized;
+                    let op = super::helpers::literal(json!({
+                        "op":"removeDamage","kind":if now {"severe"} else {"normal"},
+                        "amount":if now { amount } else { js::MAX_SAFE_INTEGER },
+                    }))?;
+                    self.apply_ops(actor, instance_id, &[op], &[id])?;
+                }
             }
             if let Some((id, generation, severe)) = med_lab_target
                 && self.state.instances.get(&id).is_some_and(|target| {
@@ -3830,13 +4074,23 @@ fields
         if super::activation_options::lochley_support(activated) {
             let conflict = self.state.conflicts.iter().find(|conflict| Some(conflict.id.as_str()) == target_id)
                 .ok_or_else(|| EngineError::Rejected("Choose an initiated conflict.".to_owned()))?;
-            guard(conflict.multi_side, "activate: a multilateral Babylon support choice")?;
             let amount = super::helpers::safe_integer(
                 self.effective_babylon_influence()?.0, "Lochley's Babylon support strength",
             )?;
-            let op = serde_json::from_value(json!({
-                "op": "conflictStrength", "role": "support", "sideSeat": conflict.initiator_seat, "amount": amount,
-            })).map_err(|error| EngineError::Unrepresentable(format!("a Babylon support op: {error}")))?;
+            // `sideSeat: conflict.multiSide ? strengthChoice?.sideSeat : conflict.initiatorSeat`
+            let side = if conflict.multi_side {
+                strength.and_then(|choice| choice.side_seat.clone())
+            } else {
+                Some(conflict.initiator_seat.clone())
+            };
+            let mut op = json!({"op": "conflictStrength", "role": "support", "amount": amount});
+            if let Some(side) = side
+                && let Some(fields) = op.as_object_mut()
+            {
+                fields.insert("sideSeat".to_owned(), json!(side));
+            }
+            let op = serde_json::from_value(op)
+                .map_err(|error| EngineError::Unrepresentable(format!("a Babylon support op: {error}")))?;
             let conflict_ids = [conflict.id.clone()];
             self.apply_ops(actor, instance_id, &[op], &conflict_ids)?;
         }
@@ -3936,7 +4190,12 @@ fields
         } else {
             None
         };
-        if super::activation_options::justin_mark_doubling(activated) {
+        let replaces_sheridan = self.behavior(self.instance(instance_id)?)?.as_deref()
+            .and_then(|behavior| behavior.character.as_ref())
+            .is_some_and(|character| flag(character.replace_sheridan_reborn));
+        if replaces_sheridan {
+            self.replace_with_sheridan_reborn(actor)?;
+        } else if super::activation_options::justin_mark_doubling(activated) {
             let marks = variable_amount.ok_or(EngineError::Invariant("Justin: a mark snapshot"))?;
             let op = super::helpers::literal(json!({"op":"addMark","mark":"shadow","amount":marks}))?;
             self.apply_ops(actor,instance_id,&[op],&targets)?;
@@ -4102,12 +4361,14 @@ fields
         {
             let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == target)
                 .ok_or(EngineError::Invariant("a supported conflict is missing"))?;
-            if conflict.multi_side {
-                return Err(EngineError::Unsupported("fixedRewardSupport: a multi-side conflict"));
-            }
+            let side = if conflict.multi_side {
+                strength.and_then(|choice| choice.side_seat.clone()).unwrap_or_else(|| actor.to_owned())
+            } else {
+                conflict.initiator_seat.clone()
+            };
             let amount = super::helpers::safe_integer(amount.0, "reward support")?;
             let op = super::helpers::literal(json!({
-                "op": "conflictStrength", "role": "support", "sideSeat": conflict.initiator_seat, "amount": amount,
+                "op": "conflictStrength", "role": "support", "sideSeat": side, "amount": amount,
             }))?;
             self.apply_ops(actor, instance_id, &[op], &[target.to_owned()])?;
         }

@@ -1201,6 +1201,36 @@ impl Engine {
         )
     }
 
+    // ts: the activate-group-support-side branch of Engine.resolveOptionNative
+    pub(crate) fn finish_group_support_side(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let instance_id = js_string(pending.resume.get("instanceId"))?;
+        if !self.entry_is(&instance_id, pending.resume.get("generation")) {
+            return rejected("That ability source changed.");
+        }
+        let Some(source) = self.state.instances.get(&instance_id) else {
+            return rejected("That ability source changed.");
+        };
+        let behavior = self.behavior(source)?;
+        let wanted = pending.resume.get("choiceId").and_then(Value::as_str);
+        let activated = behavior.as_deref().and_then(|behavior| {
+            character_activated_choices(behavior).into_iter()
+                .find(|choice| choice.choice_id.as_deref() == wanted)
+                .or_else(|| activated_of(behavior))
+                .cloned()
+        });
+        let Some(activated) = activated else {
+            return rejected("That ability changed.");
+        };
+        let target = js_string(pending.resume.get("targetId"))?;
+        let choice = StrengthChoice { paid: 0.0, role: "support".to_owned(), side_seat: Some(option.to_owned()) };
+        self.finish_activate_with(actor, &instance_id, Some(&target), &activated, None, Some(&choice), None)
+    }
+
     // ts: the location-damage-restore branch of Engine.resolveOptionNative
     pub(crate) fn finish_damage_restore(
         &mut self,

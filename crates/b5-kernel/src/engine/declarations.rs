@@ -2073,6 +2073,7 @@ impl Engine {
                     | "combat-return-ability"
                     | "conquest-response"
                     | "eye-resolution"
+                    | "ngrath-service"
                     | "fleet-mode"
                     | "gestalt-allocation"
                     | "mage-attack-reaction"
@@ -2312,6 +2313,9 @@ impl Engine {
                     | "location-damage-restore"
                     | "activated-restoration"
                     | "activated-conflict-strength"
+                    | "activate-group-support-side"
+                    | "activated-paid-healing"
+                    | "initiate-conflict-extra"
                     | "activate-own-tension-race"
                     | "signed-delta"
                     | "free-draw-count"
@@ -2908,6 +2912,9 @@ impl Engine {
         if flow == Some("jacob-version") {
             return self.finish_jacob_search(actor, pending, option_ids.first().map_or("", String::as_str));
         }
+        if flow == Some("ngrath-service") {
+            return self.finish_ngrath(actor, first, pending);
+        }
         if flow == Some("eye-resolution") {
             return self.finish_eye_resolution(actor, first, pending);
         }
@@ -2977,6 +2984,20 @@ impl Engine {
                 return self.answer_event_signed_amount(actor, pending, &option);
             }
             return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", flow.unwrap_or("none")));
+        }
+        if flow == Some("initiate-conflict-extra") {
+            let instance = match pending.resume.get("instanceId") {
+                Some(Value::String(id)) => id.clone(),
+                Some(other) => other.to_string(),
+                None => "undefined".to_owned(),
+            };
+            return self.finish_initiate_conflict_extra(actor, &instance, &option);
+        }
+        if flow == Some("activated-paid-healing") {
+            return self.finish_paid_healing(actor, &option, pending);
+        }
+        if flow == Some("activate-group-support-side") {
+            return self.finish_group_support_side(actor, &option, pending);
         }
         if flow == Some("activated-conflict-strength") {
             return self.finish_conflict_strength(actor, &option, pending);
@@ -3351,6 +3372,9 @@ impl Engine {
             }
             if pending.resume.get("kind").and_then(Value::as_str) == Some("mothership-cost") {
                 return self.finish_mothership_payment(actor, pending, &option);
+            }
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("lobbyists") {
+                return self.finish_lobbyists(actor, pending, &option);
             }
             if pending.resume.get("kind").and_then(Value::as_str) == Some("kosh") {
                 return self.finish_kosh(actor, pending, &option);
