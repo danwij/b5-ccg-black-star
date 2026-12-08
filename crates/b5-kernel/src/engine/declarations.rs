@@ -2499,6 +2499,9 @@ impl Engine {
         if flow == Some("continuity-card") && pending.resume.get("kind").and_then(Value::as_str) == Some("react-misdirection-cost") {
             return self.answer_misdirection_cost(actor, option_ids, pending);
         }
+        if flow == Some("continuity-card") && pending.resume.get("kind").and_then(Value::as_str) == Some("react-thomas") {
+            return self.answer_thomas_end(actor, option_ids, pending);
+        }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
         if flow == Some("search") {
             return self.finish_open_search(actor, pending, &option);
@@ -3190,7 +3193,7 @@ fn has_media_word(text: &str) -> bool {
 
 impl Engine {
     // ts: Engine.canDeclareAgainstFirstOnes
-    fn can_declare_against_first_ones(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn can_declare_against_first_ones(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
         if source.controller_seat != actor
             || source.zone != ZoneName::Agenda
             || source.face_down

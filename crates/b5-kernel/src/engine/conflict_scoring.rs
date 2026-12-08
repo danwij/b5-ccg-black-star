@@ -18,8 +18,8 @@ use crate::model::{
     ConflictBehaviorRankedResolution, ConflictBehaviorResolutionPackage, ConflictBehaviorSearchOutcome,
     ConflictModifierKind, ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, ContinuityCardPolicy,
     DiscardOrderBatchOwnersCards,
-    DrawRecordKind, EffectOp, EffectOpObject70Kind, JsRecord, OngoingCardPolicy, OperationKind,
-    PendingChoice,
+    DrawRecordKind, EffectOp, EffectOpObject70Kind, JsRecord, MarkName, OngoingCardPolicy, OperationKind,
+    PendingChoice, PhaseName,
     ProlongedTalksStage, ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Value, json};
@@ -782,7 +782,7 @@ impl Engine {
         let card = self.instance(source)?;
         let target_key = self.location_opposition_key(conflict);
         if conflict.status != ConflictStateStatus::Initiated
-            || self.state.phase != crate::model::PhaseName::Resolution
+            || self.state.phase != PhaseName::Resolution
             || self.state.resolving_conflict_id.as_deref() != Some(id)
             || data.get("targetKey").and_then(Value::as_str) != Some(target_key.as_str())
             || Some(card.entry_generation) != data.get("generation").and_then(Value::as_i64)
@@ -862,7 +862,7 @@ impl Engine {
         let Some(conflict) = self.current_resolving()?.filter(|entry| {
             entry.id == id && self.state.resolving_conflict_id.as_deref() == Some(id)
                 && entry.status == ConflictStateStatus::Initiated
-                && self.state.phase == crate::model::PhaseName::Resolution
+                && self.state.phase == PhaseName::Resolution
         }) else { return Err(expired()) };
         if choice == "accept" {
             let illegal = || EngineError::Rejected("This resolution opposition is no longer legal.".to_owned());
@@ -1476,8 +1476,8 @@ impl Engine {
                 continue;
             }
             let reader = self.reader();
-            let destiny = reader.character_mark_count(card, crate::model::MarkName::Destiny)?;
-            let doom = reader.character_mark_count(card, crate::model::MarkName::Doom)?;
+            let destiny = reader.character_mark_count(card, MarkName::Destiny)?;
+            let doom = reader.character_mark_count(card, MarkName::Doom)?;
             marked.push(literal(json!({
                 "seatId": entry.seat_id,
                 "role": role,
@@ -1494,7 +1494,7 @@ impl Engine {
         conflict: &ConflictState,
         opposing_participants: usize,
     ) -> EngineResult<bool> {
-        if self.state.phase == crate::model::PhaseName::Resolution
+        if self.state.phase == PhaseName::Resolution
             && conflict.support > conflict.opposition && self.has_current_duel(conflict)
         {
             guard(self.state.abandoned_sources.iter().flatten().next().is_some(), "conflictContested: a scoped Duel")?;
@@ -2087,7 +2087,7 @@ impl Engine {
     }
 
     // ts: Engine.recordEnhancementConflictWin
-    fn after_reward_guards(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn after_reward_guards(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         if conflict.won != Some(true) || conflict.status == ConflictStateStatus::Canceled {
             return Ok(());
@@ -2529,7 +2529,7 @@ impl Engine {
             entry.id == id && self.state.resolving_conflict_id.as_deref() == Some(id.as_str())
                 && entry.status == ConflictStateStatus::Resolved
                 && entry.won == Some(true) && chooser == Some(actor)
-                && self.state.phase == crate::model::PhaseName::Resolution
+                && self.state.phase == PhaseName::Resolution
                 && pending.resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
         }).ok_or_else(expired)?;
         let initiator = conflict.initiator_seat.clone();
@@ -2616,7 +2616,7 @@ impl Engine {
     }
 
     // ts: Engine.beginConferenceOutcome, Grassroots and Mars
-    fn begin_conference_outcome(&mut self, id: &str) -> EngineResult<bool> {
+    pub(super) fn begin_conference_outcome(&mut self, id: &str) -> EngineResult<bool> {
         self.conflict_mut(id)?.conference_done = Some(true);
         let conflict = self.conflict(id)?;
         if conflict.won != Some(true) {
@@ -3844,35 +3844,209 @@ impl Engine {
                 self.apply_ops(&entry.seat, &entry.source_id, std::slice::from_ref(&neutralize), &[teep])?;
             }
         }
-        guard(
-            !self
-                .continuity_sources(ContinuityCardPolicy::Thomas, false)?
-                .is_empty(),
-            "reactionThomasEnd",
-        )?;
-        guard(
-            self.state
-                .reaction_predictions
-                .iter()
-                .flatten()
-                .any(|entry| !truthy(entry.settled) && entry.turn == turn),
-            "reactionResolutionEnd: predictions",
-        )?;
-        guard(
-            self.state
-                .exposed_deadlines
-                .iter()
-                .flatten()
-                .any(|due| !truthy(due.done) && due.due_turn <= turn),
-            "applyExposedDeadlines",
-        )?;
-        guard(
-            self.state
-                .instances
-                .values()
-                .any(|card| card.consultant_deployment.is_some()),
-            "returnDeployedConsultants",
-        )?;
+        if self.reaction_resolution_end()? {
+            return Ok(());
+        }
+        self.apply_exposed_deadlines()?;
+        self.return_deployed_consultants()?;
         self.begin_draw()
+    }
+
+    // ts: Engine.reactionResolutionEnd
+    pub(super) fn reaction_resolution_end(&mut self) -> EngineResult<bool> {
+        if self.reaction_thomas_end()? {
+            return Ok(true);
+        }
+        let turn = self.state.turn;
+        let predictions = self.state.reaction_predictions.clone().unwrap_or_default();
+        for (index, prediction) in predictions.into_iter().enumerate() {
+            if truthy(prediction.settled) || prediction.turn.0 != turn as f64 {
+                continue;
+            }
+            if let Some(live) = self.state.reaction_predictions.as_mut().and_then(|entries| entries.get_mut(index)) {
+                live.settled = Some(true);
+            }
+            let (mut correct, mut wrong) = (0, 0);
+            for answer in &prediction.answers {
+                let Some(won) = self.state.conflicts.iter().find(|conflict| conflict.id == answer.id)
+                    .filter(|conflict| conflict.status == ConflictStateStatus::Resolved)
+                    .and_then(|conflict| conflict.won)
+                else {
+                    continue;
+                };
+                if won == answer.success {
+                    correct += 1;
+                } else {
+                    wrong += 1;
+                }
+            }
+            if correct > 0 {
+                let serial = self.state.next_serial;
+                self.state.next_serial += 1;
+                let grant = literal(json!({"id": format!("prediction-{serial}"), "turn": turn + 1, "amount": 3 * correct}))?;
+                self.faction_mut(&prediction.actor)?.scheduled_influence.get_or_insert_default().push(grant);
+            }
+            if wrong > 0 {
+                let due = literal(json!({"actor": prediction.actor, "turn": turn + 1, "amount": 3 * wrong}))?;
+                self.state.reaction_dues.get_or_insert_default().push(due);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.reactionThomasEnd
+    fn reaction_thomas_end(&mut self) -> EngineResult<bool> {
+        let turn = self.state.turn;
+        let mut unrestricted = false;
+        for conflict in &self.state.conflicts {
+            if conflict.status == ConflictStateStatus::Resolved
+                && conflict.resolved_turn == Some(turn)
+                && self.conflict_participation_unrestricted(conflict)?
+            {
+                unrestricted = true;
+                break;
+            }
+        }
+        if !unrestricted {
+            return Ok(false);
+        }
+        let sources: Vec<String> = self.continuity_sources(ContinuityCardPolicy::Thomas, false)?
+            .iter().map(|card| card.id.clone()).collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            let actor = source.controller_seat.clone();
+            if self.state.attack_history.iter().flatten().any(|attack| attack.turn == turn && attack.attacker_seat.as_deref() == Some(actor.as_str())) {
+                continue;
+            }
+            let count = self.mark_total(source, MarkName::Strife)?;
+            let mut targets = Vec::new();
+            for card in controlled(&self.state.instances, &actor) {
+                if card.zone == ZoneName::InnerCircle && !card.neutralized && self.def(card)?.primary_type == CardType::Character {
+                    targets.push(card.id.clone());
+                }
+            }
+            self.remove_instance(&source_id, ZoneName::Discard)?;
+            let mut remaining = Vec::new();
+            for id in targets {
+                if self.in_play(self.instance(&id)?) {
+                    remaining.push(id);
+                }
+            }
+            if count == 0.0 || remaining.is_empty() {
+                continue;
+            }
+            if remaining.len() as f64 <= count {
+                for target in remaining {
+                    self.set_direct_neutralization(&actor, &source_id, &target, true)?;
+                }
+                continue;
+            }
+            let mut options = Vec::new();
+            let mut entries = serde_json::Map::new();
+            for id in remaining {
+                let card = self.instance(&id)?;
+                options.push(json!({"id": id, "label": self.def(card)?.name}));
+                entries.insert(id.clone(), json!(card.entry_generation));
+            }
+            let count = safe_integer(count, "reactionThomasEnd")?;
+            let mut data = serde_json::Map::new();
+            data.insert("entries".to_owned(), Value::Object(entries));
+            data.insert("count".to_owned(), json!(count));
+            self.continuity_prompt_with(&actor, &source_id, "react-thomas", options, data, false)?;
+            let pending = self.state.pending.as_mut().ok_or(EngineError::Invariant("reactionThomasEnd: no prompt"))?;
+            pending.min = count;
+            pending.max = count;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.reactionLaterChoice, react-thomas
+    pub(super) fn answer_thomas_end(&mut self, actor: &str, ids: &[String], pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default();
+        if !self.state.instances.get(source_id).is_some_and(|source| {
+            resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+        }) || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return Err(EngineError::Rejected("That effect entry expired.".to_owned()));
+        }
+        let unique: std::collections::HashSet<&String> = ids.iter().collect();
+        if resume.get("count").and_then(Value::as_u64) != Some(ids.len() as u64) || unique.len() != ids.len() {
+            return Err(EngineError::Rejected("Choose the required Inner Circle characters.".to_owned()));
+        }
+        for id in ids {
+            let generation = resume.get("entries").and_then(|entries| entries.get(id)).and_then(Value::as_i64);
+            if !self.state.instances.get(id).is_some_and(|target| {
+                generation == Some(target.entry_generation)
+                    && target.controller_seat == actor
+                    && target.zone == ZoneName::InnerCircle
+                    && !target.neutralized
+            }) {
+                return Err(EngineError::Rejected("That Thomas target changed.".to_owned()));
+            }
+            self.set_direct_neutralization(actor, source_id, id, true)?;
+        }
+        self.state.pending = None;
+        if self.state.phase == PhaseName::Resolution {
+            self.resolve_next_conflict()?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyExposedDeadlines
+    fn apply_exposed_deadlines(&mut self) -> EngineResult<()> {
+        let deadlines = self.state.exposed_deadlines.clone().unwrap_or_default();
+        for (index, due) in deadlines.into_iter().enumerate() {
+            if truthy(due.done) || due.due_turn > self.state.turn {
+                continue;
+            }
+            if let Some(live) = self.state.exposed_deadlines.as_mut().and_then(|entries| entries.get_mut(index)) {
+                live.done = Some(true);
+            }
+            if self.state.conflict_victories.iter().flatten().any(|win| {
+                win.seat_id == due.seat_id && win.turn as f64 > due.start_turn.0 && win.turn as f64 <= due.due_turn.0
+            }) {
+                continue;
+            }
+            let agendas: Vec<String> = controlled(&self.state.instances, &due.seat_id)
+                .filter(|card| card.zone == ZoneName::Agenda).map(|card| card.id.clone()).collect();
+            for agenda in agendas {
+                self.force_agenda_discard(&agenda)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.returnDeployedConsultants
+    fn return_deployed_consultants(&mut self) -> EngineResult<()> {
+        self.with_discard_batch(|engine| {
+            for id in engine.instance_ids() {
+                let card = engine.instance(&id)?;
+                let Some(deployment) = card.consultant_deployment.clone() else {
+                    continue;
+                };
+                if !engine.in_play(card) {
+                    engine.instance_mut(&id)?.consultant_deployment = None;
+                    continue;
+                }
+                if card.neutralized || !engine.state.instances.get(&deployment.group_id).is_some_and(|group| {
+                    group.entry_generation == deployment.generation && engine.in_play(group)
+                }) {
+                    continue;
+                }
+                engine.instance_mut(&id)?.consultant_deployment = None;
+                engine.move_zone(&id, ZoneName::Outside)?;
+                for attached in engine.attached_descendants(&id)? {
+                    engine.move_zone(&attached, ZoneName::Discard)?;
+                }
+                let card = engine.instance_mut(&id)?;
+                card.face_down = true;
+                card.stored_on_instance_id = Some(deployment.group_id.clone());
+                card.attached_to = None;
+                engine.instance_mut(&deployment.group_id)?.stored_instance_ids.push(id);
+            }
+            Ok(())
+        })
     }
 }
