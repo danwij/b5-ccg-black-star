@@ -45,6 +45,7 @@ pub const METHODS: &[&str] = &[
     "leadersWorldCitizenPermission",
     "mageRecoveryCards",
     "reactionCardBudget",
+    "reactionShadowBudget",
     "readyActionControlPreviews",
     "actionOpportunityOptions",
     "actionOpportunityPreview",
@@ -1285,6 +1286,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "resolutionPreview" => Ok(ProbeValue::Plain(
             engine.resolution_preview(&arguments.conflict(0)?.id)?,
         )),
+        "reactionShadowBudget" => json(engine.reaction_shadow_grants(arguments.text(0)?)?.into_iter()
+            .map(|(source, generation, amount)| serde_json::json!({
+                "sourceId": source, "generation": generation, "turn": engine.state.turn, "amount": amount,
+            }))
+            .collect::<Vec<_>>()),
         "resolutionParticipantEntries" => json(engine.resolution_participant_entries(arguments.conflict(0)?)),
         "lastDitchTargets" => json(engine.last_ditch_targets(
             arguments.text(0)?, arguments.conflict(1)?,
