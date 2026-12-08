@@ -978,9 +978,81 @@ impl Engine {
             self.state.vorlon_dream_payment.is_some(),
             "consumeVorlonDreamPayment",
         )?;
-        // `prepareOqmPayment`
-        if !self.oqm_sources(actor)?.is_empty() {
-            return Err(EngineError::Unsupported("prepareOqmPayment: a source"));
+        Ok(())
+    }
+
+    // ts: Engine.prepareOqmPayment
+    /// Ask each Oqmrritkz source how much damage it takes to cut the sponsorship by half that.
+    fn prepare_oqm_payment(&mut self, actor: &str, instance_id: &str, sponsor_id: &str) -> EngineResult<()> {
+        let card = self.instance(instance_id)?;
+        if card.oqm_payment.as_ref().is_some_and(|payment| {
+            payment.generation == card.entry_generation && payment.turn == self.state.turn
+        }) || card.alternate_price.is_some()
+            || card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::Seductive)
+        {
+            return Ok(());
+        }
+        let sources: Vec<String> = self.oqm_sources(actor)?.into_iter().map(|source| source.id.clone()).collect();
+        if sources.is_empty() {
+            return Ok(());
+        }
+        let (mut saving, mut damage) = (0.0, 0.0);
+        let mut used: Option<String> = None;
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            let maximum = self.reader().current_ability(source, &*self.def(source)?, AbilityName::Military)?;
+            let source_name = self.def(source)?.name.clone();
+            let card = self.instance(instance_id)?;
+            let Price::Cost(quoted) = self.sponsor_action_cost(actor, card, Some(sponsor_id))? else {
+                return rejected("That sponsorship has no legal cost.");
+            };
+            let definition = self.def(card)?;
+            let mut options = Vec::new();
+            let mut n = 0.0;
+            while n <= maximum {
+                let seat = faction(&self.state, actor)?;
+                let reduction = js::floor(n / 2.0);
+                if self.payment_spendable(seat)?
+                    >= self.sponsor_payable(seat, &definition, js::max(0.0, quoted - saving - reduction))?
+                {
+                    options.push(json!({
+                        "id": js::number_to_string(n),
+                        "label": format!("Apply {} damage to {source_name}; reduce sponsorship by {}",
+                            js::number_to_string(n), js::number_to_string(reduction)),
+                    }));
+                }
+                n += 1.0;
+            }
+            if options.is_empty() {
+                return rejected("No affordable Oqmrritkz damage payment.");
+            }
+            let parts = vec![
+                json!(card.id), json!(card.entry_generation), json!(sponsor_id),
+                json!(crate::model::JsNumber(quoted)), json!(self.state.turn),
+            ];
+            let Some(answer) = self.continuity_rule_decision(actor, &source_id, "oqm", parts, options, false)? else {
+                return Ok(());
+            };
+            let n: f64 = answer.parse().map_err(|_| EngineError::Invariant("an Oqmrritkz damage answer"))?;
+            saving += js::floor(n / 2.0);
+            damage += n;
+            let amount = super::helpers::safe_integer(n, "Oqmrritkz damage")?;
+            self.instance_mut(&source_id)?.normal_damage += amount;
+            self.check_neutralization(&source_id)?;
+            used = Some(source_id);
+        }
+        if let Some(used) = used {
+            let source_generation = self.instance(&used)?.entry_generation;
+            let turn = self.state.turn;
+            let card = self.instance_mut(instance_id)?;
+            card.oqm_payment = Some(Box::new(crate::model::CardInstanceOqmPayment {
+                generation: card.entry_generation,
+                source_id: used,
+                source_generation,
+                saving: super::helpers::safe_integer(saving, "an Oqmrritkz saving")?,
+                damage: super::helpers::safe_integer(damage, "Oqmrritkz damage")?,
+                turn,
+            }));
         }
         Ok(())
     }
@@ -1145,13 +1217,17 @@ impl Engine {
                 return Ok(());
             }
         }
+        if !free_entry {
+            let card = self.must_control_hand(actor, instance_id)?;
+            self.sponsor_payment_offers(actor, card)?;
+            self.prepare_oqm_payment(actor, instance_id, if faction_sponsor { "faction" } else { sponsor_id })?;
+        }
         let seat = faction(&self.state, actor)?;
         let card = self.must_control_hand(actor, instance_id)?;
         let cost = if free_entry {
             self.agenda_round_fee(actor)? + self.unrest_play_surcharge(actor)?
                 + self.shadow_card_surcharge(seat, &definition)? + self.sponsor_text_application(&definition)?
         } else {
-            self.sponsor_payment_offers(actor, card)?;
             let cost_source = if faction_sponsor { "faction" } else { sponsor_id };
             let Price::Cost(cost) = self.sponsor_action_cost(actor, card, Some(cost_source))? else {
                 return rejected("That card's cost is undefined or the race restriction fails.");

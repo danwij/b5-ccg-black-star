@@ -1,8 +1,7 @@
 //! Whether a card in hand may be sponsored (`Engine.canSponsor` and the checks under it), and what
 //! each sponsoring source can afford (`Engine.sponsorAffordable`).
 //!
-//! Still stubbed as `Unsupported` here: a few stats reads (`effectiveInfluenceRating`,
-//! `powerOf`). Attachment legality is `attachment_legality.rs`.
+//! Attachment legality is `attachment_legality.rs`.
 
 use super::{
     Engine,
@@ -396,10 +395,11 @@ impl Engine {
         {
             return Ok(0.0);
         }
-        if !self.oqm_sources(actor)?.is_empty() {
-            return Err(EngineError::Unsupported("oqmPotential: a source"));
+        let mut total = 0.0;
+        for source in self.oqm_sources(actor)? {
+            total += js::floor(self.reader().current_ability(source, &*self.def(source)?, AbilityName::Military)? / 2.0);
         }
-        Ok(0.0)
+        Ok(total)
     }
 
     // ts: Engine.vorlonDreamLegal
@@ -2137,8 +2137,10 @@ impl Engine {
         {
             return Ok(false);
         }
-        if agenda.and_then(|a| a.sponsor_minimum_influence).is_some() {
-            return Err(EngineError::Unsupported("effectiveInfluenceRating"));
+        if let Some(minimum) = agenda.and_then(|a| a.sponsor_minimum_influence)
+            && self.reader().effective_influence_rating(seat)? < minimum.0
+        {
+            return Ok(false);
         }
         if flag(agenda.and_then(|a| a.home_ambassador_sponsor_only)) && !seat.home_faction {
             return Ok(false);
@@ -2234,8 +2236,10 @@ impl Engine {
                 }
             }
         }
-        if agenda.and_then(|a| a.sponsor_minimum_power).is_some() {
-            return Err(EngineError::Unsupported("powerOf"));
+        if let Some(minimum) = agenda.and_then(|a| a.sponsor_minimum_power)
+            && self.power_of(seat)? < minimum.0
+        {
+            return Ok(false);
         }
         if flag(enhancement.and_then(|e| e.captured_homeworld_income))
             && !self.has_power_block_homeworld(&seat.seat_id)?
