@@ -49,6 +49,7 @@ pub mod content;
 mod continuity;
 mod consumed_by_shadows;
 mod conflict_rewards;
+mod council_outcome;
 mod council_vote;
 mod conflict_scoring;
 mod conscription;

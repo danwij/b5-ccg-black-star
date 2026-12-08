@@ -6,7 +6,7 @@ use super::{
     helpers::{active_factions, faction, literal},
     sponsor_costs::js_name,
 };
-use crate::model::{CardType, ContingencyTrigger, CouncilVoteEffect, EffectOp, JsRecord, ZoneName, PendingChoice, PhaseName, VoteRoundKind, VoteRoundPhase, VoteRoundYesAmbassadors};
+use crate::model::{CardType, ContingencyTrigger, JsRecord, ZoneName, PendingChoice, PhaseName, VoteRoundAfter, VoteRoundKind, VoteRoundPhase, VoteRoundYesAmbassadors};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
@@ -72,24 +72,13 @@ impl Engine {
     }
 
     fn ordinary_council_guard(&self) -> EngineResult<()> {
-        let resolving_vote = self.state.council_vote_effect.as_ref().is_some_and(|effect| {
-            self.affirmation_effect(effect)
-        });
         let marker_resolution = self.current_resolving()?.is_some_and(|conflict| {
             conflict.behavior_id == "conflict.call-in-a-marker"
                 && conflict.status == crate::model::ConflictStateStatus::Resolved
         });
-        if (self.state.phase != PhaseName::Action
-            && !(self.state.phase == PhaseName::Resolution && (resolving_vote || marker_resolution)))
+        if (self.state.council_vote_effect.is_none() && self.state.phase != PhaseName::Action
+            && !(self.state.phase == PhaseName::Resolution && marker_resolution))
             || self.state.isa.exists
-            || self.state.council_vote_effect.as_ref().is_some_and(|effect| {
-                !resolving_vote && !Self::spirit_effect(effect) && !Self::affirmation_support_effect(effect)
-                    && !Self::machiavellian_effect(effect) && !Self::council_host_effect(effect)
-                    && !Self::heavy_resistance_effect(effect) && !Self::peace_accord_effect(effect)
-                    && !Self::time_for_peace_effect(effect) && !Self::mutual_understanding_effect(effect)
-                    && !Self::recognition_effect(effect) && !Self::new_era_effect(effect)
-                    && !Self::point_of_no_return_effect(effect)
-            })
             || self.state.monitored_deals.is_some()
         {
             return Err(SPECIAL);
@@ -127,26 +116,6 @@ impl Engine {
             }
         }
         Ok(())
-    }
-
-    fn affirmation_effect(&self, effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.as_deref().is_some_and(|id| {
-            self.state.resolving_conflict_id.as_deref() == Some(id)
-                && self.state.conflicts.iter().any(|conflict| {
-                    conflict.id == id && conflict.behavior_id == "conflict.affirmation-of-peace"
-                        && conflict.card_instance_id.as_deref() == Some(effect.source_id.as_str())
-                })
-        })
-    }
-
-    fn spirit_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:1385")
-    }
-
-    fn affirmation_support_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:40")
     }
 
     fn recognition_targets(&self) -> EngineResult<Vec<&crate::model::CardInstance>> {
@@ -194,7 +163,7 @@ impl Engine {
         Ok(Some(ambassador.id.clone()))
     }
 
-    fn opposable_military_conflicts(&self) -> impl Iterator<Item = &crate::model::ConflictState> {
+    pub(super) fn opposable_military_conflicts(&self) -> impl Iterator<Item = &crate::model::ConflictState> {
         self.state.conflicts.iter().filter(|conflict| {
             conflict.status == crate::model::ConflictStateStatus::Initiated
                 && conflict.r#type == "military" && !conflict.multi_side
@@ -257,9 +226,6 @@ impl Engine {
         {
             return Err(stale());
         }
-        if self.state.isa.exists || active_factions(&self.state).any(|seat| seat.race == "Non-Aligned") {
-            return Err(SPECIAL);
-        }
         let checkpoint = self.clone();
         let result: EngineResult<()> = (|| {
             let cost = self.host_rotate_influence_cost(self.instance(id)?)?;
@@ -285,9 +251,6 @@ impl Engine {
     }
 
     fn call_new_era_vote(&mut self, actor: &str, id: &str, ambassador: &str) -> EngineResult<()> {
-        if self.state.isa.exists || active_factions(&self.state).any(|seat| seat.race == "Non-Aligned") {
-            return Err(SPECIAL);
-        }
         let checkpoint = self.clone();
         let result: EngineResult<()> = (|| {
             self.rotate_for_cost(ambassador,actor)?;
@@ -336,7 +299,6 @@ impl Engine {
     }
 
     fn call_point_of_no_return_vote(&mut self, actor: &str, source: &str, ambassador: &str) -> EngineResult<()> {
-        self.ordinary_council_guard()?;
         let checkpoint = self.clone();
         let result: EngineResult<()> = (|| {
             self.rotate_for_cost(ambassador, actor)?;
@@ -353,264 +315,6 @@ impl Engine {
             *self = checkpoint;
         }
         result
-    }
-
-    fn point_of_no_return_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|source| source.definition_id == "owner:1106")
-            && json!(effect.spec) == json!({"pass":[{"kind":"discardVoteSource"}],"fail":[]})
-    }
-
-    fn finish_point_of_no_return_vote(&mut self, passed: bool) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
-        if passed && let Some(source) = self.state.instances.get(&effect.source_id)
-            && self.in_play(source)
-            && Some(source.entry_generation) == effect.source_snapshot.as_ref().map(|card| card.entry_generation)
-        {
-            let op = literal(json!({"op":"discardEnhancementReversibly"}))?;
-            let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-            let result = self.apply_ops(&effect.actor_seat, &effect.source_id, &[op],
-                std::slice::from_ref(&effect.source_id));
-            self.context.recording_event_effects = recording;
-            result?;
-        }
-        self.state.council_vote_effect = None;
-        Ok(())
-    }
-
-    fn new_era_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|source| source.definition_id == "owner:15")
-            && json!(effect.spec) == json!({"pass":[{"kind":"militaryOpposition","amount":2,"perYes":true}],"fail":[]})
-    }
-
-    fn finish_new_era_vote(&mut self, passed: bool, yes: i128) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
-        if passed {
-            let amount = i64::try_from(yes * 2)
-                .map_err(|_| EngineError::Unrepresentable("Council opposition".to_owned()))?;
-            let op: EffectOp = literal(json!({"op":"conflictStrength","role":"oppose","amount":amount}))?;
-            let conflicts: Vec<_> = self.opposable_military_conflicts().map(|conflict| conflict.id.clone()).collect();
-            let previous = std::mem::replace(&mut self.context.current_source_action_id,effect.action_id.clone());
-            let recording = std::mem::replace(&mut self.context.recording_event_effects,true);
-            let result: EngineResult<()> = (|| {
-                for conflict in conflicts {
-                    self.apply_ops(&effect.actor_seat,&effect.source_id,
-                        std::slice::from_ref(&op),&[conflict])?;
-                }
-                Ok(())
-            })();
-            self.context.recording_event_effects = recording;
-            self.context.current_source_action_id = previous;
-            result?;
-        }
-        self.state.council_vote_effect = None;
-        Ok(())
-    }
-
-    fn recognition_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|source| source.definition_id == "owner:369")
-            && json!(effect.spec) == json!({"pass":[{"kind":"recognizeLocation"}],"fail":[]})
-    }
-
-    fn finish_recognition_vote(&mut self, passed: bool) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
-        if passed && let Some(target) = effect.target_id.as_deref()
-            && let Some(location) = self.state.instances.get(target)
-            && self.in_play(location) && Some(location.entry_generation) == effect.target_generation
-            && self.def(location)?.primary_type == CardType::Location
-        {
-            let race = faction(&self.state,&location.controller_seat)?.race.clone();
-            let location = self.instance_mut(target)?;
-            location.loyalty_race = Some(race);
-            if location.captured_from_seat.is_some() && location.suppressed_until_turn.is_none() {
-                location.suppressed = false;
-            }
-            let previous = std::mem::replace(&mut self.context.current_source_action_id,effect.action_id.clone());
-            let recording = std::mem::replace(&mut self.context.recording_event_effects,true);
-            let result: EngineResult<()> = (|| {
-                self.apply_reward_op(&effect.actor_seat,&effect.source_id,
-                    &json!({"op":"gainBabylonInfluence","amount":1}),&[])?;
-                self.check_shadow_war_threshold()?;
-                self.record_babylon_milestone()
-            })();
-            self.context.recording_event_effects = recording;
-            self.context.current_source_action_id = previous;
-            result?;
-        }
-        self.state.council_vote_effect = None;
-        Ok(())
-    }
-
-    fn mutual_understanding_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:954")
-            && json!(effect.spec) == json!({
-                "always":[{"kind":"yesVoterAllowance","perYes":2}],
-                "pass":[{"kind":"stopNewParticipants"}],"fail":[],
-            })
-    }
-
-    fn finish_mutual_understanding_vote(&mut self, passed: bool, yes: i128, yes_seats: &[String]) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
-        let amount = i64::try_from(yes * 2)
-            .map_err(|_| EngineError::Unrepresentable("Council voter allowance".to_owned()))?;
-        let ops: [EffectOp; 1] = [literal(json!({"op":"scheduleTemporaryInfluence","amount":amount}))?];
-        let start = self.state.operations.len();
-        let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-        let action = std::mem::replace(&mut self.context.current_source_action_id, effect.action_id.clone());
-        let result: EngineResult<()> = (|| {
-            let mut awarded = std::collections::HashSet::new();
-            for seat in yes_seats {
-                if awarded.insert(seat.as_str()) {
-                    self.apply_ops(seat, &effect.source_id, &ops, &[])?;
-                }
-            }
-            if passed {
-                let id = format!("council-participation-{}", self.state.next_serial);
-                self.state.next_serial += 1;
-                self.state.participation_effects.get_or_insert_default().push(literal(json!({
-                    "id":id,"kind":"global-entry-ban","turn":self.state.turn,"sourceSeat":effect.actor_seat,
-                }))?);
-                self.record_benefit(json!({
-                    "kind":"participationEffect","seatId":effect.actor_seat,"amount":1,"ruleEffectId":id,
-                }))?;
-            }
-            Ok(())
-        })();
-        self.context.current_source_action_id = action;
-        self.context.recording_event_effects = recording;
-        result?;
-        self.link_council_event_operations(&effect, start, false);
-        self.state.council_vote_effect = None;
-        Ok(())
-    }
-
-    fn time_for_peace_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:20")
-            && json!(effect.spec) == json!({
-                "pass":[{"kind":"militaryOpposition","amount":"babylon","stationLossOnSuccess":true}],
-                "fail":[],
-            })
-    }
-
-    fn finish_time_for_peace_vote(&mut self, passed: bool) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
-        if passed {
-            let amount = super::helpers::safe_integer(self.effective_babylon_influence()?.0, "Council opposition")?;
-            let ops: [EffectOp; 1] = [literal(json!({"op":"conflictStrength","role":"oppose","amount":amount}))?];
-            let conflicts: Vec<_> = self.state.conflicts.iter().filter(|conflict| {
-                conflict.status == crate::model::ConflictStateStatus::Initiated
-                    && conflict.r#type == "military" && !conflict.multi_side
-            }).map(|conflict| conflict.id.clone()).collect();
-            let start = self.state.operations.len();
-            let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-            let action = std::mem::replace(&mut self.context.current_source_action_id, effect.action_id.clone());
-            let result: EngineResult<()> = (|| {
-                for conflict in conflicts {
-                    self.apply_ops(&effect.actor_seat, &effect.source_id, &ops, std::slice::from_ref(&conflict))?;
-                    let id = format!("council-success-{}", self.state.next_serial);
-                    self.state.next_serial += 1;
-                    self.record_benefit(json!({
-                        "kind":"councilSuccessPenalty","seatId":effect.actor_seat,"amount":1,"ruleEffectId":id,
-                    }))?;
-                    let operation_id = self.state.operations.last().map(|op| op.id.clone());
-                    self.state.council_conflict_penalties.get_or_insert_default().push(crate::model::CouncilConflictPenalties {
-                        id, conflict_id: conflict, turn: self.state.turn, source_id: effect.source_id.clone(),
-                        operation_id, settled: None,
-                    });
-                }
-                Ok(())
-            })();
-            self.context.current_source_action_id = action;
-            self.context.recording_event_effects = recording;
-            result?;
-            self.link_council_event_operations(&effect, start, false);
-        }
-        self.state.council_vote_effect = None;
-        Ok(())
-    }
-
-    fn peace_accord_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:1073")
-            && json!(effect.spec) == json!({
-                "pass":[{"kind":"tensions","amount":-1,"minimum":1}],
-                "fail":[{"kind":"babylon","amount":-2}],
-            })
-    }
-
-    fn finish_peace_accord_vote(&mut self, passed: bool) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
-        let source = self.state.instances.get(&effect.source_id)
-            .or(effect.source_snapshot.as_ref()).ok_or(SPECIAL)?;
-        let controller = source.controller_seat.clone();
-        let start = self.state.operations.len();
-        let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-        let action = std::mem::replace(&mut self.context.current_source_action_id, effect.action_id.clone());
-        let result: EngineResult<()> = (|| {
-            if passed {
-                let first_change = self.state.change_log.len();
-                let tensions: Vec<_> = self.state.tensions.iter()
-                    .filter(|(_, before)| **before > 1)
-                    .map(|(key, before)| (key.clone(), *before))
-                    .collect();
-                for (key, before) in tensions {
-                    let after = self.set_tension(&key, (before - 1) as f64, Some(&controller))?;
-                    self.record_tension_change(&key, (after - before) as f64)?;
-                }
-                let changes: Vec<_> = self.state.change_log.iter().skip(first_change)
-                    .map(|change| (change.id.clone(), change.amount)).collect();
-                for (id, amount) in changes {
-                    self.record_benefit(json!({
-                        "kind":"directedChange", "seatId":effect.actor_seat,
-                        "amount":amount, "ruleEffectId":id,
-                    }))?;
-                }
-            } else {
-                self.apply_reward_op(&effect.actor_seat, &effect.source_id,
-                    &json!({"op":"loseBabylonInfluence","amount":2}), &[])?;
-                self.check_shadow_war_threshold()?;
-                self.record_babylon_milestone()?;
-            }
-            Ok(())
-        })();
-        self.context.current_source_action_id = action;
-        self.context.recording_event_effects = recording;
-        result?;
-        self.link_council_event_operations(&effect, start, false);
-        self.state.council_vote_effect = None;
-        Ok(())
-    }
-
-    fn machiavellian_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:851")
-    }
-
-    fn heavy_resistance_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:627")
-            && json!(effect.spec) == json!({"pass":[{"kind":"activateHeavyResistance"}],"fail":[]})
-    }
-
-    fn finish_heavy_resistance_vote(&mut self, passed: bool) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.take().ok_or(SPECIAL)?;
-        if passed && let Some(source) = self.state.instances.get(&effect.source_id)
-            && self.in_play(source)
-            && effect.source_snapshot.as_ref().is_some_and(|card| card.entry_generation == source.entry_generation)
-        {
-            self.instance_mut(&effect.source_id)?.effect_counters.get_or_insert_default()
-                .insert("heavyActive".to_owned(), 1)?;
-        }
-        Ok(())
-    }
-
-    fn council_host_effect(effect: &CouncilVoteEffect) -> bool {
-        effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|card| matches!(card.definition_id.as_str(), "owner:211" | "owner:720"))
     }
 
     pub(super) fn open_council_host_vote(&mut self, actor: &str, source: &str, host: &str) -> EngineResult<()> {
@@ -635,23 +339,21 @@ impl Engine {
             return Err(EngineError::Rejected("A council vote is already pending.".to_owned()));
         }
         let source_card = self.instance(source)?;
-        let conflict = self.current_resolving()?.filter(|conflict| {
-            conflict.behavior_id == "conflict.affirmation-of-peace"
-                && conflict.card_instance_id.as_deref() == Some(source)
-        });
-        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:720" | "owner:627" | "owner:1073" | "owner:20" | "owner:954" | "owner:369" | "owner:15" | "owner:1106" | "owner:604" | "owner:1425" | "owner:1554" | "owner:712") {
-            return Err(SPECIAL);
-        }
-        if matches!(source_card.definition_id.as_str(), "owner:20" | "owner:954")
-            && (self.state.isa.exists || active_factions(&self.state).any(|seat| seat.race == "Non-Aligned"))
-        {
-            return Err(SPECIAL);
-        }
+        let after_conflict = self.state.resolving_conflict_id.as_ref()
+            .filter(|id| !id.is_empty());
+        let after_conflict = match after_conflict {
+            Some(id) if self.def(source_card)?.primary_type == CardType::Conflict => Some(id),
+            Some(_) | None => None,
+        };
         let mut chair = actor;
-        for seat in active_factions(&self.state).filter(|seat| seat.race == "Human") {
-            if self.council_voter(seat)? {
-                chair = seat.seat_id.as_str();
-                break;
+        if self.state.isa.exists {
+            chair = self.state.isa.founder_seat.as_deref().unwrap_or(actor);
+        } else {
+            for seat in active_factions(&self.state).filter(|seat| seat.race == "Human") {
+                if self.council_voter(seat)? {
+                    chair = seat.seat_id.as_str();
+                    break;
+                }
             }
         }
         let target_ids: Vec<&str> = targets.iter().map(String::as_str).collect();
@@ -660,8 +362,11 @@ impl Engine {
             frame.insert("actionId".to_owned(), json!(action));
         }
         frame.insert("sourceSnapshot".to_owned(), json!(source_card));
-        if let Some(conflict) = conflict {
-            frame.insert("afterConflictId".to_owned(), json!(conflict.id));
+        if let Some(conflict) = after_conflict {
+            frame.insert("afterConflictId".to_owned(), json!(conflict));
+        }
+        if let Some(play) = self.context.aftermath_play_context_id.as_ref() {
+            frame.insert("aftermathPlayId".to_owned(), json!(play));
         }
         frame.insert("sourceId".to_owned(), json!(source));
         frame.insert("actorSeat".to_owned(), json!(actor));
@@ -918,19 +623,19 @@ impl Engine {
         self.state.vote_round = Some(literal(json!({
             "id": id, "kind": "player", "phase": "before", "yesAmbassadors": [],
         }))?);
-        self.ask_native_seat_ballot(VoteRoundKind::Player, &id, &order, 0, &JsRecord::new())
+        self.ask_native_seat_ballot(VoteRoundKind::Player, &id, &order, 0, &JsRecord::new(), false)
     }
 
     fn open_native_isa_vote(&mut self, actor: &str) -> EngineResult<()> {
-        self.native_player_vote_guard()?;
+        self.seat_vote_guard(VoteRoundKind::Isa)?;
         if self.state.player_vote_effect.is_some() || self.state.vote_round.is_some() {
             return Err(SPECIAL);
         }
-        self.native_isa_chooser_guard()?;
         let mut order: Vec<_> = self.state.isa.members.iter()
             .filter(|id| active_factions(&self.state).any(|seat| seat.seat_id.as_str() == id.as_str()))
             .cloned().collect();
-        let chair = self.state.isa.founder_seat.as_deref().unwrap_or(actor);
+        let chair = self.state.council_vote_effect.as_ref().map(|effect| effect.chair.as_str())
+            .or(self.state.isa.founder_seat.as_deref()).unwrap_or(actor);
         if order.iter().any(|id| id == chair) {
             let chair = chair.to_owned();
             order.retain(|id| id != &chair);
@@ -941,10 +646,11 @@ impl Engine {
         self.state.vote_round = Some(literal(json!({
             "id": id, "kind": "isa", "phase": "before", "yesAmbassadors": [],
         }))?);
-        self.ask_native_seat_ballot(VoteRoundKind::Isa, &id, &order, 0, &JsRecord::new())
+        self.ask_native_seat_ballot(VoteRoundKind::Isa, &id, &order, 0, &JsRecord::new(), false)
     }
 
-    fn native_isa_chooser_guard(&self) -> EngineResult<()> {
+    // ts: Engine.lateConflictTyrant, whose controller casts every ISA ballot
+    fn isa_ballot_chooser(&self, seat: &str) -> EngineResult<String> {
         for card in self.state.instances.values() {
             if self.in_play(card) && !card.face_down
                 && card.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
@@ -955,13 +661,13 @@ impl Engine {
                 })
                 && !self.host_text_blanked(card)?
             {
-                return Err(EngineError::Unsupported("ISA vote: a Tyranny ballot controller"));
+                return Ok(card.controller_seat.clone());
             }
         }
-        Ok(())
+        Ok(seat.to_owned())
     }
 
-    fn native_isa_vote_weight(&self, id: &str) -> EngineResult<usize> {
+    fn native_isa_vote_weight(&self, id: &str) -> EngineResult<i128> {
         let seat = faction(&self.state, id)?;
         if let Some(ambassador) = self.ambassador_card(seat)
             && ambassador.controller_seat == id
@@ -975,7 +681,11 @@ impl Engine {
     }
 
     fn native_player_vote_guard(&self) -> EngineResult<()> {
-        if self.state.council_vote_effect.is_some() || self.state.monitored_deals.is_some() {
+        self.seat_vote_guard(VoteRoundKind::Player)
+    }
+
+    fn seat_vote_guard(&self, kind: VoteRoundKind) -> EngineResult<()> {
+        if (kind == VoteRoundKind::Player && self.state.council_vote_effect.is_some()) || self.state.monitored_deals.is_some() {
             return Err(EngineError::Unsupported("player vote: a distinct settlement effect"));
         }
         Ok(())
@@ -988,11 +698,12 @@ impl Engine {
         order: &[String],
         index: usize,
         votes: &JsRecord<String>,
+        ordered: bool,
     ) -> EngineResult<()> {
         let isa = kind == VoteRoundKind::Isa;
         let Some(seat) = order.get(index) else {
-            let mut yes = 0;
-            let mut no = 0;
+            let mut yes = 0i128;
+            let mut no = 0i128;
             for id in order {
                 let weight = if isa { self.native_isa_vote_weight(id)? } else { 1 };
                 match votes.get(id).map(String::as_str) {
@@ -1005,21 +716,42 @@ impl Engine {
             self.note_native_vote_result(passed)?;
             let message = if passed { "The measure passes." } else { "The measure fails." };
             self.log("public", message, None)?;
+            if isa && self.state.council_vote_effect.is_some() {
+                let yes_seats: Vec<_> = order.iter().filter(|id| votes.get(id.as_str()).is_some_and(|vote| vote == "yes"))
+                    .cloned().collect();
+                return self.resolve_council_vote(yes, no, &yes_seats);
+            }
             if kind == VoteRoundKind::Player {
                 self.settle_native_player_vote(passed)?;
             }
-            return self.finish_native_vote(None);
+            return self.finish_native_vote(&VoteRoundAfter { aftermath_play_id: None, after_conflict_id: None });
         };
         let round = self.state.vote_round.as_mut()
             .ok_or(EngineError::Invariant("Player ballot: missing round"))?;
         round.phase = VoteRoundPhase::Ballot;
-        let cancel_entries: Map<String, Value> = self.political_pull_sources(seat)?.into_iter()
+        let effect = self.state.council_vote_effect.as_ref().filter(|_| isa);
+        if let Some(effect) = effect && !ordered && index + 1 < order.len() {
+            let options: Vec<_> = order.iter().skip(index).map(|id| json!({"id": id, "label": self.name(id)})).collect();
+            let choice = self.choice(json!({
+                "questionSourceId": effect.source_id, "chooserSeat": effect.chair, "kind": "list",
+                "optional": false, "visibility": "public", "prompt": "Choose who votes next.",
+                "publicPrompt": format!("{} is ordering the vote.", self.name(&effect.chair)),
+                "options": options, "min": 1, "max": 1,
+            }), literal(json!({
+                "flow": "council-vote-order", "order": order, "index": index, "votes": votes, "isa": true, "league": false,
+            }))?)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        let question_source = effect.map(|effect| effect.source_id.clone());
+        let chooser = if isa { self.isa_ballot_chooser(seat)? } else { seat.clone() };
+        let cancel_entries: Map<String, Value> = self.political_pull_sources(&chooser)?.into_iter()
             .map(|source| (source.id.clone(), json!(source.entry_generation)))
             .collect();
         let prompt = self.choice(json!({
-            "chooserSeat": seat, "kind": "vote", "optional": false, "visibility": "public",
+            "questionSourceId": question_source, "chooserSeat": chooser, "kind": "vote", "optional": false, "visibility": "public",
             "prompt": if isa { "ISA vote: yes, no, or abstain." } else { "Player vote: yes, no, or abstain." },
-            "publicPrompt": format!("{} is casting the vote of {}.", self.name(seat), self.name(seat)),
+            "publicPrompt": format!("{} is casting the vote of {}.", self.name(&chooser), self.name(seat)),
             "options": [
                 {"id": "yes", "label": "Yes"},
                 {"id": "no", "label": "No"},
@@ -1041,7 +773,6 @@ impl Engine {
         pending: &PendingChoice,
         options: &[String],
     ) -> EngineResult<()> {
-        self.native_player_vote_guard()?;
         let mut ballot: Ballot = literal(serde_json::to_value(&pending.resume).map_err(|error| {
             EngineError::Unrepresentable(format!("Player ballot: {error}"))
         })?)?;
@@ -1051,15 +782,14 @@ impl Engine {
             .ok_or(EngineError::Invariant("Player ballot: missing voter"))?;
         let kind = round.kind;
         let isa = kind == VoteRoundKind::Isa;
-        if isa {
-            if self.state.player_vote_effect.is_some() {
-                return Err(SPECIAL);
-            }
-            self.native_isa_chooser_guard()?;
+        self.seat_vote_guard(kind)?;
+        if isa && self.state.player_vote_effect.is_some() {
+            return Err(SPECIAL);
         }
+        let chooser = if isa { self.isa_ballot_chooser(seat)? } else { seat.clone() };
         if kind == VoteRoundKind::Council || round.phase != VoteRoundPhase::Ballot
             || round.id != ballot.vote_round_id || ballot.player_vote == isa || ballot.isa != isa || ballot.league
-            || seat != actor || ballot.ballot_seat != actor
+            || chooser != actor || ballot.ballot_seat != *seat
         {
             return Err(EngineError::Rejected("That player ballot changed.".to_owned()));
         }
@@ -1069,8 +799,11 @@ impl Engine {
         if !matches!(option.as_str(), "yes" | "no" | "abstain") {
             return Err(EngineError::Rejected("Choose one player vote.".to_owned()));
         }
+        if option == "no" {
+            self.war_crimes_no_vote(&ballot.ballot_seat)?;
+        }
         ballot.votes.insert(seat.clone(), option.clone())?;
-        self.ask_native_seat_ballot(kind, &ballot.vote_round_id, &ballot.order, ballot.index + 1, &ballot.votes)
+        self.ask_native_seat_ballot(kind, &ballot.vote_round_id, &ballot.order, ballot.index + 1, &ballot.votes, false)
     }
 
     pub(crate) fn native_council_vote_controller(&mut self, seat: &str) -> EngineResult<String> {
@@ -1096,8 +829,11 @@ impl Engine {
         self.log("public", &format!(
             "{} cancels the Babylon 5 vote; its results are not applied.", self.name(actor)
         ), None)?;
-        let parent = self.state.council_vote_effect.take().and_then(|effect| effect.after_conflict_id);
-        self.finish_native_vote(parent.as_deref())
+        let effect = self.state.council_vote_effect.take();
+        self.finish_native_vote(&VoteRoundAfter {
+            aftermath_play_id: effect.as_ref().and_then(|effect| effect.aftermath_play_id.clone()),
+            after_conflict_id: effect.and_then(|effect| effect.after_conflict_id),
+        })
     }
 
     fn ostracized_round_entries(&self) -> EngineResult<Vec<crate::model::VoteRoundRaceAbstentions>> {
@@ -1120,7 +856,8 @@ impl Engine {
         Ok(entries)
     }
 
-    fn finish_native_vote(&mut self, parent: Option<&str>) -> EngineResult<()> {
+    // ts: Engine.finishVoteRound
+    pub(super) fn finish_native_vote(&mut self, after: &VoteRoundAfter) -> EngineResult<()> {
         if let Some(round) = self.state.vote_round.as_ref().filter(|round| round.kind == VoteRoundKind::Council) {
             if let Some(rules) = self.state.council_abstentions.as_mut() {
                 rules.retain(|rule| !round.abstention_ids.as_ref().is_some_and(|ids| ids.contains(&rule.id)));
@@ -1141,14 +878,22 @@ impl Engine {
             }
         }
         let sponsored = self.state.vote_round.take().and_then(|round| round.sponsored);
+        if let Some(id) = after.after_conflict_id.as_deref() {
+            self.finish_stop_hostilities(id)?;
+        }
         if let Some(sponsored) = sponsored && self.state.instances.get(&sponsored.id)
             .is_some_and(|source| source.entry_generation == sponsored.generation)
         {
             self.state.active_seat = Some(sponsored.actor);
             self.open_character_sponsored_responses()?;
         }
-        if let Some(id) = parent && self.state.resolving_conflict_id.as_deref() == Some(id) {
-            self.continue_resolved_conflict(id)?;
+        if let Some(id) = after.after_conflict_id.as_deref()
+            .filter(|id| self.state.resolving_conflict_id.as_deref() == Some(*id))
+        {
+            return self.continue_resolved_conflict(id);
+        }
+        if after.aftermath_play_id.as_ref().is_some_and(|id| self.state.aftermath_plays.iter().any(|play| play.id == *id)) {
+            return self.advance_aftermath_round();
         }
         Ok(())
     }
@@ -1494,32 +1239,6 @@ impl Engine {
         Ok(true)
     }
 
-    fn finish_affirmation_vote(&mut self, passed: bool) -> EngineResult<Option<String>> {
-        let Some(effect) = self.state.council_vote_effect.clone() else { return Ok(None) };
-        if !self.affirmation_effect(&effect) {
-            return Err(SPECIAL);
-        }
-        let proof = json!({"pass":[{"kind":"actorInfluence","amount":2},{"kind":"babylon","amount":2}],"fail":[]});
-        if json!(effect.spec) != proof {
-            return Err(SPECIAL);
-        }
-        if passed {
-            let ops: Vec<EffectOp> = literal(json!([
-                {"op":"gainInfluence","amount":2}, {"op":"gainBabylonInfluence","amount":2}
-            ]))?;
-            let context = std::mem::replace(&mut self.context.conflict_reward_context_id, effect.after_conflict_id.clone());
-            let action = std::mem::replace(&mut self.context.current_source_action_id, effect.action_id.clone());
-            let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-            let result = self.apply_ops(&effect.actor_seat, &effect.source_id, &ops, &[]);
-            self.context.recording_event_effects = recording;
-            self.context.current_source_action_id = action;
-            self.context.conflict_reward_context_id = context;
-            result?;
-        }
-        self.state.council_vote_effect = None;
-        Ok(effect.after_conflict_id)
-    }
-
     pub(super) fn political_pull_sources(&self, actor: &str) -> EngineResult<Vec<&crate::model::CardInstance>> {
         let mut sources = Vec::new();
         for card in self.state.instances.values() {
@@ -1537,7 +1256,7 @@ impl Engine {
         Ok(sources)
     }
 
-    fn has_hidden_council_contingencies(&self) -> EngineResult<bool> {
+    pub(super) fn has_hidden_council_contingencies(&self) -> EngineResult<bool> {
         for card in self.state.instances.values() {
             if card.face_down && self.in_play(card) && card.attached_to.as_deref().is_some_and(|host| !host.is_empty())
                 && self.def(card)?.primary_type == CardType::Contingency
@@ -1550,9 +1269,9 @@ impl Engine {
 
     pub(super) fn finish_council_responses(&mut self, trigger: ContingencyTrigger) -> EngineResult<()> {
         if trigger == ContingencyTrigger::CouncilVotePassed {
-            let parent = self.state.vote_round.as_ref().and_then(|round| round.after.as_ref())
-                .and_then(|after| after.after_conflict_id.clone());
-            return self.finish_native_vote(parent.as_deref());
+            let after = self.state.vote_round.as_ref().and_then(|round| round.after.clone())
+                .unwrap_or(VoteRoundAfter { aftermath_play_id: None, after_conflict_id: None });
+            return self.finish_native_vote(&after);
         }
         let round = self.state.vote_round.as_mut()
             .ok_or(EngineError::Invariant("Council response: missing vote round"))?;
@@ -1632,7 +1351,7 @@ impl Engine {
         if league && no > yes {
             no_races.push("Non-Aligned".to_owned());
         }
-        let passed = yes > no;
+        let (passed, opposed) = (yes > no, no > yes);
         if league && yes != no {
             self.award_ordinary_league_power()?;
         }
@@ -1643,52 +1362,20 @@ impl Engine {
             else if league && yes == no && self.state.council_vote_effect.is_none() { "The League tie vote abstains." }
             else { "The measure fails." };
         self.log("public", message, None)?;
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::mutual_understanding_effect) {
-            self.finish_mutual_understanding_vote(passed, yes, &yes_seats)?;
-        }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::recognition_effect) {
-            self.finish_recognition_vote(passed)?;
-        }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::new_era_effect) {
-            self.finish_new_era_vote(passed,yes)?;
-        }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::point_of_no_return_effect) {
-            self.finish_point_of_no_return_vote(passed)?;
-        }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::spirit_effect)
-            && self.finish_spirit_vote(passed, yes_seats)? {
-                return Ok(());
+        if let Some(effect) = self.state.council_vote_effect.as_ref() {
+            let mut voters: Vec<String> = Vec::new();
+            for seat in effect.yes_seats.iter().chain(&yes_seats) {
+                if !voters.contains(seat) {
+                    voters.push(seat.clone());
+                }
             }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::affirmation_support_effect) {
-            self.finish_affirmation_support_vote(passed, league, no, yes)?;
+            if league {
+                yes = i128::from(effect.council_yes.unwrap_or(0)) + i128::from(passed);
+                no = i128::from(effect.council_no.unwrap_or(0)) + i128::from(opposed);
+            }
+            return self.resolve_council_vote(yes, no, &voters);
         }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::machiavellian_effect) {
-            self.finish_machiavellian_vote(passed)?;
-        }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::council_host_effect) {
-            self.finish_council_host_vote(passed)?;
-        }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::heavy_resistance_effect) {
-            self.finish_heavy_resistance_vote(passed)?;
-        }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::peace_accord_effect) {
-            self.finish_peace_accord_vote(passed)?;
-        }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::time_for_peace_effect) {
-            self.finish_time_for_peace_vote(passed)?;
-        }
-        let parent = self.finish_affirmation_vote(passed)?;
-        if passed && self.state.vote_round.as_ref().is_some_and(|round| round.kind == VoteRoundKind::Council)
-            && self.has_hidden_council_contingencies()?
-        {
-            let vote = self.state.vote_round.as_mut()
-                .ok_or(EngineError::Invariant("Council pass: missing vote round"))?;
-            vote.phase = VoteRoundPhase::Passed;
-            vote.ballot = None;
-            vote.after = Some(crate::model::VoteRoundAfter { aftermath_play_id: None, after_conflict_id: parent });
-            return self.open_council_responses(ContingencyTrigger::CouncilVotePassed);
-        }
-        self.finish_native_vote(parent.as_deref())
+        self.complete_vote_round(VoteRoundAfter { aftermath_play_id: None, after_conflict_id: None })
     }
 
     fn award_ordinary_league_power(&mut self) -> EngineResult<()> {
@@ -1737,17 +1424,14 @@ impl Engine {
         league: bool,
         player: bool,
     ) -> EngineResult<()> {
-        if self.state.council_vote_effect.is_some() || self.state.player_vote_effect.is_some()
+        if (player && self.state.council_vote_effect.is_some()) || self.state.player_vote_effect.is_some()
             || self.state.monitored_deals.is_some() || (isa && league) || (player && (isa || league))
         {
             return Err(EngineError::Unsupported("finishVoteTally: a distinct ballot settlement"));
         }
         if isa || player {
-            if isa {
-                self.native_isa_chooser_guard()?;
-            }
             let kind = if isa { VoteRoundKind::Isa } else { VoteRoundKind::Player };
-            return self.ask_native_seat_ballot(kind, "", order, order.len(), votes);
+            return self.ask_native_seat_ballot(kind, "", order, order.len(), votes, false);
         }
         self.finish_ordinary_council_tally(order, votes, league)
     }
@@ -1764,10 +1448,10 @@ impl Engine {
         ordered: bool,
         responded: bool,
     ) -> EngineResult<()> {
-        self.native_player_vote_guard()?;
         let kind = if player { VoteRoundKind::Player }
             else if isa { VoteRoundKind::Isa }
             else { VoteRoundKind::Council };
+        self.seat_vote_guard(kind)?;
         let round = self.state.vote_round.as_ref()
             .filter(|round| round.kind == kind && round.phase != VoteRoundPhase::Passed)
             .ok_or(EngineError::Unsupported("askVote: a distinct ballot round"))?;
@@ -1785,10 +1469,7 @@ impl Engine {
         if league || (isa && player) {
             return Err(EngineError::Unsupported("askVote: a distinct seat ballot"));
         }
-        if isa {
-            self.native_isa_chooser_guard()?;
-        }
-        self.ask_native_seat_ballot(kind, &id, order, index, votes)
+        self.ask_native_seat_ballot(kind, &id, order, index, votes, ordered)
     }
 
     fn ask_ordinary_council_ballot(
@@ -1880,66 +1561,6 @@ impl Engine {
         Ok(())
     }
 
-    fn finish_spirit_vote(&mut self, passed: bool, yes_seats: Vec<String>) -> EngineResult<bool> {
-        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
-        let expected = json!({
-            "pass":[{"kind":"ambassadorMark","mark":"destiny","amount":1},{"kind":"drawYesVoters","amount":2}],
-            "fail":[{"kind":"discardActor","amount":2}],
-        });
-        if json!(effect.spec) != expected {
-            return Err(SPECIAL);
-        }
-        let start = self.state.operations.len();
-        if passed {
-            let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-            let result: EngineResult<bool> = (|| {
-                if let Some(ambassador) = self.ambassador_card(faction(&self.state, &effect.actor_seat)?) {
-                    let target = ambassador.id.clone();
-                    let mark: EffectOp = literal(json!({"op":"addMark","mark":"destiny","amount":1}))?;
-                    self.apply_ops(&effect.actor_seat, &effect.source_id, &[mark], &[target])?;
-                }
-                let draw: EffectOp = literal(json!({"op":"drawCards","amount":2}))?;
-                let mut drawn = false;
-                let mut seen = Vec::new();
-                for seat in effect.yes_seats.iter().chain(&yes_seats) {
-                    if seen.contains(&seat) { continue; }
-                    seen.push(seat);
-                    let before = self.hand(seat)?.len();
-                    self.apply_ops(seat, &effect.source_id, std::slice::from_ref(&draw), &[])?;
-                    drawn |= self.hand(seat)?.len() > before;
-                }
-                Ok(drawn)
-            })();
-            self.context.recording_event_effects = recording;
-            let drawn = result?;
-            self.link_council_event_operations(&effect, start, drawn);
-        } else {
-            let mut rows = Vec::new();
-            let mut entries = Map::new();
-            for card in self.hand(&effect.actor_seat)? {
-                if card.id == effect.source_id {
-                    continue;
-                }
-                rows.push(json!({"id": card.id, "label": self.def(card)?.name}));
-                entries.insert(card.id.clone(), json!(card.entry_generation));
-            }
-            let count = rows.len().min(2);
-            if count > 0 {
-                let choice = self.choice(json!({
-                    "questionSourceId": effect.source_id, "chooserSeat": effect.actor_seat,
-                    "kind": "hand-discard", "optional": false, "visibility": "chooser",
-                    "prompt": format!("Choose {count} cards to discard."),
-                    "publicPrompt": format!("{} is choosing cards to discard.", self.name(&effect.actor_seat)),
-                    "options": rows, "min": count, "max": count,
-                }), literal(json!({"flow":"council-discard", "entries":entries}))?)?;
-                self.prompt(choice);
-                return Ok(true);
-            }
-        }
-        self.state.council_vote_effect = None;
-        Ok(false)
-    }
-
     fn council_ambassador_must_abstain(&self, voter: &str, seat: &str, league: bool) -> EngineResult<bool> {
         let ambassador = if league {
             self.state.instances.get(voter)
@@ -1959,184 +1580,6 @@ impl Engine {
             round.abstention_ids.as_ref().is_some_and(|ids| ids.contains(&rule.id))
                 && rule.ambassador_id == card.id && rule.generation == card.entry_generation
         }))
-    }
-
-    fn finish_council_host_vote(&mut self, passed: bool) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
-        let expected = json!({
-            "pass":[{"kind":"babylon","amount":1},{"kind":"activateHostPenalty"}],"fail":[],
-        });
-        if json!(effect.spec) != expected {
-            return Err(SPECIAL);
-        }
-        if passed {
-            let gain: EffectOp = literal(json!({"op":"gainBabylonInfluence","amount":1}))?;
-            let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-            let result = self.apply_ops(&effect.actor_seat, &effect.source_id, &[gain], &[]);
-            self.context.recording_event_effects = recording;
-            result?;
-            if let Some(host) = effect.target_id.as_deref()
-                && self.state.instances.get(host).is_some_and(|host| {
-                    self.in_play(host) && Some(host.entry_generation) == effect.target_generation
-                })
-                && self.state.instances.get(&effect.source_id).is_some_and(|source| {
-                    self.in_play(source) && source.attached_to.as_deref() == Some(host)
-                        && effect.source_snapshot.as_ref().is_some_and(|saved| saved.entry_generation == source.entry_generation)
-                })
-            {
-                self.instance_mut(&effect.source_id)?.council_penalty_active = Some(true);
-                self.check_neutralization(host)?;
-            }
-        }
-        self.state.council_vote_effect = None;
-        Ok(())
-    }
-
-    fn finish_machiavellian_vote(&mut self, passed: bool) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
-        let expected = json!({
-            "pass":[{"kind":"babylon","amount":2},{"kind":"abstainNoAmbassadors"}],
-            "fail":[],
-        });
-        if json!(effect.spec) != expected {
-            return Err(SPECIAL);
-        }
-        if passed {
-            let round = self.state.vote_round.as_ref().ok_or(SPECIAL)?;
-            let round_id = round.id.clone();
-            let ambassadors = round.no_ambassadors.clone().unwrap_or_default();
-            let operation: EffectOp = literal(json!({"op":"gainBabylonInfluence","amount":2}))?;
-            let start = self.state.operations.len();
-            let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-            let action = std::mem::replace(&mut self.context.current_source_action_id, effect.action_id.clone());
-            let result: EngineResult<()> = (|| {
-                self.apply_ops(&effect.actor_seat, &effect.source_id, &[operation], &[])?;
-                for ambassador in ambassadors {
-                    let id = format!("council-abstention-{}", self.state.next_serial);
-                    self.state.next_serial += 1;
-                    self.state.council_abstentions.get_or_insert_default().push(crate::model::CouncilAbstentions {
-                        id: id.clone(), ambassador_id: ambassador.id.clone(), generation: ambassador.generation,
-                        seat_id: ambassador.seat_id.clone(), source_vote_id: round_id.clone(),
-                    });
-                    self.record_benefit(json!({
-                        "kind":"councilAbstention","seatId":ambassador.seat_id,"amount":1,
-                        "ruleEffectId":id,"targetInstanceId":ambassador.id,"targetEntryGeneration":ambassador.generation,
-                    }))?;
-                }
-                Ok(())
-            })();
-            self.context.current_source_action_id = action;
-            self.context.recording_event_effects = recording;
-            result?;
-            self.link_council_event_operations(&effect,start,false);
-        }
-        self.state.council_vote_effect = None;
-        Ok(())
-    }
-
-    fn finish_affirmation_support_vote(
-        &mut self,
-        passed: bool,
-        league: bool,
-        no: i128,
-        yes: i128,
-    ) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
-        let expected = json!({
-            "pass":[{"kind":"conflictStrength","role":"support","amount":"babylon"}],
-            "fail":[{"kind":"conflictStrength","role":"oppose","amount":"no"}],
-        });
-        if json!(effect.spec) != expected {
-            return Err(SPECIAL);
-        }
-        let target = effect.target_id.as_deref().and_then(|id| {
-            self.state.conflicts.iter().find(|conflict| {
-                conflict.id == id && conflict.status == crate::model::ConflictStateStatus::Initiated
-                    && !conflict.multi_side
-            })
-        });
-        if let Some(target) = target {
-            let count = if league {
-                i128::from(effect.council_no.unwrap_or_default()) + if no > yes { 1 } else { 0 }
-            } else {
-                no
-            };
-            let mut effect_op = json!({
-                "op": "conflictStrength", "role": if passed { "support" } else { "oppose" },
-                "amount": if passed { self.state.babylon5_influence } else {
-                    i64::try_from(count).map_err(|_| SPECIAL)?
-                },
-            });
-            if passed
-                && let Some(fields) = effect_op.as_object_mut() {
-                    fields.insert("sideSeat".to_owned(), json!(target.initiator_seat));
-                }
-            let target = target.id.clone();
-            let op: EffectOp = literal(effect_op)?;
-            let start = self.state.operations.len();
-            let action = std::mem::replace(&mut self.context.current_source_action_id, effect.action_id.clone());
-            let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-            let result = self.apply_ops(&effect.actor_seat, &effect.source_id, &[op], &[target]);
-            self.context.recording_event_effects = recording;
-            self.context.current_source_action_id = action;
-            result?;
-            self.link_council_event_operations(&effect, start, false);
-        }
-        self.state.council_vote_effect = None;
-        Ok(())
-    }
-
-    fn link_council_event_operations(&mut self, effect: &CouncilVoteEffect, start: usize, drawn: bool) {
-        if let Some(play) = self.state.event_plays.iter_mut()
-            .find(|play| Some(play.id.as_str()) == effect.event_play_id.as_deref())
-        {
-            for op in self.state.operations.iter().skip(start) {
-                if !play.operation_ids.contains(&op.id) {
-                    play.operation_ids.push(op.id.clone());
-                }
-            }
-            if drawn {
-                play.irreversible_reason = Some("Cards drawn after a vote reveal private information (REV03).".to_owned());
-            }
-        }
-    }
-
-    pub(super) fn answer_spirit_discard(
-        &mut self,
-        actor: &str,
-        pending: &PendingChoice,
-        options: &[String],
-    ) -> EngineResult<()> {
-        let effect = self.state.council_vote_effect.clone().filter(Self::spirit_effect).ok_or(SPECIAL)?;
-        if actor != effect.actor_seat || options.iter().any(|id| {
-            self.state.instances.get(id).is_none_or(|card| {
-                card.zone != ZoneName::Hand || card.owner_seat != actor
-                    || pending.resume.get("entries").and_then(|entries| entries.get(id))
-                        .and_then(Value::as_i64) != Some(card.entry_generation)
-            })
-        }) {
-            return Err(EngineError::Rejected("Those hand entries changed.".to_owned()));
-        }
-        let start = self.state.operations.len();
-        let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-        let discarded = self.with_discard_batch(|engine| {
-            for id in options {
-                engine.move_zone(id, ZoneName::Discard)?;
-                let card = engine.instance_mut(id)?;
-                card.face_down = false;
-                let generation = card.entry_generation;
-                engine.record_benefit(json!({
-                    "kind":"handDiscard", "seatId":actor, "amount":1,
-                    "targetInstanceId":id, "targetEntryGeneration":generation,
-                }))?;
-            }
-            Ok(())
-        });
-        self.context.recording_event_effects = recording;
-        discarded?;
-        self.link_council_event_operations(&effect, start, false);
-        self.state.council_vote_effect = None;
-        self.finish_native_vote(None)
     }
 
     // TS finishVoteTally prepares the opposition races before noteVoteResult.
@@ -2255,17 +1698,7 @@ impl Engine {
     }
 
     pub(super) fn answer_ordinary_council_order(&mut self, actor: &str, pending: &PendingChoice, options: &[String]) -> EngineResult<()> {
-        self.ordinary_council_guard()?;
-        let effect = self.state.council_vote_effect.as_ref().filter(|effect| effect.chair == actor).ok_or(SPECIAL)?;
-        if !self.affirmation_effect(effect) && !Self::spirit_effect(effect)
-            && !Self::affirmation_support_effect(effect) && !Self::machiavellian_effect(effect)
-            && !Self::council_host_effect(effect) && !Self::heavy_resistance_effect(effect)
-            && !Self::peace_accord_effect(effect) && !Self::time_for_peace_effect(effect)
-            && !Self::mutual_understanding_effect(effect) && !Self::recognition_effect(effect)
-            && !Self::new_era_effect(effect) && !Self::point_of_no_return_effect(effect)
-        {
-            return Err(SPECIAL);
-        }
+        self.state.council_vote_effect.as_ref().filter(|effect| effect.chair == actor).ok_or(SPECIAL)?;
         #[derive(Deserialize)]
         struct Order {
             order: Vec<String>,
@@ -2275,19 +1708,28 @@ impl Engine {
             league: bool,
         }
         let saved: Order = literal(json!(&pending.resume))?;
+        let kind = if saved.isa { VoteRoundKind::Isa } else { VoteRoundKind::Council };
+        if saved.isa {
+            self.seat_vote_guard(kind)?;
+        } else {
+            self.ordinary_council_guard()?;
+        }
         let round_id = self.state.vote_round.as_ref()
-            .filter(|round| round.kind == VoteRoundKind::Council && round.phase == VoteRoundPhase::Ballot)
+            .filter(|round| round.kind == kind && round.phase == VoteRoundPhase::Ballot)
             .ok_or(SPECIAL)?.id.clone();
         let [answer] = options else { return Err(SPECIAL) };
         let mut order = saved.order;
         let position = order.iter().enumerate().skip(saved.index).find(|(_, id)| *id == answer)
             .map(|(index, _)| index)
             .ok_or_else(|| EngineError::Rejected("That voter is no longer available.".to_owned()))?;
-        if saved.isa || saved.league != self.league_ballot() {
+        if !saved.isa && saved.league != self.league_ballot() {
             return Err(SPECIAL);
         }
         let voter = order.remove(position);
         order.insert(saved.index, voter);
+        if saved.isa {
+            return self.ask_native_seat_ballot(kind, &round_id, &order, saved.index, &saved.votes, true);
+        }
         self.ask_ordinary_council_ballot(&round_id, &order, saved.index, &saved.votes, false, true)
     }
 
@@ -2308,12 +1750,6 @@ impl Engine {
             || round.phase != VoteRoundPhase::Ballot
             || round.id != ballot.vote_round_id
             || ballot.isa || ballot.league != self.league_ballot() || ballot.player_vote
-            || round.sponsored.as_ref().is_some_and(|sponsored| {
-                !self.state.council_vote_effect.as_ref().is_some_and(|effect| {
-                    (Self::council_host_effect(effect) || Self::heavy_resistance_effect(effect))
-                        && effect.source_id == sponsored.id
-                })
-            })
             || round.ballot.as_ref().is_some_and(|saved| {
                 saved.isa || saved.player_vote
             })
@@ -2344,7 +1780,11 @@ impl Engine {
         {
             return Err(EngineError::Rejected("That Council ballot changed.".to_owned()));
         }
-        let seat = faction(&self.state, ballot_seat)?;
+        let ballot_seat = ballot_seat.to_owned();
+        if option == "no" {
+            self.war_crimes_no_vote(&ballot_seat)?;
+        }
+        let seat = faction(&self.state, &ballot_seat)?;
         let ambassador = if ballot.league {
             self.state.instances.get(voter)
         } else {
@@ -2352,7 +1792,7 @@ impl Engine {
         }.map(|card| VoteRoundYesAmbassadors {
             id: card.id.clone(),
             generation: card.entry_generation,
-            seat_id: ballot_seat.to_owned(),
+            seat_id: ballot_seat.clone(),
         });
         let round = self.state.vote_round.as_mut()
             .ok_or(EngineError::Invariant("a Council vote round"))?;

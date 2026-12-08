@@ -716,7 +716,7 @@ impl Engine {
             || name.to_ascii_lowercase().contains("first one"))
     }
 
-    // ts: Engine.applyResponseCard, for `kulan` and `why-here`
+    // ts: Engine.applyResponseCard, for `kulan`, `why-here` and `hope`
     pub(super) fn apply_response_card(
         &mut self,
         actor: &str,
@@ -747,6 +747,7 @@ impl Engine {
                 }
                 self.card_effect_prompt(actor, source_id, "response-card", "why-search", &cards, true)
             }
+            Some("hope") => self.call_last_hope_vote(actor, source_id),
             _ => unsupported("applyResponseCard: another kind"),
         }
     }

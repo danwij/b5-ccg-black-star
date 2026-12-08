@@ -83,6 +83,12 @@ impl Engine {
         if !option.starts_with("loyalty-bid:") && !option.starts_with("weakness-aid:") {
             self.feint_option_allowed(actor, option)?;
         }
+        if self.state.substep != "mercenary" && !option.starts_with("loyalty-bid:") && !option.starts_with("weakness-aid:")
+            && let Some(conflict) = self.war_crimes_conflict(actor)
+            && option != format!("war-crimes-vote:{}", conflict.id)
+        {
+            return Err(EngineError::Rejected("Your next action must call the War Crimes Trial vote.".to_owned()));
+        }
         let duties = self.krantz_duties(actor)?;
         if !duties.is_empty() {
             self.next_action_duties_guard(actor)?;
@@ -91,6 +97,16 @@ impl Engine {
                     "Major Krantz must oppose a Babylon 4 conflict as your first action.".to_owned(),
                 ));
             }
+        }
+        if let Some(conflict) = option.strip_prefix("war-crimes-vote:") {
+            self.activate_participation_bans(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected("That canceled action cannot be repeated this turn.".to_owned()));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
+            }
+            return self.call_war_crimes_vote(actor, conflict);
         }
         if option.starts_with("attack:") {
             self.next_action_duties_guard(actor)?;
@@ -529,6 +545,7 @@ impl Engine {
         let turn = self.state.turn;
         guard(
             acting
+                && !self.bogged_down(actor)
                 && self.state.conflicts.iter().any(|conflict| {
                     conflict.initiator_seat == actor
                         && conflict.status == ConflictStateStatus::Initiated

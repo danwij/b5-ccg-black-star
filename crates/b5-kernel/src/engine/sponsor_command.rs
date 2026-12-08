@@ -1367,7 +1367,8 @@ impl Engine {
             .instances
             .get(instance_id)
             .ok_or(EngineError::Invariant("finishSponsor: the card"))?;
-        if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Heavy)
+        if (self.continuity_kind(card)? == Some(ContinuityCardPolicy::Heavy)
+                || js_name(&self.response_kind(Some(card))?).as_deref() == Some("hope"))
             && let Some(round) = self.state.vote_round.as_mut()
         {
             round.sponsored = Some(crate::model::VoteRoundSponsored {
@@ -1375,11 +1376,6 @@ impl Engine {
             });
             return Ok(());
         }
-        guard(
-            self.state.vote_round.is_some()
-                && js_name(&self.response_kind(Some(card))?).as_deref() == Some("hope"),
-            "finishSponsor: a vote round",
-        )?;
         let behavior = self.behavior(card)?;
         let generation = card.entry_generation;
         self.instance_mut(instance_id)?.sponsorship_faction_destination = None;

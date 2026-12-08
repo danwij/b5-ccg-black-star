@@ -2025,7 +2025,7 @@ impl Engine {
             return self.answer_political_pair(actor, pending, option_ids);
         }
         if flow == Some("council-discard") {
-            return self.answer_spirit_discard(actor, pending, option_ids);
+            return self.answer_council_discard(actor, pending, option_ids);
         }
         if flow == Some("card-play-negation") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -2179,6 +2179,9 @@ impl Engine {
         if flow == Some("resolution-package") {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("arrest-dissidents") {
                 return self.finish_arrest_dissidents_reward(actor, option_ids, pending);
+            }
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("make-angry") {
+                return self.finish_make_angry_reward(actor, option_ids, pending);
             }
             return self.finish_complete_support_reward(actor, option_ids, pending);
         }

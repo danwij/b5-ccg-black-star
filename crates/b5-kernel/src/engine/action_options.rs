@@ -548,9 +548,14 @@ impl Engine {
         Ok(duties)
     }
 
-    // ts: Engine.agendaVictoryWarCrimesDue, as the action options ask it
-    fn war_crimes_conflict(&self, actor: &str) -> Option<&ConflictState> {
-        if self.bogged_down(actor) || self.state.phase != PhaseName::Action {
+    /// `agendaVictoryWarCrimesDue`, as the action options ask it
+    pub(super) fn war_crimes_conflict(&self, actor: &str) -> Option<&ConflictState> {
+        self.war_crimes_due(actor).filter(|_| !self.bogged_down(actor))
+    }
+
+    // ts: Engine.agendaVictoryWarCrimesDue
+    pub(super) fn war_crimes_due(&self, actor: &str) -> Option<&ConflictState> {
+        if self.state.phase != PhaseName::Action {
             None
         } else {
             self.state.conflicts.iter().find(|c| {

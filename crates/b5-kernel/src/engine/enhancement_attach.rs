@@ -796,9 +796,6 @@ impl Engine {
             "applyAttachEnhancement: host controller unrest",
         )?;
         let council_entry = open_responses && council && !counted("councilEntry");
-        let supported_council_host = behavior.as_ref().is_some_and(|behavior|
-            matches!(behavior.id.as_str(), "enhancement.censure" | "enhancement.isolated"));
-        guard(council_entry && !supported_council_host, "applyAttachEnhancement: a council vote")?;
         let elder_loss = open_responses && elder && !counted("elderLossEntry");
         guard(
             elder_loss && !behavior.as_ref().is_some_and(|b| b.id == "enhancement.the-growing-conspiracy"),

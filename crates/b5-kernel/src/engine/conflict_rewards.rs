@@ -1255,7 +1255,12 @@ impl Engine {
             match kind {
                 CompleteSupport => self.begin_complete_support_reward(id, card_id)?,
                 ArrestDissidents => self.begin_arrest_dissidents_reward(id, card_id)?,
-                MicroHelper | MakeAngry | StopHostilities => return Err(EngineError::Unsupported("beginResolutionPackage")),
+                MicroHelper => {}
+                MakeAngry => self.begin_make_angry_reward(id, card_id)?,
+                StopHostilities => {
+                    let spec = json!({"pass": [{"kind": "endTargetWarUnderBabylon"}], "fail": []});
+                    self.open_named_council_vote(actor, card_id, &spec, &[])?;
+                }
             }
         }
         guard(
@@ -1410,20 +1415,7 @@ impl Engine {
                 .filter(|key| allowed.iter().any(|known| known == *key)).ok_or_else(invalid)?;
             let [level] = answers else { return Err(invalid()) };
             let level = level.parse::<i32>().ok().filter(|level| (1..=5).contains(level)).ok_or_else(invalid)?;
-            self.with_conflict_benefit(id, |engine| {
-                let start = engine.state.change_log.len();
-                let before = engine.state.tensions.get(key).copied().unwrap_or(2);
-                let after = engine.set_tension(key, f64::from(level), Some(actor))?;
-                engine.record_tension_change(key, (after - before) as f64)?;
-                let changes: Vec<_> = engine.state.change_log.iter().skip(start)
-                    .map(|change| (change.id.clone(), change.amount)).collect();
-                for (id, amount) in changes {
-                    engine.record_benefit(json!({
-                        "kind":"directedChange","seatId":actor,"amount":amount,"ruleEffectId":id,
-                    }))?;
-                }
-                Ok(())
-            })?;
+            self.set_resolution_tension(id, key, i64::from(level))?;
             return self.continue_resolved_conflict(id);
         }
         let [answer] = answers else {
@@ -2176,10 +2168,7 @@ impl Engine {
             {
                 continue;
             }
-            if op.op() == "councilVote" && (affirmation
-                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954"
-                    | "owner:604" | "owner:1425" | "owner:1554" | "owner:712"))
-            {
+            if op.op() == "councilVote" {
                 let spec = value.get("spec").ok_or(EngineError::Invariant("a named Council vote spec"))?;
                 self.open_named_council_vote(actor, source_id, spec, targets)?;
                 continue;
