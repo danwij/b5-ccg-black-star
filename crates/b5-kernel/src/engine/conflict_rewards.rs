@@ -7851,6 +7851,7 @@ impl Engine {
             "loseRating: a terror response",
         )?;
         let lost = self.lose_influence(seat, amount, floor)?;
+        let explicit = origin.is_some();
         let conflict_id =
             origin.unwrap_or_else(|| self.context.conflict_reward_context_id.clone());
         if lost > 0 {
@@ -7858,11 +7859,28 @@ impl Engine {
         }
         self.recurring_thirdspace_guard()?;
         if lost > 0
-            && let Some(conflict_id) = conflict_id
+            && let Some(conflict_id) = conflict_id.filter(|id| !id.is_empty())
+            && (explicit || self.context.aftermath_play_context_id.is_none())
         {
             self.note_conflict_loss(seat, &conflict_id)?;
+            self.politics_forced_surrender(seat, lost, &conflict_id)?;
         }
         Ok(lost)
+    }
+
+    // ts: Engine.politicsForcedSurrender
+    /// A war that drops the loser to 4 or less makes it surrender to a Path of Conquest initiator.
+    fn politics_forced_surrender(&mut self, seat: &str, lost: i64, conflict_id: &str) -> EngineResult<()> {
+        let Some(conflict) = self.state.conflicts.iter().find(|c| c.id == conflict_id) else { return Ok(()) };
+        let initiator = conflict.initiator_seat.clone();
+        let loser = faction(&self.state, seat)?;
+        if lost <= 0 || !conflict.war || conflict.won != Some(true) || loser.influence_rating > 4 || loser.eliminated
+            || !self.politics_sources(ContinuityCardPolicy::PathConquest)?.iter().any(|s| s.controller_seat == initiator)
+        {
+            return Ok(());
+        }
+        self.conference_irreversible("Unconditional surrender removes a faction.");
+        self.apply_unconditional_surrender(seat, &initiator, false)
     }
 
     fn lose_influence(&mut self, seat: &str, amount: f64, floor: f64) -> EngineResult<i64> {

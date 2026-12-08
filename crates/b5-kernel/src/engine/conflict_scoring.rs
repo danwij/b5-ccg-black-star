@@ -1873,12 +1873,6 @@ impl Engine {
         let loser = faction(&self.state, &target)?;
         let lost = (loser.influence_rating - 3).clamp(0, 1);
         if lost > 0 {
-            guard(
-                loser.influence_rating - lost <= 4 && !loser.eliminated
-                    && self.politics_sources(ContinuityCardPolicy::PathConquest)?
-                        .iter().any(|source| source.controller_seat == actor),
-                "politicsForcedSurrender",
-            )?;
             self.lose_rating_from(&target, lost as f64, 3.0, Some(Some(id.to_owned())))?;
             self.gain_under_policies(&actor, lost as f64, Some(id), None)?;
             self.log(
@@ -2899,7 +2893,7 @@ impl Engine {
     }
 
     // ts: Engine.markConflictIrreversible
-    fn conference_irreversible(&mut self, reason: &str) {
+    pub(super) fn conference_irreversible(&mut self, reason: &str) {
         if self.context.aftermath_play_context_id.is_none()
             && let Some(id) = self.context.conflict_reward_context_id.clone()
         {
