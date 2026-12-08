@@ -894,6 +894,24 @@ fn mutate<T: Serialize>(
     })
 }
 
+/// A fixture `engineFlag` step: TypeScript assigns the engine's private context field. `false` for a
+/// field or value shape without a context counterpart here.
+#[doc(hidden)]
+pub fn set_fixture_flag(engine: &mut Engine, name: &str, value: &Value) -> bool {
+    let undefined = value.is_null() || value.get("$undefined") == Some(&Value::Bool(true));
+    let context = &mut engine.context;
+    match (name, value) {
+        ("recordingEventEffects", Value::Bool(flag)) => context.recording_event_effects = *flag,
+        ("bypassDamageProtection", Value::Bool(flag)) => context.bypass_damage_protection = *flag,
+        ("conflictRewardContextId", Value::String(id)) => context.conflict_reward_context_id = Some(id.clone()),
+        ("conflictRewardContextId", _) if undefined => context.conflict_reward_context_id = None,
+        ("currentSourceActionId", Value::String(id)) => context.current_source_action_id = Some(id.clone()),
+        ("currentSourceActionId", _) if undefined => context.current_source_action_id = None,
+        _ => return false,
+    }
+    true
+}
+
 /// Apply the stats helper to a faction during fixture execution, without payment policy or receipts.
 #[doc(hidden)]
 pub fn apply_fixture_payment(
@@ -3057,13 +3075,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             &engine.state, arguments.conflict_value(0)?.as_ref(), arguments.text(1)?,
         )?),
         "stats.hasCharacterTrait" => {
-            let card = arguments.card(0)?;
             let definition: CardDefinition = arguments.parsed(1)?;
-            json(engine.reader().has_static_character_trait(
-                card,
-                &definition,
-                arguments.text(2)?,
-            ))
+            let r#trait = arguments.text(2)?;
+            // A fourth argument `true` passes the live state and catalog; a null card is `undefined`.
+            let card = match args.first() {
+                None | Some(Value::Null) => None,
+                Some(_) => Some(arguments.card(0)?),
+            };
+            match (card, args.get(3) == Some(&Value::Bool(true))) {
+                (Some(card), false) => json(engine.reader().has_static_character_trait(card, &definition, r#trait)),
+                (card, _) => json(engine.reader().has_character_trait(card, &definition, r#trait)?),
+            }
         }
         "conflictCanLoseInfluence" => {
             let conflict = arguments.conflict_value(0)?;
@@ -3280,8 +3302,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             let card = arguments.card(0)?;
             let recipient = &arguments.seat(1)?.seat_id;
-            if !args.get(2).and_then(Value::as_object).is_some_and(serde_json::Map::is_empty) {
-                return Err(arguments.error(2, "expected empty ordinary transfer options"));
+            let options = args.get(2).and_then(Value::as_object)
+                .ok_or_else(|| arguments.error(2, "expected transfer options"))?;
+            if options.keys().any(|key| !["until", "asLocationCapture", "captureMethod", "conflict"].contains(&key.as_str())) {
+                return Err(arguments.error(2, "unknown transfer option"));
+            }
+            if options.get("asLocationCapture") == Some(&Value::Bool(true)) {
+                return Err(EngineError::Unsupported("transferControl: a location capture").into());
+            }
+            // `opts.until ?? "permanent"`.
+            if options.get("until").is_some_and(|until| until != "permanent") {
+                return Err(EngineError::Unsupported("transferControl: an end-of-turn transfer").into());
             }
             mutate(engine, |copy| copy.transfer_ordinary_character(&card.id, recipient))
         }
@@ -4386,8 +4417,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.control_measure(actor, false))
         }
         "reactionCardBudget" if (1..=2).contains(&args.len()) => {
-            let card = if args.len() == 2 { Some(arguments.card(1)?) } else { None };
-            json(JsNumber(engine.reaction_card_budget(arguments.text(0)?, card)?))
+            let card = if args.len() == 2 { Some(arguments.card_value(1)?) } else { None };
+            json(JsNumber(engine.reaction_card_budget(arguments.text(0)?, card.as_deref())?))
         }
         "actionOpportunityOptions" => {
             let actor = arguments.text(0)?;
@@ -4410,7 +4441,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "motivePayments" => json(engine.probe_motive_payments(arguments.text(0)?)?),
         "participationTextAllows" | "participationTextAllowsUncached" => json(engine.participation_text_allows(
             arguments.card(0)?,
-            arguments.conflict(1)?,
+            &*arguments.conflict_value(1)?,
             match args.get(2) {
                 None => false,
                 Some(Value::Object(fields))

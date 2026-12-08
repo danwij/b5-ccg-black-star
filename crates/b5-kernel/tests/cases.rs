@@ -217,6 +217,15 @@ fn segments(path: &str) -> Vec<String> {
     out
 }
 
+/// An engine error as a step: an unported path stops, anything else fails the test.
+fn engine_failure<T>(function: &str, error: EngineError) -> Step<T> {
+    match error {
+        EngineError::Unsupported(_) | EngineError::Unrepresentable(_) => unsupported(error.to_string()),
+        EngineError::Rejected(_) | EngineError::InvalidContent(_) | EngineError::Invariant(_) | EngineError::Paused
+        | EngineError::Settled => failed(format!("{function}: {error}")),
+    }
+}
+
 fn as_text(value: &Value) -> String {
     match value {
         Value::String(text) => text.clone(),
@@ -545,6 +554,8 @@ struct Slot {
     content: Option<Arc<Content>>,
     offers: NativeOffers,
     retrieving_card_id: Option<String>,
+    /// `engineFlag` context fields, kept on the engine as TypeScript keeps them until a restart.
+    flags: Vec<(String, Value)>,
 }
 
 struct Shared {
@@ -1053,6 +1064,9 @@ impl Run<'_> {
         let slot = self.slot()?;
         let mut engine = Engine::new(typed_state(&slot.state)?, content);
         engine.offers = slot.offers.clone();
+        for (name, value) in &slot.flags {
+            probe::set_fixture_flag(&mut engine, name, value);
+        }
         Ok(engine)
     }
 
@@ -1065,6 +1079,9 @@ impl Run<'_> {
         };
         let mut engine = Engine::new(typed_state(&slot.state)?, content);
         engine.offers = slot.offers.clone();
+        for (name, value) in &slot.flags {
+            probe::set_fixture_flag(&mut engine, name, value);
+        }
         Ok(engine)
     }
 
@@ -1340,6 +1357,7 @@ impl Run<'_> {
                     content,
                     offers: NativeOffers::default(),
                     retrieving_card_id: None,
+                    flags: Vec::new(),
                 };
                 for (key, value) in base.get("bindings").and_then(Value::as_object).into_iter().flatten() {
                     self.bind_value(key.clone(), value.clone());
@@ -1360,7 +1378,7 @@ impl Run<'_> {
                     None => None,
                 };
                 let slot = self.slot()?;
-                let copy = Slot { state: state.unwrap_or_else(|| slot.state.clone()), catalog: slot.catalog.clone(), content: slot.content.clone(), offers: NativeOffers::default(), retrieving_card_id: None };
+                let copy = Slot { state: state.unwrap_or_else(|| slot.state.clone()), catalog: slot.catalog.clone(), content: slot.content.clone(), offers: NativeOffers::default(), retrieving_card_id: None, flags: Vec::new() };
                 let as_name = step.get("as").and_then(Value::as_str).unwrap_or("main").to_owned();
                 self.detach_live_conflicts(&as_name)?;
                 self.slots.insert(as_name.clone(), copy);
@@ -1574,7 +1592,17 @@ impl Run<'_> {
                 };
                 self.slot_mut()?.retrieving_card_id = Some(target.to_owned());
             }
-            "engineFlag" => return unsupported(format!("engine flag {}", as_text(&field("name")))),
+            "engineFlag" => {
+                let name = as_text(&field("name"));
+                let value = self.substitute(&field("value"))?;
+                // Checked on a scratch engine first: a field without a counterpart stops the test.
+                if !probe::set_fixture_flag(&mut self.engine()?, &name, &value) {
+                    return unsupported(format!("engine flag {name}"));
+                }
+                let flags = &mut self.slot_mut()?.flags;
+                flags.retain(|(known, _)| *known != name);
+                flags.push((name, value));
+            }
             "call" => self.call_helper(index, step)?,
             "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
             "spy" | "unspy" | "watch" | "unwatch" => return unsupported("`spy`/`watch`: TypeScript call and read recorders"),
@@ -1735,20 +1763,27 @@ impl Run<'_> {
                 let seat = self.argument(seat)?;
                 Self::read_helper_probe(&self.engine()?, function, &[conflict, seat])?
             }
-            ("stats.hasCharacterTrait", [card, definition, trait_name]) => {
-                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+            // `hasCharacterTrait(card, definition, trait[, state, catalog])`; the probe reads a fourth argument
+            // `true` as the live state and catalog.
+            ("stats.hasCharacterTrait", [card, definition, trait_name, rest @ ..])
+                if rest.is_empty() || matches!(rest, [state, catalog] if is_state(state) && is_catalog(catalog)) =>
+            {
+                let card = if card.get("$undefined") == Some(&Value::Bool(true)) {
+                    Value::Null
+                } else if card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
                     path.starts_with("state.instances.") || path.starts_with("state.instances[")
                 }) {
+                    self.argument(card)?
+                } else {
                     return unsupported("hasCharacterTrait: card outside current instances");
                 };
-                let card = self.argument(card)?;
                 let definition = self.definition_argument(definition)?;
                 let trait_name = self.argument(trait_name)?;
-                Self::read_helper_probe(
-                    &self.engine()?,
-                    function,
-                    &[card, definition, trait_name],
-                )?
+                let mut args = vec![card, definition, trait_name];
+                if !rest.is_empty() {
+                    args.push(Value::Bool(true));
+                }
+                Self::read_helper_probe(&self.engine()?, function, &args)?
             }
             ("conflict-outcomes.conflictCanRaiseTensions", [conflict]) => {
                 let conflict = self.argument(conflict)?;
@@ -2128,6 +2163,40 @@ impl Run<'_> {
                 }
                 Self::read_helper_probe(&self.engine()?, "stats.spendable", &[faction])?
             }
+            // `capturePublicState(engine, recipient, catalog, nativeView?)`; without a view it projects the recipient.
+            ("capturePublicState" | "public-state-reconstruction.capturePublicState", [engine, recipient, catalog, view @ ..])
+                if engine.get("$engine") == Some(&Value::Bool(true)) && is_catalog(catalog) && view.len() <= 1 =>
+            {
+                let recipient = as_text(&self.argument(recipient)?);
+                let view = view.first().map(|view| self.argument(view)).transpose()?;
+                let engine = self.engine()?;
+                let packet = match &view {
+                    Some(view) => engine.capture_public_state_from(&recipient, view),
+                    None => engine.capture_public_state(&recipient),
+                };
+                packet.or_else(|error| engine_failure(function, error))?
+            }
+            // `exportPublicHealing(engine, recipient, catalog)`: the packet, or undefined when refused.
+            ("public-action-sandbox.exportPublicHealing", [engine, recipient, catalog])
+                if engine.get("$engine") == Some(&Value::Bool(true)) && is_catalog(catalog) =>
+            {
+                let recipient = as_text(&self.argument(recipient)?);
+                let engine = self.engine()?;
+                // TypeScript's baseline: `createMatchState(matchId, manifest, <seat setups>, 1)`.
+                let wire = serde_json::to_value(&engine.state)?;
+                let seats: Vec<Value> = wire.get("factions").and_then(Value::as_array).into_iter().flatten()
+                    .map(|seat| ["seatId", "factionId", "race", "displayName", "designations"].into_iter()
+                        .map(|key| (key.to_owned(), seat.get(key).cloned().unwrap_or(Value::Null)))
+                        .collect::<Map<String, Value>>().into())
+                    .collect();
+                let manifest = wire.get("manifest").cloned().unwrap_or(Value::Null);
+                let baseline = Engine::fresh_match_state(&engine.state.match_id, &manifest, &seats, 1.0)
+                    .or_else(|error| engine_failure(function, error))?;
+                match engine.export_public_healing(&recipient, &baseline).or_else(|error| engine_failure(function, error))? {
+                    Ok(packet) => packet,
+                    Err(_) => json!({"$undefined": true}),
+                }
+            }
             _ => return unsupported(format!("`call` of the TypeScript helper {function}")),
         };
         if let Some(name) = step.get("as").and_then(Value::as_str) {
@@ -2245,9 +2314,29 @@ impl Run<'_> {
 
     /// An engine method through the probe registry, which maps TypeScript names to the translation.
     fn invoke(&mut self, index: usize, step: &Value) -> Step<()> {
-        if step.get("flags").and_then(Value::as_object).is_some_and(|flags| !flags.is_empty()) {
-            return unsupported("`invoke` with engine flags");
+        // `flags`: engine context fields set for this call only (`Object.assign(engine, flags)`, then restored).
+        let Some(flags) = step.get("flags").and_then(Value::as_object).filter(|flags| !flags.is_empty()) else {
+            return self.invoke_now(index, step);
+        };
+        let previous = self.slot()?.flags.clone();
+        for (name, value) in flags {
+            let value = self.substitute(value)?;
+            if !probe::set_fixture_flag(&mut self.engine()?, name, &value) {
+                return unsupported(format!("`invoke` with engine flag {name}"));
+            }
+            let slot_flags = &mut self.slot_mut()?.flags;
+            slot_flags.retain(|(known, _)| known != name);
+            slot_flags.push((name.clone(), value));
         }
+        let outcome = self.invoke_now(index, step);
+        // A slot replaced during the call (none is today) keeps its own flags.
+        if let Some(slot) = self.slots.get_mut(&self.current) {
+            slot.flags = previous;
+        }
+        outcome
+    }
+
+    fn invoke_now(&mut self, index: usize, step: &Value) -> Step<()> {
         let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
         let mut args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
             if method == "anyInPlayConflictTargets" && index == 1 {
@@ -2320,12 +2409,10 @@ impl Run<'_> {
                     let behavior = Self::read_helper_probe(&self.engine_now()?, "behavior", &[self.argument(source)?])?;
                     return Ok(behavior.get("event").cloned().unwrap_or_else(|| json!({"$undefined": true})));
                 }
-                let Some(path) = arg.get("$ref").or_else(|| arg.get("$path")).and_then(Value::as_str)
-                    .filter(|path| path.starts_with('$') && path.ends_with(".event"))
-                else {
-                    return unsupported("eventAdditionalTargetLegal: expected a native event behavior binding");
-                };
-                return self.value(path);
+                // The spec object itself, not its ID; other shapes are values the probe parses as an event behavior.
+                if let Some(path) = arg.get("$ref").and_then(Value::as_str) {
+                    return self.value(path);
+                }
             }
             if method == "entryMarkGainProhibited" && index == 0 {
                 let Some(id) = arg.get("$card") else {
@@ -2344,14 +2431,10 @@ impl Run<'_> {
                     let behavior = Self::read_helper_probe(&self.engine_now()?, "behavior", &[self.argument(source)?])?;
                     return Ok(behavior.get("aftermath").cloned().unwrap_or_else(|| json!({"$undefined": true})));
                 }
+                // The spec object itself (TypeScript passes it by reference), not its ID; other shapes are
+                // ordinary values the probe parses as an aftermath behavior.
                 if let Some(path) = arg.get("$ref").and_then(Value::as_str) {
-                    if path.starts_with('$') && path.ends_with(".aftermath") {
-                        return self.value(path);
-                    }
-                    return unsupported("aftermathTargets: expected a native aftermath behavior binding");
-                }
-                if !arg.is_null() && arg.get("$undefined") != Some(&Value::Bool(true)) {
-                    return unsupported("aftermathTargets: expected a native aftermath behavior binding");
+                    return self.value(path);
                 }
             }
             if method == "promptOrderedDiscardEndReady"
@@ -2532,6 +2615,18 @@ impl Run<'_> {
                         }
                     }
                 }
+                return self.value(path);
+            }
+            // `{"$card": id}` is the catalog definition in TypeScript.
+            if arg.get("$card").is_some_and(Value::is_string) {
+                return self.definition_argument(arg);
+            }
+            // Records the probe reads whole: a `$ref` to a named binding (possibly outside the state) passes
+            // the record itself, as TypeScript does, not its ID.
+            if [("participationTextAllows", 1), ("participationTextAllowsUncached", 1), ("attackPacketAmount", 0)]
+                .contains(&(method.as_str(), index))
+                && let Some(path) = arg.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with('$'))
+            {
                 return self.value(path);
             }
             let mut value = self.argument(arg)?;
