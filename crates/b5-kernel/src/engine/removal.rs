@@ -27,7 +27,9 @@ impl Engine {
     pub(crate) fn transfer_ordinary_character(&mut self, id: &str, recipient: &str) -> EngineResult<()> {
         faction(&self.state, recipient)?;
         let card = self.instance(id)?;
-        guard(self.context.effect_application.is_some(), "transferControl: an effect recipient")?;
+        if !self.effect_application_allows(id)? {
+            return Ok(());
+        }
         guard(!self.in_play(card) || self.def(card)?.primary_type != CardType::Character,
             "transferControl: outside the ordinary character path")?;
         if !self.flagship_control_allowed(card, recipient)? {

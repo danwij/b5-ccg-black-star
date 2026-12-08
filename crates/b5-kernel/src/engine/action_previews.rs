@@ -1,8 +1,6 @@
 //! The public previews the Action Round attaches to sponsorship and event options (gameplay spine,
 //! milestone 1). Every preview returns early (`undefined`) unless the offered card is one of a few
-//! named mechanisms. Each guard tests only those necessary conditions: it answers "no preview"
-//! when they fail, and `Unsupported` otherwise, since the preview itself builds a public what-if
-//! state that is not translated.
+//! named mechanisms.
 
 use super::{
     Engine,
@@ -11,14 +9,10 @@ use super::{
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardType, ContinuousMod, ContinuousModUntil, JsNumber, MarkName, ShadowOrVorlon,
-    CardInstance, ContinuityCardPolicy, EffectOp, EventBehavior,
-    EventBehaviorTarget, VariableInfluenceSpec, ZoneName,
+    CardInstance, ContinuityCardPolicy, EffectOp,
+    EventBehaviorTarget, ZoneName,
 };
 use serde_json::{Value, json};
-
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
 
 impl Engine {
     // ts: Engine.publicDevelopmentQuoteSafe
@@ -28,32 +22,6 @@ impl Engine {
             .instances
             .values()
             .any(|card| card.face_down && self.in_play(card))
-    }
-
-    /// The previews of a sponsored card: each is absent unless the card is its mechanism.
-    pub(crate) fn sponsor_previews_guard(
-        &self,
-        _actor: &str,
-        source: &CardInstance,
-    ) -> EngineResult<()> {
-        if self.context.offers_only {
-            return Ok(());
-        }
-        let Some(behavior) = self.behavior(source)? else {
-            return Ok(());
-        };
-        if !self.public_development_quote_safe() {
-            return Ok(());
-        }
-        let id = behavior.id.as_str();
-        // assetOpportunityPreviews is attached by the callers (asset_previews.rs).
-        // fixedSupportPreviews
-        if id == "group.influential-lords" {
-            return unsupported("fixedSupportPreviews");
-        }
-        // eyeDevelopmentPreviews is attached by the callers (asset_previews.rs).
-        // weaponSuppressionPreviews is attached by the callers (weapon_suppression.rs).
-        Ok(())
     }
 
     // ts: Engine.boardDevelopmentPreview
@@ -285,40 +253,6 @@ impl Engine {
             }));
         }
         Ok(Some(quotes))
-    }
-
-    /// The previews of an offered event: each is absent unless the event is its mechanism.
-    pub(crate) fn event_previews_guard(
-        &self,
-        actor: &str,
-        source: &CardInstance,
-        event: &EventBehavior,
-    ) -> EngineResult<()> {
-        if self.context.offers_only {
-            return Ok(());
-        }
-        let Some(behavior) = self.behavior(source)? else {
-            return Ok(());
-        };
-        let id = behavior.id.as_str();
-        // coordinatedFirePreviews: action_options.rs adds it.
-        // ambassadorOfferPreviews: action_options.rs adds it.
-        // nextConflictPreview: action_options.rs adds it.
-        // Emergency Repairs has its own read-only quote.
-        if id != "event.emergency-repairs" && source.controller_seat == actor
-            && source.zone == ZoneName::Hand
-            && event.variable_influence.as_ref().is_some_and(|spec| {
-                matches!(
-                    spec,
-                    VariableInfluenceSpec::Repair(_) | VariableInfluenceSpec::HealNormal(_)
-                )
-            })
-            && event.ops.is_empty()
-        {
-            return unsupported("eventRecoveryChoices");
-        }
-        // shadowStrikePreviews is attached by event_action_option (asset_previews.rs).
-        Ok(())
     }
 
     // ts: Engine.eventDevelopmentPreviews, for lasting ability boosts of a hand event

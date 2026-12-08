@@ -10,11 +10,12 @@ use super::{
     helpers::{active_factions, controlled, faction},
 };
 use crate::model::{
-    AbilityName, AftermathBehavior, BetterPlaceOrAloneOrPundits, CardInstance, CardType, OpportunityOrRise, CommitmentRole, ConflictPolicyKind, ConflictState,
-    ConflictStateStatus, ContinuityCardPolicy, MarkName, OperationRecord, PhaseName,
+    AbilityName, AftermathBehavior, BetterPlaceOrAloneOrPundits, CardInstance, CardType, OpportunityOrRise, CommitmentRole, ConflictPolicyKind, ConflictState, ConflictStateAftermathOutcome,
+    ConflictStateStatus, ContinuityCardPolicy, JsNumber, MarkName, OperationRecord, PhaseName,
     ResponseCardPolicy, TurnRuleKind, ZoneName,
 };
 use serde_json::{Map, Value, json};
+use std::borrow::Cow;
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -22,6 +23,26 @@ fn unsupported<T>(path: &'static str) -> EngineResult<T> {
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
     if condition { unsupported(path) } else { Ok(()) }
+}
+
+// ts: Engine.aftermathConflictContext
+/// The conflict as an aftermath sees it: a recorded outcome margin makes it won by that much.
+fn aftermath_conflict_context(conflict: &ConflictState) -> EngineResult<Cow<'_, ConflictState>> {
+    let Some(margin) = conflict.aftermath_outcome.as_ref().and_then(|outcome| outcome.margin) else {
+        return Ok(Cow::Borrowed(conflict));
+    };
+    let mut changed = conflict.clone();
+    if conflict.multi_side {
+        for (seat, strength) in conflict.sides.iter() {
+            if *seat != conflict.initiator_seat {
+                changed.opposition = changed.opposition.max(*strength);
+            }
+        }
+    }
+    changed.won = Some(true);
+    changed.support = changed.opposition + margin;
+    changed.sides.insert(conflict.initiator_seat.clone(), changed.support)?;
+    Ok(Cow::Owned(changed))
 }
 
 fn truthy(flag: Option<bool>) -> bool {
@@ -317,8 +338,9 @@ impl Engine {
         };
         let safe = self.public_development_quote_safe();
         if selected.is_none() {
-            let change = behavior.aftermath.as_ref().is_some_and(|a| a.resolution_change.is_some());
-            guard(safe && change, "resolutionAftermathPreview")?;
+            if let Some(quote) = self.resolution_aftermath_preview(actor, card, conflict)? {
+                out.insert("aftermathResolution".to_owned(), quote);
+            }
             if let Some(quote) = self.currency_aftermath_preview(actor, card, conflict)? {
                 out.insert("currencyAftermath".to_owned(), quote);
             }
@@ -348,6 +370,119 @@ impl Engine {
             out.insert("markDevelopmentChoices".to_owned(), quote);
         }
         Ok(out)
+    }
+
+    // ts: Engine.directConflictReceipts
+    fn direct_conflict_receipts(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        let source = conflict.card_instance_id.as_ref().and_then(|id| self.state.instances.get(id));
+        if conflict.irreversible_effect_reason.as_deref().is_some_and(|reason| !reason.is_empty()) {
+            return Ok(Vec::new());
+        }
+        if let Some(card) = source
+            && self.reader().card_irrevocable(card)?
+        {
+            return Ok(Vec::new());
+        }
+        let direct: Vec<&OperationRecord> = self.state.operations.iter()
+            .filter(|op| op.conflict_id.as_deref() == Some(conflict.id.as_str())
+                && op.aftermath_play_id.as_deref().is_none_or(str::is_empty)
+                && !op.reversed)
+            .collect();
+        for op in &direct {
+            if op.kind == crate::model::OperationKind::MarkGrant
+                && let Some(mark) = op.mark
+                && self.purge_mark_blocked(mark)?
+            {
+                return Ok(Vec::new());
+            }
+        }
+        Ok(direct.into_iter()
+            .filter(|op| !truthy(op.homeworld_bonus)
+                && op.causal_rule_id.as_deref().is_none_or(str::is_empty)
+                && op.reversible)
+            .map(|op| op.id.clone())
+            .collect())
+    }
+
+    // ts: Engine.resolutionAftermathPreview
+    /// `None` is TypeScript's `undefined`: no preview for this card.
+    pub(crate) fn resolution_aftermath_preview(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<Option<Value>> {
+        let behavior = self.behavior(source)?;
+        let Some(kind) = behavior.as_ref().and_then(|b| b.aftermath.as_ref()?.resolution_change) else {
+            return Ok(None);
+        };
+        if !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        let name = match kind {
+            BetterPlaceOrAloneOrPundits::BetterPlace => "better-place",
+            BetterPlaceOrAloneOrPundits::Alone => "alone",
+            BetterPlaceOrAloneOrPundits::Pundits => "pundits",
+        };
+        let payers = self.resolution_aftermath_payers(actor, conflict, name)?;
+        let mut influence = Map::new();
+        for payer in &payers {
+            let fee = if kind == BetterPlaceOrAloneOrPundits::Pundits { self.host_rotate_influence_cost(payer)? } else { 0.0 };
+            influence.insert(payer.id.clone(), json!(JsNumber(fee)));
+        }
+        let (seat, definition) = (faction(&self.state, actor)?, self.def(source)?);
+        let cost = (self.shadow_card_surcharge(seat, &definition)? - self.mark_required_play_discount(seat, &definition)?).max(0.0);
+        let mut effects = Vec::new();
+        let mut modeled = true;
+        let mut followups = None;
+        match kind {
+            BetterPlaceOrAloneOrPundits::BetterPlace => {
+                (effects, modeled) = self.reversal_operation_preview(&self.direct_conflict_receipts(conflict)?)?;
+            }
+            BetterPlaceOrAloneOrPundits::Alone => {
+                for card in self.alone_victims(conflict) {
+                    effects.push(json!({
+                        "kind": "damage", "seatId": card.controller_seat, "targetRef": card.id,
+                        "amount": faction(&self.state, &card.controller_seat)?.unrest,
+                    }));
+                }
+            }
+            BetterPlaceOrAloneOrPundits::Pundits => {
+                let mut rows = Vec::new();
+                for count in [1, 4] {
+                    if count > payers.len() {
+                        continue;
+                    }
+                    let mut trial = self.clone();
+                    trial.conflict_mut(&conflict.id)?.aftermath_outcome = Some(ConflictStateAftermathOutcome {
+                        id: "preview".to_owned(),
+                        margin: (count >= 4).then_some(10),
+                    });
+                    let mut opened = Vec::new();
+                    for card in self.hand(actor)? {
+                        if card.id != source.id
+                            && trial.aftermath_legal(actor, &card.id, &conflict.id)?
+                            && !self.aftermath_legal(actor, &card.id, &conflict.id)?
+                        {
+                            opened.push(card.definition_id.clone());
+                        }
+                    }
+                    rows.push(json!({"count": count, "definitionIds": opened}));
+                }
+                followups = Some(rows);
+            }
+        }
+        let mut out = Map::new();
+        out.insert("kind".to_owned(), json!(name));
+        out.insert("payments".to_owned(), json!(payers.iter().map(|card| &card.id).collect::<Vec<_>>()));
+        out.insert("paymentInfluence".to_owned(), Value::Object(influence));
+        out.insert("influenceCost".to_owned(), json!(JsNumber(cost)));
+        out.insert("fullyModeled".to_owned(), json!(modeled));
+        out.insert("effects".to_owned(), Value::Array(effects));
+        if let Some(rows) = followups {
+            out.insert("followups".to_owned(), Value::Array(rows));
+        }
+        Ok(Some(Value::Object(out)))
     }
 
     // ts: Engine.aftermathLegal
@@ -523,14 +658,8 @@ impl Engine {
             }
         }
         let conflict = self.conflict(conflict_id)?;
-        // ts: Engine.aftermathConflictContext; a recorded outcome change is not translated.
-        guard(
-            conflict
-                .aftermath_outcome
-                .as_ref()
-                .is_some_and(|outcome| outcome.margin.is_some()),
-            "aftermathConflictContext",
-        )?;
+        let context = aftermath_conflict_context(conflict)?;
+        let conflict = context.as_ref();
         let Some(card) = card else {
             return Ok(false);
         };
@@ -633,7 +762,8 @@ impl Engine {
             }
             None => {}
         }
-        let won = conflict.won == Some(true);
+        // A recorded outcome counts as won for the card's own outcome filter.
+        let won = conflict.aftermath_outcome.is_some() || conflict.won == Some(true);
         if let Some(margin) = behavior.won_margin_at_least {
             let rival = if conflict.multi_side {
                 conflict

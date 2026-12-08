@@ -1161,31 +1161,9 @@ impl Engine {
             }
 
             let rotate = !source.rotated;
-            if rotate
-                && self.state.phase == PhaseName::Draw
-                && !source.neutralized
-                && source.zone == ZoneName::InnerCircle
-                && self.def(source)?.primary_type == CardType::Character
-            {
-                for provider in self.state.instances.values() {
-                    if self.in_play(provider)
-                        && !provider.neutralized
-                        && !self.host_text_blanked(provider)?
-                        && self.behavior(provider)?.is_some_and(|behavior| {
-                            behavior.enhancement.as_ref().is_some_and(|enhancement| {
-                                enhancement.draw_rotation_cycle == Some(true)
-                            })
-                        })
-                        && self.faction_enhancement_targets(provider)?.contains(&source.controller_seat)
-                    {
-                        return unsupported("markRotated: a Draw rotation offer");
-                    }
-                }
-            }
-
             self.instance_mut(&source_id)?.replacement_treatment_pending = None;
             if rotate {
-                self.mark_rotated_for_cost(&source_id)?;
+                self.mark_rotated(&source_id)?;
             }
             let actor = self.instance(&source_id)?.controller_seat.clone();
             let op = literal(json!({ "op": "neutralizeTarget" }))?;

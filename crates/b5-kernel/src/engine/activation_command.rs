@@ -361,7 +361,7 @@ impl Engine {
             return rejected(changed);
         }
         let source_id = source.id.clone();
-        self.mark_rotated_for_cost(&source_id)?;
+        self.mark_rotated(&source_id)?;
         self.move_zone(option, ZoneName::Deck)?;
         let serial = self.state.next_serial;
         self.state.next_serial += 1;
@@ -659,6 +659,11 @@ impl Engine {
                 .clone()
                 .unwrap_or_else(|| format!("Ability {}", index + 1));
             let mut option = json!({ "id": id, "label": label });
+            if let Some(quotes) = self.fixed_support_previews(actor, card, choice.choice_id.as_deref(), None)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("fixedSupport".to_owned(), json!(quotes));
+            }
             if let Some(recovery) = self.stephen_recovery_choices(actor, card, Some(choice), None)?
                 && let Some(fields) = option.as_object_mut()
             {
@@ -1192,6 +1197,11 @@ fields
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("assetOpportunity".to_owned(), json!(quotes));
+            }
+            if let Some(quotes) = self.fixed_support_previews(actor, card, activated.choice_id.as_deref(), Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("fixedSupport".to_owned(), json!(quotes));
             }
             if let Some(quotes) = self.contextual_control_previews(actor, card, Some(id))?
                 && let Some(fields) = option.as_object_mut()
@@ -3210,16 +3220,7 @@ fields
             // ts: Engine.applySpecialistAction, suarez
             let target = target_id.ok_or(EngineError::Invariant("Suarez: a target group"))?.to_owned();
             if !self.instance(&target)?.rotated {
-                for attached in self.state.instances.values() {
-                    guard(
-                        attached.attached_to.as_deref() == Some(target.as_str())
-                            && self.behavior(attached)?.is_some_and(|b| {
-                                b.aftermath.as_ref().is_some_and(|a| a.host_damage_when_rotated.is_some())
-                            }),
-                        "Suarez: a rotation that damages its group",
-                    )?;
-                }
-                self.mark_rotated_for_cost(&target)?;
+                self.mark_rotated(&target)?;
             }
             let serial = self.state.next_serial;
             self.state.next_serial += 1;
@@ -4320,98 +4321,8 @@ fields
             .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))
     }
 
-    // ts: Engine.rotateCard and Engine.markRotated, for an ability's cost rotation
+    // ts: Engine.rotateCard, for an ability's cost rotation
     pub(super) fn rotate_for_activation(&mut self, id: &str, actor: &str) -> EngineResult<()> {
-        let card = self
-            .state
-            .instances
-            .get(id)
-            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
-        guard(
-            self.context.effect_application.is_some(),
-            "rotateCard: during an effect",
-        )?;
-        // A prepaid rotation needs a foreign action, which `beginActivate` never runs in here.
-        if card.rotated {
-            return Ok(());
-        }
-        if !self.can_rotate_for_activation(card, actor)? {
-            return rejected("That card cannot rotate for this action.");
-        }
-        let cost = self.host_rotate_influence_cost(card)?;
-        guard(cost > 0.0, "rotateCard: a rotation cost")?;
-        guard(
-            self.state.monitored_fulfillment.is_some(),
-            "markRotated: a monitored fulfillment",
-        )?;
-        guard(
-            self.state.tactical_attack.is_some(),
-            "rotateCard: a tactical attack",
-        )?;
-        let definition = self.def(card)?;
-        let character = card.converted_card_type.map_or(
-            definition.primary_type == CardType::Character,
-            |converted| serde_json::to_value(converted).is_ok_and(|value| value == "character"),
-        );
-        if definition.primary_type == CardType::Character && self.is_techno_mage(card)? {
-            for source in controlled(&self.state.instances, &card.controller_seat) {
-                guard(
-                    self.in_play(source)
-                        && !self.host_text_blanked(source)?
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.character
-                                .as_ref()
-                                .is_some_and(|c| c.ready_mage_after_action == Some(true))
-                        }),
-                    "markRotated: a Techno-mage ready offer",
-                )?;
-            }
-        }
-        guard(
-            self.behavior(card)?.is_some_and(|b| {
-                b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.gain_influence_when_rotated.is_some())
-            }),
-            "rotateCard: influence for a rotation",
-        )?;
-        for attached in self.state.instances.values() {
-            guard(
-                attached.attached_to.as_deref() == Some(id)
-                    && !attached.neutralized
-                    && self.in_play(attached)
-                    && self.behavior(attached)?.is_some_and(|b| {
-                        b.aftermath
-                            .as_ref()
-                            .and_then(|a| a.host_damage_when_rotated)
-                            .is_some()
-                    }),
-                "applyHostDamageWhenRotated",
-            )?;
-        }
-        let sequence = self.state.next_serial;
-        self.state.next_serial += 1;
-        let turn = self.state.turn;
-        let card = self
-            .state
-            .instances
-            .get_mut(id)
-            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
-        card.rotated = true;
-        card.rotation_sequence = Some(sequence);
-        let generation = card.entry_generation;
-        if character {
-            let rotation = super::helpers::literal(json!({
-                "id": id,
-                "generation": generation,
-                "turn": turn,
-                "sequence": sequence,
-            }))?;
-            let rotations = self.state.native_character_rotations.get_or_insert_default();
-            rotations.retain(|rotation| rotation.turn >= turn - 1);
-            rotations.push(rotation);
-        }
-        self.apply_doom_rotation_damage(id)?;
-        Ok(())
+        self.rotate_card(id, actor, |engine, card| engine.can_rotate_for_activation(card, actor))
     }
 }

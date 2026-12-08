@@ -15,7 +15,7 @@ use crate::model::{
     MarkName,
     ConflictStateInitiationOperations, ConflictStateInitiationOperationsMark, SeatIdAmount,
     Amount, IdGeneration,
-    CardInstance, CardType, ConflictBehaviorAutomaticOppositionFrom, ConflictBehaviorConference,
+    CardInstance, ConflictBehaviorAutomaticOppositionFrom, ConflictBehaviorConference,
     ConflictBehaviorConflictControl, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
     PhaseName, TurnRuleKind, ZoneName,
 };
@@ -909,56 +909,6 @@ impl Engine {
             .get_or_insert_with(Vec::new)
             .extend(ops);
         Ok(())
-    }
-
-    // ts: Engine.markRotated
-    fn mark_rotated(&mut self, id: &str) -> EngineResult<()> {
-        let card = self.instance(id)?;
-        if card.rotated {
-            return Ok(());
-        }
-        let definition = self.def(card)?;
-        let primary_character = definition.primary_type == CardType::Character;
-        let character = match card.converted_card_type {
-            Some(converted) => serde_json::to_value(converted).is_ok_and(|value| value == "character"),
-            None => primary_character,
-        };
-        let mage = primary_character && self.has_character_trait(Some(card), &definition, "Techno-mage")?;
-        let controller = card.controller_seat.clone();
-        let sequence = self.state.next_serial;
-        self.state.next_serial += 1;
-        let turn = self.state.turn;
-        let card = self.instance_mut(id)?;
-        card.rotated = true;
-        card.rotation_sequence = Some(sequence);
-        let generation = card.entry_generation;
-        if character {
-            let rotation = literal(json!({"id": id, "generation": generation, "turn": turn, "sequence": sequence}))?;
-            let rotations = self.state.native_character_rotations.get_or_insert_default();
-            rotations.retain(|rotation| rotation.turn >= turn - 1);
-            rotations.push(rotation);
-        }
-        if mage {
-            let mut sources = Vec::new();
-            for source in controlled(&self.state.instances, &controller) {
-                if self.in_play(source)
-                    && !self.host_text_blanked(source)?
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.character.as_ref().is_some_and(|c| c.ready_mage_after_action == Some(true))
-                    })
-                    && source.effect_counters.as_ref().and_then(|counters| counters.get("mageReady").copied()) != Some(turn)
-                {
-                    sources.push(json!({"id": source.id, "generation": source.entry_generation}));
-                }
-            }
-            if !sources.is_empty() {
-                let offer = literal(json!({"targetId": id, "generation": generation, "rotation": sequence,
-                    "turn": turn, "sources": sources}))?;
-                self.state.mage_ready_offers.get_or_insert_default().push(offer);
-            }
-        }
-        self.queue_draw_rotation_offers(id, primary_character, sequence)?;
-        self.apply_doom_rotation_damage(id)
     }
 
     // ts: Engine.applyInitiationSupport

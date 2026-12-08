@@ -269,28 +269,10 @@ impl Engine {
 
     /// ts: `rotateCard(fleet, actor, "attack", conflict)`
     fn rotate_fleet_to_attack(&mut self, id: &str, actor: &str, conflict_id: &str) -> EngineResult<()> {
-        if self.context.effect_application.is_some() {
-            return Err(EngineError::Unsupported("rotateCard: during an effect"));
-        }
-        let card = self.instance(id)?;
-        if card.rotated {
-            return Ok(());
-        }
-        if !self.can_rotate_to_attack(card, Some(conflict_id), actor)? {
-            return rejected("That card cannot rotate for this action.");
-        }
-        let cost = self.host_rotate_influence_cost(card)?;
-        if cost > 0.0
-            && let Some(error) = self.pay_influence(actor, cost)?
-        {
-            return Err(EngineError::Rejected(error));
-        }
-        self.mark_rotated_for_cost(id)?;
         let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id).cloned();
-        match conflict {
-            Some(conflict) => self.apply_fleet_entry_hazards(&conflict, id),
-            None => Ok(()),
-        }
+        self.rotate_into_conflict(id, actor, conflict.as_ref(), |engine, card| {
+            engine.can_rotate_to_attack(card, Some(conflict_id), actor)
+        })
     }
 
     // ts: Engine.applyFleetEntryHazards

@@ -150,6 +150,16 @@ impl Engine {
         Ok(right as f64 * marks)
     }
 
+    /// The revealed protection of this very entry in the current attack.
+    pub(super) fn captain_protection(
+        &self,
+        target: &CardInstance,
+    ) -> Option<&crate::model::AttackInterruptionsContextCaptainProtection> {
+        self.state.attack_context.as_ref()?.captain_protection.as_ref().filter(|protection| {
+            protection.target_id == target.id && protection.generation.0 == target.entry_generation as f64
+        })
+    }
+
     // ts: Engine.attackDamageProposal
     /// A proposal with the next serial number as its id.
     pub(crate) fn attack_damage_proposal(
@@ -164,30 +174,31 @@ impl Engine {
         let missing = || EngineError::Invariant("attackDamageProposal: a card");
         let source = self.state.instances.get(source).ok_or_else(missing)?;
         let target = self.state.instances.get(target).ok_or_else(missing)?;
-        guard(
-            was_attacked
-                && self
-                    .state
-                    .attack_context
-                    .as_ref()
-                    .is_some_and(|context| context.captain_protection.is_some()),
-            "attackDamageProposal: captain protection",
-        )?;
+        let protection = if was_attacked { self.captain_protection(target) } else { None };
+        let (recipient_id, recipient_generation) = match protection {
+            Some(protection) => (
+                protection.recipient_id.clone(),
+                safe_integer(protection.recipient_generation.0, "attackDamageProposal.recipientGeneration")?,
+            ),
+            None => (target.id.clone(), target.entry_generation),
+        };
+        let amount = if protection.is_some_and(|protection| protection.prevent) { 0.0 } else { amount };
+        let redirected = protection.is_some_and(|protection| protection.redirected);
         let proposal = DamageProposal {
             id: format!("damage-{}", self.state.next_serial),
             source_id: Some(source.id.clone()),
             source_generation: Some(source.entry_generation),
             original_target_id: target.id.clone(),
             original_target_generation: target.entry_generation,
-            recipient_id: target.id.clone(),
-            recipient_generation: target.entry_generation,
+            recipient_id,
+            recipient_generation,
             kind: SevereOrNormal::Normal,
             amount: safe_integer(amount, "attackDamageProposal.amount")?,
             attack: Some(true),
             attack_ability: Some(ability),
             was_attacked,
             force_half,
-            redirected: false,
+            redirected,
             reduction: 0,
             declined_seats: Vec::new(),
             used_protections: Vec::new(),

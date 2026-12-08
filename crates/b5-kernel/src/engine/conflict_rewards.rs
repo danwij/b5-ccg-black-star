@@ -1600,9 +1600,42 @@ impl Engine {
         ops: &[EffectOp],
         targets: &[String],
     ) -> EngineResult<()> {
+        let scope = super::EffectApplication {
+            actor: actor.to_owned(),
+            source_id: source_id.to_owned(),
+            faction_targets: targets.iter().filter_map(|id| id.strip_prefix("seat:")).map(str::to_owned).collect(),
+        };
+        let previous = self.context.effect_application.replace(scope);
+        let result = self.apply_accepted_ops(actor, source_id, ops, targets);
+        self.context.effect_application = previous;
+        result
+    }
+
+    /// The card targets the effect applies to; with none of them left there is no effect.
+    fn apply_accepted_ops(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        ops: &[EffectOp],
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let (mut accepted, mut cards, mut kept) = (Vec::new(), false, false);
+        for target in targets {
+            if self.state.instances.contains_key(target) {
+                cards = true;
+                if !self.effect_application_allows(target)? {
+                    continue;
+                }
+                kept = true;
+            }
+            accepted.push(target.clone());
+        }
+        if cards && !kept {
+            return Ok(());
+        }
         // ts: Engine.conditionalEffectActor, set for the whole of applyApplicableOps.
         let prior = self.context.conditional_effect_actor.replace(actor.to_owned());
-        let result = self.apply_ops_body(actor, source_id, ops, targets);
+        let result = self.apply_ops_body(actor, source_id, ops, &accepted);
         self.context.conditional_effect_actor = prior;
         result
     }
@@ -3545,7 +3578,7 @@ impl Engine {
             conflict.commitments.retain(|entry| entry.instance_id != id);
         }
         if needs_rotation {
-            self.mark_rotated_for_cost(id)?;
+            self.mark_rotated(id)?;
             let sequence = self.instance(id)?.rotation_sequence
                 .ok_or(EngineError::Invariant("a forced rotation has no sequence"))?;
             self.record_benefit(json!({
@@ -4068,7 +4101,7 @@ impl Engine {
                     .filter(|card| !card.rotated && !card.neutralized)
                     .map(|card| card.id.clone())
                     .ok_or_else(|| EngineError::Rejected("Your ambassador must be ready to rotate.".to_owned()))?;
-                self.mark_rotated_for_cost(&ambassador)
+                self.mark_rotated(&ambassador)
             }
             "joinIsa" => {
                 if !self.state.isa.exists {

@@ -194,9 +194,7 @@ impl Engine {
                 self.prompt(choice);
                 return Ok(true);
             }
-            // `requestMediaPermission`: guarded wherever a Media source could ask.
-            self.media_permission_guard(actor, &conflict)?;
-            return Ok(false);
+            return self.request_media_permission(actor, &target.id, &conflict.id, &format!("play:{source}"), "participate");
         }
         let plans = self.participant_tactic_plans(actor, kind)?;
         if plans.is_empty() {

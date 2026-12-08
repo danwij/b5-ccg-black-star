@@ -266,7 +266,6 @@ impl Engine {
             let only = only.id.clone();
             return self.finish_sponsor(actor, &instance, &only, &target);
         }
-        self.sponsor_previews_guard(actor, card)?;
         let definition = self.def(card)?;
         let mut options = Vec::new();
         let mut costs = Map::new();
@@ -301,6 +300,19 @@ impl Engine {
         }
         if let Some(price) = faction_price {
             costs.insert("faction".to_owned(), number(price));
+        }
+        if card.alternate_price.is_some() {
+            options.insert(0, cancel_alternate_option());
+        }
+        if let Some(quotes) = self.fixed_support_previews(actor, card, None, None)? {
+            for option in &mut options {
+                let Some(fields) = option.as_object_mut() else { continue; };
+                let id = fields.get("id").and_then(Value::as_str);
+                let matches: Vec<_> = quotes.iter().filter(|quote|
+                    quote.get("sponsorRef").and_then(Value::as_str) == id
+                ).collect();
+                fields.insert("fixedSupport".to_owned(), json!(matches));
+            }
         }
         if let Some(quotes) = self.imperial_sponsor_forecasts(actor, card)? {
             for option in &mut options {
@@ -382,9 +394,6 @@ impl Engine {
                 let matches: Vec<_> = eye.iter().filter(|quote| quote.get("sponsorRef").and_then(Value::as_str) == id).collect();
                 fields.insert("eyeDevelopment".to_owned(), json!(matches));
             }
-        }
-        if card.alternate_price.is_some() {
-            options.insert(0, cancel_alternate_option());
         }
         let partial = json!({
             "chooserSeat": actor,

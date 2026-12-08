@@ -339,23 +339,14 @@ impl Engine {
                 "ensureMasterPermission",
             )?;
         }
-        // `requestMediaPermission`
-        if let Some(conflict) = conflict
-            && actor != conflict.initiator_seat
+        if let Some(conflict_id) = conflict.map(|conflict| conflict.id.clone())
+            && self.request_media_permission(actor, &attack.attacker, &conflict_id, option, "attack")?
         {
-            for source in self.sponsorship_discount_sources(&conflict.initiator_seat)? {
-                guard(
-                    self.behavior(source)?.is_some_and(|b| {
-                        b.enhancement.as_ref().is_some_and(|e| {
-                            e.sponsorship_discount.as_ref().is_some_and(|d| {
-                                d.media_participation_permission == Some(true)
-                            })
-                        })
-                    }),
-                    "requestMediaPermission",
-                )?;
-            }
+            return Ok(());
         }
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        let conflict = self.attacked_conflict(&attack)?.map(|index| self.conflict_at(index)).transpose()?;
         let special_abilities = match attack.special() {
             Some(granted) => self.special_attack_abilities(attacker, target, granted)?,
             None => Vec::new(),
@@ -513,11 +504,8 @@ impl Engine {
             self.attack_card(&attack.attacker)?,
             self.attack_card(&attack.target)?,
         ) {
-            self.rotate_attacker(&attack.attacker)?;
-            if attacker_type == CardType::Fleet && let Some(index) = index {
-                let conflict = self.conflict_at(index)?.clone();
-                self.apply_fleet_entry_hazards(&conflict, &attack.attacker)?;
-            }
+            let conflict = index.map(|index| self.conflict_at(index).cloned()).transpose()?;
+            self.rotate_attacker(&attack.attacker, actor, conflict.as_ref())?;
         }
         let attacker = self.attack_card(&attack.attacker)?;
         let target = self.attack_card(&attack.target)?;
@@ -908,96 +896,16 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.rotateCard and Engine.markRotated, for an attacker
-    fn rotate_attacker(&mut self, id: &str) -> EngineResult<()> {
-        let card = self.attack_card(id)?;
-        guard(
-            self.context.effect_application.is_some(),
-            "rotateCard: during an effect",
-        )?;
-        guard(card.rotated, "rotateCard: a rotated attacker")?;
-        guard(
-            self.host_rotate_influence_cost(card)? > 0.0,
-            "rotateCard: a rotation cost",
-        )?;
-        guard(
-            self.state.monitored_fulfillment.is_some(),
-            "markRotated: a monitored fulfillment",
-        )?;
-        guard(
-            self.state.phase == crate::model::PhaseName::Draw,
-            "markRotated: the Draw round",
-        )?;
-        let definition = self.def(card)?;
-        let character = card.converted_card_type.map_or(
-            definition.primary_type == CardType::Character,
-            |converted| serde_json::to_value(converted).is_ok_and(|value| value == "character"),
-        );
-        if self.is_techno_mage(card)? {
-            for source in controlled(&self.state.instances, &card.controller_seat) {
-                guard(
-                    self.in_play(source)
-                        && !self.host_text_blanked(source)?
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.character
-                                .as_ref()
-                                .is_some_and(|c| c.ready_mage_after_action == Some(true))
-                        }),
-                    "markRotated: a Techno-mage ready offer",
-                )?;
-            }
-        }
-        for attached in self.state.instances.values() {
-            guard(
-                attached.attached_to.as_deref() == Some(id)
-                    && !attached.neutralized
-                    && self.in_play(attached)
-                    && self.behavior(attached)?.is_some_and(|b| {
-                        b.aftermath
-                            .as_ref()
-                            .and_then(|a| a.host_damage_when_rotated)
-                            .is_some()
-                    }),
-                "applyHostDamageWhenRotated",
-            )?;
-        }
-        guard(
-            self.behavior(card)?.is_some_and(|b| {
-                b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.gain_influence_when_rotated.is_some())
-            }),
-            "rotateCard: influence for a rotation",
-        )?;
-        let sequence = self.state.next_serial;
-        self.state.next_serial += 1;
-        let turn = self.state.turn;
-        let card = self.attack_card_mut(id)?;
-        card.rotated = true;
-        card.rotation_sequence = Some(sequence);
-        let generation = card.entry_generation;
-        if character {
-            let rotation = record(
-                "a character rotation",
-                json!({
-                    "id": id,
-                    "generation": generation,
-                    "turn": turn,
-                    "sequence": sequence,
-                }),
-            )?;
-            let rotations = self.state.native_character_rotations.get_or_insert_default();
-            rotations.retain(|rotation| rotation.turn >= turn - 1);
-            rotations.push(rotation);
-        }
-        self.apply_doom_rotation_damage(id)?;
-        Ok(())
+    // ts: Engine.rotateCard, for an attacker
+    fn rotate_attacker(&mut self, id: &str, actor: &str, conflict: Option<&crate::model::ConflictState>) -> EngineResult<()> {
+        self.rotate_into_conflict(id, actor, conflict, |engine, card| {
+            engine.can_rotate_to_attack(card, conflict.map(|conflict| conflict.id.as_str()), actor)
+        })
     }
 
     // ts: beginCardAction (action-lifetime.ts)
     pub(crate) fn begin_card_action(&mut self, id: &str, key: &str) -> EngineResult<String> {
         let card = self.attack_card(id)?;
-        guard(card.leaders_world_theo.is_some(), "beginCardAction: Theo")?;
         let action_id = format!("card-action-{}", self.state.next_serial);
         let mut value = json!({
             "id": action_id,
@@ -1013,6 +921,17 @@ impl Engine {
             && let Some(fields) = value.as_object_mut()
         {
             fields.insert("rotationSequence".to_owned(), json!(sequence));
+        }
+        if card.leaders_world_theo.as_ref().is_some_and(|grant| {
+            grant.used != Some(true) && grant.generation == card.entry_generation && grant.turn == self.state.turn
+        }) && card.neutralized
+            && card.neutralized_at_turn.is_some_and(|turn| turn < self.state.turn)
+            && !matches!(key, "rotation" | "activate-cost")
+            && let Some(fields) = value.as_object_mut()
+        {
+            fields.insert("theoNeutralizedAction".to_owned(), json!({
+                "turn": self.state.turn, "neutralizationSequence": card.neutralized_at_sequence,
+            }));
         }
         self.state.next_serial += 1;
         let action = record("a card action", value)?;
@@ -2947,10 +2866,9 @@ impl Engine {
 
     // ts: Engine.addNormalDamage, with the batch's protection bypass
     pub(super) fn add_attack_damage(&mut self, id: &str, amount: f64) -> EngineResult<()> {
-        guard(
-            self.context.effect_application.is_some(),
-            "addNormalDamage: during an effect",
-        )?;
+        if !self.effect_application_allows(id)? {
+            return Ok(());
+        }
         let card = self.attack_card(id)?;
         if super::blanking::unstuck_placeholder(Some(card)) || amount <= 0.0 || card.neutralized {
             return Ok(());

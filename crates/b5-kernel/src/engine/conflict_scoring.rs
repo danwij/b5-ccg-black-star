@@ -1241,36 +1241,12 @@ impl Engine {
 
     /// Record on each commitment whether its participant used its own Psi.
     fn record_own_psi_use(&mut self, id: &str) -> EngineResult<()> {
-        let sustained = self.state.instances.values().any(|source| {
-            source
-                .sustained_ability
-                .as_ref()
-                .is_some_and(|boost| truthy(boost.spec.target_half_psi))
-        });
+        let conflict = self.conflict(id)?;
         let mut used = Vec::new();
-        for (index, entry) in self.conflict(id)?.commitments.iter().enumerate() {
-            let Some(card) = self.state.instances.get(&entry.instance_id) else {
-                continue;
-            };
-            let value = match entry.used_own_psi {
-                Some(value) => value,
-                None => {
-                    // ts: Engine.participatedUsingPsi, without a Resolution Psi substitution
-                    let psi = entry.role != CommitmentRole::Leader
-                        && entry.source_ability == AbilityName::Psi;
-                    if !psi {
-                        guard(
-                            sustained
-                                || card.continuous.iter().any(|modifier| {
-                                    modifier.family.as_deref() == Some("elder-half-psi")
-                                }),
-                            "participatedUsingPsi: an elder or sustained Psi grant",
-                        )?;
-                    }
-                    psi
-                }
-            };
-            used.push((index, value));
+        for (index, entry) in conflict.commitments.iter().enumerate() {
+            if let Some(card) = self.state.instances.get(&entry.instance_id) {
+                used.push((index, self.participated_using_psi(card, entry, conflict)?));
+            }
         }
         let conflict = self.conflict_mut(id)?;
         for (index, value) in used {

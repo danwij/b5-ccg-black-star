@@ -1339,11 +1339,8 @@ impl Engine {
             if let Some(targets) = self.control_conflict_target_refs(&seat_id, card)? {
                 option.insert("targetRefs".to_owned(), json!(targets));
             }
-            if self
-                .behavior(card)?
-                .is_some_and(|b| b.id == "conflict.hate-crime")
-            {
-                return unsupported("hateCrimePreviews");
+            if let Some(quotes) = self.hate_crime_previews(&seat_id, Some(card), None)? {
+                option.insert("hateCrime".to_owned(), quotes);
             }
             options.push(Value::Object(option));
         }
@@ -1850,6 +1847,7 @@ impl Engine {
                     | "conversion-initiation-rotation"
                     | "replacement-discard-cost"
                     | "replacement-transfer"
+                    | "replacement-aftermaths"
                     | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
@@ -1981,6 +1979,11 @@ impl Engine {
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
+                    | "ongoing-lead"
+                    | "officer-exchange-lead"
+                    | "defensive-leadership"
+                    | "media-participation"
+                    | "mage-ready"
                     | "immediate-declaration-source"
                     | "settlement-reward"
                     | "contingency-action-target"
@@ -2583,7 +2586,7 @@ impl Engine {
             if pending.resume.get("mode").and_then(Value::as_str) == Some("activate") {
                 return self.finish_hobbs_payment(actor, &option, pending);
             }
-            return self.finish_variable_repair(actor, &option, pending);
+            return self.finish_variable_influence(actor, &option, pending);
         }
         if flow == Some("duel-return") {
             return self.answer_duel_return(actor, &option, pending);
@@ -2665,6 +2668,9 @@ impl Engine {
         if flow == Some("replacement-discard-cost") {
             return self.finish_replacement_discard(actor, pending, option_ids);
         }
+        if flow == Some("replacement-aftermaths") {
+            return self.finish_replacement_aftermaths(actor, pending, option_ids);
+        }
         if flow == Some("replacement-transfer") {
             return self.finish_replacement_transfer(actor, pending, option_ids);
         }
@@ -2709,6 +2715,18 @@ impl Engine {
         }
         if flow == Some("ongoing-lead") {
             return self.finish_ongoing_lead(actor, pending, &option);
+        }
+        if flow == Some("officer-exchange-lead") {
+            return self.finish_officer_exchange_lead(actor, pending, &option);
+        }
+        if flow == Some("defensive-leadership") {
+            return self.finish_defensive_leadership(actor, pending, &option);
+        }
+        if flow == Some("media-participation") {
+            return self.finish_media_permission(actor, pending, &option);
+        }
+        if flow == Some("mage-ready") {
+            return self.finish_mage_ready(actor, pending, &option);
         }
         if flow == Some("promotion-fleet-discount") {
             return self.finish_promotion_fleet(actor,pending,&option);

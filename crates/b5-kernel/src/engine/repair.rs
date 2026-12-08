@@ -6,7 +6,7 @@ use super::{
     helpers::{controlled, faction, literal, safe_integer},
 };
 use crate::model::{
-    CardInstance, CardType, ConflictStateStatus, EventBehavior, JsNumber, VariableInfluenceSpec, EnhancementBehaviorUnmarkedFleetServices, FactionState, MarkName,
+    CardInstance, CardType, JsNumber, EnhancementBehaviorUnmarkedFleetServices, FactionState, MarkName,
     MedicalServiceKind, PendingChoice, PhaseName, ZoneName, js,
 };
 use serde_json::{Value, json};
@@ -774,105 +774,18 @@ impl Engine {
     }
 
     /// The normal damage left under the card's repair cap this turn, if it has one.
-    fn repair_cap_remaining(&self, card: &CardInstance) -> EngineResult<Option<f64>> {
+    pub(super) fn repair_cap_remaining(&self, card: &CardInstance) -> EngineResult<Option<f64>> {
         let cap = self.host_repair_max_per_turn(card)?;
         let removed = card.normal_damage_removed_this_turn.unwrap_or(0) as f64;
         Ok((cap > 0.0).then(|| js::max(0.0, cap - removed)))
     }
 
     // ts: Engine.repairAmountOptions, the maximum
-    fn repair_maximum(&self, card: &CardInstance) -> EngineResult<f64> {
+    pub(super) fn repair_maximum(&self, card: &CardInstance) -> EngineResult<f64> {
         let damage = card.normal_damage as f64;
         Ok(self
             .repair_cap_remaining(card)?
             .map_or(damage, |remaining| js::min(remaining, damage)))
-    }
-
-    // ts: Engine.variableMax and variableEventDiscount, for event repair.
-    pub(super) fn event_repair_amounts(
-        &self,
-        actor: &str,
-        target: &CardInstance,
-        per_point: f64,
-    ) -> EngineResult<(i64, i64, f64)> {
-        let seat = faction(&self.state, actor)?;
-        let mut discount = if seat.gathering_discount_until_turn == Some(self.state.turn) {
-            4.0
-        } else {
-            0.0
-        };
-        if target.controller_seat == actor && self.in_play(target) && !self.host_text_blanked(target)? {
-            discount += self.behavior(target)?
-                .and_then(|behavior| behavior.character.as_ref()?.own_event_on_self_discount)
-                .map_or(0.0, |amount| amount.0);
-        }
-        let step = safe_integer(per_point, "a repair payment denomination")?;
-        if step <= 0 {
-            return Err(EngineError::Unsupported("event repair: an invalid payment denomination"));
-        }
-        let spendable = self.payment_development_spendable(seat, &self.final_payment_hooks(), None)?;
-        let maximum = js::min(spendable.floor() + discount, self.repair_maximum(target)? * per_point);
-        let count = safe_integer((maximum / per_point).floor(), "a repair payment count")?;
-        Ok((step, count, discount))
-    }
-
-    // ts: Engine.eventRecoveryChoices, without live conflict deltas.
-    pub(super) fn emergency_repair_quotes(
-        &self,
-        actor: &str,
-        source: &CardInstance,
-        event: &EventBehavior,
-        target_id: Option<&str>,
-    ) -> EngineResult<Option<Vec<Value>>> {
-        let Some(VariableInfluenceSpec::Repair(spec)) = event.variable_influence.as_ref() else {
-            return Ok(None);
-        };
-        if source.controller_seat != actor || source.zone != ZoneName::Hand || !event.ops.is_empty() {
-            return Ok(None);
-        }
-        let written = serde_json::to_value(event)
-            .map_err(|error| EngineError::Unrepresentable(format!("event repair behavior: {error}")))?;
-        if !written.as_object().is_some_and(|fields| fields.keys().all(|key| {
-            matches!(key.as_str(), "influenceCost" | "target" | "recordEffects" | "variableInfluence" | "ops")
-        })) {
-            return Ok(None);
-        }
-        let spendable = self.actor_spendable(actor)?;
-        let mut quotes = Vec::new();
-        for target in self.ordinary_event_targets(actor, source, event)? {
-            if target.face_down || target_id.is_some_and(|id| id != target.id) {
-                continue;
-            }
-            let (step, count, discount) = self.event_repair_amounts(actor, target, spec.per_point.0)?;
-            let maximum = if self.fleet_damage_removal_blocked(target)? {
-                0.0
-            } else {
-                js::min(self.repair_maximum(target)?, js::max(0.0, target.normal_damage as f64 - self.normal_damage_floor(target)?))
-            };
-            for index in 0..=count {
-                let payment = index.checked_mul(step)
-                    .ok_or(EngineError::Unsupported("event repair: payment overflow"))?;
-                let cost = js::max(0.0, payment as f64 - discount);
-                if cost > spendable {
-                    continue;
-                }
-                let removed = js::min(index as f64, maximum);
-                if removed > 0.0 && self.state.conflicts.iter().any(|conflict| {
-                    !conflict.face_down && !conflict.multi_side
-                        && conflict.status == ConflictStateStatus::Initiated
-                }) {
-                    return Err(EngineError::Unsupported("eventRecoveryChoices: live conflict deltas"));
-                }
-                quotes.push(json!({
-                    "sourceRef": source.id, "targetRef": target.id,
-                    "rotatesSource": false, "consumesSource": true, "paymentAmount": payment,
-                    "survivalThreatsAvoided": 0, "conflictGains": [],
-                    "normalRemoved": JsNumber(removed), "severeRemoved": 0,
-                    "unneutralizes": false, "influenceCost": JsNumber(cost),
-                }));
-            }
-        }
-        Ok((!quotes.is_empty()).then_some(quotes))
     }
 
     // ts: Engine.unmarkedFleetServices
@@ -1084,7 +997,7 @@ impl Engine {
         if let Some(error) = self.pay_development_influence(actor, cost)? {
             return Err(EngineError::Rejected(error));
         }
-        self.mark_rotated_for_cost(id)?;
+        self.mark_rotated(id)?;
         self.begin_card_action(id, "repair")?;
         let card = self.instance_mut(id)?;
         card.normal_damage -= amount;

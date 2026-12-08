@@ -1,32 +1,21 @@
 //! Action opportunity previews: what a seat's menu says a lead would change, measured on a
 //! redacted what-if copy of the match.
-//!
-//! The lead itself also lives here: the Action round's `lead` answer runs the same code on the
-//! match (milestone 19).
 
 use super::{
     abilities::StatAbility,
     Engine,
     attack_damage::Packet,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, at, at_mut, card_in_play, controlled, faction},
+    helpers::{active_factions, card_in_play, controlled, faction},
     participation::number,
 };
 use crate::model::{
-    AbilityName, ActionGrantKind, CardActionRecord, CardDefinition, CardInstance, CardType, Commitment,
-    ConflictState, ConflictStateStatus, ContinuityCardPolicy, MarkName, NativeCharacterActionKind,
-    OngoingCardPolicy, ParticipationEffectKind, PendingChoiceVisibility, PhaseName, ZoneName,
+    AbilityName, ActionGrantKind, CardDefinition, CardInstance, CardType, Commitment,
+    ConflictState, ConflictStateStatus, MarkName, NativeCharacterActionKind,
+    PendingChoiceVisibility, PhaseName, ZoneName,
 };
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
-
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
@@ -156,10 +145,10 @@ impl Engine {
                 let mut oppose_total = 0.0;
                 for (option, _) in options {
                     let id = option.get("id").and_then(Value::as_str)
-                        .ok_or(EngineError::Unsupported("controlMeasure: a participation option without an ID"))?;
+                        .ok_or(EngineError::Invariant("controlMeasure: a participation option without an ID"))?;
                     let mut parts = id.split(':');
                     let (Some(role), Some(reference)) = (parts.next(), parts.next()) else {
-                        return Err(EngineError::Unsupported("controlMeasure: a malformed participation option"));
+                        return Err(EngineError::Invariant("controlMeasure: a malformed participation option"));
                     };
                     let value = option.get("participationStrength").and_then(Value::as_f64).unwrap_or(0.0);
                     if id.starts_with("support:") {
@@ -294,7 +283,7 @@ impl Engine {
             };
             let preview = match fleet {
                 Some(fleet) => self.lead_opportunity_preview(actor, source, fleet, &context)?,
-                None => return unsupported("actionOpportunityPreview: a lead without a fleet"),
+                None => return Err(EngineError::Invariant("actionOpportunityPreview: a lead without a fleet")),
             };
             quotes.push((id.clone(), preview));
         }
@@ -361,15 +350,20 @@ impl Engine {
     fn measure_imperial_activation(
         &self, actor: &str, source: &CardInstance,
     ) -> EngineResult<Option<Value>> {
-        let mut world = self.planning_world(actor)?;
-        let knowledge = self.imperial_quote_deck_knowledge(actor, &world)?;
-        let before = world.opportunity_power()?;
-        let paid = faction(&world.state, actor)?.applied_influence - faction(&world.state, actor)?.temporary_influence;
-        let baseline = world.imperial_filtering_cards(actor, &[])?;
-        let quote = self.measure_imperial_filter(
-            &mut world, actor, &source.id, &knowledge, &before, paid, &baseline, None, std::slice::from_ref(&source.id),
-        )?;
-        Ok(Some(json!(quote.into_iter().collect::<Vec<_>>())))
+        let mut initial = self.planning_world(actor)?;
+        let mut world = initial.what_if_world(actor);
+        let knowledge = self.imperial_quote_deck_knowledge(actor, &initial)?;
+        let before = initial.opportunity_power()?;
+        let paid = initial.paid_influence(actor)?;
+        let baseline = initial.imperial_filtering_cards(actor, &[])?;
+        let mut quotes = Vec::new();
+        world.replacement_followup_branches(actor, 1, &mut |settled, _| {
+            self.measure_imperial_filter(
+                settled, actor, &source.id, &knowledge, &before, paid, &baseline, None, std::slice::from_ref(&source.id),
+                &mut quotes,
+            )
+        })?;
+        Ok(Some(json!(quotes)))
     }
 
     // ts: Engine.handFilteringPreviews, recruitment branch only.
@@ -417,13 +411,12 @@ impl Engine {
         for (sponsor, rotations) in payments.into_iter().take(8) {
             let mut world = initial.clone();
             world.planned(|world| world.finish_sponsor_phased(actor, &source.id, &sponsor, actor, true))?;
-            guard(world.state.pending.is_some() || !world.state.resume_stack.is_empty()
-                || !world.state.response_queue.is_empty(), "handFilteringPreviews: a sponsorship follow-up branch")?;
-            if let Some(quote) = self.measure_imperial_filter(
-                &mut world, actor, &source.id, &knowledge, &before, paid, &baseline, Some(&sponsor), &rotations,
-            )? {
-                results.push(quote);
-            }
+            world.replacement_followup_branches(actor, 1, &mut |settled, _| {
+                self.measure_imperial_filter(
+                    settled, actor, &source.id, &knowledge, &before, paid, &baseline, Some(&sponsor), &rotations,
+                    &mut results,
+                )
+            })?;
         }
         Ok(results)
     }
@@ -432,23 +425,36 @@ impl Engine {
     fn measure_imperial_filter(
         &self, world: &mut Self, actor: &str, source: &str,
         knowledge: &crate::model::DeckKnowledge, before: &[PowerRow], paid: i64,
-        baseline: &[Value], sponsor: Option<&str>, rotations: &[String],
-    ) -> EngineResult<Option<Value>> {
+        baseline: &[Value], sponsor: Option<&str>, rotations: &[String], out: &mut Vec<Value>,
+    ) -> EngineResult<()> {
         let card = world.instance(source)?;
         let behavior = world.behavior(card)?;
         let Some(ability) = behavior.as_deref().and_then(|behavior| super::action_options::activated_of(behavior)).cloned() else {
-            return Ok(None);
+            return Ok(());
         };
         if !world.shared_activation_available(actor, card, &ability)? {
-            return Ok(None);
+            return Ok(());
         }
         world.context.imperial_filtering_source = Some(source.to_owned());
         world.planned(|world| world.finish_activate(actor, source, None, &ability, None))?;
         if world.context.imperial_filtering_amounts != Some((2.0, 3.0)) {
-            return Ok(None);
+            return Ok(());
         }
-        guard(world.state.pending.is_some() || !world.state.resume_stack.is_empty()
-            || !world.state.response_queue.is_empty(), "handFilteringPreviews: a follow-up branch")?;
+        world.replacement_followup_branches(actor, 1, &mut |done, _| {
+            out.extend(self.imperial_filter_quote(
+                done, actor, source, knowledge, before, paid, baseline, sponsor, rotations,
+            )?);
+            Ok(())
+        })
+    }
+
+    /// The quote of one settled world, unless the deck's remaining cards are not known well enough.
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
+    fn imperial_filter_quote(
+        &self, world: &mut Self, actor: &str, source: &str,
+        knowledge: &crate::model::DeckKnowledge, before: &[PowerRow], paid: i64,
+        baseline: &[Value], sponsor: Option<&str>, rotations: &[String],
+    ) -> EngineResult<Option<Value>> {
         let unsafe_draw = knowledge.total_cards < 2;
         let remaining = knowledge.remaining.as_ref().filter(|entries|
             knowledge.composition_exact && entries.len() <= 64
@@ -775,24 +781,16 @@ impl Engine {
                 }
             }
         }
-        guard(
-            !pairs.is_empty()
-                && self
-                    .state
-                    .attack_context
-                    .as_ref()
-                    .is_some_and(|context| context.captain_protection.is_some()),
-            "attackDamageProposal: captain protection",
-        )?;
         let mut threats = Vec::new();
         for (key, attacker, target, amount, ability) in pairs {
+            let protection = self.captain_protection(target);
             let packet = Packet {
                 attack: true,
-                amount,
+                amount: if protection.is_some_and(|protection| protection.prevent) { 0.0 } else { amount },
                 ability: Some(ability),
                 force_half: false,
                 was_attacked: true,
-                redirected: false,
+                redirected: protection.is_some_and(|protection| protection.redirected),
                 ignore_resistance: false,
                 reduction: 0.0,
                 allocated_amount: None,
@@ -866,18 +864,11 @@ impl Engine {
         if let Some(pending) = world.state.pending.as_ref() {
             // The preview walks only a lead's own prompts; any other flow ends it.
             let flow = pending.flow().unwrap_or("");
-            guard(
-                matches!(
-                    flow,
-                    "activate-target"
-                        | "activate-led-fleet"
-                        | "signed-delta"
-                        | "tension-destination"
-                        | "activate-purge-mark"
-                ),
-                "actionOpportunityPreview: a lead prompt",
-            )?;
-            return Ok(None);
+            return match flow {
+                "activate-target" | "activate-led-fleet" | "signed-delta" | "tension-destination"
+                | "activate-purge-mark" => Err(EngineError::Invariant("a lead asked an activation's question")),
+                _ => Ok(None),
+            };
         }
         if !world.state.resume_stack.is_empty()
             || world.state.random_state != initial.state.random_state
@@ -932,16 +923,19 @@ impl Engine {
         if let Some(selected) = selected {
             targets.retain(|id| id == selected);
         }
-        guard(targets.len() > 16, "actionOpportunityPreview: too many led fleets")?;
+        // TypeScript gives no quote past its 16 plans.
+        if targets.len() > 16 {
+            return Ok(None);
+        }
         let implicit = selected.is_none() && targets.len() == 1;
         let mut plans = Vec::new();
         for fleet in targets {
             let before = initial.planning_card_view(initial.instance(&fleet)?)?;
             let mut world = initial.clone();
             world.planned(|world| world.finish_activate(actor, &source.id, Some(&fleet), ability, None))?;
-            guard(world.state.pending.is_some() || !world.state.response_queue.is_empty()
-                || !world.state.resume_stack.is_empty(), "actionOpportunityPreview: a led-fleet repair continuation")?;
-            if world.state.random_state != initial.state.random_state || !world.state.random_log.is_empty() {
+            // The repair has no question of its own, and any other ends TypeScript's quote.
+            if world.state.pending.is_some() || !world.state.resume_stack.is_empty()
+                || world.state.random_state != initial.state.random_state || !world.state.random_log.is_empty() {
                 return Ok(None);
             }
             let mut plan = Self::fleet_opportunity_plan(actor, &fleet, context, &world, before)?;
@@ -1739,188 +1733,14 @@ impl Engine {
             );
         }
         self.next_action_duties_guard(actor)?;
-        guard(
-            self.state
-                .participation_effects
-                .iter()
-                .flatten()
-                .any(|effect| {
-                    effect.kind == ParticipationEffectKind::BanAbility
-                        && effect.source_seat == actor
-                }),
-            "activateParticipationBans",
-        )?;
+        self.activate_participation_bans(actor)?;
         if self.action_option_banned(&option)? {
             return rejected("That canceled action cannot be repeated this turn.");
         }
         if self.bogged_down(actor) {
             return rejected("You can only pass for the rest of this turn (Bogged Down).");
         }
-        self.lead(actor, character, fleet, None)
-    }
-
-    // ts: Engine.lead's "ongoing-lead" answer
-    pub(crate) fn finish_ongoing_lead(
-        &mut self,
-        actor: &str,
-        pending: &crate::model::PendingChoice,
-        option: &str,
-    ) -> EngineResult<()> {
-        let part = |key: &str| pending.resume.get(key).and_then(Value::as_str);
-        let same = |id: Option<&str>, key: &str| {
-            id.and_then(|id| self.state.instances.get(id))
-                .filter(|card| {
-                    pending.resume.get(key).and_then(Value::as_i64) == Some(card.entry_generation)
-                })
-                .map(|card| card.id.clone())
-        };
-        let (Some(character), Some(fleet), "leadership" | "psi" | "diplomacy") = (
-            same(part("characterId"), "characterGeneration"),
-            same(part("fleetId"), "fleetGeneration"),
-            option,
-        ) else {
-            return rejected("That fleet leadership choice changed.");
-        };
-        self.lead(actor, &character, &fleet, Some(option))
-    }
-
-    // ts: Engine.lead and Engine.finishLead, for a plain Leadership lead of the actor's own fleet
-    pub(crate) fn lead(
-        &mut self,
-        actor: &str,
-        character_id: &str,
-        fleet_id: &str,
-        mut lead_ability: Option<&str>,
-    ) -> EngineResult<()> {
-        self.leadership_legal(actor, character_id, fleet_id)?;
-        let character = self
-            .state
-            .instances
-            .get(character_id)
-            .ok_or(EngineError::Invariant("lead: the leader"))?;
-        let fleet = self
-            .state
-            .instances
-            .get(fleet_id)
-            .ok_or(EngineError::Invariant("lead: the fleet"))?;
-        if self.mobilization_syria(fleet)? {
-            let definition = self.def(character)?;
-            let mut available = Vec::new();
-            for (id, ability) in [
-                ("leadership", AbilityName::Leadership),
-                ("psi", AbilityName::Psi),
-            ] {
-                if self.reader().current_ability(character, &definition, ability)? > 0.0 {
-                    available.push(id);
-                }
-            }
-            if lead_ability.is_none() && available.len() > 1 {
-                let partial = json!({
-                    "chooserSeat": actor,
-                    "kind": "list",
-                    "optional": false,
-                    "visibility": "public",
-                    "prompt": "Lead Syria Planum using Psi or Leadership?",
-                    "publicPrompt": format!("{} chooses a leadership ability.", self.name(actor)),
-                    "options": available
-                        .iter()
-                        .map(|id| json!({"id": id, "label": id}))
-                        .collect::<Vec<_>>(),
-                    "min": 1,
-                    "max": 1,
-                });
-                let resume = Map::from_iter([
-                    ("flow".to_owned(), json!("ongoing-lead")),
-                    ("characterId".to_owned(), json!(character_id)),
-                    ("fleetId".to_owned(), json!(fleet_id)),
-                    ("characterGeneration".to_owned(), json!(character.entry_generation)),
-                    ("fleetGeneration".to_owned(), json!(fleet.entry_generation)),
-                    ("alyt".to_owned(), json!(false)),
-                ]);
-                let choice = self.choice(partial, resume)?;
-                self.prompt(choice);
-                return Ok(());
-            }
-            lead_ability = lead_ability.or_else(|| available.first().copied());
-            if !lead_ability.is_some_and(|id| available.contains(&id)) {
-                return rejected("Choose positive Psi or Leadership.");
-            }
-        } else if lead_ability == Some("psi") {
-            return rejected("Only Syria Planum may use this Psi leadership permission.");
-        }
-        guard(
-            self.ongoing_diplomacy_leader(character, fleet)?,
-            "lead: a diplomacy leader",
-        )?;
-        let defensive = self
-            .active_host_enhancements(character)?
-            .iter()
-            .any(|effect| effect.defensive_leadership == Some(true));
-        guard(defensive, "finishLead: defensive leadership")?;
-        guard(
-            character.fast_transport.is_some(),
-            "finishLead: fast transport",
-        )?;
-        let fleet_generation = fleet.entry_generation;
-        self.rotate_leader(character_id, actor)?;
-        let serial = self.state.next_serial;
-        self.state.next_serial += 1;
-        let turn = self.state.turn;
-        let character = self
-            .state
-            .instances
-            .get_mut(character_id)
-            .ok_or(EngineError::Invariant("lead: the leader"))?;
-        if character.leader_of.as_deref().is_none_or(str::is_empty) {
-            character.leader_of = Some(fleet_id.to_owned());
-        } else {
-            character
-                .additional_leader_of
-                .get_or_insert_default()
-                .push(fleet_id.to_owned());
-        }
-        character.sustain_leadership = true;
-        let record: CardActionRecord = serde_json::from_value({
-            let mut record = json!({
-                "id": format!("card-action-{serial}"),
-                "sourceId": character.id,
-                "generation": character.entry_generation,
-                "turn": turn,
-                "key": "lead",
-                "canceled": false,
-                "preserved": false,
-                "leadingFleetId": fleet_id,
-                "leadingFleetGeneration": fleet_generation,
-            });
-            if let Some(ability) = lead_ability
-                && let Some(fields) = record.as_object_mut()
-            {
-                fields.insert("leadAbility".to_owned(), json!(ability));
-            }
-            if let Some(sequence) = character.rotation_sequence.filter(|_| character.rotated)
-                && let Some(fields) = record.as_object_mut()
-            {
-                fields.insert("rotationSequence".to_owned(), json!(sequence));
-            }
-            record
-        })
-        .map_err(|error| EngineError::Unrepresentable(format!("a lead action: {error}")))?;
-        guard(
-            character.leaders_world_theo.is_some(),
-            "beginCardAction: a Theo grant",
-        )?;
-        self.state
-            .source_actions
-            .get_or_insert_default()
-            .push(record);
-        for index in 0..self.state.conflicts.len() {
-            let conflict = at(&self.state.conflicts, index, "finishLead: a conflict")?;
-            if committed_to(conflict, fleet_id) {
-                self.add_leader(actor, character_id, fleet_id, index, lead_ability)?;
-            }
-        }
-        self.note_chance(actor, true)?;
-        self.after_action(actor, true)
+        self.lead(actor, character, fleet, false, None)
     }
 
     /// A lead from the Action round. `ready` first readies the leader and the fleet; `commit` also
@@ -1971,286 +1791,8 @@ impl Engine {
                 .commitments
                 .push(commitment);
         }
-        self.lead(actor, character_id, fleet_id, None)
+        self.lead(actor, character_id, fleet_id, false, None)
     }
-
-    // ts: Engine.assertLeadershipLegal, for a fleet of the actor's own
-    pub(super) fn leadership_legal(
-        &self,
-        actor: &str,
-        character_id: &str,
-        fleet_id: &str,
-    ) -> EngineResult<()> {
-        let (Some(character), Some(fleet)) = (
-            self.state.instances.get(character_id),
-            self.state.instances.get(fleet_id),
-        ) else {
-            return rejected("Leadership needs your character and fleet.");
-        };
-        guard(
-            fleet.controller_seat != actor,
-            "assertLeadershipLegal: another seat's fleet",
-        )?;
-        // `characterActionAuthority`: a foreign action's grant is not translated.
-        guard(
-            self.foreign_seat_frame(),
-            "characterActionAuthority: a foreign action",
-        )?;
-        let unstuck = character
-            .unstuck_in_time
-            .as_ref()
-            .is_some_and(|entry| entry.generation == character.entry_generation)
-            && matches!(character.zone, ZoneName::Support | ZoneName::InnerCircle);
-        if unstuck || character.controller_seat != actor {
-            return rejected("Leadership needs your character and fleet.");
-        }
-        let fleet_type = self.def(fleet)?.primary_type == CardType::Fleet;
-        if !self.in_play(character)
-            || self.def(character)?.primary_type != CardType::Character
-            || !self.in_play(fleet)
-            || !(fleet_type || self.mobilization_syria(fleet)?)
-            || fleet.neutralized
-            || !self.fleet_leader_admission_allowed(character, fleet)?
-        {
-            return rejected(
-                "A character with Leadership must lead an unneutralized fleet in play.",
-            );
-        }
-        if self.character_action_rotated(character)?
-            || character.neutralized
-            || character.neutralized_at_turn == Some(self.state.turn)
-        {
-            guard(
-                character.fast_transport.is_some(),
-                "assertLeadershipLegal: fast transport",
-            )?;
-            return rejected("That character cannot lead.");
-        }
-        if !self.fleet_leader_allowed(character, fleet)? {
-            return rejected("That character may not lead this fleet.");
-        }
-        if self.host_cannot_lead_fleets(character)? {
-            return rejected("That character cannot lead fleets.");
-        }
-        for card in self.state.instances.values() {
-            let restricts = !card.neutralized
-                && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
-                && card
-                    .attached_to
-                    .as_deref()
-                    .and_then(|id| self.state.instances.get(id))
-                    .is_some_and(|host| host.controller_seat == character.controller_seat)
-                && self.behavior(card)?.is_some_and(|b| {
-                    b.aftermath.as_ref().is_some_and(|a| {
-                        a.host_faction_lead_requires_highest_ready_leadership == Some(true)
-                    })
-                });
-            guard(restricts, "chainOfCommandBlocksLead")?;
-        }
-        if !self.fleet_has_leader_space(fleet, character)? {
-            return rejected("That fleet has no room for another leader.");
-        }
-        let committed: Vec<&ConflictState> = self
-            .state
-            .conflicts
-            .iter()
-            .filter(|conflict| committed_to(conflict, fleet_id))
-            .collect();
-        if !committed.is_empty() {
-            self.committed_lead_guard()?;
-        }
-        let seat = faction(&self.state, actor)?;
-        if self.host_rotate_influence_cost(character)? > self.payment_spendable(seat)? {
-            return rejected("The leader cannot afford its participation costs.");
-        }
-        let entry_banned = self
-            .state
-            .participation_effects
-            .iter()
-            .flatten()
-            .any(|effect| effect.turn == self.state.turn && effect.kind == ParticipationEffectKind::GlobalEntryBan
-                && !super::participation::sourceless_entry_ban(effect));
-        for conflict in committed {
-            guard(entry_banned, "assertLeadershipLegal: a global entry ban")?;
-            if self.council_entry_banned() || !self.participation_text_allows(character, conflict, true)? {
-                return rejected("That character cannot participate in the fleet's conflict.");
-            }
-        }
-        Ok(())
-    }
-
-    /// What a lead into a conflict could meet beyond joining it: the Irrelevant fee, Master
-    /// Manipulation and Media permission prompts.
-    fn committed_lead_guard(&self) -> EngineResult<()> {
-        guard(
-            !self
-                .continuity_sources(ContinuityCardPolicy::MasterManipulation, false)?
-                .is_empty(),
-            "ensureMasterPermission",
-        )?;
-        for source in self.state.instances.values() {
-            if !self.in_play(source) {
-                continue;
-            }
-            let irrelevant = self.state.vorlon_influence > 0
-                && self.ongoing_kind(source)? == Some(OngoingCardPolicy::Irrelevant);
-            guard(irrelevant, "ongoingIrrelevantFee")?;
-            let media = self.behavior(source)?.is_some_and(|b| {
-                b.enhancement.as_ref().is_some_and(|e| {
-                    serde_json::to_value(&e.sponsorship_discount).is_ok_and(|value| {
-                        value.get("mediaParticipationPermission") == Some(&Value::Bool(true))
-                    })
-                })
-            });
-            guard(media, "requestMediaPermission")?;
-        }
-        Ok(())
-    }
-
-    // ts: Engine.finishLead's commitment and its participation entry
-    fn add_leader(
-        &mut self,
-        actor: &str,
-        character_id: &str,
-        fleet_id: &str,
-        index: usize,
-        lead_ability: Option<&str>,
-    ) -> EngineResult<()> {
-        let generation = self
-            .state
-            .instances
-            .get(character_id)
-            .ok_or(EngineError::Invariant("lead: the leader"))?
-            .entry_generation;
-        let commitment: Commitment = serde_json::from_value(json!({
-            "instanceId": character_id,
-            "seatId": actor,
-            "sideSeat": actor,
-            "role": "leader",
-            "leadingFleetId": fleet_id,
-            "entryGeneration": generation,
-            "sourceAbility": lead_ability.unwrap_or("leadership"),
-            "asAbility": "leadership",
-        }))
-        .map_err(|error| EngineError::Unrepresentable(format!("a leader commitment: {error}")))?;
-        at_mut(&mut self.state.conflicts, index, "finishLead: a conflict")?
-            .commitments
-            .push(commitment);
-        self.apply_participation_entry(index, character_id, true, None)
-    }
-
-    // ts: Engine.rotateCard and Engine.markRotated, for a leader's cost rotation
-    fn rotate_leader(&mut self, character_id: &str, actor: &str) -> EngineResult<()> {
-        let card = self
-            .state
-            .instances
-            .get(character_id)
-            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
-        guard(
-            self.context.effect_application.is_some(),
-            "rotateCard: during an effect",
-        )?;
-        // A prepaid rotation needs a foreign action, which a planning world does not hold.
-        if card.rotated {
-            return Ok(());
-        }
-        if !self.can_rotate_card_for_cost(card)? {
-            return rejected("That card cannot rotate for this action.");
-        }
-        guard(card.controller_seat != actor, "rotateCard: another seat")?;
-        guard(
-            self.host_rotate_influence_cost(card)? > 0.0,
-            "rotateCard: a rotation cost",
-        )?;
-        guard(
-            self.state.monitored_fulfillment.is_some(),
-            "markRotated: a monitored fulfillment",
-        )?;
-        guard(
-            self.state.phase == PhaseName::Draw,
-            "markRotated: the Draw round",
-        )?;
-        let definition = self.def(card)?;
-        let character = card.converted_card_type.map_or(
-            definition.primary_type == CardType::Character,
-            |converted| serde_json::to_value(converted).is_ok_and(|value| value == "character"),
-        );
-        guard(!character, "markRotated: a leader that is not a character")?;
-        if self.is_techno_mage(card)? {
-            for source in controlled(&self.state.instances, &card.controller_seat) {
-                let readies = self.in_play(source)
-                    && !self.host_text_blanked(source)?
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.character
-                            .as_ref()
-                            .is_some_and(|c| c.ready_mage_after_action == Some(true))
-                    });
-                guard(readies, "markRotated: a Techno-mage ready offer")?;
-            }
-        }
-        for attached in self.state.instances.values() {
-            let hurts = attached.attached_to.as_deref() == Some(character_id)
-                && !attached.neutralized
-                && self.in_play(attached)
-                && self.behavior(attached)?.is_some_and(|b| {
-                    b.aftermath
-                        .as_ref()
-                        .and_then(|a| a.host_damage_when_rotated)
-                        .is_some()
-                });
-            guard(hurts, "applyHostDamageWhenRotated")?;
-        }
-        guard(
-            self.behavior(card)?.is_some_and(|b| {
-                b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.gain_influence_when_rotated.is_some())
-            }),
-            "rotateCard: influence for a rotation",
-        )?;
-        let sequence = self.state.next_serial;
-        self.state.next_serial += 1;
-        let turn = self.state.turn;
-        let generation = card.entry_generation;
-        let card = self
-            .state
-            .instances
-            .get_mut(character_id)
-            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
-        card.rotated = true;
-        card.rotation_sequence = Some(sequence);
-        let mut rotations = self
-            .state
-            .native_character_rotations
-            .take()
-            .unwrap_or_default();
-        rotations.retain(|rotation| {
-            serde_json::to_value(rotation)
-                .ok()
-                .and_then(|value| value.get("turn").and_then(Value::as_i64))
-                .is_some_and(|at| at >= turn - 1)
-        });
-        rotations.push(
-            serde_json::from_value(json!({
-                "id": character_id,
-                "generation": generation,
-                "turn": turn,
-                "sequence": sequence,
-            }))
-            .map_err(|error| EngineError::Unrepresentable(format!("a rotation: {error}")))?,
-        );
-        self.state.native_character_rotations = Some(rotations);
-        self.apply_doom_rotation_damage(character_id)?;
-        Ok(())
-    }
-}
-
-fn committed_to(conflict: &ConflictState, fleet_id: &str) -> bool {
-    conflict.status == ConflictStateStatus::Initiated
-        && conflict
-            .commitments
-            .iter()
-            .any(|entry| entry.instance_id == fleet_id)
 }
 
 // ts: Engine.planningControlDelta

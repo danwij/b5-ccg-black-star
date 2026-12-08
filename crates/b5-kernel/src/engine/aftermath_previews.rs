@@ -384,11 +384,6 @@ impl Engine {
         {
             return Ok(None);
         }
-        // shortcut: a selected target's quote comes back empty where TypeScript has one
-        // (heuristic-elder-aftermaths, "keeps all native target options"); find why before lifting.
-        if selected.is_some() {
-            return Err(EngineError::Unsupported("elderDevelopmentPreviews: a selected target"));
-        }
         let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_ref()) else {
             return Ok(None);
         };

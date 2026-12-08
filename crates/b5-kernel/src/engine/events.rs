@@ -3434,7 +3434,7 @@ impl Engine {
     // ts: Engine.ongoingIrrelevantFee
     /// The extra influence a character pays to take part in a conflict while an Irrelevant source
     /// stands for the conflict's initiator and the character is not strong enough to ignore it.
-    fn ongoing_irrelevant_fee(
+    pub(super) fn ongoing_irrelevant_fee(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,

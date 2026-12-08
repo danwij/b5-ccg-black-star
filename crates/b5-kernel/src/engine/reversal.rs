@@ -132,7 +132,7 @@ impl Engine {
         clippy::wildcard_enum_match_arm,
         reason = "every other kind leaves the preview incomplete"
     )]
-    fn reversal_operation_preview(&self, ids: &[String]) -> EngineResult<(Vec<Value>, bool)> {
+    pub(super) fn reversal_operation_preview(&self, ids: &[String]) -> EngineResult<(Vec<Value>, bool)> {
         let mut effects = Vec::new();
         let mut fully = true;
         for op in ids.iter().filter_map(|id| self.operation(id)) {

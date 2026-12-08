@@ -9,6 +9,7 @@ use crate::model::EntryPolicyEventKind;
 use super::helpers::action_active;
 use super::{
     payments::restricted_restored,
+    recovery_quotes::variable_step,
     play_negation::Declaration,
     Engine,
     error::{EngineError, EngineResult},
@@ -609,7 +610,6 @@ impl Engine {
         if conflicts.len() == 1 {
             return self.finish_play(actor, card_id, Some(&first));
         }
-        self.play_target_previews_guard(card_id)?;
         let mut options = Vec::with_capacity(conflicts.len());
         for id in &conflicts {
             let conflict = self
@@ -777,7 +777,6 @@ impl Engine {
         if targets.len() == 1 && !self.ongoing_event_protected(actor, self.instance(&first)?)? {
             return self.finish_play(actor, card_id, Some(&first));
         }
-        self.play_target_previews_guard(card_id)?;
         let card = self.instance(card_id)?;
         let mut options = Vec::with_capacity(targets.len());
         let mut generations = Map::new();
@@ -801,8 +800,7 @@ impl Engine {
             {
                 fields.insert("contextualControl".to_owned(), json!(quotes));
             }
-            if self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.emergency-repairs")
-                && let Some(quotes) = self.emergency_repair_quotes(actor, card, event, Some(id))?
+            if let Some(quotes) = self.event_recovery_choices(actor, card, event, Some(id))?
                 && let Some(fields) = option.as_object_mut() {
                     fields.insert("recoveryChoices".to_owned(), Value::Array(quotes));
                 }
@@ -906,26 +904,6 @@ impl Engine {
         }
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
-        Ok(())
-    }
-
-    /// The previews a target prompt attaches to its options. Each is empty unless the event is
-    /// one of those it describes, and none is translated.
-    fn play_target_previews_guard(&self, card_id: &str) -> EngineResult<()> {
-        let card = self.instance(card_id)?;
-        let Some(behavior) = self.behavior(card)? else {
-            return Ok(());
-        };
-        // The target options' contextualControl is readyActionControlPreviews, attached by the
-        // prompts; Pain, Gestalt and the Drakh Entire leave it undefined here.
-        let Some(event) = behavior.event.as_ref() else {
-            return Ok(());
-        };
-        guard(
-            event.variable_influence.is_some()
-                && !matches!(behavior.id.as_str(), "event.emergency-repairs" | "event.uncertain-futures"),
-            "eventRecoveryChoices",
-        )?;
         Ok(())
     }
 
@@ -1570,9 +1548,7 @@ impl Engine {
             }
             None => None,
         };
-        if full.as_ref().is_some_and(|behavior| behavior.id == "event.emergency-repairs")
-            && matches!(event.variable_influence.as_ref(), Some(VariableInfluenceSpec::Repair(_)))
-        {
+        if event.variable_influence.is_some() {
             let definition = self.def(self.instance(card_id)?)?.into_owned();
             self.instance_mut(card_id)?.event_definition_snapshot = Some(Box::new(definition));
         }
@@ -1594,56 +1570,23 @@ impl Engine {
             effect_text += paid;
             influence += paid;
         }
-        if full.as_ref().is_some_and(|behavior| behavior.id == "event.emergency-repairs")
-            && let Some(VariableInfluenceSpec::Repair(spec)) = event.variable_influence.as_ref()
-        {
-            let Some(target) = target_id.and_then(|id| self.state.instances.get(id)).filter(|target| {
-                target.controller_seat == actor && !target.neutralized && self.in_play(target)
-            }) else {
+        if let Some(spec) = event.variable_influence.as_ref() {
+            let target = target_id.and_then(|id| self.state.instances.get(id));
+            let legal = match target {
+                Some(target) => self.variable_target_legal(actor, spec, target)?,
+                None => false,
+            };
+            let Some(target) = target.filter(|_| legal) else {
                 return rejected("Choose a legal target.");
             };
-            if self.def(target)?.primary_type != CardType::Fleet || self.fleet_repair_blocked(target)? {
-                return rejected("Choose a legal target.");
-            }
-            let (step, count, discount) = self.event_repair_amounts(actor, target, spec.per_point.0)?;
+            let discount = self.variable_event_discount(actor, target)?;
+            let (maximum, step) = (self.variable_max(actor, spec, target, discount)?, variable_step(spec));
             let Some(amount) = variable else {
-                let source = (*card).clone();
-                let target = (*target).clone();
-                self.prompt_variable_repair(actor, &source, &target, event, step, count, discount)?;
+                let (source, target) = (card.clone(), target.clone());
+                self.prompt_variable_influence(actor, &source, &target, event, (step, maximum, discount))?;
                 return Ok(None);
             };
-            if amount < 0.0 || amount % step as f64 != 0.0 || amount / step as f64 > count as f64 {
-                return rejected("That influence amount cannot be applied.");
-            }
-            effect_text = js::max(0.0, amount - discount);
-            influence += effect_text;
-        }
-        if full.as_ref().is_some_and(|behavior| behavior.id == "event.uncertain-futures")
-            && matches!(event.variable_influence.as_ref(), Some(VariableInfluenceSpec::DiscardHand(spec))
-                if spec.card_type == crate::model::VariableInfluenceSpecDiscardHandCardType::Aftermath
-                    && spec.per_point.0 == 4.0)
-        {
-            let Some(target) = target_id.and_then(|id| self.state.instances.get(id)) else {
-                return rejected("Choose a legal target.");
-            };
-            if !self.in_play(target) || !active_factions(&self.state).any(|seat|
-                seat.ambassador_instance_id.as_deref() == Some(target.id.as_str()))
-            {
-                return rejected("Choose a legal target.");
-            }
-            let seat = faction(&self.state, actor)?;
-            let mut discount = if seat.gathering_discount_until_turn == Some(self.state.turn) { 4.0 } else { 0.0 };
-            if target.controller_seat == actor && !self.host_text_blanked(target)? {
-                discount += self.behavior(target)?.and_then(|behavior|
-                    behavior.character.as_ref()?.own_event_on_self_discount).map_or(0.0, |amount| amount.0);
-            }
-            let count = whole((self.payment_spendable(seat)?.floor() + discount).floor(), "a variable payment count")?;
-            let Some(amount) = variable else {
-                let (source, target) = ((*card).clone(), (*target).clone());
-                self.prompt_variable_repair(actor, &source, &target, event, 1, count, discount)?;
-                return Ok(None);
-            };
-            if amount < 0.0 || amount.fract() != 0.0 || amount > count as f64 {
+            if amount.fract() != 0.0 || amount < 0.0 || amount % step != 0.0 || amount > maximum {
                 return rejected("That influence amount cannot be applied.");
             }
             effect_text = js::max(0.0, amount - discount);
@@ -1657,38 +1600,37 @@ impl Engine {
         }))
     }
 
-    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
-    fn prompt_variable_repair(
+    // ts: Engine.promptVariableInfluence, for an event
+    fn prompt_variable_influence(
         &mut self,
         actor: &str,
         source: &CardInstance,
         target: &CardInstance,
         event: &EventBehavior,
-        step: i64,
-        count: i64,
-        discount: f64,
+        (step, maximum, discount): (f64, f64, f64),
     ) -> EngineResult<()> {
         let resume = json!({
             "flow": "variable-influence", "mode": "event",
             "instanceId": source.id, "sourceGeneration": source.entry_generation,
             "targetId": target.id, "targetGeneration": target.entry_generation,
         });
-        let quotes = self.emergency_repair_quotes(actor, source, event, Some(&target.id))?;
+        let quotes = self.event_recovery_choices(actor, source, event, Some(&target.id))?;
+        let count = whole((maximum / step).floor(), "a variable payment count")?;
         let mut options = Vec::new();
         for index in 0..=count {
-            let amount = index.checked_mul(step)
-                .ok_or(EngineError::Unsupported("event repair: payment overflow"))?;
-            let price = js::number_to_string(js::max(0.0, amount as f64 - discount));
+            let paid = index as f64 * step;
+            let amount = js::number_to_string(paid);
+            let price = js::number_to_string(js::max(0.0, paid - discount));
             let label = if discount != 0.0 {
                 format!("Apply {price} influence (effect cost {amount})")
             } else {
                 format!("Apply {price} influence")
             };
-            let mut option = json!({"id": amount.to_string(), "label": label});
+            let mut option = json!({"id": amount, "label": label});
             if let Some(quotes) = quotes.as_ref()
                 && let Some(fields) = option.as_object_mut() {
                     fields.insert("recoveryChoices".to_owned(), Value::Array(quotes.iter()
-                    .filter(|quote| quote["paymentAmount"].as_i64() == Some(amount))
+                    .filter(|quote| quote.get("paymentAmount").and_then(Value::as_f64) == Some(paid))
                     .cloned()
                     .collect()));
                 }
@@ -1705,7 +1647,7 @@ impl Engine {
         Ok(())
     }
 
-    pub(super) fn finish_variable_repair(
+    pub(super) fn finish_variable_influence(
         &mut self,
         actor: &str,
         option: &str,
@@ -1724,10 +1666,6 @@ impl Engine {
         ) else {
             return rejected("That payment's source or target has left play.");
         };
-        if !self.behavior(source)?.is_some_and(|behavior|
-            matches!(behavior.id.as_str(), "event.emergency-repairs" | "event.uncertain-futures")) {
-            return Err(EngineError::Unsupported("variable-influence event"));
-        }
         let Ok(amount) = option.parse::<f64>() else {
             return rejected("Choose an influence amount.");
         };
@@ -2179,7 +2117,7 @@ impl Engine {
     }
 
     // ts: Engine.variableTargetLegal
-    fn variable_target_legal(
+    pub(super) fn variable_target_legal(
         &self,
         actor: &str,
         spec: &VariableInfluenceSpec,
@@ -3520,26 +3458,7 @@ impl Engine {
         let marks_required = self.play_marks_required(card, event)?;
         // Qualification is fixed before any cost is paid.
         let trade = self.ability_trade_characters(actor, event)?;
-        let repair = match event.variable_influence.as_ref() {
-            Some(VariableInfluenceSpec::Repair(spec))
-                if full.as_ref().is_some_and(|behavior| behavior.id == "event.emergency-repairs")
-                    && event.ops.is_empty() =>
-            {
-                let amount = choices.variable_amount
-                    .ok_or(EngineError::Invariant("Emergency Repairs: no selected amount"))?;
-                let repaired = whole((amount / spec.per_point.0).floor(), "a repair quantity")?;
-                Some(literal::<EffectOp>(json!({
-                    "op": "removeDamage", "kind": "normal", "amount": repaired, "repair": true
-                }))?)
-            }
-            Some(VariableInfluenceSpec::DiscardHand(spec))
-                if full.as_ref().is_some_and(|behavior| behavior.id == "event.uncertain-futures")
-                    && event.ops.is_empty()
-                    && spec.card_type == crate::model::VariableInfluenceSpecDiscardHandCardType::Aftermath
-                    && spec.per_point.0 == 4.0 => None,
-            Some(_) => return Err(EngineError::Unsupported("promptVariableInfluence")),
-            None => None,
-        };
+        let repair = matches!(event.variable_influence, Some(VariableInfluenceSpec::Repair(_)));
         let draft = EventApplicationContext {
             amount: whole(influence, "an event cost")?,
             effect_text_paid: Some(whole(effect_text, "an effect cost")?),
@@ -3648,12 +3567,12 @@ impl Engine {
             .as_ref()
             .filter(|quote| quote.active)
             .map_or(0.0, |quote| quote.amount.0);
-        let restricted_before = if repair.is_some() {
+        let restricted_before = if repair {
             seat.restricted_restorations.clone()
         } else {
             None
         };
-        let restricted_for_effect = if repair.is_some() {
+        let restricted_for_effect = if repair {
             js::min(effect_text, restricted_restored(seat))
         } else {
             0.0
@@ -3672,7 +3591,7 @@ impl Engine {
             self.pay_business_discards(actor, card_id)?;
         }
         let receipts_before = self.state.payment_receipts.as_ref().map_or(0, Vec::len);
-        let payment_error = if repair.is_some() {
+        let payment_error = if repair {
             match self.pay_activation_influence(actor, influence - effect_text)? {
                 Some(error) => Some(error),
                 None => self.pay_development_influence(actor, effect_text)?,
@@ -3844,7 +3763,6 @@ impl Engine {
                 receipts_before,
             },
             (strength.as_ref(), choices),
-            repair,
             &trade,
         )
         .and_then(|()| {
@@ -4389,7 +4307,6 @@ impl Engine {
         targets: &[String],
         payment: EffectPayment,
         (strength, choices): (Option<&StrengthChoice>, &PlayChoices),
-        repair: Option<EffectOp>,
         trade: &[(String, bool)],
     ) -> EngineResult<()> {
         if (event.conflict_modifier == Some(crate::model::ConflictModifierKind::Demons)
@@ -4557,16 +4474,16 @@ impl Engine {
             let rotation = choices.rotation_cost_id.as_deref();
             self.apply_chosen_influence(actor, card_id, mode, paid, targets, rotation)?;
         }
-        if let Some(repair) = repair {
-            return self.apply_ops(actor, card_id, &[repair], targets);
-        }
-        if let Some(VariableInfluenceSpec::DiscardHand(spec)) = event.variable_influence.as_ref() {
-            let amount = variable.ok_or(EngineError::Invariant("Uncertain Futures: no selected amount"))?;
-            let discard = literal::<EffectOp>(json!({
-                "op":"discardHandTypeOrShow","cardType":"aftermath",
-                "amount":whole((amount / spec.per_point.0).floor(), "a typed hand discard quantity")?
-            }))?;
-            return self.apply_ops(actor, card_id, &[discard], targets);
+        if let Some(spec) = event.variable_influence.as_ref() {
+            let paid = variable.ok_or(EngineError::Invariant("a variable event without its amount"))?;
+            // A faction target is a seat, and only a character's ability is read.
+            let target = match targets.first().and_then(|id| self.state.instances.get(id)) {
+                Some(target) => target,
+                None => self.instance(card_id)?,
+            };
+            let mut ops = event.ops.clone();
+            ops.push(self.variable_influence_op(spec, target, paid)?);
+            return self.apply_ops(actor, card_id, &ops, targets);
         }
         if choices.signed_amount.is_none() && choices.participant_role.is_none() {
             return self.apply_ops(actor, card_id, &event.ops, targets);

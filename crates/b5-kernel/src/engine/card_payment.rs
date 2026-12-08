@@ -64,40 +64,69 @@ impl Engine {
         }
     }
 
-    // ts: Engine.rotateCard and Engine.markRotated, for a cost paid by the card's controller
+    // ts: Engine.rotateCard, for a cost
     pub(crate) fn rotate_for_cost(&mut self, id: &str, actor: &str) -> EngineResult<()> {
         self.rotate_by_controller(id, actor, RotationPurpose::Cost)
     }
 
-    // ts: Engine.rotateCard and Engine.markRotated, by the card's controller
+    // ts: Engine.rotateCard, without a conflict
     pub(crate) fn rotate_by_controller(&mut self, id: &str, actor: &str, purpose: RotationPurpose) -> EngineResult<()> {
-        let card = self
-            .state
-            .instances
-            .get(id)
-            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
-        guard(
-            self.context.effect_application.is_some(),
-            "rotateCard: during an effect",
-        )?;
-        guard(
-            card.controller_seat != actor,
-            "rotateCard: another seat's card",
-        )?;
-        if card.rotated {
-            // A prepaid rotation needs a foreign action.
-            guard(
-                !self.foreign_character_frames().is_empty(),
-                "rotateCard: a prepaid rotation",
-            )?;
+        self.rotate_card(id, actor, |engine, card| engine.can_rotate_card(card, actor, purpose))
+    }
+
+    // ts: Engine.rotateCard, as an effect once `canRotateCard` has allowed it
+    pub(crate) fn rotate_location_for_effect(
+        &mut self,
+        id: &str,
+        actor: &str,
+    ) -> EngineResult<()> {
+        self.rotate_card(id, actor, |_, _| Ok(true))
+    }
+
+    // ts: Engine.rotateCard, without its fleet hazards
+    /// `allowed` is `canRotateCard` for the rotation's purpose and conflict.
+    pub(super) fn rotate_card(
+        &mut self,
+        id: &str,
+        actor: &str,
+        allowed: impl FnOnce(&Self, &CardInstance) -> EngineResult<bool>,
+    ) -> EngineResult<()> {
+        if !self.effect_application_allows(id)? {
             return Ok(());
         }
-        let allowed = match purpose {
-            RotationPurpose::Effect => self.can_rotate_card_for_effect(card)?,
-            RotationPurpose::Cost => self.can_rotate_card_for_cost(card)?,
-            RotationPurpose::Repair => return Err(EngineError::Invariant("rotateCard: a repair by its own path")),
-        };
-        if !allowed {
+        let card = self.instance(id)?;
+        if card.rotated {
+            let mut prepaid = None;
+            for frame in self.foreign_character_frames() {
+                if frame.target_id == card.id
+                    && frame.target_generation == card.entry_generation
+                    && frame.action_faction == actor
+                    && frame.rotation_prepaid
+                    && frame.rotation_consumed != Some(true)
+                    && frame.rotation_sequence == card.rotation_sequence
+                    && self.foreign_character_grant_valid(frame)?
+                {
+                    prepaid = Some(frame.id.clone());
+                    break;
+                }
+            }
+            let Some(prepaid) = prepaid else {
+                return Ok(());
+            };
+            if !allowed(self, card)? {
+                return rejected("That prepaid rotation no longer permits this action.");
+            }
+            let mut frame = self.state.foreign_character_action.as_mut();
+            while let Some(current) = frame {
+                if current.id == prepaid {
+                    current.rotation_consumed = Some(true);
+                    break;
+                }
+                frame = current.parent.as_deref_mut();
+            }
+            return Ok(());
+        }
+        if !allowed(self, card)? {
             return rejected("That card cannot rotate for this action.");
         }
         let cost = self.host_rotate_influence_cost(card)?;
@@ -109,110 +138,104 @@ impl Engine {
         self.mark_rotated_for_cost(id)
     }
 
-    // ts: Engine.rotateCard and Engine.markRotated, for a First One location rotated as an
-    // effect, once `canRotateCard` has allowed it
-    pub(crate) fn rotate_location_for_effect(
+    // ts: Engine.rotateCard, to attack in or join a conflict
+    pub(super) fn rotate_into_conflict(
         &mut self,
         id: &str,
         actor: &str,
+        conflict: Option<&crate::model::ConflictState>,
+        allowed: impl FnOnce(&Self, &CardInstance) -> EngineResult<bool>,
     ) -> EngineResult<()> {
-        guard(
-            self.context.effect_application.is_some(),
-            "rotateCard: during an effect",
-        )?;
-        let card = self
-            .state
-            .instances
-            .get(id)
-            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
-        let cost = self.host_rotate_influence_cost(card)?;
-        if cost > 0.0
-            && let Some(error) = self.pay_influence(actor, cost)?
+        let ready = !self.instance(id)?.rotated;
+        self.rotate_card(id, actor, allowed)?;
+        let card = self.instance(id)?;
+        if ready
+            && card.rotated
+            && self.def(card)?.primary_type == CardType::Fleet
+            && let Some(conflict) = conflict
         {
-            return rejected(error);
+            return self.apply_fleet_entry_hazards(conflict, id);
         }
-        self.mark_rotated_for_cost(id)
+        Ok(())
     }
 
-    // ts: Engine.markRotated, with the rest of Engine.rotateCard
+    // ts: Engine.rotateCard, once the rotation is allowed and paid
     pub(crate) fn mark_rotated_for_cost(&mut self, id: &str) -> EngineResult<()> {
-        let card = self
+        self.mark_rotated(id)?;
+        let card = self.instance(id)?;
+        let (generation, controller) = (card.entry_generation, card.controller_seat.clone());
+        let fulfilled = self
             .state
-            .instances
-            .get(id)
-            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
+            .monitored_fulfillment
+            .as_ref()
+            .and_then(|fulfillment| fulfillment.entry.as_ref())
+            .is_some_and(|entry| entry.id == id && entry.generation == generation);
+        if fulfilled {
+            self.queue_monitored_psi(id)?;
+            self.state.monitored_fulfillment = None;
+        }
         guard(
-            self.state.monitored_fulfillment.is_some(),
-            "markRotated: a monitored fulfillment",
-        )?;
-        guard(
-            self.state.tactical_attack.is_some(),
+            self.state.tactical_attack.as_ref().is_some_and(|attack| attack.started && attack.plan.attacker_id == id),
             "rotateCard: a tactical attack",
         )?;
-        let definition = self.def(card)?;
-        let character = card.converted_card_type.map_or(
-            definition.primary_type == CardType::Character,
-            |converted| serde_json::to_value(converted).is_ok_and(|value| value == "character"),
-        );
-        if definition.primary_type == CardType::Character && self.is_techno_mage(card)? {
-            for source in controlled(&self.state.instances, &card.controller_seat) {
-                guard(
-                    self.in_play(source)
-                        && !self.host_text_blanked(source)?
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.character
-                                .as_ref()
-                                .is_some_and(|c| c.ready_mage_after_action == Some(true))
-                        }),
-                    "markRotated: a Techno-mage ready offer",
-                )?;
-            }
+        let gain = self.behavior(self.instance(id)?)?
+            .and_then(|behavior| behavior.fleet.as_ref().and_then(|fleet| fleet.gain_influence_when_rotated))
+            .map_or(0.0, |gain| gain.0);
+        if gain > 0.0 {
+            self.gain_under_policies(&controller, gain, None, None)?;
+            let summary = format!("{} applies {gain} influence.", self.def(self.instance(id)?)?.name);
+            self.log("public", &summary, None)?;
         }
-        guard(
-            self.behavior(card)?.is_some_and(|b| {
-                b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.gain_influence_when_rotated.is_some())
-            }),
-            "rotateCard: influence for a rotation",
-        )?;
-        let mut stim_sources = Vec::new();
+        self.apply_host_damage_when_rotated(id)
+    }
+
+    // ts: Engine.applyHostDamageWhenRotated
+    pub(crate) fn apply_host_damage_when_rotated(&mut self, id: &str) -> EngineResult<()> {
+        let (mut sources, mut amount) = (Vec::new(), 0.0);
         for attached in self.state.instances.values() {
-            if attached.attached_to.as_deref() != Some(id)
-                || attached.neutralized || !self.in_play(attached)
-            {
+            if attached.attached_to.as_deref() != Some(id) || attached.neutralized || !self.in_play(attached) {
                 continue;
             }
-            if let Some(behavior) = self.behavior(attached)?
-                && let Some(damage) = behavior.aftermath.as_ref().and_then(|a| a.host_damage_when_rotated)
-                && damage.0 > 0.0
-            {
-                guard(behavior.id != "aftermath.stim-addiction" || damage.0 != 1.0,
-                    "applyHostDamageWhenRotated")?;
-                stim_sources.push(attached.id.clone());
+            let damage = self.behavior(attached)?
+                .and_then(|behavior| behavior.aftermath.as_ref().and_then(|a| a.host_damage_when_rotated))
+                .map_or(0.0, |damage| damage.0);
+            if damage > 0.0 {
+                amount += damage;
+                sources.push(crate::model::IdGeneration {
+                    id: attached.id.clone(), generation: attached.entry_generation,
+                });
             }
         }
-        let stim_damage = if let [source] = stim_sources.as_slice() {
-            if self.effect_source_applies(self.instance(source)?, card, None, &[])? { 1.0 } else { 0.0 }
-        } else {
-            super::helpers::length_i64(stim_sources.len(), "rotation damage sources")? as f64
-        };
-        // The ordinary non-neutralizing rotation does not need damage-source-aware followups.
-        if stim_damage > 0.0 {
-            self.sanctuary_guard(id)?;
-            guard(!character || card.neutralized || card.medical_treatment.is_some()
-                || card.normal_damage as f64 + stim_damage >= self.neutralization_threshold(card)?,
-                "applyHostDamageWhenRotated: a neutralization or treatment")?;
+        if amount <= 0.0 {
+            return Ok(());
         }
+        let single = match sources.as_slice() {
+            [source] => Some(source.id.clone()),
+            [] | [_, _, ..] => None,
+        };
+        let previous = self.context.damage_source_refs.replace(sources);
+        let damaged = self.rule_damage(id, amount, single.as_deref(), false);
+        self.context.damage_source_refs = previous;
+        damaged
+    }
+
+    // ts: Engine.markRotated
+    pub(crate) fn mark_rotated(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.instance(id)?;
+        if card.rotated {
+            return Ok(());
+        }
+        let definition = self.def(card)?;
+        let character = definition.primary_type == CardType::Character;
+        // `convertedCardType` is never "character".
+        let native = character && card.converted_card_type.is_none();
+        let (generation, turn) = (card.entry_generation, self.state.turn);
         let sequence = self.state.next_serial;
         self.state.next_serial += 1;
-        let turn = self.state.turn;
         let card = self.instance_mut(id)?;
         card.rotated = true;
         card.rotation_sequence = Some(sequence);
-        let generation = card.entry_generation;
-        self.queue_draw_rotation_offers(id, character, sequence)?;
-        if character {
+        if native {
             let rotation = literal(json!({
                 "id": id,
                 "generation": generation,
@@ -223,25 +246,34 @@ impl Engine {
             rotations.retain(|rotation| rotation.turn >= turn - 1);
             rotations.push(rotation);
         }
-        if stim_damage > 0.0 {
-            // Damage is part of paying to rotate, so it has no event-benefit receipt.
-            let mut refs = Vec::new();
-            for source in &stim_sources {
-                refs.push(crate::model::IdGeneration {
-                    id: source.clone(), generation: self.instance(source)?.entry_generation,
-                });
+        let card = self.instance(id)?;
+        let definition = self.def(card)?;
+        if character && self.has_character_trait(Some(card), &definition, "Techno-mage")? {
+            let mut sources = Vec::new();
+            for source in controlled(&self.state.instances, &card.controller_seat) {
+                if self.mage_ready_source(source)? {
+                    sources.push(json!({"id": source.id, "generation": source.entry_generation}));
+                }
             }
-            let single = match stim_sources.as_slice() {
-                [source] => Some(source.as_str()),
-                [] | [_, _, ..] => None,
-            };
-            let previous = self.context.damage_source_refs.replace(refs);
-            let damaged = self.add_damage_from(single, id, stim_damage);
-            self.context.damage_source_refs = previous;
-            damaged?;
-            self.check_neutralization(id)?;
+            if !sources.is_empty() {
+                let offer = literal(json!({
+                    "targetId": id, "generation": generation, "rotation": sequence, "turn": turn,
+                    "sources": sources,
+                }))?;
+                self.state.mage_ready_offers.get_or_insert_default().push(offer);
+            }
         }
-        self.apply_doom_rotation_damage(id)?;
-        Ok(())
+        self.queue_draw_rotation_offers(id, character, sequence)?;
+        self.apply_doom_rotation_damage(id)
+    }
+
+    /// Blaylock, in play with its text and not used this turn.
+    pub(super) fn mage_ready_source(&self, source: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(source)
+            && !self.host_text_blanked(source)?
+            && self.behavior(source)?.is_some_and(|behavior| {
+                behavior.character.as_ref().is_some_and(|c| c.ready_mage_after_action == Some(true))
+            })
+            && source.effect_counters.as_ref().and_then(|counters| counters.get("mageReady")) != Some(&self.state.turn))
     }
 }

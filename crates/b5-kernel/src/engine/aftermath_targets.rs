@@ -1591,7 +1591,7 @@ impl Engine {
     }
 
     // ts: Engine.participatedUsingPsi
-    fn participated_using_psi(
+    pub(super) fn participated_using_psi(
         &self,
         card: &CardInstance,
         entry: &crate::model::Commitment,
