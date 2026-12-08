@@ -7,7 +7,7 @@ use super::{
 };
 use crate::model::{
     CardInstance, CardType, JsNumber, EnhancementBehaviorUnmarkedFleetServices, FactionState, MarkName,
-    MedicalServiceKind, PendingChoice, PhaseName, ZoneName, js,
+    MedicalServiceKind, PendingChoice, ZoneName, js,
 };
 use serde_json::{Value, json};
 
@@ -126,9 +126,7 @@ impl Engine {
             let behavior = self.behavior(source)?;
             if let Some(ability) = behavior.as_deref().and_then(|behavior| super::action_options::activated_of(behavior)) {
                 has_ability = true;
-                if behavior.as_deref().is_none_or(|behavior| behavior.id != "character.lazarenn") {
-                    return Err(EngineError::Unsupported("medicalLazarenn: another source"));
-                }
+                // Only Lazarenn has this service; the ability prices nothing but these two costs.
                 reserve = ability.influence_cost.map_or(0.0, |cost| cost.0)
                     + if actor != source.controller_seat {
                         ability.other_player_influence_cost.map_or(0.0, |cost| cost.0)
@@ -949,17 +947,11 @@ impl Engine {
         self.repair_fleet(actor, &id, Some(amount))
     }
 
-    // ts: Engine.repair, with a fleet in the Action round
+    // ts: Engine.repair
     fn repair_fleet(&mut self, actor: &str, id: &str, chosen: Option<i64>) -> EngineResult<()> {
         let card = self.state.instances.get(id)
             .ok_or_else(|| EngineError::Rejected("That repair is not legal.".to_owned()))?;
-        if self.state.phase != PhaseName::Action || self.def(card)?.primary_type != CardType::Fleet {
-            return Err(EngineError::Unsupported("repair: outside native fleet repair"));
-        }
-        if card.controller_seat != actor
-            || !self.in_play(card)
-            || !self.can_repair(faction(&self.state, actor)?, card)?
-        {
+        if !self.can_repair(faction(&self.state, actor)?, card)? {
             return Err(EngineError::Rejected("That repair is not legal.".to_owned()));
         }
         let (maximum, affordable) = self.repair_amount_options(card)?;
@@ -994,7 +986,12 @@ impl Engine {
             return Err(EngineError::Rejected("That repair amount is not legal.".to_owned()));
         }
         let cost = self.repair_influence_cost(card, amount as f64)?;
-        if let Some(error) = self.pay_development_influence(actor, cost)? {
+        let error = if self.def(card)?.primary_type == CardType::Fleet {
+            self.pay_development_influence(actor, cost)?
+        } else {
+            self.pay_influence(actor, cost)?
+        };
+        if let Some(error) = error {
             return Err(EngineError::Rejected(error));
         }
         self.mark_rotated(id)?;

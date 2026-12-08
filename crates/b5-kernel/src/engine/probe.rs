@@ -3064,12 +3064,6 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "repair" if args.len() == 2 => {
             let actor = arguments.text(0)?;
             let id = arguments.text(1)?;
-            let card = engine.instance(id)?;
-            if card.controller_seat != actor || !engine.in_play(card) {
-                return Err(EngineError::Unsupported(
-                    "repair: outside native controlled fleet repair",
-                ).into());
-            }
             mutate(engine, |copy| copy.begin_fleet_repair(actor, id))
         }
         "repairInfluenceCost" => {

@@ -2,10 +2,12 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, literal},
+    helpers::{controlled, faction, literal},
     sponsor_costs::js_name,
 };
-use crate::model::{CardInstance, CardType, ConflictState, PendingChoice};
+use crate::model::{
+    CardInstance, CardType, ConflictState, EffectOp, EffectOpObject11Target, EnhancementOrAftermath, PendingChoice,
+};
 use serde_json::{Map, Value, json};
 
 impl Engine {
@@ -37,7 +39,48 @@ impl Engine {
             }
         }
         if effect.conflict_conversion_only == Some(true) {
-            return Err(EngineError::Unsupported("reprogramHosts: a conflict conversion"));
+            let Some(conflict) = behavior.as_ref().and_then(|b| b.conflict.as_ref()) else {
+                return Ok(Vec::new());
+            };
+            let conversion = conflict.on_win.iter().flatten().find_map(|op| match op {
+                EffectOp::Object11(op) if op.card_type == EnhancementOrAftermath::Aftermath => Some(op),
+                _ => None,
+            });
+            let Some(conversion) = conversion else { return Ok(Vec::new()) };
+            let ids = match conversion.target {
+                EffectOpObject11Target::Ambassador => {
+                    faction(&self.state, &moved.controller_seat)?.ambassador_instance_id.iter().cloned().collect()
+                }
+                EffectOpObject11Target::ConflictTarget => {
+                    self.character_conflict_targets(&moved.controller_seat, conflict)?
+                }
+                EffectOpObject11Target::Agenda | EffectOpObject11Target::Faction
+                | EffectOpObject11Target::TargetFaction | EffectOpObject11Target::Global => Vec::new(),
+            };
+            let identity = self.def(moved)?.identity_key.clone();
+            let mut hosts = Vec::new();
+            for card in candidates {
+                if !ids.contains(&card.id)
+                    || self.crusade_protected(card)?
+                    || self.aftermath_protected(&card.controller_seat)
+                {
+                    continue;
+                }
+                let mut attached = false;
+                for other in self.state.instances.values() {
+                    if other.id != moved.id && self.in_play(other)
+                        && other.attached_to.as_deref() == Some(card.id.as_str())
+                        && self.def(other)?.identity_key == identity
+                    {
+                        attached = true;
+                        break;
+                    }
+                }
+                if !attached {
+                    hosts.push(card.id.clone());
+                }
+            }
+            return Ok(hosts);
         }
         let Some(target) = effect.target.as_ref().and_then(js_name) else {
             return Ok(Vec::new());

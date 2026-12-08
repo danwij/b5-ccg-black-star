@@ -1863,10 +1863,7 @@ impl Engine {
         self.any_live_behavior(|card, behavior| {
             let hit = js::truthy_str(card.attached_to.as_deref())
                         && (behavior.enhancement.as_ref().is_some_and(|e| {
-                            (e.host_boost.is_some() && behavior.id != "enhancement.pulling-strings")
-                                || e.host_tool.is_some_and(|kind| {
-                                    !super::host_tools::native_host_tool(kind)
-                                })
+                            e.host_boost.is_some() && behavior.id != "enhancement.pulling-strings"
                         }) || behavior
                             .aftermath
                             .as_ref()

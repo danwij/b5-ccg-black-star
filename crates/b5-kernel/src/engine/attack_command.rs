@@ -36,10 +36,6 @@ fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
 }
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
 }
@@ -3352,7 +3348,7 @@ impl Engine {
                     && frame.target_generation == performer.generation
                     && frame.action_faction == performer.actor
             })
-            .map(|frame| (frame.id.clone(), frame.kind));
+            .map(|frame| (*frame).clone());
         let key = match &performer.payment_key {
             Some(key) => key.clone(),
             None => {
@@ -3428,23 +3424,32 @@ impl Engine {
                     action.id.clone(),
                     action.key.clone(),
                     action.rotation_sequence,
+                    action.disposition_revision,
                 )
             });
-        if let Some((action_id, key, rotation)) = performed {
-            if let Some((frame_id, kind)) = foreign {
-                // A frame the action already ended is gone, so its record no longer matters.
+        if let Some((action_id, key, rotation, revision)) = performed {
+            if let Some(mut foreign) = foreign {
+                // A frame the action already ended is gone from the state, but still has its receipt.
                 let mut frame = self.state.foreign_character_action.as_mut();
                 while let Some(held) = frame {
-                    if held.id == frame_id {
-                        guard(
-                            kind == ForeignCharacterActionKind::Puppeteer
-                                && held.committed_action_id.as_deref() != Some(action_id.as_str()),
-                            "withNativeCharacterActor: a Puppeteer receipt",
-                        )?;
-                        held.committed_action_id = Some(action_id.clone());
+                    if held.id == foreign.id {
+                        foreign.committed_action_id = held.committed_action_id.replace(action_id.clone());
                         break;
                     }
                     frame = held.parent.as_deref_mut();
+                }
+                if foreign.committed_action_id.as_deref() != Some(action_id.as_str())
+                    && foreign.kind == ForeignCharacterActionKind::Puppeteer
+                    && self.state.instances.contains_key(&foreign.source_id)
+                    && foreign.event_play_id.as_deref().is_some_and(|play| !play.is_empty())
+                {
+                    let turn = self.state.turn;
+                    let receipt = json!({
+                        "kind": "foreignCharacterAction", "seatId": foreign.director, "amount": 1,
+                        "targetInstanceId": performer.id, "targetEntryGeneration": performer.generation,
+                        "ruleEffectId": action_id, "effectSequence": revision.unwrap_or(0), "effectTurn": turn,
+                    });
+                    self.assembly_receipt(foreign.event_play_id.as_deref(), |engine| engine.record_benefit(receipt))?;
                 }
             }
             let turn = self.state.turn;

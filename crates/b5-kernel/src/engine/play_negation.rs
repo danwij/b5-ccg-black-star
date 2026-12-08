@@ -329,6 +329,23 @@ impl Engine {
         actor: &str,
         lose: bool,
     ) -> EngineResult<f64> {
+        let mut applied = false;
+        let remaining = self.round_negation_quote(frame, actor, lose, &mut applied)?;
+        if applied {
+            self.note_event_application(actor, 0, 0);
+        }
+        Ok(remaining)
+    }
+
+    /// `roundNegationRemaining` without noting the quote on the event being paid for; `applied`
+    /// reports that its declared costs fit.
+    pub(super) fn round_negation_quote(
+        &self,
+        frame: &CardPlayWindow,
+        actor: &str,
+        lose: bool,
+        applied: &mut bool,
+    ) -> EngineResult<f64> {
         let mut copy = faction(&self.state, actor)?.clone();
         copy.reaction_budget_quote = None;
         if frame.actor == actor && frame.costs_paid != Some(true) {
@@ -365,7 +382,7 @@ impl Engine {
                     return Ok(-1.0);
                 }
             }
-            self.note_event_application(actor, 0, 0);
+            *applied = true;
         }
         if lose {
             if copy.influence_rating < 5 {

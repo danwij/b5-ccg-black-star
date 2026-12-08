@@ -298,7 +298,7 @@ impl Engine {
         }))?;
         self.state.instances.insert(id.clone(), card)?;
         if zone == ZoneName::Discard {
-            return Err(EngineError::Unsupported("settleDiscardBatch"));
+            self.settle_discard_batch(std::slice::from_ref(&id))?;
         }
         Ok(id)
     }

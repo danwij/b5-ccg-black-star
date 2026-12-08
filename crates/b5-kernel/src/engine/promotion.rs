@@ -263,8 +263,8 @@ impl Engine {
         savings: f64,
     ) -> EngineResult<bool> {
         // ts: Engine.withCharacterActionQuote. The quote makes the sponsor the paying character:
-        // its chips and credit row, and the quoting seat as the native actor. A credit row is
-        // keyed by the quote, which is not translated.
+        // its chips and credit row, and the quoting seat as the native actor. Only a credit row
+        // needs the quote's key.
         if self
             .state
             .character_payments
@@ -272,9 +272,21 @@ impl Engine {
             .flatten()
             .any(|row| row.card_id == source.id)
         {
-            return Err(EngineError::Unsupported(
-                "canPromote: a character credit row",
-            ));
+            return self.with_character_action_quote(
+                &seat.seat_id, &source.id, crate::model::NativeCharacterActionKind::Promote,
+                |quote| {
+                    let rotation = if quote
+                        .agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(&seat.seat_id))?
+                        .is_empty()
+                    {
+                        quote.host_rotate_influence_cost(source)?
+                    } else {
+                        0.0
+                    };
+                    let spendable = quote.payment_development_spendable(seat, &quote.final_payment_hooks(), None)?;
+                    Ok(spendable >= js::max(fee, quote.promotion_cost(seat, card, Some(&source.id))? - savings) + rotation)
+                },
+            );
         }
         let context = CharacterPaymentContext {
             actor: seat.seat_id.clone(),
@@ -627,9 +639,6 @@ impl Engine {
             }
             for wanted in &spec.traits {
                 if self.has_character_trait(Some(card), &definition, wanted)? {
-                    if source.definition_id != "owner:466" {
-                        return Err(EngineError::Unsupported("promotionFleetCandidates"));
-                    }
                     candidates.push((source,spec.amount.0));
                     break;
                 }

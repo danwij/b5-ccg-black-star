@@ -11,20 +11,11 @@ use super::{
 };
 use crate::model::MarkName;
 use crate::model::{
-    CardInstance, CardType, ConflictModifierKind, DrawRecord, DrawRecordKind, DrawRecordPile, EnhancementBehaviorPaidDrawCost, JsNumber,
+    CardInstance, CardType, DrawRecord, DrawRecordKind, DrawRecordPile, EnhancementBehaviorPaidDrawCost, JsNumber,
     JsRecord, PendingChoice, PhaseName, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
-/// A number TypeScript stores in a field the model types `i64`.
 pub(super) fn whole(value: f64) -> EngineResult<i64> {
     JsNumber(value)
         .to_safe_integer()
@@ -137,13 +128,7 @@ impl Engine {
             }));
         }
         options.extend(self.surrender_options(&seat_id));
-        guard(
-            self.state
-                .relations
-                .iter()
-                .any(|relation| relation.kind == "neutrality" && relation.treaty.is_some()),
-            "neutralityCancelOptions",
-        )?;
+        options.extend(self.neutrality_cancel_options(&seat_id)?);
         options.extend(self.draw_service_options(&seat_id)?);
         let partial = json!({
             "chooserSeat": seat_id,
@@ -177,27 +162,67 @@ impl Engine {
             .collect()
     }
 
+    // ts: Engine.neutralityCancelOptions
+    fn neutrality_cancel_options(&self, seat_id: &str) -> EngineResult<Vec<Value>> {
+        let race = &faction(&self.state, seat_id)?.race;
+        let mut seen: Vec<&str> = Vec::new();
+        let mut options = Vec::new();
+        for relation in self.state.relations.iter().filter(|relation| relation.kind == "neutrality") {
+            let Some(treaty) = relation.treaty.as_ref().filter(|treaty| !seen.contains(&treaty.id.as_str())) else {
+                continue;
+            };
+            if !self.relation_has_race(relation, race)? {
+                continue;
+            }
+            seen.push(&treaty.id);
+            let other = treaty.races.iter().find(|entry| *entry != race).or_else(|| treaty.races.first())
+                .map_or("undefined", String::as_str);
+            options.push(json!({
+                "id": format!("cancel-neutrality:{}", treaty.id),
+                "label": format!("Cancel Neutrality with {other}"),
+            }));
+        }
+        Ok(options)
+    }
+
+    fn relation_has_race(&self, relation: &crate::model::Relations, race: &str) -> EngineResult<bool> {
+        for party in &relation.parties {
+            if faction(&self.state, party)?.race == race {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     /// `promptDiscard` after the last seat: a rotation offer or upkeep payment, then the victory
     /// check that ends the turn.
     fn end_discard_round(&mut self) -> EngineResult<()> {
-        self.draw_rotation_offer_guard()?;
+        if self.prompt_draw_rotation_offer()? {
+            return Ok(());
+        }
         if self.prompt_enhancement_upkeep()? {
             return Ok(());
         }
         self.check_victory()
     }
 
-    /// `promptDrawRotationOffer`: only a queued offer of this turn prompts.
-    fn draw_rotation_offer_guard(&self) -> EngineResult<()> {
+    // ts: Engine.promptDrawRotationOffer
+    /// Whether a queued offer of this turn now prompts.
+    pub(super) fn prompt_draw_rotation_offer(&mut self) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Draw
+            || self.state.draw_rotation_resume.is_some()
+            || self.state.pending.as_ref().is_some_and(|pending| !matches!(pending.flow(), Some("discard" | "buy")))
+        {
+            return Ok(false);
+        }
         let turn = self.state.turn;
-        guard(
-            self.state
-                .draw_rotation_offers
-                .iter()
-                .flatten()
-                .any(|offer| offer.turn == turn),
-            "promptDrawRotationOffer",
-        )
+        let Some(offers) = self.state.draw_rotation_offers.as_mut() else { return Ok(false) };
+        offers.retain(|offer| offer.turn == turn);
+        if offers.is_empty() {
+            return Ok(false);
+        }
+        self.prompt_draw_rotation()?;
+        Ok(true)
     }
 
     // ts: Engine.enhancementUpkeepCost
@@ -620,8 +645,7 @@ impl Engine {
 
     // ts: Engine.finishDiscard
     /// A discard answer: put the card in the discard pile and offer another, or go on to the
-    /// required draw. A draw service, neutrality or surrender option is not translated (none is
-    /// offered by `prompt_discard`).
+    /// required draw.
     pub(crate) fn finish_discard(
         &mut self,
         actor: &str,
@@ -631,10 +655,25 @@ impl Engine {
         if self.resolve_draw_service(actor, option, true)? {
             return Ok(());
         }
-        guard(
-            option.starts_with("cancel-neutrality:"),
-            "finishDiscard: cancel neutrality",
-        )?;
+        if let Some(treaty_id) = option.strip_prefix("cancel-neutrality:") {
+            let race = &faction(&self.state, actor)?.race;
+            let named = |relation: &crate::model::Relations| {
+                relation.treaty.as_ref().is_some_and(|treaty| treaty.id == treaty_id)
+            };
+            let mut found = false;
+            for relation in &self.state.relations {
+                if relation.kind == "neutrality" && named(relation) && self.relation_has_race(relation, race)? {
+                    found = true;
+                    break;
+                }
+            }
+            if !found {
+                return Err(EngineError::Rejected("That Neutrality state cannot be cancelled.".to_owned()));
+            }
+            self.state.relations.retain(|relation| !named(relation));
+            self.log("public", &format!("{} cancels the state of Neutrality.", self.name(actor)), None)?;
+            return self.prompt_discard();
+        }
         if let Some(recipient) = option.strip_prefix("surrender:") {
             return self.apply_unconditional_surrender(actor, recipient, true);
         }
@@ -665,7 +704,7 @@ impl Engine {
 
     // ts: Engine.drawsForbidden
     /// A draw ban from a conflict this seat initiated, or a `no-draws` rule, during the Draw
-    /// round. A ban from a conflict modifier needs its source's recipient scope: not translated.
+    /// round.
     pub(crate) fn draws_forbidden(&self, actor: &str) -> EngineResult<bool> {
         if self.state.phase != PhaseName::Draw {
             return Ok(false);
@@ -674,7 +713,6 @@ impl Engine {
         for conflict in self.state.conflicts.iter().filter(|conflict| conflict.initiator_seat == actor) {
             for modifier in conflict.modifiers.iter().flatten() {
                 if modifier.canceled != Some(true) && modifier.turn == turn && modifier.draw_ban == Some(true) {
-                    guard(modifier.kind != ConflictModifierKind::Accommodations, "drawsForbidden: a conflict draw ban")?;
                     return Ok(true);
                 }
             }
@@ -1077,7 +1115,7 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.drawThenBottomHand, Imperial Telepaths
+    // ts: Engine.drawThenBottomHand
     pub(super) fn draw_then_bottom_hand(
         &mut self,
         actor: &str,
@@ -1085,11 +1123,6 @@ impl Engine {
         draw: f64,
         bottom: f64,
     ) -> EngineResult<()> {
-        guard(
-            draw != 2.0 || bottom != 3.0
-                || !self.behavior(self.instance(source)?)?.is_some_and(|b| b.id == "group.imperial-telepaths"),
-            "drawThenBottomHand: a different effect",
-        )?;
         if self.context.planning_actor.as_deref() == Some(actor)
             && self.context.imperial_filtering_source.as_deref() == Some(source)
         {
@@ -1097,7 +1130,8 @@ impl Engine {
             return Ok(());
         }
         let original: Vec<_> = self.hand(actor)?.iter().map(|card| card.id.clone()).collect();
-        let available = self.deck(actor).len().min(2);
+        let (draw, bottom) = (whole(draw)?, whole(bottom)?);
+        let available = length_i64(self.deck(actor).len(), "a deck size")?.min(draw);
         for _ in 0..available {
             let deck = self.deck(actor);
             self.draw_one(actor, &deck, DrawKind {
@@ -1105,8 +1139,8 @@ impl Engine {
                 influence_paid: None,
             })?;
         }
-        if available == 2 {
-            return self.prompt_bottom_hand(actor, source, 3, 0, &original);
+        if available == draw {
+            return self.prompt_bottom_hand(actor, source, bottom, 0, &original);
         }
         let mut generations = Map::new();
         let mut options = Vec::new();
@@ -1125,7 +1159,7 @@ impl Engine {
         let resume = Map::from_iter([
             ("flow".to_owned(), json!("draw-bottom-exhaustion")),
             ("sourceId".to_owned(), json!(source)),
-            ("bottom".to_owned(), json!(3)),
+            ("bottom".to_owned(), json!(bottom)),
             ("filteringOriginalHandRefs".to_owned(), json!(original)),
             ("generations".to_owned(), Value::Object(generations)),
         ]);
@@ -1243,16 +1277,13 @@ impl Engine {
         self.prompt_bottom_hand(actor, source, remaining - 1, placed + 1, &original)
     }
 
-    // ts: Engine.applyApplicableOps, the printed Buy New Resources draw.
+    // ts: Engine.applyApplicableOps, drawThenDiscardDrawn
     pub(super) fn draw_then_discard_drawn(
         &mut self, actor: &str, source: &str, draw: f64, discard: f64,
     ) -> EngineResult<()> {
-        guard(
-            draw != 5.0 || discard != 2.0
-                || !self.behavior(self.instance(source)?)?.is_some_and(|b| b.id == "event.buy-new-resources"),
-            "drawThenDiscardDrawn: a different effect",
-        )?;
-        let ids: Vec<_> = self.deck(actor).into_iter().take(5).collect();
+        let (draw, discard) = (whole(draw)?, whole(discard)?);
+        let mut ids = self.deck(actor);
+        ids.truncate(usize::try_from(draw).unwrap_or(0));
         for _ in &ids {
             let deck = self.deck(actor);
             self.draw_one(actor, &deck, DrawKind {
@@ -1269,8 +1300,8 @@ impl Engine {
                 generation: card.entry_generation,
             });
         }
-        if ids.len() == 5 {
-            return self.prompt_drawn_discard(actor, source, &ids, &entries, 2);
+        if length_i64(ids.len(), "drawn cards")? >= draw {
+            return self.prompt_drawn_discard(actor, source, &ids, &entries, discard);
         }
         let mut options = Vec::new();
         for card in controlled(&self.state.instances, actor) {
@@ -1285,7 +1316,7 @@ impl Engine {
             return self.log("public", &format!("{} forfeits after failing to draw.", self.name(actor)), None);
         }
         let resume = literal(json!({
-            "flow": "event-draw-exhaustion", "sourceId": source, "ids": ids, "entries": entries, "remaining": 2,
+            "flow": "event-draw-exhaustion", "sourceId": source, "ids": ids, "entries": entries, "remaining": discard,
         }))?;
         let choice = self.choice(json!({
             "questionSourceId": source,
@@ -1829,7 +1860,6 @@ impl Engine {
         if rules.is_empty() {
             return Ok(false);
         }
-        guard(self.state.draw_awards.is_some(), "Relaxation: another pending draw award")?;
         let mut queue = Vec::new();
         for (id, award) in rules {
             let rule = self.state.turn_rules.iter_mut().flatten().find(|rule| rule.id == id)

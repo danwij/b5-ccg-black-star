@@ -227,7 +227,7 @@ impl Engine {
     }
 
     // ts: Engine.participantFleetOppositionBonus
-    fn participant_fleet_opposition_bonus(&self, entry: &Commitment, conflict: &ConflictState) -> EngineResult<f64> {
+    pub(super) fn participant_fleet_opposition_bonus(&self, entry: &Commitment, conflict: &ConflictState) -> EngineResult<f64> {
         let Some(fleet) = self.state.instances.get(&entry.instance_id) else {
             return Ok(0.0);
         };

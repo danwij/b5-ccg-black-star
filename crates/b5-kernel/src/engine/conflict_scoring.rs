@@ -917,7 +917,7 @@ impl Engine {
                     eligible |= self.reaction_join_eligible(card, conflict)?;
                     continue;
                 }
-                guard(reaction.is_some(), "resolveNextConflict: a contingency before scoring")?;
+                // Dire Consequences, the only other reaction, answers a resolved conflict.
                 if self.resolution_reveal_eligible(card, conflict, crate::model::ContingencyBehaviorResolutionEffect::UsePsi)? {
                     eligible = true;
                 }
@@ -1667,7 +1667,7 @@ impl Engine {
         Ok(marked)
     }
 
-    // ts: Engine.conflictIsContested, with no duel modifier (guarded in strength)
+    // ts: Engine.conflictIsContested
     pub(super) fn conflict_is_contested(
         &self,
         conflict: &ConflictState,
@@ -1676,17 +1676,13 @@ impl Engine {
         if self.state.phase == PhaseName::Resolution
             && conflict.support > conflict.opposition && self.has_current_duel(conflict)
         {
-            guard(self.state.abandoned_sources.iter().flatten().next().is_some(), "conflictContested: a scoped Duel")?;
             let mut opposed_by_fleet = false;
             for entry in &conflict.commitments {
                 if entry.role == CommitmentRole::Oppose
                     && let Some(card) = self.state.instances.get(&entry.instance_id)
                     && self.def(card)?.primary_type == CardType::Fleet
                 {
-                    if self.behavior(card)?.is_some_and(|b| b.fleet.as_ref().is_some_and(|f| f.elder_conflict_opposition.is_some())) {
-                        return unsupported("participantFleetOppositionBonus");
-                    }
-                    if self.contribution(entry, conflict)? > 0.0 {
+                    if self.contribution(entry, conflict)? + self.participant_fleet_opposition_bonus(entry, conflict)? > 0.0 {
                         opposed_by_fleet = true;
                         break;
                     }
@@ -2538,12 +2534,9 @@ impl Engine {
                     Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences) => {
                         opens |= self.dire_consequences_eligible(source, conflict)?;
                     }
-                    // Every other reaction needs an initiated conflict (`resolutionReactionEligible`).
-                    Some(_) => guard(
-                        conflict.status == ConflictStateStatus::Initiated,
-                        "resolutionReactionEligible: a hostConflictResolved reaction in an initiated conflict",
-                    )?,
-                    None => {}
+                    // Every other reaction needs an initiated conflict (`resolutionReactionEligible`),
+                    // and this one has just been resolved.
+                    Some(_) | None => {}
                 }
             }
             self.conflict_mut(id)?.contingency_responses_done = Some(true);
@@ -3261,8 +3254,7 @@ impl Engine {
                 self.settle_disinformation_verdict(id)?;
             } else if verdict == crate::model::ConflictBehaviorVerdict::SaberRattling {
                 self.settle_saber_rattling_verdict(id)?;
-            } else {
-                guard(verdict != crate::model::ConflictBehaviorVerdict::Rally, "promptConflictVerdict")?;
+            } else if verdict == crate::model::ConflictBehaviorVerdict::Rally {
                 let opposition = if conflict.multi_side {
                     conflict.sides.iter().filter(|(seat, _)| *seat != &conflict.initiator_seat)
                         .fold(conflict.opposition, |highest, (_, amount)| highest.max(*amount))

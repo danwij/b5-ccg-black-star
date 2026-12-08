@@ -353,16 +353,16 @@ impl Engine {
             && self.share_loyalty(attacker, host)?)
     }
 
-    // ts: Engine.agendaRoundRevealAffordable, outside a card play window
+    // ts: Engine.agendaRoundRevealAffordable
     pub(crate) fn reveal_affordable(&self, card: &CardInstance) -> EngineResult<bool> {
         if self.recurring_free_reveal(card) || !card.face_down {
             return Ok(true);
         }
-        if self.state.card_play_window.is_some() {
-            return unsupported("roundNegationRemaining");
-        }
-        let seat = faction(&self.state, &card.controller_seat)?;
-        Ok(self.payment_spendable(seat)? >= self.agenda_round_fee(&card.controller_seat)?)
+        let available = match self.state.card_play_window.as_ref() {
+            Some(frame) => self.round_negation_quote(frame, &card.controller_seat, false, &mut false)?,
+            None => self.payment_spendable(faction(&self.state, &card.controller_seat)?)?,
+        };
+        Ok(available >= self.agenda_round_fee(&card.controller_seat)?)
     }
 
     /// The face-down attached cards of a seat (every seat when `None`) that may be revealed.
@@ -845,10 +845,10 @@ impl Engine {
                 return self.reveal_lost_opportunities(actor, card_id, pending);
             }
             if trigger == Some(ContingencyTrigger::ConflictInitiated) {
-                return self.reveal_conflict_initiated(actor, card_id, pending);
+                return self.reveal_plain_contingency(actor, card_id, pending, ContingencyTrigger::ConflictInitiated);
             }
-            if trigger.is_some() {
-                return unsupported("resolveResponse: a reveal");
+            if let Some(trigger) = trigger {
+                return self.reveal_plain_contingency(actor, card_id, pending, trigger);
             }
             let entries = pending.resume.get("entries");
             return self.reveal_pre_attack(actor, card_id, entries);
@@ -930,7 +930,7 @@ impl Engine {
             return Err(EngineError::Rejected("That contingency already answered this occurrence.".to_owned()));
         }
         if self.continuity_kind(source)? != Some(ContinuityCardPolicy::Mistaken) {
-            return unsupported("resolveResponse: another resolution-begins contingency");
+            return self.reveal_plain_contingency(actor, id, pending, ContingencyTrigger::ResolutionBegins);
         }
         let host = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)).ok_or_else(changed)?;
         let targets = self.mistaken_identity_targets(host)?;
@@ -1188,13 +1188,6 @@ impl Engine {
                 && resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
         }).ok_or_else(expired)?;
         let source = self.state.instances.get(id).ok_or_else(expired)?;
-        if !self.behavior(source)?.is_some_and(|behavior| {
-            behavior.contingency.as_ref().is_some_and(|c| {
-                c.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::Treachery)
-            })
-        }) {
-            return unsupported("resolveOptionNative: response");
-        }
         if conflict.initiator_seat != actor {
             return Err(EngineError::Rejected("Only the initiator chooses tension.".to_owned()));
         }
@@ -1316,31 +1309,36 @@ impl Engine {
         &self, host: &CardInstance, conflict: &crate::model::ConflictState,
     ) -> EngineResult<Vec<Value>> {
         use crate::model::SupportOrOppose::{Oppose, Support};
-        if conflict.multi_side {
-            return unsupported("reactionParticipationPlans: multiple supported sides");
-        }
         let actor = &host.controller_seat;
         let spendable = self.payment_spendable(faction(&self.state,actor)?)?;
         let rotation = self.host_rotate_influence_cost(host)?;
         let mut plans = Vec::new();
         for role in [Support,Oppose] {
-            if !self.can_participate(host,conflict,role,actor)? {
+            if role == Oppose && conflict.multi_side || !self.can_participate(host,conflict,role,actor)? {
                 continue;
             }
-            let side = if role == Support { &conflict.initiator_seat } else { actor };
+            let sides: Vec<&String> = if role == Oppose {
+                vec![actor]
+            } else if conflict.multi_side {
+                super::helpers::active_factions(&self.state).map(|seat| &seat.seat_id).collect()
+            } else {
+                vec![&conflict.initiator_seat]
+            };
             for ability in self.participation_plan_abilities(host, conflict, role)? {
                 if spendable < rotation + self.futility_participation_cost(host, ability.source)?
                 {
                     continue;
                 }
-                let mut plan = Map::new();
-                plan.insert("conflictId".to_owned(),json!(conflict.id));
-                plan.insert("role".to_owned(),json!(role));
-                plan.insert("sideSeat".to_owned(),json!(side));
-                plan.insert("source".to_owned(),json!(ability.source));
-                plan.insert("as".to_owned(),json!(ability.counts_as));
-                if ability.half { plan.insert("half".to_owned(),json!(true)); }
-                plans.push(Value::Object(plan));
+                for side in &sides {
+                    let mut plan = Map::new();
+                    plan.insert("conflictId".to_owned(),json!(conflict.id));
+                    plan.insert("role".to_owned(),json!(role));
+                    plan.insert("sideSeat".to_owned(),json!(side));
+                    plan.insert("source".to_owned(),json!(ability.source));
+                    plan.insert("as".to_owned(),json!(ability.counts_as));
+                    if ability.half { plan.insert("half".to_owned(),json!(true)); }
+                    plans.push(Value::Object(plan));
+                }
             }
         }
         Ok(plans)
@@ -1426,13 +1424,11 @@ impl Engine {
         };
         let role = chosen.get("role").and_then(Value::as_str).ok_or_else(illegal)?;
         let action = format!("{role}:{}:{}",host.id,conflict.id);
+        let side = chosen.get("sideSeat").and_then(Value::as_str).ok_or_else(illegal)?.to_owned();
         let name = self.def(source)?.name.clone();
         let checkpoint = self.clone();
         let result: EngineResult<()> = (|| {
-            self.commit_resolution_join(actor,&action,ability)?;
-            if self.state.pending.is_some() {
-                return unsupported("resolution join: an intervening participation choice");
-            }
+            self.commit_resolution_join(actor,&action,ability,&side)?;
             self.agenda_round_reveal(id,actor)?;
             self.instance_mut(id)?.face_down = false;
             self.remove_instance(id,ZoneName::Discard)?;
@@ -1468,7 +1464,8 @@ impl Engine {
                 c.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::LastDitch)
             })
         }) {
-            return unsupported("resolveOptionNative: response");
+            // A source that lost its reaction is no longer eligible.
+            return Err(stale());
         }
         if source.controller_seat != actor || integer("generation") != Some(source.entry_generation)
             || text("trigger") != Some("hostConflictResolving")
@@ -1590,7 +1587,8 @@ impl Engine {
                 let conflict_id = conflict.id.clone();
                 return self.prompt_resolution_join(id, &conflict_id);
             }
-            return unsupported("resolveOptionNative: response");
+            // Every reaction answers one trigger only.
+            return Err(invalid());
         }
         if self.state.revealed_this_trigger.contains(&source.definition_id)
             || !self.resolution_reveal_eligible(source, conflict, mode)?
@@ -1659,7 +1657,7 @@ impl Engine {
             })
         }).ok_or_else(|| rejected("That contingency cannot be revealed."))?;
         if !self.behavior(card)?.is_some_and(|behavior| behavior.id == "contingency.lost-opportunities") {
-            return unsupported("resolveResponse: a discard retrieval reveal");
+            return self.reveal_plain_contingency(actor, card_id, pending, ContingencyTrigger::DiscardRetrieve);
         }
         let trigger = ContingencyTrigger::DiscardRetrieve;
         let retrieval = self.state.pending_discard_retrieval.as_ref()
@@ -2066,21 +2064,11 @@ impl Engine {
     }
 
     // ts: Engine.finishResponseWindow, for `discardRetrieve`
-    /// A plain retrieval to hand. The follow-ups other effects attach are refused.
     fn finish_discard_retrieval(&mut self) -> EngineResult<()> {
         let Some(retrieval) = self.state.pending_discard_retrieval.clone() else {
             return Ok(());
         };
-        let recycle_receipt = if let Some(operation_id) = &retrieval.event_operation_id {
-            let card = self.state.instances.get(&retrieval.card_id)
-                .ok_or(EngineError::Invariant("Not Dead Yet: the retrieval target"))?;
-            if !self.behavior(card)?.is_some_and(|b| b.id == "event.not-dead-yet") {
-                return unsupported("finishResponseWindow: a retrieval follow-up");
-            }
-            Some(operation_id.clone())
-        } else {
-            None
-        };
+        let recycle_receipt = retrieval.event_operation_id.clone();
         let id = retrieval.card_id;
         let picked = self.state.instances.get(&id).is_some_and(|card| {
             card.zone == ZoneName::Discard

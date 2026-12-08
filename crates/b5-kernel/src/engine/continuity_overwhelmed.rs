@@ -173,15 +173,17 @@ impl Engine {
         }
     }
 
-    // ts: Engine.resolveResponse, the plain reveal of a `conflictInitiated` contingency
-    pub(super) fn reveal_conflict_initiated(&mut self, actor: &str, id: &str, pending: &PendingChoice) -> EngineResult<()> {
+    // ts: Engine.resolveResponse, the plain reveal of a contingency outside an attack
+    pub(super) fn reveal_plain_contingency(
+        &mut self, actor: &str, id: &str, pending: &PendingChoice, trigger: ContingencyTrigger,
+    ) -> EngineResult<()> {
         let card = self.state.instances.get(id).filter(|card| {
             card.controller_seat == actor
                 && pending.resume.get("entries").filter(|entries| !entries.is_null()).is_none_or(|entries| {
                     entries.get(id).and_then(Value::as_i64) == Some(card.entry_generation)
                 })
         }).ok_or_else(|| EngineError::Rejected("That contingency cannot be revealed.".to_owned()))?;
-        if !self.matches_board_trigger(card, ContingencyTrigger::ConflictInitiated)? {
+        if !self.matches_board_trigger(card, trigger)? {
             return Err(EngineError::Rejected("That contingency cannot be revealed now.".to_owned()));
         }
         if self.state.revealed_this_trigger.contains(&card.definition_id) {
@@ -189,9 +191,6 @@ impl Engine {
         }
         let behavior = self.behavior(card)?;
         let contingency = behavior.as_ref().and_then(|behavior| behavior.contingency.as_ref());
-        if contingency.is_some_and(|c| c.continuity_policy != Some(ContinuityCardPolicy::Overwhelmed)) {
-            return Err(EngineError::Unsupported("resolveResponse: another conflictInitiated reveal"));
-        }
         let ops = contingency.map(|c| c.ops.clone()).unwrap_or_default();
         let definition_id = card.definition_id.clone();
         let host = card.attached_to.clone().filter(|host| !host.is_empty());
@@ -208,7 +207,7 @@ impl Engine {
         }
         let name = self.def(self.instance(id)?)?.name.clone();
         self.log("public", &format!("{} reveals {name}.", self.name(actor)), None)?;
-        self.prompt_board_response(ContingencyTrigger::ConflictInitiated)
+        self.prompt_board_response(trigger)
     }
 
     // ts: Engine.applyContinuityCard, overwhelmed

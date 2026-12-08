@@ -349,9 +349,9 @@ impl Engine {
     }
 
     pub(super) fn commit_resolution_join(
-        &mut self, actor: &str, action: &str, ability: Chosen,
+        &mut self, actor: &str, action: &str, ability: Chosen, side: &str,
     ) -> EngineResult<()> {
-        self.participate_with(actor, action, None, Some(ability), &Map::new(), None, true, false)
+        self.participate_with(actor, action, None, Some(ability), &Map::new(), Some(side), true, false)
     }
 
     fn prompt_participation_side(

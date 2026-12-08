@@ -3156,8 +3156,9 @@ impl Engine {
             None => None,
         };
         let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
-        if spec.is_some_and(|s| s.automatic_opposition_from_target_faction_marks.is_some()) {
-            return unsupported("finishCharacterConflictTarget: mark opposition");
+        if let Some(marks) = spec.and_then(|s| s.automatic_opposition_from_target_faction_marks.as_ref()) {
+            let total = self.faction_mark_total(faction(&self.state, &character.controller_seat)?, marks.mark)?;
+            partial.insert("automaticOpposition".to_owned(), number(total * marks.multiplier.0));
         }
         if let Some(abilities) = spec
             .and_then(|s| s.allow_alternate_participation.as_ref())
@@ -3187,9 +3188,6 @@ impl Engine {
             return self.prompt_target_conversion_ability(partial, &id, None);
         }
         if spec.is_some_and(|s| s.target_highest_base_ability == Some(true)) {
-            if partial_text(&partial, "behaviorId") != "conflict.question-authority" {
-                return unsupported("promptVerdictAbility");
-            }
             let source_generation = source.map(|source| source.entry_generation)
                 .ok_or(EngineError::Invariant("Question Authority without a declared source"))?;
             let controller = character.controller_seat.clone();
@@ -3226,9 +3224,6 @@ impl Engine {
         let stale = || EngineError::Rejected("Choose a current highest base ability for the original target.".to_owned());
         let mut partial = resume_partial(pending)?;
         let behavior_id = partial_text(&partial, "behaviorId");
-        if behavior_id != "conflict.question-authority" {
-            return unsupported("finishConflictVerdictChoice: another base-ability conflict");
-        }
         let declarer = pending.resume.get("actor").and_then(Value::as_str).ok_or_else(stale)?;
         let target_id = pending.resume.get("targetId").and_then(Value::as_str).ok_or_else(stale)?;
         let target = self.state.instances.get(target_id).ok_or_else(stale)?;
