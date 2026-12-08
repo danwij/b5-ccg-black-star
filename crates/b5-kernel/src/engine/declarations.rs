@@ -1937,6 +1937,11 @@ impl Engine {
                     | "resolution-reaction-tension"
                     | "council-location"
                     | "immediate-declaration-source"
+                    | "settlement-reward"
+                    | "resolution-package"
+                    | "fleet-resolution-support"
+                    | "resolution-location-opposition"
+                    | "resolution-character-opposition"
             )
         ) {
             return Err(match flow {
