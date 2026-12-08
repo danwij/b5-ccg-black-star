@@ -1652,3 +1652,49 @@ impl Engine {
         Ok(())
     }
 }
+
+impl Engine {
+    // ts: Engine.applyOps, the dustBoost op
+    pub(super) fn dust_boost(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target_id = targets.first().map_or("", String::as_str);
+        let Some(target) = self.state.instances.get(target_id).filter(|target| target.controller_seat == actor) else {
+            return rejected("Dust must target a character you control.");
+        };
+        let printed_psi = self.def(target)?.printed_abilities.psi.unwrap_or(0);
+        let target_id = target.id.clone();
+        let mut modifier = serde_json::Map::new();
+        if let Some(action) = self.ongoing_action_id(source_id)? {
+            modifier.insert("cardActionId".to_owned(), json!(action));
+        }
+        modifier.insert("ability".to_owned(), json!("psi"));
+        modifier.insert("amount".to_owned(), json!(6));
+        modifier.insert("until".to_owned(), json!("endOfTurn"));
+        modifier.insert("sourceId".to_owned(), json!(source_id));
+        modifier.insert("createsPsi".to_owned(), json!(true));
+        let modifier = literal(Value::Object(modifier))?;
+        let target = self.instance_mut(&target_id)?;
+        target.dust_started_zero_psi = printed_psi <= 0;
+        target.dust_neutralize_at_eot = true;
+        target.continuous.push(modifier);
+        Ok(())
+    }
+}
+
+impl Engine {
+    // ts: Engine.applyOps, the clearSevereDamage op, with Engine.payHealingInfluence
+    pub(super) fn clear_severe_damage(&mut self, targets: &[String]) -> EngineResult<()> {
+        let target_id = targets.first().map_or("", String::as_str);
+        let Some(target) = self.state.instances.get(target_id) else {
+            return rejected("Choose a character.");
+        };
+        let cost = self.healing_influence_cost(target, target.severe_damage as f64)?;
+        if cost != 0.0 {
+            let payer = self.character_action_seat(target)?.to_owned();
+            if let Some(error) = self.pay_influence(&payer, cost)? {
+                return Err(EngineError::Rejected(error));
+            }
+        }
+        self.instance_mut(target_id)?.severe_damage = 0;
+        Ok(())
+    }
+}

@@ -1863,10 +1863,6 @@ impl Engine {
                 self.combat_search_apply(actor, source_id, search.kind)?;
                 continue;
             }
-            if op.op() == "foreignCharacterAction" {
-                self.begin_puppeteer_action(actor, source_id, targets.first())?;
-                continue;
-            }
             if op.op() == "playerVoteTakeOutsideIntoHand" {
                 self.open_secrets_of_success_vote(actor, source_id, targets)?;
                 return self.record_babylon_milestone();
@@ -2309,11 +2305,26 @@ impl Engine {
                             || kind == "ambassadorAttackDamage"
                             || kind == "sortieGrant"
                             || kind == "grantSpecialAttack"
+                            || kind == "dustBoost"
+                            || kind == "clearSevereDamage"
+                            || kind == "foreignCharacterAction"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
+            }
+            if op.op() == "dustBoost" {
+                self.dust_boost(actor, source_id, targets)?;
+                continue;
+            }
+            if op.op() == "clearSevereDamage" {
+                self.clear_severe_damage(targets)?;
+                continue;
+            }
+            if op.op() == "foreignCharacterAction" {
+                self.begin_puppeteer_action(actor, source_id, targets.first())?;
+                continue;
             }
             if let EffectOp::Object95(inspection) = op {
                 let entry = match inspection.entry {
