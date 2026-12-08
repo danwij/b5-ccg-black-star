@@ -286,7 +286,25 @@ impl Engine {
     pub(crate) fn finish_directed_participation(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
         let resume = &pending.resume;
         guard(resume.get("flow").and_then(Value::as_str) == Some("racial-command"), "finishDirectedParticipation: racial-command")?;
-        guard(resume.get("flow").and_then(Value::as_str) == Some("directed-host-role"), "finishDirectHostParticipation")?;
+        if resume.get("flow").and_then(Value::as_str) == Some("directed-host-role") {
+            let source_id = super::zones::js_string(resume.get("instanceId"))?;
+            if self.state.instances.get(&source_id).is_none_or(|source| {
+                Some(source.entry_generation) != resume.get("generation").and_then(Value::as_i64)
+            }) {
+                return Err(EngineError::Rejected("That enhancement changed.".to_owned()));
+            }
+            let role = match option {
+                "support" => SupportOrOppose::Support,
+                "oppose" => SupportOrOppose::Oppose,
+                _ => return Err(EngineError::Rejected("Choose support or opposition.".to_owned())),
+            };
+            let target = super::zones::js_string(resume.get("targetId"))?;
+            self.context.directed_completion = Some(CardInstanceDirectedEventPlanChoice {
+                decline: None, character_id: None, generation: None, conflict_id: Some(target.clone()), role: Some(role),
+                rotator_id: None, rotator_generation: None,
+            });
+            return self.finish_direct_host_participation(actor, &source_id, Some(&target));
+        }
         let source_id = resume.get("instanceId").and_then(Value::as_str).unwrap_or_default().to_owned();
         if self.state.instances.get(&source_id).is_none_or(|source| {
             Some(source.entry_generation) != resume.get("sourceGeneration").and_then(Value::as_i64) || source.zone != ZoneName::Hand
@@ -351,5 +369,89 @@ impl Engine {
         let side = if role == SupportOrOppose::Support { "support" } else { "oppose" };
         let option = format!("{side}:{}:{}", card.id, conflict.id);
         self.with_participation_grant(Some(grant), |engine| engine.participate_silently(actor, &option, None))
+    }
+
+    // ts: Engine.finishDirectHostParticipation
+    pub(crate) fn finish_direct_host_participation(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        target_id: Option<&str>,
+    ) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        let host = card.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
+        let conflict = target_id.and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id));
+        let turn = self.state.turn;
+        let legal_source = self.in_play(card)
+            && card.controller_seat == actor
+            && card.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement)
+            && !self.host_text_blanked(card)?;
+        let (Some(host), Some(conflict)) = (host.filter(|_| legal_source), conflict) else {
+            return Err(EngineError::Rejected("That character cannot be directed.".to_owned()));
+        };
+        if !self.in_play(host)
+            || host.rotated
+            || host.neutralized
+            || host.neutralized_at_turn == Some(turn)
+            || conflict.status != ConflictStateStatus::Initiated
+        {
+            return Err(EngineError::Rejected("That character cannot be directed.".to_owned()));
+        }
+        let mut roles = Vec::new();
+        for role in [SupportOrOppose::Support, SupportOrOppose::Oppose] {
+            if self.directed_join_legal(actor, host, conflict, role, GrantCount::Director, false)? {
+                roles.push(role);
+            }
+        }
+        if roles.is_empty() {
+            return Err(EngineError::Rejected("That character cannot participate in that conflict.".to_owned()));
+        }
+        let (host_id, host_seat, conflict_id) = (host.id.clone(), host.controller_seat.clone(), conflict.id.clone());
+        let card_name = self.def(card)?.name.clone();
+        let host_name = self.def(host)?.name.clone();
+        let completion = self.context.directed_completion.clone();
+        let Some(role) = completion.as_ref().and_then(|choice| choice.role) else {
+            let title = self.conflict_title(conflict, actor)?;
+            let options: Vec<Value> = roles
+                .iter()
+                .map(|role| {
+                    let name = if *role == SupportOrOppose::Support { "support" } else { "oppose" };
+                    json!({"id": name, "label": format!("{host_name} {name}s {title}")})
+                })
+                .collect();
+            let generation = card.entry_generation;
+            let choice = self.choice(
+                json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": format!("Discard {card_name} and choose how {host_name} participates."),
+                    "publicPrompt": format!("{} is directing {host_name}.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                literal(json!({
+                    "flow": "directed-host-role", "instanceId": card_id, "generation": generation, "targetId": conflict_id,
+                }))?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
+        };
+        if !roles.contains(&role) || completion.as_ref().and_then(|choice| choice.conflict_id.as_deref()) != Some(conflict_id.as_str()) {
+            return Err(EngineError::Rejected("That participation is no longer legal.".to_owned()));
+        }
+        self.remove_instance(card_id, ZoneName::Discard)?;
+        let grant = ParticipationGrant::new(actor, &host_seat, GrantCount::Director, false);
+        let side = if role == SupportOrOppose::Support { "support" } else { "oppose" };
+        let option = format!("{side}:{host_id}:{conflict_id}");
+        self.with_participation_grant(Some(grant), |engine| engine.participate_silently(actor, &option, None))?;
+        if participation_choice_flow(self.state.pending.as_ref().and_then(|pending| pending.flow())) {
+            return Ok(());
+        }
+        let summary = format!("{} discards {card_name} and directs {host_name}.", self.name(actor));
+        self.log("public", &summary, None)?;
+        self.note_chance(actor, true)?;
+        if self.state.pending.is_some() {
+            self.defer(actor, true, crate::model::PremonitionReplaysResumeStackType::AfterAction)
+        } else {
+            self.after_action(actor, true)
+        }
     }
 }

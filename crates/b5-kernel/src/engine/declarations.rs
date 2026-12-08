@@ -1705,6 +1705,12 @@ impl Engine {
         if flow == Some("monitored-deal-start") {
             return self.finish_monitored_opening(actor, first, pending);
         }
+        if flow == Some("surrender-negation") {
+            return self.finish_surrender_negation(actor, first, pending);
+        }
+        if flow == Some("aftermath-learn") {
+            return self.finish_aftermath_learn(actor, first, pending);
+        }
         if flow == Some("development-ability") {
             return self.finish_development_ability(actor, first, pending);
         }
@@ -1780,6 +1786,8 @@ impl Engine {
                     | "aftermath"
                     | "aftermath-target"
                     | "aftermath-recovery"
+                    | "aftermath-resolution"
+                    | "aftermath-benefit"
                     | "drakh-pawn-target"
                     | "drakh-exchange"
                     | "chaos"
@@ -1847,6 +1855,8 @@ impl Engine {
                     | "wush-purge"
                     | "event-strength-choice"
                     | "event-rotation-cost"
+                    | "solo-flight-ability"
+                    | "solo-flight-recycle"
                     | "player-intervention-prevent"
                     | "player-intervention-discard"
                     | "combat-history-choice"
@@ -2576,6 +2586,9 @@ impl Engine {
             Some("event-strength-choice" | "event-rotation-cost") => {
                 return self.finish_event_strength_choice(actor, &option, pending);
             }
+            Some("solo-flight-ability" | "solo-flight-recycle") => {
+                return self.finish_solo_flight_choice(actor, &option, pending);
+            }
             Some("player-intervention-prevent") => {
                 return self.finish_intervention_prevent(actor, &option, pending);
             }
@@ -2661,6 +2674,12 @@ impl Engine {
         }
         if flow == Some("aftermath-recovery") {
             return self.finish_aftermath_discard_recovery(actor, pending, option_ids);
+        }
+        if flow == Some("aftermath-benefit") {
+            return self.finish_aftermath_benefit_choice(actor, pending, option_ids);
+        }
+        if flow == Some("aftermath-resolution") {
+            return self.finish_aftermath_resolution_choice(actor, pending, option_ids);
         }
         if flow == Some("aftermath-settlement") {
             return self.finish_settlement_choice(pending, option_ids);

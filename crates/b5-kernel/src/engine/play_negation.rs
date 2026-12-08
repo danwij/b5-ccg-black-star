@@ -70,6 +70,16 @@ fn declared_args(declared: &Declaration<'_>) -> Vec<Value> {
             (SupportOrOppose::Oppose, _) => json!({ "role": "oppose" }),
             (SupportOrOppose::Support, side) => json!({ "role": "support", "sideSeat": side }),
         }
+    }).map(|mut value| {
+        if let (Some(fields), Some(strength)) = (value.as_object_mut(), choices.strength.as_ref()) {
+            if let Some(ability) = strength.ability.as_deref() {
+                fields.insert("ability".to_owned(), json!(ability));
+            }
+            if let Some(recycle) = strength.recycle_id.as_deref() {
+                fields.insert("recycleId".to_owned(), json!(recycle));
+            }
+        }
+        value
     });
     // [4], [9] and [10] are arguments no translated play passes.
     vec![
@@ -1139,6 +1149,8 @@ impl Engine {
                     .get("sideSeat")
                     .and_then(Value::as_str)
                     .map(str::to_owned),
+                ability: value.get("ability").and_then(Value::as_str).map(str::to_owned),
+                recycle_id: value.get("recycleId").and_then(Value::as_str).map(str::to_owned),
             }
         });
         let choices = PlayChoices {

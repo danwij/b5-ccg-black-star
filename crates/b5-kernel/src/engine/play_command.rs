@@ -61,6 +61,10 @@ fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
 pub(crate) struct StrengthChoice {
     pub(crate) role: SupportOrOppose,
     pub(crate) side_seat: Option<String>,
+    /// Solo Flight: the rotated character's ability applied as opposition.
+    pub(crate) ability: Option<String>,
+    /// Solo Flight: the hand card discarded to return it to hand, `""` for none.
+    pub(crate) recycle_id: Option<String>,
 }
 
 /// The arguments of `finishPlay` after its target that answers fill in.
@@ -1524,7 +1528,16 @@ impl Engine {
                 choices.rotation_cost_id.as_deref(),
             )?;
         }
-        guard(set(event.solo_flight), "finishPlay: Solo Flight")?;
+        let solo;
+        let choices = if set(event.solo_flight) {
+            let Some(strength) = self.solo_flight_choice(actor, card_id, target_id, choices)? else {
+                return Ok(None);
+            };
+            solo = PlayChoices { strength: Some(strength), ..choices.clone() };
+            &solo
+        } else {
+            choices
+        };
         let strength = match event.conflict_strength.as_ref() {
             Some(spec) => {
                 let Some(strength) =
@@ -1879,6 +1892,147 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.finishPlay, Solo Flight's ability and recycle choices
+    /// The opposition Solo Flight applies, or `None` after asking for its ability or recycled card.
+    fn solo_flight_choice(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        target_id: Option<&str>,
+        choices: &PlayChoices,
+    ) -> EngineResult<Option<StrengthChoice>> {
+        use crate::model::js::number_to_string;
+        let rotation = choices.rotation_cost_id.as_deref().unwrap_or_default();
+        let mut generations = Map::new();
+        if let Some(id) = choices.rotation_cost_id.as_deref() {
+            generations.insert(id.to_owned(), Value::from(self.instance(id)?.entry_generation));
+        }
+        let mut resume = Map::new();
+        resume.insert("instanceId".to_owned(), Value::from(card_id));
+        resume.insert("sourceGeneration".to_owned(), Value::from(self.instance(card_id)?.entry_generation));
+        resume.insert("targetId".to_owned(), json!(target_id));
+        let strength = choices.strength.clone();
+        let Some(ability) = strength.as_ref().and_then(|s| s.ability.clone()).filter(|a| !a.is_empty()) else {
+            let Some(payer) = self.state.instances.get(rotation) else {
+                return rejected("Choose a character to rotate.");
+            };
+            let definition = self.def(payer)?;
+            let reader = self.reader();
+            let mut options = Vec::new();
+            for (ability, name, label) in [
+                (AbilityName::Diplomacy, "diplomacy", "Diplomacy"),
+                (AbilityName::Intrigue, "intrigue", "Intrigue"),
+                (AbilityName::Leadership, "leadership", "Leadership"),
+            ] {
+                let value = reader.current_ability(payer, &definition, ability)?;
+                options.push(json!({"id": name, "label": format!("{label} ({})", number_to_string(value))}));
+            }
+            let psi = reader.current_ability(payer, &definition, AbilityName::Psi)?;
+            options.push(json!({"id": "half-psi", "label": format!("Half Psi ({})", number_to_string((psi / 2.0).ceil()))}));
+            resume.insert("flow".to_owned(), Value::from("solo-flight-ability"));
+            resume.insert("rotationCostId".to_owned(), Value::from(rotation));
+            resume.insert("rotationGenerations".to_owned(), Value::Object(generations));
+            let choice = self.choice(
+                json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "Choose the ability applied as opposition.",
+                    "publicPrompt": format!("{} is choosing Solo Flight's ability.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                resume,
+            )?;
+            self.prompt(choice);
+            return Ok(None);
+        };
+        let base = strength.unwrap_or(StrengthChoice {
+            role: SupportOrOppose::Oppose,
+            side_seat: None,
+            ability: None,
+            recycle_id: None,
+        });
+        if base.recycle_id.is_some() {
+            return Ok(Some(base));
+        }
+        let extras: Vec<Value> = self
+            .hand(actor)?
+            .into_iter()
+            .filter(|entry| entry.id != card_id)
+            .map(|entry| Ok(json!({"id": entry.id, "label": self.def(entry)?.name})))
+            .collect::<EngineResult<_>>()?;
+        if extras.is_empty() {
+            return Ok(Some(StrengthChoice { recycle_id: Some(String::new()), ..base }));
+        }
+        let mut options = vec![json!({"id": "decline", "label": "Do not return Solo Flight"})];
+        options.extend(extras);
+        resume.insert("flow".to_owned(), Value::from("solo-flight-recycle"));
+        resume.insert("ability".to_owned(), Value::from(ability));
+        resume.insert("rotationCostId".to_owned(), Value::from(rotation));
+        resume.insert("rotationGenerations".to_owned(), Value::Object(generations));
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "chooser",
+                "prompt": "You may discard a card to return Solo Flight to your hand.",
+                "publicPrompt": format!("{} may return Solo Flight to hand.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            resume,
+        )?;
+        self.prompt(choice);
+        Ok(None)
+    }
+
+    // ts: Engine.resolveOptionNative, solo-flight-ability and solo-flight-recycle
+    pub(crate) fn finish_solo_flight_choice(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| super::zones::js_string(resume.get(key));
+        let source = text("instanceId")?;
+        let rotation = match resume.get("rotationCostId") {
+            None | Some(Value::Null) => String::new(),
+            value => super::zones::js_string(value)?,
+        };
+        let ability_flow = pending.flow() == Some("solo-flight-ability");
+        let ability = if ability_flow {
+            option.to_owned()
+        } else {
+            match resume.get("ability") {
+                None | Some(Value::Null) => String::new(),
+                value => super::zones::js_string(value)?,
+            }
+        };
+        let recorded = resume.get("rotationGenerations").and_then(|generations| generations.get(&rotation));
+        let live = self.state.instances.get(&source).filter(|card| {
+            Some(card.entry_generation) == resume.get("sourceGeneration").and_then(Value::as_i64)
+                && card.zone == ZoneName::Hand
+        });
+        let rotation_changed = recorded.is_some_and(|generation| {
+            self.state.instances.get(&rotation).map(|card| card.entry_generation) != generation.as_i64()
+        });
+        if live.is_none()
+            || rotation_changed
+            || !matches!(ability.as_str(), "diplomacy" | "intrigue" | "leadership" | "half-psi")
+        {
+            return rejected("That Solo Flight choice changed.");
+        }
+        let recycle_id = (!ability_flow).then(|| if option == "decline" { String::new() } else { option.to_owned() });
+        let target = text("targetId")?;
+        let choices = PlayChoices {
+            rotation_cost_id: Some(rotation),
+            strength: Some(StrengthChoice {
+                role: SupportOrOppose::Oppose,
+                side_seat: None,
+                ability: Some(ability),
+                recycle_id,
+            }),
+            ..PlayChoices::default()
+        };
+        self.finish_play_with(actor, &source, Some(&target), &choices)
+    }
+
     /// The side of an applied strength: the one chosen, the only one, or `None` after asking.
     fn play_strength_side(
         &mut self,
@@ -1926,17 +2080,18 @@ impl Engine {
             Some(seat) => StrengthChoice {
                 role: SupportOrOppose::Support,
                 side_seat: Some(seat.to_owned()),
+                ability: None,
+                recycle_id: None,
             },
             None => StrengthChoice {
                 role: SupportOrOppose::Oppose,
                 side_seat: None,
+                ability: None,
+                recycle_id: None,
             },
         };
         let chosen = match (choices.strength.as_ref(), options.as_slice()) {
-            (Some(strength), _) => StrengthChoice {
-                role: strength.role,
-                side_seat: strength.side_seat.clone(),
-            },
+            (Some(strength), _) => strength.clone(),
             (None, [(only, _)]) => side(only),
             (None, _) => {
                 let conflict_id = conflict.id.clone();
@@ -3822,9 +3977,30 @@ impl Engine {
             let entry = (stays || destiny_enhancement)
                 .then(|| self.instance(card_id).map(|card| card.entry_generation))
                 .transpose()?;
+            let recycled = set(event.solo_flight)
+                && strength.as_ref().and_then(|s| s.recycle_id.as_deref()).is_some_and(|id| !id.is_empty());
+            let entry = match entry {
+                None if recycled => Some(self.instance(card_id)?.entry_generation),
+                entry => entry,
+            };
             self.record_event_play(actor, card_id, event, &targets, paid, op_start)?;
             if let Some(play) = self.state.event_plays.last_mut() {
                 play.source_entry_generation = entry;
+                if recycled {
+                    play.recycled_to_hand = Some(true);
+                }
+            }
+            if recycled {
+                self.move_zone(card_id, ZoneName::Hand)?;
+                let key = format!("hand-{card_id}-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                let card = self.instance_mut(card_id)?;
+                card.face_down = true;
+                card.controller_seat = card.owner_seat.clone();
+                card.secret_key = key.clone();
+                if let Some(play) = self.state.event_plays.last_mut() {
+                    play.recycled_hand_key = Some(key);
+                }
             }
         }
         if event.recovery_event == Some(crate::model::RecoveryEventKind::NotDead) {
@@ -4427,10 +4603,31 @@ impl Engine {
             let op = json!({ "op": "purgeMark", "mark": mark, "amount": 1, "exactQuantity": true });
             self.purge_mark(card_id, &op, std::slice::from_ref(source))?;
         }
+        if set(event.solo_flight)
+            && let Some(recycle) = strength.and_then(|s| s.recycle_id.as_deref()).filter(|id| !id.is_empty())
+        {
+            let discarded = self.state.instances.get(recycle).filter(|entry| {
+                entry.zone == ZoneName::Hand && self.zone_seat(entry) == actor && entry.id != card_id
+            });
+            let Some(discarded) = discarded else {
+                return rejected("That card cannot return Solo Flight to hand.");
+            };
+            let id = discarded.id.clone();
+            self.move_zone(&id, ZoneName::Discard)?;
+            let discarded = self.instance_mut(&id)?;
+            discarded.face_down = false;
+            discarded.controller_seat = discarded.owner_seat.clone();
+            let generation = discarded.entry_generation;
+            self.record_benefit(json!({
+                "kind": "handDiscard", "seatId": actor, "amount": 1, "targetInstanceId": id,
+                "targetEntryGeneration": generation,
+            }))?;
+        }
         let variable = choices.variable_amount;
         if let (Some(spec), Some(strength)) = (event.conflict_strength.as_ref(), strength) {
             let card = self.instance(card_id)?;
-            let amount = self.event_strength_amount(actor, card, &spec.amount, variable)?;
+            let rotation = choices.rotation_cost_id.as_deref();
+            let amount = self.event_strength_amount(actor, card, &spec.amount, variable, rotation, strength.ability.as_deref())?;
             let mut op = Map::new();
             op.insert("op".to_owned(), Value::from("conflictStrength"));
             op.insert("role".to_owned(), Value::from(wire(strength.role)?));
@@ -5372,7 +5569,6 @@ impl Engine {
                     .recovery_recycle
                     .as_ref()
                     .is_some_and(|recycle| recycle.source_id == card_id && recycle.play_id.is_none())
-                || state.tactical_attack.is_some()
                 || state
                     .council_vote_effect
                     .as_ref()
@@ -5429,6 +5625,9 @@ impl Engine {
             if rule.source_id == card_id && rule.play_id.is_none() {
                 rule.play_id.clone_from(&play);
             }
+        }
+        if let Some(tactical) = self.state.tactical_attack.as_mut().filter(|attack| attack.source_id == card_id) {
+            tactical.play_id = play.clone();
         }
         let card = self.instance_mut(card_id)?;
         card.political_event_choice = None;

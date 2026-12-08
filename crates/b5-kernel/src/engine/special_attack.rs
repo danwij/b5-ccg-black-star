@@ -18,10 +18,32 @@ impl Engine {
         attacker: &CardInstance,
         granted: bool,
     ) -> EngineResult<Option<SpecialAttackSpec>> {
-        if self.state.tactical_attack.is_some() {
-            return Err(EngineError::Unsupported(
-                "specialAttackSpec: a tactical attack",
-            ));
+        if let Some(plan) = self.state.tactical_attack.as_ref().filter(|attack| attack.started).map(|attack| &attack.plan)
+            && plan.attacker_id == attacker.id
+            && plan.attacker_generation == attacker.entry_generation
+        {
+            use crate::model::{SpecialAttackSpecAbility, TacticalAttackPlanKind};
+            let ability = match plan.kind {
+                TacticalAttackPlanKind::Breach => Some(SpecialAttackSpecAbility::Leadership),
+                TacticalAttackPlanKind::Lashing => Some(SpecialAttackSpecAbility::TargetHighest),
+                TacticalAttackPlanKind::Hostile
+                | TacticalAttackPlanKind::Rampage
+                | TacticalAttackPlanKind::Dragon
+                | TacticalAttackPlanKind::ShotDark => None,
+            };
+            if let Some(ability) = ability {
+                return Ok(Some(SpecialAttackSpec {
+                    ability,
+                    cost: None,
+                    target_races: None,
+                    target_teep: None,
+                    target_mark: None,
+                    retaliation: None,
+                    discard_after_attack: None,
+                    discard_hand: None,
+                    target_fleets: None,
+                }));
+            }
         }
         if !granted && !self.host_text_blanked(attacker)? {
             let inherent = self

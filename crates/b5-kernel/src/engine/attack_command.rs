@@ -24,7 +24,7 @@ use crate::model::{
     EnhancementBehaviorFleetPolicy,
     ContinuityCardPolicy, ForeignCharacterActionKind, NativeCharacterActionKind, OngoingCardPolicy,
     SevereOrNormal,
-    IdGeneration, SpecialAttackSpecRetaliation, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
+    IdGeneration, SpecialAttackSpecRetaliation, TacticalAttackPlanKind, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
     MarkName, PendingChoice, PremonitionReplaysResumeStackType,
 };
 use serde::de::DeserializeOwned;
@@ -275,7 +275,6 @@ impl Engine {
         if self.action_banned(attacker, "attack")? {
             return rejected("That canceled attack cannot repeat.");
         }
-        guard(self.state.tactical_attack.is_some(), "tacticalAttackPermission")?;
         // `interruptionAttackAllowed`
         guard(
             self.state
@@ -295,7 +294,9 @@ impl Engine {
             .map(|index| self.conflict_at(index))
             .transpose()?;
         let target = self.attack_card(&attack.target)?;
+        let event_permission = self.tactical_attack_permission(attacker, target)?;
         let targets = match conflict {
+            _ if event_permission => Vec::new(),
             Some(conflict) => self.calculate_attack_targets(
                 attacker,
                 conflict,
@@ -305,7 +306,7 @@ impl Engine {
             )?,
             None => self.outside_targets_of(attacker, actor, attack.special())?,
         };
-        if !targets.iter().any(|entry| entry.id == target.id) {
+        if !event_permission && !targets.iter().any(|entry| entry.id == target.id) {
             return rejected("That attack is not legal.");
         }
         let responsible = self.monitored_responsible_actor(actor, Some(attacker));
@@ -423,6 +424,7 @@ impl Engine {
         let attacker_type = self.def(attacker)?.primary_type;
         let target_type = self.def(target)?.primary_type;
         if attack.outside()
+            && !self.tactical_attack_permission(attacker, target)?
             && !self
                 .outside_targets_of(attacker, actor, attack.special())?
                 .iter()
@@ -578,8 +580,15 @@ impl Engine {
         }
         let mut prior = Vec::new();
         if let Some(index) = index {
+            prior = self.conflict_at(index)?.commitments.clone();
+            if self.state.tactical_attack.as_ref().is_some_and(|attack| attack.plan.kind == TacticalAttackPlanKind::Hostile) {
+                for entry in &mut self.conflict_at_mut(index)?.commitments {
+                    if entry.instance_id == attack.attacker {
+                        entry.role = CommitmentRole::Participant;
+                    }
+                }
+            }
             let conflict = self.conflict_at(index)?;
-            prior = conflict.commitments.clone();
             let skirmish = conflict.declaration_blanked_at_reveal != Some(true)
                 && get_behavior(Some(&conflict.behavior_id))?
                     .and_then(|b| b.conflict.as_ref().and_then(|c| c.racial_fleet_skirmish))
@@ -619,12 +628,26 @@ impl Engine {
                 self.record_not_alone_entry(actor, &attack.attacker, index, prior.len())?;
             }
         }
+        self.record_tactical_entry(actor, &attack.attacker, &action, index, &prior)?;
         let attacker = self.attack_card(&attack.attacker)?;
         if attacker.neutralized {
             self.note_chance(actor, true)?;
             return self.after_action(actor, true);
         }
         self.record_attack(attack, source, ability, prior)?;
+        let shot = self.state.tactical_attack.as_ref()
+            .filter(|tactical| tactical.plan.kind == TacticalAttackPlanKind::ShotDark)
+            .and_then(|tactical| Some(crate::model::AttackInterruptionsContextCombatSearchShot {
+                source_id: tactical.source_id.clone(),
+                generation: tactical.shot.as_ref()?.generation,
+                multiplier: tactical.shot.as_ref()?.multiplier,
+                severe_remaining: tactical.shot.as_ref()?.purged,
+            }));
+        if let Some(shot) = shot
+            && let Some(context) = self.state.attack_context.as_mut()
+        {
+            context.combat_search_shot = Some(shot);
+        }
         self.combat_search_main_gun()?;
         guard(
             target_type == CardType::Location && attacker_type == CardType::Fleet,
