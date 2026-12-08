@@ -2022,24 +2022,11 @@ impl Engine {
                 return Ok(false);
             }
         }
-        // `shadowShipReturnPairs` needs the named ship in the discard pile.
+        // ts: Engine.activatedTargetLegal, shadowShipReturnPairs
         if ability.target == ActivatedBehaviorTarget::NoneValue
-            && let Some(spec) = behavior
-                .location
-                .as_ref()
-                .and_then(|l| l.purge_mark_return_named.as_ref())
+            && behavior.location.as_ref().is_some_and(|l| l.purge_mark_return_named.is_some())
         {
-            for card in self.state.instances.values() {
-                if card.owner_seat == actor
-                    && card.zone == ZoneName::Discard
-                    && self.def(card)?.name == spec.name
-                {
-                    return Err(EngineError::Unsupported(
-                        "activatedTargetLegal: a ship to return",
-                    ));
-                }
-            }
-            return Ok(false);
+            return Ok(!self.shadow_ship_return_pairs(actor, source)?.is_empty());
         }
         Ok(true)
     }

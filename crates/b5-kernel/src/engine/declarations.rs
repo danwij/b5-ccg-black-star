@@ -2248,6 +2248,7 @@ impl Engine {
                     | "copy-enhancement-destination"
                     | "copy-entry-drone"
                     | "fleet-copy-return"
+                    | "shadow-ship-return"
                     | "copy-entry-net"
                     | "attach-linked-location"
                     | "activate-ability-payment"
@@ -3447,6 +3448,9 @@ impl Engine {
         }
         if flow == Some("copy-entry-drone") {
             return self.copy_entry_drone_finish(actor, option_ids, pending);
+        }
+        if flow == Some("shadow-ship-return") {
+            return self.finish_shadow_ship_return(actor, &option, &pending.resume);
         }
         if flow == Some("fleet-copy-return") {
             return self.finish_fleet_copy_return(actor, option_ids);

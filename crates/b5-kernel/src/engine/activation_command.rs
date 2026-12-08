@@ -427,13 +427,9 @@ impl Engine {
         let Some(behavior) = behavior.as_deref() else {
             return rejected("That ability is not available.");
         };
-        guard(
-            behavior
-                .location
-                .as_ref()
-                .is_some_and(|l| l.purge_mark_return_named.is_some()),
-            "beginShadowShipReturn",
-        )?;
+        if behavior.location.as_ref().is_some_and(|l| l.purge_mark_return_named.is_some()) {
+            return self.begin_shadow_ship_return(actor, instance_id);
+        }
         if behavior
             .agenda
             .as_ref()
@@ -894,6 +890,103 @@ fields
         )?;
         command_ops(ability)?;
         super::activation_options::supported(ability)
+    }
+
+    // ts: Engine.shadowShipReturnPairs
+    /// Each mark holder that can pay with each named ship in the actor's discard pile, as
+    /// `holder|ship`.
+    pub(super) fn shadow_ship_return_pairs(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<(String, String, String)>> {
+        let behavior = self.behavior(source)?;
+        let Some(spec) = behavior.as_ref().and_then(|b| b.location.as_ref()).and_then(|l| l.purge_mark_return_named.as_ref()) else {
+            return Ok(Vec::new());
+        };
+        let holders = self.mark_cost_sources(actor, spec.mark)?;
+        let mut ships = Vec::new();
+        for card in self.state.instances.values() {
+            if card.owner_seat == actor && card.zone == ZoneName::Discard && self.def(card)?.name == spec.name {
+                ships.push(card.id.clone());
+            }
+        }
+        let mut pairs = Vec::new();
+        for holder in &holders {
+            for ship in &ships {
+                pairs.push((format!("{holder}|{ship}"), holder.clone(), ship.clone()));
+            }
+        }
+        Ok(pairs)
+    }
+
+    // ts: Engine.beginShadowShipReturn
+    fn begin_shadow_ship_return(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let pairs = self.shadow_ship_return_pairs(actor, source)?;
+        if !self.in_play(source) || source.face_down || source.neutralized || self.host_text_blanked(source)? || pairs.is_empty() {
+            return rejected("That Shadow Ship return is not legal.");
+        }
+        let generation = source.entry_generation;
+        let mut entries = Map::new();
+        let mut options = Vec::new();
+        for (id, holder, ship) in &pairs {
+            entries.insert(id.clone(), json!({
+                "holder": self.instance(holder)?.entry_generation, "ship": self.instance(ship)?.entry_generation,
+            }));
+            options.push(json!({"id": id, "label": format!("Purge a Shadow Mark from {} and return a Shadow Ship", self.def(self.instance(holder)?)?.name)}));
+        }
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("shadow-ship-return"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("entries".to_owned(), Value::Object(entries));
+        if let [(id, _, _)] = pairs.as_slice() {
+            let record: crate::model::JsRecord<Value> = super::helpers::literal(Value::Object(resume))?;
+            return self.finish_shadow_ship_return(actor, id, &record);
+        }
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose a Shadow Mark to purge and a Shadow Ship to return.",
+            "publicPrompt": format!("{} is returning a Shadow Ship.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishShadowShipReturn
+    pub(crate) fn finish_shadow_ship_return(
+        &mut self, actor: &str, option: &str, resume: &crate::model::JsRecord<Value>,
+    ) -> EngineResult<()> {
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let entry = resume.get("entries").and_then(|entries| entries.get(option));
+        let generation_of = |key: &str| entry.and_then(|entry| entry.get(key)).and_then(Value::as_i64);
+        let mut pair = None;
+        let mut current = false;
+        if let Some(source) = self.state.instances.get(&source_id) {
+            pair = self.shadow_ship_return_pairs(actor, source)?.into_iter().find(|(id, _, _)| id == option);
+            current = resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+                && self.in_play(source) && !source.face_down && !source.neutralized && !self.host_text_blanked(source)?;
+        }
+        let pair = pair.filter(|(_, holder, ship)| {
+            current
+                && self.state.instances.get(holder).map(|card| card.entry_generation) == generation_of("holder")
+                && self.state.instances.get(ship).map(|card| card.entry_generation) == generation_of("ship")
+        });
+        let Some((_, holder, ship)) = pair else {
+            return rejected("That Shadow Ship return changed.");
+        };
+        let mark = self.behavior(self.instance(&source_id)?)?
+            .and_then(|b| b.location.as_ref().and_then(|l| l.purge_mark_return_named.as_ref()).map(|spec| spec.mark))
+            .ok_or(EngineError::Invariant("finishShadowShipReturn: the spec"))?;
+        let holders = self.mark_cost_sources(actor, mark)?;
+        self.pay_purge_cost(actor, &source_id, mark, &holders, Some(&holder))?;
+        self.move_zone(&ship, ZoneName::Hand)?;
+        let secret = format!("recovered-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let card = self.instance_mut(&ship)?;
+        card.face_down = true;
+        card.secret_key = secret;
+        self.log("public", &format!("{} purges a Shadow Mark and returns a Shadow Ship to hand.", self.name(actor)), None)?;
+        self.note_chance(actor, true)?;
+        self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)
     }
 
     // ts: Engine.applySpecialistAction, dagool
