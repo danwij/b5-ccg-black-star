@@ -2369,11 +2369,7 @@ impl Engine {
             && !truthy(conflict.search_outcome_done)
             && self.printed_conflict_is(id, |c| c.search_outcome.is_some())?
         {
-            guard(
-                !self.printed_conflict_is(id, |c| c.search_outcome == Some(ConflictBehaviorSearchOutcome::Raid))?,
-                "beginSearchOutcome",
-            )?;
-            if conflict.status == ConflictStateStatus::Resolved && self.begin_raid_outcome(id)? {
+            if self.begin_search_outcome(id)? {
                 return Ok(true);
             }
         }
