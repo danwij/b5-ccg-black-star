@@ -73,11 +73,14 @@ fn in_play_zone(zone: ZoneName) -> bool {
 impl Engine {
     // ts: Engine.effectApplicationAllows
     /// Outside an effect-application scope every recipient is allowed.
-    pub(crate) fn effect_application_allows(&self, _recipient: &str) -> EngineResult<bool> {
-        if self.context.effect_application.is_none() {
+    pub(crate) fn effect_application_allows(&self, recipient: &str) -> EngineResult<bool> {
+        let Some(scope) = self.context.effect_application.as_ref() else {
             return Ok(true);
-        }
-        Err(EngineError::Unsupported("effectSourceApplies"))
+        };
+        let targets: Vec<&str> = scope.faction_targets.iter().map(String::as_str).collect();
+        self.effect_source_applies(
+            self.instance_ref(&scope.source_id)?, self.instance_ref(recipient)?, Some(&scope.actor), &targets,
+        )
     }
 
     // ts: Engine.takeOverBlocks

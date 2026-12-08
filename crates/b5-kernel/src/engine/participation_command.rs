@@ -11,7 +11,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction, literal, safe_integer},
+    helpers::{active_factions, faction, literal, safe_integer},
     monitored_contracts::{Action, wire},
     participation::{
         Chosen, ability_named, ability_text, conflict_part, printed_conflict, role_text,
@@ -808,7 +808,7 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.rotateCard and Engine.markRotated, for a participant
+    // ts: Engine.rotateCard, for a participant
     pub(crate) fn rotate_participant(
         &mut self,
         id: &str,
@@ -816,120 +816,9 @@ impl Engine {
         role: SupportOrOppose,
         conflict: &ConflictState,
     ) -> EngineResult<()> {
-        let card = self.joiner(id)?;
-        guard(
-            self.context.effect_application.is_some(),
-            "rotateCard: during an effect",
-        )?;
-        // `canParticipate` refused a rotated card, and prepaid rotations need a foreign action.
-        guard(card.rotated, "rotateCard: a rotated participant")?;
-        if !self.can_rotate_to_join(card, conflict, role, actor)? {
-            return rejected("That card cannot rotate for this action.");
-        }
-        guard(
-            self.host_rotate_influence_cost(card)? > 0.0,
-            "rotateCard: a rotation cost",
-        )?;
-        guard(
-            self.state.phase == PhaseName::Draw,
-            "markRotated: the Draw round",
-        )?;
-        let definition = self.def(card)?;
-        let character = card.converted_card_type.map_or(
-            definition.primary_type == CardType::Character,
-            |converted| serde_json::to_value(converted).is_ok_and(|value| value == "character"),
-        );
-        if definition.primary_type == CardType::Character && self.is_techno_mage(card)? {
-            for source in controlled(&self.state.instances, &card.controller_seat) {
-                guard(
-                    self.in_play(source)
-                        && !self.host_text_blanked(source)?
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.character
-                                .as_ref()
-                                .is_some_and(|c| c.ready_mage_after_action == Some(true))
-                        }),
-                    "markRotated: a Techno-mage ready offer",
-                )?;
-            }
-        }
-        guard(
-            self.behavior(card)?.is_some_and(|b| {
-                b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.gain_influence_when_rotated.is_some())
-            }),
-            "rotateCard: influence for a rotation",
-        )?;
-        for attached in self.state.instances.values() {
-            guard(
-                attached.attached_to.as_deref() == Some(id)
-                    && !attached.neutralized
-                    && self.in_play(attached)
-                    && self.behavior(attached)?.is_some_and(|b| {
-                        b.aftermath
-                            .as_ref()
-                            .and_then(|a| a.host_damage_when_rotated)
-                            .is_some()
-                    }),
-                "applyHostDamageWhenRotated",
-            )?;
-        }
-        // `applyFleetEntryHazards`
-        let fleet = definition.primary_type == CardType::Fleet;
-        if fleet {
-            guard(
-                self.state
-                    .conflict_entry_policies
-                    .as_ref()
-                    .is_some_and(|policies| policies.iter().any(|policy| !matches!(
-                        policy.kind,
-                        crate::model::ConflictEntryPoliciesKind::Gravity
-                            | crate::model::ConflictEntryPoliciesKind::Intervention
-                    ))),
-                "applyFleetEntryHazards: an entry policy",
-            )?;
-        }
-        let sequence = self.state.next_serial;
-        self.state.next_serial += 1;
-        let turn = self.state.turn;
-        let card = self
-            .state
-            .instances
-            .get_mut(id)
-            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
-        card.rotated = true;
-        card.rotation_sequence = Some(sequence);
-        let generation = card.entry_generation;
-        if character {
-            let rotation = literal(json!({
-                "id": id,
-                "generation": generation,
-                "turn": turn,
-                "sequence": sequence,
-            }))?;
-            let rotations = self.state.native_character_rotations.get_or_insert_default();
-            rotations.retain(|rotation| rotation.turn >= turn - 1);
-            rotations.push(rotation);
-        }
-        let fulfilled = self
-            .state
-            .monitored_fulfillment
-            .as_ref()
-            .and_then(|fulfillment| fulfillment.entry.as_ref())
-            .is_some_and(|entry| entry.id == id && entry.generation == generation);
-        if fulfilled {
-            self.queue_monitored_psi(id)?;
-            self.state.monitored_fulfillment = None;
-        }
-        if fleet {
-            self.apply_gravity_wells(conflict, id)?;
-            if conflict.war {
-                self.apply_participation_minefields(conflict, id)?;
-            }
-        }
-        self.apply_doom_rotation_damage(id)?;
-        Ok(())
+        self.rotate_into_conflict(id, actor, Some(conflict), |engine, card| {
+            engine.can_rotate_to_join(card, conflict, role, actor)
+        })
     }
 
     pub(super) fn apply_gravity_wells(&mut self, conflict: &ConflictState, joining: &str) -> EngineResult<()> {

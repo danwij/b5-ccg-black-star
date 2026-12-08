@@ -570,7 +570,7 @@ impl Engine {
         if order.is_empty() {
             let summary = format!("{} finds the Crusade pile empty.", self.name(actor));
             self.log("public", &summary, None)?;
-            self.mark_rotated_for_cost(host_id)?;
+            self.mark_rotated(host_id)?;
         } else {
             let top = order.remove(0);
             if self
@@ -597,7 +597,7 @@ impl Engine {
                 influence_paid: None,
             };
             self.record_draw(actor, &top, kind, Some((host_id.to_owned(), generation)))?;
-            self.mark_rotated_for_cost(host_id)?;
+            self.mark_rotated(host_id)?;
             let summary = format!("{} draws from the Crusade pile.", self.name(actor));
             self.log("public", &summary, None)?;
         }

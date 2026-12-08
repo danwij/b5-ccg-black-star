@@ -75,7 +75,7 @@ impl Engine {
         id: &str,
     ) -> EngineResult<()> {
         if !self.instance(id)?.rotated {
-            self.mark_rotated_for_cost(id)?;
+            self.mark_rotated(id)?;
             let target = self.instance(id)?;
             let mut record = json!({
                 "kind": "forcedRotation", "seatId": target.controller_seat, "amount": 1,

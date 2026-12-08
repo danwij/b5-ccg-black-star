@@ -256,6 +256,14 @@ pub struct NativeOffer {
     pub payment_key: Option<String>,
 }
 
+/// ts: the `effectApplication` scope of `applyOps`.
+#[derive(Debug, Clone)]
+pub(crate) struct EffectApplication {
+    pub(crate) actor: String,
+    pub(crate) source_id: String,
+    pub(crate) faction_targets: Vec<String>,
+}
+
 /// Engine fields TypeScript sets only while a command step runs. They are not part of the match
 /// state, so a snapshot never carries them, and they are empty between commands. Each field keeps
 /// its TypeScript name in snake case and gains a translation with the first method that sets it.
@@ -299,8 +307,8 @@ pub(crate) struct CommandContext {
     pub(crate) command_checkpoint: Option<Box<MatchState>>,
     /// A foreign sponsorship reached its native unrest policy within this command.
     pub(crate) foreign_sponsor_unrest_started: bool,
-    /// ts: Engine.effectApplication: the effect whose recipients are being checked, by source ID.
-    pub(crate) effect_application: Option<String>,
+    /// ts: Engine.effectApplication: the effect whose recipients are being checked.
+    pub(crate) effect_application: Option<EffectApplication>,
     /// ts: Engine.unstuckTransition: Unstuck in Time is moving its own placeholder.
     pub(crate) unstuck_transition: bool,
     /// ts: Engine.discardBatch: discards collected to settle together.

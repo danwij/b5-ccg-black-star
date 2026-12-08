@@ -1958,6 +1958,7 @@ impl Engine {
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
+                    | "ongoing-lead"
                     | "immediate-declaration-source"
                     | "settlement-reward"
                     | "resolution-package"

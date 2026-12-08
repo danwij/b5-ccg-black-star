@@ -726,7 +726,7 @@ impl Engine {
         }
         self.instance_mut(&id)?.neutralized_at_turn = None;
         if !self.instance(&id)?.rotated {
-            self.mark_rotated_for_cost(&id)?;
+            self.mark_rotated(&id)?;
         }
         let doom: EffectOp = literal(json!({ "op": "addMark", "mark": "doom", "amount": 1 }))?;
         self.apply_ops(actor, source_id, &[doom], std::slice::from_ref(&id))?;

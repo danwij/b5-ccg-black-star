@@ -284,7 +284,8 @@ impl Engine {
     fn react_to_marked_play(&mut self, contacts: &[String], mages: &[(String, f64)]) -> EngineResult<()> {
         for id in contacts {
             if !self.instance(id)?.rotated {
-                self.mark_rotated_for_cost(id)?;
+                self.mark_rotated(id)?;
+                self.apply_host_damage_when_rotated(id)?;
             }
         }
         for (id, amount) in mages {

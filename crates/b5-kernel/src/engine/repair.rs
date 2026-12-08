@@ -1084,7 +1084,7 @@ impl Engine {
         if let Some(error) = self.pay_development_influence(actor, cost)? {
             return Err(EngineError::Rejected(error));
         }
-        self.mark_rotated_for_cost(id)?;
+        self.mark_rotated(id)?;
         self.begin_card_action(id, "repair")?;
         let card = self.instance_mut(id)?;
         card.normal_damage -= amount;

@@ -2869,23 +2869,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 None => arguments.card(0)?.id.clone(),
             };
             mutate(engine, move |copy| {
-                if copy.context.effect_application.is_some() {
-                    return Err(EngineError::Unsupported("rotateCard: an effect-scoped rotation"));
-                }
                 let card = copy.instance(&id)?;
                 if observed.as_ref().is_some_and(|seen| seen.entry_generation != card.entry_generation) {
                     return Err(EngineError::Unsupported("rotateCard: a stale card reference"));
                 }
-                if card.rotated {
-                    return Ok(serde_json::json!({"$undefined": true}));
-                }
-                if !copy.can_rotate_card_for_cost(card)? {
-                    return Err(EngineError::Rejected("That card cannot rotate for this action.".to_owned()));
-                }
-                if copy.host_rotate_influence_cost(card)? > 0.0 {
-                    return Err(EngineError::Unsupported("rotateCard: a paid rotation"));
-                }
-                copy.mark_rotated_for_cost(&id)?;
+                let controller = card.controller_seat.clone();
+                copy.rotate_for_cost(&id, &controller)?;
                 Ok(serde_json::json!({"$undefined": true}))
             })
         }
