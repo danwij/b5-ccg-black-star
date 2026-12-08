@@ -2573,7 +2573,7 @@ impl Engine {
     }
 
     // ts: Engine.continuityCarnage
-    fn continue_mass_carnage(&mut self, source: &str, index: usize) -> EngineResult<()> {
+    pub(super) fn continue_mass_carnage(&mut self, source: &str, index: usize) -> EngineResult<()> {
         let mut targets = Map::new();
         let mut entries = Map::new();
         let mut options = Vec::new();
