@@ -1110,6 +1110,30 @@ impl Engine {
                 "mark": "strife", "amount": 1, "participatingIn": conflict_id,
             }))?;
         }
+        if rotated && role == Some(CommitmentRole::Support) && fleet
+            && self.conflict_at(index)?.commitments.iter()
+                .any(|entry| entry.instance_id == id && entry.role == CommitmentRole::Support)
+        {
+            // ts: Engine.applyParticipationEntry, the half of the next supporting fleet
+            let trigger = self.latest_card_action(id, generation).map(|action| action.id.clone());
+            let turn = self.state.turn;
+            let active: Vec<usize> = self.state.participation_effects.iter().flatten().enumerate()
+                .filter(|(_, effect)| effect.turn == turn && super::helpers::action_active(&self.state, effect.action_id.as_deref()))
+                .map(|(at, _)| at).collect();
+            for effect in self.state.participation_effects.iter_mut().flatten().enumerate()
+                .filter(|(at, _)| active.contains(at)).map(|(_, effect)| effect)
+            {
+                if effect.kind == crate::model::ParticipationEffectKind::NextFleetHalf
+                    && effect.conflict_id.as_deref() == Some(conflict_id.as_str())
+                    && effect.consumed != Some(true)
+                {
+                    effect.consumed = Some(true);
+                    effect.target_id = Some(id.to_owned());
+                    effect.generation = Some(generation);
+                    effect.trigger_action_id = trigger.clone();
+                }
+            }
+        }
         if dogfight {
             self.add_attack_mark(id, json!({
                 "id": format!("dogfight:{conflict_id}:{generation}"),

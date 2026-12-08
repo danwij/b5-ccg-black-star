@@ -1660,6 +1660,22 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.promptRetainedValensWar
+    pub(crate) fn prompt_retained_valens_war(&mut self) -> EngineResult<bool> {
+        let (turn, order) = (i64::from(self.state.turn), self.turn_order());
+        let sources = self.valens_war_sources(None)?;
+        let source = sources
+            .iter()
+            .filter_map(|id| self.state.instances.get(id))
+            .filter(|card| card.effect_counters.as_ref().and_then(|counters| counters.get("valensWarOffer")) != Some(&turn))
+            .min_by_key(|card| order.iter().position(|seat| *seat == card.controller_seat))
+            .map(|card| card.id.clone());
+        let Some(source) = source else { return Ok(false) };
+        self.instance_mut(&source)?.effect_counters.get_or_insert_default().insert("valensWarOffer".to_owned(), turn)?;
+        self.prompt_valens_war(&source, "next")?;
+        Ok(true)
+    }
+
     // ts: Engine.finishValensWar
     pub(crate) fn finish_valens_war(&mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice) -> EngineResult<()> {
         let resume = &pending.resume;

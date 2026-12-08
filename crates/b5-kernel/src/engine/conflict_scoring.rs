@@ -382,17 +382,9 @@ impl Engine {
         if self.prompt_queued_holo(&json!({"kind": "resolution"}))? {
             return Ok(());
         }
-        guard(
-            self.any_in_play(|card, behavior| {
-                !card.face_down
-                    && !card.neutralized
-                    && behavior
-                        .aftermath
-                        .as_ref()
-                        .is_some_and(|a| a.valens_war == Some(true))
-            })?,
-            "promptRetainedValensWar",
-        )?;
+        if self.prompt_retained_valens_war()? {
+            return Ok(());
+        }
         let cursor = usize::try_from(self.state.cursor)
             .map_err(|_| EngineError::Invariant("cursor is negative"))?;
         let Some(id) = self.state.resolution_queue.get(cursor).cloned() else {
@@ -889,15 +881,7 @@ impl Engine {
 
     /// The prompts and effects `resolveNextConflict` runs before it scores a conflict.
     fn pre_score_checks(&mut self, id: &str) -> EngineResult<bool> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .homunculus_gains
-                .iter()
-                .flatten()
-                .any(|grant| grant.turn == turn && grant.conflict_id == id),
-            "applyHomunculusSupport",
-        )?;
+        self.apply_homunculus_support(id)?;
         if self.offer_fleet_resolution_support(id)? {
             return Ok(true);
         }
@@ -2622,13 +2606,9 @@ impl Engine {
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
-        let turn = self.state.turn;
-        guard(
-            won && self.state.homunculus_gains.iter().flatten().any(|grant| {
-                grant.turn == turn && grant.conflict_id == id && !truthy(grant.return_done)
-            }),
-            "promptHomunculusReturn",
-        )?;
+        if self.prompt_homunculus_return(id)? {
+            return Ok(true);
+        }
         self.apply_hyach_threshold(id)?;
         let conflict = self.conflict(id)?;
         let has_card = conflict

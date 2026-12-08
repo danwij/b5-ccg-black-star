@@ -119,7 +119,7 @@ fn yes(value: Option<bool>) -> bool {
 }
 
 /// A mark's JSON key, as TypeScript names it.
-fn mark_key(mark: MarkName) -> &'static str {
+pub(crate) fn mark_key(mark: MarkName) -> &'static str {
     match mark {
         MarkName::Conspiracy => "conspiracy",
         MarkName::Destiny => "destiny",

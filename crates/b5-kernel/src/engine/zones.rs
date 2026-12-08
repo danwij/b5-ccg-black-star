@@ -85,7 +85,7 @@ impl Engine {
 
     // ts: Engine.takeOverBlocks
     /// Under an active Take Over enhancement on its faction, only Techno-mages may join the Inner
-    /// Circle. The terms are pure reads, so the board scan runs before the trait read it guards.
+    /// Circle.
     pub(crate) fn take_over_blocks(&self, id: &str) -> EngineResult<bool> {
         let card = self.instance_ref(id)?;
         if self.def(card)?.primary_type != CardType::Character
@@ -93,6 +93,7 @@ impl Engine {
                 .ambassador_instance_id
                 .as_deref()
                 == Some(card.id.as_str())
+            || self.has_character_trait(Some(card), self.def(card)?.as_ref(), "Techno-mage")?
         {
             return Ok(false);
         }
@@ -103,8 +104,9 @@ impl Engine {
                     behavior.enhancement.as_ref().and_then(|e| e.mage_policy)
                         == Some(EnhancementBehaviorMagePolicy::TakeOver)
                 })
+                && self.faction_enhancement_targets(source)?.contains(&card.controller_seat)
             {
-                return Err(EngineError::Unsupported("factionEnhancementTargets"));
+                return Ok(true);
             }
         }
         Ok(false)

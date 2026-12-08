@@ -4254,7 +4254,14 @@ impl Engine {
         if set(event.monitored_deal) {
             return self.prompt_monitored_opening();
         }
-        guard(event.required_draw_cards.is_some(), "continueDrawAwards")?;
+        if let Some(count) = event.required_draw_cards {
+            let generation = self.instance(card_id)?.entry_generation;
+            self.state.draw_awards = Some(literal(json!({
+                "queue": [{"seatId": actor, "count": count, "sourceId": card_id, "generation": generation}],
+                "returnSeat": actor, "after": "event",
+            }))?);
+            return self.continue_draw_awards();
+        }
         if self.state.pending_discard_retrieval.is_some() {
             return self.open_discard_retrieve_responses();
         }

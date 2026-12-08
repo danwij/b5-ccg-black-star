@@ -107,35 +107,52 @@ impl Engine {
         }))
     }
 
-    // ts: the supplyWithoutParticipation op of Engine.applyApplicableOps
+    // ts: the supplyWithoutParticipation and halfNextFleetSupport ops of Engine.applyApplicableOps
     pub(super) fn apply_supply_without_participation(
         &mut self,
         actor: &str,
         source_id: &str,
         targets: &[String],
+        half: bool,
     ) -> EngineResult<()> {
         let changed =
             || EngineError::Rejected("That participation effect target changed.".to_owned());
-        let target = targets
-            .first()
-            .and_then(|id| self.state.instances.get(id))
-            .ok_or_else(changed)?;
-        if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
+        let first = targets.first().map_or("", String::as_str);
+        let target = self.state.instances.get(first);
+        if half {
+            let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == first)
+                .ok_or_else(changed)?;
+            if !super::events::eyes_conflict_legal(conflict)? {
+                return Err(changed());
+            }
+        } else if !target.is_some_and(|target| self.in_play(target))
+            || target.map(|target| self.def(target)).transpose()?
+                .is_none_or(|definition| definition.primary_type != CardType::Character)
+        {
             return Err(changed());
         }
-        let (target, generation) = (target.id.clone(), target.entry_generation);
+        let target = target.map(|target| (target.id.clone(), target.entry_generation));
         let source_generation = self.instance(source_id)?.entry_generation;
         let id = format!("participation-control-{}", self.state.next_serial);
         self.state.next_serial += 1;
         let mut effect = json!({
             "id": id, "sourceId": source_id, "sourceGeneration": source_generation,
-            "kind": "supply-only", "turn": self.state.turn, "sourceSeat": actor,
-            "targetId": target, "generation": generation,
+            "kind": if half { "next-fleet-half" } else { "supply-only" },
+            "turn": self.state.turn, "sourceSeat": actor,
         });
-        if let (Some(fields), Some(action)) =
-            (effect.as_object_mut(), self.ongoing_action_id(source_id)?)
-        {
-            fields.insert("actionId".to_owned(), json!(action));
+        if let Some(fields) = effect.as_object_mut() {
+            match target {
+                Some((target, generation)) => {
+                    fields.insert("targetId".to_owned(), json!(target));
+                    fields.insert("generation".to_owned(), json!(generation));
+                }
+                None => {
+                    fields.insert("conflictId".to_owned(), json!(first));
+                }
+            }
+            if let Some(action) = self.ongoing_action_id(source_id)? {
+                fields.insert("actionId".to_owned(), json!(action));
+            }
         }
         let effect = literal(effect)?;
         self.state.participation_effects.get_or_insert_default().push(effect);
@@ -908,4 +925,207 @@ impl Engine {
         Ok(())
     }
 
+}
+
+impl Engine {
+    // ts: Engine.nonWarPairStates
+    /// The first live non-war state of each kind between the pair.
+    fn non_war_pair_states(&self, pair: [&str; 2]) -> EngineResult<Vec<crate::model::Relations>> {
+        let reader = self.reader();
+        let turn = self.state.turn as f64;
+        let mut kinds: Vec<&str> = Vec::new();
+        let mut states = Vec::new();
+        for relation in &self.state.relations {
+            if relation.kind == "war" || !reader.diplomatic_state_active(relation)
+                || !self.relation_matches_pair(relation, pair)?
+                || self.state.state_negations.iter().flatten()
+                    .any(|negation| negation.relation_id == relation.id && negation.turn.0 == turn)
+                || (relation.kind == "free-trade" && !reader.active_free_trade(relation)?)
+                || kinds.contains(&relation.kind.as_str())
+            {
+                continue;
+            }
+            kinds.push(&relation.kind);
+            states.push(relation.clone());
+        }
+        Ok(states)
+    }
+
+    // ts: the sever and surrender kinds of the warDiplomacy op of Engine.applyOps
+    pub(super) fn apply_war_diplomacy(&mut self, actor: &str, source_id: &str, kind: &str) -> EngineResult<()> {
+        let id = self.context.conflict_reward_context_id.as_deref()
+            .or(self.state.resolving_conflict_id.as_deref())
+            .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?
+            .to_owned();
+        let conflict = self.conflict(&id)?;
+        let no_pair = || EngineError::Rejected("That conflict has no faction pair.".to_owned());
+        if kind == "sever" {
+            let (first, second) = conflict.pair_targets.clone().ok_or_else(no_pair)?;
+            let margin = ((conflict.support - conflict.opposition).max(0) as f64 / 5.0).floor();
+            let maximum = super::helpers::safe_integer(margin, "sever maximum")?;
+            let relations = self.non_war_pair_states([&first, &second])?;
+            if maximum == 0 || relations.is_empty() {
+                return Ok(());
+            }
+            let source = self.instance(source_id)?;
+            let generation = source.entry_generation;
+            let ids: Vec<&str> = relations.iter().map(|relation| relation.id.as_str()).collect();
+            let options: Vec<Value> = relations.iter()
+                .map(|relation| json!({"id": relation.id, "label": relation.kind})).collect();
+            let partial = json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
+                "visibility": "public", "prompt": "Choose states to end, or choose none.",
+                "publicPrompt": format!("{} may end non-war states.", self.name(actor)),
+                "options": options, "min": 0, "max": maximum.min(i64::try_from(relations.len()).unwrap_or(i64::MAX)),
+            });
+            let resume = serde_json::Map::from_iter([
+                ("flow".to_owned(), json!("sever-states")), ("conflictId".to_owned(), json!(id)),
+                ("sourceId".to_owned(), json!(source_id)), ("generation".to_owned(), json!(generation)),
+                ("maximum".to_owned(), json!(maximum)), ("ids".to_owned(), json!(ids)),
+            ]);
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        if kind != "surrender" {
+            return Err(EngineError::Unsupported("applyOps: warDiplomacy"));
+        }
+        let [first, second] = self.surrender_pair(conflict).ok_or_else(no_pair)?;
+        let won = conflict.won == Some(true);
+        for (a, b) in [(&first, &second), (&second, &first)] {
+            let key = super::sponsor_costs::tension_key(
+                &self.political_race(faction(&self.state, a)?), &self.political_race(faction(&self.state, b)?));
+            let before = self.tension_toward_seat(a, b)?;
+            let start = self.state.change_log.len();
+            let after = self.set_tension(&key, before.min(4.0), None)?;
+            self.record_tension_change(&key, after as f64 - before)?;
+            self.record_directed_changes(a, start)?;
+        }
+        self.end_diplomatic_war(actor, [&first, &second])?;
+        let (winner, loser) = if won { (&first, &second) } else { (&second, &first) };
+        let loss: EffectOp = literal(json!({"op": "loseInfluence", "amount": 2}))?;
+        let gain: EffectOp = literal(json!({"op": "gainInfluence", "amount": 2}))?;
+        self.apply_ops(loser, source_id, &[loss], &[])?;
+        self.apply_ops(winner, source_id, &[gain], &[])
+    }
+
+    // ts: the sever-states answer of Engine.resolveOptionNative
+    pub(crate) fn finish_sever_states(&mut self, option_ids: &[String], pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |name: &str| resume.get(name).and_then(Value::as_str).unwrap_or("").to_owned();
+        let conflict_id = text("conflictId");
+        let pair = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id)
+            .and_then(|conflict| conflict.pair_targets.clone());
+        let source_current = self.state.instances.get(&text("sourceId"))
+            .is_some_and(|source| Some(source.entry_generation) == resume.get("generation").and_then(Value::as_i64));
+        let maximum = resume.get("maximum").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        let offered: Vec<&str> = resume.get("ids").and_then(Value::as_array).into_iter().flatten()
+            .filter_map(Value::as_str).collect();
+        let invalid = || EngineError::Rejected("Choose current states from this faction pair.".to_owned());
+        let Some((first, second)) = pair.filter(|_| source_current && (option_ids.len() as f64) <= maximum) else {
+            return Err(invalid());
+        };
+        let current = self.non_war_pair_states([&first, &second])?;
+        if option_ids.iter().any(|id| !offered.contains(&id.as_str()) || !current.iter().any(|relation| relation.id == *id)) {
+            return Err(invalid());
+        }
+        let turn = self.state.turn as f64;
+        self.with_conflict_benefit(&conflict_id, |engine| {
+            for id in option_ids {
+                let kind = engine.state.relations.iter().find(|relation| relation.id == *id)
+                    .map(|relation| relation.kind.clone())
+                    .ok_or(EngineError::Invariant("sever-states: the chosen state is gone"))?;
+                let reader = engine.reader();
+                let mut ids = Vec::new();
+                for relation in &engine.state.relations {
+                    if relation.kind == kind && engine.relation_matches_pair(relation, [&first, &second])?
+                        && reader.diplomatic_state_active(relation)
+                        && !engine.state.state_negations.iter().flatten()
+                            .any(|negation| negation.relation_id == relation.id && negation.turn.0 == turn)
+                        && (relation.kind != "free-trade" || reader.active_free_trade(relation)?)
+                    {
+                        ids.push(relation.id.clone());
+                    }
+                }
+                engine.remove_diplomatic_relations(&ids)?;
+            }
+            Ok(())
+        })?;
+        self.continue_resolved_conflict(&conflict_id)
+    }
+}
+
+impl Engine {
+    // ts: Engine.beginShadowAssaultWinChoice
+    pub(super) fn begin_shadow_assault_win_choice(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let conflict = match self.current_resolving()? {
+            Some(conflict) => Some(conflict),
+            None => self.state.conflicts.iter()
+                .find(|entry| entry.status == crate::model::ConflictStateStatus::Resolved),
+        };
+        let Some(conflict_id) = conflict.filter(|conflict| conflict.target_location_id.is_some())
+            .map(|conflict| conflict.id.clone())
+        else {
+            return Err(EngineError::Rejected("Shadow Assault needs a location target.".to_owned()));
+        };
+        let mut options = vec![json!({"id": "discard-location", "label": "Discard the location"})];
+        for fleet in controlled(&self.state.instances, actor) {
+            if self.def(fleet)?.primary_type == CardType::Fleet && !fleet.rotated && !fleet.neutralized
+                && matches!(fleet.zone, ZoneName::Support | ZoneName::InnerCircle)
+            {
+                options.push(json!({
+                    "id": format!("war-capture:{}", fleet.id),
+                    "label": format!("Rotate {}, start war, capture", self.def(fleet)?.name),
+                }));
+            }
+        }
+        options.push(json!({"id": "decline", "label": "Decline the reward"}));
+        let partial = json!({
+            "chooserSeat": actor, "kind": "shadow-assault-win", "optional": true, "visibility": "public",
+            "prompt": "Choose the Shadow Assault reward.",
+            "publicPrompt": format!("{} is choosing a Shadow Assault reward.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let resume = serde_json::Map::from_iter([
+            ("flow".to_owned(), json!("shadow-assault-win")), ("conflictId".to_owned(), json!(conflict_id)),
+            ("sourceId".to_owned(), json!(source_id)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishShadowAssaultWin
+    pub(crate) fn finish_shadow_assault_win(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let conflict_id = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or("").to_owned();
+        let location_id = self.state.conflicts.iter().find(|entry| entry.id == conflict_id)
+            .and_then(|conflict| conflict.target_location_id.clone())
+            .ok_or_else(|| EngineError::Rejected("Shadow Assault target missing.".to_owned()))?;
+        let location = self.state.instances.get(&location_id)
+            .ok_or_else(|| EngineError::Rejected("Location missing.".to_owned()))?;
+        let name = self.def(location)?.name.clone();
+        let prior = location.controller_seat.clone();
+        if option == "decline" {
+            self.log("public", &format!("{} declines the Shadow Assault reward.", self.name(actor)), None)?;
+        } else if option == "discard-location" {
+            self.remove_instance(&location_id, ZoneName::Discard)?;
+            self.log("public", &format!("{name} is discarded."), None)?;
+        } else if let Some(fleet_id) = option.strip_prefix("war-capture:") {
+            if !self.state.instances.get(fleet_id).is_some_and(|fleet| fleet.controller_seat == actor) {
+                return Err(EngineError::Rejected("Choose a ready fleet you control.".to_owned()));
+            }
+            self.rotate_for_cost(fleet_id, actor)?;
+            // A same-race capture starts a civil war; its unrest has no damage source here.
+            self.declare_forced_war(actor, &prior, actor, "")?;
+            let transfer = super::control_transfer::ControlTransfer {
+                until_end_of_turn: false,
+                capture: Some(crate::model::WarOrEffect::War),
+                conflict: Some(&conflict_id),
+            };
+            self.transfer_control(&location_id, actor, &transfer)?;
+        } else {
+            return Err(EngineError::Rejected("Illegal Shadow Assault choice.".to_owned()));
+        }
+        self.probe_open_aftermath()
+    }
 }

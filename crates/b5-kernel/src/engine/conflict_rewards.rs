@@ -371,6 +371,7 @@ impl Engine {
         self.settle_subvert_nexus(id)?;
         self.settle_location_rebellion(id)?;
         self.settle_psi_lock(id)?;
+        self.settle_recapture(id)?;
         self.settle_printed_source(id)?;
         self.prompt_well_hand(id)?;
         match verdict {
@@ -973,16 +974,51 @@ impl Engine {
             }
         }
         guard(
-            conflict.recapture_source.is_some(),
-            "applyConflictCardRewards: a recapture",
-        )?;
-        guard(
             conflict.deck_inspection_reward.is_some()
                 && won
                 && conflict.behavior_id != "conflict.psi-corps-inspection",
             "applyConflictCardRewards: a deck inspection",
         )?;
         Ok((inspection, verdict))
+    }
+
+    // ts: Engine.applyConflictCardRewards, the recapture of an Armed Resistance conflict
+    fn settle_recapture(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let Some(recapture) = conflict.recapture_source.clone() else {
+            return Ok(());
+        };
+        if recapture.reward_applied == Some(true) || conflict.won.is_none() {
+            return Ok(());
+        }
+        if let Some(entry) = self.conflict_mut(id)?.recapture_source.as_mut() {
+            entry.reward_applied = Some(true);
+        }
+        let conflict = self.conflict(id)?;
+        let initiator = conflict.initiator_seat.clone();
+        let captured = conflict.status != ConflictStateStatus::Canceled
+            && conflict.won == Some(true)
+            && Self::conflict_outcome_margin(conflict) >= 10
+            && self.state.instances.get(&recapture.location_id).is_some_and(|location| {
+                self.in_play(location)
+                    && location.entry_generation as f64 == recapture.location_generation.0
+                    && location.controller_seat != initiator
+            });
+        if !captured {
+            return Ok(());
+        }
+        let transfer = super::control_transfer::ControlTransfer {
+            until_end_of_turn: false,
+            capture: Some(crate::model::WarOrEffect::Effect),
+            conflict: Some(id),
+        };
+        self.transfer_control(&recapture.location_id, &initiator, &transfer)?;
+        if self.state.instances.get(&recapture.id).is_some_and(|source| {
+            self.in_play(source) && source.entry_generation as f64 == recapture.generation.0
+        }) {
+            self.remove_instance(&recapture.id, ZoneName::Discard)?;
+        }
+        Ok(())
     }
 
     fn apply_vital_interests(&mut self, id: &str) -> EngineResult<()> {
@@ -1889,10 +1925,19 @@ impl Engine {
                     self.apply_war_protesters(actor, source_id)?;
                     continue;
                 }
+                if let Some(kind @ ("sever" | "surrender")) = value.get("kind").and_then(Value::as_str) {
+                    self.apply_war_diplomacy(actor, source_id, kind)?;
+                    continue;
+                }
             }
             if let EffectOp::Object73(tactical) = op {
                 self.apply_tactical_event(actor, source_id, tactical.kind)?;
                 continue;
+            }
+            if op.op() == "shadowAssaultWinChoice" {
+                // ts: the op returns from applyApplicableOps, whose finally records the milestone
+                self.begin_shadow_assault_win_choice(actor, source_id)?;
+                return self.record_babylon_milestone();
             }
             if op.op() == "notAlone" {
                 self.begin_not_alone(actor, source_id)?;
@@ -2351,6 +2396,9 @@ impl Engine {
                             || kind == "dustBoost"
                             || kind == "clearSevereDamage"
                             || kind == "foreignCharacterAction"
+                            || kind == "shadowAssaultWinChoice"
+                            || kind == "discardHalfTargetHand"
+                            || kind == "grantOtherConflictParticipantsCannotBeAttacked"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
@@ -2935,7 +2983,6 @@ impl Engine {
     fn rotate_target_if_ready(
         &mut self,
         actor: &str,
-        source: &str,
         op: &Value,
         targets: &[String],
     ) -> EngineResult<()> {
@@ -2945,18 +2992,7 @@ impl Engine {
         if card.rotated || card.neutralized {
             return Ok(());
         }
-        let primary = self.def(card)?.primary_type;
-        let fleet_effect = primary == CardType::Fleet
-            && self.behavior(self.instance(source)?)?.is_some_and(|behavior| {
-                matches!(behavior.id.as_str(), "character.movekk" | "fleet.drakh-raiders")
-            });
-        guard(primary == CardType::Fleet && !fleet_effect, "rotateTargetIfReady: a fleet")?;
-        let can_rotate = if fleet_effect {
-            self.can_effect_rotate_fleet(actor, card)?
-        } else {
-            self.can_rotate_card_for_cost(card)?
-        };
-        if !can_rotate {
+        if !self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Effect)? {
             return Ok(());
         }
         let id = card.id.clone();
@@ -3998,8 +4034,8 @@ impl Engine {
                 self.open_search(actor, count, source_id)
             }
             "scheduleEconomy" => self.apply_schedule_economy(actor, source_id, op, targets),
-            "supplyWithoutParticipation" => {
-                self.apply_supply_without_participation(actor, source_id, targets)
+            "supplyWithoutParticipation" | "halfNextFleetSupport" => {
+                self.apply_supply_without_participation(actor, source_id, targets, kind == "halfNextFleetSupport")
             }
             "grantAbilityAction" => self.apply_grant_ability_action(actor, source_id, op, targets),
             "racialEvent" => self.apply_racial_event(actor, source_id, op, targets),
@@ -4089,7 +4125,7 @@ impl Engine {
                 );
                 Ok(())
             }
-            "rotateTargetIfReady" => self.rotate_target_if_ready(actor, source_id, op, targets),
+            "rotateTargetIfReady" => self.rotate_target_if_ready(actor, op, targets),
             // ts: Engine.applyApplicableOps, readyAction and monitoredDealContext
             "readyAction" => {
                 let spec = op
@@ -5761,6 +5797,25 @@ impl Engine {
                     "sourceInstanceId": source_id,
                 }))
             }
+            "immediateConflictDeclaration" => self.begin_immediate_declaration(actor, source_id, false, None),
+            "loseInfluenceExceptActor" => {
+                let amount = amount()?;
+                let seats: Vec<String> = active_factions(&self.state)
+                    .filter(|seat| seat.seat_id != actor)
+                    .map(|seat| seat.seat_id.clone())
+                    .collect();
+                for seat in seats {
+                    let actual = self.lose_rating(&seat, amount, 3.0)?;
+                    if actual > 0 {
+                        self.record_benefit(json!({"kind": "loseInfluence", "seatId": seat, "amount": actual}))?;
+                    }
+                }
+                Ok(())
+            }
+            "adjustAllTensions" => {
+                let toward = op.get("towardRace").and_then(Value::as_str).filter(|race| !race.is_empty());
+                self.adjust_all_tensions(actor, toward, amount()?)
+            }
             other => {
                 if self.apply_combat_reward_op(actor, source_id, op, targets)? {
                     Ok(())
@@ -6997,17 +7052,19 @@ impl Engine {
         {
             return Ok(());
         }
-        guard(
-            gaining
-                && self.state.turn_rules.iter().flatten().any(|rule| {
-                    matches!(
-                        rule.kind,
-                        TurnRuleKind::AlliesIncomeBan | TurnRuleKind::NoConflictIncome
-                    ) && rule.start_turn <= turn
-                        && rule.end_turn >= turn
-                }),
-            "gainInfluence: an income ban",
-        )?;
+        if gaining
+            && self.state.isa.exists
+            && self.state.isa.members.iter().any(|member| member == seat)
+            && self.state.turn_rules.iter().flatten().any(|rule| {
+                rule.kind == TurnRuleKind::AlliesIncomeBan
+                    && rule.actor_seat.as_deref() != Some(seat)
+                    && rule.start_turn <= turn
+                    && rule.end_turn >= turn
+            })
+        {
+            return Ok(());
+        }
+        let mut seat = seat.to_owned();
         let conflict = conflict_id.and_then(|id| self.state.conflicts.iter().find(|c| c.id == id));
         if let Some(conflict) = conflict {
             if !printed_reward && !truthy(conflict.declaration_blanked_at_reveal)
@@ -7049,41 +7106,61 @@ impl Engine {
                 }),
                 "gainInfluence: conflict policies",
             )?;
-            guard(
-                gaining
-                    && self
-                        .state
-                        .conflict_income_redirects
-                        .iter()
-                        .flatten()
-                        .any(|redirect| {
-                            redirect.canceled != Some(true)
-                                && redirect.conflict_id == conflict.id
-                                && redirect.turn.0 == turn as f64
-                        }),
-                "gainInfluence: redirected income",
-            )?;
+            let no_income = |engine: &Self, seat: &str| {
+                engine.state.turn_rules.iter().flatten().any(|rule| {
+                    rule.kind == TurnRuleKind::NoConflictIncome
+                        && rule.target_seat.as_deref() == Some(seat)
+                        && rule.start_turn <= turn
+                        && rule.end_turn >= turn
+                })
+            };
+            if no_income(self, &seat) {
+                return Ok(());
+            }
+            if gaining {
+                for redirect in self.state.conflict_income_redirects.iter().flatten() {
+                    if redirect.canceled != Some(true)
+                        && redirect.conflict_id == conflict.id
+                        && redirect.turn.0 == turn as f64
+                        && self
+                            .state
+                            .factions
+                            .iter()
+                            .any(|f| f.seat_id == redirect.actor && !f.eliminated)
+                    {
+                        seat = redirect.actor.clone();
+                    }
+                }
+            }
+            if no_income(self, &seat) {
+                return Ok(());
+            }
         }
         let intercepted = if gaining && self.state.phase == PhaseName::Action {
-            self.intercepted_recipient(seat)?
+            self.intercepted_recipient(&seat)?
         } else {
             None
         };
-        let seat = intercepted.as_deref().unwrap_or(seat);
+        let seat = intercepted.unwrap_or(seat);
+        let seat = seat.as_str();
+        let mut amount = amount;
+        if gaining && self.demonstrative_limited(seat, catalog)? {
+            let gained: i64 = self
+                .state
+                .operations
+                .iter()
+                .filter(|op| {
+                    op.kind == crate::model::OperationKind::GainInfluence
+                        && op.seat_id == seat
+                        && op.effect_turn == Some(turn)
+                        && op.amount > 0
+                })
+                .map(|op| op.amount)
+                .sum();
+            amount = amount.min(js::max(0.0, 1.0 - gained as f64));
+        }
         guard(
-            gaining
-                && self.state.instances.values().any(|card| {
-                    matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
-                        && !card.face_down
-                        && card
-                            .demonstrative_victims
-                            .as_ref()
-                            .is_some_and(|victims| victims.iter().any(|v| v == seat))
-                }),
-            "gainInfluence: a demonstrative limit",
-        )?;
-        guard(
-            gaining
+            amount > 0.0
                 && catalog
                 && conflict_id.is_some()
                 && !self
@@ -7123,6 +7200,45 @@ impl Engine {
         Ok(())
     }
 
+    // ts: gainInfluence (stats.ts), Demonstrative's limit: a public victim card in play limits a
+    // seat to 1 influence a turn, unless (with the catalog) a homeworld of its race is in play.
+    fn demonstrative_limited(&self, seat: &str, catalog: bool) -> EngineResult<bool> {
+        let race = faction(&self.state, seat)?.race.clone();
+        let mut limited = false;
+        for card in self.state.instances.values() {
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && !card.face_down
+                && card.demonstrative_victims.as_ref().is_some_and(|v| v.iter().any(|v| v == seat))
+                && !(if catalog { self.reader().card_text_blanked(card)? } else { card.suppressed })
+            {
+                limited = true;
+                break;
+            }
+        }
+        if !limited || !catalog {
+            return Ok(limited);
+        }
+        for card in self.state.instances.values() {
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                continue;
+            }
+            let home = match card.racial_homeworld_race.as_deref() {
+                Some(own) => own == race && !own.is_empty(),
+                None => {
+                    let definition = self.def(card)?;
+                    self.reader().effective_race(card, &definition)?.as_deref() == Some(race.as_str())
+                        && self.definition_behavior(&definition)?.is_some_and(|b| {
+                            b.location.as_ref().is_some_and(|l| l.racial_homeworld.unwrap_or(false))
+                        })
+                }
+            };
+            if home {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     // ts: gainInfluence (stats.ts), the intercept-influence chain of an Action round gain
     fn intercepted_recipient(&self, seat: &str) -> EngineResult<Option<String>> {
         let mut recipient = None::<String>;
@@ -7147,6 +7263,44 @@ impl Engine {
             }
         }
         Ok(recipient)
+    }
+
+    // ts: Engine.applyOps, the adjustAllTensions op
+    fn adjust_all_tensions(&mut self, actor: &str, toward: Option<&str>, amount: f64) -> EngineResult<()> {
+        let start = self.state.change_log.len();
+        let race = |engine: &Self, value: &str| {
+            engine
+                .state
+                .factions
+                .iter()
+                .find(|seat| seat.faction_id == value)
+                .map_or_else(|| value.to_owned(), |seat| seat.race.clone())
+        };
+        let entries: Vec<(String, i64)> =
+            self.state.tensions.iter().map(|(key, before)| (key.clone(), *before)).collect();
+        for (key, before) in entries {
+            let (from, to) = key.split_once("->").unwrap_or((key.as_str(), ""));
+            if let Some(toward) = toward
+                && (race(self, to) != toward || race(self, from) == toward)
+            {
+                continue;
+            }
+            let after = self.set_tension(&key, before as f64 + amount, None)?;
+            self.record_tension_change(&key, (after - before) as f64)?;
+        }
+        let changes: Vec<(String, i64)> = self
+            .state
+            .change_log
+            .iter()
+            .skip(start)
+            .map(|change| (change.id.clone(), change.amount))
+            .collect();
+        for (id, amount) in changes {
+            self.record_benefit(json!({
+                "kind": "directedChange", "seatId": actor, "amount": amount, "ruleEffectId": id,
+            }))?;
+        }
+        Ok(())
     }
 
     // ts: Engine.applyOps, the zathrasEffect op

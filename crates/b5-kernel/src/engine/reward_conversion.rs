@@ -13,14 +13,6 @@ use crate::model::{
     AbilityName, ActionGrantKind, CardInstanceHostAbilitySnapshot, ConflictBehaviorTargetConversion,EnhancementOrContingencyOrAftermath, OngoingCardPolicy, ZoneName, js};
 use serde_json::{Value, json};
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 impl Engine {
     // ts: Engine.applyOps, the becomeIsaGlobalAftermath op
     /// Keep the source in play as an uncontrolled global aftermath. A second copy of an active
@@ -152,11 +144,21 @@ impl Engine {
                                 .target_card_generation
                                 .is_none_or(|generation| generation == card.entry_generation)
                     });
-                guard(
-                    live.is_none() && conflict.target_location_id.is_some(),
-                    "convertConflict: a location host",
-                )?;
-                live
+                match live {
+                    Some(live) => Some(live),
+                    None if self.ongoing_kind(source)? == Some(OngoingCardPolicy::JumpGate)
+                        || self.response_kind(Some(source))?
+                            == Some(crate::model::ResponseCardPolicy::Prohibited) =>
+                    {
+                        conflict
+                            .target_location_id
+                            .as_deref()
+                            .filter(|id| !id.is_empty())
+                            .and_then(|id| self.state.instances.get(id))
+                            .filter(|card| Some(card.entry_generation) == conflict.target_location_generation)
+                    }
+                    None => None,
+                }
             }
             "ambassador" => self.ambassador_card(faction(&self.state, actor)?),
             "agenda" => controlled(&self.state.instances, actor)

@@ -113,7 +113,8 @@ impl Engine {
                         | crate::model::ParticipationEffectKind::BlockEntry
                         | crate::model::ParticipationEffectKind::SupplyOnly
                         | crate::model::ParticipationEffectKind::SuppressSupport
-                        | crate::model::ParticipationEffectKind::SuppressOpposition)),
+                        | crate::model::ParticipationEffectKind::SuppressOpposition
+                        | crate::model::ParticipationEffectKind::NextFleetHalf)),
             "conflictStrength: participation effects",
         )?;
         guard(
@@ -124,7 +125,6 @@ impl Engine {
             "conflictStrength: conflict policies",
         )?;
 
-        guard(filled(&conflict.response_terror), "conflictStrength: a response terror bonus")?;
         guard(
             !self
                 .reader()
@@ -172,16 +172,35 @@ impl Engine {
             self.active_participant_policies().iter().any(|policy| policy.kind == ParticipationPolicyKind::FullAbility),
             "conflictStrength: a full-ability participant policy",
         )?;
-        for card in self.state.instances.values() {
-            if !self.in_play(card) {
-                continue;
-            }
-            guard(
-                self.ongoing_kind(card)? == Some(OngoingCardPolicy::Manifest),
-                "ongoingManifestSupport",
-            )?;
-        }
         Ok(())
+    }
+
+    // ts: Engine.ongoingManifestSupport
+    fn ongoing_manifest_support(&self, conflict: &ConflictState) -> EngineResult<f64> {
+        if self.state.phase != PhaseName::Resolution {
+            return Ok(0.0);
+        }
+        let location = conflict.target_location_id.as_deref().is_some_and(|id| !id.is_empty())
+            || match conflict
+                .target_card_id
+                .as_deref()
+                .filter(|id| !id.is_empty())
+                .and_then(|id| self.state.instances.get(id))
+            {
+                Some(card) => self.def(card)?.primary_type == CardType::Location,
+                None => false,
+            };
+        if !location {
+            return Ok(0.0);
+        }
+        let count = self
+            .ongoing_sources(OngoingCardPolicy::Manifest)?
+            .iter()
+            .filter(|source| {
+                source.controller_seat == conflict.initiator_seat && source.zone == ZoneName::Agenda
+            })
+            .count();
+        Ok(10.0 * count as f64)
     }
 
     /// The suppress-support and suppress-opposition effects that take a commitment's
@@ -661,6 +680,7 @@ impl Engine {
                 support += amount;
             }
         }
+        support += self.ongoing_manifest_support(conflict)?;
         if text_active && rule.is_some_and(|rule| rule.continuity_policy == Some(ContinuityCardPolicy::DestroyBabylon)) {
             opposition += 5.0 * self.effective_babylon_influence()?.0;
         }
@@ -701,6 +721,24 @@ impl Engine {
     ) -> EngineResult<f64> {
         self.strength_scope_guard(conflict)?;
         self.contribution(commitment, conflict)
+    }
+
+    // ts: Engine.responseTerrorBonus
+    fn response_terror_bonus(&self, card: &CardInstance, conflict: &ConflictState, commitment: &Commitment, ability: AbilityName) -> EngineResult<f64> {
+        if self.state.phase != PhaseName::Resolution || commitment.role != CommitmentRole::Oppose {
+            return Ok(0.0);
+        }
+        let definition = self.def(card)?;
+        if definition.primary_type != CardType::Character || card.neutralized || self.host_blocks_ability_increases(card)? {
+            return Ok(0.0);
+        }
+        let mut bonus = 0.0;
+        for entry in conflict.response_terror.iter().flatten() {
+            if entry.actor == card.controller_seat && action_active(&self.state, entry.action_id.as_deref()) {
+                bonus += self.reader().effective_printed_ability(card, &definition, ability)?;
+            }
+        }
+        Ok(bonus)
     }
 
     // ts: Engine.contribution
@@ -772,7 +810,27 @@ impl Engine {
         if self.participation_ability_banned(card, conflict, source, as_ability, false) {
             return Ok(0.0);
         }
-        let mut value = self.reader().current_ability(card, &definition, source)?;
+        let terror = self.response_terror_bonus(card, conflict, commitment, source)?;
+        let mut value = if terror == 0.0 {
+            self.reader().current_ability(card, &definition, source)?
+        } else {
+            // ts: the healed copy's printedDelta, read on a viewed state
+            let mut viewed = (*self.state).clone();
+            let healed = viewed.instances.get_mut(&card.id)
+                .ok_or(EngineError::Invariant("responseTerrorBonus: the participant"))?;
+            let delta = &mut healed.printed_delta;
+            let slot = match source {
+                AbilityName::Diplomacy => &mut delta.diplomacy,
+                AbilityName::Intrigue => &mut delta.intrigue,
+                AbilityName::Military => &mut delta.military,
+                AbilityName::Psi => &mut delta.psi,
+                AbilityName::Leadership => &mut delta.leadership,
+            };
+            *slot = Some(slot.unwrap_or(0) + super::helpers::safe_integer(terror, "printedDelta")?);
+            let healed = viewed.instances.get(&card.id)
+                .ok_or(EngineError::Invariant("responseTerrorBonus: the participant"))?;
+            self.reader_over(&viewed).current_ability(healed, &definition, source)?
+        };
         let printed = printed_conflict(conflict)?;
         let rule = conflict_part(&printed);
         let text_resolution = self.state.phase == PhaseName::Resolution && !truthy(conflict.declaration_blanked_at_reveal);
@@ -927,6 +985,19 @@ impl Engine {
                 .map(|e| e.amount.0)
                 .sum();
             value = js::max(0.0, value - reduced);
+        }
+        if resolution && commitment.role == CommitmentRole::Support {
+            let halves = self.active_participation_effects().filter(|effect| {
+                effect.kind == crate::model::ParticipationEffectKind::NextFleetHalf
+                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && truthy(effect.consumed)
+                    && effect.target_id.as_deref() == Some(card.id.as_str())
+                    && effect.generation == Some(card.entry_generation)
+                    && effect.trigger_action_id == commitment.card_action_id
+            }).count();
+            if halves > 0 {
+                value = (value / 2f64.powi(i32::try_from(halves).unwrap_or(i32::MAX))).ceil();
+            }
         }
         if commitment.role == CommitmentRole::Support
             && conflict.initiator_seat != card.controller_seat
@@ -1113,6 +1184,10 @@ impl Engine {
         let mut sides = Vec::new();
         if rule.is_some_and(|rule| rule.ranked_resolution.is_some()) {
             sides.extend(active_factions(&self.state).map(|seat| (seat.seat_id.clone(), 0.0)));
+        }
+        let manifest = self.ongoing_manifest_support(conflict)?;
+        if manifest != 0.0 {
+            add(&mut sides, &conflict.initiator_seat, manifest);
         }
         for (effect, amount) in self.active_strength_adjustments(conflict)? {
             if effect.role == SupportOrOppose::Support
