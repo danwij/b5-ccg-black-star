@@ -601,6 +601,9 @@ impl Engine {
         }
         self.entry_and_special_actions_guard(actor)?;
         self.fast_transport_options(actor, &mut collected)?;
+        if !mercenary {
+            collected.options.extend(self.valarius_sponsorship_options(actor)?);
+        }
         if !mercenary && self.state.substep != "mercenary" {
             collected.options.extend(self.delenn_entry_promotion_options(actor)?);
         }
@@ -1009,17 +1012,6 @@ impl Engine {
                 card.controller_seat == actor && super::blanking::unstuck_placeholder(Some(card))
             }),
             "unstuckReplacementActions",
-        )?;
-        // valariusSponsorshipActions
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                card.controller_seat == actor
-                    && behavior
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.valarius.is_some())
-            })?,
-            "valariusSponsorshipActions",
         )?;
         // entryPromotionActions
         guard(

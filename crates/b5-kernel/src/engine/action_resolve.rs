@@ -32,13 +32,36 @@ fn waiting<T>(queue: &Option<Vec<T>>) -> bool {
 }
 
 impl Engine {
+    // ts: Engine.beginValariusSponsorship
+    fn begin_valarius_sponsorship(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if !self.valarius_sponsorship_options(actor)?.iter()
+            .any(|choice| choice.get("id").and_then(Value::as_str) == Some(option))
+        {
+            return Err(EngineError::Rejected("That Valarius sponsorship changed.".to_owned()));
+        }
+        let parts: Vec<&str> = option.split(':').collect();
+        let (Some(card_id), Some(source_id)) = (parts.get(1), parts.get(3)) else {
+            return Err(EngineError::Rejected("That Valarius sponsorship changed.".to_owned()));
+        };
+        let card = self.must_control_hand(actor, card_id)?;
+        let card_id = card.id.clone();
+        let source = self.instance(source_id)?;
+        let grant = crate::model::CardInstanceValariusFaction {
+            generation: self.instance(&card_id)?.entry_generation,
+            seat_id: actor.to_owned(),
+            source_id: source.id.clone(),
+            source_generation: source.entry_generation,
+        };
+        self.instance_mut(&card_id)?.valarius_faction = Some(Box::new(grant));
+        self.begin_sponsor(actor, &card_id, None)
+    }
+
     // ts: Engine.resolveAction
     /// The performer records decide whose credit the action gets.
     pub(crate) fn resolve_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        guard(
-            option.starts_with("valarius-sponsor:"),
-            "beginValariusSponsorship",
-        )?;
+        if option.starts_with("valarius-sponsor:") {
+            return self.begin_valarius_sponsorship(actor, option);
+        }
         guard(
             option.starts_with("unstuck-replace:"),
             "finishUnstuckReplacement",
