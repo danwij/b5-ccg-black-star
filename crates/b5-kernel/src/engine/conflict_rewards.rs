@@ -1918,11 +1918,11 @@ impl Engine {
                     continue;
                 }
                 if value.get("kind").and_then(Value::as_str) == Some("cease-fire") {
-                    self.apply_cease_fire(actor, source_id)?;
+                    self.apply_cease_fire(actor)?;
                     continue;
                 }
                 if value.get("kind").and_then(Value::as_str) == Some("war-cost") {
-                    self.apply_war_protesters(actor, source_id)?;
+                    self.apply_war_protesters(actor)?;
                     continue;
                 }
                 if let Some(kind @ ("sever" | "surrender")) = value.get("kind").and_then(Value::as_str) {
@@ -3475,12 +3475,6 @@ impl Engine {
             .or(self.state.resolving_conflict_id.as_deref())
             .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?;
         let conflict = self.conflict(id)?;
-        if conflict.behavior_id != "conflict.peacekeeping"
-            || conflict.card_instance_id.as_deref() != Some(source)
-            || conflict.initiator_seat != actor
-        {
-            return Err(EngineError::Unsupported("applyOps: another peace-win conflict"));
-        }
         let (first, second) = conflict.pair_targets.clone()
             .ok_or_else(|| EngineError::Rejected("That conflict has no faction pair.".to_owned()))?;
         let loss: EffectOp = literal(json!({ "op": "loseInfluence", "amount": 2 }))?;
@@ -3491,16 +3485,11 @@ impl Engine {
         Ok(())
     }
 
-    fn apply_cease_fire(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+    fn apply_cease_fire(&mut self, actor: &str) -> EngineResult<()> {
         let id = self.context.conflict_reward_context_id.as_deref()
             .or(self.state.resolving_conflict_id.as_deref())
             .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?;
         let conflict = self.conflict(id)?;
-        if conflict.behavior_id != "conflict.cease-fire" || conflict.card_instance_id.as_deref() != Some(source)
-            || conflict.initiator_seat != actor
-        {
-            return Err(EngineError::Unsupported("applyOps: another cease-fire conflict"));
-        }
         let target = conflict.target_faction_seat.clone()
             .ok_or_else(|| EngineError::Rejected("That conflict has no faction pair.".to_owned()))?;
         let duration = safe_integer((((conflict.support as f64) - (conflict.opposition as f64)).max(0.0) / 10.0).floor(),
@@ -3517,16 +3506,11 @@ impl Engine {
         }))
     }
 
-    fn apply_war_protesters(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+    fn apply_war_protesters(&mut self, actor: &str) -> EngineResult<()> {
         let id = self.context.conflict_reward_context_id.as_deref()
             .or(self.state.resolving_conflict_id.as_deref())
             .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?;
         let conflict = self.conflict(id)?;
-        if conflict.behavior_id != "conflict.war-protesters" || conflict.card_instance_id.as_deref() != Some(source)
-            || conflict.initiator_seat != actor
-        {
-            return Err(EngineError::Unsupported("applyOps: another war-cost conflict"));
-        }
         let pair = conflict.pair_targets.as_ref()
             .ok_or_else(|| EngineError::Rejected("That conflict has no faction pair.".to_owned()))?
             .clone();
