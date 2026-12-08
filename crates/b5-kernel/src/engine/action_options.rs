@@ -2146,12 +2146,37 @@ impl Engine {
             return Ok(None);
         }
         let seat = faction(&self.state, actor)?;
-        guard(
-            event.target_turn_gain_cost.is_some() || event.conflict_control.is_some(),
-            "eventActionOption: a variable target quote",
-        )?;
         let reversible = event.target == EventBehaviorTarget::ReversibleEvent;
-        let targets: Vec<&CardInstance> = if reversible {
+        let variable = event.target_turn_gain_cost.is_some() || event.conflict_control.is_some();
+        let spendable = self.payment_spendable(seat)?;
+        let mut quoted = Vec::new();
+        if event.target_turn_gain_cost.is_some() {
+            for target in super::helpers::active_factions(&self.state) {
+                let Some(ambassador) = target.ambassador_instance_id.as_deref().filter(|id| !id.is_empty()) else {
+                    continue;
+                };
+                let ambassador = self.instance(ambassador)?;
+                let seat_ref = format!("seat:{}", target.seat_id);
+                if self.event_additional_target_legal(actor, event, ambassador, None)? {
+                    let cost = self.event_influence_cost(actor, card, Some(&seat_ref))?;
+                    if cost <= spendable {
+                        quoted.push(cost);
+                    }
+                }
+            }
+        } else if let Some(control) = event.conflict_control {
+            for conflict in &self.state.conflicts {
+                if self.ordinary_conflict_control_target_legal(actor, control, conflict)?
+                    && !self.event_host_protected(actor, Some(&conflict.id), Some("conflict"), None)?
+                {
+                    let cost = self.event_influence_cost(actor, card, Some(&conflict.id))?;
+                    if cost <= spendable {
+                        quoted.push(cost);
+                    }
+                }
+            }
+        }
+        let targets: Vec<&CardInstance> = if reversible || variable {
             Vec::new()
         } else if event.target_printed_cost_payment.is_some() {
             self.ordinary_event_targets(actor, card, event)?
@@ -2164,16 +2189,15 @@ impl Engine {
             }
             kept
         };
-        let mut quoted = Vec::new();
         for target in targets {
             quoted.push(self.event_influence_cost(actor, card, Some(&target.id))?);
         }
-        if reversible {
+        if reversible && !variable {
             for play in self.eligible_reversible_plays(actor)? {
                 quoted.push(self.event_influence_cost(actor, card, Some(&play.id))?);
             }
         }
-        let quotes_targets = reversible || event.target_printed_cost_payment.is_some();
+        let quotes_targets = reversible || variable || event.target_printed_cost_payment.is_some();
         let high = if quotes_targets && !quoted.is_empty() {
             js::max_of(quoted.iter().copied())
         } else {
