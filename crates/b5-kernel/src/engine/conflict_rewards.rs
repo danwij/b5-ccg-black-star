@@ -2565,13 +2565,18 @@ impl Engine {
                 continue;
             }
             if conspiracy {
-                self.prompt_conspiracy_inspection(actor, source_id)?;
+                self.prompt_conspiracy_inspection(actor, source_id, 1.0)?;
                 self.check_shadow_war_threshold()?;
                 continue;
             }
             if minds_eye {
                 let seat = self.target_seat(&borrowed(targets), actor);
                 self.begin_event_inspection(actor, source_id, &seat, crate::model::DeckOrHand::Hand)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
+            if let EffectOp::Object120(inspection) = op {
+                self.inspect_cards(actor, source_id, inspection, targets)?;
                 self.check_shadow_war_threshold()?;
                 continue;
             }
@@ -8306,6 +8311,48 @@ impl Engine {
             }
         }
         self.recurring_thirdspace_guard()
+    }
+
+    // ts: Engine.applyApplicableOps, the inspectCards op
+    fn inspect_cards(
+        &mut self, actor: &str, source_id: &str, op: &crate::model::EffectOpObject120, targets: &[String],
+    ) -> EngineResult<()> {
+        use crate::model::{ActorOrTarget, DeckOrHand, EffectOpObject120DeckEnd};
+        if op.optional_other_player == Some(true) {
+            return self.prompt_conspiracy_inspection(actor, source_id, op.amount.map_or(1.0, |amount| amount.0));
+        }
+        let ids: Vec<String> = if op.zone == DeckOrHand::Deck {
+            let deck_seat = if op.deck_owner == Some(ActorOrTarget::Target) {
+                self.target_seat(&borrowed(targets), actor)
+            } else {
+                actor.to_owned()
+            };
+            let ordered: Vec<String> = self.state.deck_order.get(&deck_seat).into_iter().flatten()
+                .filter(|id| self.state.instances.get(*id)
+                    .is_some_and(|card| card.zone == ZoneName::Deck && card.owner_seat == deck_seat))
+                .cloned().collect();
+            let length = ordered.len() as f64;
+            // Array.prototype.slice's integer and negative-index clamping
+            let clamp = |index: f64| if index < 0.0 { (length + index).max(0.0) } else { index.min(length) } as usize;
+            match op.amount.map(|amount| amount.0.trunc()) {
+                Some(amount) if op.deck_end == Some(EffectOpObject120DeckEnd::Bottom) => {
+                    if amount > 0.0 { ordered[clamp(-amount)..].to_vec() } else { Vec::new() }
+                }
+                Some(amount) => ordered[..clamp(amount)].to_vec(),
+                None => ordered,
+            }
+        } else {
+            let seat = self.target_seat(&borrowed(targets), actor);
+            self.hand(&seat)?.into_iter().filter(|card| card.id != source_id).map(|card| card.id.clone()).collect()
+        };
+        let mut cards = Vec::new();
+        let mut names = Vec::new();
+        for id in ids {
+            let card = self.instance(&id)?;
+            names.push(self.def(card)?.name.clone());
+            cards.push(crate::model::IdGenerationKey { id, key: card.secret_key.clone(), generation: card.entry_generation });
+        }
+        self.begin_inspection_review(actor, source_id, &cards, &names, op.zone)
     }
 
     // ts: Engine.applyApplicableOps, the transferInfluence op

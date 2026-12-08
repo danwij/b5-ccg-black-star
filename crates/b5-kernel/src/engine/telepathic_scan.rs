@@ -621,8 +621,8 @@ impl Engine {
         self.prompt_inspection_review(actor, source, cards, 0, zone, None)
     }
 
-    // ts: Engine.applyApplicableOps, Conspiracy's optional inspection.
-    pub(super) fn prompt_conspiracy_inspection(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+    // ts: Engine.applyApplicableOps, the optional inspection of inspectCards (Conspiracy).
+    pub(super) fn prompt_conspiracy_inspection(&mut self, actor: &str, source: &str, amount: f64) -> EngineResult<()> {
         let mut options = vec![json!({"id": "decline", "label": "Decline inspection"})];
         for seat in active_factions(&self.state).filter(|seat| seat.seat_id != actor) {
             options.push(json!({"id": seat.seat_id, "label": self.name(&seat.seat_id)}));
@@ -633,7 +633,7 @@ impl Engine {
             "prompt": "You may inspect a random card in another player's hand.",
             "publicPrompt": format!("{} may inspect a hand.", self.name(actor)),
         }), object(json!({
-            "flow": "optional-hand-inspection", "sourceId": source, "amount": 1,
+            "flow": "optional-hand-inspection", "sourceId": source, "amount": crate::model::JsNumber(amount),
         }))?)?;
         self.prompt(choice);
         Ok(())
@@ -644,12 +644,7 @@ impl Engine {
     ) -> EngineResult<()> {
         let source = pending.resume.get("sourceId").and_then(Value::as_str)
             .ok_or(EngineError::Unsupported("optional-hand-inspection: missing source"))?;
-        if pending.resume.get("amount").and_then(Value::as_i64) != Some(1)
-            || !self.definition_behavior(self.def(self.instance(source)?)?.as_ref())?
-                .is_some_and(|behavior| behavior.id == "event.conspiracy")
-        {
-            return Err(EngineError::Unsupported("optional-hand-inspection: a different effect"));
-        }
+        let amount = pending.resume.get("amount").and_then(Value::as_f64).unwrap_or(f64::NAN);
         if option == "decline" {
             return Ok(());
         }
@@ -659,15 +654,17 @@ impl Engine {
         let ids: Vec<_> = self.hand(option)?.iter().map(|card| card.id.clone()).collect();
         let label = format!("inspect-random:{}", self.state.sequence);
         let picked = random_shuffle(&mut self.state, ids, &label)?;
-        let Some(id) = picked.first() else {
-            return Ok(());
-        };
-        let card = self.instance(id)?;
-        let entry = IdGenerationKey {
-            id: card.id.clone(), key: card.secret_key.clone(), generation: card.entry_generation,
-        };
-        let name = self.def(card)?.name.clone();
-        self.begin_inspection_review(actor, source, &[entry], &[name], DeckOrHand::Hand)
+        // slice(0, Number(amount)): NaN takes none, a negative end counts from the back
+        let length = picked.len() as f64;
+        let end = if amount.is_nan() { 0.0 } else if amount < 0.0 { (length + amount.trunc()).max(0.0) } else { amount.trunc().min(length) };
+        let mut entries = Vec::new();
+        let mut names = Vec::new();
+        for id in picked.iter().take(end as usize) {
+            let card = self.instance(id)?;
+            entries.push(IdGenerationKey { id: card.id.clone(), key: card.secret_key.clone(), generation: card.entry_generation });
+            names.push(self.def(card)?.name.clone());
+        }
+        self.begin_inspection_review(actor, source, &entries, &names, DeckOrHand::Hand)
     }
 
     // ts: Engine.beginDuplicateEventInspection
