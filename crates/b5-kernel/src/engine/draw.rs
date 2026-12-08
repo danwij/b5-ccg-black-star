@@ -12,7 +12,7 @@ use super::{
 use crate::model::MarkName;
 use crate::model::{
     CardInstance, CardType, ConflictModifierKind, DrawRecord, DrawRecordKind, DrawRecordPile, EnhancementBehaviorPaidDrawCost, JsNumber,
-    JsRecord, PaymentReceipts, PendingChoice, PhaseName, TurnRuleKind, ZoneName, js,
+    JsRecord, PendingChoice, PhaseName, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -374,7 +374,7 @@ impl Engine {
                         "There is not enough influence to pay that upkeep.".to_owned(),
                     ));
                 }
-                if let Some(error) = self.pay_influence_outside_actions(actor, cost as f64)? {
+                if let Some(error) = self.pay_influence(actor, cost as f64)? {
                     return Err(EngineError::Rejected(error));
                 }
             }
@@ -1792,7 +1792,7 @@ impl Engine {
             return self.next_draw_seat(actor);
         }
         let cost = self.paid_draw_cost(actor)?;
-        if let Some(error) = self.pay_influence_outside_actions(actor, cost)? {
+        if let Some(error) = self.pay_influence(actor, cost)? {
             return Err(EngineError::Rejected(error));
         }
         let deck = self.deck(actor);
@@ -2006,94 +2006,6 @@ impl Engine {
         }
         self.remove_instance(target, ZoneName::Discard)?;
         self.continue_relaxation_awards()
-    }
-
-    // ts: payWithPolicy (final-payments.ts), through Engine.payInfluence
-    /// A seat applies its own influence outside the Action round, where neither corporate debts
-    /// nor a corporation can take part. Returns TypeScript's error message.
-    pub(crate) fn pay_influence_outside_actions(
-        &mut self,
-        actor: &str,
-        amount: f64,
-    ) -> EngineResult<Option<String>> {
-        if !self.context.copied_payment_bypass
-            && self.copied_event_payment().is_some_and(|active| active.copy.actor == actor)
-        {
-            return self.apply_copied_application(actor, amount, None);
-        }
-        guard(
-            self.state.phase == PhaseName::Action,
-            "payInfluence: during the Action round",
-        )?;
-        guard(
-            self.context.character_payment_context.is_some()
-                || self.context.event_payment_source.is_some(),
-            "payInfluence: a character or event payment",
-        )?;
-        // Outside a command no payment policy applies and nothing is recorded.
-        if self.final_payment_hooks().current_actor.is_none() {
-            let seat = self
-                .state
-                .factions
-                .iter_mut()
-                .find(|entry| entry.seat_id == actor)
-                .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))?;
-            return super::payments::apply_influence(seat, amount);
-        }
-        if !amount.is_finite() || amount < 0.0 {
-            return Ok(Some(
-                "Influence costs must be finite and nonnegative.".to_owned(),
-            ));
-        }
-        if amount == 0.0 {
-            return Ok(None);
-        }
-        let seat = self
-            .state
-            .factions
-            .iter_mut()
-            .find(|entry| entry.seat_id == actor)
-            .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))?;
-        if super::payments::spendable(seat) < amount {
-            return Ok(Some(
-                "Not enough influence after the willing payments.".to_owned(),
-            ));
-        }
-        let before_applied = seat.applied_influence;
-        let before_temporary = seat.temporary_influence;
-        // Applying influence never changes the restricted restorations, so none of this payment
-        // is restricted influence.
-        if let Some(error) = super::payments::apply_influence(seat, amount)? {
-            return Ok(Some(error));
-        }
-        let ordinary = seat.applied_influence - before_applied;
-        let temporary = before_temporary - seat.temporary_influence;
-        let paid = whole(amount)?;
-        let serial = self.state.next_serial;
-        self.state.next_serial += 1;
-        let receipt = PaymentReceipts {
-            id: format!("payment-{serial}"),
-            actor: actor.to_owned(),
-            payer: actor.to_owned(),
-            amount: paid,
-            ordinary,
-            temporary,
-            restricted: Vec::new(),
-            turn: self.state.turn,
-            sequence: self.state.sequence,
-            character_id: None,
-            character_generation: None,
-            action_key: None,
-            event_source_id: None,
-            event_source_generation: None,
-            discount: None,
-            refunded: false,
-        };
-        self.state
-            .payment_receipts
-            .get_or_insert_with(Vec::new)
-            .push(receipt);
-        Ok(None)
     }
 
     // ts: Engine.nextDrawSeat

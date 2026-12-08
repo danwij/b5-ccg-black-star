@@ -9,7 +9,7 @@ use super::{
     helpers::{controlled, literal},
 };
 use super::sponsor_sources::RotationPurpose;
-use crate::model::{CardInstance, CardType, PhaseName, ZoneName};
+use crate::model::{CardInstance, CardType, ZoneName};
 use serde_json::json;
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
@@ -51,17 +51,13 @@ impl Engine {
     }
 
     // ts: Engine.payInfluence
-    /// The translated payment of the current round. Returns TypeScript's error message.
+    /// Returns TypeScript's error message.
     pub(crate) fn pay_influence(
         &mut self,
         actor: &str,
         amount: f64,
     ) -> EngineResult<Option<String>> {
-        if self.state.phase == PhaseName::Action {
-            self.pay_activation_influence(actor, amount)
-        } else {
-            self.pay_influence_outside_actions(actor, amount)
-        }
+        self.pay_activation_influence(actor, amount)
     }
 
     // ts: Engine.rotateCard, for a cost

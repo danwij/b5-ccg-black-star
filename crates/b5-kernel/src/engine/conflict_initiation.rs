@@ -243,7 +243,7 @@ impl Engine {
                 defender.as_deref(),
                 flag(partial, "warTargetsRace"),
             )?;
-            if let Some(error) = self.pay_influence_outside_actions(&initiator, war_payment)? {
+            if let Some(error) = self.pay_influence(&initiator, war_payment)? {
                 return Err(EngineError::Rejected(error));
             }
         }
@@ -796,7 +796,7 @@ impl Engine {
         let temporary_before = seat.temporary_influence;
         self.conflict_mut(id)?.initiation_text_cost_paid = Some(true);
         if coup_fails || self
-            .pay_influence_outside_actions(&initiator, cost)?
+            .pay_influence(&initiator, cost)?
             .is_some()
         {
             self.conflict_mut(id)?.status = ConflictStateStatus::Canceled;
