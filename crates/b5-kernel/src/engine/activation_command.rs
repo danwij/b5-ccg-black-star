@@ -3090,7 +3090,12 @@ fields
             self.instance(instance_id)?,
             activated,
         );
-        if js::truthy_number(influence) || surcharge != 0.0 || super::activation_options::sector_90_ready(activated).is_some() {
+        // An incarnation has no printed activation cost: it pays its host's.
+        if js::truthy_number(influence)
+            || surcharge != 0.0
+            || super::activation_options::sector_90_ready(activated).is_some()
+            || self.continuity_kind(self.instance(instance_id)?)? == Some(ContinuityCardPolicy::Incarnate)
+        {
             let cost = if super::activation_options::sniper_activation(activated) {
                 let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
                 self.sniper_target_cost(actor, self.instance(target)?)?
