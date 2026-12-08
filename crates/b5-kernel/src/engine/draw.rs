@@ -70,18 +70,59 @@ pub(crate) struct DrawKind {
 }
 
 impl Engine {
+    // ts: Engine.apocalypseDrawPurges
+    fn apocalypse_draw_purges(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let count = self.state.apocalypse_purges.as_ref().map_or(0, Vec::len);
+        for index in 0..count {
+            let Some(obligation) = self
+                .state
+                .apocalypse_purges
+                .as_mut()
+                .and_then(|purges| purges.get_mut(index))
+                .filter(|obligation| obligation.done != Some(true) && obligation.turn == turn)
+            else {
+                continue;
+            };
+            obligation.done = Some(true);
+            let obligation = obligation.clone();
+            let Some(host) = self
+                .state
+                .instances
+                .get(&obligation.host_id)
+                .filter(|host| host.entry_generation == obligation.generation && self.in_play(host))
+            else {
+                continue;
+            };
+            if self.def(host)?.primary_type != CardType::Character {
+                continue;
+            }
+            let controller = host.controller_seat.clone();
+            let source = if self.state.instances.contains_key(&obligation.source_id) {
+                obligation.source_id.clone()
+            } else {
+                obligation.host_id.clone()
+            };
+            for (mark, recorded) in [
+                (MarkName::Destiny, obligation.amounts.destiny),
+                (MarkName::Conspiracy, obligation.amounts.conspiracy),
+                (MarkName::Strife, obligation.amounts.strife),
+            ] {
+                let host = self.instance(&obligation.host_id)?;
+                let amount = (recorded.unwrap_or(0) as f64).min(self.simple_purgeable_total(host, mark)?);
+                if amount != 0.0 && !self.purge_mark_blocked(mark)? {
+                    let op = literal(json!({ "op": "purgeMark", "mark": mark, "amount": amount, "upTo": true }))?;
+                    self.apply_ops(&controller, &source, &[op], &[obligation.host_id.clone()])?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     // ts: Engine.promptDiscard
     /// The discard prompt of the seat at the cursor.
     pub(crate) fn prompt_discard(&mut self) -> EngineResult<()> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .apocalypse_purges
-                .iter()
-                .flatten()
-                .any(|obligation| obligation.done != Some(true) && obligation.turn == turn),
-            "apocalypseDrawPurges",
-        )?;
+        self.apocalypse_draw_purges()?;
         let seats = self.turn_order();
         let cursor = usize::try_from(self.state.cursor)
             .map_err(|_| EngineError::Invariant("cursor is negative"))?;
