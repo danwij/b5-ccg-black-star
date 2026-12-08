@@ -2147,6 +2147,26 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.racePsiPak
+    /// Another player may not initiate a race-psi conflict against the actor next turn.
+    fn race_psi_pak(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
+        let borrowed: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let target = self.target_seat(&borrowed, actor);
+        if targets.len() != 1 || target == actor || !active_factions(&self.state).any(|f| f.seat_id == target) {
+            return rejected("Choose another player for this conflict restriction.");
+        }
+        let id = format!("pak-ward-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let turn = self.state.turn + 1;
+        self.state.race_psi_conflict_wards.get_or_insert_with(Vec::new).push(crate::model::RacePsiConflictWards {
+            id: id.clone(), actor: target, target: actor.to_owned(), turn: crate::model::JsNumber(turn as f64),
+        });
+        self.record_benefit_with(
+            json!({"kind": "racePsiWard", "seatId": actor, "amount": 1, "ruleEffectId": id, "effectTurn": turn}),
+            true,
+        )
+    }
+
     // ts: Engine.reactionOperation, nexus
     fn continuity_nexus(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let target = targets.first().and_then(|id| self.state.instances.get(id));
@@ -2543,6 +2563,9 @@ impl Engine {
                 .is_some_and(|choice| choice.choice_id.as_deref() == Some("ability-one"));
             let mode = if ability_one { "ability-one" } else { "accident" };
             return self.continuity_ordered_search(actor, source_id, mode, false);
+        }
+        if kind == Some("pak") {
+            return self.race_psi_pak(actor, targets);
         }
         if kind == Some("nexus") {
             return self.continuity_nexus(actor, source_id, targets);
