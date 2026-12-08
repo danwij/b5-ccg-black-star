@@ -2621,16 +2621,8 @@ impl Engine {
             }
         }
         self.character_replacement_options(actor, &hand, collected)?;
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                !card.neutralized
-                    && behavior
-                        .character
-                        .as_ref()
-                        .is_some_and(|c| c.open_psi_influence_bid.is_some())
-            })?,
-            "psi bid",
-        )
+        collected.options.extend(self.psi_bid_options(actor)?);
+        Ok(())
     }
 
     /// The probe `homeworldReplacementLegal`: the replacement in its owner's hand and the target

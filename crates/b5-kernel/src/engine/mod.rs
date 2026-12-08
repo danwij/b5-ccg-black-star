@@ -9,6 +9,7 @@ mod race_stats;
 mod late_conflict;
 mod agenda_verdict;
 mod surrender;
+mod psi_bid;
 mod discard_responses;
 mod abilities;
 mod ability_actions;

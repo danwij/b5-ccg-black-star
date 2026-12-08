@@ -1888,6 +1888,7 @@ impl Engine {
                     | "event-state-targets"
                     | "time-jump-target"
                     | "late-conflict-race"
+                    | "psi-bid-sign"
                     | "sponsor-pick"
                     | "sponsor-destination"
                     | "enhance-faction"
@@ -2850,6 +2851,10 @@ impl Engine {
         }
         if flow == Some("faction-pair-conflict-target") {
             return self.finish_faction_pair_target(actor, &option, pending);
+        }
+        if flow == Some("psi-bid-sign") {
+            let sign = option_ids.first().map_or("", String::as_str);
+            return self.finish_psi_influence_bid(actor, pending, sign);
         }
         if flow == Some("late-conflict-race") {
             let id = option_ids.first().map_or("", String::as_str);
