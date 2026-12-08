@@ -1732,6 +1732,9 @@ impl Engine {
         if flow == Some("anti-psi") {
             return self.finish_anti_psi(actor, pending, first);
         }
+        if flow == Some("ranked-conflict") {
+            return self.finish_ranked_resolution(actor, pending, first);
+        }
         if flow == Some("leaders-roam") {
             return self.leaders_world_finish_roam(actor, pending, first);
         }

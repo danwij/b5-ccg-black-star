@@ -10,6 +10,7 @@ mod late_conflict;
 mod agenda_verdict;
 mod surrender;
 mod psi_bid;
+mod ranked_resolution;
 mod discard_responses;
 mod abilities;
 mod ability_actions;
