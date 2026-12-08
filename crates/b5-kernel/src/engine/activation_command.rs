@@ -479,7 +479,9 @@ impl Engine {
             behavior.character.as_ref().is_some_and(|c| c.initiate_conflict_extra.is_some()),
             "beginActivate: beginInitiateConflictExtra",
         )?;
-        // A `policyAction` is not a supported field, so `supported` refuses one.
+        if check.is_some_and(|initial| initial.policy_action.is_some()) && self.action_banned(card, "activate:default")? {
+            return rejected("That canceled ability cannot be repeated this turn.");
+        }
         if let Some(initial) = check {
             let supported = super::activation_options::supported(initial)?;
             if initial
@@ -757,6 +759,9 @@ fields
                     || (key == "deckService" && super::activation_options::reprogram_activation(ability))
                     || (matches!(key.as_str(), "policyAction" | "rotateTargetCost")
                         && super::activation_options::ranger_strike(ability))
+                    || (key == "policyAction"
+                        && (super::activation_options::destiny_policy(ability)
+                            || super::activation_options::racial_cooperation_policy(ability)))
                     || (key == "specialistAction" && super::activation_options::suarez_group_blank(ability))
                     || (matches!(key.as_str(), "signedDelta" | "pickTensionDestinationFaction" | "allowSelfFactionTarget")
                         && super::activation_options::signed_tension(ability))
@@ -1643,6 +1648,9 @@ fields
         if self.host_text_blanked(card)? {
             return rejected("That ability is not available.");
         }
+        if activated.policy_action.is_some() && self.action_banned(card, "activate:default")? {
+            return rejected("That canceled ability cannot be repeated this turn.");
+        }
         guard(
             matches!(
                 self.continuity_kind(card)?,
@@ -1700,6 +1708,17 @@ fields
                 return rejected("Choose a legal target.");
             }
         }
+        // ts: Engine.preparePolicyAction; the answered selection rides on the destination argument.
+        let policy = activated.policy_action.filter(|_| {
+            super::activation_options::destiny_policy(activated)
+                || super::activation_options::racial_cooperation_policy(activated)
+        });
+        if let Some(kind) = policy
+            && self.prepare_policy_action(actor, instance_id, kind, target_id, tension_destination)?
+        {
+            return Ok(());
+        }
+        let card = self.instance(instance_id)?;
         if super::activation_options::psi_suppressors(activated) {
             let host = self.psi_suppression_host(actor, card, target_id)
                 .ok_or_else(|| EngineError::Rejected("That suppression target changed.".to_owned()))?
@@ -2414,6 +2433,9 @@ fields
         } else {
             None
         };
+        if super::activation_options::racial_cooperation_policy(activated) {
+            self.pay_policy_selection(actor, tension_destination)?;
+        }
         // Trace rotates its target as a cost, like Ranger training.
         if super::activation_options::ranger_training(activated)
             || super::activation_options::ranger_strike(activated)
@@ -2534,6 +2556,9 @@ fields
         ).and_then(|()| {
             if let Some(military) = strike_military {
                 self.apply_ranger_strike(actor, instance_id, military)?;
+            }
+            if let Some(kind) = policy {
+                self.apply_policy_action(actor, instance_id, kind, target_id, tension_destination)?;
             }
             if activated.rotate_target_and_purge_mark == Some(true)
                 && let (Some(mark), Some(target)) = (named_payer, target_id)

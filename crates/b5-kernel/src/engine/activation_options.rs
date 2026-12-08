@@ -617,6 +617,31 @@ pub(super) fn ranger_strike(ability: &ActivatedBehavior) -> bool {
         && ability.choice_id.is_none()
 }
 
+/// You Have a Destiny: rotate to purge a destiny or conspiracy mark and suppress a supporter.
+pub(super) fn destiny_policy(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::CharacterOrFleet
+        && ability.fleet_target_any_faction == Some(true)
+        && ability.validate_targets == Some(true)
+        && ability.policy_action == Some(crate::model::ActivatedBehaviorPolicyAction::Destiny)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
+/// Racial Cooperation: apply influence to grant half of it to a faction of the same race.
+pub(super) fn racial_cooperation_policy(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate
+        && ability.any_player == Some(true)
+        && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Faction
+        && ability.validate_targets == Some(true)
+        && ability.policy_action == Some(crate::model::ActivatedBehaviorPolicyAction::RacialCooperation)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
 /// Suarez: rotate to rotate a group and blank it until it readies.
 pub(super) fn suarez_group_blank(ability: &ActivatedBehavior) -> bool {
     ability.rotate
@@ -1227,6 +1252,7 @@ fields.keys().find(|&key| {
                 || key == "deckService" && tech_mage_recovery(ability)
                 || key == "deckService" && reprogram_activation(ability)
                 || matches!(key.as_str(), "policyAction" | "rotateTargetCost") && ranger_strike(ability)
+                || key == "policyAction" && (destiny_policy(ability) || racial_cooperation_policy(ability))
                 || key == "specialistAction" && suarez_group_blank(ability)
                 || matches!(key.as_str(), "beneficiaryOnly" | "conflictTargetsLocation" | "paidConflictStrength")
                     && assault_troops_paid_strength(ability)
@@ -2284,6 +2310,13 @@ impl Engine {
             {
                 return Ok(false);
             }
+        }
+        // ts: Engine.policyTargetLegal, destiny and racial-cooperation
+        if (destiny_policy(ability) || racial_cooperation_policy(ability))
+            && let Some(kind) = ability.policy_action
+            && !self.policy_target_legal(actor, source, kind, target, target_id)?
+        {
+            return Ok(false);
         }
         // ts: Engine.specialistTargetLegal, suarez
         if suarez_group_blank(ability) {
