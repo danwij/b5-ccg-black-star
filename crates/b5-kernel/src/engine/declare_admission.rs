@@ -1686,7 +1686,7 @@ impl Engine {
     }
 
     // ts: Engine.isaTradeAdmission
-    fn isa_trade_admission(&self) -> EngineResult<bool> {
+    pub(super) fn isa_trade_admission(&self) -> EngineResult<bool> {
         let members = self.active_isa_members();
         for relation in &self.state.relations {
             if self.reader().active_free_trade(relation)?
