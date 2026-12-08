@@ -359,6 +359,10 @@ impl Engine {
         self.recurring_rewards(id)?;
         self.agenda_victory_rewards(id)?;
         self.apply_civic_outcome(id)?;
+        self.apply_resolution_policy(id)?;
+        if self.state.status == crate::model::Status::Finished {
+            return Ok(());
+        }
         let (inspection, verdict) = self.conflict_reward_guards(id)?;
         self.apply_requested_conflict_rewards(id)?;
         self.apply_vital_interests(id)?;
@@ -897,6 +901,48 @@ impl Engine {
         })
     }
 
+    // ts: Engine.applyResolutionPolicy
+    fn apply_resolution_policy(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let printed = get_behavior(Some(&conflict.behavior_id))?;
+        let kind = printed.as_ref().and_then(|b| b.conflict.as_ref()).and_then(|rule| rule.resolution_policy);
+        let Some(source_id) = conflict.card_instance_id.clone().filter(|source| self.state.instances.contains_key(source)) else {
+            return Ok(());
+        };
+        let key = format!("policy:{id}");
+        let used = self.instance(&source_id)?.effect_counters.as_ref()
+            .and_then(|counters| counters.get(&key)).is_some_and(|count| *count != 0);
+        if kind.is_none() || truthy(conflict.declaration_blanked_at_reveal) || !truthy(conflict.won) || used {
+            return Ok(());
+        }
+        let initiator = conflict.initiator_seat.clone();
+        self.instance_mut(&source_id)?.effect_counters.get_or_insert_default().insert(key, 1)?;
+        self.with_conflict_benefit(id, |engine| {
+            let conflict = engine.conflict(id)?;
+            let Some(target) = engine.live_conflict_card_target(conflict) else {
+                return Ok(());
+            };
+            if faction(&engine.state, &target.controller_seat)?.ambassador_instance_id.as_deref() == Some(target.id.as_str()) {
+                return Ok(());
+            }
+            let definition = engine.def(target)?.into_owned();
+            let target = target.id.clone();
+            let Some(cost) = definition.printed_cost else {
+                return Ok(());
+            };
+            if cost as f64 > engine.payment_spendable(faction(&engine.state, &initiator)?)? {
+                return Ok(());
+            }
+            if let Some(error) = engine.pay_influence(&initiator, cost as f64)? {
+                return Err(EngineError::Rejected(error));
+            }
+            if definition.identity_class == crate::model::IdentityClass::Limited {
+                engine.ban_character_reentry(&definition)?;
+            }
+            engine.remove_instance(&target, ZoneName::Removed)
+        })
+    }
+
     /// The reward branches of `applyConflictCardRewards` that are not translated, in order:
     /// each refuses whenever its own conditions could hold. Returns the supported
     /// inspection reward due for this conflict.
@@ -909,10 +955,6 @@ impl Engine {
         let mut inspection = None;
         let mut verdict = None;
         if let Some(rule) = rule {
-            guard(
-                rule.resolution_policy.is_some() && won,
-                "applyResolutionPolicy",
-            )?;
             let inspection_due = won
                 && !blanked
                 && conflict.status != ConflictStateStatus::Canceled
