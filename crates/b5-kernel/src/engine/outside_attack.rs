@@ -1,5 +1,5 @@
 //! Which cards a ready character or fleet may attack outside a conflict:
-//! `outsideAttackTargets` without a special attack (gameplay spine, milestone 15). Foreign payers,
+//! `outsideAttackTargets` without a special attack (gameplay spine, milestone 15).
 //! Mindwalker retaliations and the protections `attack.rs` leaves out are reported as untranslated.
 //! Special and granted attacks (milestone 40) use `special_attack.rs`.
 
@@ -180,9 +180,8 @@ impl Engine {
         if self.blocked_military_outside_attack(acting, Some(&target.controller_seat))? {
             return Ok(None);
         }
-        // mutualDefenseAuthority needs the payer to differ from the fleet's controller.
-        if rotation_payer != attacker.controller_seat {
-            return unsupported("outsideAttackAbility: a foreign payer");
+        if self.mutual_defense_authority(rotation_payer, attacker, "attack", None, Some(target))? {
+            return Ok(Some(AbilityName::Military));
         }
         Ok(self
             .outside_fleet_attack(attacker, target, acting)?

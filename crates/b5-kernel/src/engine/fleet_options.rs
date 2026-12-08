@@ -571,6 +571,7 @@ impl Engine {
         let members = self.active_isa_members();
         if !members.iter().any(|seat| seat == actor)
             || !members.contains(&fleet.controller_seat)
+            || fleet.controller_seat == actor
             || self
                 .state
                 .instances
