@@ -528,7 +528,7 @@ impl Engine {
         let payment = match &loyalty_bid {
             Some(contest_id) => {
                 // Array.from({length}) clamps a negative length to none.
-                let count = (spendable - cost + 1.0).floor().max(0.0) as usize;
+                let count = safe_integer((spendable - cost + 1.0).floor().max(0.0), "a loyalty bid range")?;
                 let options: Vec<Value> = (0..count).map(|index| {
                     let amount = js::number_to_string(cost + index as f64);
                     json!({"id": amount, "label": format!("Apply {amount} influence")})
