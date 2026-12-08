@@ -9,7 +9,9 @@ use super::{
     sponsor_costs::tension_key,
     stat_reads::led_fleet_ids,
 };
-use crate::model::{AbilityName, CardType, ConflictState, ConflictStateStatus, Isa, ZoneName};
+use crate::model::{
+    AbilityName, CardType, ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, Isa, PendingChoice, ZoneName,
+};
 use serde_json::{Value, json};
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
@@ -80,6 +82,7 @@ impl Engine {
                 self.end_civil_war(actor, source_id, &race)?
             }
             "denshaWin" => self.resolve_densha_win(actor)?,
+            "selectAftermathFilter" => self.prompt_destined_filter(actor, source_id, targets)?,
             _ => return Ok(false),
         }
         Ok(true)
@@ -410,5 +413,51 @@ impl Engine {
             self.log("public", &format!("{seat} plays {name} for free."), None)?;
         }
         Ok(())
+    }
+
+    // ts: Engine.applyOps, the selectAftermathFilter op
+    fn prompt_destined_filter(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target = targets.first();
+        let conflict = self
+            .state
+            .conflicts
+            .iter()
+            .find(|entry| Some(&entry.id) == target)
+            .or_else(|| self.state.conflicts.iter().find(|entry| entry.status == ConflictStateStatus::Initiated));
+        let Some(conflict_id) = conflict.map(|conflict| conflict.id.clone()) else {
+            return rejected("Choose a conflict.");
+        };
+        let mut resume = serde_json::Map::new();
+        resume.insert("flow".to_owned(), json!("destined-filter"));
+        resume.insert("conflictId".to_owned(), json!(conflict_id));
+        let choice = self.choice(json!({
+            "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "public", "prompt": "Choose conflict type and result for Destined to Be.",
+            "publicPrompt": format!("{} is selecting aftermath conditions.", self.name(actor)),
+            "options": [
+                { "id": "diplomacy:won", "label": "Diplomacy / won" },
+                { "id": "diplomacy:lost", "label": "Diplomacy / lost" },
+                { "id": "military:won", "label": "Military / won" },
+                { "id": "military:lost", "label": "Military / lost" },
+                { "id": "intrigue:won", "label": "Intrigue / won" },
+                { "id": "intrigue:lost", "label": "Intrigue / lost" },
+            ],
+            "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, kind "destined-filter"
+    pub(super) fn answer_destined_filter(&mut self, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let conflict_id = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or_default();
+        let Some(conflict) = self.state.conflicts.iter_mut().find(|entry| entry.id == conflict_id) else {
+            return Ok(());
+        };
+        let mut parts = option.split(':');
+        let kind = parts.next().unwrap_or_default().to_owned();
+        let result = parts.next().unwrap_or("undefined").to_owned();
+        conflict.selected_filter = Some(ConflictStateSelectedFilter { r#type: kind.clone(), won: result == "won" });
+        self.log("public", &format!("Destined to Be selects {kind}/{result}."), None)
     }
 }
