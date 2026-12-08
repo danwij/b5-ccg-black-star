@@ -1724,6 +1724,27 @@ impl Engine {
         if flow == Some("event-conflict-order") {
             return self.finish_event_conflict_order(actor, pending, first);
         }
+        if flow == Some("anti-psi") {
+            return self.finish_anti_psi(actor, pending, first);
+        }
+        if flow == Some("leaders-roam") {
+            return self.leaders_world_finish_roam(actor, pending, first);
+        }
+        if flow == Some("juphar-draw") {
+            return self.finish_juphar_draw(actor, pending, first);
+        }
+        if flow == Some("zathras-entry-transfer") {
+            return self.finish_zathras_entry_transfer(actor, pending, first);
+        }
+        if flow == Some("entry-mark-purge") {
+            return self.finish_entry_mark_purge(actor, pending, first);
+        }
+        if flow == Some("faction-service") {
+            return self.finish_faction_service(actor, first, pending);
+        }
+        if flow == Some("recovery-service") {
+            return self.finish_recovery_choice(actor, first, pending);
+        }
         if flow == Some("pressure-hand-discard") {
             return self.finish_pressure_hand_discard(actor, pending, first);
         }

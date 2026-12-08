@@ -178,6 +178,10 @@ mod special_attack;
 mod pump;
 mod queries;
 mod raid_search;
+mod recovery_services;
+mod anti_psi;
+mod entry_prompts;
+mod leaders_world;
 mod random;
 mod ratings;
 mod ready;
@@ -384,6 +388,8 @@ pub(crate) struct CommandContext {
     pub(crate) aftermath_play_context_id: Option<String>,
     /// ts: Engine.currentSourceActionId: the card action whose ops are being applied.
     pub(crate) current_source_action_id: Option<String>,
+    /// ts: Engine.leadersWorldReplacingLocation: a replaced Homeworld leaves without feeding Burn.
+    pub(crate) leaders_world_replacing_location: Option<String>,
     /// ts: Engine.continuityDiscardHeavy: a heavy card's own discard is allowed.
     pub(crate) continuity_discard_heavy: bool,
     /// ts: Engine.committedSearchEvent: the actor, source and entry of an event played in a round.

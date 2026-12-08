@@ -1,12 +1,12 @@
 //! Anytime payment actions that keep an otherwise forced choice open (`autoOption`'s first
-//! check in play). Power restriction actions are guarded: the list is empty unless a card that can
-//! offer one is present, and such a card is not translated yet.
+//! check in play), and the power restriction discard command.
 
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::controlled,
+    helpers::{controlled, faction},
 };
+use crate::model::js::number_to_string;
 use crate::model::{CardInstance, CardType, ContinuityCardPolicy, Status, ZoneName};
 use serde_json::Value;
 
@@ -19,30 +19,40 @@ impl Engine {
     }
 
     // ts: Engine.powerRestrictionActions
-    /// Whether the list is non-empty. Every entry comes from a Death of Culture enhancement, a
-    /// sponsorship-investment enhancement or an unrest-multiple enhancement in play.
-    pub(crate) fn power_restriction_actions_any(&self, _actor: &str) -> EngineResult<bool> {
-        if self.anytime_suspended() {
-            return Ok(false);
+    /// Whether the list is non-empty.
+    pub(crate) fn power_restriction_actions_any(&self, actor: &str) -> EngineResult<bool> {
+        Ok(!self.power_restriction_actions(actor)?.is_empty())
+    }
+
+    // ts: Engine.discardPowerRestriction
+    pub(crate) fn discard_power_restriction(&mut self, actor: &str, id: &str, generation: i64) -> EngineResult<()> {
+        let wanted = format!("anytime-discard:{id}:{generation}");
+        if !self.power_restriction_actions(actor)?.iter().any(|a| a.get("id").and_then(Value::as_str) == Some(wanted.as_str())) {
+            return Err(EngineError::Rejected("That removal is not currently legal.".to_owned()));
         }
-        for source in self.state.instances.values() {
-            if !self.in_play(source) {
-                continue;
-            }
-            if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Culture) {
-                return Err(EngineError::Unsupported("powerRestrictionActions: Death of Culture"));
-            }
-            let offers = self.behavior(source)?.is_some_and(|behavior| {
-                behavior.enhancement.as_ref().is_some_and(|enhancement| {
-                    enhancement.remove_for_investment.is_some()
-                        || enhancement.discard_for_unrest_multiple.is_some()
-                })
-            });
-            if offers {
-                return Err(EngineError::Unsupported("powerRestrictionActions"));
-            }
+        let source = self.instance(id)?;
+        if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Culture) {
+            return Err(EngineError::Unsupported("discardPowerRestriction: Death of Culture"));
         }
-        Ok(false)
+        let enhancement = self.behavior(source)?.and_then(|b| b.enhancement.clone())
+            .ok_or(EngineError::Invariant("discardPowerRestriction: a listed source without enhancement"))?;
+        let cost = if enhancement.remove_for_investment == Some(true) {
+            source.sponsorship_investment.unwrap_or(0) as f64 + 1.0
+        } else {
+            let multiple = enhancement.discard_for_unrest_multiple.map_or(f64::NAN, |n| n.0);
+            multiple * (faction(&self.state, actor)?.unrest.max(0) as f64)
+        };
+        let name = self.def(source)?.name.clone();
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        self.remove_instance(id, ZoneName::Discard)?;
+        let summary = format!("{} applies {} influence to discard {name}.", self.name(actor), number_to_string(cost));
+        self.log("public", &summary, None)?;
+        if self.pending_flow() == Some("find-focus-agenda") {
+            return Err(EngineError::Unsupported("discardPowerRestriction: promptFindFocusSelection"));
+        }
+        Ok(())
     }
 
     // ts: Engine.freeCharacterEntryActions

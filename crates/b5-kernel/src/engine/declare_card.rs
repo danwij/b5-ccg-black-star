@@ -179,14 +179,10 @@ impl Engine {
     // ts: Engine.resolveDeclare
     /// `withReactionBudget` around the body: a declared card with a reaction budget is refused.
     pub(crate) fn resolve_declare(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        if let Some(id) = option.strip_prefix("declare:")
-            && let Some(card) = self.state.instances.get(id)
-            && self.state.factions.iter().any(|seat| seat.seat_id == actor)
-            && !self.reaction_card_budget_is_zero(card)?
-        {
-            return unsupported("withReactionBudget");
-        }
-        self.resolve_declare_with_budget_quote(actor, option)
+        let card = option.strip_prefix("declare:").map(str::to_owned);
+        self.with_reaction_budget(actor, card.as_deref(), |engine| {
+            engine.resolve_declare_with_budget_quote(actor, option)
+        })
     }
 
     // ts: Engine.declarationOptionSource
@@ -532,6 +528,18 @@ impl Engine {
         card_id: &str,
         amount: f64,
     ) -> EngineResult<Option<String>> {
+        self.reaction_card_payment_reversible(actor, card_id, amount, 0.0)
+    }
+
+    /// `reactionCardPayment` with its `reversibleRestricted`: that much of the Shadow purse use
+    /// is refundable with the event's effects.
+    pub(crate) fn reaction_card_payment_reversible(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        amount: f64,
+        reversible: f64,
+    ) -> EngineResult<Option<String>> {
         let card = self.instance(card_id)?;
         let is_event = self.def(card)?.primary_type == CardType::Event;
         let source = if is_event {
@@ -542,7 +550,7 @@ impl Engine {
                 .filter(|id| self.state.instances.get(id).is_some())
         };
         let Some(source) = source else {
-            return self.reaction_card_payment_native(actor, card_id, amount);
+            return self.reaction_card_payment_native(actor, card_id, amount, reversible);
         };
         let character = self.context.character_payment_context.clone();
         self.with_event_payment_source(actor, &source, None, |engine| {
@@ -552,16 +560,22 @@ impl Engine {
             let before = engine.state.payment_receipts.as_ref().map_or(0, Vec::len);
             let entry = engine.card_entry_application(actor, engine.instance(card_id)?, None)?;
             let bypass = std::mem::replace(&mut engine.context.copied_payment_bypass, true);
-            let paid = engine.reaction_card_payment_native(actor, card_id, amount);
+            let paid = engine.reaction_card_budget(actor, Some(engine.instance(card_id)?)).and_then(|budget| {
+                let restricted = crate::model::js::min(amount, budget);
+                Ok((restricted, engine.reaction_card_payment_native(actor, card_id, amount, reversible)?))
+            });
             engine.context.copied_payment_bypass = bypass;
-            let error = paid?;
+            let (restricted, error) = paid?;
             if error.is_none() {
                 let entry = JsNumber(crate::model::js::min(amount, entry))
                     .to_safe_integer()
                     .ok_or_else(|| {
                         EngineError::Unrepresentable(format!("an entry cost {entry}"))
                     })?;
-                engine.note_event_application(actor, engine.paid_since(actor, before), entry);
+                let restricted = JsNumber(restricted).to_safe_integer().ok_or_else(|| {
+                    EngineError::Unrepresentable(format!("a restricted reaction payment {restricted}"))
+                })?;
+                engine.note_event_application(actor, engine.paid_since(actor, before) + restricted, entry);
             }
             Ok(error)
         })
@@ -589,17 +603,16 @@ impl Engine {
     }
 
     // ts: Engine.reactionCardPaymentNative
-    /// A shadow-requirement card's restricted budget, copied applications and balance limits are
-    /// not translated.
+    /// The part covered by the card's Shadow reaction budget is drawn from the Morden purses
+    /// instead of influence; the reversible part is recorded as a refundable reactionPurse.
     fn reaction_card_payment_native(
         &mut self,
         actor: &str,
         card_id: &str,
         amount: f64,
+        reversible: f64,
     ) -> EngineResult<Option<String>> {
-        if !self.reaction_card_budget_is_zero(self.instance(card_id)?)? {
-            return unsupported("reactionCardPayment: a reaction budget");
-        }
+        let budget = self.reaction_card_budget(actor, Some(self.instance(card_id)?))?;
         if !amount.is_finite() || amount < 0.0 {
             return Ok(Some(
                 "Influence costs must be finite and nonnegative.".to_owned(),
@@ -610,19 +623,90 @@ impl Engine {
         if let Some(quote) = seat.reaction_budget_quote.as_mut() {
             quote.active = false;
         }
-        if seat
-            .continuity_application
-            .as_ref()
-            .is_some_and(|a| a.limit.is_some())
+        let restricted = crate::model::js::min(amount, budget);
+        if let Some(application) = seat.continuity_application.as_ref()
+            && let Some(limit) = application.limit
+            && amount > crate::model::js::max(0.0, (limit - application.applied) as f64)
         {
-            return unsupported("reactionCardPayment: a continuity limit");
+            return Ok(Some("Balance prevents this influence application.".to_owned()));
         }
-        if let Some(error) = self.pay_influence(actor, amount)? {
+        if let Some(error) = self.pay_influence(actor, amount - restricted)? {
             return Ok(Some(error));
         }
         self.record_aid_entry_payment(actor, card_id, amount)?;
         self.instance_mut(card_id)?.reaction_entry_applications = None;
+        if restricted > 0.0 {
+            self.spend_reaction_purse(actor, card_id, restricted, reversible)?;
+        }
         Ok(None)
+    }
+
+    /// The restricted part of `reactionCardPaymentNative`: Morden purse uses, the card's entry
+    /// application rows and the refundable reactionPurse record.
+    fn spend_reaction_purse(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        restricted: f64,
+        reversible: f64,
+    ) -> EngineResult<()> {
+        let restricted_whole = JsNumber(restricted).to_safe_integer().ok_or_else(|| {
+            EngineError::Unrepresentable(format!("a restricted reaction payment {restricted}"))
+        })?;
+        if let Some(application) = self.faction_mut(actor)?.continuity_application.as_mut() {
+            application.applied += restricted_whole;
+        }
+        let available = self.reaction_shadow_grants(actor)?;
+        let mut left = restricted_whole;
+        let mut grants = Vec::new();
+        for (source_id, generation, amount) in available {
+            let used = left.min(amount);
+            if used != 0 {
+                let id = format!("shadow-purse-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                let grant = crate::model::CardInstanceReactionEntryApplicationsRows {
+                    id,
+                    source_id,
+                    generation,
+                    turn: self.state.turn,
+                    amount: used,
+                };
+                self.faction_mut(actor)?.reaction_shadow_uses.get_or_insert_with(Vec::new).push(grant.clone());
+                grants.push(grant);
+                left -= used;
+            }
+        }
+        let turn = self.state.turn;
+        let card = self.instance_mut(card_id)?;
+        card.reaction_entry_applications = Some(Box::new(crate::model::CardInstanceReactionEntryApplications {
+            generation: card.entry_generation,
+            turn,
+            rows: grants.clone(),
+        }));
+        let mut irreversible = crate::model::js::max(0.0, restricted - crate::model::js::min(restricted, reversible));
+        let mut refundable = Vec::new();
+        for mut grant in grants {
+            let fixed = crate::model::js::min(irreversible, grant.amount as f64);
+            irreversible -= fixed;
+            if grant.amount as f64 > fixed {
+                grant.amount -= super::helpers::safe_integer(fixed, "reactionCardPayment.fixed")?;
+                refundable.push(grant);
+            }
+        }
+        if !refundable.is_empty() {
+            let amount: i64 = refundable.iter().map(|grant| grant.amount).sum();
+            let before = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let recorded = self.record_benefit(serde_json::json!({
+                "kind": "reactionPurse",
+                "seatId": actor,
+                "amount": amount,
+                "sourceInstanceId": card_id,
+                "reactionPurse": refundable,
+            }));
+            self.context.recording_event_effects = before;
+            recorded?;
+        }
+        Ok(())
     }
 
     // ts: Engine.payShadowCardSurcharge

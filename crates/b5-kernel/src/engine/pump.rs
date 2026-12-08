@@ -15,7 +15,7 @@ use super::{
     traits::babylon5_fleet,
 };
 use crate::model::{
-    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, PendingChoice, ConflictStateStatus, ContinuityCardPolicy, MarkName, OngoingCardPolicy,
+    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, PendingChoice, ConflictStateStatus, ContinuityCardPolicy, MarkName,
     PhaseName, ZoneName, js,
 };
 
@@ -375,10 +375,16 @@ impl Engine {
                     && action.preserved
                     && !action.canceled
             });
-            if source.neutralized && source.leaders_world_theo.is_some() {
-                return unsupported("leadersWorldTheoSustained");
-            }
-            if !source.rotated && !preserved || source.neutralized || !self.in_play(source) {
+            // ts: Engine.leadersWorldTheoSustained
+            let theo = source.neutralized && {
+                let record = self.state.source_actions.iter().flatten().find(|record| {
+                    record.source_id == source.id
+                        && record.generation == source.entry_generation
+                        && record.boost.as_ref().is_some_and(|boost| boost.id == ability.id)
+                });
+                self.reader().theo_action_neutralization_allowed(source, record.map(|record| record.id.as_str()))
+            };
+            if !source.rotated && !preserved || source.neutralized && !theo || !self.in_play(source) {
                 self.stop_sustained_ability(&id)?;
             }
         }
@@ -830,27 +836,8 @@ impl Engine {
         if self.prompt_zathras_return()? {
             return Ok(true);
         }
-        // ts: promptJupharDraw, promptZathrasEntryTransfer, promptEntryMarkPurge
-        if (self.pending_flow() != Some("juphar-draw")
-                && self
-                    .state
-                    .juphar_draws
-                    .as_ref()
-                    .is_some_and(|q| !q.is_empty()))
-            || (self.pending_flow() != Some("zathras-entry-transfer")
-                && self
-                    .state
-                    .zathras_entry_transfers
-                    .as_ref()
-                    .is_some_and(|q| !q.is_empty()))
-            || (self.pending_flow() != Some("entry-mark-purge")
-                && self
-                    .state
-                    .entry_mark_purges
-                    .as_ref()
-                    .is_some_and(|q| !q.is_empty()))
-        {
-            return unsupported("Zathras, Juphar and entry mark prompts");
+        if self.prompt_juphar_draw()? || self.prompt_zathras_entry_transfer()? || self.prompt_entry_mark_purge()? {
+            return Ok(true);
         }
         self.record_babylon_milestone()?;
         self.pump_rating_reconciles()?;
@@ -1322,6 +1309,95 @@ impl Engine {
                     }
                 }
             }
+            let source = self.instance(&id)?;
+            let lock = self.behavior(source)?.and_then(|behavior| {
+                behavior.enhancement.as_ref().and_then(|effect| effect.block_fleet_repair.as_ref())
+                    .map(|lock| lock.discard_at_loyal_locations.0)
+            });
+            if let Some(threshold) = lock
+                && self.in_play(source)
+                && self.dwindling_resources_should_discard(source, threshold)?
+            {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: the discardIfFactionMarks loop of Engine.pump
+    fn pump_faction_mark_discards(&mut self) -> EngineResult<()> {
+        let ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let source = self.instance(&id)?;
+            if !self.in_play(source) {
+                continue;
+            }
+            let Some(marks) = self.behavior(source)?.and_then(|behavior| {
+                behavior.enhancement.as_ref().and_then(|effect| effect.discard_if_faction_marks.clone())
+            }) else { continue; };
+            let seat = match source.attached_to.as_deref() {
+                Some(host) => self.state.instances.get(host).map(|host| host.controller_seat.clone()),
+                None => Some(source.controller_seat.clone()),
+            };
+            let Some(seat) = seat.filter(|seat| !seat.is_empty()) else { continue; };
+            if source.neutralized || self.host_text_blanked(source)? {
+                continue;
+            }
+            let entry = faction(&self.state, &seat)?;
+            let mut marked = false;
+            for mark in marks {
+                if self.faction_mark_total(entry, mark)? > 0.0 {
+                    marked = true;
+                    break;
+                }
+            }
+            if marked {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.reconcileEnhancementUpkeep
+    fn reconcile_enhancement_upkeep(&mut self) -> EngineResult<()> {
+        let ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let source = self.instance(&id)?;
+            if !self.in_play(source) {
+                continue;
+            }
+            let effect = self.behavior(source)?.and_then(|behavior| behavior.enhancement.clone());
+            let tech = effect.as_ref().is_some_and(|e| e.mage_policy == Some(crate::model::EnhancementBehaviorMagePolicy::Tech));
+            let proxy = effect.as_ref().is_some_and(|e| e.vorlon_proxy == Some(true));
+            if !tech && !proxy || self.host_text_blanked(source)? {
+                continue;
+            }
+            let controller = source.controller_seat.clone();
+            if tech {
+                let mut mage = false;
+                for card in controlled(&self.state.instances, &controller) {
+                    if self.in_play(card) && self.is_techno_mage(card)? {
+                        mage = true;
+                        break;
+                    }
+                }
+                if !mage {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                }
+            }
+            if proxy {
+                let own = self.faction_mark_total(faction(&self.state, &controller)?, MarkName::Vorlon)?;
+                let mut outmarked = false;
+                for seat in active_factions(&self.state) {
+                    if seat.seat_id != controller && self.faction_mark_total(seat, MarkName::Vorlon)? > own {
+                        outmarked = true;
+                        break;
+                    }
+                }
+                if outmarked {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                }
+            }
         }
         Ok(())
     }
@@ -1364,6 +1440,33 @@ impl Engine {
                 continue;
             }
             let Some(behavior) = self.behavior(source)? else { continue; };
+            let attached = source.attached_to.clone();
+            if (source.council_penalty_active == Some(true)
+                || behavior.enhancement.as_ref().is_some_and(|e| e.host_diplomacy_per_council_no == Some(true)))
+                && let Some(host) = attached.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.in_play(host)
+            {
+                let host = host.id.clone();
+                self.check_neutralization(&host)?;
+            }
+            let source = self.instance(&id)?;
+            let Some(behavior) = self.behavior(source)? else { continue; };
+            if let Some(required) = behavior.enhancement.as_ref().and_then(|e| e.discard_unless_host_mark)
+                && self.in_play(source)
+                && let Some(host_id) = attached.as_deref()
+            {
+                let marked = match self.state.instances.get(host_id) {
+                    Some(host) => self.mark_total(host, required)? >= 1.0,
+                    None => false,
+                };
+                if !marked {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                    continue;
+                }
+            }
+            if !self.in_play(source) {
+                continue;
+            }
             if let Some(fleet) = behavior.fleet.as_ref() {
                 let absent = fleet.discard_unless_isa_member == Some(true)
                     && !self.active_isa_members().contains(&source.controller_seat);
@@ -1482,69 +1585,10 @@ impl Engine {
     }
     /// The board discard checks and allowance reconciles at the end of the pump loop.
     fn pump_discard_reconciles(&mut self) -> EngineResult<()> {
+        self.pump_faction_mark_discards()?;
         self.pump_aftermath_host_mark_discards()?;
         self.pump_named_coexistence()?;
-        let sources: Vec<_> = self.state.instances.keys().cloned().collect();
-        for source_id in sources {
-            let source = self.instance(&source_id)?;
-            if self.in_play(source)
-                && self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.enhancement.as_ref()
-                        .is_some_and(|effect| effect.host_diplomacy_per_council_no == Some(true))
-                        || (behavior.id == "enhancement.censure" && source.council_penalty_active == Some(true))
-                })
-                && !self.host_text_blanked(source)?
-                && let Some(host) = source.attached_to.as_deref()
-                    .and_then(|id| self.state.instances.get(id))
-                    .filter(|host| self.in_play(host))
-            {
-                let host_id = host.id.clone();
-                self.check_neutralization(&host_id)?;
-            }
-            let source = self.instance(&source_id)?;
-            if !self.in_play(source) {
-                continue;
-            }
-            let Some(behavior) = self.behavior(source)? else {
-                continue;
-            };
-            let enhancement = behavior.enhancement.as_ref();
-            let pulling_strings = behavior.id == "enhancement.pulling-strings";
-            if pulling_strings && let Some(host_id) = source.attached_to.as_deref()
-                && !self.host_text_blanked(source)?
-            {
-                let marked = match self.state.instances.get(host_id) {
-                    Some(host) => self.mark_total(host, MarkName::Destiny)? >= 1.0,
-                    None => false,
-                };
-                if !marked {
-                    self.remove_instance(&source_id, ZoneName::Discard)?;
-                    continue;
-                }
-            }
-            let repair_lock = enhancement.and_then(|effect| effect.block_fleet_repair.as_ref());
-            let dwindling = behavior.id == "enhancement.dwindling-resources";
-            if dwindling && let Some(lock) = repair_lock
-                && !self.host_text_blanked(source)?
-                && self.dwindling_resources_should_discard(source, lock.discard_at_loyal_locations.0)?
-            {
-                self.remove_instance(&source_id, ZoneName::Discard)?;
-                continue;
-            }
-            let triggers = enhancement.is_some_and(|e| {
-                e.discard_if_faction_marks.is_some()
-                    || e.vorlon_proxy == Some(true)
-                    || e.mage_policy.is_some()
-                    || (e.discard_unless_host_mark.is_some() && !pulling_strings)
-                    || (e.block_fleet_repair.is_some() && !dwindling)
-            }) || (source.council_penalty_active == Some(true) && behavior.id != "enhancement.censure")
-                || (source.converted_card_type.is_some()
-                    && !source.face_down
-                    && self.ongoing_kind(source)? == Some(OngoingCardPolicy::Monopoly));
-            if triggers && !self.host_text_blanked(source)? {
-                return unsupported("pump board discard checks");
-            }
-        }
+        self.reconcile_enhancement_upkeep()?;
         self.late_conflict_reconcile_tyranny()?;
         self.reconcile_response_recalled()?;
         self.reconcile_ongoing_characters()?;

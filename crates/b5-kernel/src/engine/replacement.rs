@@ -1149,13 +1149,22 @@ impl Engine {
         replacement_id: &str,
         opts: &ReplaceOptions,
     ) -> EngineResult<()> {
+        self.with_reaction_budget(actor, Some(replacement_id), |engine| {
+            engine.finish_replace_with_budget_quote(actor, target_id, replacement_id, opts)
+        })
+    }
+
+    // ts: Engine.finishReplaceWithBudgetQuote
+    fn finish_replace_with_budget_quote(
+        &mut self,
+        actor: &str,
+        target_id: &str,
+        replacement_id: &str,
+        opts: &ReplaceOptions,
+    ) -> EngineResult<()> {
         let free = opts.free;
         let expendable = opts.permission == Some(ReplacePermission::Expendable);
         if let Some(card) = self.state.instances.get(replacement_id) {
-            guard(
-                !self.reaction_card_budget_is_zero(card)?,
-                "withReactionBudget",
-            )?;
             guard(
                 !free
                     && self.behavior(card)?.is_some_and(|b| {
@@ -2009,7 +2018,10 @@ impl Engine {
             self.state.banned_identity_keys.push(identity);
         }
         // A replaced location earns no burn counter; `moveZone` refuses a live burn source.
-        self.remove_instance(&target_id, ZoneName::Removed)?;
+        let replacing = self.context.leaders_world_replacing_location.replace(target_id.clone());
+        let removed = self.remove_instance(&target_id, ZoneName::Removed);
+        self.context.leaders_world_replacing_location = replacing;
+        removed?;
         self.enter_play_by(
             &replacement_id,
             ZoneName::Support,
