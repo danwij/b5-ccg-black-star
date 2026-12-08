@@ -5785,11 +5785,11 @@ impl Engine {
                         self.log("public", &format!("{} loses {loss} influence (Doom marks).", self.name(&recipient)), None)?;
                     }
                 } else {
-                    if op.get("mark").and_then(Value::as_str) != Some("doom") {
-                        return Err(EngineError::Unsupported("purgeAllFactionMarks: a non-Doom mark"));
-                    }
-                    if self.purge_mark_blocked(MarkName::Doom)? {
-                        return Err(EngineError::Rejected("doom marks cannot be purged while Ulkesh Kosh is in play.".to_owned()));
+                    let mark_value = op.get("mark").cloned().ok_or(EngineError::Invariant("purgeAllFactionMarks: a mark"))?;
+                    let mark: MarkName = literal(mark_value.clone())?;
+                    if self.purge_mark_blocked(mark)? {
+                        let name = mark_value.as_str().unwrap_or_default();
+                        return Err(EngineError::Rejected(format!("{name} marks cannot be purged while Ulkesh Kosh is in play.")));
                     }
                     for id in self.instance_ids() {
                         let card = self.instance(&id)?;
@@ -5799,9 +5799,9 @@ impl Engine {
                         {
                             continue;
                         }
-                        let amount = self.mark_total(card, MarkName::Doom)?;
+                        let amount = self.mark_total(card, mark)?;
                         let purge: EffectOp = literal(json!({
-                            "op": "purgeMark", "mark": "doom", "amount": amount, "upTo": true,
+                            "op": "purgeMark", "mark": mark, "amount": amount, "upTo": true,
                         }))?;
                         self.apply_ops(actor, source_id, &[purge], &[id])?;
                     }
@@ -6034,11 +6034,6 @@ impl Engine {
             }
             "politicalEvent" if matches!(op.get("kind").and_then(Value::as_str), Some("armistice" | "skip-ready")) => {
                 let armistice = op.get("kind").and_then(Value::as_str) == Some("armistice");
-                let behavior_id = if armistice { "event.armistice" } else { "event.fray-at-the-edges" };
-                let source = self.instance(source_id)?;
-                if !self.behavior(source)?.is_some_and(|behavior| behavior.id == behavior_id) {
-                    return Err(EngineError::Unsupported("applyOps: another scheduled political event"));
-                }
                 if armistice && let Some(ambassador) = self.ambassador_card(faction(&self.state, actor)?) {
                     self.record_benefit(json!({
                         "kind": "forcedRotation", "seatId": actor, "amount": 1,
@@ -6069,9 +6064,6 @@ impl Engine {
             }
             "politicalEvent" if op.get("kind").and_then(Value::as_str) == Some("truce") => {
                 let source = self.instance(source_id)?;
-                if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.truce") {
-                    return Err(EngineError::Unsupported("politicalEvent: another Truce source"));
-                }
                 let choice = source.political_event_choice.as_ref().ok_or_else(|| {
                     EngineError::Rejected("Choose political targets first.".to_owned())
                 })?;
@@ -6208,8 +6200,8 @@ impl Engine {
             "massRioting" => {
                 let power = match op.get("loss").and_then(Value::as_str) {
                     Some("power") => true,
-                    Some("influence") => false,
-                    _ => return Err(EngineError::Unsupported("massRioting: a loss type")),
+                    // TypeScript: any loss but power is influence.
+                    _ => false,
                 };
                 let recipients: Vec<_> = active_factions(&self.state)
                     .filter_map(|seat| {
