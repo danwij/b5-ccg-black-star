@@ -216,6 +216,11 @@ impl Engine {
         }
     }
 
+    /// A reader of a changed copy of the state, which the shared cache knows nothing about.
+    pub(crate) fn reader_of<'s>(&'s self, state: &'s MatchState) -> Reader<'s> {
+        Reader { state, cache: None, ..self.reader() }
+    }
+
     // ts: Engine.hostTextBlanked
     pub(crate) fn host_text_blanked(&self, card: &CardInstance) -> EngineResult<bool> {
         if self.bluff_reveal_banned(card) {

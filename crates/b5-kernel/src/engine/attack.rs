@@ -938,14 +938,21 @@ impl Engine {
             }
             _ => None,
         };
-        guard(
-            opponent_definition.primary_type == CardType::Location
-                && self
-                    .active_host_enhancements(card)?
-                    .iter()
-                    .any(|e| e.fleet_policy == Some(EnhancementBehaviorFleetPolicy::MassDrivers)),
-            "attackTargets: mass drivers",
-        )?;
+        let drivers = opponent_definition.primary_type == CardType::Location
+            && self
+                .active_host_enhancements(card)?
+                .iter()
+                .any(|e| e.fleet_policy == Some(EnhancementBehaviorFleetPolicy::MassDrivers));
+        // Mass Drivers count the attack before it is declared, on a copy of the state.
+        let preview = if drivers {
+            let mut state = (*self.state).clone();
+            state.attack_context = Some(super::helpers::literal(serde_json::json!({
+                "attackerId": card.id, "targetId": opponent.id, "conflictId": "preview",
+            }))?);
+            Some(state)
+        } else {
+            None
+        };
         let protected = self.reader().implants_psi_protected(opponent)?;
         let no_psi = self.has_combat_restriction(opponent, CombatRestriction::NoPsiAttacks);
         if effective == AbilityName::Psi && (protected || no_psi) {
@@ -982,7 +989,11 @@ impl Engine {
             if !self.attack_ability_use_allowed(card, source, effective)? {
                 continue;
             }
-            if self.reader().current_ability(card, &definition, source)? > 0.0 {
+            let value = match &preview {
+                Some(state) => self.reader_of(state).current_ability(card, &definition, source)?,
+                None => self.reader().current_ability(card, &definition, source)?,
+            };
+            if value > 0.0 {
                 usable.push(source);
             }
         }

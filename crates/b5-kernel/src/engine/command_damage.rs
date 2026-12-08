@@ -70,10 +70,9 @@ impl Engine {
             packet.id, packet.source_id.as_deref().unwrap_or("none"),
         );
         loop {
-            self.damage_allocation_guard(&packet)?;
             let options = self.damage_protection_options(&packet)?;
             if options.is_empty() {
-                return self.settle_redirected_command_damage(id, &packet);
+                return self.settle_redirected_command_damage(id, &mut packet);
             }
             let chooser = self.turn_order().into_iter()
                 .find(|seat| options.iter().any(|option| self.controls(seat, &option.source_id)))
@@ -185,9 +184,23 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.settleRedirectedCommandDamage, without the Tactics of Three allocation
-    fn settle_redirected_command_damage(&mut self, original: &str, packet: &DamageProposal) -> EngineResult<f64> {
+    // ts: Engine.settleRedirectedCommandDamage
+    fn settle_redirected_command_damage(&mut self, original: &str, packet: &mut DamageProposal) -> EngineResult<f64> {
         let amount = (packet.amount - packet.reduction).max(0) as f64;
+        if let Some(shares) = self.tactics_three_allocate(packet, amount)? {
+            let mut retained = 0;
+            for share in shares {
+                if share.id == original {
+                    retained += share.amount;
+                    continue;
+                }
+                if self.state.instances.get(&share.id).is_none_or(|card| card.entry_generation != share.generation) {
+                    return rejected("A damage recipient changed.");
+                }
+                self.settle_command_share(packet, &share.id, share.amount as f64)?;
+            }
+            return Ok(retained as f64);
+        }
         if packet.recipient_id == original {
             return Ok(amount);
         }
@@ -197,20 +210,23 @@ impl Engine {
         if !reached || amount <= 0.0 {
             return Ok(0.0);
         }
-        let previous = std::mem::replace(&mut self.context.bypass_damage_protection, true);
-        let damaged = match packet.kind {
-            SevereOrNormal::Normal => {
-                self.rule_damage(&packet.recipient_id, amount, packet.source_id.as_deref(), true)
-            }
-            SevereOrNormal::Severe => self.redirected_severe_damage(packet, amount),
-        };
-        self.context.bypass_damage_protection = previous;
-        damaged?;
+        let recipient = packet.recipient_id.clone();
+        self.settle_command_share(packet, &recipient, amount)?;
         Ok(0.0)
     }
 
-    fn redirected_severe_damage(&mut self, packet: &DamageProposal, amount: f64) -> EngineResult<()> {
-        let id = packet.recipient_id.as_str();
+    /// Damage another recipient takes for the packet's, past any protection.
+    fn settle_command_share(&mut self, packet: &DamageProposal, id: &str, amount: f64) -> EngineResult<()> {
+        let previous = std::mem::replace(&mut self.context.bypass_damage_protection, true);
+        let damaged = match packet.kind {
+            SevereOrNormal::Normal => self.rule_damage(id, amount, packet.source_id.as_deref(), true),
+            SevereOrNormal::Severe => self.redirected_severe_damage(packet, id, amount),
+        };
+        self.context.bypass_damage_protection = previous;
+        damaged
+    }
+
+    fn redirected_severe_damage(&mut self, packet: &DamageProposal, id: &str, amount: f64) -> EngineResult<()> {
         let source = packet.source_id.as_deref()
             .ok_or(EngineError::Unsupported("settleRedirectedCommandDamage: severe damage without a source"))?;
         let before = self.instance(id)?.severe_damage;

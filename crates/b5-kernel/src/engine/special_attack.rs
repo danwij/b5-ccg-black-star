@@ -219,12 +219,26 @@ impl Engine {
             ));
         };
         // TypeScript asks `abilityUseSources` here without the target.
-        if self.attack_use_sources(attacker, ability, target)?.is_empty() {
-            return Err(EngineError::Unsupported(
-                "special attack: an unusable chosen ability",
-            ));
+        if self.unopposed_attack_sources(attacker, ability)?.is_empty() {
+            let controller = attacker.controller_seat.clone();
+            let name = self.def(attacker)?.name.clone();
+            self.log(
+                "public",
+                &format!("{name} cannot use the selected ability; no influence is applied."),
+                None,
+            )?;
+            self.state.cursor = self
+                .turn_order()
+                .iter()
+                .position(|seat| *seat == controller)
+                .and_then(|position| i64::try_from(position).ok())
+                .unwrap_or(-1);
+            return self.prompt_action(false);
         }
         let seat = text("attackerSeat").to_owned();
-        self.attack_with(&seat, &action, Some(ability))
+        self.attack_with(&seat, &action, super::attack_choices::AttackChoice {
+            effective: Some(ability),
+            ..Default::default()
+        })
     }
 }

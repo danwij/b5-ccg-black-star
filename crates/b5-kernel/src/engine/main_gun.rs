@@ -11,7 +11,7 @@ use serde_json::json;
 
 impl Engine {
     // ts: Engine.combatSearchKind
-    fn combat_search_kind(&self, id: &str) -> EngineResult<Option<CombatSearchPolicy>> {
+    pub(super) fn combat_search_kind(&self, id: &str) -> EngineResult<Option<CombatSearchPolicy>> {
         let Some(behavior) = self.behavior(self.instance(id)?)? else {
             return Ok(None);
         };

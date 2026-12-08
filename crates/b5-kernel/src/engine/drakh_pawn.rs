@@ -122,7 +122,7 @@ impl Engine {
         self.state.pawn_action = Some(PawnAction {
             actor: actor.to_owned(), target_id: id.clone(), generation: JsNumber(generation as f64), controller,
         });
-        self.attack_with(actor, &format!("attack:{id}:{target}:{conflict}"), None)
+        self.attack_with(actor, &format!("attack:{id}:{target}:{conflict}"), super::attack_choices::AttackChoice::default())
     }
 
     /// `state.pawnAction` lets the actor attack with this card.

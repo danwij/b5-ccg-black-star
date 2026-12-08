@@ -3901,14 +3901,32 @@ impl Engine {
             }
             Ok(())
         })?;
-        guard(
-            self.state
-                .edgars_consequences
-                .iter()
-                .flatten()
-                .any(|entry| !truthy(entry.done) && entry.turn == turn),
-            "resolveNextConflict: Edgars consequences",
-        )?;
+        let edgars = self.state.edgars_consequences.clone().unwrap_or_default();
+        let neutralize: EffectOp = literal(json!({"op":"neutralizeTarget"}))?;
+        for (index, entry) in edgars.into_iter().enumerate() {
+            if truthy(entry.done) || entry.turn != turn {
+                continue;
+            }
+            if let Some(live) = self.state.edgars_consequences.as_mut().and_then(|entries| entries.get_mut(index)) {
+                live.done = Some(true);
+            }
+            if !self.state.instances.contains_key(&entry.source_id) {
+                continue;
+            }
+            let mut teeps = Vec::new();
+            for teep in controlled(&self.state.instances, &entry.seat) {
+                let definition = self.def(teep)?;
+                if self.in_play(teep)
+                    && definition.primary_type == CardType::Character
+                    && self.reader().pre_damage_ability(teep, &definition, AbilityName::Psi, &[])? > 0.0
+                {
+                    teeps.push(teep.id.clone());
+                }
+            }
+            for teep in teeps {
+                self.apply_ops(&entry.seat, &entry.source_id, std::slice::from_ref(&neutralize), &[teep])?;
+            }
+        }
         guard(
             !self
                 .continuity_sources(ContinuityCardPolicy::Thomas, false)?

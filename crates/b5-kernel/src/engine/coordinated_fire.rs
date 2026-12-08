@@ -369,7 +369,7 @@ impl Engine {
         }
         if self.joint_mut()?.phase == CoordinatedAttackPhase::Register {
             if let Some(option) = self.next_joint_registration()? {
-                return self.attack_with(&actor, &option, None);
+                return self.attack_with(&actor, &option, super::attack_choices::AttackChoice::default());
             }
             let joint = self.joint_mut()?;
             joint.phase = CoordinatedAttackPhase::Pre;
@@ -689,12 +689,13 @@ impl Engine {
         target: &CardInstance,
         source: AbilityName,
     ) -> EngineResult<f64> {
-        self.untranslated_attack_bonuses(attacker, target)?;
         let mut amount = self.outgoing_damage(attacker, source)?
             + self.strife_attack_damage(attacker, Some(target))?
             + self.attack_outgoing_bonus(attacker)?
             + self.united_fleet_attack_bonus(attacker, target)?
-            + self.same_race_attack_bonus(attacker, target)?;
+            + self.same_race_attack_bonus(attacker, target)?
+            + self.table_attack_bonus(attacker, target)?
+            + self.race_fleet_damage_bonus(attacker, target)?;
         for effect in self.active_host_enhancements(attacker)? {
             amount += effect.host_attack_outgoing_bonus.map_or(0.0, |n| n.0);
         }
@@ -719,8 +720,7 @@ impl Engine {
         if context.revenge == Some(true) {
             amount += (self.outgoing_damage(target, AbilityName::Psi)? / 2.0).ceil();
         }
-        self.race_fleet_damage_guard()?;
-        Ok(amount)
+        Ok(amount + self.race_fleet_damage_bonus(target, attacker)?)
     }
 
     /// Whether the shared exchange is dealing damage.

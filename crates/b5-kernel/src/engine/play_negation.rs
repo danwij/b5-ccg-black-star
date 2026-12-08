@@ -893,13 +893,9 @@ impl Engine {
             self.state.aftermath_marks = Vec::new();
             return self.advance_aftermath_round();
         }
-        guard(
-            self.state
-                .round_sneak
-                .as_ref()
-                .is_some_and(|sneak| sneak.event_id.as_deref() == Some(id)),
-            "continueRoundSneak",
-        )?;
+        if self.state.round_sneak.as_ref().is_some_and(|sneak| sneak.event_id.as_deref() == Some(id)) {
+            return self.continue_round_sneak();
+        }
         if self
             .state
             .discard_event_play

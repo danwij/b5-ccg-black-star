@@ -758,7 +758,7 @@ impl Engine {
         collected: &mut Collected,
     ) -> EngineResult<()> {
         collected.options.extend(self.drakh_batch_actions(actor, true)?);
-        self.foreign_fleet_actions_guard(actor)?;
+        collected.options.extend(self.foreign_fleet_actions(actor)?);
         self.copy_entry_net_actions(actor, collected)?;
         self.copy_entry_shadow_actions(actor, collected)?;
         Ok(())

@@ -47,6 +47,11 @@ impl ParticipationGrant {
         }
     }
 
+    /// The grant of a treaty or mutual defense over another seat's fleet.
+    pub(crate) fn foreign_fleet(director: &str, owner_seat: &str) -> Self {
+        Self { foreign_fleet: Some(true), ..Self::new(director, owner_seat, GrantCount::Director, false) }
+    }
+
     /// The record as it is copied into `pending.resume.grant`.
     pub(crate) fn to_json(&self) -> EngineResult<Value> {
         serde_json::to_value(self).map_err(|_| EngineError::Invariant("participationGrant: serialize"))

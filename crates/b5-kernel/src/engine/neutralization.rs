@@ -19,7 +19,26 @@ use crate::model::{
 use serde_json::json;
 
 impl Engine {
-    // ts: Engine.noteMultilateralNeutralization, with markNeutralized's attack on Babylon 5
+    // ts: Engine.noteMultilateralNeutralization
+    pub(super) fn note_multilateral_neutralization(&mut self, conflict_id: &str, id: &str) -> EngineResult<()> {
+        let card = self.instance(id)?;
+        let entry = IdGeneration { id: id.to_owned(), generation: card.entry_generation };
+        if matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet)
+            && let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == conflict_id)
+            && get_behavior(Some(&conflict.behavior_id))?
+                .and_then(|b| b.conflict.as_ref()?.multilateral_outcome)
+                == Some(ConflictBehaviorMultilateralOutcome::Fight)
+        {
+            let list = conflict.multilateral_neutralizations.get_or_insert_default();
+            if !list.contains(&entry) {
+                list.push(entry);
+            }
+        }
+        Ok(())
+    }
+
+    /// The conflict outcomes `markNeutralized` counts the card for: the attack's multilateral fight
+    /// and an attack on Babylon 5.
     pub(super) fn note_conflict_neutralization(&mut self, id: &str) -> EngineResult<()> {
         let card = self.instance(id)?;
         let card_type = self.def(card)?.primary_type;
@@ -27,21 +46,11 @@ impl Engine {
         let rule = |behavior: &str| -> EngineResult<_> {
             Ok(get_behavior(Some(behavior))?.and_then(|b| b.conflict.clone()))
         };
-        if let Some(index) = self
-            .state
-            .attack_context
-            .as_ref()
-            .filter(|context| context.outside_conflict != Some(true))
-            .and_then(|context| self.state.conflicts.iter().position(|c| c.id == context.conflict_id))
-            && matches!(card_type, CardType::Character | CardType::Fleet)
-            && let Some(conflict) = self.state.conflicts.get_mut(index)
-            && rule(&conflict.behavior_id)?.and_then(|rule| rule.multilateral_outcome)
-                == Some(ConflictBehaviorMultilateralOutcome::Fight)
+        if let Some(context) =
+            self.state.attack_context.as_ref().filter(|context| context.outside_conflict != Some(true))
         {
-            let list = conflict.multilateral_neutralizations.get_or_insert_default();
-            if !list.iter().any(|entry| entry.id == id && entry.generation == generation) {
-                list.push(IdGeneration { id: id.to_owned(), generation });
-            }
+            let conflict_id = context.conflict_id.clone();
+            self.note_multilateral_neutralization(&conflict_id, id)?;
         }
         if card_type != CardType::Fleet {
             return Ok(());

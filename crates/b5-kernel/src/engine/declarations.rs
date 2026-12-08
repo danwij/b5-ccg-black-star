@@ -2144,6 +2144,9 @@ impl Engine {
             }
             return result;
         }
+        if let Some(result) = self.answer_attack_choice(actor, pending, option_ids) {
+            return result;
+        }
         if flow == Some("conscript-entry") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_conscript_entry(actor, pending, option);

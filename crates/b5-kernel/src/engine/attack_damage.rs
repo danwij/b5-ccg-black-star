@@ -17,7 +17,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardInstance, CardType, CombatRestriction, CommitmentRole,
-    ConflictModifierKind, ConflictPolicyKind, ConflictState, ConflictStateStatus, ContinuousModUntil, DamageProposal,
+    ConflictModifierKind, ConflictState, ConflictStateStatus, ContinuousModUntil, DamageProposal,
     EnhancementBehaviorFleetPolicy, EnhancementBehaviorMagePolicy, JsNumber, MarkName,
     PublicCardMarks, ResponseCardPolicy, SevereOrNormal, TurnRuleKind, ZoneName,
 };
@@ -1680,35 +1680,11 @@ impl Engine {
                 emit(trace.as_deref_mut(), Some(card), sum, None, "resistance")?;
             }
         }
-        // `dangerousGameBonus` for each conflict, traced even when it is zero. A bonus needs an
-        // oppose commitment and a dangerous-game policy on that conflict; the policy count is not
-        // translated, so such a conflict is untranslated.
+        // `dangerousGameBonus` for each conflict, traced even when it is zero.
         if was_attacked {
             for conflict in &self.state.conflicts {
-                let opposing = self.in_play(card)
-                    && !card.neutralized
-                    && conflict.status != ConflictStateStatus::Canceled
-                    && conflict.commitments.iter().any(|entry| {
-                        entry.instance_id == card.id
-                            && entry.role == CommitmentRole::Oppose
-                            && entry
-                                .entry_generation
-                                .is_none_or(|generation| generation == card.entry_generation)
-                            && action_active(&self.state, entry.card_action_id.as_deref())
-                    });
-                guard(
-                    opposing
-                        && self
-                            .state
-                            .conflict_policies
-                            .iter()
-                            .flatten()
-                            .any(|effect| {
-                                effect.kind == ConflictPolicyKind::DangerousGame
-                                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
-                            }),
-                    "dangerousGameBonus",
-                )?;
+                let amount = self.dangerous_game_bonus(card, conflict)?;
+                result += amount;
                 let source = conflict
                     .card_instance_id
                     .as_deref()
@@ -1716,7 +1692,7 @@ impl Engine {
                 emit(
                     trace.as_deref_mut(),
                     source,
-                    0.0,
+                    amount,
                     Some("While opposing Dangerous Game"),
                     "resistance",
                 )?;

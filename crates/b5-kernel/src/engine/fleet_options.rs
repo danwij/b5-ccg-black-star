@@ -8,6 +8,7 @@ use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{action_active, controlled, faction},
+    participation_grant::ParticipationGrant,
     stat_reads::{leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
@@ -558,9 +559,15 @@ impl Engine {
         Ok(false)
     }
 
-    /// Whether the ISA's mutual defense could give the actor the fleet in some conflict or attack.
-    /// The conflict and target tests it still needs are not translated.
-    fn mutual_defense_possible(&self, actor: &str, fleet: &CardInstance) -> EngineResult<bool> {
+    // ts: Engine.mutualDefenseAuthority
+    pub(super) fn mutual_defense_authority(
+        &self,
+        actor: &str,
+        fleet: &CardInstance,
+        kind: &str,
+        conflict: Option<&ConflictState>,
+        target: Option<&CardInstance>,
+    ) -> EngineResult<bool> {
         let members = self.active_isa_members();
         if !members.iter().any(|seat| seat == actor)
             || !members.contains(&fleet.controller_seat)
@@ -572,6 +579,7 @@ impl Engine {
         {
             return Ok(false);
         }
+        let mut mutual = false;
         for source in self.state.instances.values() {
             if self.in_play(source)
                 && !source.face_down
@@ -583,16 +591,35 @@ impl Engine {
                         == Some("mutual")
                 })
             {
-                return Ok(true);
+                mutual = true;
+                break;
             }
         }
-        Ok(false)
+        if !mutual {
+            return Ok(false);
+        }
+        match (kind, conflict, target) {
+            ("oppose", Some(conflict), _) => {
+                for member in &members {
+                    if self.conflict_targets_controller(conflict, member)? {
+                        return Ok(true);
+                    }
+                }
+                Ok(false)
+            }
+            ("attack", _, Some(target)) => Ok(self.def(target)?.primary_type == CardType::Fleet
+                && !members.contains(&target.controller_seat)
+                && members
+                    .iter()
+                    .any(|member| self.war_enemy_seats(member).contains(&target.controller_seat.as_str()))),
+            _ => Ok(false),
+        }
     }
 
     // ts: Engine.foreignFleetActions
-    /// Another seat's fleet is offered only under a defense treaty or mutual defense. What those
-    /// offer is not translated.
-    pub(crate) fn foreign_fleet_actions_guard(&self, actor: &str) -> EngineResult<()> {
+    /// What a defense treaty or mutual defense lets the actor do with another seat's fleets.
+    pub(crate) fn foreign_fleet_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let mut options = Vec::new();
         for fleet in self.state.instances.values() {
             if !self.in_play(fleet)
                 || fleet.controller_seat == actor
@@ -600,16 +627,74 @@ impl Engine {
             {
                 continue;
             }
-            if self.defense_treaty_authority(actor, fleet)? {
-                return Err(EngineError::Unsupported("foreignFleetActions: a treaty"));
+            let name = self.def(fleet)?.name.clone();
+            let treaty = self.defense_treaty_authority(actor, fleet)?;
+            for conflict in &self.state.conflicts {
+                if conflict.status != ConflictStateStatus::Initiated {
+                    continue;
+                }
+                for (role, label) in [(SupportOrOppose::Support, "support"), (SupportOrOppose::Oppose, "oppose")] {
+                    if !self.foreign_fleet_authority(actor, fleet, label, Some(conflict), None)? {
+                        continue;
+                    }
+                    let grant = ParticipationGrant::foreign_fleet(actor, &fleet.controller_seat);
+                    let prior = self.context.participation_grant.replace(Some(grant));
+                    let allowed = self.can_participate(fleet, conflict, role, actor);
+                    self.context.participation_grant.replace(prior);
+                    if allowed? {
+                        options.push(json!({
+                            "id": format!("{label}:{}:{}", fleet.id, conflict.id),
+                            "label": format!("Direct {name} to {label} {}", self.conflict_title(conflict, actor)?),
+                        }));
+                    }
+                }
+                if treaty {
+                    for target in self.attack_targets(fleet, conflict, actor)? {
+                        options.push(json!({
+                            "id": format!("attack:{}:{}:{}", fleet.id, target.id, conflict.id),
+                            "label": format!("Direct {name} to attack {}", self.def(target)?.name),
+                        }));
+                    }
+                }
             }
-            if self.mutual_defense_possible(actor, fleet)? {
-                return Err(EngineError::Unsupported(
-                    "foreignFleetActions: mutual defense",
-                ));
+            // Without a treaty or mutual defense no target of the fleet passes the authority.
+            if !treaty && !self.mutual_defense_member(actor, fleet) {
+                continue;
+            }
+            for target in self.outside_attack_targets(fleet, actor)? {
+                if self.foreign_fleet_authority(actor, fleet, "attack", None, Some(target))? {
+                    options.push(json!({
+                        "id": format!("attack:{}:{}:outside", fleet.id, target.id),
+                        "label": format!("Direct {name} to attack {}", self.def(target)?.name),
+                    }));
+                }
+            }
+            if treaty {
+                if self.can_repair(faction(&self.state, actor)?, fleet)? {
+                    options.push(json!({
+                        "id": format!("repair:{}", fleet.id),
+                        "label": format!("Direct {name} to repair"),
+                    }));
+                }
+                if let Some(behavior) = self.behavior(fleet)? {
+                    for choice in super::action_options::activation_choices(&behavior) {
+                        if self.shared_activation_available(actor, fleet, choice)? {
+                            options.push(json!({
+                                "id": format!("activate:{}", fleet.id),
+                                "label": format!("Direct {name} to use its ability"),
+                            }));
+                            break;
+                        }
+                    }
+                }
             }
         }
-        Ok(())
+        Ok(options)
+    }
+
+    fn mutual_defense_member(&self, actor: &str, fleet: &CardInstance) -> bool {
+        let members = self.active_isa_members();
+        members.iter().any(|seat| seat == actor) && members.contains(&fleet.controller_seat)
     }
 
     /// The support and opposition the conflict's live adjustments add.
