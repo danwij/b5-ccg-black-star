@@ -3653,6 +3653,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     if option.half {
                         fields.insert("half".into(), Value::Bool(true));
                     }
+                    if option.highest {
+                        fields.insert("highest".into(), Value::Bool(true));
+                    }
                     Value::Object(fields)
                 })
                 .collect::<Vec<_>>();
