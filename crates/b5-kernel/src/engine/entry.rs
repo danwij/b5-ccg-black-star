@@ -1244,7 +1244,7 @@ impl Engine {
                     "source":{"id":source_id,"generation":generation},
                     "recipientGeneration":host_generation, "purged":0, "gainPending":true,
                 }))?);
-                self.observe_conflict_strife_gain(recipient, index)?;
+                self.observe_contextual_mark_gain(recipient, index)?;
             }
         }
         guard(

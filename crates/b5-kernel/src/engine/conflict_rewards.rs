@@ -4567,7 +4567,7 @@ impl Engine {
                     let entries = self.instance_mut(&host)?.contextual_mark_grants.get_or_insert_default();
                     let index = entries.len();
                     entries.push(grant);
-                    self.observe_conflict_strife_gain(&host, index)?;
+                    self.observe_contextual_mark_gain(&host, index)?;
                 }
                 self.record_benefit(json!({
                     "kind": "conflictParticipationMark", "seatId": actor, "amount": amount, "mark": "strife",
@@ -6191,8 +6191,6 @@ impl Engine {
 
     // ts: the addMark op of Engine.applyApplicableOps, with markCompatible, markGainAllowed,
     // markGainAmount and aidMarkGained
-    /// A lasting grant link, Unsung Hero, Shadowwatch, the doom agenda round and Temporary Aid
-    /// are refused.
     fn add_mark_op(
         &mut self,
         actor: &str,
@@ -6201,13 +6199,6 @@ impl Engine {
         targets: &[String],
         amount: f64,
     ) -> EngineResult<()> {
-        guard(
-            op.get("ongoing").is_some()
-                || (op.get("suppressFirstNewBonus").is_some()
-                    && !self.behavior(self.instance(source_id)?)?
-                        .is_some_and(|behavior| behavior.id == "aftermath.contact-first-ones")),
-            "addMark: a lasting or unboosted grant",
-        )?;
         let mark: MarkName = literal(
             op.get("mark")
                 .cloned()
@@ -6252,35 +6243,17 @@ impl Engine {
         if !allowed {
             return self.log("public", "The mark grant fails.", None);
         }
-        for source in self.state.instances.values() {
-            let kind = self.continuity_kind(source)?;
-            guard(
-                kind == Some(ContinuityCardPolicy::Unsung)
-                    && source.attached_to.as_deref() == Some(host_id.as_str()),
-                "addMark: Unsung Hero",
-            )?;
-            guard(
-                mark == MarkName::Shadow && kind == Some(ContinuityCardPolicy::Shadowwatch),
-                "addMark: Shadowwatch",
-            )?;
+        let amount = safe_integer(amount, "addMark")?;
+        let retained = self.unsung_route(actor, source_id, &host_id, mark, amount)?;
+        let mut gained = retained;
+        if op.get("suppressFirstNewBonus").and_then(Value::as_bool) != Some(true) {
+            let total = self.mark_gain_amount(self.instance(&host_id)?, mark, retained as f64)?;
+            let extra = safe_integer(total, "firstNewMarkExtra")? - retained;
+            if extra > 0 {
+                gained += self.unsung_route(actor, &host_id, &host_id, mark, extra)?;
+            }
         }
-        let mut gained = safe_integer(amount, "addMark")?;
-        let host = self
-            .state
-            .instances
-            .get(&host_id)
-            .ok_or(EngineError::Invariant("a mark recipient"))?;
-        if gained > 0
-            && op.get("suppressFirstNewBonus").and_then(Value::as_bool) != Some(true)
-            && self.in_play(host)
-            && self.mark_total(host, mark)? == 0.0
-            && !self.host_text_blanked(host)?
-            && let Some(extra) = self
-                .behavior(host)?
-                .and_then(|b| b.character.as_ref().and_then(|c| c.first_new_mark_extra))
-        {
-            gained += safe_integer(extra.0, "firstNewMarkExtra")?;
-        }
+        self.context.last_native_mark_retained = Some((host_id.clone(), mark, retained));
         let host = self
             .state
             .instances
@@ -6296,6 +6269,11 @@ impl Engine {
             MarkName::Vorlon => &mut host.marks.vorlon,
         };
         *slot = Some(slot.unwrap_or(0) + gained);
+        if op.get("ongoing").and_then(Value::as_bool) == Some(true) && retained > 0 {
+            self.state.grant_links.push(literal(json!({
+                "sourceInstanceId": source_id, "mark": mark, "amount": retained, "recipientSeat": controller,
+            }))?);
+        }
         self.record_benefit(json!({
             "kind": "markGrant",
             "targetEntryGeneration": generation,
@@ -6305,23 +6283,9 @@ impl Engine {
             "targetInstanceId": host_id,
             "sourceInstanceId": source_id,
         }))?;
-        // ts: Engine.agendaRoundMarkGain
-        if mark == MarkName::Doom && gained > 0 {
-            self.agenda_round_seeds_occurrence(&controller)?;
-        }
-        // ts: Engine.aidMarkGained
-        if gained > 0 && matches!(mark, MarkName::Shadow | MarkName::Vorlon) {
-            let rules: Vec<String> = self
-                .active_turn_rules(TurnRuleKind::TemporaryAid)
-                .into_iter()
-                .filter(|rule| rule.actor_seat.as_deref() == Some(controller.as_str()))
-                .map(|rule| rule.id.clone())
-                .collect();
-            for rule in self.state.turn_rules.iter_mut().flatten() {
-                if rules.contains(&rule.id) {
-                    rule.aid_disabled = Some(true);
-                }
-            }
+        self.aid_mark_gained(&controller, mark, gained)?;
+        if mark == MarkName::Shadow && gained > 0 {
+            self.shadowwatch_gain(&host_id, gained)?;
         }
         Ok(())
     }
@@ -6397,7 +6361,6 @@ impl Engine {
     }
 
     // ts: the grantCombatRestriction op of Engine.applyApplicableOps
-    /// The op's one card target. The other recipient lists are not translated.
     fn grant_combat_restriction(
         &mut self,
         actor: &str,
@@ -6405,22 +6368,26 @@ impl Engine {
         op: &Value,
         targets: &[String],
     ) -> EngineResult<()> {
-        guard(
-            op.get("recipients").is_some(),
-            "grantCombatRestriction: a recipient list",
-        )?;
         let kind = op
             .get("restriction")
             .and_then(Value::as_str)
             .ok_or(EngineError::Unsupported(
                 "applyOps: a restriction without a kind",
             ))?;
-        let Some(recipient_id) = targets
-            .first()
-            .filter(|id| self.state.instances.contains_key(*id))
-        else {
-            return Ok(());
-        };
+        let list = op.get("recipients").and_then(Value::as_str);
+        for recipient in self.combat_restriction_recipients(actor, list, targets)? {
+            self.restrict_combat(actor, source_id, kind, &recipient)?;
+        }
+        Ok(())
+    }
+
+    fn restrict_combat(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: &str,
+        recipient_id: &str,
+    ) -> EngineResult<()> {
         let action_id = self.ongoing_action_id(source_id)?;
         let id = format!("combat-restriction-{}", self.state.next_serial);
         self.state.next_serial += 1;

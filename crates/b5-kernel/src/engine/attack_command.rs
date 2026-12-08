@@ -24,7 +24,7 @@ use crate::model::{
     AbilityName, AttackDamageBatch, AttackDamageStage, CardInstance, CardType,
     CharacterBehaviorCharacterPolicy, CommitmentRole,
     ContingencyBehaviorDamageResponse, DamageProposal,
-    ForeignCharacterActionKind, NativeCharacterActionKind, OngoingCardPolicy,
+    ForeignCharacterActionKind, NativeCharacterActionKind,
     SevereOrNormal,
     IdGeneration, SpecialAttackSpecRetaliation, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
     MarkName, PendingChoice, PremonitionReplaysResumeStackType,
@@ -153,26 +153,6 @@ impl Engine {
 
     fn conflict_at_mut(&mut self, index: usize) -> EngineResult<&mut crate::model::ConflictState> {
         at_mut(&mut self.state.conflicts, index, "attack: the conflict")
-    }
-
-    // ts: Engine.ongoingConsent, for an attack
-    /// Only a protected Exodus fleet or Galen's ship of another seat asks for consent, which is
-    /// not translated.
-    pub(crate) fn attack_consent_guard(&self, actor: &str, option: &str) -> EngineResult<()> {
-        let target = option.split(':').nth(2).unwrap_or("");
-        let Some(card) = self.state.instances.get(target) else {
-            return Ok(());
-        };
-        guard(
-            card.controller_seat != actor
-                && self.in_play(card)
-                && !self.host_text_blanked(card)?
-                && matches!(
-                    self.ongoing_kind(card)?,
-                    Some(OngoingCardPolicy::Exodus | OngoingCardPolicy::GalenShip)
-                ),
-            "ongoingConsent",
-        )
     }
 
     // ts: Engine.activateParticipationBans and Engine.actionOptionBanned, then Engine.attack

@@ -346,22 +346,6 @@ impl Engine {
         Ok(true)
     }
 
-    /// `ongoingConsent` for the two host flows: only another seat's Exodus fleet asks.
-    fn host_consent_guard(&self, actor: &str, option: &str) -> EngineResult<()> {
-        let id = option.rsplit(':').next().unwrap_or(option);
-        for card in self.state.instances.values() {
-            guard(
-                (card.id == id || card.id == option)
-                    && card.controller_seat != actor
-                    && self.in_play(card)
-                    && !self.host_text_blanked(card)?
-                    && self.ongoing_kind(card)? == Some(OngoingCardPolicy::Exodus),
-                "ongoingConsent",
-            )?;
-        }
-        Ok(())
-    }
-
     // ts: Engine.resolveOptionNative, the `sponsor-enhancement-host` flow
     pub(crate) fn finish_sponsor_host(
         &mut self,
@@ -369,7 +353,6 @@ impl Engine {
         resume: &Map<String, Value>,
         option: &str,
     ) -> EngineResult<()> {
-        self.host_consent_guard(actor, option)?;
         let source = resume
             .get("instanceId")
             .and_then(Value::as_str)
@@ -421,7 +404,6 @@ impl Engine {
         resume: &Map<String, Value>,
         host_id: &str,
     ) -> EngineResult<()> {
-        self.host_consent_guard(actor, host_id)?;
         let instance_id = resume
             .get("instanceId")
             .and_then(Value::as_str)

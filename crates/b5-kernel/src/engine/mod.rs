@@ -133,6 +133,7 @@ mod host_tools;
 mod helpers;
 mod marked_plays;
 pub mod lab_install;
+mod mark_routes;
 mod marks;
 mod match_start;
 mod minor_action_probes;
@@ -412,6 +413,10 @@ pub(crate) struct CommandContext {
     pub(crate) committed_search_event: Option<(String, String, i64)>,
     /// ts: the `mercenary` argument of Engine.actionOptions.
     pub(crate) mercenary_options: bool,
+    /// ts: Engine.unsungResponses: the Unsung Heroes whose own diversion is being applied.
+    pub(crate) unsung_responses: Vec<String>,
+    /// ts: Engine.lastNativeMarkRetained: what the last addMark op left on its host.
+    pub(crate) last_native_mark_retained: Option<(String, crate::model::MarkName, i64)>,
     /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
     pub(crate) recording_event_effects: bool,
     /// ts: Engine.participationGrant: another seat directs this participation.
