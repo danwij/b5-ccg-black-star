@@ -243,14 +243,12 @@ impl Engine {
             self.sponsor_payable(seat, self.def(card)?.as_ref(), net)?
         };
         let entry_cost = js::max(self.agenda_round_fee(actor)?, entry);
-        // A restricted reaction budget of the event or the entering character is not translated.
-        let entering = (action == SponsorOrPromote::Sponsor).then_some(card);
-        for paying in source.into_iter().chain(entering) {
-            guard(
-                !self.reaction_card_budget_is_zero(paying)?,
-                "sponsorActionTargets: a reaction budget",
-            )?;
-        }
+        let event_budget = self.reaction_card_budget(actor, source)?;
+        let entry_budget = if action == SponsorOrPromote::Sponsor {
+            self.reaction_card_budget(actor, Some(card))?
+        } else {
+            0.0
+        };
         guard(
             source.is_some_and(|source| {
                 source
@@ -260,9 +258,18 @@ impl Engine {
             }),
             "sponsorActionTargets: a copied event",
         )?;
-        let mut quoted = seat.clone();
-        quoted.reaction_budget_quote = None;
-        Ok(self.payment_spendable(&quoted)? >= event_cost + entry_cost)
+        let mut ordinary_seat = seat.clone();
+        ordinary_seat.reaction_budget_quote = None;
+        let ordinary = self.payment_spendable(&ordinary_seat)?;
+        ordinary_seat.reaction_budget_quote = Some(crate::model::FactionStateReactionBudgetQuote {
+            card_id: card.id.clone(),
+            amount: JsNumber(js::max(event_budget, entry_budget)),
+            active: true,
+        });
+        let total = self.payment_spendable(&ordinary_seat)?;
+        let ordinary_required = (if event_budget != 0.0 { 0.0 } else { event_cost })
+            + (if entry_budget != 0.0 { 0.0 } else { entry_cost });
+        Ok(ordinary >= ordinary_required && total >= event_cost + entry_cost)
     }
 
     // ts: Engine.beginSponsorActionEvent

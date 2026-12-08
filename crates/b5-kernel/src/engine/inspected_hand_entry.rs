@@ -103,12 +103,7 @@ impl Engine {
                 let Some(cost) = self.sponsor_instance_cost(seat, card, None, None, 0.0)?.cost() else {
                     continue;
                 };
-                // ts: Engine.incomingEntryAffordable (a reaction budget stops in canSponsor)
-                let limit = seat.continuity_application.as_ref().and_then(|applied| {
-                    applied.limit.map(|limit| (limit - applied.applied).max(0) as f64)
-                });
-                let spendable = self.payment_spendable(seat)?;
-                if cost > limit.map_or(spendable, |limit| spendable.min(limit)) {
+                if !self.incoming_entry_affordable(seat_id, card, cost)? {
                     continue;
                 }
             }

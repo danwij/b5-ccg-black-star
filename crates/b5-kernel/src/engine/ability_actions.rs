@@ -385,10 +385,7 @@ impl Engine {
         let op: Option<EffectOp> = match plan.spec.effect {
             AbilityActionSpecEffect::Damage => Some(literal(json!({"op": "dealDamage", "amount": 1, "attack": false}))?),
             AbilityActionSpecEffect::Rotate => Some(literal(json!({"op": "rotateTargetIfReady"}))?),
-            AbilityActionSpecEffect::InspectContingency => {
-                return Err(EngineError::Unsupported("finishAbilityAction: a contingency inspection"));
-            }
-            AbilityActionSpecEffect::InspectHandEventTop => None,
+            AbilityActionSpecEffect::InspectContingency | AbilityActionSpecEffect::InspectHandEventTop => None,
         };
         let cost = plan.spec.influence_cost.map_or(0.0, |cost| cost.0);
         if let Some(error) = self.pay_influence(actor, cost)? {
@@ -402,7 +399,11 @@ impl Engine {
             None => {
                 let source = plan.source.clone()
                     .ok_or(EngineError::Invariant("a hand inspection without its permission source"))?;
-                self.begin_truth_inspection(actor, &source, target_id)
+                if plan.spec.effect == AbilityActionSpecEffect::InspectContingency {
+                    self.begin_support_inspection(actor, &source, target_id)
+                } else {
+                    self.begin_truth_inspection(actor, &source, target_id)
+                }
             }
         };
         self.context.current_source_action_id = previous;

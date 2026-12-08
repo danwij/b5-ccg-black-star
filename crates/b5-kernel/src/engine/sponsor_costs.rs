@@ -1202,7 +1202,6 @@ impl Engine {
     }
 
     // ts: Engine.shadowWarSponsorAdmitted
-    /// `shadowWarSponsorProbe` is set only by untranslated probing flows.
     pub(crate) fn shadow_war_sponsor_admitted(
         &self,
         actor: &str,
@@ -1222,6 +1221,11 @@ impl Engine {
             return Ok(true);
         }
         if !self.copy_entry_shadow_sources(actor, card)?.is_empty() {
+            return Ok(true);
+        }
+        if self.context.shadow_war_sponsor_probe.as_ref().is_some_and(|(probe_actor, card_id, generation)| {
+            probe_actor == actor && card_id == &card.id && *generation == card.entry_generation
+        }) {
             return Ok(true);
         }
         Ok(card.shadow_war_sponsorship.as_ref().is_some_and(|grant| {

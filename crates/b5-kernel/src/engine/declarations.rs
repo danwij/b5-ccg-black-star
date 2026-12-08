@@ -1912,6 +1912,9 @@ impl Engine {
                     | "shadow-refresh-exhaustion"
                     | "cycle-hand-return"
                     | "racial-event-options"
+                    | "contingency-inspection-teep-cost"
+                    | "killing-us-sponsor"
+                    | "hidden-title-guess"
                     | "inspection-payment"
                     | "inspection-paid-offer"
                     | "inspection-order"
@@ -2136,6 +2139,15 @@ impl Engine {
                     other.unwrap_or("none"),
                 ),
             });
+        }
+        if flow == Some("hidden-title-guess") {
+            return self.finish_hidden_title_guess(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("killing-us-sponsor") {
+            return self.finish_killing_us(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("contingency-inspection-teep-cost") {
+            return self.finish_contingency_teep_inspection(actor, pending, option_ids);
         }
         if flow == Some("racial-event-options") {
             return self.answer_racial_event_options(actor, pending, option_ids);

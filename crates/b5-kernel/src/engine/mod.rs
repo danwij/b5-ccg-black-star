@@ -301,6 +301,9 @@ pub(crate) struct CommandContext {
     /// ts: Engine.spatialPreview, with the thrown SpatialPreviewTarget: `Some(None)` is armed,
     /// `Some(Some(target))` has stopped a play at its target.
     pub(crate) spatial_preview: Option<Option<Option<String>>>,
+    /// ts: Engine.shadowWarSponsorProbe: (actor, card id, generation) admitted while They're Killing Us
+    /// asks canSponsor.
+    pub(crate) shadow_war_sponsor_probe: Option<(String, String, i64)>,
     /// ts: Engine.timeJumpForecastStop: a Time Jump forecast stops before the next declaration.
     pub(crate) time_jump_forecast_stop: bool,
     /// ts: Engine.timeJumpForecastPath: the conflicts whose forecasts led to this one.
