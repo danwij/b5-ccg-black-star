@@ -2535,6 +2535,7 @@ impl Engine {
                         | "scheduleTemporaryInfluence"
                         | "scheduleFactionAllowances"
                         | "casualtyAftermath"
+                        | "aftermathBenefit"
                         | "casualtyTreatment"
                         | "scheduleReadyPayment"
                         | "loseTurnGains"
@@ -3978,6 +3979,7 @@ impl Engine {
             ),
             "casualtyAftermath" => self.apply_casualty_aftermath(actor, source_id, op, targets),
             "aftermathResolution" => self.apply_aftermath_resolution(actor, op),
+            "aftermathBenefit" => self.apply_aftermath_benefit(actor, source_id, op),
             "casualtyTreatment" => self.apply_casualty_treatment(actor, source_id, op, targets),
             "damageControlledFleetsAndLocations" => {
                 let victim = self.target_seat(&borrowed(targets), actor);

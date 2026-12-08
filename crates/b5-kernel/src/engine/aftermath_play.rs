@@ -12,7 +12,7 @@ use crate::model::{
     AbilityName,
     AftermathBehaviorAttackMark as AttackMark,
     AftermathBehavior, AftermathBehaviorRecovery, CardType, ConflictStateStatus, EffectOp, IdGeneration,
-    PendingChoice, ResponseCardPolicy, ZoneName,
+    MarkName, OpportunityOrRise, PendingChoice, ResponseCardPolicy, TurnRuleKind, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -22,6 +22,12 @@ fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
     } else {
         Ok(())
     }
+}
+
+/// `Number(text)` for a chosen option id.
+fn js_number(text: &str) -> EngineResult<f64> {
+    let text = text.trim();
+    Ok(if text.is_empty() { 0.0 } else { text.parse::<f64>().unwrap_or(f64::NAN) })
 }
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
@@ -366,6 +372,200 @@ impl Engine {
         )
     }
 
+    // ts: Engine.finishAftermathPlay, the payer and Destiny choices of a benefit settlement
+    /// True once it has asked for a choice.
+    fn prepare_benefit_settlement(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        conflict_id: &str,
+        targets: &[String],
+        kind: OpportunityOrRise,
+        choice: &CasualtyChoice,
+    ) -> EngineResult<bool> {
+        let payers: Vec<(String, i64, String)> = self
+            .benefit_payers(actor, kind)?
+            .into_iter()
+            .map(|card| Ok((card.id.clone(), card.entry_generation, self.def(card)?.name.clone())))
+            .collect::<EngineResult<_>>()?;
+        let generation = self.instance(card_id)?.entry_generation;
+        let choice_value = serde_json::to_value(choice)
+            .map_err(|error| EngineError::Unrepresentable(format!("a settlement choice: {error}")))?;
+        let Some(payer) = choice.payer.as_ref() else {
+            let prompt = if kind == OpportunityOrRise::Opportunity {
+                "Choose a Corporate character to rotate."
+            } else {
+                "Choose a different character with at least three Intrigue to rotate."
+            };
+            let options: Vec<Value> = payers.iter().map(|(id, _, name)| json!({"id": id, "label": name})).collect();
+            let entries: Map<String, Value> = payers.iter().map(|(id, generation, _)| (id.clone(), json!(generation))).collect();
+            let pending = self.choice(
+                json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public", "prompt": prompt,
+                    "publicPrompt": format!("{} is choosing an aftermath payment.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                literal(json!({
+                    "flow": "aftermath-benefit", "kind": kind, "stage": "payer", "sourceId": card_id,
+                    "generation": generation, "conflictId": conflict_id, "targets": targets, "choice": choice_value,
+                    "entries": entries,
+                }))?,
+            )?;
+            self.prompt(pending);
+            return Ok(true);
+        };
+        if !payers.iter().any(|(id, generation, _)| *id == payer.id && *generation == payer.generation) {
+            return rejected("That aftermath payer changed.");
+        }
+        if kind != OpportunityOrRise::Rise || choice.chosen.is_some() {
+            return Ok(false);
+        }
+        let seat = faction(&self.state, actor)?;
+        let ambassador = self.ambassador_card(seat).ok_or(EngineError::Invariant("Rise: the ambassador"))?;
+        let maximum = if self.purge_mark_blocked(MarkName::Destiny)? {
+            0.0
+        } else {
+            (self.simple_purgeable_total(ambassador, MarkName::Destiny)? / self.required_purge(1.0)?).floor()
+        };
+        let maximum = safe_integer(maximum.min(2.0), "a Destiny purge")?;
+        let mut options = Vec::new();
+        for n in 0..=maximum {
+            let amount = crate::model::js::number_to_string(self.required_purge(n as f64)?);
+            options.push(json!({
+                "id": n.to_string(),
+                "label": format!("Purge {amount} Destiny; gain that much influence while this aftermath remains active"),
+            }));
+        }
+        let (ambassador_id, ambassador_generation) = (ambassador.id.clone(), ambassador.entry_generation);
+        let pending = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "amount", "optional": false, "visibility": "public",
+                "prompt": "Choose zero, one or two Destiny marks to purge.",
+                "publicPrompt": format!("{} is choosing a Destiny purge.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            literal(json!({
+                "flow": "aftermath-benefit", "kind": kind, "stage": "amount", "sourceId": card_id,
+                "generation": generation, "conflictId": conflict_id, "targets": targets, "choice": choice_value,
+                "ambassadorId": ambassador_id, "ambassadorGeneration": ambassador_generation,
+            }))?,
+        )?;
+        self.prompt(pending);
+        Ok(true)
+    }
+
+    // ts: Engine.resolveOptionNative, aftermath-benefit
+    pub(crate) fn finish_aftermath_benefit_choice(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option_ids: &[String],
+    ) -> EngineResult<()> {
+        let data = &pending.resume;
+        let source_id = super::zones::js_string(data.get("sourceId"))?;
+        let conflict_id = data.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let current = self.state.instances.get(&source_id)
+            .is_some_and(|source| Some(source.entry_generation) == data.get("generation").and_then(Value::as_i64))
+            && self.state.conflicts.iter().any(|conflict| conflict.id == conflict_id);
+        if !current {
+            return rejected("That aftermath changed.");
+        }
+        let mut choice: CasualtyChoice = literal(data.get("choice").cloned().unwrap_or_else(|| json!({})))?;
+        if data.get("stage").and_then(Value::as_str) == Some("payer") {
+            let kind: OpportunityOrRise = literal(data.get("kind").cloned().unwrap_or_default())?;
+            let wanted = option_ids.first().map(String::as_str);
+            let recorded = |id: &str| data.get("entries").and_then(|entries| entries.get(id)).and_then(Value::as_i64);
+            let payer = self.benefit_payers(actor, kind)?.into_iter().find(|card| Some(card.id.as_str()) == wanted)
+                .filter(|card| Some(card.entry_generation) == recorded(&card.id))
+                .map(|card| IdGeneration { id: card.id.clone(), generation: card.entry_generation });
+            let Some(payer) = payer else {
+                return rejected("Choose a current eligible payer.");
+            };
+            choice.payer = Some(payer);
+        } else {
+            let ambassador_id = super::zones::js_string(data.get("ambassadorId"))?;
+            let current = self.state.instances.get(&ambassador_id).is_some_and(|ambassador| {
+                Some(ambassador.entry_generation) == data.get("ambassadorGeneration").and_then(Value::as_i64)
+            }) && faction(&self.state, actor)?.ambassador_instance_id.as_deref() == Some(ambassador_id.as_str());
+            if !current {
+                return rejected("That ambassador entry changed.");
+            }
+            choice.chosen = option_ids.first().cloned();
+        }
+        let targets: Vec<String> = literal(data.get("targets").cloned().unwrap_or_else(|| json!([])))?;
+        self.finish_aftermath_play(actor, &source_id, &conflict_id, &targets, choice)
+    }
+
+    // ts: Engine.applyOps, the aftermathBenefit op
+    pub(crate) fn apply_aftermath_benefit(&mut self, actor: &str, source_id: &str, op: &Value) -> EngineResult<()> {
+        const CHANGED: &str = "That aftermath payment changed.";
+        let kind: OpportunityOrRise = literal(op.get("kind").cloned().unwrap_or_default())?;
+        let conflict_id = op.get("conflictId").and_then(Value::as_str).unwrap_or_default();
+        let payer_id = op.get("payerId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id);
+        let eligible = self.benefit_payers(actor, kind)?.iter().any(|card| card.id == payer_id);
+        let (Some(conflict), true) = (conflict, eligible && self.state.instances.contains_key(&payer_id)) else {
+            return rejected(CHANGED);
+        };
+        if kind == OpportunityOrRise::Opportunity {
+            let Some(recipient) = self.most_opposition(conflict)? else {
+                return rejected("No unique opposition provider remains.");
+            };
+            let initiator = conflict.initiator_seat.clone();
+            self.rotate_for_cost(&payer_id, actor)?;
+            let sender = faction(&self.state, &initiator)?;
+            if sender.influence_rating > 3 && self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty() {
+                let applied = sender.applied_influence;
+                let before = faction(&self.state, &recipient)?.influence_rating;
+                self.transfer_rating(&initiator, &recipient, 1.0, None)?;
+                let applied_after = faction(&self.state, &initiator)?.applied_influence;
+                self.record_benefit(json!({
+                    "kind": "loseInfluence", "seatId": initiator, "amount": 1, "ordinaryApplied": applied - applied_after,
+                }))?;
+                let gained = faction(&self.state, &recipient)?.influence_rating - before;
+                if gained != 0 {
+                    let turn = self.state.turn;
+                    self.record_benefit(json!({
+                        "kind": "gainInfluence", "seatId": recipient, "amount": gained, "sourceInstanceId": source_id,
+                        "effectTurn": turn,
+                    }))?;
+                }
+            }
+            return Ok(());
+        }
+        let amount = op.get("amount").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        let seat = faction(&self.state, actor)?;
+        let Some(ambassador) = self.ambassador_card(seat) else {
+            return rejected("That ambassador payment changed.");
+        };
+        let maximum = if self.purge_mark_blocked(MarkName::Destiny)? {
+            0.0
+        } else {
+            (self.simple_purgeable_total(ambassador, MarkName::Destiny)? / self.required_purge(1.0)?).floor()
+        };
+        if amount.fract() != 0.0
+            || !amount.is_finite()
+            || amount < 0.0
+            || !self.can_rotate_card(ambassador, actor, super::sponsor_sources::RotationPurpose::Cost)?
+            || !self.search_cost_character_ready(actor, ambassador)?
+            || amount > maximum.min(2.0)
+        {
+            return rejected("That ambassador payment changed.");
+        }
+        let ambassador_id = ambassador.id.clone();
+        self.rotate_for_cost(&ambassador_id, actor)?;
+        self.rotate_for_cost(&payer_id, actor)?;
+        let before = self.mark_total(self.instance(&ambassador_id)?, MarkName::Destiny)?;
+        if amount > 0.0 {
+            let purge = literal(json!({"op": "purgeMark", "mark": "destiny", "amount": crate::model::JsNumber(amount)}))?;
+            self.apply_ops(actor, source_id, &[purge], std::slice::from_ref(&ambassador_id))?;
+        }
+        let after = self.mark_total(self.instance(&ambassador_id)?, MarkName::Destiny)?;
+        self.instance_mut(source_id)?.aftermath_influence_amount = Some(safe_integer((before - after).max(0.0), "an aftermath influence amount")?);
+        let doom = literal(json!({"op": "addMark", "mark": "doom", "amount": 1}))?;
+        self.apply_ops(actor, source_id, &[doom], std::slice::from_ref(&ambassador_id))
+    }
+
     // ts: Engine.finishAftermathPlay, the payment choice of a resolution change
     fn prompt_aftermath_resolution(
         &mut self,
@@ -499,10 +699,6 @@ impl Engine {
     fn aftermath_play_guards(effect: &AftermathBehavior) -> EngineResult<()> {
         guard(truthy(effect.cultural_connections), "culturalConnectionRaces")?;
         guard(truthy(effect.war_surrender), "finishAftermathPlay: a surrender")?;
-        guard(
-            effect.benefit_settlement.is_some(),
-            "finishAftermathPlay: a benefit settlement",
-        )?;
         guard(effect.recovery.is_some_and(|kind| !matches!(kind,
             AftermathBehaviorRecovery::Enhancements | AftermathBehaviorRecovery::ConflictCasualties
                 | AftermathBehaviorRecovery::LoyalCharacter | AftermathBehaviorRecovery::ReplacementCharacter)),
@@ -669,6 +865,11 @@ impl Engine {
                 return rejected("Choose current legal aftermath payments.");
             }
         }
+        if let Some(kind) = effect.benefit_settlement
+            && self.prepare_benefit_settlement(actor, card_id, conflict_id, targets, kind, &choice)?
+        {
+            return Ok(());
+        }
         if let Some(kind) = effect.casualty_settlement
             && !self.prepare_casualty_aftermath(
                 actor,
@@ -736,6 +937,19 @@ impl Engine {
         let play_id = format!("aftermath-play-{serial}");
         let mut start = self.state.operations.len();
         let mut ops: Vec<EffectOp> = effect.ops.clone();
+        let benefit_op = match effect.benefit_settlement {
+            Some(kind) => {
+                let payer = choice.payer.as_ref().ok_or(EngineError::Invariant("aftermathBenefit: the payer"))?;
+                let amount = choice.chosen.as_deref().map_or(Ok(0.0), js_number)?;
+                let op = json!({
+                    "op": "aftermathBenefit", "kind": kind, "conflictId": conflict_id, "payerId": payer.id,
+                    "amount": crate::model::JsNumber(amount),
+                });
+                ops.push(literal(op.clone())?);
+                Some(op)
+            }
+            None => None,
+        };
         let casualty = match effect.casualty_settlement {
             Some(kind) => {
                 // The key order of the TypeScript literal, which `opsJson` keeps.
@@ -917,7 +1131,7 @@ impl Engine {
                 .map(|entry| entry.id.clone())
                 .collect();
             let mut ops_json = super::content::aftermath_ops_json(&behavior_id)?;
-            let mut added: Vec<Value> = casualty.into_iter().chain(consequence).collect();
+            let mut added: Vec<Value> = benefit_op.into_iter().chain(casualty).chain(consequence).collect();
             if let Some(entries) = &recovery {
                 added.push(json!({"op":"recoverSelectedCards","from":if deck_recovery { "deck" } else { "discard" },"entries":entries}));
             }
@@ -973,7 +1187,7 @@ impl Engine {
         if truthy(effect.unauthorized_scan)
             && let Some(target) = effect_targets.first()
         {
-            let strife = self.faction_mark_total(faction(&self.state, actor)?, crate::model::MarkName::Strife)?;
+            let strife = self.faction_mark_total(faction(&self.state, actor)?, MarkName::Strife)?;
             self.rule_damage(target, strife, Some(card_id), false)?;
         }
         if self.state.aftermath_recovery_queue.is_some() {
@@ -1720,7 +1934,7 @@ impl Engine {
             let generation = host_card.entry_generation;
             let mut control = json!({"hostGeneration": generation});
             if margin >= 5 {
-                let doom = safe_integer(self.mark_total(host_card, crate::model::MarkName::Doom)?, "Walkabout's Doom")?;
+                let doom = safe_integer(self.mark_total(host_card, MarkName::Doom)?, "Walkabout's Doom")?;
                 let duration = margin.div_euclid(5) + doom;
                 control = json!({"hostGeneration": generation, "startTurn": next_turn, "readyUntil": self.state.turn + duration});
                 self.instance_mut(card_id)?.aftermath_control = Some(Box::new(literal(control)?));
@@ -1765,7 +1979,7 @@ impl Engine {
         )?;
         guard(
             !self
-                .active_turn_rules(crate::model::TurnRuleKind::TemporaryAid)
+                .active_turn_rules(TurnRuleKind::TemporaryAid)
                 .is_empty(),
             "aidMarkGained",
         )?;

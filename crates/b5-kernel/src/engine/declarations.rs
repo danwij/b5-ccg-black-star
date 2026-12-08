@@ -1781,6 +1781,7 @@ impl Engine {
                     | "aftermath-target"
                     | "aftermath-recovery"
                     | "aftermath-resolution"
+                    | "aftermath-benefit"
                     | "drakh-pawn-target"
                     | "drakh-exchange"
                     | "chaos"
@@ -2667,6 +2668,9 @@ impl Engine {
         }
         if flow == Some("aftermath-recovery") {
             return self.finish_aftermath_discard_recovery(actor, pending, option_ids);
+        }
+        if flow == Some("aftermath-benefit") {
+            return self.finish_aftermath_benefit_choice(actor, pending, option_ids);
         }
         if flow == Some("aftermath-resolution") {
             return self.finish_aftermath_resolution_choice(actor, pending, option_ids);
