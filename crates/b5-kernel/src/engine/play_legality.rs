@@ -232,9 +232,8 @@ impl Engine {
         &mut self, actor: &str, pending: &crate::model::PendingChoice, option: &str,
     ) -> EngineResult<()> {
         let resume = &pending.resume;
-        if resume.get("responseGetaway").is_some() || resume.get("monitoredPsi").is_some()
-            || self.state.event_ready_queue.is_some()
-        {
+        let psi = resume.get("monitoredPsi").is_some_and(|flag| flag.as_bool() == Some(true));
+        if !psi && (resume.get("responseGetaway").is_some() || self.state.event_ready_queue.is_some()) {
             return Err(EngineError::Unsupported("ready-action-cost: a nested ready effect"));
         }
         let changed = || EngineError::Rejected("That ready-cost choice changed.".to_owned());
@@ -256,17 +255,24 @@ impl Engine {
         {
             return Err(changed());
         }
-        if option != "pay" {
-            return Ok(());
+        if option == "pay" {
+            let cost = self.hunted_ready_cost(target)?;
+            if resume.get("cost").and_then(Value::as_f64) != Some(cost) {
+                return rejected("That ready cost changed.");
+            }
+            if let Some(error) = self.pay_influence(actor, cost)? {
+                return Err(EngineError::Rejected(error));
+            }
+            self.finish_ready_action(index, &target_id, &spec)?;
         }
-        let cost = self.hunted_ready_cost(target)?;
-        if resume.get("cost").and_then(Value::as_f64) != Some(cost) {
-            return rejected("That ready cost changed.");
+        if psi && let Some(queue) = self.state.monitored_psi.as_mut() {
+            queue.readying = Some(false);
+            if !queue.entries.is_empty() {
+                queue.entries.remove(0);
+            }
+            return self.prompt_monitored_psi();
         }
-        if let Some(error) = self.pay_influence(actor, cost)? {
-            return Err(EngineError::Rejected(error));
-        }
-        self.finish_ready_action(index, &target_id, &spec)
+        Ok(())
     }
 
     // ts: setActionDisposition (action-lifetime.ts).

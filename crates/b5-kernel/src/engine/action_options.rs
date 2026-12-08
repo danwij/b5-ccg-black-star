@@ -1463,7 +1463,7 @@ impl Engine {
 
     // ts: Engine.canUseGlobalDraw
     /// The cost of an available draw.
-    fn global_draw_cost(&self, actor: &str, source: &CardInstance) -> EngineResult<Option<f64>> {
+    pub(crate) fn global_draw_cost(&self, actor: &str, source: &CardInstance) -> EngineResult<Option<f64>> {
         let Some(cost) = self.behavior(source)?.and_then(|b| {
             b.enhancement
                 .as_ref()?

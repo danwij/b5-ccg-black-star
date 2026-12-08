@@ -7,7 +7,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, literal, safe_integer},
+    helpers::{active_factions, controlled, faction, literal, safe_integer},
     sponsor_discounts::typed_sponsorship_matches,
     sponsor_costs::js_name,
 };
@@ -116,10 +116,14 @@ impl Engine {
         let character = b.and_then(|b| b.character.as_ref());
         let enhancement = b.and_then(|b| b.enhancement.as_ref());
         let location = b.and_then(|b| b.location.as_ref());
-        guard(
-            enhancement.is_some_and(|e| yes(e.vorlon_proxy)),
-            "enterPlay: Vorlon Proxy",
-        )?;
+        if enhancement.is_some_and(|e| yes(e.vorlon_proxy)) {
+            let own = self.faction_mark_total(faction(&self.state, controller)?, MarkName::Vorlon)?;
+            for other in active_factions(&self.state) {
+                if other.seat_id != controller && self.faction_mark_total(other, MarkName::Vorlon)? >= own {
+                    return rejected("Vorlon Proxy requires strictly more Vorlon Marks than every other faction.");
+                }
+            }
+        }
         if let Some(cap) = enhancement.and_then(|e| e.max_copies_in_play) {
             let mut count = 0.0;
             for other in self.state.instances.values() {
@@ -146,15 +150,19 @@ impl Engine {
         {
             return rejected("Corporations Go On prevents playing Defense in Depth.");
         }
-        guard(
-            enhancement.is_some_and(|e| yes(e.propaganda)),
-            "enterPlay: propaganda",
-        )?;
-        guard(
-            definition.name == "Luis Santiago"
-                && self.state.presidential_coup_played.unwrap_or(false),
-            "enterPlay: Presidential Coup",
-        )?;
+        // `propagandaRaces` is empty exactly when no active faction is a war enemy.
+        if enhancement.is_some_and(|e| yes(e.propaganda)) {
+            let enemies = self.war_enemy_seats(controller);
+            if !active_factions(&self.state).any(|seat| enemies.contains(&seat.seat_id.as_str())) {
+                return rejected("Propaganda requires an enemy race.");
+            }
+        }
+        if !matches!(method, EntryMethod::ReturnReplacementOnly)
+            && definition.name == "Luis Santiago"
+            && self.state.presidential_coup_played.unwrap_or(false)
+        {
+            return rejected("Presidential Coup prevents Luis Santiago from entering play.");
+        }
         if self.entry_mark_gain_prohibited(&definition, controller)? {
             return rejected("That entry would gain a prohibited faction mark.");
         }
@@ -227,10 +235,26 @@ impl Engine {
         if method.sponsored() && !self.sponsor_quota_allows(sponsoring, card)? {
             return rejected("This player already sponsored a live copy of this group.");
         }
-        guard(
-            enhancement.is_some_and(|e| yes(e.drakh_sponsorship_only)),
-            "enterPlay: a Drakh sponsorship",
-        )?;
+        if enhancement.is_some_and(|e| yes(e.drakh_sponsorship_only)) {
+            let entry_sponsor = match method {
+                EntryMethod::Sponsor { sponsor_id } => sponsor_id.and_then(|sponsor| self.state.instances.get(sponsor)),
+                EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
+            };
+            let allowed = match entry_sponsor {
+                Some(sponsor) => {
+                    self.in_play(sponsor)
+                        && self.def(sponsor)?.primary_type == CardType::Character
+                        && self.loyal_to(sponsor, Some("Drakh"))?
+                        && sponsor.controller_seat == sponsoring
+                        && seat.drakh
+                        && faction(&self.state, sponsoring)?.drakh
+                }
+                None => false,
+            };
+            if !allowed {
+                return rejected("This Drakh enhancement must be sponsored by a Drakh faction.");
+            }
+        }
         if !self.flagship_control_allowed(card, controller)? {
             return rejected(if b.is_some_and(|b| b.max_controlled_copies.is_some()) {
                 "This player may control only one copy of this card."
@@ -318,7 +342,7 @@ impl Engine {
     // ts: Engine.returnToPlayFromDiscard
     pub(crate) fn return_to_play_from_discard(&mut self) -> EngineResult<()> {
         let mut next = self.clone();
-        let seats: Vec<_> = super::helpers::active_factions(&next.state)
+        let seats: Vec<_> = active_factions(&next.state)
             .map(|seat| seat.seat_id.clone())
             .collect();
         for seat in seats {
@@ -389,6 +413,12 @@ impl Engine {
             .get(id)
             .ok_or(EngineError::Invariant("enterPlay: the card"))?;
         self.entry_checks(card, controller, sponsoring, method)?;
+        if self.behavior(card)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| yes(e.propaganda))) {
+            let card = self.instance_mut(id)?;
+            card.designated_race = None;
+            card.designated_player = None;
+        }
+        let card = self.instance(id)?;
         let behavior = self.behavior(card)?;
         let b = behavior.as_deref();
         let definition = self.def(card)?.into_owned();
@@ -406,6 +436,7 @@ impl Engine {
         self.remember_character_controllers()?;
         self.entry_records(id, controller, sponsoring, &definition, method)?;
         let primary = definition.primary_type;
+        let mut irrevocable = None;
         if let EntryMethod::Sponsor { sponsor_id } = method {
             let sponsor_generation = sponsor_id
                 .and_then(|sponsor| self.state.instances.get(sponsor))
@@ -421,20 +452,27 @@ impl Engine {
                     .instances
                     .get(sponsor)
                     .ok_or(EngineError::Invariant("enterPlay: the sponsor"))?;
-                guard(
-                    self.in_play(source)
-                        && !self.host_text_blanked(source)?
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.character.as_ref().is_some_and(|c| {
-                                yes(c.sponsored_character_enhancements_irrevocable)
-                            })
-                        }),
-                    "enterPlay: an irrevocable enhancement",
-                )?;
+                // `sponsoredIrrevocable` names the sponsor as it is after the discount reset.
+                if self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.character.as_ref().is_some_and(|c| {
+                            yes(c.sponsored_character_enhancements_irrevocable)
+                        })
+                    })
+                {
+                    irrevocable = Some(Box::new(crate::model::CharacterSearchRequestDoomedTrace {
+                        source_id: source.id.clone(),
+                        source_generation: source.entry_generation,
+                    }));
+                }
                 self.instance_mut(sponsor)?.source_chaos_discount = None;
             }
         }
         self.reset_entering_card(id, controller, method)?;
+        if irrevocable.is_some() {
+            self.instance_mut(id)?.sponsored_irrevocable = irrevocable;
+        }
         self.entry_effects(id, controller, sponsoring, &definition, b.map(|b| &**b), method)
     }
 
@@ -452,18 +490,44 @@ impl Engine {
             && js_name(&definition.identity_class).as_deref() == Some("limited")
             && definition.printed_race.as_ref() == Some(race)
         {
+            let mut footing = None;
             for agenda in controlled(&self.state.instances, controller) {
-                guard(
-                    agenda.zone == ZoneName::Agenda
-                        && !agenda.face_down
-                        && self.behavior(agenda)?.is_some_and(|b| {
-                            b.agenda
-                                .as_ref()
-                                .and_then(|a| a.limited_fleet_copies)
-                                .is_some_and(|copies| copies > 1)
-                        }),
-                    "enterPlay: a limited fleet footing",
-                )?;
+                if agenda.zone == ZoneName::Agenda
+                    && !agenda.face_down
+                    && !self.host_text_blanked(agenda)?
+                    && self.behavior(agenda)?.is_some_and(|b| {
+                        b.agenda
+                            .as_ref()
+                            .and_then(|a| a.limited_fleet_copies)
+                            .map_or(1.0, |copies| copies.0)
+                            > 1.0
+                    })
+                {
+                    footing = Some((agenda.id.clone(), agenda.entry_generation));
+                    break;
+                }
+            }
+            if let Some((source_id, source_generation)) = footing {
+                let identity = &definition.identity_key;
+                let mut copies = 0;
+                for card in controlled(&self.state.instances, controller) {
+                    if self.in_play(card) && &self.def(card)?.identity_key == identity {
+                        copies += 1;
+                    }
+                }
+                let allowed = self.state.fleet_copy_allowances.iter().flatten().any(|grant| {
+                    grant.actor == controller && &grant.identity_key == identity
+                });
+                if copies > 1 && !allowed {
+                    self.state.fleet_copy_allowances.get_or_insert_default().push(
+                        crate::model::FleetCopyAllowances {
+                            actor: controller.to_owned(),
+                            source_id,
+                            source_generation,
+                            identity_key: identity.clone(),
+                        },
+                    );
+                }
             }
         }
         if !method.sponsored() {
@@ -486,16 +550,22 @@ impl Engine {
         if definition.primary_type == CardType::Fleet
             && self.active_isa_members().iter().any(|seat| seat == sponsoring)
         {
+            let amount = if super::sponsor_costs::babylon5_fleet(definition) { 2 } else { 1 };
+            let mut sources = Vec::new();
             for source in self.state.instances.values() {
-                guard(
-                    self.behavior(source)?.is_some_and(|b| {
+                if self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
                         b.character
                             .as_ref()
                             .is_some_and(|c| yes(c.isa_fleet_sponsor_chaos))
-                    }) && self.in_play(source)
-                        && !self.host_text_blanked(source)?,
-                    "enterPlay: ISA fleet Chaos",
-                )?;
+                    })
+                {
+                    sources.push(source.id.clone());
+                }
+            }
+            for source in sources {
+                self.instance_mut(&source)?.chaos += amount;
             }
         }
         Ok(())
@@ -654,10 +724,17 @@ impl Engine {
             self.agenda_victory_entry(id)?;
         }
         self.search_reaction_card_played(sponsoring, id, false)?;
-        guard(
-            enhancement.and_then(|e| js_name(&e.mage_policy)).as_deref() == Some("take-over"),
-            "enterPlay: Take Over",
-        )?;
+        if enhancement.and_then(|e| js_name(&e.mage_policy)).as_deref() == Some("take-over") {
+            let members: Vec<String> = controlled(&self.state.instances, controller)
+                .filter(|member| member.zone == ZoneName::InnerCircle)
+                .map(|member| member.id.clone())
+                .collect();
+            for member in members {
+                if self.take_over_blocks(&member)? {
+                    self.move_zone(&member, ZoneName::Support)?;
+                }
+            }
+        }
         let card = self.instance_mut(id)?;
         card.fleet_mode = None;
         card.construction_tokens = None;
@@ -789,10 +866,23 @@ impl Engine {
                 self.reconcile_air_tensions()?;
             }
         }
-        guard(
-            sponsored && enhancement.is_some_and(|e| yes(e.presidential_coup)),
-            "enterPlay: Presidential Coup",
-        )?;
+        if sponsored && enhancement.is_some_and(|e| yes(e.presidential_coup)) {
+            self.state.presidential_coup_played = Some(true);
+            let mut luis = Vec::new();
+            for card in self.state.instances.values() {
+                if self.in_play(card) && self.def(card)?.name == "Luis Santiago" {
+                    luis.push(card.id.clone());
+                }
+            }
+            self.with_discard_batch(|engine| {
+                for card in &luis {
+                    engine.remove_instance(card, ZoneName::Discard)?;
+                }
+                Ok(())
+            })?;
+            let op = literal(json!({ "op": "adjustUnrest", "race": "Human", "amount": 1 }))?;
+            self.apply_ops(controller, id, &[op], &[])?;
+        }
         if sponsored
             && let Some(ops) = group.and_then(|g| g.on_sponsored.as_ref())
             && !ops.is_empty()
@@ -900,13 +990,74 @@ impl Engine {
         if sponsored {
             self.sponsored_entry_reactions(id, sponsoring)?;
         }
-        guard(
-            group.is_some_and(|g| yes(g.choose_effect_race_on_entry)),
-            "enterPlay: an affected race",
-        )?;
+        if group.is_some_and(|g| yes(g.choose_effect_race_on_entry)) {
+            let options: Vec<Value> = self
+                .effect_race_choices()
+                .into_iter()
+                .map(|race| json!({ "id": race, "label": race }))
+                .collect();
+            let partial = json!({
+                "chooserSeat": controller,
+                "kind": "list",
+                "optional": false,
+                "visibility": "public",
+                "prompt": "Choose the race this group affects.",
+                "publicPrompt": format!("{} is choosing a race.", self.name(controller)),
+                "options": options,
+                "min": 1,
+                "max": 1,
+            });
+            let mut resume = Map::new();
+            resume.insert("flow".to_owned(), Value::from("group-effect-race"));
+            resume.insert("sourceId".to_owned(), Value::from(id));
+            resume.insert("generation".to_owned(), json!(self.instance(id)?.entry_generation));
+            resume.insert("sponsored".to_owned(), Value::Bool(sponsored));
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+        }
         self.discard_overworked_on_assistant_entry(id)?;
         if enhancement.is_some_and(|e| e.direct_sponsor_rating_bonus.is_some()) {
             self.reconcile_direct_rating()?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.effectRaceChoices
+    /// The printed races of the catalog except Neutral, deduplicated and sorted.
+    pub(crate) fn effect_race_choices(&self) -> Vec<String> {
+        let mut races: Vec<String> = Vec::new();
+        for definition in self.content.definitions() {
+            if let Some(race) = definition.printed_race.as_deref()
+                && !race.is_empty()
+                && race != "Neutral"
+                && !races.iter().any(|known| known == race)
+            {
+                races.push(race.to_owned());
+            }
+        }
+        races.sort_by(|a, b| js::compare_utf16(a, b));
+        races
+    }
+
+    // ts: Engine.resolveOptionNative, flow group-effect-race
+    pub(crate) fn finish_group_effect_race(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let valid = self.state.instances.get(&source_id).is_some_and(|source| {
+            Some(source.entry_generation) == pending.resume.get("generation").and_then(Value::as_i64)
+                && source.controller_seat == actor
+                && self.in_play(source)
+        }) && self.effect_race_choices().iter().any(|race| race == option);
+        if !valid {
+            return rejected("That group entry changed.");
+        }
+        self.instance_mut(&source_id)?.chosen_effect_race = Some(option.to_owned());
+        if super::zones::js_truthy(pending.resume.get("sponsored")) {
+            self.open_character_sponsored_responses()?;
         }
         Ok(())
     }

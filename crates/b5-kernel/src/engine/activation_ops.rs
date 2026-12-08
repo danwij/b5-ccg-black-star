@@ -2279,6 +2279,28 @@ impl Engine {
     }
 
     // ts: Engine.applyOps, the readyWithdrawHost op (Master of Deception)
+    // ts: Engine.applyOps, grantSpecialAttack
+    /// The target character may make this special attack this turn.
+    pub(crate) fn grant_special_attack(&mut self, op: &Value, targets: &[String]) -> EngineResult<()> {
+        let target = targets
+            .first()
+            .and_then(|id| self.state.instances.get(id))
+            .filter(|target| self.in_play(target))
+            .ok_or_else(|| EngineError::Rejected("Choose an in-play character.".to_owned()))?;
+        if self.def(target)?.primary_type != CardType::Character {
+            return Err(EngineError::Rejected("Choose an in-play character.".to_owned()));
+        }
+        let spec = literal(op.get("spec").cloned().unwrap_or(Value::Null))?;
+        let grant = crate::model::CardInstanceGrantedSpecialAttack {
+            generation: target.entry_generation,
+            until_turn: self.state.turn,
+            spec,
+        };
+        let id = target.id.clone();
+        self.instance_mut(&id)?.granted_special_attack = Some(Box::new(grant));
+        Ok(())
+    }
+
     pub(crate) fn ready_withdraw_host(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let host = self.instance(source_id)?.attached_to.clone()
             .filter(|id| self.state.instances.contains_key(id))
