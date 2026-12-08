@@ -384,6 +384,7 @@ impl Engine {
             "damagePerActorTension" => self.damage_per_actor_tension(actor, source_id, targets)?,
             "boostNonzeroFromRotationPsi" => self.boost_nonzero_from_rotation_psi(actor, source_id, targets)?,
             "purgeAllMarksFromTarget" => self.purge_all_marks_from_target(actor, source_id, op, targets)?,
+            "raiseIncomingTensions" => self.raise_incoming_tensions(actor, source_id, targets)?,
             "garrisonDuty" => self.garrison_duty(actor, source_id, targets)?,
             "lineOfDutyRemoval" => self.line_of_duty_removal(targets)?,
             "clearLeadership" => self.clear_leadership(actor, targets)?,

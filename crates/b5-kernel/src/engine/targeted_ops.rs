@@ -3,7 +3,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{faction, literal},
+    helpers::{active_factions, faction, literal, safe_integer},
     participation::ABILITIES,
     sponsor_costs::tension_key,
     stat_reads::led_fleet_ids,
@@ -92,6 +92,54 @@ impl Engine {
         let (host, amount) = (host.id.clone(), self.mark_total(host, mark)?);
         let purge: EffectOp = literal(json!({"op": "purgeMark", "mark": name, "amount": amount, "upTo": true}))?;
         self.apply_ops(actor, source_id, &[purge], &[host])
+    }
+
+    // ts: Engine.applyApplicableOps raiseIncomingTensions
+    pub(super) fn raise_incoming_tensions(
+        &mut self, actor: &str, source_id: &str, targets: &[String],
+    ) -> EngineResult<()> {
+        let borrowed: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let victim = self.target_seat(&borrowed, actor);
+        let identity = self.political_race(faction(&self.state, &victim)?);
+        // A Map keyed by political race: the first position, the last seat.
+        let mut origins: Vec<(String, String)> = Vec::new();
+        for seat in active_factions(&self.state) {
+            let from = self.political_race(seat);
+            match origins.iter_mut().find(|(race, _)| *race == from) {
+                Some(entry) => entry.1 = seat.seat_id.clone(),
+                None => origins.push((from, seat.seat_id.clone())),
+            }
+        }
+        let start = self.state.change_log.len();
+        let mut already = false;
+        for (from, seat) in origins {
+            if from == identity {
+                continue;
+            }
+            let key = tension_key(&from, &identity);
+            let before = self.reader().faction_tension(faction(&self.state, &seat)?, faction(&self.state, &victim)?);
+            if self.state.tensions.get(&key).is_none() {
+                self.state.tensions.insert(key.clone(), safe_integer(before, "a tension")?)?;
+            }
+            already |= before >= 5.0;
+            let after = self.set_tension(&key, before + 1.0, None)?;
+            self.record_tension_change(&key, after as f64 - before)?;
+        }
+        let changes: Vec<_> = self.state.change_log.iter().skip(start)
+            .map(|change| (change.id.clone(), change.amount)).collect();
+        for (id, amount) in changes {
+            self.record_benefit(json!({"kind": "directedChange", "seatId": actor, "amount": amount, "ruleEffectId": id}))?;
+        }
+        if already {
+            let seats: Vec<String> = active_factions(&self.state)
+                .filter(|seat| self.political_race(seat) == identity)
+                .map(|seat| format!("seat:{}", seat.seat_id)).collect();
+            for seat in seats {
+                let loss: EffectOp = literal(json!({"op": "loseInfluence", "amount": 1}))?;
+                self.apply_ops(actor, source_id, &[loss], &[seat])?;
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.applyApplicableOps garrisonDuty
