@@ -4503,7 +4503,6 @@ impl Engine {
                 self.apply_condition_action(actor, source_id, kind, targets)
             }
             "fullyHealCharacter" => {
-                guard(op.get("recordUnneutralize").is_some(), "fullyHealCharacter: recordUnneutralize")?;
                 let id = targets.first().ok_or(EngineError::Invariant("full healing target"))?;
                 let target = self.instance(id)?;
                 if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
@@ -4514,6 +4513,9 @@ impl Engine {
                         "op":"removeDamage","kind":kind,"amount":js::MAX_SAFE_INTEGER,
                     }))?;
                     self.apply_ops(actor,source_id,&[heal],std::slice::from_ref(id))?;
+                }
+                if super::zones::js_truthy(op.get("recordUnneutralize")) {
+                    return self.set_direct_neutralization(actor, source_id, id, false);
                 }
                 let target = self.instance_mut(id)?;
                 target.neutralized = false;
@@ -4824,12 +4826,10 @@ impl Engine {
                 })
             }
             "boostRaceCharacters" => {
-                let source = self.instance(source_id)?;
-                guard(!self.behavior(source)?.is_some_and(|behavior| behavior.id == "group.heralds-of-the-grey")
-                    || op.get("race").and_then(Value::as_str) != Some("Minbari")
-                    || op.get("excludeTrait").and_then(Value::as_str) != Some("Grey Council Member")
-                    || op.get("abilities") != Some(&json!(["diplomacy", "leadership"])) || amount()? != 1.0,
-                    "boostRaceCharacters: another ability")?;
+                let race = op.get("race").and_then(Value::as_str).map(str::to_owned);
+                let exclude = op.get("excludeTrait").and_then(Value::as_str).filter(|t| !t.is_empty()).map(str::to_owned);
+                let abilities = op.get("abilities").and_then(Value::as_array).cloned().unwrap_or_default();
+                let amount = amount()?;
                 let ids = self.instance_ids();
                 for id in ids {
                     let target = self.instance(&id)?;
@@ -4837,15 +4837,17 @@ impl Engine {
                         continue;
                     }
                     let definition = self.def(target)?;
-                    if definition.primary_type != CardType::Character
-                        || !self.loyal_to(target, Some("Minbari"))?
-                        || self.has_character_trait(Some(target), definition.as_ref(), "Grey Council Member")?
+                    if definition.primary_type != CardType::Character || !self.loyal_to(target, race.as_deref())? {
+                        continue;
+                    }
+                    if let Some(wanted) = exclude.as_deref()
+                        && self.has_character_trait(Some(target), definition.as_ref(), wanted)?
                     {
                         continue;
                     }
-                    for ability in [AbilityName::Diplomacy, AbilityName::Leadership] {
+                    for ability in &abilities {
                         let grant = literal(json!({
-                            "op":"continuousAbility","ability":ability,"amount":1,"until":"endOfTurn",
+                            "op":"continuousAbility","ability":ability,"amount":JsNumber(amount),"until":"endOfTurn",
                         }))?;
                         self.apply_ops(actor, source_id, &[grant], std::slice::from_ref(&id))?;
                     }
@@ -5111,32 +5113,22 @@ impl Engine {
                 self.apply_ops(actor, source_id, &[grant], &[id])
             }
             "grantAlternateOpposition" => {
-                if op.get("ability").and_then(Value::as_str) == Some("leadership")
-                    && op.get("half").is_none()
-                    && self.behavior(self.instance(source_id)?)?.is_some_and(|behavior| behavior.id == "character.gobel")
-                    && let Some(action_id) = self.ongoing_action_id(source_id)?
-                {
-                    let id = targets.first().filter(|id| self.state.conflicts.iter().any(|conflict| {
-                        &conflict.id == *id && conflict.status == ConflictStateStatus::Initiated
-                    })).ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
-                    let grant = literal(json!({
-                        "kind":"oppositionAbility","actionId":action_id,"targetId":id,
-                        "generation":0,"turn":self.state.turn,"ability":"leadership",
-                    }))?;
-                    self.state.action_grants.get_or_insert_default().push(grant);
-                    return Ok(());
-                }
-                if op.get("ability").and_then(Value::as_str) != Some("psi")
-                    || op.get("half").and_then(Value::as_bool) != Some(true)
-                    || self.ongoing_action_id(source_id)?.is_some()
-                {
-                    return Err(EngineError::Unsupported("grantAlternateOpposition: another grant"));
-                }
+                let ability: AbilityName = op.get("ability").cloned().map(serde_json::from_value).transpose()
+                    .map_err(|error| EngineError::Unrepresentable(format!("grantAlternateOpposition: {error}")))?
+                    .ok_or(EngineError::Invariant("grantAlternateOpposition: an ability"))?;
+                let half = super::zones::js_truthy(op.get("half"));
                 let conflict = targets.first().and_then(|id| self.state.conflicts.iter().find(|conflict| &conflict.id == id))
                     .or_else(|| self.state.conflicts.iter().find(|conflict| conflict.status == ConflictStateStatus::Initiated))
                     .ok_or_else(|| EngineError::Rejected("Choose a conflict.".to_owned()))?;
                 let id = conflict.id.clone();
-                let ability = AbilityName::Psi;
+                if let Some(action_id) = self.ongoing_action_id(source_id)? {
+                    let grant = literal(json!({
+                        "actionId":action_id,"targetId":id,"generation":0,"turn":self.state.turn,
+                        "kind":"oppositionAbility","ability":ability,
+                    }))?;
+                    self.state.action_grants.get_or_insert_default().push(grant);
+                    return Ok(());
+                }
                 let prior = self.state.operations.iter().find(|entry| {
                     entry.kind == crate::model::OperationKind::OppositionPermission
                         && entry.target_conflict_id.as_deref() == Some(id.as_str())
@@ -5144,15 +5136,20 @@ impl Engine {
                 });
                 let opposition = prior.and_then(|entry| entry.opposition_baseline)
                     .unwrap_or_else(|| conflict.alternate_opposition_abilities.as_ref().is_some_and(|abilities| abilities.contains(&ability)));
-                let half = prior.and_then(|entry| entry.half_opposition_baseline)
+                let half_baseline = prior.and_then(|entry| entry.half_opposition_baseline)
                     .unwrap_or_else(|| conflict.half_alternate_opposition_abilities.as_ref().is_some_and(|abilities| abilities.contains(&ability)));
+                self.conflict_mut(&id)?.alternate_opposition_abilities.get_or_insert_default();
                 self.record_benefit(json!({
                     "kind": "oppositionPermission", "seatId": actor, "amount": 1,
-                    "ability": ability, "targetConflictId": id, "halfOppositionGrant": true,
-                    "oppositionBaseline": opposition, "halfOppositionBaseline": half,
+                    "ability": ability, "targetConflictId": id, "halfOppositionGrant": half,
+                    "oppositionBaseline": opposition, "halfOppositionBaseline": half_baseline,
                 }))?;
                 let conflict = self.conflict_mut(&id)?;
-                for abilities in [&mut conflict.alternate_opposition_abilities, &mut conflict.half_alternate_opposition_abilities] {
+                let mut lists = vec![&mut conflict.alternate_opposition_abilities];
+                if half {
+                    lists.push(&mut conflict.half_alternate_opposition_abilities);
+                }
+                for abilities in lists {
                     let abilities = abilities.get_or_insert_default();
                     if !abilities.contains(&ability) {
                         abilities.push(ability);
