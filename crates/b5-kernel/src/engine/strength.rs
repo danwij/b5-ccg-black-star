@@ -87,9 +87,6 @@ impl Engine {
     /// State, conflict and board mechanisms that change strength and are not translated.
     pub(super) fn strength_scope_guard(&self, _conflict: &ConflictState) -> EngineResult<()> {
         let state = &self.state;
-        if state.phase == PhaseName::Resolution {
-            self.resolution_strength_guard()?;
-        }
         guard(
             state
                 .participation_effects
@@ -114,16 +111,6 @@ impl Engine {
             "conflictStrength: conflict policies",
         )?;
 
-        Ok(())
-    }
-
-    /// The mechanisms that only change strength in the Resolution round.
-    fn resolution_strength_guard(&self) -> EngineResult<()> {
-        // Only these policies change what a participant contributes.
-        guard(
-            self.active_participant_policies().iter().any(|policy| policy.kind == ParticipationPolicyKind::FullAbility),
-            "conflictStrength: a full-ability participant policy",
-        )?;
         Ok(())
     }
 
@@ -786,7 +773,14 @@ impl Engine {
         let Some(card) = self.state.instances.get(&commitment.instance_id) else {
             return Ok(0.0);
         };
-        if card.neutralized
+        // A full-ability participant counts as unneutralized and undamaged in the Resolution round.
+        let full = self.state.phase == PhaseName::Resolution
+            && self.active_participant_policies().iter().any(|policy| {
+                policy.kind == ParticipationPolicyKind::FullAbility
+                    && policy.target_id.as_deref() == Some(card.id.as_str())
+                    && policy.generation == Some(card.entry_generation)
+            });
+        if card.neutralized && !full
             || !self.in_play(card)
             || commitment
                 .entry_generation
@@ -813,13 +807,17 @@ impl Engine {
             return Ok(0.0);
         }
         let terror = self.response_terror_bonus(card, conflict, commitment, source)?;
-        let mut value = if terror == 0.0 {
+        let mut value = if terror == 0.0 && !full {
             self.reader().current_ability(card, &definition, source)?
         } else {
-            // ts: the healed copy's printedDelta, read on a viewed state
+            // ts: the restored and healed copy, read on a viewed state
             let mut viewed = (*self.state).clone();
             let healed = viewed.instances.get_mut(&card.id)
                 .ok_or(EngineError::Invariant("responseTerrorBonus: the participant"))?;
+            if full {
+                healed.neutralized = false;
+                healed.normal_damage = 0;
+            }
             let delta = &mut healed.printed_delta;
             let slot = match source {
                 AbilityName::Diplomacy => &mut delta.diplomacy,
@@ -828,7 +826,9 @@ impl Engine {
                 AbilityName::Psi => &mut delta.psi,
                 AbilityName::Leadership => &mut delta.leadership,
             };
-            *slot = Some(slot.unwrap_or(0) + super::helpers::safe_integer(terror, "printedDelta")?);
+            if terror != 0.0 {
+                *slot = Some(slot.unwrap_or(0) + super::helpers::safe_integer(terror, "printedDelta")?);
+            }
             let healed = viewed.instances.get(&card.id)
                 .ok_or(EngineError::Invariant("responseTerrorBonus: the participant"))?;
             self.reader_over(&viewed).current_ability(healed, &definition, source)?

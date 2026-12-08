@@ -32,7 +32,7 @@ impl Engine {
         let amount = || {
             op.get("amount")
                 .and_then(Value::as_f64)
-                .ok_or(EngineError::Unsupported("applyOps: an op without an amount"))
+                .ok_or(EngineError::Invariant("applyOps: an op without an amount"))
         };
         match kind {
             "powerBonusExceptActorAndTarget" => {
@@ -348,7 +348,7 @@ impl Engine {
     }
 
     /// `this.currentResolving() ?? this.state.conflicts.find((entry) => entry.status === "resolved")`
-    fn resolving_or_resolved(&self) -> EngineResult<Option<&ConflictState>> {
+    pub(super) fn resolving_or_resolved(&self) -> EngineResult<Option<&ConflictState>> {
         if let Some(conflict) = self.current_resolving()? {
             return Ok(Some(conflict));
         }

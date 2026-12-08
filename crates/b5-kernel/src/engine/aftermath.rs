@@ -107,7 +107,11 @@ impl Engine {
     }
 
     // ts: Engine.supportingFleetLeadersBySeat
-    pub(super) fn casualty_report_singletons(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+    /// Each seat's leaders in first-commitment order, as TypeScript's Map keeps them.
+    pub(super) fn supporting_fleet_leaders_by_seat(
+        &self,
+        conflict: &ConflictState,
+    ) -> EngineResult<Vec<(String, Vec<String>)>> {
         let live_card = |entry: &crate::model::Commitment| {
             self.state.instances.get(&entry.instance_id).filter(|card| {
                 entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
@@ -122,11 +126,11 @@ impl Engine {
                 fleets.push(card.id.as_str());
             }
         }
-        let mut leaders = Vec::new();
-        let mut controllers = Vec::new();
+        let mut seen: Vec<&str> = Vec::new();
+        let mut by_seat: Vec<(String, Vec<String>)> = Vec::new();
         for entry in &conflict.commitments {
             let Some(card) = live_card(entry) else { continue; };
-            if card.zone != ZoneName::Support || leaders.contains(&card.id)
+            if card.zone != ZoneName::Support || seen.contains(&card.id.as_str())
                 || self.def(card)?.primary_type != CardType::Character
             {
                 continue;
@@ -136,14 +140,14 @@ impl Engine {
                 || entry.role == CommitmentRole::Leader
                     && entry.leading_fleet_id.as_deref().is_some_and(|id| fleets.contains(&id));
             if led_committed_fleet {
-                if controllers.contains(&card.controller_seat.as_str()) {
-                    return Err(EngineError::Unsupported("Casualty Reports: competing leaders on one seat"));
+                seen.push(card.id.as_str());
+                match by_seat.iter_mut().find(|(seat, _)| *seat == card.controller_seat) {
+                    Some((_, list)) => list.push(card.id.clone()),
+                    None => by_seat.push((card.controller_seat.clone(), vec![card.id.clone()])),
                 }
-                controllers.push(card.controller_seat.as_str());
-                leaders.push(card.id.clone());
             }
         }
-        Ok(leaders)
+        Ok(by_seat)
     }
 
     // ts: Engine.promptAftermath
@@ -1470,10 +1474,11 @@ impl Engine {
                 return Ok(false);
             }
         }
-        guard(
-            truthy(behavior.require_initiator_played_sv_mark_card_this_turn),
-            "initiatorPlayedSvMarkCardThisTurn",
-        )?;
+        if truthy(behavior.require_initiator_played_sv_mark_card_this_turn)
+            && !self.initiator_played_sv_mark_card_this_turn(&conflict.initiator_seat, &conflict.id)?
+        {
+            return Ok(false);
+        }
         // The targets of the card's own kind were found above, which also answers the later
         // repeats of `aftermathTargets`. Two cards ask for another kind.
         if truthy(behavior.target_all_controlled_characters) {

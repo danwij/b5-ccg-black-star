@@ -195,7 +195,7 @@ impl<'a> Reader<'a> {
 
     // ts: powerOf (stats.ts)
     /// A faction's power: its effective influence rating with permanent bonuses, agenda and card
-    /// power and penalties. "Come Join Us" copied agenda power is not translated.
+    /// power and penalties.
     pub(crate) fn power_of(
         &self,
         entry: &'a FactionState,
@@ -209,7 +209,18 @@ impl<'a> Reader<'a> {
         &self,
         entry: &'a FactionState,
         omit_leader_match: bool,
+        breakdown: Option<&mut Vec<Value>>,
+    ) -> EngineResult<f64> {
+        self.power_of_inner(entry, omit_leader_match, breakdown, false)
+    }
+
+    /// `powerOf` with its `omitJoinUs` flag, which leaves out Come Join Us copied power.
+    fn power_of_inner(
+        &self,
+        entry: &'a FactionState,
+        omit_leader_match: bool,
         mut breakdown: Option<&mut Vec<Value>>,
+        omit_join_us: bool,
     ) -> EngineResult<f64> {
         let state = self.state;
         let seat_id = entry.seat_id.as_str();
@@ -320,22 +331,9 @@ impl<'a> Reader<'a> {
             }
         }
 
-        let agenda_power = self.agenda_power(entry, rating, omit_leader_match, &mut breakdown)?;
-
-        for source in state.instances.values() {
-            if source.zone == ZoneName::Agenda
-                && !source.face_down
-                && !source.neutralized
-                && source.controller_seat == seat_id
-                && !self.card_text_blanked(source)?
-                && self.card_behavior(source)?.is_some_and(|b| {
-                    b.agenda
-                        .as_ref()
-                        .is_some_and(|a| a.come_join_us == Some(true))
-                })
-            {
-                return unsupported("powerOf: Come Join Us");
-            }
+        let mut agenda_power = self.agenda_power(entry, rating, omit_leader_match, &mut breakdown)?;
+        if !omit_join_us {
+            agenda_power += self.come_join_us_power(entry, omit_leader_match, &mut breakdown)?;
         }
 
         let mut tyranny = 0.0;
@@ -592,6 +590,84 @@ impl<'a> Reader<'a> {
     }
 
     /// The agenda loop of `powerOf`.
+    // ts: powerOf (stats.ts), the Come Join Us copied agenda power
+    fn come_join_us_power(
+        &self,
+        entry: &'a FactionState,
+        omit_leader_match: bool,
+        breakdown: &mut Option<&mut Vec<Value>>,
+    ) -> EngineResult<f64> {
+        let state = self.state;
+        let mut agendas = Vec::new();
+        for card in state.instances.values() {
+            if card.zone == ZoneName::Agenda && !card.face_down && !card.neutralized && !self.card_text_blanked(card)? {
+                agendas.push(card);
+            }
+        }
+        let mut copies = Vec::new();
+        for card in &agendas {
+            if self.card_behavior(card)?.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.come_join_us == Some(true))) {
+                copies.push(*card);
+            }
+        }
+        if !copies.iter().any(|card| card.controller_seat == entry.seat_id) {
+            return Ok(0.0);
+        }
+        let mut base: Vec<(&str, f64)> = Vec::new();
+        for agenda in &agendas {
+            let owner = state.factions.iter().find(|seat| seat.seat_id == agenda.controller_seat)
+                .ok_or(EngineError::Invariant("Come Join Us: an agenda's controller"))?;
+            let mut parts = Vec::new();
+            self.power_of_inner(owner, omit_leader_match, Some(&mut parts), true)?;
+            let ongoing: f64 = parts.iter()
+                .filter(|part| part.get("sourceId").and_then(Value::as_str) == Some(agenda.id.as_str()))
+                .filter_map(|part| part.get("amount").and_then(Value::as_f64))
+                .sum();
+            let granted: f64 = owner.permanent_agenda_power.iter().flatten().filter(|grant| match &grant.source_id {
+                Some(id) => *id == agenda.id && grant.source_generation.is_some_and(|g| g.0 == agenda.entry_generation as f64),
+                None => grant.definition_id == agenda.definition_id,
+            }).map(|grant| grant.amount.0).sum();
+            let bonuses: f64 = state.operations.iter().filter(|operation| {
+                operation.kind == OperationKind::PowerBonus && !operation.reversed
+                    && operation.seat_id == owner.seat_id
+                    && operation.source_instance_id.as_deref() == Some(agenda.id.as_str())
+                    && operation.source_generation.is_none_or(|g| g == agenda.entry_generation)
+            }).map(|operation| operation.amount as f64).sum();
+            base.push((agenda.id.as_str(), (ongoing + granted + bonuses).max(0.0)));
+        }
+        let lookup = |list: &[(&str, f64)], id: &str| list.iter().find(|(key, _)| *key == id).map_or(0.0, |(_, value)| *value);
+        let marks = |card: &CardInstance| card.effect_counters.as_ref()
+            .and_then(|counters| counters.get("comeJoinMarks").copied()).unwrap_or(0).max(0) as f64;
+        // Monotone capped equations give mutual copied gains a finite least fixed point.
+        let mut values = base.clone();
+        let mut changed = true;
+        while changed {
+            changed = false;
+            let mut next = values.clone();
+            for copy in &copies {
+                let value = lookup(&base, &copy.id) + agendas.iter().filter(|card| card.id != copy.id)
+                    .map(|card| marks(card).min(lookup(&values, &card.id))).sum::<f64>();
+                if value != lookup(&values, &copy.id) {
+                    match next.iter_mut().find(|(key, _)| *key == copy.id) {
+                        Some(slot) => slot.1 = value,
+                        None => next.push((copy.id.as_str(), value)),
+                    }
+                    changed = true;
+                }
+            }
+            values = next;
+        }
+        let mut total = 0.0;
+        for source in copies.iter().filter(|card| card.controller_seat == entry.seat_id) {
+            let amount = lookup(&values, &source.id) - lookup(&base, &source.id);
+            total += amount;
+            if amount != 0.0 {
+                push_breakdown(breakdown, "Come Join Us: marked agenda power".to_owned(), amount, Some(&source.id))?;
+            }
+        }
+        Ok(total)
+    }
+
     fn agenda_power(
         &self,
         entry: &'a FactionState,

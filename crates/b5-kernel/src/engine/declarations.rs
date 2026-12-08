@@ -2146,6 +2146,12 @@ impl Engine {
                     | "inspection-bottom"
                     | "sustain"
                     | "return-conflict-hand"
+                    | "discarded-conflict"
+                    | "casualty-reports-discard"
+                    | "well-publicized-media"
+                    | "purge-disloyal-discard"
+                    | "discard-target-group"
+                    | "discard-sv-mark-cards"
                     | "babylon4-offer"
                     | "babylon4-remove"
                     | "babylon4-add"
@@ -2701,7 +2707,8 @@ impl Engine {
             return self.finish_attack_reveal_choice(actor, pending, option_ids);
         }
         if flow == Some("conflict-benefit") {
-            if pending.resume.get("kind").and_then(Value::as_str) == Some("squeeze") {
+            // ts: any kind but night and ghost takes the squeeze branch
+            if !matches!(pending.resume.get("kind").and_then(Value::as_str), Some("night" | "ghost")) {
                 return self.finish_squeeze_benefit(actor, pending, option_ids);
             }
             return self.finish_neutralization_benefit(pending, option_ids);
@@ -2713,7 +2720,8 @@ impl Engine {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("arrest-dissidents") {
                 return self.finish_arrest_dissidents_reward(actor, option_ids, pending);
             }
-            if pending.resume.get("kind").and_then(Value::as_str) == Some("make-angry") {
+            // ts: every kind but these two takes finishResolutionPackage's last branch
+            if pending.resume.get("kind").and_then(Value::as_str) != Some("complete-support") {
                 return self.finish_make_angry_reward(actor, option_ids, pending);
             }
             return self.finish_complete_support_reward(actor, option_ids, pending);
@@ -3045,6 +3053,29 @@ impl Engine {
             }
             Some("return-conflict-hand") => {
                 return self.finish_return_conflict_to_hand(actor, &option, pending);
+            }
+            Some("discarded-conflict") => {
+                return self.finish_discarded_conflict(&option, pending);
+            }
+            Some("casualty-reports-discard") => {
+                return self.finish_casualty_reports_discard(actor, &option, pending);
+            }
+            Some("well-publicized-media") => {
+                let conflict = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+                let amount = match pending.resume.get("amount") {
+                    None | Some(Value::Null) => 1.0,
+                    Some(value) => value.as_f64().unwrap_or(f64::NAN),
+                };
+                return self.finish_well_publicized(actor, &option, &conflict, amount, pending.kind == "well-publicized-media");
+            }
+            Some("purge-disloyal-discard") => {
+                return self.finish_purge_disloyal_discard(actor, &option);
+            }
+            Some("discard-target-group") => {
+                return self.finish_discard_target_controlled_group(&option, pending);
+            }
+            Some("discard-sv-mark-cards") => {
+                return self.finish_discard_sv_mark_cards(actor, option_ids, pending);
             }
             Some("sustain") => {
                 return self.finish_sustain(actor, pending, option_ids);
