@@ -159,6 +159,13 @@ The sections below describe the engine before the fixes.
 - **Expected:** Only players are in that list.
 - **To do:** Reproduce with a shared case first.
 
+### 33. Possible: Taking Credit is not offered after an extra conflict
+
+- **Seen in code:** Taking Credit can be started as an additional conflict on your first action, unless you already declared an ordinary card conflict this turn (line 3947). Extra conflicts are marked `additionalDeclaration` so that they do not count. `addConflict` (line 32956) does not copy that mark, so extra conflicts created by callers that pass it, such as a Nanotech Plague repeat (line 5068), count as ordinary ones.
+- **When:** The only card conflict you declared this turn was an extra one, you hold Taking Credit, and there is a legal target for it.
+- **Expected:** Taking Credit is still offered on your first action.
+- **To do:** Check the card text, then reproduce with a shared case first.
+
 ## Influence and costs
 
 ### 5. Short Term Goals does not need a Destiny Mark of yours
