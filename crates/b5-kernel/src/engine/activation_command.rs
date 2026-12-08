@@ -741,6 +741,8 @@ fields
                         && super::activation_options::condition_activation(ability))
                     || (matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
                         && super::activation_options::kullenbrak_event_gain(ability))
+                    || (matches!(key.as_str(), "directHostParticipation" | "requireConvertedType")
+                        && super::activation_options::direct_host_activation(ability))
                     || (key == "variableInfluence" && super::activation_options::hobbs_variable_healing(ability))
                     || (key == "variableInfluence" && super::activation_options::variable_ability_gain(ability).is_some())
                     || (matches!(key.as_str(), "healing" | "healingNoElderMarks" | "healingReadyTarget")
@@ -2246,6 +2248,9 @@ fields
         }
         if activated.policy_action.is_some() && self.action_banned(card, "activate:default")? {
             return rejected("That canceled ability cannot be repeated this turn.");
+        }
+        if super::activation_options::direct_host_activation(activated) {
+            return self.finish_direct_host_participation(actor, instance_id, target_id);
         }
         guard(
             matches!(

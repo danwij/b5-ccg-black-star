@@ -229,6 +229,11 @@ pub(super) fn condition_activation(ability: &ActivatedBehavior) -> bool {
     })
 }
 
+/// An enhancement that has its host join a conflict (`directHostParticipation`).
+pub(super) fn direct_host_activation(ability: &ActivatedBehavior) -> bool {
+    ability.direct_host_participation == Some(true)
+}
+
 pub(super) fn quest_activation(ability: &ActivatedBehavior) -> bool {
     super::sponsor_costs::js_name(&ability.condition_action).as_deref() == Some("quest")
 }
@@ -1308,6 +1313,7 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
 fields.keys().find(|&key| {
             !(SUPPORTED_KEYS.contains(&key.as_str())
                 || key == "conditionAction" && quest_activation(ability)
+                || matches!(key.as_str(), "directHostParticipation" | "requireConvertedType") && direct_host_activation(ability)
                 || matches!(key.as_str(), "conditionAction" | "requireSourceTrait" | "requireTargetControlled"
                     | "requireReadyTarget" | "rotateTargetCost") && condition_activation(ability)
                 || matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
@@ -3153,6 +3159,26 @@ impl Engine {
             return Ok(false);
         }
         if !self.named_discards_available(actor, ability)? {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, directHostParticipation: the ready host may join the conflict
+        if direct_host_activation(ability) {
+            if let Some(target) = target
+                && self.effect_untargetable(target)?
+            {
+                return Ok(false);
+            }
+            let host = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
+            let conflict = self.conflict_by_id(target_id);
+            let (Some(host), Some(conflict)) = (host, conflict) else { return Ok(false) };
+            if host.rotated || host.neutralized || host.neutralized_at_turn == Some(self.state.turn) {
+                return Ok(false);
+            }
+            for role in [crate::model::SupportOrOppose::Support, crate::model::SupportOrOppose::Oppose] {
+                if self.directed_join_legal(actor, host, conflict, role, super::participation_grant::GrantCount::Director, false)? {
+                    return Ok(true);
+                }
+            }
             return Ok(false);
         }
         if let Some(target) = target {
