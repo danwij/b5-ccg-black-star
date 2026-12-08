@@ -21,10 +21,6 @@ use crate::model::{
     ResponseCardPolicy, Status, TargetOrGlobal, TurnRuleKind, ZoneName, js,
 };
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 fn in_play_zone(card: &CardInstance) -> bool {
     matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
 }
@@ -1808,7 +1804,7 @@ impl Engine {
         Ok(found)
     }
 
-    // ts: Engine.offerEndTurnEventReturns, for hand-only paid recovery events.
+    // ts: Engine.offerEndTurnEventReturns
     pub(super) fn offer_paid_recovery_returns(&mut self) -> EngineResult<bool> {
         let turn = self.state.turn;
         let mut next = None;
@@ -1816,50 +1812,47 @@ impl Engine {
             if item.resolved || item.canceled == Some(true) || item.turn != turn {
                 continue;
             }
-            if item.hand_only != Some(true) {
-                return unsupported("offerEndTurnEventReturns");
-            }
-            let Some(card) = self.state.instances.get(&item.source_id).filter(|card| {
+            if !self.state.instances.get(&item.source_id).is_some_and(|card| {
                 card.entry_generation == item.generation && card.zone == ZoneName::Discard
-            }) else {
+            }) {
                 item.canceled = Some(true);
                 continue;
-            };
-            if !matches!(card.definition_id.as_str(), "owner:1033" | "owner:1563") {
-                return unsupported("offerEndTurnEventReturns");
             }
             next = Some(item.clone());
             break;
         }
         let Some(item) = next else { return Ok(false); };
         let name = self.def(self.instance(&item.source_id)?)?.name.clone();
+        let options = if item.hand_only == Some(true) {
+            json!([{"id":"hand","label":"Return to hand"}])
+        } else {
+            json!([{"id":"hand","label":"Return to hand"},{"id":"deck","label":"Return to top of deck"},
+                {"id":"decline","label":"Leave in discard"}])
+        };
         let choice = self.choice(json!({
             "questionSourceId":item.source_id,"chooserSeat":item.actor,"kind":"list",
             "optional":false,"visibility":"public",
             "prompt":format!("Return {name} at the end of the turn?"),
             "publicPrompt":format!("{} may recover an event.",self.name(&item.actor)),
-            "options":[{"id":"hand","label":"Return to hand"}],"min":1,"max":1,
+            "options":options,"min":1,"max":1,
         }), super::helpers::literal(json!({"flow":"end-turn-event-return","returnId":item.id}))?)?;
         self.prompt(choice);
         Ok(true)
     }
 
+    // ts: Engine.finishEndTurnEventReturn
     pub(super) fn finish_paid_recovery_return(&mut self, actor: &str, id: &str, destination: &str) -> EngineResult<()> {
         let changed = || EngineError::Rejected("That end-turn return is no longer available.".to_owned());
         let index = self.state.end_turn_event_returns.iter().flatten().position(|item| item.id == id)
             .ok_or_else(changed)?;
         let item = self.state.end_turn_event_returns.as_ref().and_then(|items| items.get(index))
             .ok_or_else(changed)?;
-        if item.hand_only != Some(true) {
-            return unsupported("finishEndTurnEventReturn");
-        }
         let card = self.state.instances.get(&item.source_id).ok_or_else(changed)?;
-        if !matches!(card.definition_id.as_str(), "owner:1033" | "owner:1563") {
-            return unsupported("finishEndTurnEventReturn");
-        }
+        let allowed = if item.hand_only == Some(true) { destination == "hand" }
+            else { matches!(destination, "hand" | "deck" | "decline") };
         if item.actor != actor || item.resolved || item.canceled == Some(true)
             || item.turn != self.state.turn || card.entry_generation != item.generation
-            || card.zone != ZoneName::Discard || destination != "hand"
+            || card.zone != ZoneName::Discard || !allowed
         {
             return Err(changed());
         }
@@ -1868,17 +1861,30 @@ impl Engine {
         let item = settled.state.end_turn_event_returns.as_mut().and_then(|items| items.get_mut(index))
             .ok_or_else(changed)?;
         item.resolved = true;
-        item.destination = Some(crate::model::DeckOrHand::Hand);
-        settled.move_zone(&source_id, ZoneName::Hand)?;
-        let serial = settled.state.next_serial;
-        settled.state.next_serial += 1;
-        let key = format!("hand-{actor}-{serial}");
-        let card = settled.instance_mut(&source_id)?;
-        card.face_down = true;
-        card.secret_key = key.clone();
-        let item = settled.state.end_turn_event_returns.as_mut().and_then(|items| items.get_mut(index))
-            .ok_or_else(changed)?;
-        item.return_secret_key = Some(key);
+        if destination != "decline" {
+            let (zone, kind) = if destination == "deck" {
+                (ZoneName::Deck, crate::model::DeckOrHand::Deck)
+            } else {
+                (ZoneName::Hand, crate::model::DeckOrHand::Hand)
+            };
+            item.destination = Some(kind);
+            settled.move_zone(&source_id, zone)?;
+            let serial = settled.state.next_serial;
+            settled.state.next_serial += 1;
+            let key = format!("{destination}-{actor}-{serial}");
+            let card = settled.instance_mut(&source_id)?;
+            card.face_down = true;
+            card.secret_key = key.clone();
+            let item = settled.state.end_turn_event_returns.as_mut().and_then(|items| items.get_mut(index))
+                .ok_or_else(changed)?;
+            item.return_secret_key = Some(key);
+            if destination == "deck" {
+                let mut order = vec![source_id.clone()];
+                order.extend(settled.state.deck_order.get(actor).into_iter().flatten()
+                    .filter(|id| **id != source_id).cloned());
+                settled.set_deck_order(actor, order)?;
+            }
+        }
         let result = settled.check_victory();
         if result.is_ok() || matches!(&result, Err(EngineError::Paused | EngineError::Settled)) {
             *self = settled;

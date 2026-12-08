@@ -355,14 +355,19 @@ impl Engine {
 
     // ts: Engine.agendaRoundRevealAffordable
     pub(crate) fn reveal_affordable(&self, card: &CardInstance) -> EngineResult<bool> {
+        self.reveal_affordable_for(card, &card.controller_seat)
+    }
+
+    // ts: Engine.agendaRoundRevealAffordable, with its actor
+    pub(crate) fn reveal_affordable_for(&self, card: &CardInstance, actor: &str) -> EngineResult<bool> {
         if self.recurring_free_reveal(card) || !card.face_down {
             return Ok(true);
         }
         let available = match self.state.card_play_window.as_ref() {
-            Some(frame) => self.round_negation_quote(frame, &card.controller_seat, false, &mut false)?,
-            None => self.payment_spendable(faction(&self.state, &card.controller_seat)?)?,
+            Some(frame) => self.round_negation_quote(frame, actor, false, &mut false)?,
+            None => self.payment_spendable(faction(&self.state, actor)?)?,
         };
-        Ok(available >= self.agenda_round_fee(&card.controller_seat)?)
+        Ok(available >= self.agenda_round_fee(actor)?)
     }
 
     /// The face-down attached cards of a seat (every seat when `None`) that may be revealed.

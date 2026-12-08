@@ -151,7 +151,7 @@ impl Engine {
     }
 
     // ts: Engine.controllerTreatsCapturedAsOwn
-    fn controller_treats_captured_as_own(&self, seat: &str) -> EngineResult<bool> {
+    pub(crate) fn controller_treats_captured_as_own(&self, seat: &str) -> EngineResult<bool> {
         for card in self.state.instances.values() {
             if card.controller_seat != seat || card.zone != ZoneName::Agenda || self.host_text_blanked(card)? {
                 continue;

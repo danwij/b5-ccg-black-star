@@ -12,14 +12,6 @@ use crate::model::{
     OperationKind, ZoneName,
 };
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
 fn in_play_zone(zone: ZoneName) -> bool {
     matches!(zone, ZoneName::Support | ZoneName::InnerCircle)
 }
@@ -111,7 +103,7 @@ impl Engine {
         self.expire_conflict_cost_modifiers()?;
         self.expire_temporary_babylon();
         self.peace_income()?;
-        self.discard_enhancement_rule_guard()?;
+        self.discard_enhancement_rules()?;
         self.expire_turn_ledgers()?;
         self.expire_cards()?;
         self.expire_turn_records()
@@ -337,21 +329,31 @@ impl Engine {
         Ok(())
     }
 
-    fn discard_enhancement_rule_guard(&self) -> EngineResult<()> {
-        for rule in self.active_turn_rules(crate::model::TurnRuleKind::DiscardEnhancementEot) {
-            let target = self
-                .state
-                .instances
-                .get(rule.target_id.as_deref().unwrap_or(""));
-            let source = self.state.instances.get(&rule.source_id);
-            guard(
-                source.is_some()
-                    && target.is_some_and(|target| {
-                        self.in_play(target)
-                            && Some(target.entry_generation) == rule.target_generation
-                    }),
-                "expireEndOfTurn: discard-enhancement-eot",
-            )?;
+    // ts: Engine.expireEndOfTurn, the discard-enhancement-eot turn rules
+    fn discard_enhancement_rules(&mut self) -> EngineResult<()> {
+        let rules: Vec<(String, String, Option<i64>, Option<String>)> = self
+            .active_turn_rules(crate::model::TurnRuleKind::DiscardEnhancementEot).into_iter()
+            .map(|rule| (rule.target_id.clone().unwrap_or_default(), rule.source_id.to_string(),
+                rule.target_generation, rule.actor_seat.clone()))
+            .collect();
+        for (target_id, source_id, generation, actor_seat) in rules {
+            let (Some(target), Some(source)) = (self.state.instances.get(&target_id), self.state.instances.get(&source_id)) else {
+                continue;
+            };
+            if !self.in_play(target) || Some(target.entry_generation) != generation {
+                continue;
+            }
+            let actor = actor_seat.unwrap_or_else(|| source.owner_seat.clone());
+            let before = self.state.operations.len();
+            let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let op = literal(serde_json::json!({"op": "discardEnhancementReversibly"}))?;
+            let applied = self.apply_ops(&actor, &source_id, &[op], std::slice::from_ref(&target_id));
+            self.context.recording_event_effects = previous;
+            applied?;
+            let added: Vec<String> = self.state.operations.iter().skip(before).map(|entry| entry.id.clone()).collect();
+            if let Some(play) = self.state.event_plays.iter_mut().rev().find(|play| play.source_instance_id.as_deref() == Some(source_id.as_str())) {
+                play.operation_ids.extend(added);
+            }
         }
         Ok(())
     }
@@ -400,27 +402,16 @@ impl Engine {
         uses.retain(|used| used.turn > turn);
         self.state.host_boost_uses = Some(uses);
         let mut damage = self.state.delayed_character_damage.take().unwrap_or_default();
-        let mut due = Vec::new();
-        for entry in &damage {
-            if entry.turn.0 != turn_number {
-                continue;
-            }
-            let Some(host) = self.state.instances.get(&entry.id).filter(|host| {
-                host.entry_generation as f64 == entry.generation.0 && self.in_play(host)
-            }) else {
-                continue;
-            };
-            guard(entry.id != entry.source_id || entry.amount.0 != 2.0,
-                "expireEndOfTurn: delayed character damage")?;
-            if self.effect_source_applies(host, host, None, &[])? {
-                due.push(host.id.clone());
-            }
-        }
+        let due: Vec<_> = damage.iter().filter(|entry| entry.turn.0 == turn_number).cloned().collect();
         damage.retain(|entry| entry.turn.0 > turn_number);
         self.state.delayed_character_damage = Some(damage);
-        for id in due {
-            self.add_damage_from(Some(&id), &id, 2.0)?;
-            self.check_neutralization(&id)?;
+        for entry in due {
+            if self.state.instances.get(&entry.id).is_some_and(|host| {
+                host.entry_generation as f64 == entry.generation.0 && self.in_play(host)
+            }) {
+                // ts: this.damage(host, entry.amount, false, entry.sourceId)
+                self.rule_damage(&entry.id, entry.amount.0, Some(&entry.source_id), false)?;
+            }
         }
         if let Some(penalties) = self.state.character_penalties.as_mut() {
             penalties.retain(|penalty| penalty.turn.0 > turn_number);
@@ -684,14 +675,17 @@ impl Engine {
                 .instances
                 .get(id)
                 .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))?;
-            guard(
-                self.def(card)?.primary_type == CardType::Location
-                    && card
-                        .captured_from_seat
-                        .as_deref()
-                        .is_some_and(|seat| !seat.is_empty()),
-                "expireEndOfTurn: a captured location's suppression",
-            )?;
+            if self.def(card)?.primary_type == CardType::Location
+                && card.captured_from_seat.as_deref().is_some_and(|seat| !seat.is_empty())
+            {
+                let printed_race = self.race(card)?;
+                let controller = card.controller_seat.clone();
+                let controller_race = faction(&self.state, &controller)?.race.clone();
+                let treat_as_own = self.controller_treats_captured_as_own(&controller)?;
+                self.card_of(id)?.suppressed = printed_race
+                    .is_some_and(|race| !race.is_empty() && race != controller_race)
+                    && !treat_as_own;
+            }
         }
         let card = self.card_of(id)?;
         if card.suppressed_until_turn == Some(turn) {
@@ -728,9 +722,6 @@ impl Engine {
         if let Some(list) = self.state.declaration_source_uses.as_mut() {
             list.retain(|used| used.turn > turn);
         }
-        guard(self.state.factions.iter().flat_map(|seat| seat.scheduled_influence.iter().flatten())
-            .any(|grant| grant.neutralizations_at_end_turn == Some(turn) && !grant.id.starts_with("for-good-")),
-            "neutralizedEconomyCount")?;
         let neutralizations = self.state.neutralization_history.as_deref().unwrap_or_default();
         for seat in &mut self.state.factions {
             for grant in seat.scheduled_influence.iter_mut().flatten()

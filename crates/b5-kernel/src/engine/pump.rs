@@ -180,20 +180,62 @@ impl Engine {
         Ok(result)
     }
 
+    // ts: Engine.observeWorldConflicts
+    /// Record each initiated conflict's target races while A World Gone Mad is due this turn.
+    fn observe_world_conflicts(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        if !self.state.world_gone_mad.iter().flatten()
+            .any(|entry| entry.settled != Some(true) && entry.due == turn)
+        {
+            return Ok(());
+        }
+        if self.state.pending.is_some() && !self.pending_kind_is("action") {
+            return Ok(());
+        }
+        let mut observed = Vec::new();
+        for (index, conflict) in self.state.conflicts.iter().enumerate() {
+            if conflict.status != ConflictStateStatus::Initiated || conflict.world_target_races.is_some() {
+                continue;
+            }
+            let mut races: Vec<String> = Vec::new();
+            let include = |race: &str, races: &mut Vec<String>| -> EngineResult<()> {
+                let mut add = |race: String| if !races.contains(&race) { races.push(race) };
+                add(race.to_owned());
+                for seat in active_factions(&self.state) {
+                    if seat.race == race {
+                        add(self.political_race(seat));
+                    }
+                }
+                Ok(())
+            };
+            if let Some(race) = conflict.target_race.as_deref() {
+                include(race, &mut races)?;
+            }
+            let target_id = conflict.target_card_id.as_deref().or(conflict.target_location_id.as_deref()).unwrap_or("");
+            if let Some(target) = self.state.instances.get(target_id) {
+                for race in self.reader().effective_loyalties(target, &*self.def(target)?)?.into_iter().flatten() {
+                    if !race.is_empty() {
+                        include(&race, &mut races)?;
+                    }
+                }
+            } else if let Some(seat) = conflict.target_faction_seat.as_deref() {
+                let race = self.political_race(faction(&self.state, seat)?);
+                include(&race, &mut races)?;
+            }
+            observed.push((index, races));
+        }
+        for (index, races) in observed {
+            if let Some(conflict) = self.state.conflicts.get_mut(index) {
+                conflict.world_target_races = Some(races);
+            }
+        }
+        Ok(())
+    }
+
     /// The pump's guards before its loop: timing enhancements, settlement partners, promotion
     /// discards, sanctuaries and while-rotated actions.
     fn pump_preamble(&mut self) -> EngineResult<bool> {
-        // ts: Engine.observeWorldConflicts
-        let turn = self.state.turn;
-        if self
-            .state
-            .world_gone_mad
-            .iter()
-            .flatten()
-            .any(|entry| entry.settled != Some(true) && entry.due == turn)
-        {
-            return unsupported("observeWorldConflicts");
-        }
+        self.observe_world_conflicts()?;
         self.reconcile_continuity_cards()?;
         self.reconcile_service_attachments()?;
         self.reconcile_timing_enhancements()?;
@@ -203,7 +245,10 @@ impl Engine {
         if self.prompt_settlement_partner()? {
             return Ok(true);
         }
-        for source in self.state.instances.values() {
+        // Each card is read live, as TypeScript's loop over Object.values sees earlier removals.
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let Some(source) = self.state.instances.get(&id) else { continue };
             let host_in_inner_circle = self
                 .state
                 .instances
@@ -219,7 +264,7 @@ impl Engine {
                         .is_some_and(|e| e.discard_on_host_promotion == Some(true))
                 })
             {
-                return unsupported("removeInstance");
+                self.remove_instance(&id, ZoneName::Discard)?;
             }
         }
         self.reconcile_sanctuaries()?;

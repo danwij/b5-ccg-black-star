@@ -790,11 +790,7 @@ impl Engine {
             return rejected("That event changed.");
         }
         let event_id = event.id.clone();
-        // `incomingEntryPurse`: a payment from the restricted purse is not translated.
-        guard(
-            card.reaction_entry_applications.is_some(),
-            "completeSponsorActionEvent: a reaction purse",
-        )?;
+        let purse = self.incoming_entry_purse(card);
         let card = self.instance_mut(card_id)?;
         let paid = card
             .sponsor_action_event_influence_paid
@@ -803,7 +799,7 @@ impl Engine {
         card.sponsor_action_mode = None;
         card.sponsor_action_event_id = None;
         let start = self.state.operations.len();
-        self.record_sponsor_action(json!({
+        let mut record = json!({
             "kind": "sponsorAction",
             "seatId": actor,
             "amount": receipt.ordinary_applied,
@@ -820,7 +816,13 @@ impl Engine {
                 "rotations": receipt.rotations,
                 "discards": receipt.discards,
             },
-        }))?;
+        });
+        if let (Some(purse), Some(fields)) = (purse, record.as_object_mut()) {
+            fields.insert("reactionPurse".to_owned(), serde_json::to_value(purse).map_err(|error| {
+                EngineError::Unrepresentable(format!("a sponsorship action reaction purse: {error}"))
+            })?);
+        }
+        self.record_sponsor_action(record)?;
         self.record_sponsor_event_play(actor, &event_id, whole(paid)?, start)
     }
 

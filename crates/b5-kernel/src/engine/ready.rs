@@ -1402,7 +1402,7 @@ impl Engine {
     }
 
     // ts: greatestPreDamage (stats.ts)
-    fn greatest_pre_damage_over(&self, state: &MatchState, card: &CardInstance) -> EngineResult<f64> {
+    pub(crate) fn greatest_pre_damage_over(&self, state: &MatchState, card: &CardInstance) -> EngineResult<f64> {
         let base = self.def(card)?;
         let reader = self.reader_over(state);
         let definition = reader.effective_instance_definition(card, &base)?;

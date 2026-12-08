@@ -1623,10 +1623,10 @@ impl Engine {
         }
         self.per_source_options(actor, collected)?;
         for card in self.hand(actor)? {
-            guard(
-                self.duplicate_drakh_search_legal(actor, card)?,
-                "duplicateDrakhSearchLegal",
-            )?;
+            if self.duplicate_drakh_search_legal(actor, card)? {
+                collected.push(format!("duplicate-drakh-search:{}:{}", card.id, card.entry_generation),
+                    format!("Discard {}: search for a different Drakh Ambassador", self.def(card)?.name));
+            }
         }
         Ok(())
     }
@@ -3232,19 +3232,11 @@ impl Engine {
                 None,
             )?;
         }
-        if agenda.face_down {
-            // agendaRoundRevealAffordable
-            guard(agenda.plague_return.is_some(), "recurringFreeReveal")?;
-            guard(
-                self.state.card_play_window.is_some(),
-                "roundNegationRemaining",
-            )?;
-            if self.payment_spendable(seat)? >= self.agenda_round_fee(&agenda.controller_seat)? {
-                collected.push(
-                    format!("reveal-agenda:{}", agenda.id),
-                    "Reveal your agenda.".to_owned(),
-                );
-            }
+        if agenda.face_down && self.reveal_affordable_for(agenda, &seat.seat_id)? {
+            collected.push(
+                format!("reveal-agenda:{}", agenda.id),
+                "Reveal your agenda.".to_owned(),
+            );
         }
         Ok(())
     }
