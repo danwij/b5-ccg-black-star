@@ -358,6 +358,7 @@ impl Engine {
 
     // ts: Engine.applyConflictCardRewards
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
+        self.late_conflict_rewards(id)?;
         self.recurring_rewards(id)?;
         self.agenda_victory_rewards(id)?;
         let (inspection, deep_scan) = self.conflict_reward_guards(id)?;
@@ -767,14 +768,6 @@ impl Engine {
         let won = truthy(conflict.won);
         let mut inspection = None;
         let mut deep_scan = false;
-        guard(
-            conflict.alien_transfer.is_some() || rule.is_some_and(|r| r.conflict_control.is_some()),
-            "controlConflictOutcome",
-        )?;
-        guard(
-            rule.is_some_and(|r| r.late_conflict_kind.is_some()),
-            "lateConflictRewards",
-        )?;
         if let Some(rule) = rule {
             guard(rule.civic_outcome.is_some_and(|kind| !matches!(kind,
                     crate::model::ConflictBehaviorCivicOutcome::Agitation | crate::model::ConflictBehaviorCivicOutcome::Euphrates)),

@@ -68,6 +68,7 @@ mod discard_recovery;
 mod drakh_pawn;
 mod generated_rewards;
 mod agenda_victory_rewards;
+mod control_outcome;
 mod character_reaction;
 mod drakh_exchange;
 mod reprogram;
