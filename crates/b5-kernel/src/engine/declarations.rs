@@ -1703,6 +1703,9 @@ impl Engine {
         if flow == Some("monitored-deal-start") {
             return self.finish_monitored_opening(actor, first, pending);
         }
+        if flow == Some("development-ability") {
+            return self.finish_development_ability(actor, first, pending);
+        }
         if flow == Some("group-effect-race") {
             return self.finish_group_effect_race(actor, first, pending);
         }

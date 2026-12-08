@@ -9,6 +9,7 @@ use super::{
     helpers::{faction, literal, safe_integer},
 };
 use crate::model::{
+    AbilityName,
     AftermathBehaviorAttackMark as AttackMark,
     AftermathBehavior, AftermathBehaviorRecovery, CardType, ConflictStateStatus, EffectOp, IdGeneration,
     PendingChoice, ResponseCardPolicy, ZoneName,
@@ -361,6 +362,7 @@ impl Engine {
             CasualtyChoice::default(),
             None,
             Some(option),
+            None,
         )
     }
 
@@ -397,14 +399,6 @@ impl Engine {
         guard(
             truthy(effect.learned_participation),
             "finishAftermathPlay: learned participation",
-        )?;
-        guard(
-            truthy(effect.choose_ability_per_supporting_faction),
-            "finishAftermathPlay: a chosen development",
-        )?;
-        guard(
-            effect.losing_led_fleet_threshold_reduction.is_some(),
-            "finishAftermathPlay: a threshold reduction",
         )?;
         // Rules bug 7: Secondary Experience stays on its target; its row in matrix/rules-aftermath-lasting.json checks it.
         guard(
@@ -478,7 +472,7 @@ impl Engine {
         targets: &[String],
         choice: CasualtyChoice,
     ) -> EngineResult<()> {
-        self.finish_aftermath_play_with_recovery(actor, card_id, conflict_id, targets, choice, None, None)
+        self.finish_aftermath_play_with_recovery(actor, card_id, conflict_id, targets, choice, None, None, None)
     }
 
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
@@ -491,6 +485,7 @@ impl Engine {
         mut choice: CasualtyChoice,
         recovery: Option<Vec<IdGeneration>>,
         attack_mark: Option<&str>,
+        development: Option<AbilityName>,
     ) -> EngineResult<()> {
         // ts: Engine.aftermathConflictContext; a recorded outcome change is not translated.
         guard(
@@ -585,6 +580,29 @@ impl Engine {
             }
             None => None,
         };
+        if truthy(effect.choose_ability_per_supporting_faction)
+            && !self.choose_aftermath_development(actor, card_id, conflict_id, targets, development)?
+        {
+            return Ok(());
+        }
+        if let Some(reduction) = effect.losing_led_fleet_threshold_reduction {
+            let host = targets
+                .first()
+                .and_then(|id| self.state.instances.get(id))
+                .ok_or_else(|| EngineError::Rejected("Missing aftermath host.".to_owned()))?;
+            let conflict = self.conflict(conflict_id)?;
+            let won = conflict.won == Some(true);
+            let losing = self.led_participant_commitments(host, conflict).iter().any(|entry| {
+                (entry.role == crate::model::CommitmentRole::Support && !won) || (entry.role == crate::model::CommitmentRole::Oppose && won)
+            });
+            let development = crate::model::CardInstanceAftermathDevelopment {
+                host_generation: crate::model::JsNumber(host.entry_generation as f64),
+                ability: None,
+                amount: None,
+                threshold_reduction: Some(if losing { reduction } else { crate::model::JsNumber(0.0) }),
+            };
+            self.instance_mut(card_id)?.aftermath_development = Some(Box::new(development));
+        }
         let serial = self.state.next_serial;
         self.state.next_serial += 1;
         let play_id = format!("aftermath-play-{serial}");
@@ -750,7 +768,7 @@ impl Engine {
         if let Some(bonus) = effect
             .host_ability_bonuses
             .as_ref()
-            .and_then(|bonuses| bonuses.get(crate::model::AbilityName::Diplomacy))
+            .and_then(|bonuses| bonuses.get(AbilityName::Diplomacy))
             .filter(|bonus| *bonus != 0)
             && !effect_targets.is_empty()
         {
@@ -1086,7 +1104,7 @@ impl Engine {
                 return rejected("Those recoveries exceed the conflict's type-specific limits.");
             }
         }
-        self.finish_aftermath_play_with_recovery(actor, &id, conflict, &targets, CasualtyChoice::default(), Some(entries), None)
+        self.finish_aftermath_play_with_recovery(actor, &id, conflict, &targets, CasualtyChoice::default(), Some(entries), None, None)
     }
 
     pub(super) fn continue_aftermath_discard_recovery(&mut self) -> EngineResult<()> {
@@ -1227,6 +1245,15 @@ impl Engine {
             self.move_zone(card_id, ZoneName::Discard)?;
             self.instance_mut(card_id)?.face_down = false;
         }
+        if truthy(effect.choose_ability_per_supporting_faction)
+            && let Some(development) = self.instance(card_id)?.aftermath_development.clone()
+            && development.ability == Some(AbilityName::Diplomacy)
+            && let Some(host) = targets.first().and_then(|id| self.state.instances.get(id))
+            && !self.host_blocks_ability_increases(host)?
+        {
+            let amount = development.amount.map_or(0.0, |amount| amount.0);
+            self.aftermath_diplomacy_gain(card_id, targets.first(), amount)?;
+        }
         if effect.immediate {
             let key = format!("{}:{conflict_id}", self.instance(card_id)?.definition_id);
             self.conflict_mut(conflict_id)?.immediate_aftermaths.push(key);
@@ -1268,6 +1295,129 @@ impl Engine {
             self.check_neutralization(host)?;
         }
         Ok(())
+    }
+
+    // ts: Engine.finishAftermathPlay, chooseAbilityPerSupportingFaction
+    /// Prompts for the ability (false) or records the development: the chosen ability and one
+    /// per supporting faction, the initiator and each provider of a live support strength bonus.
+    fn choose_aftermath_development(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        conflict_id: &str,
+        targets: &[String],
+        development: Option<AbilityName>,
+    ) -> EngineResult<bool> {
+        let host = targets
+            .first()
+            .and_then(|id| self.state.instances.get(id))
+            .ok_or_else(|| EngineError::Rejected("Missing aftermath host.".to_owned()))?;
+        let definition = self.def(host)?;
+        let mut abilities = Vec::new();
+        for ability in [AbilityName::Diplomacy, AbilityName::Intrigue, AbilityName::Psi, AbilityName::Military, AbilityName::Leadership] {
+            if self.reader().current_ability(host, &definition, ability)? > 0.0 {
+                abilities.push(ability);
+            }
+        }
+        let Some(ability) = development else {
+            let card = self.instance(card_id)?;
+            let options: Vec<Value> = abilities
+                .iter()
+                .map(|ability| {
+                    let id = text(ability)?;
+                    Ok(json!({ "id": id, "label": id }))
+                })
+                .collect::<EngineResult<_>>()?;
+            let partial = json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Choose a non-zero ability to improve.",
+                "publicPrompt": format!("{} is choosing an ability.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            });
+            let mut resume = Map::new();
+            resume.insert("flow".to_owned(), json!("development-ability"));
+            resume.insert("instanceId".to_owned(), json!(card.id));
+            resume.insert("sourceGeneration".to_owned(), json!(card.entry_generation));
+            resume.insert("targetId".to_owned(), json!(host.id));
+            resume.insert("hostGeneration".to_owned(), json!(host.entry_generation));
+            resume.insert("conflictId".to_owned(), json!(conflict_id));
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(false);
+        };
+        if !abilities.contains(&ability) {
+            return rejected("Choose a non-zero ability.");
+        }
+        let conflict = self.conflict(conflict_id)?;
+        let mut seats: Vec<String> = Vec::new();
+        let mut add = |seat: &str| {
+            if !seats.iter().any(|known| known == seat) {
+                seats.push(seat.to_owned());
+            }
+        };
+        for entry in &conflict.commitments {
+            if entry.role == crate::model::CommitmentRole::Support {
+                add(&entry.seat_id);
+            }
+        }
+        add(&conflict.initiator_seat);
+        for (adjustment, amount) in self.active_strength_adjustments(conflict)? {
+            if adjustment.role != crate::model::SupportOrOppose::Support || amount <= 0.0 {
+                continue;
+            }
+            let operation = self.state.operations.iter().find(|op| {
+                op.kind == crate::model::OperationKind::ConflictStrength
+                    && op.rule_effect_id.as_deref() == Some(adjustment.id.as_str())
+                    && !op.reversed
+            });
+            let provider = match operation {
+                Some(operation) => Some(operation.seat_id.clone()),
+                None => self
+                    .state
+                    .instances
+                    .get(&adjustment.source_instance_id)
+                    .map(|source| source.controller_seat.clone()),
+            };
+            if let Some(provider) = provider.filter(|seat| !seat.is_empty()) {
+                add(&provider);
+            }
+        }
+        let development = crate::model::CardInstanceAftermathDevelopment {
+            host_generation: crate::model::JsNumber(host.entry_generation as f64),
+            ability: Some(ability),
+            amount: Some(crate::model::JsNumber(seats.len() as f64)),
+            threshold_reduction: None,
+        };
+        self.instance_mut(card_id)?.aftermath_development = Some(Box::new(development));
+        Ok(true)
+    }
+
+    // ts: Engine.resolveOptionNative, flow development-ability
+    pub(crate) fn finish_development_ability(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text_of = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source_id, host_id, conflict_id) = (text_of("instanceId"), text_of("targetId"), text_of("conflictId"));
+        let source = self.state.instances.get(&source_id);
+        let host = self.state.instances.get(&host_id);
+        let fresh = source.is_some_and(|source| Some(source.entry_generation) == resume.get("sourceGeneration").and_then(Value::as_i64))
+            && host.is_some_and(|host| Some(host.entry_generation) == resume.get("hostGeneration").and_then(Value::as_i64))
+            && self.state.conflicts.iter().any(|conflict| conflict.id == conflict_id);
+        if !fresh {
+            return rejected("That aftermath entry changed.");
+        }
+        // An unknown ability name reaches the non-zero check as TypeScript's does.
+        let ability: Option<AbilityName> = serde_json::from_value(json!(option)).ok();
+        let Some(ability) = ability else {
+            return rejected("Choose a non-zero ability.");
+        };
+        self.finish_aftermath_play_with_recovery(
+            actor, &source_id, &conflict_id, &[host_id], CasualtyChoice::default(), None, None, Some(ability),
+        )
     }
 
     // ts: Engine.finishAftermathPlay, unityTokens: one per supporting race and Non-Aligned species
