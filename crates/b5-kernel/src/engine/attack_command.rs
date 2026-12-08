@@ -1947,7 +1947,7 @@ impl Engine {
     }
 
     // ts: Engine.currentAttackStrengths
-    fn current_attack_strengths(&self) -> EngineResult<(f64, f64)> {
+    pub(super) fn current_attack_strengths(&self) -> EngineResult<(f64, f64)> {
         let context = self
             .state
             .attack_context

@@ -21,14 +21,6 @@ use crate::model::{
     PublicCardMarks, ResponseCardPolicy, SevereOrNormal, TurnRuleKind, ZoneName,
 };
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn on_table(card: &CardInstance) -> bool {
     matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
 }

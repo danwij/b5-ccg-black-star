@@ -2184,6 +2184,9 @@ impl Engine {
                     | "strength-participation"
                     | "civic-counterpart"
                     | "participant-tension-benefit"
+                    | "timing-resolution"
+                    | "rose-killer"
+                    | "nug-destiny"
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
@@ -2491,6 +2494,15 @@ impl Engine {
         }
         if flow == Some("resolution-reaction-tension") {
             return self.finish_treachery_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("timing-resolution") {
+            return self.finish_timing_resolution(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("rose-killer") {
+            return self.finish_rose_killer(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("nug-destiny") {
+            return self.finish_nug_mark(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("participant-tension-benefit") {
             return self.finish_participant_tension(actor, option_ids.first().map_or("", String::as_str), pending);

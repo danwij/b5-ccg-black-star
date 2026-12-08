@@ -1063,7 +1063,7 @@ impl Engine {
             [] => rejected("There is no legal host for that contingency."),
             [only] => {
                 let only = only.id.clone();
-                self.finish_place_contingency(actor, instance_id, &only)
+                self.finish_place_contingency(actor, instance_id, &only, false)
             }
             _ => {
                 let mut options = Vec::new();
@@ -1121,15 +1121,17 @@ impl Engine {
                 return rejected("That contingency or host entry changed.");
             }
         }
-        self.finish_place_contingency(actor, &instance_id, option)
+        self.finish_place_contingency(actor, &instance_id, option, false)
     }
 
     // ts: Engine.finishPlaceContingency
+    /// An `immediate` placement belongs to another effect and is no action of its own.
     pub(crate) fn finish_place_contingency(
         &mut self,
         actor: &str,
         instance_id: &str,
         host_id: &str,
+        immediate: bool,
     ) -> EngineResult<()> {
         let card = self.must_control_hand(actor, instance_id)?;
         let behavior = self.behavior(card)?;
@@ -1219,6 +1221,9 @@ impl Engine {
             self.name(actor)
         );
         self.log("public", &summary, None)?;
+        if immediate {
+            return Ok(());
+        }
         self.note_chance(actor, true)?;
         self.after_action(actor, true)
     }

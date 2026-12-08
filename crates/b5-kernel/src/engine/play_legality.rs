@@ -233,7 +233,8 @@ impl Engine {
     ) -> EngineResult<()> {
         let resume = &pending.resume;
         let psi = resume.get("monitoredPsi").is_some_and(|flag| flag.as_bool() == Some(true));
-        if !psi && (resume.get("responseGetaway").is_some() || self.state.event_ready_queue.is_some()) {
+        let getaway = resume.get("responseGetaway");
+        if !psi && getaway.is_none() && self.state.event_ready_queue.is_some() {
             return Err(EngineError::Unsupported("ready-action-cost: a nested ready effect"));
         }
         let changed = || EngineError::Rejected("That ready-cost choice changed.".to_owned());
@@ -271,6 +272,9 @@ impl Engine {
                 queue.entries.remove(0);
             }
             return self.prompt_monitored_psi();
+        }
+        if let Some(getaway) = getaway.filter(|_| !psi) {
+            return self.finish_card_effect_choice(actor, "leave", &literal(getaway.clone())?);
         }
         Ok(())
     }

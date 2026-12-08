@@ -212,6 +212,8 @@ mod recovery_quotes;
 mod repair;
 mod replacement;
 mod replacement_previews;
+mod resolution_offers;
+mod response_reveals;
 mod response_window;
 mod reversal;
 mod reward_conversion;

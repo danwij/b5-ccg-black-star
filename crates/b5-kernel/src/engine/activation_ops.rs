@@ -979,7 +979,7 @@ impl Engine {
 
     // ts: Engine.responsePrompt
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
-    fn response_prompt(
+    pub(super) fn response_prompt(
         &mut self,
         actor: &str,
         source_id: &str,
@@ -1963,6 +1963,9 @@ impl Engine {
         if matches!(kind, "priorities-cost" | "priorities-type" | "round-own" | "round-other" | "round-agree") {
             return self.finish_response_zone(actor, kind, option, pending);
         }
+        if matches!(kind, "getaway-ready" | "getaway-heal" | "getaway-amount") {
+            return self.finish_getaway(actor, kind, option, pending);
+        }
         if matches!(kind, "steal-search" | "ivanova-enter") {
             return self.finish_response_deck_entry(actor, kind, option, pending);
         }
@@ -2054,7 +2057,7 @@ impl Engine {
     }
 
     // ts: Engine.responseDamageAvailable
-    fn response_damage_available(&self, card: &CardInstance, severe: bool) -> EngineResult<f64> {
+    pub(super) fn response_damage_available(&self, card: &CardInstance, severe: bool) -> EngineResult<f64> {
         if self.fleet_damage_removal_blocked(card)? {
             return Ok(0.0);
         }
