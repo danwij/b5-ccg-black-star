@@ -387,7 +387,7 @@ impl Engine {
     }
 
     // ts: Engine.politicsEndpointWar
-    fn politics_endpoint_war(&self, seat_id: &str, endpoint: &str) -> EngineResult<bool> {
+    pub(super) fn politics_endpoint_war(&self, seat_id: &str, endpoint: &str) -> EngineResult<bool> {
         for enemy in self.war_enemy_seats(seat_id) {
             if self.political_race(faction(&self.state, enemy)?) == endpoint {
                 return Ok(true);

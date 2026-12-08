@@ -199,7 +199,7 @@ impl Engine {
     }
 
     // ts: Engine.continuityWonOnCards, the hosts of the controller's Won aftermaths
-    fn continuity_won_hosts(&self, actor: &str) -> EngineResult<Vec<String>> {
+    pub(super) fn continuity_won_hosts(&self, actor: &str) -> EngineResult<Vec<String>> {
         let mut hosts = Vec::new();
         for card in self.state.instances.values() {
             if !self.in_play(card) {

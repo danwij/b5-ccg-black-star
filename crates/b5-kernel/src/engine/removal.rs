@@ -466,7 +466,7 @@ impl Engine {
 
     // ts: Engine.damageSourceId
     /// The single card behind the current damage, or else the source of the effect being applied.
-    fn damage_source_id(&self) -> Option<&str> {
+    pub(super) fn damage_source_id(&self) -> Option<&str> {
         match self.context.damage_source_refs.as_deref() {
             Some([source]) => Some(&source.id),
             Some(_) => None,

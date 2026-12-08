@@ -177,7 +177,8 @@ impl Engine {
         let departing_marks = leaving_play
             && (card.provided_host_marks_state.is_some() || card.provided_ambassador_marks.is_some());
         if leaving_play {
-            self.leaving_play_guards(id)?;
+            self.monitored_entry_exit(self.instance_ref(id)?)?;
+            self.keep_pawn_opposition(id)?;
             self.count_burned_location(id, zone)?;
             self.release_lethke_top(id, zone == ZoneName::Outside)?;
             self.release_galen_pile(id)?;
@@ -362,27 +363,24 @@ impl Engine {
         Ok(())
     }
 
-    /// The reactions of a card leaving play that come before its state is cleared. Each is a
-    /// guard that holds whenever TypeScript could act.
-    fn leaving_play_guards(&self, id: &str) -> EngineResult<()> {
-        let card = self.instance_ref(id)?;
-        let refuse = |condition: bool, path: &'static str| {
-            if condition {
-                Err(EngineError::Unsupported(path))
-            } else {
-                Ok(())
+    // ts: Engine.moveZone, a Pawn conflict keeps the opposition abilities of its departing target
+    fn keep_pawn_opposition(&mut self, id: &str) -> EngineResult<()> {
+        let generation = self.instance_ref(id)?.entry_generation;
+        let mut kept = Vec::new();
+        for (index, conflict) in self.state.conflicts.iter().enumerate() {
+            if conflict.target_card_id.as_deref() == Some(id)
+                && conflict.target_card_generation.is_none_or(|at| at == generation)
+                && get_behavior(Some(&conflict.behavior_id))?
+                    .as_ref()
+                    .and_then(|b| b.conflict.as_ref())
+                    .is_some_and(|c| c.pawn_conflict == Some(true))
+            {
+                kept.push((index, self.opposition_abilities(conflict)?));
             }
-        };
-        self.monitored_entry_exit(card)?;
-        for conflict in &self.state.conflicts {
-            if conflict.target_card_id.as_deref() == Some(id) {
-                refuse(
-                    get_behavior(Some(&conflict.behavior_id))?
-                        .as_ref()
-                        .and_then(|b| b.conflict.as_ref())
-                        .is_some_and(|c| c.pawn_conflict == Some(true)),
-                    "oppositionAbilities",
-                )?;
+        }
+        for (index, abilities) in kept {
+            if let Some(conflict) = self.state.conflicts.get_mut(index) {
+                conflict.alternate_opposition_abilities = Some(abilities);
             }
         }
         Ok(())

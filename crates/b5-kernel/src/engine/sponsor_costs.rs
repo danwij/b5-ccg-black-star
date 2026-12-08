@@ -515,7 +515,7 @@ impl Engine {
                     }
                 }
                 if matches {
-                    return Err(EngineError::Unsupported("markTotal"));
+                    delta -= self.mark_total(source, spec.mark)?;
                 }
             }
         }
@@ -543,12 +543,12 @@ impl Engine {
         if character {
             let ambassador = self.ambassador_card(seat);
             if !promotion
-                && agenda
+                && let Some(mark) = agenda
                     .as_ref()
-                    .is_some_and(|a| a.character_discount_per_ambassador_mark.is_some())
-                && ambassador.is_some_and(|card| self.in_play(card))
+                    .and_then(|a| a.character_discount_per_ambassador_mark)
+                && let Some(card) = ambassador.filter(|card| self.in_play(card))
             {
-                return Err(EngineError::Unsupported("markTotal"));
+                delta -= self.mark_total(card, mark)?;
             }
             if let Some(at_most) = agenda
                 .as_ref()

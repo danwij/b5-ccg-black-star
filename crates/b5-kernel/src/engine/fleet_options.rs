@@ -743,13 +743,13 @@ impl Engine {
                     Some(source)
                         if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Legacy) =>
                     {
-                        if match current {
-                            Some(source) => !self.host_text_blanked(source)?,
-                            None => false,
-                        } {
-                            return Err(EngineError::Unsupported("continuityWonOnCards"));
+                        match current {
+                            Some(source) if !self.host_text_blanked(source)? => {
+                                let actor = effect.actor_seat.as_deref().unwrap_or(&source.controller_seat);
+                                self.continuity_won_hosts(actor)?.len() as f64
+                            }
+                            _ => 0.0,
                         }
-                        0.0
                     }
                     _ => effect.amount as f64,
                 }
