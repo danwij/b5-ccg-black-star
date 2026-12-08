@@ -925,7 +925,7 @@ impl Engine {
     }
 
     // ts: Engine.applyContinuityCard, for Cyborg Reconstruction
-    fn begin_cyborg_reconstruction(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+    pub(super) fn begin_cyborg_reconstruction(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
         let host = self.instance(source_id)?.attached_to.as_deref()
             .and_then(|id| self.state.instances.get(id)).filter(|host| self.in_play(host));
         let Some(host) = host else {

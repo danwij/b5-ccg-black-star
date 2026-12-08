@@ -226,7 +226,7 @@ impl Engine {
     }
 
     // ts: Engine.applyContinuityCard, the meddle-win kind
-    fn meddle_win(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+    pub(super) fn meddle_win(&mut self, actor: &str, source: &str) -> EngineResult<()> {
         let missing = || EngineError::Rejected("Missing meddling target race.".to_owned());
         let conflict = self.current_resolving()?.ok_or_else(missing)?;
         let race = conflict.target_race.clone().filter(|race| !race.is_empty()).ok_or_else(missing)?;

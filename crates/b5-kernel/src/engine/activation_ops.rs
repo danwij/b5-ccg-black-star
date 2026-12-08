@@ -2734,6 +2734,34 @@ impl Engine {
         if kind == Some("pacification") {
             return self.politics_pacification(actor, source_id);
         }
+        if kind == Some("meddle-win") {
+            return self.meddle_win(actor, source_id);
+        }
+        if kind == Some("cyborg") {
+            return self.begin_cyborg_reconstruction(actor, source_id);
+        }
+        if kind == Some("mistaken") {
+            // ts: Engine.applyContinuityCard, mistaken
+            let host_id = targets.first().cloned().unwrap_or_default();
+            let (host_generation, targets) = match self.state.instances.get(&host_id) {
+                Some(host) => (host.entry_generation, self.mistaken_identity_targets(host)?),
+                None => (0, Vec::new()),
+            };
+            if targets.is_empty() {
+                return rejected("No eligible mundane replacement target.");
+            }
+            let mut options = Vec::new();
+            let mut entries = Map::new();
+            for (conflict, target, generation, label) in targets {
+                options.push(json!({"id": format!("{conflict}|{target}"), "label": format!("Redirect the conflict to {label}")}));
+                entries.insert(target, json!(generation));
+            }
+            let mut data = Map::new();
+            data.insert("hostId".to_owned(), json!(host_id));
+            data.insert("hostGeneration".to_owned(), json!(host_generation));
+            data.insert("entries".to_owned(), Value::Object(entries));
+            return self.continuity_prompt_with(actor, source_id, "mistaken-target", options, data, false);
+        }
         if kind == Some("strike-back") {
             return self.reaction_strike_back(actor, source_id, targets);
         }
