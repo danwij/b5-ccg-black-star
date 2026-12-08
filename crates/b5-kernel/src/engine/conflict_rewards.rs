@@ -4645,6 +4645,7 @@ impl Engine {
             "grantChaosPerRaceInfluence" => self.grant_chaos_per_race(source_id, op),
             "reduceConflictCharacterContribution" => self.reduce_character_contribution(source_id, amount()?, targets),
             "rotateTarget" => self.rotate_target_op(actor, targets),
+            "boostConflictParticipantCharacters" => self.boost_conflict_participants(actor, source_id, op, targets),
             "shuffleDeck" => {
                 let seat = if who == Some("target") {
                     self.target_seat(&borrowed(targets), actor)

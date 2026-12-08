@@ -67,16 +67,16 @@ fn declared_args(declared: &Declaration<'_>) -> Vec<Value> {
             (SupportOrOppose::Support, side) => json!({ "role": "support", "sideSeat": side }),
         }
     });
-    // [3], [4], [7], [9] and [10] are arguments no translated play passes.
+    // [4], [9] and [10] are arguments no translated play passes.
     vec![
         json!(declared.actor),
         json!(declared.card_id),
         json!(declared.target_id),
-        Value::Null,
+        json!(choices.signed_amount),
         Value::Null,
         json!(choices.mark_source_id),
         json!(choices.rotation_cost_id),
-        Value::Null,
+        json!(choices.participant_role),
         json!(choices.variable_amount.map(JsNumber)),
         Value::Null,
         Value::Null,
@@ -1006,7 +1006,7 @@ impl Engine {
         )?;
         let text = |index: usize| frame.args.get(index).and_then(Value::as_str);
         guard(
-            [3, 4, 7, 9, 10]
+            [4, 9, 10]
                 .iter()
                 .any(|index| frame.args.get(*index).is_some_and(|value| !value.is_null())),
             "resumeDeclaredPlay: an untranslated argument",
@@ -1031,6 +1031,12 @@ impl Engine {
             strength,
             selected_conflict_id: text(13).map(str::to_owned),
             selection: frame.args.get(12).filter(|value| !value.is_null()).cloned(),
+            signed_amount: frame.args.get(3).and_then(Value::as_i64),
+            participant_role: match text(7) {
+                Some("support") => Some(SupportOrOppose::Support),
+                Some("oppose") => Some(SupportOrOppose::Oppose),
+                _ => None,
+            },
         };
         let (Some(actor), Some(card_id)) = (text(0), text(1)) else {
             return Err(EngineError::Invariant("a declared play without its card"));

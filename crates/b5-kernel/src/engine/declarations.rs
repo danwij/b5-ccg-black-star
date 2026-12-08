@@ -1897,6 +1897,7 @@ impl Engine {
                     | "card-play-negation"
                     | "conscript-entry"
                     | "event-mode"
+                    | "event-participant-role"
                     | "event-target-conflict"
                     | "special-attack-ability"
                     | "fleet-withdrawal"
@@ -2068,6 +2069,10 @@ impl Engine {
         if flow == Some("event-target-conflict") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_event_target_conflict(actor, pending, option);
+        }
+        if flow == Some("event-participant-role") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_event_participant_role(actor, pending, option);
         }
         if flow == Some("event-mode") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -2315,6 +2320,9 @@ impl Engine {
         if matches!(flow, Some("signed-delta" | "tension-destination")) {
             if self.signed_tension_pending(pending)? {
                 return self.answer_signed_tension(actor, &option, pending);
+            }
+            if flow == Some("signed-delta") && pending.resume.get("mode").and_then(Value::as_str) == Some("event") {
+                return self.answer_event_signed_amount(actor, pending, &option);
             }
             return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", flow.unwrap_or("none")));
         }

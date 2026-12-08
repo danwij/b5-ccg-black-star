@@ -71,6 +71,10 @@ pub(crate) struct PlayChoices {
     pub(crate) selected_conflict_id: Option<String>,
     /// ts: `selection`, the `EventSelectionPlan` a selection event collected.
     pub(crate) selection: Option<Value>,
+    /// ts: `signedAmount`, the chosen sign of a `signedDelta` event's amount.
+    pub(crate) signed_amount: Option<i64>,
+    /// ts: `participantRole`, the side a `chooseParticipantRole` event boosts.
+    pub(crate) participant_role: Option<SupportOrOppose>,
 }
 
 /// What `finishPlay` settled before the payment.
@@ -1246,7 +1250,10 @@ impl Engine {
             set(event.pick_tension_destination_race) && target_id.is_some(),
             "finishPlay: a tension destination",
         )?;
-        guard(set(event.signed_delta), "finishPlay: a signed amount")?;
+        if set(event.signed_delta) && choices.signed_amount.is_none() {
+            self.prompt_event_signed_amount(actor, card_id, event, target_id)?;
+            return Ok(None);
+        }
         if !self.event_play_legal(actor, card)? {
             return rejected("That event's requirements are not met.");
         }
@@ -1329,7 +1336,23 @@ impl Engine {
         {
             return rejected("That ability-ban conflict is no longer legal.");
         }
-        guard(set(event.choose_participant_role), "finishPlay: a participant role")?;
+        if set(event.choose_participant_role) {
+            let legal = self.state.conflicts.iter().any(|conflict| {
+                Some(conflict.id.as_str()) == target_id
+                    && conflict.status == ConflictStateStatus::Initiated
+                    && event.conflict_type.as_deref() == Some(conflict.r#type.as_str())
+            });
+            if choices.participant_role.is_none() {
+                if !legal {
+                    return rejected("Choose an active conflict of the required type.");
+                }
+                self.prompt_event_participant_role(actor, card_id, target_id.unwrap_or_default())?;
+                return Ok(None);
+            }
+            if !legal {
+                return rejected("That conflict is no longer a legal target.");
+            }
+        }
         match event.participation_event {
             Some(EventBehaviorParticipationEvent::Vip) => {
                 let mut legal = false;
@@ -4233,7 +4256,166 @@ impl Engine {
             }))?;
             return self.apply_ops(actor, card_id, &[discard], targets);
         }
-        self.apply_ops(actor, card_id, &event.ops, targets)
+        if choices.signed_amount.is_none() && choices.participant_role.is_none() {
+            return self.apply_ops(actor, card_id, &event.ops, targets);
+        }
+        // ts: the signed amount and the participant role replace their ops' printed fields.
+        let mut ops = Vec::with_capacity(event.ops.len());
+        for op in &event.ops {
+            let (key, value) = match (op.op(), choices.signed_amount, choices.participant_role) {
+                ("adjustUnrest" | "adjustTension" | "adjustTensionFromTargetRace", Some(amount), _) => {
+                    ("amount", json!(amount))
+                }
+                ("boostConflictParticipantCharacters", _, Some(role)) => ("role", json!(wire(role)?)),
+                _ => {
+                    ops.push(op.clone());
+                    continue;
+                }
+            };
+            let mut value_op = serde_json::to_value(op)
+                .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+            if let Some(fields) = value_op.as_object_mut() {
+                fields.insert(key.to_owned(), value);
+            }
+            ops.push(literal(value_op)?);
+        }
+        self.apply_ops(actor, card_id, &ops, targets)
+    }
+
+    // ts: Engine.finishPlayWithBudgetQuote, its signedDelta prompt
+    fn prompt_event_signed_amount(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        event: &EventBehavior,
+        target_id: Option<&str>,
+    ) -> EngineResult<()> {
+        let mut magnitude = 1.0;
+        for op in &event.ops {
+            if matches!(op.op(), "adjustUnrest" | "adjustTension" | "adjustTensionFromTargetRace") {
+                let value = serde_json::to_value(op)
+                    .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+                if let Some(amount) = value.get("amount").and_then(Value::as_f64) {
+                    magnitude = amount.abs();
+                }
+                break;
+            }
+        }
+        let magnitude = whole(magnitude, "a signed amount")?;
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "signed-delta", "optional": false, "visibility": "public",
+                "prompt": format!("Choose +{magnitude} or −{magnitude}."),
+                "publicPrompt": format!("{} is choosing a signed amount.", self.name(actor)),
+                "options": [
+                    {"id": format!("delta:+{magnitude}"), "label": format!("+{magnitude}")},
+                    {"id": format!("delta:-{magnitude}"), "label": format!("−{magnitude}")},
+                ],
+                "min": 1, "max": 1,
+            }),
+            literal(json!({
+                "flow": "signed-delta", "instanceId": card_id, "targetId": target_id.unwrap_or(""),
+                "mode": "event", "destinationRace": "",
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the signed-delta answer of an event
+    pub(crate) fn answer_event_signed_amount(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        guard(!text("destinationRace").is_empty(), "finishPlay: a signed amount with a tension destination")?;
+        // ts: `/^delta:([+-]?\d+)$/`, else 0.
+        let amount = option
+            .strip_prefix("delta:")
+            .filter(|digits| {
+                let digits = digits.strip_prefix(['+', '-']).unwrap_or(digits);
+                !digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit())
+            })
+            .and_then(|digits| digits.parse::<i64>().ok())
+            .unwrap_or(0);
+        let (instance, target) = (text("instanceId"), text("targetId"));
+        let choices = PlayChoices { signed_amount: Some(amount), ..PlayChoices::default() };
+        self.finish_play_with(actor, &instance, (!target.is_empty()).then_some(target.as_str()), &choices)
+    }
+
+    // ts: Engine.finishPlayWithBudgetQuote, its chooseParticipantRole prompt
+    fn prompt_event_participant_role(&mut self, actor: &str, card_id: &str, target_id: &str) -> EngineResult<()> {
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Which characters gain +1 Intrigue?",
+                "publicPrompt": format!("{} is choosing which participants to boost.", self.name(actor)),
+                "options": [
+                    {"id": "support", "label": "All supporting characters"},
+                    {"id": "oppose", "label": "All opposing characters"},
+                ],
+                "min": 1, "max": 1,
+            }),
+            literal(json!({"flow": "event-participant-role", "instanceId": card_id, "targetId": target_id}))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the event-participant-role answer
+    pub(crate) fn answer_event_participant_role(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        // ts: `optionIds[0] as "support" | "oppose"`; any other answer reaches the effect unchecked.
+        let role = match option {
+            "support" => SupportOrOppose::Support,
+            "oppose" => SupportOrOppose::Oppose,
+            _ => return Err(EngineError::Unsupported("event-participant-role: another role")),
+        };
+        let (instance, target) = (text("instanceId"), text("targetId"));
+        let choices = PlayChoices { participant_role: Some(role), ..PlayChoices::default() };
+        self.finish_play_with(actor, &instance, Some(target.as_str()), &choices)
+    }
+
+    // ts: Engine.applyOps, the boostConflictParticipantCharacters op
+    pub(crate) fn boost_conflict_participants(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let Some(conflict) = targets
+            .first()
+            .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == *id))
+        else {
+            return rejected("Choose a conflict.");
+        };
+        let role = op.get("role").and_then(Value::as_str);
+        let mut ids: Vec<String> = Vec::new();
+        for entry in &conflict.commitments {
+            if role == wire(entry.role).ok().as_deref() && !ids.contains(&entry.instance_id) {
+                ids.push(entry.instance_id.clone());
+            }
+        }
+        let boost: EffectOp = literal(json!({
+            "op": "continuousAbility", "ability": op.get("ability"), "amount": op.get("amount"),
+            "until": "endOfTurn",
+        }))?;
+        for id in ids {
+            let Some(target) = self.state.instances.get(&id) else { continue };
+            if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
+                continue;
+            }
+            self.apply_ops(actor, source_id, std::slice::from_ref(&boost), std::slice::from_ref(&id))?;
+        }
+        Ok(())
     }
 
     // ts: Engine.applyDamageEvent
