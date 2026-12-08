@@ -1715,6 +1715,15 @@ impl Engine {
         if flow == Some("venlesh-prevention") {
             return self.finish_venlesh_prevention(actor, pending, first);
         }
+        if flow == Some("resentment-upkeep") {
+            return self.finish_resentment_upkeep(actor, pending, first);
+        }
+        if flow == Some("action-start-payment") {
+            return self.finish_action_start_payment(actor, pending, first);
+        }
+        if flow == Some("ready-healing") {
+            return self.finish_ready_healing(actor, pending, first);
+        }
         if flow == Some("pressure-hand-discard") {
             return self.finish_pressure_hand_discard(actor, pending, first);
         }
