@@ -2608,6 +2608,9 @@ fields
         let Some(card) = self.state.instances.get(instance_id) else {
             return rejected("That ability is not available.");
         };
+        if activated.rotate && target_id == Some(instance_id) && activated.ops.iter().any(|op| op.op() == "rotateTarget") {
+            return rejected("A character cannot pay its rotation and then rotate itself.");
+        }
         if activated.rotate && !self.can_rotate_for_activation(card, actor)? {
             return rejected("Unrest prevents rotating that location.");
         }

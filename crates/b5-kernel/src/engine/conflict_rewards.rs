@@ -9087,11 +9087,7 @@ impl Engine {
             }))?);
         }
         self.state.leaders_world_conflict_losses = Some(history);
-        guard(
-            self.conflict(conflict_id)
-                .is_ok_and(|c| c.response_terror.as_ref().is_some_and(|t| !t.is_empty())),
-            "responseTerrorTransfer",
-        )?;
+        self.response_terror_transfer(seat, conflict_id)?;
         let mut sources = Vec::new();
         for source in self.state.instances.values() {
             if self.in_play(source)
@@ -9127,6 +9123,37 @@ impl Engine {
             }
         }
         Ok(())
+    }
+
+    // ts: Engine.responseTerrorTransfer
+    /// A seat that loses influence to a Terror Tactics conflict aimed at it transfers 1 more.
+    fn response_terror_transfer(&mut self, seat: &str, conflict_id: &str) -> EngineResult<()> {
+        let Some(conflict) = self.state.conflicts.iter().find(|c| c.id == conflict_id) else { return Ok(()) };
+        if self.context.response_terror_loss
+            || conflict.initiator_seat == seat
+            || self.printed_conflict_is(conflict_id, |rule| truthy(rule.printed_influence_only))?
+            || !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
+            || !self.conflict_targets_controller(conflict, seat)?
+        {
+            return Ok(());
+        }
+        let initiator = conflict.initiator_seat.clone();
+        let sources: Vec<String> = self.response_sources(ResponseCardPolicy::Terror)?.into_iter()
+            .filter(|source| source.controller_seat == initiator)
+            .map(|source| source.id.clone())
+            .collect();
+        self.context.response_terror_loss = true;
+        let result = (|| {
+            for source in &sources {
+                if faction(&self.state, seat)?.influence_rating > 3 {
+                    let op = literal(json!({"op":"transferInfluenceFromTarget","amount":1}))?;
+                    self.apply_ops(&initiator, source, &[op], &[format!("seat:{seat}")])?;
+                }
+            }
+            Ok(())
+        })();
+        self.context.response_terror_loss = false;
+        result
     }
 
     // ts: Engine.recordBenefit
