@@ -1013,17 +1013,6 @@ impl Engine {
             }),
             "unstuckReplacementActions",
         )?;
-        // entryPromotionActions
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                card.controller_seat == actor
-                    && behavior
-                        .group
-                        .as_ref()
-                        .is_some_and(|g| g.entry_promotion_rumors.is_some())
-            })?,
-            "entryPromotionActions",
-        )?;
         // loyaltyBidOptions
         guard(
             self.state
@@ -2266,17 +2255,34 @@ impl Engine {
     // Read the installment choices independently of dispatching their costs or movement.
     pub(crate) fn delenn_entry_promotion_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
         let seat = faction(&self.state, actor)?;
-        for card in controlled(&self.state.instances, actor) {
-            if self.in_play(card) && !card.face_down && !card.rotated && !card.neutralized
-                && !self.host_text_blanked(card)?
-                && self.behavior(card)?.is_some_and(|behavior| {
-                    behavior.group.as_ref().is_some_and(|group| group.entry_promotion_rumors == Some(true))
+        let mut out = Vec::new();
+        for group in controlled(&self.state.instances, actor) {
+            if !self.in_play(group) || group.face_down || group.rotated || group.neutralized
+                || self.host_text_blanked(group)?
+                || !self.behavior(group)?.is_some_and(|behavior| {
+                    behavior.group.as_ref().is_some_and(|spec| spec.entry_promotion_rumors == Some(true))
                 })
+                || self.action_banned(group, "entry-promotion-rumor")?
+                || !self.can_rotate_card(group, actor, super::sponsor_sources::RotationPurpose::Cost)?
+                || self.payment_spendable(seat)?
+                    < 1.0 + self.agenda_round_fee(actor)? + self.host_rotate_influence_cost(group)?
             {
-                return Err(EngineError::Unsupported("entryPromotionActions: Rumors"));
+                continue;
+            }
+            for target in self.hand(actor)? {
+                let definition = self.def(target)?;
+                if definition.primary_type == CardType::Character
+                    && definition.identity_class == IdentityClass::Limited
+                    && self.play_definition_allowed(&definition, Some(actor))?
+                {
+                    out.push(json!({
+                        "id": format!("entry-promotion:rumor:{}:{}:{}:{}", group.id, group.entry_generation, target.id, target.entry_generation),
+                        "label": format!("Rotate {}, apply 1 plus requirements: play {} as its enhancement",
+                            self.def(group)?.name, definition.name),
+                    }));
+                }
             }
         }
-        let mut out = Vec::new();
         for source in controlled(&self.state.instances, actor) {
             if !self.in_play(source) || source.face_down || source.neutralized || self.host_text_blanked(source)?
                 || !self.behavior(source)?.is_some_and(|behavior| {

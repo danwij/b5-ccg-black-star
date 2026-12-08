@@ -536,7 +536,9 @@ impl Engine {
             ("united-fleet:", false, Engine::begin_united_fleet),
             ("shadow-entry:", false, Engine::copy_entry_shadow_act),
         ];
-        if option.starts_with("entry-promotion:start:") || option.starts_with("entry-promotion:finish:") {
+        if option.starts_with("entry-promotion:start:") || option.starts_with("entry-promotion:finish:")
+            || option.starts_with("entry-promotion:rumor:")
+        {
             self.action_answer_preamble(actor, option)?;
             return self.delenn_entry_promotion(actor, option);
         }
