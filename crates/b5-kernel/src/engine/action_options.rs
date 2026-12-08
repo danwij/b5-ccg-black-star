@@ -1503,7 +1503,7 @@ impl Engine {
     }
 
     // ts: Engine.canUseVulnerable
-    fn can_use_vulnerable(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn can_use_vulnerable(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
         if self.state.phase != PhaseName::Action
             || !self.in_play(source)
             || self.host_text_blanked(source)?
@@ -1551,7 +1551,7 @@ impl Engine {
     }
 
     // ts: Engine.canBankSourceChaos
-    fn can_bank_source_chaos(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn can_bank_source_chaos(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
         Ok(source.controller_seat == actor
             && self.in_play(source)
             && !source.neutralized
@@ -1597,7 +1597,7 @@ impl Engine {
     }
 
     // ts: Engine.canReturnHostEnhancement
-    fn can_return_host_enhancement(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn can_return_host_enhancement(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
         if !self.in_play(source)
             || source.neutralized
             || !self.behaves(source, |b| {

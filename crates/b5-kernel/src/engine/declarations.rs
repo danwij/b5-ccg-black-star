@@ -2354,6 +2354,9 @@ impl Engine {
                     | "contingency-action-target"
                     | "directed-participation"
                     | "racial-command"
+                    | "source-chaos-bank"
+                    | "vulnerable-ability"
+                    | "vulnerable-amount"
                     | "resolution-package"
                     | "fleet-resolution-support"
                     | "resolution-location-opposition"
@@ -2710,6 +2713,12 @@ impl Engine {
         }
         if flow == Some("settlement-reward") {
             return self.finish_settlement_reward(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("source-chaos-bank") {
+            return self.finish_source_chaos_bank(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if matches!(flow, Some("vulnerable-ability" | "vulnerable-amount")) {
+            return self.finish_vulnerable(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("racial-command") {
             return self.finish_racial_command(actor, option_ids.first().map_or("", String::as_str));
