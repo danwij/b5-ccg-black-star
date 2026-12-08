@@ -805,7 +805,9 @@ impl Engine {
             }
             Some("preAttack") => None,
             Some(super::response_draw::TRIGGER) => return self.resolve_draw_response(actor, option, pending),
-            Some(super::response_participation::TRIGGER) => return self.resolve_participation_response(option),
+            Some(super::response_participation::TRIGGER) => {
+                return self.resolve_participation_response(actor, option, pending);
+            }
             Some("characterSponsored") => Some(ContingencyTrigger::CharacterSponsored),
             Some("buildInfluence") => Some(ContingencyTrigger::BuildInfluence),
             Some("hostConflictResolving") => Some(ContingencyTrigger::HostConflictResolving),

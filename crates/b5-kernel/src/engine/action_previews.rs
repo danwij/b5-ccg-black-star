@@ -9,7 +9,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardType, ContinuousMod, ContinuousModUntil, JsNumber, MarkName, ShadowOrVorlon,
-    CardInstance, ContinuityCardPolicy, EffectOp,
+    CardInstance, EffectOp,
     EventBehaviorTarget, ZoneName,
 };
 use serde_json::{Value, json};
