@@ -1957,6 +1957,7 @@ impl Engine {
                     | "council-location"
                     | "immediate-declaration-source"
                     | "settlement-reward"
+                    | "contingency-action-target"
                     | "resolution-package"
                     | "fleet-resolution-support"
                     | "resolution-location-opposition"
