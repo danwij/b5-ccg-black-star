@@ -890,8 +890,8 @@ impl Engine {
             if self.prompt_corporate_promotion()? {
                 return Ok(true);
             }
-            if self.state.character_reactions.as_ref().is_some_and(|q| !q.is_empty()) {
-                return unsupported("character search or reaction prompts");
+            if self.prompt_character_reaction()? {
+                return Ok(true);
             }
         }
         if self.prompt_zathras_return()? {

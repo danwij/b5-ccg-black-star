@@ -594,6 +594,16 @@ pub(super) fn tech_mage_recovery(ability: &ActivatedBehavior) -> bool {
         && ability.choice_id.is_none()
 }
 
+/// Reprogramming Team: rotate and pay to move an aftermath to another character you control.
+pub(super) fn reprogram_activation(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::AnyInPlay
+        && ability.validate_targets == Some(true)
+        && ability.deck_service == Some(crate::model::ActivatedBehaviorDeckService::Reprogram)
+        && ability.ops.is_empty()
+        && ability.choice_id.is_none()
+}
+
 /// Ranger Strike Team: rotate a fleet you control for Babylon 5 influence per 5 Military.
 pub(super) fn ranger_strike(ability: &ActivatedBehavior) -> bool {
     !ability.rotate
@@ -1215,6 +1225,7 @@ fields.keys().find(|&key| {
                 || key == "hiddenCardAction" && refa_return_contingency(ability)
                 || key == "factionAttackWardRace" && faction_attack_ward(ability)
                 || key == "deckService" && tech_mage_recovery(ability)
+                || key == "deckService" && reprogram_activation(ability)
                 || matches!(key.as_str(), "policyAction" | "rotateTargetCost") && ranger_strike(ability)
                 || key == "specialistAction" && suarez_group_blank(ability)
                 || matches!(key.as_str(), "beneficiaryOnly" | "conflictTargetsLocation" | "paidConflictStrength")
@@ -1714,6 +1725,15 @@ impl Engine {
         target_id: Option<&str>,
     ) -> EngineResult<bool> {
         let ability = activated.ability;
+        // ts: Engine.activatedTargetLegal, deckService "reprogram"
+        if reprogram_activation(ability) {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if self.reprogram_hosts(actor, target)?.is_empty() {
+                return Ok(false);
+            }
+        }
         if let Some(kind) = ability.medical_service {
             let price = ability.influence_cost.map_or(0.0, |cost| cost.0)
                 + foreign_activation_surcharge(actor, source, ability)
@@ -4183,10 +4203,6 @@ impl Engine {
                 "paidAbilityDevelopmentPreviews",
             )?;
             guard(
-                safe && flag(activated.blank_participant_weapons),
-                "weaponSuppressionPreviews",
-            )?;
-            guard(
                 activated.rotate_ability_cost.is_some(),
                 "abilityPaymentPreview",
             )?;
@@ -4640,6 +4656,12 @@ impl Engine {
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("developmentChoices".to_owned(), Value::Array(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.weapon_suppression_previews(actor, card, 0.0, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("weaponSuppression".to_owned(), json!(quotes));
         }
         if !self.context.offers_only
             && let Some(development) = self.ability_development_preview(actor, card, None)?

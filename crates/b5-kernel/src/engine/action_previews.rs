@@ -6,7 +6,6 @@
 
 use super::{
     Engine,
-    action_options::activated_of,
     helpers::{controlled, faction},
     error::{EngineError, EngineResult},
 };
@@ -53,12 +52,7 @@ impl Engine {
             return unsupported("fixedSupportPreviews");
         }
         // eyeDevelopmentPreviews is attached by the callers (asset_previews.rs).
-        // weaponSuppressionPreviews: only an ability that blanks participant weapons.
-        if activated_of(&behavior)
-            .is_some_and(|activated| activated.blank_participant_weapons.is_some())
-        {
-            return unsupported("weaponSuppressionPreviews");
-        }
+        // weaponSuppressionPreviews is attached by the callers (weapon_suppression.rs).
         Ok(())
     }
 

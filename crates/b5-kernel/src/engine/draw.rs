@@ -904,8 +904,16 @@ impl Engine {
             .map(|card| Ok((card.id.clone(), self.def(card)?.name.clone())))
             .collect::<EngineResult<_>>()?;
         if sacrifices.is_empty() {
-            // Rules bug 2: once this is ported, the case "after exhaustion by the first player" checks the fix.
-            return unsupported("requiredDraw: deck-exhaustion forfeit");
+            let seat = self.faction_mut(actor)?;
+            seat.eliminated = true;
+            seat.forfeit_cause = Some("deck-exhaustion".to_owned());
+            let message = format!(
+                "{} cannot draw and has no Inner Circle character to discard. The ambassador stays. This forfeit is not a surrender.",
+                self.name(actor)
+            );
+            self.log("public", &message, None)?;
+            // D05: do not award last-survivor Major Victory for deck-exhaustion.
+            return self.next_draw_seat(actor);
         }
         let options: Vec<Value> = sacrifices
             .iter()

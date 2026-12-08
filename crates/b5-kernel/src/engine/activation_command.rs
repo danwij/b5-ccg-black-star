@@ -754,6 +754,7 @@ fields
                     || (key == "hiddenCardAction" && super::activation_options::refa_return_contingency(ability))
                     || (key == "factionAttackWardRace" && super::activation_options::faction_attack_ward(ability))
                     || (key == "deckService" && super::activation_options::tech_mage_recovery(ability))
+                    || (key == "deckService" && super::activation_options::reprogram_activation(ability))
                     || (matches!(key.as_str(), "policyAction" | "rotateTargetCost")
                         && super::activation_options::ranger_strike(ability))
                     || (key == "specialistAction" && super::activation_options::suarez_group_blank(ability))
@@ -1153,11 +1154,6 @@ fields
             .clone()
             .unwrap_or_else(|| "default".to_owned());
         let generation = card.entry_generation;
-        // `weaponSuppressionPreviews`
-        guard(
-            flag(activated.blank_participant_weapons) && self.public_development_quote_safe(),
-            "weaponSuppressionPreviews",
-        )?;
         let mut listed = Vec::with_capacity(options.len());
         for (id, label) in &options {
             let label = if super::activation_options::sniper_activation(&activated) {
@@ -1210,6 +1206,11 @@ fields
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("recoveryChoices".to_owned(), recovery);
+            }
+            if let Some(quotes) = self.weapon_suppression_previews(actor, card, 0.0, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("weaponSuppression".to_owned(), json!(quotes));
             }
             listed.push(option);
         }
@@ -1655,6 +1656,14 @@ fields
             ),
             "finishActivate: a continuity card",
         )?;
+        if super::activation_options::reprogram_activation(activated)
+            && self.reprogram_destination_pending(actor, instance_id, target_id, tension_destination)?
+        {
+            return Ok(());
+        }
+        let Some(card) = self.state.instances.get(instance_id) else {
+            return rejected("That ability is not available.");
+        };
         if activated.rotate && !self.can_rotate_for_activation(card, actor)? {
             return rejected("Unrest prevents rotating that location.");
         }
@@ -3119,6 +3128,10 @@ fields
             self.apply_alwyn_damage(actor, instance_id, target_id)?;
         } else if super::activation_options::tech_mage_recovery(activated) {
             self.prompt_mage_recovery(actor, instance_id)?;
+        } else if super::activation_options::reprogram_activation(activated) {
+            let moved = target_id.ok_or(EngineError::Invariant("Reprogramming Team: the moved aftermath"))?;
+            let host = tension_destination.ok_or(EngineError::Invariant("Reprogramming Team: the new host"))?;
+            self.apply_reprogram(moved, host)?;
         } else if super::activation_options::suarez_group_blank(activated) {
             // ts: Engine.applySpecialistAction, suarez
             let target = target_id.ok_or(EngineError::Invariant("Suarez: a target group"))?.to_owned();

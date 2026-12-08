@@ -1792,6 +1792,8 @@ impl Engine {
                     | "political-event-amount"
                     | "forfeit-pick"
                     | "corporate-promotion"
+                    | "character-reaction"
+                    | "reprogram-host"
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
                     | "chrysalis-choice"
@@ -2605,6 +2607,12 @@ impl Engine {
         }
         if flow == Some("corporate-promotion") {
             return self.finish_corporate_promotion(actor, pending, &option);
+        }
+        if flow == Some("character-reaction") {
+            return self.finish_character_reaction(actor, pending, &option);
+        }
+        if flow == Some("reprogram-host") {
+            return self.finish_reprogram_host(actor, pending, &option);
         }
         if flow == Some("forfeit-pick") {
             return self.finish_forfeit_pick(actor, &option);

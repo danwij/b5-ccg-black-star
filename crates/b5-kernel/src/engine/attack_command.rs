@@ -948,6 +948,7 @@ impl Engine {
             });
         let behavior = self.behavior(card)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let mut participation_damage = None;
         if !self.host_text_blanked(card)? {
             guard(
                 character.is_some_and(|c| {
@@ -960,17 +961,20 @@ impl Engine {
                 }),
                 "applyParticipationEntry: a character participation rule",
             )?;
-            guard(
-                character.is_some_and(|c| c.participation_damage.is_some())
-                    && conflict.commitments.iter().any(|entry| {
-                        entry.instance_id == id
-                            && matches!(
-                                entry.role,
-                                CommitmentRole::Support | CommitmentRole::Oppose
-                            )
-                    }),
-                "applyParticipationEntry: participation damage",
-            )?;
+            // ts: Engine.applyParticipationEntry, `participationDamage`
+            if let Some(amount) = character.and_then(|c| c.participation_damage).filter(|n| crate::model::js::truthy_number(n.0))
+                && conflict.commitments.iter().any(|entry| {
+                    entry.instance_id == id
+                        && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                })
+            {
+                // A leader's entry does not say whether it rotated.
+                guard(role.is_none(), "applyParticipationEntry: participation damage")?;
+                let counter = card.effect_counters.as_ref().and_then(|c| c.get("participationDamageRotation")).copied();
+                if card.rotation_sequence != counter {
+                    participation_damage = Some(safe_integer(amount.0, "participation damage")?);
+                }
+            }
         }
         // `applyParticipateDamageAuras` and `applyConflictTraitParticipateDamage`
         for entry in &conflict.commitments {
@@ -1142,6 +1146,20 @@ impl Engine {
                         json!({ "id": id, "generation": generation }),
                     )?);
             }
+        }
+        if let Some(amount) = participation_damage {
+            let card = self.instance_mut(id)?;
+            let sequence = card.rotation_sequence.unwrap_or(0);
+            card.effect_counters.get_or_insert_default().insert("participationDamageRotation".to_owned(), sequence)?;
+            self.state.character_reactions.get_or_insert_default().push(crate::model::CharacterReactions {
+                source_id: id.to_owned(),
+                generation,
+                actor: controller.clone(),
+                amount,
+                race: None,
+                own: true,
+                optional: false,
+            });
         }
         self.note_participation_history(id, generation, &conflict_id, supported)
     }
@@ -2955,7 +2973,7 @@ impl Engine {
     ) -> EngineResult<()> {
         let start = self.state.operations.len();
         let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
-        let damaged = self.rotation_rule_damage(id, amount, source_id);
+        let damaged = self.rotation_rule_damage(id, amount, source_id, true);
         self.context.recording_event_effects = recording;
         damaged?;
         let mut receipts = Vec::new();
@@ -2992,8 +3010,8 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.damage(card, amount, false, sourceId, true)
-    fn rotation_rule_damage(&mut self, id: &str, amount: f64, source_id: &str) -> EngineResult<()> {
+    // ts: Engine.damage(card, amount, false, sourceId, record)
+    pub(crate) fn rotation_rule_damage(&mut self, id: &str, amount: f64, source_id: &str, record: bool) -> EngineResult<()> {
         if !self.effect_application_allows(id)? {
             return Ok(());
         }
@@ -3008,6 +3026,9 @@ impl Engine {
         }
         let before = card.normal_damage;
         self.add_direct_damage(id, amount)?;
+        if !record {
+            return self.check_neutralization_from(id, Some(source_id));
+        }
         let card = self.instance(id)?;
         let record = serde_json::json!({
             "kind": "damage",
