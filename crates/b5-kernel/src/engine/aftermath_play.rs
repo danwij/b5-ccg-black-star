@@ -862,7 +862,7 @@ impl Engine {
         let mut settled = self.clone();
         for (play_id, operations) in replay {
             for id in operations {
-                settled.reverse_benefit(&id)?;
+                settled.reverse_benefit(&id, false)?;
             }
             let play = settled.state.aftermath_plays.iter_mut().find(|play| play.id == play_id)
                 .ok_or(EngineError::Invariant("Spotlight: Crystal play"))?;
