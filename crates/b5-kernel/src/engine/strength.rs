@@ -180,15 +180,8 @@ impl Engine {
         )?;
         // Only these policies change what a participant contributes.
         guard(
-            self.active_participant_policies().iter().any(|policy| {
-                matches!(
-                    policy.kind,
-                    ParticipationPolicyKind::FullAbility
-                        | ParticipationPolicyKind::AboveItAll
-                        | ParticipationPolicyKind::Vip
-                )
-            }),
-            "conflictStrength: participant policies",
+            self.active_participant_policies().iter().any(|policy| policy.kind == ParticipationPolicyKind::FullAbility),
+            "conflictStrength: a full-ability participant policy",
         )?;
         guard(
             conflict.agenda_victory_war_vote.is_some(),
@@ -238,6 +231,16 @@ impl Engine {
                 "conflictStrength: a scoped participation effect")?;
         }
         Ok(suppressed)
+    }
+
+    // ts: Engine.vipCharacter
+    fn vip_character(&self, card: &CardInstance, definition: &crate::model::CardDefinition) -> EngineResult<bool> {
+        for name in ["Grey Council Member", "Senator", "General", "Lord", "Minister", "Kha'Ri", "Species Ambassador"] {
+            if self.has_character_trait(Some(card), definition, name)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     fn momentum_suppresses(&self, conflict: &ConflictState, commitment: &Commitment) -> bool {
@@ -842,6 +845,23 @@ impl Engine {
                         .and_then(|a| a.same_race_foreign_conflict_opposition)
                 {
                     value += bonus.0;
+                }
+            }
+        }
+        if resolution && commitment.role == CommitmentRole::Support {
+            for policy in self.active_participant_policies() {
+                if policy.conflict_id.as_deref() != Some(conflict.id.as_str()) {
+                    continue;
+                }
+                if policy.kind == ParticipationPolicyKind::AboveItAll
+                    && policy.target_id.as_deref() == Some(card.id.as_str())
+                    && policy.generation == Some(card.entry_generation)
+                    && commitment.side_seat == policy.actor_seat
+                {
+                    value += 3.0;
+                }
+                if policy.kind == ParticipationPolicyKind::Vip && !card.neutralized && self.vip_character(card, &definition)? {
+                    value += 5.0;
                 }
             }
         }
