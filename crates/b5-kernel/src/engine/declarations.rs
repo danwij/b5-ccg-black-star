@@ -21,10 +21,6 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum InspectionDeclaration {
     PsiCorps,
@@ -1869,7 +1865,7 @@ impl Engine {
         option_ids: &[String],
     ) -> EngineResult<()> {
         let [option] = option_ids else {
-            return unsupported("requiredDraw: first free type answer shape");
+            return Err(EngineError::Invariant("A card type answer needs one option."));
         };
         let source_id = pending
             .resume
@@ -2476,7 +2472,9 @@ impl Engine {
             return self.answer_league_support_vote(actor, option_ids);
         }
         if flow == Some("leaders-backroom") {
-            let [option] = option_ids else { return unsupported("Backroom Dealing: missing answer") };
+            let [option] = option_ids else {
+                return Err(EngineError::Invariant("A Backroom Dealing answer needs one option."));
+            };
             return self.answer_ordinary_backroom(actor, option, pending);
         }
         if flow == Some("council-vote-order") {
@@ -2577,7 +2575,7 @@ impl Engine {
         let actor = match foreign.and_then(Value::as_str).filter(|seat| !seat.is_empty()) {
             Some(seat) => seat,
             None if super::zones::js_truthy(foreign) => {
-                return unsupported("resolveOptionNative: a foreign choice actor");
+                return Err(EngineError::Unrepresentable("a foreign choice actor that is not a seat".to_owned()));
             }
             None => actor,
         };
@@ -3288,12 +3286,6 @@ impl Engine {
         if flow == Some("ability-permission-target") {
             return self.finish_ability_action_choice(actor, pending, &option);
         }
-        if flow == Some("response-card") {
-            if pending.resume.get("kind").and_then(Value::as_str) != Some("lorien-promotion") {
-                return unsupported("resolveOptionNative: response card");
-            }
-            return self.finish_lorien_promotion(actor, pending, &option);
-        }
         if flow == Some("draw-rotation-cycle") {
             return self.finish_draw_rotation(actor, &option, pending);
         }
@@ -3349,8 +3341,9 @@ impl Engine {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("gear-upkeep") {
                 return self.finish_gear_upkeep(pending, &option);
             }
+            // TypeScript also answers a `bureaucratic` kind here, which no prompt writes.
             if pending.resume.get("kind").and_then(Value::as_str) != Some("galen-mark") {
-                return unsupported("resolveOptionNative: ongoing-card choice");
+                return Err(EngineError::Rejected("Unknown ongoing-card choice.".to_owned()));
             }
             return self.finish_galen_mark(actor, pending, &option);
         }
@@ -3538,7 +3531,9 @@ impl Engine {
         }
         if flow == Some("psi-bid-sign") {
             let sign = option_ids.first().map_or("", String::as_str);
-            return self.finish_psi_influence_bid(actor, pending, sign);
+            let lyta = pending.resume.get("instanceId").and_then(Value::as_str).unwrap_or("");
+            let amount = pending.resume.get("amount").and_then(Value::as_f64).unwrap_or(0.0);
+            return self.finish_psi_influence_bid(actor, lyta, amount, sign);
         }
         if flow == Some("late-conflict-race") {
             let id = option_ids.first().map_or("", String::as_str);

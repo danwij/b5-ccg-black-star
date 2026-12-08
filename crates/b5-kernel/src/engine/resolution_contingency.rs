@@ -80,7 +80,7 @@ impl Engine {
     }
 
     // ts: Engine.continuityShadyEligible
-    fn continuity_shady_eligible(&self, source: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
+    pub(super) fn continuity_shady_eligible(&self, source: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
         for operation in &self.state.operations {
             if operation.conflict_id.as_ref() == Some(&conflict.id) && !operation.reversed && operation.amount > 0
                 && self.harmed_seat(operation) != Some(source.controller_seat.as_str())
@@ -102,7 +102,7 @@ impl Engine {
     }
 
     // ts: Engine.continuityPromotionTargets
-    fn continuity_promotion_targets(&self, actor: &str, conflict: &ConflictState) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn continuity_promotion_targets(&self, actor: &str, conflict: &ConflictState) -> EngineResult<Vec<&CardInstance>> {
         let mut cards: Vec<&CardInstance> = Vec::new();
         for entry in self.resolution_participant_entries(conflict) {
             let card = self.instance(&entry.instance_id)?;

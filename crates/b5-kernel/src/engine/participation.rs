@@ -1675,7 +1675,7 @@ impl Engine {
 
     // ts: Engine.opposedElderSupportBlocked
     /// R2 p62:e6: permission to use another ability does not lift a source-ability prohibition.
-    fn opposed_elder_support_blocked(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
+    pub(super) fn opposed_elder_support_blocked(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
         let mut active = false;
         for source in self.state.instances.values() {
             if self.in_play(source)
@@ -2022,7 +2022,7 @@ impl Engine {
     }
 
     // ts: Engine.conditionAbilityAdmission
-    fn condition_ability_admission(&self, card: &CardInstance, conflict: &ConflictState, role: SupportOrOppose) -> bool {
+    pub(super) fn condition_ability_admission(&self, card: &CardInstance, conflict: &ConflictState, role: SupportOrOppose) -> bool {
         self.state.ability_admissions.iter().flatten().any(|entry| {
             entry.turn == self.state.turn && entry.target_id == card.id && entry.generation == card.entry_generation
                 && entry.conflict_id.as_deref().is_none_or(|id| id == conflict.id)

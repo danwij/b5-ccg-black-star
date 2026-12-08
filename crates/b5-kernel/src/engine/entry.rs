@@ -328,6 +328,16 @@ impl Engine {
     // ts: Engine.returnToPlayFromDiscard
     pub(crate) fn return_to_play_from_discard(&mut self) -> EngineResult<()> {
         let mut next = self.clone();
+        let outcome = next.return_each_from_discard();
+        // A paused reveal keeps its question.
+        if matches!(outcome, Ok(()) | Err(EngineError::Paused)) {
+            *self = next;
+        }
+        outcome
+    }
+
+    fn return_each_from_discard(&mut self) -> EngineResult<()> {
+        let next = self;
         let seats: Vec<_> = active_factions(&next.state)
             .map(|seat| seat.seat_id.clone())
             .collect();
@@ -367,7 +377,7 @@ impl Engine {
                 break;
             }
             if let Some(id) = selected {
-                if next.probe_try_discard_retrieve(&seat, &id)? {
+                if next.try_discard_retrieve(&seat, &id)? {
                     continue;
                 }
                 next.enter_play_by(&id, ZoneName::Support, &seat, &seat, EntryMethod::ReturnReplacementOnly)?;
@@ -380,7 +390,6 @@ impl Engine {
                 )?;
             }
         }
-        *self = next;
         Ok(())
     }
 

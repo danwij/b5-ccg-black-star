@@ -24,14 +24,6 @@ use crate::model::{
 };
 use serde_json::{Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
 fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
 }
@@ -811,8 +803,9 @@ impl Engine {
             if self.resolution_character_opposition_source(source)?
                 && !conflict.resolution_opposition_offers.iter().flatten().any(|offer| offer == &key)
             {
-                guard(crate::model::js::locale_compare(&source.id, &source.id).is_none(),
-                    "promptResolutionCharacterOpposition: source order")?;
+                if crate::model::js::locale_compare(&source.id, &source.id).is_none() {
+                    return Err(EngineError::Unsupported("promptResolutionCharacterOpposition: non-ASCII source ordering"));
+                }
                 sources.push((source, key));
             }
         }
@@ -2278,7 +2271,7 @@ impl Engine {
             return Ok(());
         };
         let source = conflict.card_instance_id.clone()
-            .ok_or(EngineError::Unsupported("scoreConflict: a fleet skirmish without a source"))?;
+            .ok_or(EngineError::Invariant("A fleet skirmish has no conflict card."))?;
         let actor = conflict.initiator_seat.clone();
         let uncontested = !truthy(conflict.contested);
         let reward = conflict.won == Some(true)
@@ -2582,20 +2575,17 @@ impl Engine {
         pending: &PendingChoice,
         option: &str,
     ) -> EngineResult<()> {
-        guard(pending.kind != "filter", "resolveOptionNative: a different filter")?;
         let current = self.current_resolving()?
-            .ok_or(EngineError::Unsupported("openAftermath: no resolving conflict"))?
+            .ok_or(EngineError::Invariant("An aftermath filter has no resolving conflict."))?
             .id.clone();
         if let Some(id) = pending.resume.get("conflictId").and_then(Value::as_str)
             && let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == id)
             && let Some(suffix) = option.strip_prefix("filter:")
         {
-            let Some((kind, result)) = suffix.split_once(':') else {
-                return unsupported("aftermath filter: an invalid option");
-            };
+            let mut parts = suffix.split(':');
             conflict.selected_filter = Some(ConflictStateSelectedFilter {
-                r#type: kind.to_owned(),
-                won: result == "won",
+                r#type: parts.next().unwrap_or_default().to_owned(),
+                won: parts.next() == Some("won"),
             });
         }
         self.open_aftermath(&current)
@@ -3907,7 +3897,7 @@ impl Engine {
     }
 
     // ts: Engine.promptHomeworldBonus
-    fn homeworld_bonus_offers(&mut self, id: &str) -> EngineResult<bool> {
+    pub(super) fn homeworld_bonus_offers(&mut self, id: &str) -> EngineResult<bool> {
         let conflict = self.conflict(id)?;
         if conflict.status != ConflictStateStatus::Resolved
             || !truthy(conflict.declaration_blanked_at_reveal)
@@ -4326,7 +4316,7 @@ impl Engine {
     }
 
     // ts: Engine.returnDeployedConsultants
-    fn return_deployed_consultants(&mut self) -> EngineResult<()> {
+    pub(super) fn return_deployed_consultants(&mut self) -> EngineResult<()> {
         self.with_discard_batch(|engine| {
             for id in engine.instance_ids() {
                 let card = engine.instance(&id)?;

@@ -617,7 +617,7 @@ impl Engine {
     }
 
     // ts: Engine.abilityUseSources, for a participant
-    fn participation_use_sources(
+    pub(super) fn participation_use_sources(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,

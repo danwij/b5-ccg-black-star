@@ -2090,7 +2090,10 @@ impl Run<'_> {
     }
 
     fn call_helper(&mut self, index: usize, step: &Value) -> Step<()> {
-        let function = step.get("function").and_then(Value::as_str).unwrap_or_default();
+        let function = match step.get("function").and_then(Value::as_str).unwrap_or_default() {
+            "exportPublicHealing" => "public-action-sandbox.exportPublicHealing",
+            function => function,
+        };
         let args = step.get("args").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
         let is_state = |arg: &Value| arg.get("$ref").and_then(Value::as_str) == Some("state");
         let is_catalog = |arg: &Value| arg.get("$catalog") == Some(&Value::Bool(true));
@@ -2560,6 +2563,8 @@ impl Run<'_> {
                 let definition = self.definition_argument(definition)?;
                 Self::read_helper_probe(&self.engine()?, function, &[card, ability, definition])?
             }
+            ("stats.attackResistanceSources", [state, catalog, kind]) if is_state(state) && is_catalog(catalog) =>
+                Self::read_helper_probe(&self.engine()?, "stats.attackResistanceSources", std::slice::from_ref(kind))?,
             ("stats.shadowWarThreshold", [state, catalog]) if is_state(state) && is_catalog(catalog) =>
                 Self::read_helper_probe(&self.engine()?, "stats.shadowWarThreshold", &[])?,
             ("stats.factionMarkCount", [state, faction, mark, catalog]) if is_state(state) && is_catalog(catalog) =>
@@ -3356,7 +3361,8 @@ impl Run<'_> {
             }
             // Records the probe reads whole: a `$ref` to a named binding (possibly outside the state) passes
             // the record itself, as TypeScript does, not its ID.
-            if [("participationTextAllows", 1), ("participationTextAllowsUncached", 1), ("attackPacketAmount", 0), ("damageProtectionOptions", 0)]
+            if [("participationTextAllows", 1), ("participationTextAllowsUncached", 1), ("attackPacketAmount", 0), ("damageProtectionOptions", 0),
+                ("applyDamageContingency", 0), ("applyDamageContingency", 1)]
                 .contains(&(method.as_str(), index))
                 && let Some(path) = arg.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with('$'))
             {
@@ -3431,6 +3437,12 @@ impl Run<'_> {
                             });
                         if let Some((name, after)) = scored {
                             self.bindings.insert(name, after);
+                        }
+                        // TypeScript changes the bound damage proposal it is handed; the probe answers with it.
+                        if method == "applyDamageContingency"
+                            && let Some(name) = step.pointer("/args/1/$ref").and_then(Value::as_str).and_then(|path| path.strip_prefix('$'))
+                        {
+                            self.bindings.insert(name.to_owned(), result.clone());
                         }
                         let slot = self.slot_mut()?;
                         slot.state = state;

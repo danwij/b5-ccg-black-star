@@ -439,7 +439,7 @@ impl Engine {
     // ts: Engine.cannotBeAttacked, with an attacker
     // ts: Engine.factionAttackWardRaces, for one seat
     /// The races a rotated source still in play protects from attack on its controller's behalf.
-    fn faction_attack_ward_races(&self, seat: &str) -> EngineResult<Vec<&str>> {
+    pub(super) fn faction_attack_ward_races(&self, seat: &str) -> EngineResult<Vec<&str>> {
         let mut races = Vec::new();
         for action in self.state.source_actions.iter().flatten() {
             let Some(race) = action.faction_attack_ward_race.as_deref().filter(|race| !race.is_empty()) else {
@@ -686,8 +686,10 @@ impl Engine {
         Ok(!blanked && character.is_some_and(|c| c.cannot_be_attacked == Some(true)))
     }
 
-    // ts: Engine.warFleetAttackEntries, read for one card's current entry
-    fn war_fleet_attack_entry(&self, card: &CardInstance) -> EngineResult<bool> {
+    // ts: Engine.warFleetAttackEntries
+    /// Each committed card's ID and entry.
+    pub(super) fn war_fleet_attack_entries(&self) -> EngineResult<Vec<(&str, Option<i64>)>> {
+        let mut entries = Vec::new();
         for conflict in &self.state.conflicts {
             if !matches!(
                 conflict.status,
@@ -697,22 +699,22 @@ impl Engine {
                 continue;
             }
             let printed = super::content::get_behavior(Some(&conflict.behavior_id))?;
-            if !printed
+            if printed
                 .as_ref()
                 .and_then(|b| b.conflict.as_ref())
                 .is_some_and(|r| r.attacks_only_by_war_fleets == Some(true))
             {
-                continue;
-            }
-            if conflict.commitments.iter().any(|entry| {
-                action_active(&self.state, entry.card_action_id.as_deref())
-                    && entry.instance_id == card.id
-                    && same_entry(entry.entry_generation, card.entry_generation)
-            }) {
-                return Ok(true);
+                entries.extend(conflict.commitments.iter()
+                    .filter(|entry| action_active(&self.state, entry.card_action_id.as_deref()))
+                    .map(|entry| (entry.instance_id.as_str(), entry.entry_generation)));
             }
         }
-        Ok(false)
+        Ok(entries)
+    }
+
+    fn war_fleet_attack_entry(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(self.war_fleet_attack_entries()?.into_iter()
+            .any(|(id, generation)| id == card.id && same_entry(generation, card.entry_generation)))
     }
 
     // ts: Engine.shareLoyalty, cardsShareLoyalty (stats.ts)

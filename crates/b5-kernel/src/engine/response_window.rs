@@ -18,10 +18,6 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 /// The attack context fields the window reads.
 pub(crate) struct AboutToAttack<'a> {
     pub(crate) attacker: &'a str,
@@ -655,19 +651,18 @@ impl Engine {
         self.prompt_board_response(ContingencyTrigger::CharacterSponsored)
     }
 
-    // ts: Engine.tryDiscardRetrieveContingencies, the synchronous retrieval fixture route.
-    pub(super) fn probe_try_discard_retrieve(&mut self, retriever: &str, target_id: &str) -> EngineResult<bool> {
-        if self.state.pending_discard_retrieval.is_some() {
-            return unsupported("tryDiscardRetrieveContingencies: a live response window");
-        }
-        let seat = faction(&self.state, retriever)?;
-        let doom = self.faction_mark_total(seat, MarkName::Doom)? > 0.0;
-        let mut choices = Vec::new();
-        for source in self.state.instances.values() {
-            if !source.face_down || source.attached_to.as_deref().is_none_or(str::is_empty) {
+    // ts: Engine.tryDiscardRetrieveContingencies, with removeRetrievingCardFromGame
+    /// Every Lost Opportunities that can answer `target_id` (`retrievingCardId`) leaving a discard pile.
+    pub(super) fn try_discard_retrieve(&mut self, retriever: &str, target_id: &str) -> EngineResult<bool> {
+        let doom = self.faction_mark_total(faction(&self.state, retriever)?, MarkName::Doom)? > 0.0;
+        let mut retrieving = Some(target_id.to_owned());
+        let mut removed = false;
+        for id in self.instance_ids() {
+            let card = self.instance(&id)?;
+            if !card.face_down || card.attached_to.as_deref().is_none_or(str::is_empty) {
                 continue;
             }
-            let behavior = self.behavior(source)?;
+            let behavior = self.behavior(card)?;
             let Some(contingency) = behavior.as_ref().and_then(|b| b.contingency.as_ref()) else {
                 continue;
             };
@@ -676,38 +671,55 @@ impl Engine {
             {
                 continue;
             }
-            let fee = self.agenda_round_fee(&source.controller_seat)?;
-            if fee > 0.0 && self.actor_spendable(&source.controller_seat)? < fee {
-                continue;
+            let actor = card.controller_seat.clone();
+            let fee = self.agenda_round_fee(&actor)?;
+            if fee > 0.0 {
+                if self.actor_spendable(&actor)? < fee {
+                    continue;
+                }
+                let parts = vec![json!(retriever), json!(card.entry_generation), json!(self.state.turn)];
+                let label = format!(
+                    "Apply {} influence and reveal Lost Opportunities",
+                    crate::model::js::number_to_string(fee)
+                );
+                let options = vec![
+                    json!({"id": "decline", "label": "Do not reveal Lost Opportunities"}),
+                    json!({"id": "reveal", "label": label}),
+                ];
+                let answer = self.continuity_rule_decision(
+                    &actor, &id, "mobilization-retrieval-reveal", parts, options, false,
+                )?;
+                if answer.as_deref() != Some("reveal") {
+                    continue;
+                }
             }
-            if !behavior.is_some_and(|b| b.id == "contingency.lost-opportunities") || fee > 0.0 {
-                return unsupported("tryDiscardRetrieveContingencies: a different or paid reveal");
+            self.agenda_round_reveal(&id, &actor)?;
+            self.instance_mut(&id)?.face_down = false;
+            let retrieval = self.state.pending_discard_retrieval.as_ref();
+            let subject = retrieval.map(|retrieval| &retrieval.card_id).or(retrieving.as_ref())
+                .and_then(|id| self.state.instances.get(id))
+                .ok_or_else(|| EngineError::Rejected("There is no retrieving card.".to_owned()))?;
+            let current = retrieval.is_none_or(|retrieval| {
+                subject.zone == ZoneName::Discard
+                    && retrieval.generation.is_none_or(|generation| generation == subject.entry_generation)
+                    && retrieval.owner_seat.as_ref().is_none_or(|owner| owner == &subject.owner_seat)
+            });
+            if current {
+                let (subject_id, name) = (subject.id.clone(), self.def(subject)?.name.clone());
+                if self.effect_source_applies(self.instance(&id)?, subject, Some(&actor), &[])? {
+                    self.remove_instance(&subject_id, ZoneName::Removed)?;
+                }
+                retrieving = None;
+                self.log("public", &format!("{name} is removed from the game (Lost Opportunities)."), None)?;
             }
-            choices.push(source.id.clone());
+            self.check_shadow_war_threshold()?;
+            self.move_zone(&id, ZoneName::Discard)?;
+            self.instance_mut(&id)?.attached_to = None;
+            removed = true;
+            let name = self.def(self.instance(&id)?)?.name.clone();
+            self.log("public", &format!("{} reveals {name}.", self.name(&actor)), None)?;
         }
-        let source_id = match choices.as_slice() {
-            [] => return Ok(false),
-            [source] => source,
-            _ => return unsupported("tryDiscardRetrieveContingencies: multiple reveals"),
-        };
-        let subject = self.instance(target_id)?;
-        if subject.zone != ZoneName::Discard || subject.owner_seat != retriever {
-            return unsupported("tryDiscardRetrieveContingencies: another retrieval target");
-        }
-        let target_name = self.def(subject)?.name.clone();
-        let actor = self.instance(source_id)?.controller_seat.clone();
-        let source_name = self.def(self.instance(source_id)?)?.name.clone();
-        self.agenda_round_reveal(source_id, &actor)?;
-        self.instance_mut(source_id)?.face_down = false;
-        if self.effect_source_applies(self.instance(source_id)?, self.instance(target_id)?, Some(&actor), &[])? {
-            self.remove_instance(target_id, ZoneName::Removed)?;
-        }
-        self.log("public", &format!("{target_name} is removed from the game (Lost Opportunities)."), None)?;
-        self.check_shadow_war_threshold()?;
-        self.move_zone(source_id, ZoneName::Discard)?;
-        self.instance_mut(source_id)?.attached_to = None;
-        self.log("public", &format!("{} reveals {source_name}.", self.name(&actor)), None)?;
-        Ok(true)
+        Ok(removed)
     }
 
     // ts: Engine.openResponses with Engine.promptResponse, for `discardRetrieve`
@@ -822,7 +834,7 @@ impl Engine {
             Some("duringCouncilVote") => Some(ContingencyTrigger::DuringCouncilVote),
             Some("councilVotePassed") => Some(ContingencyTrigger::CouncilVotePassed),
             Some("conflictInitiated") => Some(ContingencyTrigger::ConflictInitiated),
-            _ => return unsupported("resolveOptionNative: response"),
+            _ => return Err(EngineError::Invariant("A response window has an unknown trigger.")),
         };
         if let Some(captain) = option.strip_prefix("captain-search:") {
             if trigger.is_some() {
