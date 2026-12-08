@@ -553,7 +553,8 @@ impl<'a> Reader<'a> {
         let target = copy
             .instances
             .get(&card.id)
-            .ok_or(EngineError::Unsupported(
+            // TypeScript reads `instances[card.id]`: undefined, then dereferenced.
+            .ok_or(EngineError::Invariant(
                 "preDamageAbility: a suppressed read of a card not in the state",
             ))?;
         reader.pre_damage_ability(target, definition, ability, &[])
@@ -1184,9 +1185,11 @@ impl<'a> Reader<'a> {
             };
             let warded = match fleet {
                 Some(fleet) => self.opposing_implants_psi_ward(fleet)?,
+                // opposingImplantsPsiWard reads `fleet.id` only under an attack: a TypeError there.
+                None if state.attack_context.is_none() => false,
                 None => {
-                    return Err(EngineError::Unsupported(
-                        "fleetLeadershipBonus: a led fleet that is missing",
+                    return Err(EngineError::Invariant(
+                        "fleetLeadershipBonus: a led fleet that is missing during an attack",
                     ));
                 }
             };
@@ -3146,7 +3149,7 @@ impl<'a> Reader<'a> {
                                 .as_ref()
                                 .map(|aura| aura.amount)
                         })
-                        .ok_or(EngineError::Unsupported(
+                        .ok_or(EngineError::Invariant(
                             "sameSideFleetAura: a peer source without the aura",
                         ))?;
                     total += amount.0;

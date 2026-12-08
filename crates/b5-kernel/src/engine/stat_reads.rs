@@ -47,10 +47,9 @@ pub(crate) fn length(count: usize) -> f64 {
     count as f64
 }
 
-/// A missing definition that TypeScript dereferences with `!` throws a TypeError; the port does
-/// not model TypeError messages, so such a read has no structural answer.
+/// A missing definition that TypeScript dereferences with `!` throws a TypeError: malformed state.
 pub(crate) fn missing_definition() -> EngineError {
-    EngineError::Unsupported("stats: a card without a catalog definition")
+    EngineError::Invariant("stats: a card without a catalog definition")
 }
 
 // ts: ledFleetIds (action-lifetime.ts)

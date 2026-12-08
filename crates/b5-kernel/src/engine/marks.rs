@@ -202,7 +202,7 @@ impl<'a> Reader<'a> {
         let mut granted =
             temporary(card, mark, state.turn) + self.conditional_attached_mark_total(card, mark)?;
         // `card.id === seat.ambassadorInstanceId`, where a missing seat is a TypeError.
-        let ambassador = ambassador.ok_or(EngineError::Unsupported(
+        let ambassador = ambassador.ok_or(EngineError::Invariant(
             "rawCharacterMarkCount: a card whose controller has no seat",
         ))?;
         if ambassador {
