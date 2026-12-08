@@ -431,14 +431,14 @@ impl Engine {
         if let Some(grants) = self.state.granted_ability_actions.as_mut() {
             grants.retain(|grant| grant.turn > turn);
         }
-        guard(
-            self.state.operations.iter().any(|operation| {
-                operation.kind == OperationKind::PrintedAbility
-                    && operation.effect_turn == Some(turn)
-                    && !operation.reversed
-            }),
-            "expireEndOfTurn: reverseBenefit",
-        )?;
+        let printed: Vec<String> = self.state.operations.iter().filter(|operation| {
+            operation.kind == OperationKind::PrintedAbility
+                && operation.effect_turn == Some(turn)
+                && !operation.reversed
+        }).map(|operation| operation.id.clone()).collect();
+        for id in printed {
+            self.reverse_benefit(&id, false)?;
+        }
         for seat in &mut self.state.factions {
             if let Some(bans) = seat.build_influence_bans.as_mut() {
                 bans.retain(|ban| ban.turn.0 > turn_number);
