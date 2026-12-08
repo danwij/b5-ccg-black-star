@@ -985,7 +985,7 @@ impl Engine {
     }
 
     // ts: Engine.responsePrompt
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn response_prompt(
         &mut self,
         actor: &str,
@@ -1024,7 +1024,7 @@ impl Engine {
             let definition = self.def(self.instance(&id)?)?;
             let text = definition.printed_text.to_lowercase();
             let named = text.match_indices("babylon").any(|(at, word)| {
-                let rest = &text[at + word.len()..];
+                let rest = text.get(at + word.len()..).unwrap_or_default();
                 let trimmed = rest.trim_start();
                 trimmed.len() < rest.len() && trimmed.starts_with('4')
             });

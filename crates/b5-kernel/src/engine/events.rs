@@ -2502,10 +2502,10 @@ impl Engine {
         {
             return Ok(false);
         }
-        if let Some(policy) = behavior.entry_policy_event {
-            if !self.entry_policy_event_legal(actor, policy)? {
-                return Ok(false);
-            }
+        if let Some(policy) = behavior.entry_policy_event
+            && !self.entry_policy_event_legal(actor, policy)?
+        {
+            return Ok(false);
         }
         if behavior.faction_event == Some(FactionEventKind::AllCards) {
             for agenda in

@@ -2063,7 +2063,7 @@ impl Engine {
                 continue;
             }
             if op.op() == "entryPolicyEvent" {
-                let kind = serde_json::to_value(op).ok().and_then(|value| serde_json::from_value(value["kind"].clone()).ok())
+                let kind = serde_json::to_value(op).ok().and_then(|value| serde_json::from_value(value.get("kind")?.clone()).ok())
                     .ok_or(EngineError::Invariant("entryPolicyEvent: the kind"))?;
                 self.apply_entry_policy_event(actor, source_id, kind)?;
                 continue;
