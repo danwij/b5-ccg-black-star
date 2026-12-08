@@ -348,7 +348,7 @@ impl Engine {
     }
 
     /// `this.currentResolving() ?? this.state.conflicts.find((entry) => entry.status === "resolved")`
-    fn resolving_or_resolved(&self) -> EngineResult<Option<&ConflictState>> {
+    pub(super) fn resolving_or_resolved(&self) -> EngineResult<Option<&ConflictState>> {
         if let Some(conflict) = self.current_resolving()? {
             return Ok(Some(conflict));
         }

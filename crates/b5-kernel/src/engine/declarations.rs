@@ -2146,6 +2146,11 @@ impl Engine {
                     | "inspection-bottom"
                     | "sustain"
                     | "return-conflict-hand"
+                    | "discarded-conflict"
+                    | "casualty-reports-discard"
+                    | "well-publicized-media"
+                    | "purge-disloyal-discard"
+                    | "discard-target-group"
                     | "babylon4-offer"
                     | "babylon4-remove"
                     | "babylon4-add"
@@ -3032,6 +3037,26 @@ impl Engine {
             }
             Some("return-conflict-hand") => {
                 return self.finish_return_conflict_to_hand(actor, &option, pending);
+            }
+            Some("discarded-conflict") => {
+                return self.finish_discarded_conflict(&option, pending);
+            }
+            Some("casualty-reports-discard") => {
+                return self.finish_casualty_reports_discard(actor, &option, pending);
+            }
+            Some("well-publicized-media") => {
+                let conflict = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+                let amount = match pending.resume.get("amount") {
+                    None | Some(Value::Null) => 1.0,
+                    Some(value) => value.as_f64().unwrap_or(f64::NAN),
+                };
+                return self.finish_well_publicized(actor, &option, &conflict, amount, pending.kind == "well-publicized-media");
+            }
+            Some("purge-disloyal-discard") => {
+                return self.finish_purge_disloyal_discard(actor, &option);
+            }
+            Some("discard-target-group") => {
+                return self.finish_discard_target_controlled_group(&option, pending);
             }
             Some("sustain") => {
                 return self.finish_sustain(actor, pending, option_ids);

@@ -1083,9 +1083,6 @@ impl Engine {
                 return rejected("That supporting race is no longer eligible.");
             }
         }
-        if effect.ops.iter().any(|op| op.op() == "discardSupportingFleetLeadersOnePerSeat") {
-            self.casualty_report_singletons(self.conflict(conflict_id)?)?;
-        }
         let universal_ability = if effect.condition_aftermath.as_ref().map(text).transpose()?.as_deref()
             == Some("universal")
         {
