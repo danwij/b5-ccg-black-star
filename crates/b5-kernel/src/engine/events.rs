@@ -1740,6 +1740,14 @@ impl Engine {
         &self, actor: &str, control: crate::model::EventBehaviorConflictControl,
         conflict: &ConflictState,
     ) -> EngineResult<bool> {
+        if control == crate::model::EventBehaviorConflictControl::StrikeBack {
+            // ts: Engine.reactionStrikeTarget
+            return Ok(conflict.status == ConflictStateStatus::Initiated
+                && !conflict.face_down
+                && conflict.initiator_seat != actor
+                && conflict.initiated_turn == Some(self.state.turn)
+                && conflict.initiated_phase == Some(PhaseName::Action));
+        }
         if control == crate::model::EventBehaviorConflictControl::TargetedWarning {
             return Ok(conflict.status == ConflictStateStatus::Initiated && !conflict.face_down
                 && !self.warning_roles(actor, conflict)?.is_empty());
@@ -3140,10 +3148,16 @@ impl Engine {
             return Ok(false);
         }
         if behavior.hidden_pressures.unwrap_or(false) {
-            if self.targets_for(actor, "character")?.is_empty() {
+            let mut redirectable = false;
+            for target in self.targets_for(actor, "character")? {
+                if !self.hidden_pressure_options(actor, target)?.is_empty() {
+                    redirectable = true;
+                    break;
+                }
+            }
+            if !redirectable {
                 return Ok(false);
             }
-            return unsupported("hiddenPressureOptions");
         }
         if behavior.require_free_trade.unwrap_or(false) && !self.has_free_trade(actor)? {
             return Ok(false);
@@ -3249,7 +3263,8 @@ impl Engine {
                 | crate::model::EventBehaviorConflictControl::RetargetFaction
                 | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
                 | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-                | crate::model::EventBehaviorConflictControl::TargetedWarning))
+                | crate::model::EventBehaviorConflictControl::TargetedWarning
+                | crate::model::EventBehaviorConflictControl::StrikeBack))
             {
                 return unsupported("conflictControlTargetLegal");
             }

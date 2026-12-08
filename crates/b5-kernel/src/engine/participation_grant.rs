@@ -8,7 +8,7 @@ use super::{
 };
 use crate::model::{
     CardInstance, CardInstanceDirectedEventPlan, CardInstanceDirectedEventPlanChoice, CardType, ConflictState,
-    ConflictStateStatus, IdGeneration, JsNumber, PendingChoice, SupportOrOppose, ZoneName,
+    CommitmentRole, ConflictStateStatus, IdGeneration, JsNumber, PendingChoice, SupportOrOppose, ZoneName,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -311,7 +311,9 @@ impl Engine {
         }) {
             return Err(EngineError::Rejected("That event changed.".to_owned()));
         }
-        guard(resume.get("mode").and_then(Value::as_str) != Some("call-for-help"), "finishDirectedParticipation: hidden-pressures")?;
+        if resume.get("mode").and_then(Value::as_str) != Some("call-for-help") {
+            return self.finish_hidden_pressure_choice(actor, &source_id, resume, option);
+        }
         let target = match resume.get("targetId") {
             Some(Value::String(id)) => id.clone(),
             Some(other) => other.to_string(),
@@ -453,5 +455,273 @@ impl Engine {
         } else {
             self.after_action(actor, true)
         }
+    }
+}
+
+impl Engine {
+    // ts: Engine.peakAbility
+    fn peak_ability(&self, card: &CardInstance) -> EngineResult<f64> {
+        let definition = self.def(card)?;
+        let mut peak: f64 = 0.0;
+        for ability in [
+            crate::model::AbilityName::Diplomacy,
+            crate::model::AbilityName::Intrigue,
+            crate::model::AbilityName::Psi,
+            crate::model::AbilityName::Leadership,
+            crate::model::AbilityName::Military,
+        ] {
+            peak = peak.max(self.reader().current_ability(card, &definition, ability)?);
+        }
+        Ok(peak)
+    }
+
+    // ts: Engine.hiddenPressureOptions
+    pub(crate) fn hidden_pressure_options(
+        &self,
+        actor: &str,
+        target: &CardInstance,
+    ) -> EngineResult<Vec<(String, String)>> {
+        let mut options = Vec::new();
+        if !self.in_play(target)
+            || target.zone != ZoneName::Support
+            || self.def(target)?.primary_type != CardType::Character
+            || !target.rotated
+        {
+            return Ok(options);
+        }
+        let conflicts: Vec<&ConflictState> = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == target.id
+                            && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                            && entry.entry_generation.is_none_or(|g| g == target.entry_generation)
+                            && super::helpers::action_active(&self.state, entry.card_action_id.as_deref())
+                    })
+            })
+            .collect();
+        let target_peak = self.peak_ability(target)?;
+        let turn = self.state.turn;
+        let target_name = self.def(target)?.name.clone();
+        for rotator in controlled(&self.state.instances, actor) {
+            if !self.in_play(rotator)
+                || self.def(rotator)?.primary_type != CardType::Character
+                || rotator.rotated
+                || rotator.neutralized
+                || rotator.neutralized_at_turn == Some(turn)
+                || !self.can_rotate_card(rotator, actor, super::sponsor_sources::RotationPurpose::Cost)?
+                || self.peak_ability(rotator)? <= target_peak
+            {
+                continue;
+            }
+            let rotator_name = self.def(rotator)?.name.clone();
+            for conflict in &conflicts {
+                for role in ["support", "oppose"] {
+                    if role == "oppose" && conflict.multi_side {
+                        continue;
+                    }
+                    options.push((
+                        format!("flip:{}:{}:{role}", rotator.id, conflict.id),
+                        format!(
+                            "Rotate {rotator_name}: {target_name} {role}s {}",
+                            self.conflict_title(conflict, actor)?
+                        ),
+                    ));
+                }
+            }
+        }
+        Ok(options)
+    }
+
+    /// The `flip:` option id a stored Hidden Pressures choice names.
+    fn hidden_pressure_id(choice: &CardInstanceDirectedEventPlanChoice, rotator: &CardInstance) -> String {
+        format!(
+            "flip:{}:{}:{}",
+            rotator.id,
+            choice.conflict_id.as_deref().unwrap_or("undefined"),
+            match choice.role {
+                Some(SupportOrOppose::Support) => "support",
+                Some(SupportOrOppose::Oppose) => "oppose",
+                None => "undefined",
+            }
+        )
+    }
+
+    // ts: Engine.finishPlay, the Hidden Pressures prompt and its monitoredPreflightEvent check
+    /// True when the redirection prompt is now pending.
+    pub(crate) fn prepare_hidden_pressures(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        target_id: Option<&str>,
+    ) -> EngineResult<bool> {
+        let refused = || EngineError::Rejected("That redirection is no longer legal.".to_owned());
+        let card = self.instance(card_id)?;
+        let generation = card.entry_generation;
+        if self.context.directed_completion.is_none()
+            && let Some(plan) = card.directed_event_plan.as_ref()
+            && plan.generation == generation
+            && plan.target_id.as_deref() == target_id
+        {
+            self.context.directed_completion = Some(plan.choice.clone());
+        }
+        let target = target_id.and_then(|id| self.state.instances.get(id));
+        let Some(choice) = self.context.directed_completion.clone() else {
+            let options = match target {
+                Some(target) => self.hidden_pressure_options(actor, target)?,
+                None => Vec::new(),
+            };
+            let Some(target) = target.filter(|_| !options.is_empty()) else {
+                return Err(EngineError::Rejected(
+                    "That character's participation can no longer be redirected.".to_owned(),
+                ));
+            };
+            let options: Vec<Value> =
+                options.into_iter().map(|(id, label)| json!({"id": id, "label": label})).collect();
+            let resume = literal(json!({
+                "flow": "directed-participation", "mode": "hidden-pressures", "instanceId": card_id,
+                "targetId": target.id, "sourceGeneration": generation, "targetGeneration": target.entry_generation,
+            }))?;
+            let choice = self.choice(json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Rotate a character with a higher ability and choose how the target participates.",
+                "publicPrompt": format!("{} is redirecting participation.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        };
+        let rotator = choice.rotator_id.as_deref().and_then(|id| self.state.instances.get(id));
+        let (Some(target), Some(rotator)) = (target, rotator) else {
+            return Err(refused());
+        };
+        if Some(rotator.entry_generation) != choice.rotator_generation {
+            return Err(refused());
+        }
+        let id = Self::hidden_pressure_id(&choice, rotator);
+        if !self.hidden_pressure_options(actor, target)?.iter().any(|(option, _)| *option == id) {
+            return Err(refused());
+        }
+        if choice.role == Some(SupportOrOppose::Oppose)
+            && let Some(conflict) = choice.conflict_id.as_deref()
+            && self.state.conflicts.iter().any(|c| c.id == conflict)
+        {
+            self.monitored_opposition(actor, conflict, crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
+        }
+        self.instance_mut(card_id)?.directed_event_plan = Some(Box::new(CardInstanceDirectedEventPlan {
+            generation, target_id: target_id.map(str::to_owned), choice,
+        }));
+        Ok(false)
+    }
+
+    // ts: Engine.finishDirectedParticipation, the hidden-pressures mode
+    fn finish_hidden_pressure_choice(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        resume: &crate::model::JsRecord<Value>,
+        option: &str,
+    ) -> EngineResult<()> {
+        let refused = || EngineError::Rejected("That redirection is no longer legal.".to_owned());
+        let target_key = match resume.get("targetId") {
+            Some(Value::String(id)) => id.clone(),
+            Some(other) => other.to_string(),
+            None => "undefined".to_owned(),
+        };
+        let parts: Vec<&str> = option.split(':').collect();
+        let target = self.state.instances.get(&target_key).ok_or_else(refused)?;
+        let rotator = self.state.instances.get(parts.get(1).copied().unwrap_or_default());
+        let role = match parts.get(3) {
+            Some(&"support") => SupportOrOppose::Support,
+            Some(&"oppose") => SupportOrOppose::Oppose,
+            _ => return Err(refused()),
+        };
+        let Some(rotator) = rotator else {
+            return Err(refused());
+        };
+        if Some(target.entry_generation) != resume.get("targetGeneration").and_then(Value::as_i64)
+            || parts.first() != Some(&"flip")
+            || !self.hidden_pressure_options(actor, target)?.iter().any(|(id, _)| id == option)
+        {
+            return Err(refused());
+        }
+        let target_id = target.id.clone();
+        self.context.directed_completion = Some(CardInstanceDirectedEventPlanChoice {
+            decline: None,
+            character_id: None,
+            generation: None,
+            conflict_id: parts.get(2).map(|id| (*id).to_owned()),
+            role: Some(role),
+            rotator_id: Some(rotator.id.clone()),
+            rotator_generation: Some(rotator.entry_generation),
+        });
+        self.finish_play(actor, source_id, Some(&target_id))
+    }
+
+    // ts: Engine.applyHiddenPressure
+    pub(crate) fn apply_hidden_pressure(&mut self, actor: &str, target_id: &str) -> EngineResult<()> {
+        let refused = || EngineError::Rejected("That redirection is no longer legal.".to_owned());
+        let choice = self.context.directed_completion.clone().ok_or_else(refused)?;
+        let target = self.instance(target_id)?;
+        let role = choice.role.ok_or_else(refused)?;
+        let rotator = choice.rotator_id.as_deref().and_then(|id| self.state.instances.get(id)).ok_or_else(refused)?;
+        let conflict = self
+            .state
+            .conflicts
+            .iter()
+            .find(|c| choice.conflict_id.as_deref() == Some(c.id.as_str()))
+            .ok_or_else(refused)?;
+        let id = Self::hidden_pressure_id(&choice, rotator);
+        if Some(rotator.entry_generation) != choice.rotator_generation
+            || !self.hidden_pressure_options(actor, target)?.iter().any(|(option, _)| *option == id)
+        {
+            return Err(refused());
+        }
+        let (rotator_id, conflict_id) = (rotator.id.clone(), conflict.id.clone());
+        let (target_generation, target_seat) = (target.entry_generation, target.controller_seat.clone());
+        if role == SupportOrOppose::Oppose {
+            self.monitored_opposition(actor, &conflict_id, crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
+        }
+        self.rotate_card(&rotator_id, actor, |engine, card| {
+            engine.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Effect)
+        })?;
+        let change = format!("directed-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let responsible = self.monitored_responsible_actor(actor, None);
+        let conflict = self.conflict_mut(&conflict_id)?;
+        let initiator = conflict.initiator_seat.clone();
+        let entry = conflict
+            .commitments
+            .iter_mut()
+            .find(|entry| {
+                entry.instance_id == target_id
+                    && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                    && entry.entry_generation.is_none_or(|g| g == target_generation)
+            })
+            .ok_or_else(|| EngineError::Rejected("That character is no longer participating.".to_owned()))?;
+        let saved = serde_json::to_value(&*entry)
+            .map_err(|error| EngineError::Unrepresentable(format!("a redirected commitment: {error}")))?;
+        entry.participation_change_id = Some(change.clone());
+        entry.role = if role == SupportOrOppose::Support { CommitmentRole::Support } else { CommitmentRole::Oppose };
+        entry.monitored_cause = Some(crate::model::CommitmentMonitoredCause {
+            actor: responsible,
+            origin: crate::model::VoluntaryOrMandatoryOrReversal::Voluntary,
+        });
+        entry.side_seat = if role == SupportOrOppose::Support { initiator } else { target_seat };
+        let rotator = self.instance(&rotator_id)?;
+        let turn = self.state.turn;
+        self.record_benefit(json!({
+            "kind": "forcedRotation", "seatId": rotator.controller_seat, "amount": 1,
+            "targetInstanceId": rotator.id, "targetEntryGeneration": rotator.entry_generation,
+            "effectSequence": rotator.rotation_sequence, "effectTurn": turn,
+        }))?;
+        self.record_benefit(json!({
+            "kind": "participationWithdrawal", "seatId": actor, "amount": 0, "addedParticipationId": change,
+            "targetInstanceId": target_id, "targetEntryGeneration": target_generation, "effectTurn": turn,
+            "withdrawnCommitments": [{"conflictId": conflict_id, "entry": saved}],
+        }))
     }
 }

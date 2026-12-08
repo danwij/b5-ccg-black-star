@@ -581,7 +581,8 @@ impl Engine {
                 | crate::model::EventBehaviorConflictControl::RetargetFaction
                 | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
                 | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-                | crate::model::EventBehaviorConflictControl::TargetedWarning)) = event.conflict_control
+                | crate::model::EventBehaviorConflictControl::TargetedWarning
+                | crate::model::EventBehaviorConflictControl::StrikeBack)) = event.conflict_control
             {
                 if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
                     continue;
@@ -1254,7 +1255,8 @@ impl Engine {
             | crate::model::EventBehaviorConflictControl::RetargetFaction
             | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
             | crate::model::EventBehaviorConflictControl::PsiDiplomacy
-            | crate::model::EventBehaviorConflictControl::TargetedWarning)) = event.conflict_control
+            | crate::model::EventBehaviorConflictControl::TargetedWarning
+            | crate::model::EventBehaviorConflictControl::StrikeBack)) = event.conflict_control
         {
             let Some(conflict) = target_id.and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id))
             else { return rejected("That conflict changed."); };
@@ -2590,7 +2592,9 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(set(event.hidden_pressures), "hiddenPressureOptions")?;
+        if set(event.hidden_pressures) && self.hidden_pressure_options(actor, target)?.is_empty() {
+            return Ok(false);
+        }
         if !self.event_tension_target_legal(actor, event, &target.controller_seat)? {
             return Ok(false);
         }
@@ -3658,7 +3662,9 @@ impl Engine {
         } else {
             None
         };
-        guard(set(event.hidden_pressures), "finishPlay: Hidden Pressures")?;
+        if set(event.hidden_pressures) && self.prepare_hidden_pressures(actor, card_id, target_id)? {
+            return Ok(());
+        }
         if set(event.call_for_help) && self.prepare_call_for_help(actor, card_id, target_id)? {
             return Ok(());
         }
@@ -3959,6 +3965,14 @@ impl Engine {
             let joins = set(event.call_for_help)
                 && self.context.directed_completion.as_ref().is_some_and(|choice| choice.decline != Some(true));
             if joins { self.apply_directed_join(actor, card_id) } else { Ok(()) }
+        })
+        .and_then(|()| {
+            if set(event.hidden_pressures) && self.context.directed_completion.is_some() {
+                let target = target_id.ok_or(EngineError::Invariant("Hidden Pressures: the target"))?;
+                self.apply_hidden_pressure(actor, target)
+            } else {
+                Ok(())
+            }
         });
         self.context.recording_event_effects = false;
         self.context.committed_search_event = prior_search_event;
