@@ -2439,6 +2439,7 @@ impl Engine {
                             || kind == "foreignCharacterAction"
                             || kind == "shadowAssaultWinChoice"
                             || kind == "discardHalfTargetHand"
+                            || kind == "moveEnhancement"
                             || kind == "grantOtherConflictParticipantsCannotBeAttacked"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
@@ -4063,6 +4064,7 @@ impl Engine {
                 self.apply_reduce_all_from_selected_psi(actor, source_id, targets)
             }
             "gestalt" => self.apply_gestalt(actor, source_id, targets),
+            "moveEnhancement" => self.prompt_move_enhancement(actor, source_id, targets),
             "searchDeck" => {
                 let count = op
                     .get("count")

@@ -4808,4 +4808,96 @@ impl Engine {
         self.instance_mut(source_id)?.selected_participation = None;
         Ok(())
     }
+
+    // ts: Engine.applyOps, the moveEnhancement op
+    pub(crate) fn prompt_move_enhancement(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let moved = targets.first().and_then(|id| self.state.instances.get(id)).cloned();
+        let hosts = match &moved {
+            Some(moved) => self.enhancement_move_hosts(actor, moved)?,
+            None => Vec::new(),
+        };
+        let Some(moved) = moved.filter(|_| !hosts.is_empty()) else {
+            return Err(EngineError::Rejected("Choose an attached enhancement with a valid new host.".to_owned()));
+        };
+        let old = self.instance(moved.attached_to.as_deref().unwrap_or_default())?;
+        let (old_id, old_generation) = (old.id.clone(), old.entry_generation);
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        for id in &hosts {
+            let host = self.instance(id)?;
+            options.push(json!({"id": host.id, "label": self.def(host)?.name}));
+            entries.insert(host.id.clone(), json!(host.entry_generation));
+        }
+        let resume = json!({
+            "flow": "move-enhancement", "sourceId": source_id, "movedId": moved.id,
+            "generation": moved.entry_generation, "oldHostId": old_id, "oldHostGeneration": old_generation,
+            "hosts": entries, "turn": self.state.turn,
+        });
+        let choice = self.choice(
+            json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "target", "optional": false,
+                "visibility": "public", "prompt": "Choose the enhancement's new host.",
+                "publicPrompt": format!("{} is moving an enhancement.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            super::helpers::literal(resume)?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the move-enhancement answer
+    pub(crate) fn answer_move_enhancement(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let data = &pending.resume;
+        let id = |key: &str| match data.get(key) {
+            Some(Value::String(text)) => text.clone(),
+            Some(other) => other.to_string(),
+            None => "undefined".to_owned(),
+        };
+        let (source_id, moved_id, old_id) = (id("sourceId"), id("movedId"), id("oldHostId"));
+        let changed = || EngineError::Rejected("That attachment move changed.".to_owned());
+        let (Some(_), Some(moved), Some(old), Some(host)) = (
+            self.state.instances.get(&source_id),
+            self.state.instances.get(&moved_id),
+            self.state.instances.get(&old_id),
+            self.state.instances.get(option),
+        ) else {
+            return Err(changed());
+        };
+        if data.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || data.get("generation").and_then(Value::as_i64) != Some(moved.entry_generation)
+            || data.get("oldHostGeneration").and_then(Value::as_i64) != Some(old.entry_generation)
+            || moved.attached_to.as_deref() != Some(old.id.as_str())
+            || data.get("hosts").and_then(|h| h.get(&host.id)).and_then(Value::as_i64) != Some(host.entry_generation)
+            || !self.enhancement_move_hosts(actor, moved)?.contains(&host.id)
+        {
+            return Err(changed());
+        }
+        let (old_generation, host_id) = (old.entry_generation, host.id.clone());
+        self.record_intervention(&source_id, |engine| {
+            engine.attach_with_mark_gain(&moved_id, &host_id)?;
+            let moved = engine.instance(&moved_id)?;
+            let host = engine.instance(&host_id)?;
+            let benefit = json!({
+                "kind": "attachmentMove", "seatId": actor, "amount": 1,
+                "targetInstanceId": moved.id, "targetEntryGeneration": moved.entry_generation,
+                "attachmentMove": {"from": old_id, "fromGeneration": old_generation,
+                    "to": host.id, "toGeneration": host.entry_generation},
+            });
+            engine.record_benefit(benefit)?;
+            engine.reconcile_attached_mark_purges()?;
+            engine.check_neutralization(&old_id)?;
+            engine.check_neutralization(&host_id)
+        })
+    }
 }

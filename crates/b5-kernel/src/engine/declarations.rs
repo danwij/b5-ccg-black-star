@@ -2181,6 +2181,7 @@ impl Engine {
                     | "influence-loss-response"
                     | "condition-choice"
                     | "kemmer-location"
+                    | "move-enhancement"
                     | "attachment-action"
                     | "united-fleet"
                     | "participation-ability"
@@ -2461,6 +2462,9 @@ impl Engine {
         }
         if flow == Some("conflict-declaration-tension") {
             return self.finish_verdict_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("move-enhancement") {
+            return self.answer_move_enhancement(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("kemmer-location") {
             return self.answer_kemmer_location(actor, pending, option_ids.first().map_or("", String::as_str));
