@@ -1129,11 +1129,12 @@ impl Engine {
         });
         let sides = seat_record(sides)?;
         let support = safe_integer(support, "conflict support")?;
-        let opposition = safe_integer(self.intrigue_policy_opposition(conflict), "conflict opposition")?;
+        let opposition = self.intrigue_policy_opposition(conflict) + self.unrest_opposition(conflict)?
+            + self.universal_policeman_opposition(conflict)?;
+        let opposition = safe_integer(opposition, "conflict opposition")?;
         let conflict = self.conflict_mut(id)?;
         conflict.sides = sides;
         conflict.support = support;
-        // The general scope guard still rejects unrest and Universal Policeman.
         conflict.opposition = opposition;
         conflict.won = Some(won);
         conflict.contested = Some(contested_sides > 1);
@@ -2202,8 +2203,7 @@ impl Engine {
             return Ok(true);
         }
         self.capture_timing_offers(id)?;
-        self.post_score_outcome_guards(id)?;
-        Ok(false)
+        self.post_score_outcome_guards(id)
     }
 
     // ts: Engine.continueResolvedConflict
@@ -2218,24 +2218,32 @@ impl Engine {
         if !truthy(self.conflict(id)?.contingency_responses_done) {
             let card = self.conflict(id)?.card_instance_id.clone();
             let mut opens = false;
+            let conflict = self.conflict(id)?;
             for source in self.state.instances.values() {
                 if !source.face_down || !self.in_play(source) {
                     continue;
                 }
-                let behavior = self.behavior(source)?;
-                let fate = behavior.as_ref().is_some_and(|b| b.id == "contingency.fate-favors");
-                let reacts = behavior.as_ref().and_then(|b| b.contingency.as_ref()).is_some_and(|c| {
-                    c.trigger == crate::model::ContingencyTrigger::HostConflictResolved
-                        && c.resolution_reaction.is_some()
-                });
-                let dire = behavior.as_ref().and_then(|b| b.contingency.as_ref()).is_some_and(|rule| {
-                    rule.trigger == crate::model::ContingencyTrigger::HostConflictResolved
-                        && rule.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences)
-                });
-                let attached = card.is_some() && source.attached_to == card;
-                guard(!dire && (reacts || (attached && !fate)), "openResponses: hostConflictResolved")?;
-                opens |= attached && (fate || dire)
-                    || dire && self.dire_consequences_eligible(source, self.conflict(id)?)?;
+                if card.is_some() && source.attached_to == card {
+                    opens = true;
+                    break;
+                }
+                let Some(rule) = self.behavior(source)?.and_then(|b| b.contingency.clone()) else {
+                    continue;
+                };
+                if rule.trigger != crate::model::ContingencyTrigger::HostConflictResolved {
+                    continue;
+                }
+                match rule.resolution_reaction {
+                    Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences) => {
+                        opens |= self.dire_consequences_eligible(source, conflict)?;
+                    }
+                    // Every other reaction needs an initiated conflict (`resolutionReactionEligible`).
+                    Some(_) => guard(
+                        conflict.status == ConflictStateStatus::Initiated,
+                        "resolutionReactionEligible: a hostConflictResolved reaction in an initiated conflict",
+                    )?,
+                    None => {}
+                }
             }
             self.conflict_mut(id)?.contingency_responses_done = Some(true);
             if opens {
@@ -2358,13 +2366,6 @@ impl Engine {
             return Ok(true);
         }
         let conflict = self.conflict(id)?;
-        guard(
-            !truthy(conflict.civic_reward_done)
-                && !blanked
-                && self.printed_conflict_is(id, |c| c.civic_outcome.is_some_and(|kind| !matches!(kind,
-                    crate::model::ConflictBehaviorCivicOutcome::Agitation | crate::model::ConflictBehaviorCivicOutcome::Euphrates)))?,
-            "applyCivicOutcome",
-        )?;
         if won && !blanked && !truthy(conflict.settlement_done)
             && conflict.status == ConflictStateStatus::Resolved
             && self.printed_conflict_is(id, |rule| rule.settlement.is_some())?
@@ -2934,7 +2935,7 @@ impl Engine {
     }
 
     /// The prompts and marks between `promptTimingResolution` and the contingency responses.
-    fn post_score_outcome_guards(&mut self, id: &str) -> EngineResult<()> {
+    fn post_score_outcome_guards(&mut self, id: &str) -> EngineResult<bool> {
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
@@ -2967,19 +2968,11 @@ impl Engine {
                 "recordOngoingMasterWin",
             )?;
         }
-        guard(
-            won && !blanked
-                && !truthy(conflict.targeted_reward_done)
-                && self.printed_conflict_is(id, |c| c.targeted_resolution.is_some())?,
-            "promptTargetedResolution",
-        )?;
-        if !blanked && !truthy(conflict.ranked_resolution_done)
-            && self.printed_conflict_is(id, |rule| rule.ranked_resolution.is_some())?
-        {
-            guard(!self.printed_conflict_is(id, |rule| {
-                rule.ranked_resolution == Some(ConflictBehaviorRankedResolution::Campaign)
-            })?, "beginRankedResolution")?;
-            self.settle_campaign_rank(id)?;
+        if self.prompt_targeted_resolution(id)? {
+            return Ok(true);
+        }
+        if self.begin_ranked_resolution(id)? {
+            return Ok(true);
         }
         let conflict = self.conflict(id)?;
         if !truthy(conflict.complete_support_finished)
@@ -3010,7 +3003,7 @@ impl Engine {
             };
             let eligible = won && conflict.support as f64 - opposed as f64 >= 5.0;
             if self.offer_blackmail_verdict(id, &source, eligible)? {
-                return Ok(());
+                return Ok(false);
             }
         }
         let conflict = self.conflict(id)?;
@@ -3050,7 +3043,7 @@ impl Engine {
             }
         }
         let _ = blanked;
-        Ok(())
+        Ok(false)
     }
 
     // ts: Engine.promptParticipantTensions
@@ -3641,43 +3634,6 @@ impl Engine {
     }
 
     // ts: Engine.promptHomeworldBonus
-    // ts: Engine.beginRankedResolution and Engine.addCampaignAllowance
-    fn settle_campaign_rank(&mut self, id: &str) -> EngineResult<()> {
-        let conflict = self.conflict(id)?;
-        if conflict.status == ConflictStateStatus::Canceled {
-            return Ok(());
-        }
-        let source_exists = conflict.card_instance_id.as_deref()
-            .is_some_and(|source| self.state.instances.contains_key(source));
-        let mut ranked = active_factions(&self.state).map(|seat| {
-            let amount = conflict.sides.get(&seat.seat_id).copied().unwrap_or_default();
-            (seat.seat_id.clone(), amount)
-        }).collect::<Vec<_>>();
-        ranked.sort_by_key(|row| std::cmp::Reverse(row.1));
-        self.conflict_mut(id)?.ranked_resolution_done = Some(true);
-        if source_exists && let Some((winner, high)) = ranked.first() {
-            let second = ranked.get(1).map_or(0, |(_, amount)| *amount).max(0);
-            if *high > second {
-                let amount = high - second;
-                let grant_id = format!("campaign-{}", self.state.next_serial);
-                self.state.next_serial += 1;
-                let grant = literal(json!({
-                    "id": grant_id, "turn": self.state.turn + 1, "amount": amount,
-                    "purpose": "character-sponsor", "countsForInitiative": false,
-                }))?;
-                let index = self.seat_index(winner)?;
-                self.state.factions.get_mut(index)
-                    .ok_or(EngineError::Invariant("Campaign winner is missing"))?
-                    .scheduled_influence.get_or_insert_default().push(grant);
-                self.with_conflict_benefit(id, |engine| engine.record_benefit(json!({
-                    "kind": "scheduledInfluence", "seatId": winner,
-                    "amount": amount, "ruleEffectId": grant_id,
-                })))?;
-            }
-        }
-        Ok(())
-    }
-
     fn homeworld_bonus_offers(&mut self, id: &str) -> EngineResult<bool> {
         let conflict = self.conflict(id)?;
         if conflict.status != ConflictStateStatus::Resolved

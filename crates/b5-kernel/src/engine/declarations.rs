@@ -664,25 +664,109 @@ impl Engine {
     }
 
     // ts: Engine.recurringPrepare
-    fn recurring_prepare(&self) -> EngineResult<()> {
+    fn recurring_prepare(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
-        // The plague delay writes only while a no-conflicts rule is active.
-        let delayed = self.state.instances.values().any(|card| {
-            card.plague_return.as_ref().is_some_and(|plague| {
-                plague.turn == turn && !crate::model::js::truthy_str(plague.used_conflict_id.as_deref())
-            })
-        });
-        if delayed && self.no_conflicts_rule() {
-            return unsupported("recurringPrepare: plague delay");
+        let blocked = self.no_conflicts_rule();
+        for card in self.state.instances.values_mut() {
+            let Some(plague) = card.plague_return.as_mut() else { continue };
+            let delayed = card.effect_counters.as_ref()
+                .and_then(|counters| counters.get("plague-delay-turn").copied()).unwrap_or(-1);
+            if plague.turn == turn && !crate::model::js::truthy_str(plague.used_conflict_id.as_deref())
+                && blocked && delayed != turn
+            {
+                plague.turn = turn + 1;
+                card.effect_counters.get_or_insert_default().insert("plague-delay-turn".to_owned(), turn)?;
+            }
         }
-        if self
-            .state
-            .recurring_conflicts
-            .iter()
-            .flatten()
-            .any(|record| record.done != Some(true) && record.due_turn <= turn)
-        {
-            return unsupported("recurringPrepare");
+        let count = self.state.recurring_conflicts.as_ref().map_or(0, Vec::len);
+        for index in 0..count {
+            let record = super::helpers::at(self.state.recurring_conflicts.as_deref().unwrap_or_default(), index, "recurring conflicts")?.clone();
+            if record.done == Some(true) || record.due_turn > turn {
+                continue;
+            }
+            let done = |engine: &mut Self| -> EngineResult<()> {
+                if let Some(entry) = engine.state.recurring_conflicts.as_mut().and_then(|list| list.get_mut(index)) {
+                    entry.done = Some(true);
+                }
+                Ok(())
+            };
+            if self.no_conflicts_rule() {
+                if let Some(entry) = self.state.recurring_conflicts.as_mut().and_then(|list| list.get_mut(index)) {
+                    entry.due_turn = turn + 1;
+                }
+                continue;
+            }
+            let thirdspace = record.kind == crate::model::RecurringConflictsKind::Thirdspace;
+            let source = record.source_id.as_deref().and_then(|id| self.state.instances.get(id))
+                .filter(|source| self.in_play(source) && Some(source.entry_generation) == record.generation)
+                .map(|source| source.id.clone());
+            let Some(source) = source.filter(|_| thirdspace || active_factions(&self.state).any(|seat| seat.seat_id == record.actor)) else {
+                done(self)?;
+                continue;
+            };
+            let location_kind = match record.kind {
+                crate::model::RecurringConflictsKind::Cloud => Some(crate::model::ConflictStateRecurringKind::Cloud),
+                crate::model::RecurringConflictsKind::Killer => Some(crate::model::ConflictStateRecurringKind::Killer),
+                crate::model::RecurringConflictsKind::Thirdspace => None,
+            };
+            let mut targets = Vec::new();
+            if let Some(kind) = location_kind {
+                let need = super::content::get_behavior(Some(&record.behavior_id))?
+                    .and_then(|behavior| behavior.conflict.as_ref().and_then(|rule| rule.require_faction_marks.clone()));
+                let met = match need.as_ref() {
+                    Some(need) if self.state.shadow_war => self.entry_mark_requirement_met(&record.actor, need, None)?,
+                    _ => false,
+                };
+                if met {
+                    targets = self.recurring_location_targets_with(&record.actor, kind, true)?;
+                }
+                if targets.is_empty() {
+                    done(self)?;
+                    self.remove_instance(&source, ZoneName::Discard)?;
+                    continue;
+                }
+            }
+            let target = if targets.len() > 1 {
+                let mut options = Vec::new();
+                let mut listed = Vec::new();
+                for id in &targets {
+                    let card = self.instance(id)?;
+                    options.push(serde_json::json!({
+                        "id": id, "label": format!("{}: {}", self.name(&card.controller_seat), self.def(card)?.name),
+                    }));
+                    listed.push(serde_json::json!([id, card.entry_generation]));
+                }
+                let parts = vec![serde_json::json!(record.id), serde_json::json!(turn), Value::Array(listed)];
+                let Some(id) = self.continuity_rule_decision(&record.actor, &source, "recurring-location", parts, options, false)? else {
+                    return Ok(());
+                };
+                if !targets.contains(&id) {
+                    return Err(EngineError::Rejected("The recurring location changed.".to_owned()));
+                }
+                Some(id)
+            } else {
+                targets.first().cloned()
+            };
+            done(self)?;
+            let partial = super::helpers::literal(serde_json::json!({
+                "origin": "card", "initiatorSeat": record.actor, "type": record.r#type, "cardInstanceId": source,
+                "behaviorId": record.behavior_id, "faceDown": false, "status": "initiated", "resolveFirst": false,
+                "rewardMargin": null, "multiSide": false, "war": false, "automaticOpposition": 0,
+                "initiationTextCostPaid": true, "additionalDeclaration": true, "agendaRoundSeparateReveal": false,
+            }))?;
+            let conflict = self.add_conflict(&partial)?;
+            let location = match target.as_deref() {
+                Some(id) => Some((id.to_owned(), self.instance(id)?.entry_generation)),
+                None => None,
+            };
+            let conflict = self.conflict_mut(&conflict)?;
+            conflict.recurring_independent = Some(true);
+            if let Some((id, generation)) = location {
+                conflict.target_location_id = Some(id);
+                conflict.target_location_generation = Some(generation);
+            }
+            let name = self.def(self.instance(&source)?)?.name.clone();
+            self.log("public", &format!("{name} reinitiates."), None)?;
         }
         Ok(())
     }
@@ -1737,6 +1821,12 @@ impl Engine {
         }
         if flow == Some("anti-psi") {
             return self.finish_anti_psi(actor, pending, first);
+        }
+        if flow == Some("targeted-resolution") {
+            return self.finish_targeted_resolution(actor, first, pending);
+        }
+        if flow == Some("ranked-conflict") {
+            return self.finish_ranked_resolution(actor, pending, first);
         }
         if flow == Some("leaders-roam") {
             return self.leaders_world_finish_roam(actor, pending, first);

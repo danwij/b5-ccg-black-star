@@ -2061,9 +2061,6 @@ impl Engine {
         } else {
             None
         };
-        if retrieval.after_targeted_conflict.is_some() {
-            return unsupported("finishResponseWindow: a retrieval follow-up");
-        }
         let id = retrieval.card_id;
         let picked = self.state.instances.get(&id).is_some_and(|card| {
             card.zone == ZoneName::Discard
@@ -2162,6 +2159,13 @@ impl Engine {
         }
         if let Some(duel) = retrieval.after_duel {
             return self.resume_after_duel(&duel.conflict_id);
+        }
+        if let Some(after) = retrieval.after_targeted_conflict
+            && self.state.conflicts.iter().any(|conflict| conflict.id == after.conflict_id)
+            && self.state.instances.contains_key(&after.source_id)
+        {
+            self.finish_trial_fire(&after.conflict_id, &after.source_id)?;
+            self.continue_resolved_conflict(&after.conflict_id)?;
         }
         if self.state.aftermath_recovery_queue.is_some() {
             return self.continue_aftermath_discard_recovery();

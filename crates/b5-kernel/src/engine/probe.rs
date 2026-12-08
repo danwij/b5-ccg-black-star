@@ -3265,14 +3265,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             if options.keys().any(|key| !["until", "asLocationCapture", "captureMethod", "conflict"].contains(&key.as_str())) {
                 return Err(arguments.error(2, "unknown transfer option"));
             }
-            if options.get("asLocationCapture") == Some(&Value::Bool(true)) {
-                return Err(EngineError::Unsupported("transferControl: a location capture").into());
-            }
-            // `opts.until ?? "permanent"`.
-            if options.get("until").is_some_and(|until| until != "permanent") {
-                return Err(EngineError::Unsupported("transferControl: an end-of-turn transfer").into());
-            }
-            mutate(engine, |copy| copy.transfer_ordinary_character(&card.id, recipient))
+            let capture = (options.get("asLocationCapture") == Some(&Value::Bool(true))).then(|| {
+                match options.get("captureMethod").and_then(Value::as_str) {
+                    Some("war") => crate::model::WarOrEffect::War,
+                    _ => crate::model::WarOrEffect::Effect,
+                }
+            });
+            let conflict = options.get("conflict")
+                .and_then(|conflict| conflict.as_str().or_else(|| conflict.get("id").and_then(Value::as_str)));
+            let transfer = super::control_transfer::ControlTransfer {
+                // `opts.until ?? "permanent"`.
+                until_end_of_turn: options.get("until").and_then(Value::as_str) == Some("endOfTurn"),
+                capture,
+                conflict,
+            };
+            mutate(engine, |copy| copy.transfer_control(&card.id, recipient, &transfer))
         }
         "councilVoteController" => {
             if args.len() != 1 {

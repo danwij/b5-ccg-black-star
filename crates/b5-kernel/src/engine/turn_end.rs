@@ -573,11 +573,14 @@ impl Engine {
             card.temporary_until_end_of_turn = false;
             card.face_down = false;
         }
+        if let Some(prior) = self.card_of(id)?.control_until_eot_prior_seat.clone() {
+            self.transfer_ordinary_character(id, &prior)?;
+            let card = self.card_of(id)?;
+            card.control_until_eot_prior_seat = None;
+            let name = self.def(self.instance(id)?)?.name.clone();
+            self.log("public", &format!("{name} returns to {}'s control.", self.name(&prior)), None)?;
+        }
         let card = self.card_of(id)?;
-        guard(
-            card.control_until_eot_prior_seat.is_some(),
-            "transferControl",
-        )?;
         if card.suppression_cleared_until_eot {
             card.suppression_cleared_until_eot = false;
             let card = self

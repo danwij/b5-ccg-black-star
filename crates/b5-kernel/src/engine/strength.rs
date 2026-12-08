@@ -52,7 +52,7 @@ fn elder_name(elder: ShadowOrVorlon) -> &'static str {
 }
 
 impl Engine {
-    fn resolution_psi_applies(
+    pub(super) fn resolution_psi_applies(
         &self,
         entry: &Commitment,
         conflict: &ConflictState,
@@ -149,13 +149,6 @@ impl Engine {
                 continue;
             };
             guard(
-                behavior
-                    .enhancement
-                    .as_ref()
-                    .is_some_and(|e| truthy(e.opposition_per_target_unrest)),
-                "unrestOpposition",
-            )?;
-            guard(
                 behavior.group.as_ref().is_some_and(|g| {
                     g.opposing_character_bonus_against_marked_supporter
                         .is_some()
@@ -214,19 +207,6 @@ impl Engine {
             if !self.in_play(card) {
                 continue;
             }
-            let Some(behavior) = self.behavior(card)? else {
-                continue;
-            };
-            guard(
-                !conflict.multi_side
-                    && card.zone == ZoneName::Agenda
-                    && !card.face_down
-                    && behavior
-                        .agenda
-                        .as_ref()
-                        .is_some_and(|a| truthy(a.foment_discord)),
-                "unrestOpposition: Foment Discord",
-            )?;
             guard(
                 self.ongoing_kind(card)? == Some(OngoingCardPolicy::Manifest),
                 "ongoingManifestSupport",
@@ -389,6 +369,27 @@ impl Engine {
         Ok(policies as f64 * (unrest - 1).max(0) as f64)
     }
 
+    // ts: Engine.unrestOpposition
+    pub(super) fn unrest_opposition(&self, conflict: &ConflictState) -> EngineResult<f64> {
+        let mut sources = 0.0;
+        let mut discord = false;
+        for source in self.state.instances.values() {
+            let Some(behavior) = self.behavior(source)? else { continue };
+            if self.in_play(source) && !self.host_text_blanked(source)?
+                && behavior.enhancement.as_ref().is_some_and(|e| truthy(e.opposition_per_target_unrest))
+                && self.faction_enhancement_targets(source)?.contains(&conflict.initiator_seat)
+            {
+                sources += 1.0;
+            }
+            discord |= source.zone == ZoneName::Agenda && !source.face_down && !self.host_text_blanked(source)?
+                && behavior.agenda.as_ref().is_some_and(|a| truthy(a.foment_discord));
+        }
+        if self.state.phase == PhaseName::Resolution && !conflict.multi_side && discord {
+            sources += 5.0;
+        }
+        Ok(sources * faction(&self.state, &conflict.initiator_seat)?.unrest as f64)
+    }
+
     // ts: Engine.seasonsOpposition
     fn seasons_opposition(&self, conflict: &ConflictState) -> EngineResult<f64> {
         if conflict.multi_side {
@@ -504,7 +505,7 @@ impl Engine {
             }
         }
         opposition += self.shadow_mark_opposition(conflict)?;
-        opposition += self.seasons_opposition(conflict)?;
+        opposition += self.unrest_opposition(conflict)? + self.seasons_opposition(conflict)?;
         if text_active && rule.is_some_and(|rule| rule.cosmic_outcome == Some(ConflictBehaviorCosmicOutcome::AttackBabylon)) {
             opposition += self.effective_babylon_influence()?.0;
         }
