@@ -1790,7 +1790,9 @@ impl Engine {
         }
         // ts: Engine.conditionalEffectActor, set for the whole of applyApplicableOps.
         let prior = self.context.conditional_effect_actor.replace(actor.to_owned());
+        let refs = self.context.damage_source_refs.take();
         let result = self.apply_ops_body(actor, source_id, ops, &accepted);
+        self.context.damage_source_refs = refs;
         self.context.conditional_effect_actor = prior;
         result
     }

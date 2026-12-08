@@ -336,9 +336,19 @@ impl Engine {
             self.state.removed_personalities.push(key);
         }
         self.release_mark_grants(id)?;
-        // `damageSourceId` is set only while attack damage resolves, which is not translated, so
-        // no fixed-fleet discard follows.
         let card = self.removal_card(id)?;
+        let mut fixed_actor = None;
+        if destination == ZoneName::Discard
+            && definition_type == CardType::Fleet
+            && self.in_play(card)
+            && let Some(source) = self.damage_source_id()
+        {
+            let source = self.state.instances.get(source);
+            let definition = source.and_then(|source| self.content.definition(&source.definition_id));
+            if self.definition_played_mark(definition, MarkName::Shadow)? {
+                fixed_actor = Some(card.controller_seat.clone());
+            }
+        }
         if destination == ZoneName::Discard
             && self.in_play(card)
             && !self.host_text_blanked(card)?
@@ -394,6 +404,9 @@ impl Engine {
             self.settle_seizing_discard(id)?;
         }
         self.move_zone(id, destination)?;
+        if let Some(actor) = fixed_actor {
+            self.fixed_fleet_discard(&actor)?;
+        }
         let card = self.removal_card_mut(id)?;
         card.attached_to = None;
         card.host_ability_selection = None;
@@ -443,6 +456,41 @@ impl Engine {
             && self.in_play(self.removal_card(&host)?)
         {
             self.check_neutralization(&host)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.damageSourceId
+    /// The single card behind the current damage, or else the source of the effect being applied.
+    fn damage_source_id(&self) -> Option<&str> {
+        match self.context.damage_source_refs.as_deref() {
+            Some([source]) => Some(&source.id),
+            Some(_) => None,
+            None => self.context.effect_application.as_ref().map(|scope| scope.source_id.as_str()),
+        }
+    }
+
+    // ts: Engine.fixedFleetDiscard
+    /// Fixed in Their Ways: once a turn, a fleet lost to a Shadow-marked card gives a Vorlon mark.
+    fn fixed_fleet_discard(&mut self, actor: &str) -> EngineResult<()> {
+        let turn = self.state.turn;
+        for id in self.instance_ids() {
+            let source = self.removal_card(&id)?;
+            if !self.in_play(source)
+                || source.face_down
+                || self.host_text_blanked(source)?
+                || !self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().and_then(|e| e.recovery_service)
+                        == Some(crate::model::EnhancementBehaviorRecoveryService::Fixed)
+                })
+                || !self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor)
+                || source.recovery_data.as_ref().is_some_and(|data| data.turn == Some(turn))
+            {
+                continue;
+            }
+            self.removal_card_mut(&id)?.recovery_data = Some(Box::new(literal(json!({"turn": turn}))?));
+            let op = literal(json!({"op": "addMark", "mark": "vorlon", "amount": 1}))?;
+            self.apply_ops(actor, &id, &[op], &[])?;
         }
         Ok(())
     }
