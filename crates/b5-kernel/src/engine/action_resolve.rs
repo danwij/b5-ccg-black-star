@@ -766,6 +766,11 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.babylon_transfer(actor, id);
         }
+        // TypeScript has no action branch for a conflict declaration: it falls through to the end.
+        if option.starts_with("declare:") {
+            self.action_answer_preamble(actor, option)?;
+            return Err(EngineError::Rejected("That action is not implemented.".to_owned()));
+        }
         for (prefix, whole, answer) in answers {
             if let Some(rest) = option.strip_prefix(prefix) {
                 self.action_answer_preamble(actor, option)?;
