@@ -316,20 +316,14 @@ impl Engine {
             return Ok(out);
         };
         let safe = self.public_development_quote_safe();
-        let id = behavior.id.as_str();
-        // Rules bugs 6 and 7: once this is ported, ten rows of matrix/rules-aftermath-conditions.json
-        // and four of matrix/rules-aftermath-lasting.json check the fixes.
-        guard(
-            safe && self.context.planning_actor.is_none() && selected.is_none()
-                && matches!(id, "aftermath.part-lead-1" | "aftermath.part-int-1" | "aftermath.part-dip-1"
-                    | "aftermath.part-psi-2" | "aftermath.part-assistant-dip-2"),
-            "an aftermath option preview: abilityAftermathPreview",
-        )?;
         if selected.is_none() {
             let change = behavior.aftermath.as_ref().is_some_and(|a| a.resolution_change.is_some());
             guard(safe && change, "resolutionAftermathPreview")?;
             if let Some(quote) = self.currency_aftermath_preview(actor, card, conflict)? {
                 out.insert("currencyAftermath".to_owned(), quote);
+            }
+            if let Some(quote) = self.ability_aftermath_preview(actor, card, conflict)? {
+                out.insert("abilityAftermath".to_owned(), quote);
             }
         }
         if let Some(quote) = self.elder_development_previews(actor, card, conflict, selected)? {
