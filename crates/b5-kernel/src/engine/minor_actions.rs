@@ -1063,7 +1063,7 @@ impl Engine {
             [] => rejected("There is no legal host for that contingency."),
             [only] => {
                 let only = only.id.clone();
-                self.finish_place_contingency(actor, instance_id, &only)
+                self.finish_place_contingency(actor, instance_id, &only, false)
             }
             _ => {
                 let mut options = Vec::new();
@@ -1121,15 +1121,17 @@ impl Engine {
                 return rejected("That contingency or host entry changed.");
             }
         }
-        self.finish_place_contingency(actor, &instance_id, option)
+        self.finish_place_contingency(actor, &instance_id, option, false)
     }
 
     // ts: Engine.finishPlaceContingency
+    /// An `immediate` placement belongs to another effect and is no action of its own.
     pub(crate) fn finish_place_contingency(
         &mut self,
         actor: &str,
         instance_id: &str,
         host_id: &str,
+        immediate: bool,
     ) -> EngineResult<()> {
         let card = self.must_control_hand(actor, instance_id)?;
         let behavior = self.behavior(card)?;
@@ -1219,21 +1221,15 @@ impl Engine {
             self.name(actor)
         );
         self.log("public", &summary, None)?;
+        if immediate {
+            return Ok(());
+        }
         self.note_chance(actor, true)?;
         self.after_action(actor, true)
     }
 
-    // ts: Engine.attachWithMarkGain, without a marks diversion
+    // ts: Engine.attachWithMarkGain
     pub(crate) fn attach_with_mark_gain(&mut self, source_id: &str, host_id: &str) -> EngineResult<()> {
-        // `unsungAttachedGain` and `unsungRoute` only act with such a card on the host.
-        for attached in self.state.instances.values() {
-            guard(
-                attached.attached_to.as_deref() == Some(host_id)
-                    && self.continuity_kind(attached)?.as_ref().and_then(js_name).as_deref()
-                        == Some("unsung"),
-                "attachWithMarkGain: a marks diversion",
-            )?;
-        }
         use crate::model::MarkName;
         const MARKS: [MarkName; 6] = [
             MarkName::Destiny,
@@ -1243,26 +1239,15 @@ impl Engine {
             MarkName::Shadow,
             MarkName::Vorlon,
         ];
-        let native = |card: &CardInstance, mark: MarkName| -> i64 {
-            match mark {
-                MarkName::Conspiracy => card.marks.conspiracy,
-                MarkName::Destiny => card.marks.destiny,
-                MarkName::Doom => card.marks.doom,
-                MarkName::Shadow => card.marks.shadow,
-                MarkName::Strife => card.marks.strife,
-                MarkName::Vorlon => card.marks.vorlon,
-            }
-            .unwrap_or(0)
-        };
         let host = self.instance(host_id)?;
         let host_generation = host.entry_generation;
         let seat = faction(&self.state, &host.controller_seat)?;
+        let operation_start = self.state.operations.len();
         let mut before = Vec::new();
-        let mut eligible = Vec::new();
         for mark in MARKS {
-            before.push((mark, self.raw_mark_total(host, mark)?, native(host, mark)));
+            let total = self.raw_mark_total(host, mark)?;
             if self.mark_gain_allowed(host, mark)? && self.mark_compatible(seat, mark)? {
-                eligible.push(mark);
+                before.push((mark, total, host.marks.get(mark).unwrap_or(0)));
             }
         }
         let source = self.instance_mut(source_id)?;
@@ -1275,32 +1260,7 @@ impl Engine {
             source.unsung_host_diversions = None;
         }
         self.attach_before_unsung(source_id, host_id)?;
-        // `unsungAttachedGain`, with no Unsung card on the host: nothing is diverted.
-        let host = self.instance(host_id)?;
-        let controller = host.controller_seat.clone();
-        let mut doom_gained = false;
-        for (mark, raw_before, native_before) in before {
-            let gained = (self.raw_mark_total(host, mark)? - raw_before).max(0.0);
-            if gained == 0.0 || !eligible.contains(&mark) {
-                continue;
-            }
-            let native_bonus = (native(host, mark) - native_before).max(0);
-            let base = (gained - native_bonus as f64).max(0.0);
-            guard(base == 0.0 && native_bonus > 0, "attachWithMarkGain: a removed mark bonus")?;
-            doom_gained |= mark == MarkName::Doom;
-            guard(
-                matches!(mark, MarkName::Shadow | MarkName::Vorlon)
-                    && !self
-                        .active_turn_rules(crate::model::TurnRuleKind::TemporaryAid)
-                        .is_empty(),
-                "aidMarkGained",
-            )?;
-        }
-        // ts: Engine.agendaRoundMarkGain
-        if doom_gained {
-            self.agenda_round_seeds_occurrence(&controller)?;
-        }
-        Ok(())
+        self.unsung_attached_gain(source_id, host_id, &before, operation_start)
     }
 
     // ts: Engine.attachWithMarkGainBeforeUnsung
@@ -1824,7 +1784,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaSponsorQualified
-    fn agenda_sponsor_qualified(&self, instance_id: &str) -> EngineResult<bool> {
+    pub(super) fn agenda_sponsor_qualified(&self, instance_id: &str) -> EngineResult<bool> {
         let mut card = self.instance(instance_id)?.clone();
         let seat = faction(&self.state, &card.controller_seat)?;
         card.zone = ZoneName::Hand;

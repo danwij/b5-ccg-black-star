@@ -997,7 +997,7 @@ impl Engine {
 
     // ts: Engine.responsePrompt
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
-    fn response_prompt(
+    pub(super) fn response_prompt(
         &mut self,
         actor: &str,
         source_id: &str,
@@ -1663,7 +1663,7 @@ impl Engine {
             .map(|option| json!({"id": option.get("id"), "label": option.get("label")})).collect();
         let mut data = Map::new();
         data.insert("options".to_owned(), Value::Array(retargets));
-        self.continuity_prompt_with(actor, &source_id, "react-retarget", choices, data)
+        self.continuity_prompt_with(actor, &source_id, "react-retarget", choices, data, false)
     }
 
     // ts: Engine.reactionChoice, react-retarget
@@ -1744,7 +1744,7 @@ impl Engine {
         data.insert("teepGeneration".to_owned(), json!(teep.entry_generation));
         data.insert("entries".to_owned(), Value::Object(entries));
         let provider_id = (*provider_id).to_owned();
-        self.continuity_prompt_with(actor, &provider_id, "react-mindwalkers", options, data)
+        self.continuity_prompt_with(actor, &provider_id, "react-mindwalkers", options, data, false)
     }
 
     // ts: Engine.reactionChoice, react-mindwalkers
@@ -1854,7 +1854,7 @@ impl Engine {
         data.insert("presidentGeneration".to_owned(), json!(president.entry_generation));
         data.insert("previousSeat".to_owned(), json!(previous.unwrap_or_else(|| president.controller_seat.clone())));
         data.insert("entries".to_owned(), Value::Object(entries));
-        self.continuity_prompt_with(actor, source_id, "react-president", options, data)
+        self.continuity_prompt_with(actor, source_id, "react-president", options, data, false)
     }
 
     // ts: Engine.reactionChoice, react-president
@@ -2150,13 +2150,14 @@ impl Engine {
     /// `continuityPrompt` with non-card options and extra resume data after the standard fields.
     pub(super) fn continuity_prompt_with(
         &mut self, actor: &str, source_id: &str, kind: &str, options: Vec<Value>, data: Map<String, Value>,
+        private: bool,
     ) -> EngineResult<()> {
         let source = self.instance(source_id)?;
         let name = self.def(source)?.name.clone();
         let generation = source.entry_generation;
         let partial = json!({
             "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
-            "visibility": "public", "prompt": format!("Choose an effect of {name}."),
+            "visibility": if private { "chooser" } else { "public" }, "prompt": format!("Choose an effect of {name}."),
             "publicPrompt": format!("{} is resolving {name}.", self.name(actor)),
             "options": options, "min": 1, "max": 1,
         });
@@ -2326,7 +2327,7 @@ impl Engine {
             data.insert("conflictId".to_owned(), json!(id));
         }
         self.continuity_prompt_with(actor, source_id, "react-prediction",
-            vec![json!({"id": "success", "label": "Predict success"}), json!({"id": "failure", "label": "Predict failure"})], data)?;
+            vec![json!({"id": "success", "label": "Predict success"}), json!({"id": "failure", "label": "Predict failure"})], data, false)?;
         if let Some(pending) = self.state.pending.as_mut() {
             pending.prompt = format!("Predict {name}");
         }
@@ -2718,6 +2719,9 @@ impl Engine {
         if kind == "shady-promote" {
             return self.finish_shady_promotion(actor, option, pending);
         }
+        if kind == "cyborg-adjust" {
+            return self.finish_cyborg_reconstruction(option, pending);
+        }
         if kind == "carnage" {
             return self.answer_mass_carnage(actor, option, pending);
         }
@@ -2727,8 +2731,14 @@ impl Engine {
         if matches!(kind, "zathras" | "zathras-target") {
             return self.finish_zathras(actor, kind, option, pending);
         }
+        if matches!(kind, "search-rock-pile" | "search-rock-card" | "search-rock-initiate") {
+            return self.finish_magic_rock(actor, kind, option, pending);
+        }
         if matches!(kind, "priorities-cost" | "priorities-type" | "round-own" | "round-other" | "round-agree") {
             return self.finish_response_zone(actor, kind, option, pending);
+        }
+        if matches!(kind, "getaway-ready" | "getaway-heal" | "getaway-amount") {
+            return self.finish_getaway(actor, kind, option, pending);
         }
         if matches!(kind, "steal-search" | "ivanova-enter") {
             return self.finish_response_deck_entry(actor, kind, option, pending);
@@ -2821,7 +2831,7 @@ impl Engine {
     }
 
     // ts: Engine.responseDamageAvailable
-    fn response_damage_available(&self, card: &CardInstance, severe: bool) -> EngineResult<f64> {
+    pub(super) fn response_damage_available(&self, card: &CardInstance, severe: bool) -> EngineResult<f64> {
         if self.fleet_damage_removal_blocked(card)? {
             return Ok(0.0);
         }

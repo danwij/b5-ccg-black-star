@@ -278,20 +278,8 @@ impl Engine {
         {
             destination = ZoneName::Removed;
         }
-        // ts: Engine.omenBeforeDiscard; a face-down transfer source is not translated.
-        let card = self.removal_card(id)?;
-        if destination == ZoneName::Discard
-            && self.in_play(card)
-            && definition_type == CardType::Character
-        {
-            for source in self.state.instances.values() {
-                guard(
-                    source.face_down
-                        && self.in_play(source)
-                        && self.continuity_kind(source)? == Some(ContinuityCardPolicy::Tunnel),
-                    "omenBeforeDiscard",
-                )?;
-            }
+        if destination == ZoneName::Discard {
+            self.omen_before_discard(id)?;
         }
         let card = self.removal_card(id)?;
         let was_location = definition_type == CardType::Location

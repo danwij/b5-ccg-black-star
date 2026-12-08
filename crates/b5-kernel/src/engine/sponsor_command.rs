@@ -477,6 +477,9 @@ impl Engine {
         if flow == Some("sponsor-investment") {
             return self.finish_sponsor_investment(actor, resume, option);
         }
+        if flow == Some("shadow-upgrade-purge") {
+            return self.finish_shadow_upgrade(actor, resume, option);
+        }
         if flow == Some("name-vorlon-order") {
             return self.finish_vorlon_order(actor, resume, option);
         }
@@ -1249,10 +1252,15 @@ impl Engine {
             return self.prompt_sponsor_investment(actor, instance_id, sponsor_id, destination, maximum);
         }
         let investment = if variable { card.quoted_investment.map_or(0.0, |amount| amount.0) } else { 0.0 };
-        guard(
-            enhancement.and_then(|e| js_name(&e.fleet_policy)).as_deref() == Some("shadow-tech"),
-            "finishSponsor: a Shadow Mark payment",
-        )?;
+        if enhancement.and_then(|e| js_name(&e.fleet_policy)).as_deref() == Some("shadow-tech") {
+            let holders = self.mark_cost_sources(actor, MarkName::Shadow)?;
+            let Some(saved) = card.upgrade_mark_payment.as_deref() else {
+                return self.prompt_shadow_upgrade(actor, instance_id, sponsor_id, destination, &holders);
+            };
+            if !holders.contains(&saved.id) || self.instance(&saved.id)?.entry_generation != saved.generation {
+                return rejected("That Shadow Mark payment changed.");
+            }
+        }
         self.pay_sponsor_action_event(actor, instance_id)?;
         let seat = faction(&self.state, actor)?;
         let card = self.must_control_hand(actor, instance_id)?;
@@ -1288,6 +1296,19 @@ impl Engine {
         let seat = faction(&self.state, actor)?;
         let ordinary_applied = seat.applied_influence - applied_before;
         let temporary_applied = temporary_before - seat.temporary_influence;
+        if let Some(payment) = self.instance(instance_id)?.upgrade_mark_payment.clone() {
+            // ts: Engine.payPurgeCost, of one mark from the chosen holder
+            let holders = self.mark_cost_sources(actor, MarkName::Shadow)?;
+            if holders.is_empty() {
+                return rejected("Not enough shadow marks for this payment.");
+            }
+            if !holders.contains(&payment.id) {
+                return rejected("Choose a current legal mark payment.");
+            }
+            let op = json!({"op": "purgeMark", "mark": "shadow", "amount": 1, "exactQuantity": true});
+            self.purge_mark(instance_id, &op, &[payment.id])?;
+            self.instance_mut(instance_id)?.upgrade_mark_payment = None;
+        }
         let uses = if free_entry { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };
         let (acolyte_rotations, discards) = self.apply_acolyte_uses(actor, &uses)?;
         if let Some(id) = location_id {
@@ -1556,6 +1577,56 @@ impl Engine {
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(())
+    }
+
+    fn prompt_shadow_upgrade(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        sponsor_id: &str,
+        destination: &str,
+        holders: &[String],
+    ) -> EngineResult<()> {
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for id in holders {
+            let holder = self.instance(id)?;
+            options.push(json!({"id": id, "label": self.def(holder)?.name}));
+            entries.insert(id.clone(), json!(holder.entry_generation));
+        }
+        let resume = literal(json!({
+            "flow": "shadow-upgrade-purge", "sourceId": instance_id,
+            "generation": self.instance(instance_id)?.entry_generation, "sponsorId": sponsor_id,
+            "destinationSeat": destination, "holders": entries,
+        }))?;
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "target", "optional": false, "visibility": "public",
+            "prompt": "Choose a Shadow Mark to purge.",
+            "publicPrompt": format!("{} is paying a Shadow Mark.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the shadow-upgrade-purge answer of Engine.resolveOptionNative
+    fn finish_shadow_upgrade(&mut self, actor: &str, resume: &Map<String, Value>, option: &str) -> EngineResult<()> {
+        let id = text(resume, "sourceId")?;
+        let sponsor = text(resume, "sponsorId")?;
+        let destination = text(resume, "destinationSeat")?;
+        let generation = self.must_control_hand(actor, id)?.entry_generation;
+        let entry = resume.get("holders").and_then(|holders| holders.get(option)).and_then(Value::as_i64);
+        let holder = self.state.instances.get(option).map(|holder| holder.entry_generation);
+        if Some(generation) != resume.get("generation").and_then(Value::as_i64)
+            || holder.is_none()
+            || holder != entry
+            || !self.mark_cost_sources(actor, MarkName::Shadow)?.iter().any(|id| id == option)
+        {
+            return rejected("That Shadow Mark changed.");
+        }
+        let payment = literal(json!({"id": option, "generation": entry}))?;
+        self.instance_mut(id)?.upgrade_mark_payment = Some(payment);
+        self.finish_sponsor(actor, id, sponsor, destination)
     }
 
     fn finish_sponsor_investment(

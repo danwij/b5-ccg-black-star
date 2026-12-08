@@ -255,7 +255,7 @@ impl Engine {
             return Err(none());
         }
         let data = literal(json!({"entries": entries, "conflictId": conflict.id}))?;
-        self.continuity_prompt_with(actor, source_id, "shady-promote", options, data)
+        self.continuity_prompt_with(actor, source_id, "shady-promote", options, data, false)
     }
 
     // ts: Engine.finishContinuityCard, shady-promote

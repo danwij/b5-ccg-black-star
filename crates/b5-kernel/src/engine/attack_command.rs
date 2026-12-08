@@ -26,7 +26,7 @@ use crate::model::{
     ContingencyBehaviorDamageResponse, DamageProposal,
     ForeignCharacterActionKind, NativeCharacterActionKind,
     SevereOrNormal,
-    IdGeneration, SpecialAttackSpecRetaliation, TacticalAttackPlanKind, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
+    IdGeneration, SpecialAttackSpecRetaliation, TacticalAttackPlanKind, TurnRuleKind, ZoneName, js::{self, contains_word_ignore_ascii_case},
     MarkName, PendingChoice, PremonitionReplaysResumeStackType,
 };
 use serde::de::DeserializeOwned;
@@ -1004,7 +1004,7 @@ impl Engine {
             ambassador_doom = character.is_some_and(|c| c.on_participate_ambassador_damage_per_doom == Some(true));
             // ts: Engine.applyParticipationEntry, `participationDamage`
             if rotated
-                && let Some(amount) = character.and_then(|c| c.participation_damage).filter(|n| crate::model::js::truthy_number(n.0))
+                && let Some(amount) = character.and_then(|c| c.participation_damage).filter(|n| js::truthy_number(n.0))
                 && conflict.commitments.iter().any(|entry| {
                     entry.instance_id == id
                         && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
@@ -1935,7 +1935,7 @@ impl Engine {
         let race = self.race(attacker)?;
         if self.def(attacker)?.primary_type == CardType::Character
             && self.def(target)?.primary_type == CardType::Character
-            && crate::model::js::truthy_str(race.as_deref())
+            && js::truthy_str(race.as_deref())
             && !self.loyal_to(attacker, Some("Neutral"))?
             && self.share_loyalty(attacker, target)?
         {
@@ -1947,7 +1947,7 @@ impl Engine {
     }
 
     // ts: Engine.currentAttackStrengths
-    fn current_attack_strengths(&self) -> EngineResult<(f64, f64)> {
+    pub(super) fn current_attack_strengths(&self) -> EngineResult<(f64, f64)> {
         let context = self
             .state
             .attack_context
@@ -1980,8 +1980,21 @@ impl Engine {
                 .find(|entry| {
                     entry.instance_id == attacker.id && entry.role == CommitmentRole::Attack
                 })
-                .ok_or(EngineError::Unsupported("participationAbility: an attack"))?;
-            (own.as_ability, own.source_ability, commitment)
+                .map(|entry| (entry.as_ability, entry.source_ability));
+            let (ability, source) = match own {
+                Some(own) => own,
+                None => {
+                    let joined = conflict.commitments.iter().find(|entry| {
+                        entry.instance_id == target.id && entry.role != CommitmentRole::Leader
+                    });
+                    let ability = match joined {
+                        Some(entry) => entry.as_ability,
+                        None => self.participation_ability(attacker, conflict, crate::model::SupportOrOppose::Support)?.source,
+                    };
+                    (ability, ability)
+                }
+            };
+            (ability, source, commitment)
         };
         let mut outgoing = self.outgoing_damage(attacker, attack_source)?
             + self.strife_attack_damage(attacker, Some(target))?
@@ -2000,10 +2013,9 @@ impl Engine {
         {
             outgoing += self.mark_total(attacker, MarkName::Conspiracy)?;
         }
-        guard(
-            context.combat_search_shot.is_some(),
-            "currentAttackStrengths: a combat search shot",
-        )?;
+        if let Some(shot) = &context.combat_search_shot {
+            outgoing *= shot.multiplier.0;
+        }
         let mut returned = 0.0;
         if let Some((source_ability, half)) = commitment {
             let ability = context.return_source.unwrap_or(source_ability);
@@ -2284,7 +2296,7 @@ impl Engine {
                         && victim.ignore_normal_damage_until_eot != Some(true)
                         && self.reader().action_grant_amount(victim, ActionGrantKind::IgnoreDamage, None)? <= 0
                         && victim.normal_damage as f64 + pending
-                            >= crate::model::js::max(1.0, self.neutralization_threshold(victim)?)
+                            >= js::max(1.0, self.neutralization_threshold(victim)?)
                     {
                         recipients.push(victim);
                     }
@@ -2436,6 +2448,40 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.combatSearchCapDamage
+    /// A Shot in the Dark deals no more severe damage than its purged marks allow.
+    fn combat_search_cap_damage(&mut self, proposals: &[DamageProposal], amounts: &mut [f64]) -> EngineResult<()> {
+        let Some((context, mut remaining)) = self.state.attack_context.as_ref()
+            .and_then(|context| Some((context, context.combat_search_shot.as_ref()?.severe_remaining.0)))
+        else {
+            return Ok(());
+        };
+        let mut seen: std::collections::HashMap<&str, f64> = std::collections::HashMap::new();
+        for (proposal, amount) in proposals.iter().zip(amounts.iter_mut()) {
+            let Some(victim) = self.state.instances.get(&proposal.recipient_id) else { continue };
+            if proposal.attack != Some(true)
+                || proposal.source_id.as_deref() != Some(context.attacker_id.as_str())
+                || proposal.source_generation != context.attacker_generation
+                || victim.neutralized
+                || *amount <= 0.0
+            {
+                continue;
+            }
+            let before = seen.get(victim.id.as_str()).copied().unwrap_or(victim.normal_damage as f64);
+            let threshold = self.neutralization_threshold(victim)?;
+            let free = js::max(0.0, threshold - before);
+            let allowed = js::min(*amount, free + remaining);
+            let extra = js::max(0.0, before + allowed - threshold) - js::max(0.0, before - threshold);
+            *amount = allowed;
+            remaining = js::max(0.0, remaining - extra);
+            seen.insert(&victim.id, before + allowed);
+        }
+        if let Some(shot) = self.state.attack_context.as_mut().and_then(|context| context.combat_search_shot.as_mut()) {
+            shot.severe_remaining.0 = remaining;
+        }
+        Ok(())
+    }
+
     // ts: Engine.continueAttackDamageBatch
     fn continue_attack_damage_batch(
         &mut self,
@@ -2507,6 +2553,7 @@ impl Engine {
             };
             amounts.push(amount);
         }
+        self.combat_search_cap_damage(&batch.proposals, &mut amounts)?;
         for (proposal, amount) in batch.proposals.iter().zip(&amounts) {
             if *amount <= 0.0 {
                 continue;
@@ -2768,7 +2815,7 @@ impl Engine {
             }
             let counters = self.instance_mut(id)?.effect_counters.get_or_insert_default();
             let stored = counters.get("sanctuary").copied().unwrap_or(0);
-            let used = safe_integer(crate::model::js::min(amount, stored as f64), "absorbSanctuary")?;
+            let used = safe_integer(js::min(amount, stored as f64), "absorbSanctuary")?;
             counters.insert("sanctuary".to_owned(), stored - used)?;
             amount -= used as f64;
             if stored - used <= 0 {

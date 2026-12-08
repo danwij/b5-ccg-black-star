@@ -239,7 +239,7 @@ impl Engine {
             }
             let mut data = Map::new();
             data.insert("entries".to_owned(), Value::Object(entries));
-            return self.continuity_prompt_with(&seat, &round.source_id.clone(), "zathras", options, data);
+            return self.continuity_prompt_with(&seat, &round.source_id.clone(), "zathras", options, data, false);
         }
         Ok(())
     }
@@ -309,7 +309,7 @@ impl Engine {
             }
             let mut data = Map::new();
             data.insert("entries".to_owned(), Value::Object(entries));
-            return self.continuity_prompt_with(actor, &source_id, "zathras-target", options, data);
+            return self.continuity_prompt_with(actor, &source_id, "zathras-target", options, data, false);
         }
         let round = self.state.continuity_not_one.clone();
         let card_id = selected(self)?;

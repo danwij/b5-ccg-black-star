@@ -36,7 +36,7 @@ fn weapon(name: &str) -> bool {
 
 impl Engine {
     // ts: Engine.captainSearchSources, before any captain has searched
-    fn captain_search_sources(&self, attack: &AboutToAttack<'_>) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn captain_search_sources(&self, attack: &AboutToAttack<'_>) -> EngineResult<Vec<&CardInstance>> {
         let Some(target) = self.state.instances.get(attack.target) else {
             return Ok(Vec::new());
         };
@@ -141,7 +141,7 @@ impl Engine {
     }
 
     // ts: Engine.contingencyMatchesTrigger, for `preAttack`
-    fn matches_pre_attack(
+    pub(super) fn matches_pre_attack(
         &self,
         card: &CardInstance,
         attack: &AboutToAttack<'_>,
@@ -160,15 +160,11 @@ impl Engine {
                 | ContinuityCardPolicy::Mistaken
                 | ContinuityCardPolicy::Shady,
             ) => return Ok(false),
-            // No One Returns waits on the attacked location.
             Some(ContinuityCardPolicy::NoReturn) => {
-                if card.attached_to.as_deref() != Some(attack.target) {
-                    return Ok(false);
-                }
-                return unsupported("reactionNoReturnFleet");
+                return Ok(self.no_return_attacker(card)?.is_some() && self.reveal_affordable(card)?);
             }
             Some(ContinuityCardPolicy::UnderProtection) => {
-                return self.reaction_protection_eligible(card);
+                return Ok(self.reaction_protection_eligible(card)? && self.reveal_affordable(card)?);
             }
             _ => {}
         }
@@ -406,7 +402,7 @@ impl Engine {
     }
 
     // ts: Engine.promptResponse with Engine.finishResponseWindow, for `preAttack`
-    fn prompt_pre_attack_response(&mut self) -> EngineResult<()> {
+    pub(super) fn prompt_pre_attack_response(&mut self) -> EngineResult<()> {
         let index = usize::try_from(self.state.response_index)
             .map_err(|_| EngineError::Invariant("promptResponse: a negative index"))?;
         let Some(seat_id) = self.state.response_queue.get(index).cloned() else {
@@ -489,9 +485,7 @@ impl Engine {
         let Some(context) = self.state.attack_context.as_ref() else {
             return Ok(());
         };
-        if context.force_half_on_target == Some(true) {
-            return unsupported("finishResponseWindow: a halved target");
-        }
+
         let (Some(actor), Some(option)) = (context.actor.clone(), context.attack_option.clone())
         else {
             return Err(EngineError::Invariant("a pending attack without its option"));
@@ -821,8 +815,11 @@ impl Engine {
             Some("councilVotePassed") => Some(ContingencyTrigger::CouncilVotePassed),
             _ => return unsupported("resolveOptionNative: response"),
         };
-        if option.starts_with("captain-search:") {
-            return unsupported("resolveResponse: a captain search");
+        if let Some(captain) = option.strip_prefix("captain-search:") {
+            if trigger.is_some() {
+                return Err(EngineError::Rejected("Captain search requires an attack.".to_owned()));
+            }
+            return self.resolve_captain_search(actor, captain);
         }
         if let Some(card_id) = option.strip_prefix("reveal:") {
             if trigger == Some(ContingencyTrigger::ResolutionBegins) {
@@ -1704,7 +1701,7 @@ impl Engine {
     }
 
     // ts: the reveal of Engine.resolveResponse, with Engine.contingencyRevealTargets
-    fn reveal_pre_attack(
+    pub(super) fn reveal_pre_attack(
         &mut self,
         actor: &str,
         card_id: &str,
@@ -1740,18 +1737,24 @@ impl Engine {
         if self.state.revealed_this_trigger.contains(&card.definition_id) {
             return Err(rejected("That contingency already answered this occurrence."));
         }
-        if matches!(
-            self.response_kind(Some(card))?,
-            Some(ResponseCardPolicy::Confrontation | ResponseCardPolicy::TacticalError | ResponseCardPolicy::Protected
-                | ResponseCardPolicy::Getaway | ResponseCardPolicy::Gathering)
-        ) {
-            return unsupported("responseReveal");
-        }
         let definition_id = card.definition_id.clone();
         let behavior = self.behavior(card)?;
         let contingency = behavior.as_ref().and_then(|b| b.contingency.as_ref());
         let host = card.attached_to.clone();
+        let response = self.response_kind(Some(card))?;
         self.state.revealed_this_trigger.push(definition_id);
+        match contingency.and_then(|c| c.continuity_policy) {
+            Some(ContinuityCardPolicy::NoReturn) => return self.reveal_no_return(actor, card_id),
+            Some(ContinuityCardPolicy::UnderProtection) => return self.reveal_under_protection(actor, card_id),
+            _ => {}
+        }
+        if let Some(
+            kind @ (ResponseCardPolicy::Confrontation | ResponseCardPolicy::Protected
+                | ResponseCardPolicy::Getaway | ResponseCardPolicy::Gathering),
+        ) = response
+        {
+            return self.response_reveal(actor, card_id, kind);
+        }
         self.agenda_round_reveal(card_id, actor)?;
         self.instance_mut(card_id)?.face_down = false;
         self.move_zone(card_id, ZoneName::Discard)?;

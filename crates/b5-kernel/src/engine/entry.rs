@@ -727,11 +727,11 @@ impl Engine {
         let enhancement = b.and_then(|b| b.enhancement.as_ref());
         let location = b.and_then(|b| b.location.as_ref());
         let group = b.and_then(|b| b.group.as_ref());
-        self.entry_marks_guards(controller, definition, b)?;
         if primary == CardType::Agenda {
             self.agenda_round_enter(id)?;
             self.agenda_victory_entry(id)?;
         }
+        self.entry_marks_gained(controller, definition, b)?;
         self.search_reaction_card_played(sponsoring, id, false)?;
         if enhancement.and_then(|e| js_name(&e.mage_policy)).as_deref() == Some("take-over") {
             let members: Vec<String> = controlled(&self.state.instances, controller)
@@ -1080,8 +1080,6 @@ impl Engine {
     }
 
     // ts: Engine.agendaRoundEnter
-    /// A species or race choice is a rule decision that pauses the command, which is not
-    /// translated.
     pub(crate) fn agenda_round_enter(&mut self, id: &str) -> EngineResult<()> {
         let card = self
             .state
@@ -1095,39 +1093,36 @@ impl Engine {
             return Ok(());
         };
         let generation = card.entry_generation;
-        let current = card
-            .agenda_round_data
-            .as_ref()
-            .filter(|data| data.generation == generation);
-        let mut data = match current {
-            Some(data) => data.clone(),
-            None => literal(json!({ "generation": generation }))?,
-        };
+        let controller = card.controller_seat.clone();
+        if card.agenda_round_data.as_ref().is_none_or(|data| data.generation != generation) {
+            self.instance_mut(id)?.agenda_round_data = Some(literal(json!({ "generation": generation }))?);
+        }
         match policy {
-            AgendaBehaviorAgendaRoundPolicy::Chosen => guard(
-                data.species.as_deref().is_none_or(str::is_empty),
-                "agendaRoundEnter: a species choice",
-            )?,
-            AgendaBehaviorAgendaRoundPolicy::Forging => {
-                let reached = (self.effective_babylon_influence()?.0 / 5.0).floor();
-                guard(
-                    (data.threshold.unwrap_or(0) as f64) < reached,
-                    "agendaRoundForgingThreshold",
-                )?;
-                data.races.get_or_insert_default();
+            AgendaBehaviorAgendaRoundPolicy::Chosen => {
+                let named = self.instance(id)?.agenda_round_data.as_ref()
+                    .is_some_and(|data| js::truthy_str(data.species.as_deref()));
+                if !named {
+                    let options = self.non_aligned_species().into_iter()
+                        .map(|name| json!({"id": name, "label": name})).collect();
+                    let species = self.continuity_rule_decision(
+                        &controller, id, "chosen-species", vec![json!(generation)], options, false,
+                    )?;
+                    if let Some(data) = self.instance_mut(id)?.agenda_round_data.as_mut() {
+                        data.species = species;
+                    }
+                }
             }
+            AgendaBehaviorAgendaRoundPolicy::Forging => self.agenda_round_forging_threshold(id)?,
             AgendaBehaviorAgendaRoundPolicy::Mobilization
             | AgendaBehaviorAgendaRoundPolicy::Seeds
             | AgendaBehaviorAgendaRoundPolicy::Seizing => {}
         }
-        self.instance_mut(id)?.agenda_round_data = Some(data);
         Ok(())
     }
 
-    /// `aidMarkGained` and the Signs and Portents reaction of
-    /// `searchReactionCardPlayed`.
-    fn entry_marks_guards(
-        &self,
+    /// `aidMarkGained` for the printed marks of an entering card.
+    fn entry_marks_gained(
+        &mut self,
         controller: &str,
         definition: &CardDefinition,
         b: Option<&crate::model::Behavior>,
@@ -1137,22 +1132,9 @@ impl Engine {
             CardType::Character | CardType::Fleet | CardType::Location
         ) && !b.is_some_and(|b| yes(b.symbolic_marks))
         {
-            let printed = |mark| definition.printed_marks.get(mark).unwrap_or(0) > 0;
-            guard(
-                printed(MarkName::Doom)
-                    && !self
-                        .agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Seeds, None)?
-                        .is_empty(),
-                "agendaRoundSeedsOccurrence",
-            )?;
-            guard(
-                (printed(MarkName::Shadow) || printed(MarkName::Vorlon))
-                    && self
-                        .active_turn_rules(TurnRuleKind::TemporaryAid)
-                        .iter()
-                        .any(|rule| rule.actor_seat.as_deref() == Some(controller)),
-                "aidMarkGained: Temporary Aid",
-            )?;
+            for mark in [MarkName::Doom, MarkName::Shadow, MarkName::Vorlon] {
+                self.aid_mark_gained(controller, mark, definition.printed_marks.get(mark).unwrap_or(0))?;
+            }
         }
         Ok(())
     }

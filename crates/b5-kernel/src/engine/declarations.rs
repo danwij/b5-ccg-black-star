@@ -57,7 +57,7 @@ impl InspectionDeclaration {
 impl Engine {
     /// `onlyInitiatorMayDeclareUntilTurn !== null && turn <= until && onlyInitiatorMayDeclareSeat !== actor`.
     /// A missing value (`undefined`) fails the comparison, as `null` fails the first test.
-    fn only_initiator_blocks(&self, actor: &str) -> bool {
+    pub(super) fn only_initiator_blocks(&self, actor: &str) -> bool {
         self.state
             .only_initiator_may_declare_until_turn
             .is_some_and(|until| (self.state.turn as f64) <= f64::from(until))
@@ -342,25 +342,11 @@ impl Engine {
         actor: &str,
         source: &CardInstance,
     ) -> EngineResult<Vec<String>> {
-        use crate::model::{ABILITIES, EnhancementBehaviorGeneratedDiscardConflict as Spec,
-            EnhancementOrContingencyOrAftermath};
-        let Some(behavior) = self.behavior(source)? else {
+        use crate::model::ABILITIES;
+        let Some(spec) = self.generated_discard_spec(source)? else {
             return Ok(Vec::new());
         };
-        let enhancement = behavior.enhancement.as_ref()
-            .and_then(|effect| effect.generated_discard_conflict.as_ref());
-        let aftermath = behavior.aftermath.as_ref()
-            .and_then(|effect| effect.generated_discard_conflict.as_ref());
-        let spec = match enhancement {
-            Some(Spec::Bool(false)) => return Ok(Vec::new()),
-            Some(Spec::Bool(true)) => None,
-            Some(Spec::Object(spec)) => Some(spec),
-            None if source.converted_card_type == Some(EnhancementOrContingencyOrAftermath::Aftermath) => {
-                let Some(spec) = aftermath else { return Ok(Vec::new()); };
-                Some(spec)
-            }
-            None => return Ok(Vec::new()),
-        };
+        let spec = spec.as_ref();
         if spec.is_some_and(|spec| spec.controller_of_host_only == Some(true))
             && !source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
                 .is_some_and(|host| self.in_play(host) && host.controller_seat == actor)
@@ -864,65 +850,10 @@ impl Engine {
         Ok(())
     }
 
-    /// Cards with this continuity policy, as `agendaVictorySources` reads them before its filters
-    /// that only narrow.
-    pub(crate) fn any_agenda_victory_source(&self, kind: ContinuityCardPolicy) -> EngineResult<bool> {
-        for source in self.state.instances.values() {
-            if source.zone == ZoneName::Agenda
-                && !source.face_down
-                && self.continuity_kind(source)? == Some(kind)
-            {
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
-
-    // ts: Engine.agendaVictoryDeclarations
-    fn agenda_victory_declarations_guard(&self, actor: &str) -> EngineResult<()> {
-        if self.state.phase != PhaseName::Conflict
-            || self.state.immediate_declaration.is_some()
-            || self.no_conflicts_rule()
-            || self.only_initiator_blocks(actor)
-        {
-            return Ok(());
-        }
-        if self.any_agenda_victory_source(ContinuityCardPolicy::PeopleFirst)?
-            || (self.at_war(actor) && self.any_agenda_victory_source(ContinuityCardPolicy::Feast)?)
-            || (!faction(&self.state, actor)?.conflict_declared
-                && self.any_agenda_victory_source(ContinuityCardPolicy::Onslaught)?)
-        {
-            return unsupported("agendaVictoryDeclarations");
-        }
-        Ok(())
-    }
-
-    // ts: Engine.recurringPlagueChoices
-    pub(crate) fn recurring_plague_choices_guard(&self, actor: &str) -> EngineResult<()> {
-        if self.state.phase != PhaseName::Conflict
-            || self.no_conflicts_rule()
-            || self.only_initiator_blocks(actor)
-        {
-            return Ok(());
-        }
-        let turn = self.state.turn;
-        for card in self.hand(actor)? {
-            if card.plague_return.as_ref().is_some_and(|plague| {
-                plague.turn == turn
-                    && plague.generation == card.entry_generation
-                    && !crate::model::js::truthy_str(plague.used_conflict_id.as_deref())
-            }) {
-                return unsupported("recurringPlagueChoices");
-            }
-        }
-        Ok(())
-    }
-
     /// The per-card declaration families, refused when a card could offer one.
     fn card_declaration_sources_guard(
         &self,
         seat_id: &str,
-        unrestricted: bool,
     ) -> EngineResult<()> {
         let phase_conflict = self.state.phase == PhaseName::Conflict;
         for source in self.state.instances.values() {
@@ -932,24 +863,6 @@ impl Engine {
             let controlled_here = source.controller_seat == seat_id
                 && source.uncontrolled_global != Some(true);
             let enhancement = behavior.enhancement.as_ref();
-            // perpetualWarSources: a converted enhancement granting an extra war conflict.
-            if phase_conflict
-                && enhancement.is_some_and(|e| e.extra_war_after_card_conflict == Some(true))
-                && self.in_play(source)
-            {
-                return unsupported("perpetualWarSources");
-            }
-            // generatedDiscardTypes: every offer needs a generated-discard spec.
-            if unrestricted
-                && (enhancement.is_some_and(|e| e.generated_discard_conflict.is_some())
-                    || behavior
-                        .aftermath
-                        .as_ref()
-                        .is_some_and(|a| a.generated_discard_conflict.is_some()))
-                && self.in_play(source)
-            {
-                return unsupported("generatedDiscardTypes");
-            }
             if !controlled_here {
                 continue;
             }
@@ -1188,7 +1101,7 @@ impl Engine {
     }
 
     // ts: Engine.searchReactionRockOpportunity
-    fn search_reaction_rock_opportunity(&self, actor: &str) -> EngineResult<bool> {
+    pub(super) fn search_reaction_rock_opportunity(&self, actor: &str) -> EngineResult<bool> {
         Ok(self.state.phase == PhaseName::Conflict
             && !faction(&self.state, actor)?.conflict_declared
             && !self.no_conflicts_rule()
@@ -1196,7 +1109,7 @@ impl Engine {
     }
 
     // ts: Engine.searchReactionRockSources
-    fn search_reaction_rock_sources(&self, actor: &str) -> EngineResult<Vec<(String, i64)>> {
+    pub(super) fn search_reaction_rock_sources(&self, actor: &str) -> EngineResult<Vec<(String, i64)>> {
         let mut found = Vec::new();
         for source in self.continuity_sources(ContinuityCardPolicy::MagicRock, false)? {
             if source.controller_seat != actor {
@@ -1388,10 +1301,21 @@ impl Engine {
         // The families that need a declaration still to be made.
         let first = (!declared || open) && (!extra || open);
         self.alien_declarations_guard(&seat_id)?;
-        self.agenda_victory_declarations_guard(&seat_id)?;
-        self.recurring_plague_choices_guard(&seat_id)?;
-        self.card_declaration_sources_guard(&seat_id, first && unrestricted)?;
+        self.card_declaration_sources_guard(&seat_id)?;
         let mut options = vec![json!({ "id": "decline", "label": "Decline to declare a conflict" })];
+        options.extend(self.agenda_victory_declarations(&seat_id)?);
+        for card in self.recurring_plague_choices(&seat_id)? {
+            options.push(json!({
+                "id": format!("declare-plague-repeat:{}", card.id),
+                "label": format!("Reinitiate {} against the same player for free", self.def(card)?.name),
+            }));
+        }
+        for source in self.perpetual_war_sources(&seat_id)? {
+            options.push(json!({
+                "id": format!("declare-perpetual-war:{}:{}", source.id, source.entry_generation),
+                "label": "Declare an additional war conflict",
+            }));
+        }
         for source in self.team_player_sources(&seat_id)? {
             let host = source.attached_to.as_deref().unwrap_or_default();
             options.push(json!({
@@ -1427,6 +1351,16 @@ impl Engine {
                 option.insert("hateCrime".to_owned(), quotes);
             }
             options.push(Value::Object(option));
+        }
+        if first && unrestricted {
+            for source in self.state.instances.values() {
+                if !self.generated_discard_types(&seat_id, source)?.is_empty() {
+                    options.push(json!({
+                        "id": format!("declare-discard:{}:{}", source.id, source.entry_generation),
+                        "label": format!("Declare a conflict to discard {}", self.def(source)?.name),
+                    }));
+                }
+            }
         }
         options.extend(self.agenda_declaration_options(&seat_id, first, unrestricted)?);
         let printed_ids: Vec<(String, i64)> = controlled(&self.state.instances, &seat_id)
@@ -1470,7 +1404,7 @@ impl Engine {
             for (id, generation) in self.search_reaction_rock_sources(&seat_id)? {
                 options.push(json!({
                     "id": format!("declare-magic-rock:{id}:{generation}"),
-                    "label": "Discard Galen{2019}s Magic Rock and search for a conflict",
+                    "label": "Discard Galen’s Magic Rock and search for a conflict",
                 }));
             }
         }
@@ -1530,9 +1464,12 @@ impl Engine {
         if (open && !declined_open) || self.extra_card_conflict_available(previous)? {
             return Ok(true);
         }
-        // The remaining declaration sources are not translated: refuse when one could exist.
-        self.recurring_plague_choices_guard(previous)?;
-        self.agenda_victory_declarations_guard(previous)?;
+        if !self.recurring_plague_choices(previous)?.is_empty()
+            || !self.perpetual_war_sources(previous)?.is_empty()
+            || !self.agenda_victory_declarations(previous)?.is_empty()
+        {
+            return Ok(true);
+        }
         let recapture = seat.recapture_declined_turn != Some(turn);
         let printed = seat.printed_conflict_declined_turn != Some(turn);
         let inspection = seat.psi_inspection_declined_turn != Some(turn);
@@ -1541,11 +1478,6 @@ impl Engine {
                 continue;
             };
             let enhancement = behavior.enhancement.as_ref();
-            if enhancement.is_some_and(|e| e.extra_war_after_card_conflict == Some(true))
-                && self.in_play(source)
-            {
-                return unsupported("perpetualWarSources");
-            }
             if source.controller_seat != previous || source.uncontrolled_global == Some(true) {
                 continue;
             }
@@ -2079,6 +2011,8 @@ impl Engine {
                     | "any-in-play-conflict-target"
                     | "copy-enhancement-destination"
                     | "copy-entry-drone"
+                    | "copy-entry-net"
+                    | "attach-linked-location"
                     | "activate-ability-payment"
                     | "race-conflict-target"
                     | "bluff-target"
@@ -2100,6 +2034,8 @@ impl Engine {
                     | "enhance-faction"
                     | "name-vorlon-order"
                     | "sponsor-investment"
+                    | "shadow-upgrade-purge"
+                    | "dissent-upkeep"
                     | "sponsor-location-discount"
                     | "attach-contingency"
                     | "sponsor-enhancement-host"
@@ -2188,6 +2124,13 @@ impl Engine {
                     | "strength-participation"
                     | "civic-counterpart"
                     | "participant-tension-benefit"
+                    | "timing-resolution"
+                    | "rose-killer"
+                    | "nug-destiny"
+                    | "generated-discard-type"
+                    | "plague-species"
+                    | "multilateral-targets"
+                    | "force-back-declaration"
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
@@ -2417,6 +2360,9 @@ impl Engine {
         if flow == Some("crusade-pile") {
             return self.finish_crusade_pile(actor, &pending.resume, option_ids);
         }
+        if flow == Some("dissent-upkeep") {
+            return self.finish_dissent_upkeep(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
         if flow == Some("ordered-discard-ready") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_ordered_discard_ready(actor, pending, option);
@@ -2498,6 +2444,27 @@ impl Engine {
         }
         if flow == Some("resolution-reaction-tension") {
             return self.finish_treachery_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("timing-resolution") {
+            return self.finish_timing_resolution(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("rose-killer") {
+            return self.finish_rose_killer(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("nug-destiny") {
+            return self.finish_nug_mark(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("generated-discard-type") {
+            return self.finish_generated_discard(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("plague-species") {
+            return self.finish_plague_species(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("multilateral-targets") {
+            return self.finish_multilateral_targets(actor, option_ids, pending);
+        }
+        if flow == Some("force-back-declaration") {
+            return self.finish_force_back(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("participant-tension-benefit") {
             return self.finish_participant_tension(actor, option_ids.first().map_or("", String::as_str), pending);
@@ -2703,7 +2670,7 @@ impl Engine {
             }
             Some("filter") => return self.answer_aftermath_filter(pending, &option),
             Some("enhancement-highest-ability") => {
-                return self.answer_personal_quest_ability(actor, pending, &option);
+                return self.answer_enhancement_ability(actor, pending, &option);
             }
             Some("sponsorship-race") => {
                 return self.answer_sponsorship_race(actor, pending, &option);
@@ -2760,7 +2727,7 @@ impl Engine {
                 if matches!(pending.resume.get("mode").and_then(Value::as_str), Some("plans" | "statement")) {
                     return self.answer_agenda_verdict(actor, pending, &option);
                 }
-                return self.answer_deep_scan_verdict(actor, pending, &option);
+                return self.answer_inspection_verdict(actor, pending, &option);
             }
             Some("well-hand") => return self.answer_well_hand(actor, pending, &option),
             Some("cosmic-failure-fleet") => return self.answer_cosmic_failure_fleet(actor, pending, &option),
@@ -3017,7 +2984,7 @@ impl Engine {
         }
         if matches!(
             flow,
-            Some("sponsor-pick" | "sponsor-destination" | "enhance-faction" | "name-vorlon-order" | "sponsor-investment" | "sponsor-location-discount")
+            Some("sponsor-pick" | "sponsor-destination" | "enhance-faction" | "name-vorlon-order" | "sponsor-investment" | "shadow-upgrade-purge" | "sponsor-location-discount")
         ) {
             let resume: Map<String, Value> = pending
                 .resume
@@ -3113,6 +3080,14 @@ impl Engine {
         ) = flow
         {
             return self.finish_target_answer(actor, flow, &option, pending);
+        }
+        if flow == Some("copy-entry-net") {
+            return self.copy_entry_net_finish(actor, option_ids, pending);
+        }
+        if flow == Some("attach-linked-location") {
+            let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+            let open = super::zones::js_truthy(pending.resume.get("openResponses"));
+            return self.apply_linked_location(actor, &text("instanceId"), &option, open);
         }
         if flow == Some("copy-entry-drone") {
             return self.copy_entry_drone_finish(actor, option_ids, pending);

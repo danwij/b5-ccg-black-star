@@ -197,25 +197,33 @@ impl Engine {
     }
 
     // ts: Engine.agendaRoundForgingThreshold
-    /// Step the threshold up to the cap. Each step with a race left to name asks the controller
-    /// (`continuityRuleDecision`), which is not translated yet.
+    /// Step the threshold up to the cap. Each step with a race left to name asks the controller.
     pub(crate) fn agenda_round_forging_threshold(&mut self, id: &str) -> EngineResult<()> {
         let current = self.forging_cap()?;
         let source = self.instance_mut(id)?;
         let generation = source.entry_generation;
-        let data = round_data(&mut source.agenda_round_data, generation);
-        let races = data.races.get_or_insert_with(Vec::new);
-        while data.threshold.unwrap_or(0) < current {
+        let controller = source.controller_seat.clone();
+        loop {
+            let data = round_data(&mut self.instance_mut(id)?.agenda_round_data, generation);
+            let races = data.races.get_or_insert_default();
             let next = data.threshold.unwrap_or(0) + 1;
-            if FORGING_RACES
-                .iter()
-                .any(|race| !races.iter().any(|named| named == race))
-            {
-                return Err(EngineError::Unsupported("continuityRuleDecision"));
+            if next > current {
+                return Ok(());
             }
+            let options: Vec<_> = FORGING_RACES.iter().filter(|race| !races.iter().any(|named| named == *race))
+                .map(|race| json!({"id": race, "label": race})).collect();
+            let mut named = None;
+            if !options.is_empty() {
+                let parts = vec![json!(generation), json!(next)];
+                named = self.continuity_rule_decision(&controller, id, "forging-race", parts, options, false)?;
+                if !js::truthy_str(named.as_deref()) {
+                    return Ok(());
+                }
+            }
+            let data = round_data(&mut self.instance_mut(id)?.agenda_round_data, generation);
+            data.races.get_or_insert_default().extend(named);
             data.threshold = Some(next);
         }
-        Ok(())
     }
 
     // ts: Engine.agendaVictoryHomeAllowances

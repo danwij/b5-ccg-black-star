@@ -21,14 +21,6 @@ use crate::model::{
     PublicCardMarks, ResponseCardPolicy, SevereOrNormal, TurnRuleKind, ZoneName,
 };
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn on_table(card: &CardInstance) -> bool {
     matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
 }
@@ -139,10 +131,7 @@ impl Engine {
         if right == 0 {
             return Ok(0.0);
         }
-        guard(
-            self.state.abandoned_sources.as_ref().is_some_and(|sources| !sources.is_empty()),
-            "conflictAttackEventBonus: recipient-scoped source",
-        )?;
+
         let seat = faction(&self.state, &card.controller_seat)?;
         let marks = self.faction_mark_total(seat, MarkName::Destiny)?
             + self.faction_mark_total(seat, MarkName::Vorlon)?;
@@ -322,18 +311,13 @@ impl Engine {
     // ts: Engine.markTotal
     /// `rawMarkTotal` with Sheridan's reinterpretation and Higher Calling.
     pub(crate) fn mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
-        guard(
-            self.state
-                .abandoned_sources
-                .as_ref()
-                .is_some_and(|sources| !sources.is_empty()),
-            "markTotal: abandoned sources",
-        )?;
-        let raw = self.raw_mark_total(card, mark)?;
-        let reader = self.reader();
-        let reinterpreted =
-            reader.sheridan_mark_count(card, mark, raw, || self.raw_mark_total(card, MarkName::Destiny))?;
-        Ok(reinterpreted * reader.higher_calling_multiplier(card, mark)?)
+        self.as_effect_recipient(card, || {
+            let raw = self.raw_mark_total(card, mark)?;
+            let reader = self.reader();
+            let reinterpreted =
+                reader.sheridan_mark_count(card, mark, raw, || self.raw_mark_total(card, MarkName::Destiny))?;
+            Ok(reinterpreted * reader.higher_calling_multiplier(card, mark)?)
+        })
     }
 
     // ts: Engine.rawMarkTotal, without `unsuppressed`

@@ -1329,16 +1329,14 @@ impl Engine {
         let b = behavior.as_deref();
         let character = b.and_then(|b| b.character.as_ref());
         let outgoing_zathras = self.is_zathras(self.def(target)?.as_ref());
-        let return_zathras = outgoing_zathras && !free
-            && character.is_some_and(|c| yes(c.zathras_replacement) && !yes(c.entry_destiny_transfer));
-        guard(outgoing_zathras && !return_zathras, "finishReplace: a replaced Zathras")?;
-        let zathras_return = if return_zathras {
+        let family_discard = self.is_current_zathras_character(target)? && self.family_zathras_active(actor)?;
+        let zathras_return = if outgoing_zathras && character.is_some_and(|c| yes(c.zathras_replacement)) {
             Some(ZathrasReplacementReturns {
                 actor: actor.to_owned(),
                 target_id: target.id.clone(),
                 generation: target.entry_generation,
                 owner: target.owner_seat.clone(),
-                family_discard: Some(self.family_zathras_active(actor)?),
+                family_discard: Some(family_discard),
             })
         } else {
             None
@@ -1686,6 +1684,8 @@ impl Engine {
         }
         if let Some(entry) = zathras_return {
             self.state.zathras_replacement_returns.get_or_insert_default().push(entry);
+        } else if family_discard && self.instance(target_id)?.zone == ZoneName::Removed {
+            self.move_zone(target_id, ZoneName::Discard)?;
         }
         if character
             .and_then(|c| c.character_policy.as_ref())

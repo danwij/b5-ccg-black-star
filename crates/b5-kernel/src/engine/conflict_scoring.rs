@@ -1534,31 +1534,6 @@ impl Engine {
         Ok(false)
     }
 
-    // ts: Engine.forcedCommitmentLoss. Refuse an actively protected war target.
-    fn forced_commitment_guard(&self, id: &str) -> EngineResult<()> {
-        let conflict = self.conflict(id)?;
-        for source in self.state.instances.values() {
-            if !self.in_play(source)
-                || self.host_text_blanked(source)?
-                || !self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.enhancement.as_ref().is_some_and(|effect| {
-                        truthy(effect.war_needs_two_supporting_fleets)
-                    })
-                })
-            {
-                continue;
-            }
-            let targets = self.faction_enhancement_targets(source)?;
-            for seat in targets {
-                guard(
-                    self.conflict_targets_controller(conflict, &seat)?,
-                    "forcedCommitmentLoss",
-                )?;
-            }
-        }
-        Ok(())
-    }
-
     /// The council, Psi-support and search rules that can overturn a plain outcome.
     fn score_outcome_rules(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
@@ -1586,8 +1561,10 @@ impl Engine {
             }
         }
 
-        if self.conflict(id)?.war {
-            self.forced_commitment_guard(id)?;
+        if self.forced_commitment_loss(id)? {
+            let conflict = self.conflict_mut(id)?;
+            conflict.won = Some(false);
+            conflict.reward_threshold_met = Some(false);
         }
         self.score_psi_support(id)?;
 
@@ -2221,8 +2198,10 @@ impl Engine {
         if self.post_score_prompt_guards(id)? {
             return Ok(true);
         }
-        self.capture_timing_offers(id)?;
-        self.post_score_outcome_guards(id)
+        if self.prompt_timing_resolution(id)? || self.prompt_rose_killers(id)? {
+            return Ok(true);
+        }
+        self.post_score_outcomes(id)
     }
 
     // ts: Engine.continueResolvedConflict
@@ -2233,6 +2212,7 @@ impl Engine {
         if self.prompt_participant_tensions(id, None)? {
             return Ok(());
         }
+        self.record_ongoing_master_win(id)?;
         self.apply_scheduled_conflict_marks(id)?;
         if !truthy(self.conflict(id)?.contingency_responses_done) {
             let card = self.conflict(id)?.card_instance_id.clone();
@@ -2935,59 +2915,12 @@ impl Engine {
         })
     }
 
-    /// The first half of `promptTimingResolution`: the offers it captures once. A card that
-    /// could make an offer is not translated.
-    fn capture_timing_offers(&mut self, id: &str) -> EngineResult<()> {
-        for source in self.state.instances.values() {
-            if !self.in_play(source) || source.face_down || source.neutralized {
-                continue;
-            }
-            let offers = self.behavior(source)?.is_some_and(|b| {
-                b.enhancement
-                    .as_ref()
-                    .is_some_and(|e| truthy(e.incentives) || truthy(e.personal_crusade))
-            });
-            guard(offers, "promptTimingResolution")?;
-        }
-        self.conflict_mut(id)?.timing_enhancement_offers_captured = Some(true);
-        Ok(())
-    }
-
-    /// The prompts and marks between `promptTimingResolution` and the contingency responses.
-    fn post_score_outcome_guards(&mut self, id: &str) -> EngineResult<bool> {
+    /// The steps of `continueResolvedConflict` from the targeted resolution to the verdict.
+    fn post_score_outcomes(&mut self, id: &str) -> EngineResult<bool> {
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
-        for card in self.state.instances.values() {
-            if !won || !self.in_play(card) {
-                continue;
-            }
-            let Some(behavior) = self.behavior(card)? else {
-                continue;
-            };
-            let initiators = card.controller_seat == conflict.initiator_seat;
-            guard(
-                initiators
-                    && behavior
-                        .aftermath
-                        .as_ref()
-                        .is_some_and(|a| truthy(a.rose_killer)),
-                "promptRoseKillers",
-            )?;
-            guard(
-                initiators
-                    && behavior
-                        .character
-                        .as_ref()
-                        .is_some_and(|c| truthy(c.destiny_on_babylon4_win)),
-                "promptNugMark",
-            )?;
-            guard(
-                initiators && self.ongoing_kind(card)? == Some(OngoingCardPolicy::MasterAll),
-                "recordOngoingMasterWin",
-            )?;
-        }
-        if self.prompt_targeted_resolution(id)? {
+        if self.prompt_targeted_resolution(id)? || self.prompt_nug_mark(id)? {
             return Ok(true);
         }
         if self.begin_ranked_resolution(id)? {

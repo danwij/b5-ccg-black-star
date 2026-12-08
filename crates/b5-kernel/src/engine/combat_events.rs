@@ -522,7 +522,7 @@ impl Engine {
     }
 
     // ts: Engine.declareWar with the cause "forced"
-    fn declare_forced_war(&mut self, from: &str, to: &str, actor: &str, source_id: &str) -> EngineResult<()> {
+    pub(super) fn declare_forced_war(&mut self, from: &str, to: &str, actor: &str, source_id: &str) -> EngineResult<()> {
         let free_trade = self.state.relations.iter().filter(|relation| {
             relation.kind == "free-trade" && self.reader().diplomatic_state_active(relation)
                 && [from, to].iter().all(|seat| relation.parties.iter().any(|party| party == seat))

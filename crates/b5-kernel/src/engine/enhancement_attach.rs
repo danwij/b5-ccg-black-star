@@ -13,17 +13,8 @@ use crate::model::{
     AbilityName, CardInstanceSeasonsExclusions, ConflictStateStatus, IdGeneration,
     ImmediateActionBurst, JsNumber, ZoneName, CardInstanceHostAbilitySelection, CardType, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy,
     OngoingCardPolicy, PendingChoice, js,
-    js::contains_word_ignore_ascii_case,
 };
 use serde_json::{Map, Value, json};
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
 
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
@@ -31,6 +22,11 @@ fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
 
 fn yes(value: Option<bool>) -> bool {
     value == Some(true)
+}
+
+/// `/weapon/i`
+fn names_weapon(name: &str) -> bool {
+    name.to_ascii_lowercase().contains("weapon")
 }
 
 impl Engine {
@@ -677,22 +673,13 @@ impl Engine {
                         other.zone,
                         ZoneName::Support | ZoneName::InnerCircle
                     )
-                    && self
-                        .def(other)?
-                        .bold_traits
-                        .iter()
-                        .any(|name| contains_word_ignore_ascii_case(name, "weapon"))
+                    && self.def(other)?.bold_traits.iter().any(|name| names_weapon(name))
                 {
                     return rejected("May not be used with any other Weapon enhancement.");
                 }
             }
         }
         let nonzero = effect.host_chosen_nonzero_ability_bonus.is_some_and(|n| js::truthy_number(n.0));
-        guard(
-            effect.host_highest_ability_bonus.is_some()
-                || (nonzero && behavior.as_ref().is_none_or(|b| b.id != "enhancement.personal-quest")),
-            "applyAttachEnhancement: an ability choice",
-        )?;
         let selection = if nonzero {
             let definition = self.def(host)?;
             let mut abilities = Vec::new();
@@ -723,31 +710,61 @@ impl Engine {
                 self.prompt(choice);
                 return Ok(());
             }
+        } else if effect.host_highest_ability_bonus.is_some_and(|n| js::truthy_number(n.0)) {
+            let definition = self.def(host)?;
+            let mut values = Vec::new();
+            for ability in [AbilityName::Diplomacy, AbilityName::Intrigue, AbilityName::Psi, AbilityName::Leadership] {
+                let value = self.reader().current_ability(host, &definition, ability)?;
+                if ability != AbilityName::Psi || value > 0.0 {
+                    values.push((ability, value));
+                }
+            }
+            let highest = js::max_of(values.iter().map(|(_, value)| *value));
+            let choices: Vec<AbilityName> = values.iter().filter(|(_, value)| *value == highest)
+                .map(|(ability, _)| *ability).collect();
+            if chosen.is_none() && choices.len() > 1 {
+                let options: Vec<Value> = choices.iter().map(|ability| json!({"id": ability, "label": ability})).collect();
+                let resume = literal(json!({
+                    "flow": "enhancement-highest-ability", "instanceId": instance_id, "hostId": host_id,
+                    "sourceGeneration": card.entry_generation, "hostGeneration": host.entry_generation,
+                    "openResponses": open_responses,
+                }))?;
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "Choose a tied highest ability to enhance.",
+                    "publicPrompt": format!("{} is choosing an ability.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }), resume)?;
+                self.prompt(choice);
+                return Ok(());
+            }
+            let Some(ability) = chosen.or_else(|| choices.first().copied()).filter(|ability| choices.contains(ability)) else {
+                return rejected("Choose a current highest ability.");
+            };
+            Some(CardInstanceHostAbilitySelection { ability, host_generation: host.entry_generation })
         } else {
             None
         };
-        guard(
-            !self.host_text_blanked(host)?
-                && self.behavior(host)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| yes(c.on_first_weapon_gain_strife))
-                })
-                && self
-                    .effective_bold_traits(card)?
-                    .iter()
-                    .any(|name| contains_word_ignore_ascii_case(name, "weapon")),
-            "applyAttachEnhancement: a first weapon",
-        )?;
+        let mut first_weapon = !self.host_text_blanked(host)?
+            && self.behavior(host)?.is_some_and(|b| {
+                b.character.as_ref().is_some_and(|c| yes(c.on_first_weapon_gain_strife))
+            })
+            && self.effective_bold_traits(card)?.iter().any(|name| names_weapon(name));
+        if first_weapon {
+            for other in self.state.instances.values() {
+                if other.attached_to.as_deref() == Some(host_id)
+                    && self.in_play(other)
+                    && self.def(other)?.primary_type == CardType::Enhancement
+                    && self.def(other)?.bold_traits.iter().any(|name| names_weapon(name))
+                {
+                    first_weapon = false;
+                    break;
+                }
+            }
+        }
         let continuity = self.continuity_kind(card)?;
-        guard(
-            continuity.as_ref().and_then(js_name).as_deref() == Some("unsung"),
-            "attachWithMarkGain: a marks diversion",
-        )?;
         let league = yes(effect.league_spokesbeing);
-        let unrest = effect
-            .host_controller_unrest_on_entry
-            .is_some_and(|amount| js::truthy_number(amount.0));
+        let unrest = effect.host_controller_unrest_on_entry.filter(|amount| js::truthy_number(amount.0));
         let linked = yes(effect.require_linked_location);
         let council = effect.council_host_penalty.is_some();
         let elder = yes(effect.sponsored_elder_loss_choice);
@@ -770,23 +787,13 @@ impl Engine {
         let recalled = js_name(&self.response_kind(Some(card))?).as_deref() == Some("recalled")
             && sponsored
             && !counted("recalledEntry");
-        guard(
-            unrest && !counted("attachmentEntry"),
-            "applyAttachEnhancement: host controller unrest",
-        )?;
+        let unrest = unrest.filter(|_| !counted("attachmentEntry"));
         let council_entry = open_responses && council && !counted("councilEntry");
         let elder_loss = open_responses && elder && !counted("elderLossEntry");
-        guard(
-            elder_loss && !behavior.as_ref().is_some_and(|b| b.id == "enhancement.the-growing-conspiracy"),
-            "applyAttachEnhancement: an elder loss choice",
-        )?;
-        guard(
-            open_responses
-                && continuity == Some(ContinuityCardPolicy::Cyborg)
-                && sponsored
-                && !counted("cyborgEntry"),
-            "applyContinuityCard: cyborg",
-        )?;
+        let cyborg = open_responses
+            && continuity == Some(ContinuityCardPolicy::Cyborg)
+            && sponsored
+            && !counted("cyborgEntry");
         if recalled {
             self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
                 .insert("recalledEntry".to_owned(), generation)?;
@@ -795,9 +802,20 @@ impl Engine {
         if league {
             self.assign_ambassador(actor, host_id)?;
         }
+        if let Some(amount) = unrest {
+            self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
+                .insert("attachmentEntry".to_owned(), generation)?;
+            let op = literal(json!({"op": "adjustUnrest", "amount": amount, "who": "target"}))?;
+            self.apply_ops(actor, instance_id, &[op], &[host_id.to_owned()])?;
+        }
         let global = self.instance(host_id)?.uncontrolled_global;
         self.instance_mut(instance_id)?.uncontrolled_global = global;
         self.refresh_ability_snapshot(instance_id)?;
+        if first_weapon {
+            let controller = self.instance(host_id)?.controller_seat.clone();
+            let op = literal(json!({"op": "addMark", "mark": "strife", "amount": 1}))?;
+            self.apply_ops(&controller, instance_id, &[op], &[host_id.to_owned()])?;
+        }
         self.reconcile_attached_mark_purges()?;
         let host = self.instance(host_id)?;
         let host_name = if host.face_down {
@@ -810,7 +828,9 @@ impl Engine {
             self.def(self.instance(instance_id)?)?.name
         );
         self.log("public", &summary, None)?;
-        guard(linked, "promptAttachLinkedLocation")?;
+        if linked {
+            return self.prompt_attach_linked_location(actor, instance_id, open_responses);
+        }
         if council_entry {
             self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
                 .insert("councilEntry".to_owned(), generation)?;
@@ -838,13 +858,145 @@ impl Engine {
             self.prompt(choice);
             return Ok(());
         }
+        if cyborg {
+            self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
+                .insert("cyborgEntry".to_owned(), generation)?;
+            self.begin_cyborg_reconstruction(actor, instance_id)?;
+            if let Some(pending) = self.state.pending.as_mut() {
+                pending.resume.insert("openResponses".to_owned(), json!(true))?;
+            }
+            return Ok(());
+        }
         if open_responses {
             self.open_character_sponsored_responses()?;
         }
         Ok(())
     }
 
-    pub(super) fn answer_personal_quest_ability(
+    // ts: Engine.promptAttachLinkedLocation
+    fn prompt_attach_linked_location(&mut self, actor: &str, instance_id: &str, open_responses: bool) -> EngineResult<()> {
+        let mut locations = Vec::new();
+        for card in super::helpers::controlled(&self.state.instances, actor) {
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && !card.neutralized
+                && self.def(card)?.primary_type == CardType::Location
+            {
+                locations.push((card.id.clone(), self.def(card)?.name.clone()));
+            }
+        }
+        match locations.as_slice() {
+            [] => return rejected("That enhancement needs a location to link."),
+            [(only, _)] => return self.apply_linked_location(actor, instance_id, only, open_responses),
+            _ => {}
+        }
+        let options: Vec<Value> = locations.iter().map(|(id, name)| json!({"id": id, "label": name})).collect();
+        let resume = literal(json!({
+            "flow": "attach-linked-location", "instanceId": instance_id, "openResponses": open_responses,
+        }))?;
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "attach-linked-location", "optional": false, "visibility": "public",
+            "prompt": "Choose a location to link.",
+            "publicPrompt": format!("{} is linking a location.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.applyLinkedLocation
+    pub(super) fn apply_linked_location(
+        &mut self, actor: &str, instance_id: &str, location_id: &str, open_responses: bool,
+    ) -> EngineResult<()> {
+        let own = |id: &str| self.state.instances.get(id).filter(|card| card.controller_seat == actor);
+        let (Some(card), Some(location)) = (own(instance_id), own(location_id)) else {
+            return rejected("That location link is not legal.");
+        };
+        let place = self.def(location)?;
+        if place.primary_type != CardType::Location {
+            return rejected("Choose a location.");
+        }
+        let summary = format!("{} links to {}.", self.def(card)?.name, place.name);
+        self.instance_mut(instance_id)?.linked_instance_id = Some(location_id.to_owned());
+        self.log("public", &summary, None)?;
+        if open_responses {
+            self.open_character_sponsored_responses()?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyContinuityCard, for Cyborg Reconstruction
+    fn begin_cyborg_reconstruction(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let host = self.instance(source_id)?.attached_to.as_deref()
+            .and_then(|id| self.state.instances.get(id)).filter(|host| self.in_play(host));
+        let Some(host) = host else {
+            return rejected("Cyborg Reconstruction needs its character.");
+        };
+        let definition = self.def(host)?;
+        let mut bases = Vec::new();
+        for ability in super::participation::ABILITIES {
+            bases.push((js_name(&Some(ability)).unwrap_or_default(), self.reader().base_ability(host, &definition, ability)?));
+        }
+        let mut options = vec![json!({"id": "decline", "label": "Do not redistribute base abilities"})];
+        for (from, held) in &bases {
+            for (to, base) in &bases {
+                if from == to || *base <= 0.0 {
+                    continue;
+                }
+                let mut n = 1;
+                while f64::from(n) <= *held {
+                    options.push(json!({"id": format!("{from}:{to}:{n}"), "label": format!("Move {n} base {from} to {to}")}));
+                    n += 1;
+                }
+            }
+        }
+        let data = literal(json!({"hostId": host.id, "hostGeneration": host.entry_generation}))?;
+        let turn = self.state.turn;
+        self.instance_mut(source_id)?.effect_counters.get_or_insert_default().insert("cyborgReady".to_owned(), turn)?;
+        self.continuity_prompt_with(actor, source_id, "cyborg-adjust", options, data, false)
+    }
+
+    // ts: Engine.finishContinuityCard, for cyborg-adjust
+    pub(super) fn finish_cyborg_reconstruction(&mut self, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let number = |key: &str| resume.get(key).and_then(Value::as_i64);
+        let card = |key: &str| resume.get(key).and_then(Value::as_str).and_then(|id| self.state.instances.get(id));
+        let Some(source) = card("sourceId").filter(|source| {
+            number("generation") == Some(source.entry_generation) && number("turn") == Some(self.state.turn)
+        }) else {
+            return rejected("That effect entry expired.");
+        };
+        let Some(host) = card("hostId").filter(|host| {
+            number("hostGeneration") == Some(host.entry_generation)
+                && source.attached_to.as_deref() == Some(host.id.as_str())
+                && self.in_play(source)
+                && self.in_play(host)
+        }) else {
+            return rejected("The reconstructed entry changed.");
+        };
+        if option != "decline" {
+            let illegal = || EngineError::Rejected("Choose a legal base redistribution.".to_owned());
+            let mut parts = option.split(':');
+            let mut ability = || serde_json::from_value::<AbilityName>(json!(parts.next())).map_err(|_| illegal());
+            let (from, to) = (ability()?, ability()?);
+            let amount: i64 = parts.next().and_then(|n| n.parse().ok()).ok_or_else(illegal)?;
+            let definition = self.def(host)?;
+            let base = |ability| self.reader().base_ability(host, &definition, ability);
+            if from == to || amount <= 0 || amount as f64 > base(from)? || base(to)? <= 0.0 {
+                return Err(illegal());
+            }
+            let (source_id, host_id) = (source.id.clone(), host.id.clone());
+            let moved = literal(json!({js_name(&Some(from)).unwrap_or_default(): -amount, js_name(&Some(to)).unwrap_or_default(): amount}))?;
+            self.instance_mut(&source_id)?.cyborg_reconstruction = Some(Box::new(moved));
+            self.check_neutralization(&host_id)?;
+        }
+        self.state.pending = None;
+        if super::zones::js_truthy(resume.get("openResponses")) {
+            self.open_character_sponsored_responses()?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn answer_enhancement_ability(
         &mut self,
         actor: &str,
         pending: &PendingChoice,
@@ -854,15 +1006,12 @@ impl Engine {
         let changed = || EngineError::Rejected("That enhancement or host has left play.".to_owned());
         let source = resume.get("instanceId").and_then(Value::as_str).ok_or_else(changed)?;
         let host = resume.get("hostId").and_then(Value::as_str).ok_or_else(changed)?;
-        let source_card = self.state.instances.get(source)
+        self.state.instances.get(source)
             .filter(|card| resume.get("sourceGeneration").and_then(Value::as_i64) == Some(card.entry_generation))
             .ok_or_else(changed)?;
         self.state.instances.get(host)
             .filter(|card| resume.get("hostGeneration").and_then(Value::as_i64) == Some(card.entry_generation))
             .ok_or_else(changed)?;
-        if !self.behavior(source_card)?.is_some_and(|b| b.id == "enhancement.personal-quest") {
-            return Err(EngineError::Unsupported("enhancement-highest-ability: a different source"));
-        }
         let ability: AbilityName = serde_json::from_value(json!(option))
             .map_err(|_| EngineError::Rejected("Choose a current nonzero ability.".to_owned()))?;
         let responses = resume.get("openResponses").and_then(Value::as_bool) == Some(true);
@@ -907,11 +1056,6 @@ impl Engine {
             .filter(|card| self.in_play(card)
                 && resume.get("hostGeneration").and_then(Value::as_i64) == Some(card.entry_generation))
             .ok_or_else(changed)?;
-        if !self.definition_behavior(self.def(source)?.as_ref())?
-            .is_some_and(|b| b.id == "enhancement.the-growing-conspiracy")
-        {
-            return Err(EngineError::Unsupported("host-tool-elder-loss: a different source"));
-        }
         let name = match option {
             "babylon" => "loseBabylonInfluence",
             "shadow" => "loseShadowInfluence",

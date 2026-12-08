@@ -5,9 +5,12 @@ use super::{
     Engine,
     attack_choices::rejected,
     error::{EngineError, EngineResult},
-    helpers::{faction, literal},
+    declare_choices::set_mark,
+    helpers::{faction, literal, safe_integer},
 };
-use crate::model::{CardInstance, CardType, ContinuityCardPolicy, MarkName};
+use crate::model::{
+    CardInstance, CardInstanceUnsungHostDiversions, CardType, ContinuityCardPolicy, MarkName, OperationKind,
+};
 use serde_json::json;
 
 impl Engine {
@@ -122,6 +125,69 @@ impl Engine {
             }
         }
         Ok(retained)
+    }
+
+    // ts: Engine.unsungAttachedGain
+    /// Route the marks an attachment brought its host. `before` holds, for each mark the host
+    /// could gain, its total and its own marks before the attachment.
+    pub(super) fn unsung_attached_gain(
+        &mut self,
+        source_id: &str,
+        host_id: &str,
+        before: &[(MarkName, f64, i64)],
+        operation_start: usize,
+    ) -> EngineResult<()> {
+        for &(mark, total_before, own_before) in before {
+            let host = self.instance(host_id)?;
+            let gained = safe_integer(self.raw_mark_total(host, mark)? - total_before, "attached marks")?;
+            if gained <= 0 {
+                continue;
+            }
+            let bonus = (host.marks.get(mark).unwrap_or(0) - own_before).max(0);
+            let base = (gained - bonus).max(0);
+            let actor = self.instance(source_id)?.controller_seat.clone();
+            let retained_base = self.unsung_route(&actor, source_id, host_id, mark, base)?;
+            let retained_bonus = if retained_base > 0 {
+                self.unsung_route(&actor, host_id, host_id, mark, bonus)?
+            } else {
+                0
+            };
+            let mut removed = bonus - retained_bonus;
+            if removed != 0 {
+                let host = self.instance_mut(host_id)?;
+                let generation = host.entry_generation;
+                let own = host.marks.get(mark).unwrap_or(0);
+                set_mark(&mut host.marks, mark, own - removed);
+                for receipt in self.state.operations.iter_mut().skip(operation_start).rev() {
+                    if removed > 0
+                        && receipt.kind == OperationKind::MarkGrant
+                        && receipt.target_instance_id.as_deref() == Some(host_id)
+                        && receipt.target_entry_generation == Some(generation)
+                        && receipt.mark == Some(mark)
+                        && receipt.source_instance_id.as_deref() == Some(source_id)
+                    {
+                        let taken = removed.min(receipt.amount);
+                        receipt.amount -= taken;
+                        removed -= taken;
+                    }
+                }
+            }
+            let diverted = base - retained_base;
+            if diverted != 0 {
+                let host_generation = self.instance(host_id)?.entry_generation;
+                let source = self.instance_mut(source_id)?;
+                let generation = source.entry_generation;
+                let fresh: CardInstanceUnsungHostDiversions = literal(json!({
+                    "generation": generation, "hostId": host_id, "hostGeneration": host_generation, "marks": {},
+                }))?;
+                let record = source.unsung_host_diversions.get_or_insert_with(|| fresh.into());
+                let held = record.marks.get(mark).unwrap_or(0);
+                set_mark(&mut record.marks, mark, held + diverted);
+            }
+            let controller = self.instance(host_id)?.controller_seat.clone();
+            self.aid_mark_gained(&controller, mark, retained_base + retained_bonus)?;
+        }
+        Ok(())
     }
 
     // ts: Engine.shadowwatchGain

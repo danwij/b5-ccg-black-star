@@ -77,6 +77,8 @@ mod continuity_search;
 mod declare_admission;
 mod declare_card;
 mod declare_choices;
+mod declaration_choices;
+mod declaration_sources;
 mod declarations;
 mod definitions;
 mod discard_order;
@@ -121,6 +123,7 @@ mod paid_cycle;
 mod racial_choice;
 mod drakh_activations;
 mod paid_inspection;
+mod changeling_net;
 mod chaos_reigns;
 mod character_search;
 mod council_outcomes;
@@ -214,7 +217,9 @@ mod recovery_quotes;
 mod repair;
 mod replacement;
 mod replacement_previews;
+mod resolution_offers;
 mod response_participation;
+mod response_reveals;
 mod response_window;
 mod reversal;
 mod reward_conversion;
@@ -352,6 +357,8 @@ pub(crate) struct CommandContext {
     pub(crate) foreign_sponsor_unrest_started: bool,
     /// ts: Engine.effectApplication: the effect whose recipients are being checked.
     pub(crate) effect_application: Option<EffectApplication>,
+    /// ts: effectRecipient(state) (card-effect-applicability.ts) during an engine read.
+    pub(crate) effect_recipient: RefCell<Option<String>>,
     /// ts: Engine.unstuckTransition: Unstuck in Time is moving its own placeholder.
     pub(crate) unstuck_transition: bool,
     /// ts: Engine.discardBatch: discards collected to settle together.

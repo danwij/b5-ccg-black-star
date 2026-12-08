@@ -42,13 +42,13 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.validateInspectedDeckPrefix, then Engine.rememberDeckPositions of that prefix
-    fn recheck_inspected_prefix(
-        &mut self,
-        actor: &str,
+    // ts: Engine.validateInspectedDeckPrefix
+    /// The position and definition of each inspected card, still on top of the deck in order.
+    pub(super) fn inspected_deck_prefix(
+        &self,
         deck_seat: &str,
         entries: &[IdGenerationKey],
-    ) -> EngineResult<()> {
+    ) -> EngineResult<Vec<(i64, String)>> {
         let deck = self.deck(deck_seat);
         let mut positions = Vec::new();
         for (index, (position, entry)) in (0_i64..).zip(entries).enumerate() {
@@ -66,7 +66,7 @@ impl Engine {
                 })?;
             positions.push((position, card.definition_id.clone()));
         }
-        self.remember_deck_positions(actor, deck_seat, &positions)
+        Ok(positions)
     }
 
     // ts: Engine.promptInspectedDeckOrder
@@ -77,11 +77,13 @@ impl Engine {
         deck_seat: &str,
         entries: &Value,
         ordered: &[String],
+        after: Option<&str>,
     ) -> EngineResult<()> {
         let cards: Vec<IdGenerationKey> = literal(entries.clone())?;
-        self.recheck_inspected_prefix(actor, deck_seat, &cards)?;
+        let positions = self.inspected_deck_prefix(deck_seat, &cards)?;
+        self.remember_deck_positions(actor, deck_seat, &positions)?;
         if cards.len() < 2 {
-            return Ok(());
+            return after.map_or(Ok(()), |id| self.finish_telepathic_inspection(id));
         }
         let mut options = Vec::new();
         for (index, card) in cards.iter().enumerate() {
@@ -93,12 +95,15 @@ impl Engine {
                 }));
             }
         }
-        let Value::Object(resume) = json!({
+        let Value::Object(mut resume) = json!({
             "flow": "inspection-order", "sourceId": source_id, "deckSeat": deck_seat,
             "entries": entries, "ordered": ordered,
         }) else {
             return Err(EngineError::Invariant("a deck order resume is not an object"));
         };
+        if let Some(after) = after {
+            resume.insert("afterConflictId".to_owned(), json!(after));
+        }
         let choice = self.choice(
             json!({
                 "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "chooser",
@@ -119,9 +124,7 @@ impl Engine {
         pending: &PendingChoice,
         selected: &str,
     ) -> EngineResult<()> {
-        if pending.resume.get("afterConflictId").is_some() {
-            return Err(EngineError::Unsupported("inspection-order: a follow inspection"));
-        }
+        let after = pending.resume.get("afterConflictId").and_then(Value::as_str);
         let field = |name: &str| {
             pending
                 .resume
@@ -133,13 +136,14 @@ impl Engine {
         let source: String = literal(field("sourceId")?.clone())?;
         let mut ordered: Vec<String> = literal(field("ordered")?.clone())?;
         let cards: Vec<IdGenerationKey> = literal(entries.clone())?;
-        self.recheck_inspected_prefix(actor, &deck_seat, &cards)?;
+        let positions = self.inspected_deck_prefix(&deck_seat, &cards)?;
+        self.remember_deck_positions(actor, &deck_seat, &positions)?;
         if !cards.iter().any(|card| card.id == selected) || ordered.iter().any(|id| id == selected) {
             return Err(EngineError::Rejected("Choose an unplaced inspected card.".to_owned()));
         }
         ordered.push(selected.to_owned());
         if ordered.len() != cards.len() {
-            return self.prompt_inspected_deck_order(actor, &source, &deck_seat, entries, &ordered);
+            return self.prompt_inspected_deck_order(actor, &source, &deck_seat, entries, &ordered, after);
         }
         let mut order = ordered.clone();
         order.extend(
@@ -150,6 +154,7 @@ impl Engine {
         for (position, id) in (0_i64..).zip(&ordered) {
             positions.push((position, self.instance(id)?.definition_id.clone()));
         }
-        self.remember_deck_positions(actor, &deck_seat, &positions)
+        self.remember_deck_positions(actor, &deck_seat, &positions)?;
+        after.map_or(Ok(()), |id| self.finish_telepathic_inspection(id))
     }
 }

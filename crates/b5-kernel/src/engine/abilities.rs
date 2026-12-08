@@ -179,7 +179,7 @@ fn is_current_zathras_character(card: &CardInstance, definition: Option<&CardDef
 }
 
 /// `/Babylon\s*4/i.test(text)`.
-fn names_babylon4(text: &str) -> bool {
+pub(super) fn names_babylon4(text: &str) -> bool {
     let chars: Vec<char> = text.chars().collect();
     let word: Vec<char> = "babylon".chars().collect();
     (0..chars.len()).any(|start| {

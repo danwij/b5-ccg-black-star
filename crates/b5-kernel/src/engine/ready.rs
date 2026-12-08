@@ -13,7 +13,7 @@ use super::{
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    ABILITIES, AbilityName, AftermathBehaviorRecoveryConstraint, BehaviorCopyEntryKind,
+    ABILITIES, AbilityName, AftermathBehaviorRecoveryConstraint,
     CardActionRecord, CardActionRecordBoost, CardInstance, CardInstanceBeginningTurnPsi,
     CardType, ConflictStateStatus, ContinuityCardPolicy, DeferredPoliticalRulesKind,
     EnhancementOrContingencyOrAftermath, FactionStateBeginningTurnRating, JsNumber, JsRecord, MarkName,
@@ -461,12 +461,23 @@ impl Engine {
     pub(super) fn continuity_ready(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         // ts: Engine.mobilizationReady
-        for source in self.continuity_sources(ContinuityCardPolicy::Cyborg, false)? {
-            guard(
-                !self.reaction_card_ready_skip(source)
-                    && counter(source, "cyborgReady") != Some(turn),
-                "mobilizationReady",
-            )?;
+        let sources: Vec<String> = self.continuity_sources(ContinuityCardPolicy::Cyborg, false)?
+            .into_iter().map(|source| source.id.clone()).collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            if self.reaction_card_ready_skip(source) || counter(source, "cyborgReady") == Some(turn) {
+                continue;
+            }
+            let source = self.instance_mut(&source_id)?;
+            source.effect_counters.get_or_insert_default().insert("cyborgReady".to_owned(), turn)?;
+            let host = source.attached_to.clone().and_then(|id| self.state.instances.get(&id))
+                .filter(|host| self.in_play(host)).map(|host| host.id.clone());
+            if let Some(host_id) = host {
+                let host = self.instance_mut(&host_id)?;
+                host.cyborg_damage.get_or_insert(JsNumber(0.0)).0 += 1.0;
+                host.normal_damage += 1;
+                self.check_neutralization(&host_id)?;
+            }
         }
         for id in self.instance_ids() {
             let card = self.ready_card(&id)?;
@@ -1216,24 +1227,15 @@ impl Engine {
         Ok(None)
     }
 
-    // ts: Engine.copyEntryNetCanSustain, with Engine.copyEntryNetHost
+    // ts: Engine.copyEntryNetCanSustain
     pub(super) fn copy_entry_net_can_sustain(&self, source: &CardInstance) -> EngineResult<bool> {
         let Some(saved) = source.changeling_net.as_ref() else {
             return Ok(false);
         };
-        if !source.rotated || !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
-            return Ok(false);
-        }
-        let physical = match self.content.definition(&source.definition_id) {
-            Some(definition) => self.definition_behavior(definition)?.and_then(|behavior| behavior.copy_entry_kind),
-            None => None,
-        };
-        let host = source.attached_to.as_ref().and_then(|id| self.state.instances.get(id));
-        let Some(host) = host.filter(|_| physical == Some(BehaviorCopyEntryKind::Changeling)) else {
+        let Some(host) = self.copy_entry_net_host(source)? else {
             return Ok(false);
         };
-        Ok(self.in_play(host)
-            && self.def(host)?.primary_type == CardType::Character
+        Ok(source.rotated
             && saved.generation == source.entry_generation
             && saved.host_id == host.id
             && saved.host_generation == host.entry_generation
@@ -2881,10 +2883,10 @@ impl Engine {
     }
 
     // ts: Engine.leaveReady
-    /// Agenda qualification at the end of the Ready Round is guarded; otherwise the Conflict
-    /// Round opens.
     pub(crate) fn leave_ready(&mut self) -> EngineResult<()> {
-        self.agenda_qualification_guard()?;
+        if self.prompt_agenda_qualification()? {
+            return Ok(());
+        }
         self.state.phase = PhaseName::Conflict;
         self.state.ready_resources_open = None;
         self.state.substep = "declare".to_owned();
@@ -2893,36 +2895,135 @@ impl Engine {
         self.prompt_conflict()
     }
 
+    /// An unblanked Dissent in play: its controller pays for unrest or loses the agenda's text.
+    fn dissent_live(&self, source: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(source)
+            && !source.neutralized
+            && self.behavior(source)?.is_some_and(|b| {
+                b.enhancement.as_ref().is_some_and(|e| e.agenda_unrest_upkeep == Some(true))
+            })
+            && !self.host_text_blanked(source)?)
+    }
+
     // ts: Engine.promptAgendaQualification
-    fn agenda_qualification_guard(&self) -> EngineResult<()> {
+    /// True when a Dissent asks for its payment.
+    fn prompt_agenda_qualification(&mut self) -> EngineResult<bool> {
         let rounds = self.state.ready_rounds;
+        let done = Some(JsNumber(rounds as f64));
         for source in self.state.instances.values() {
-            let Some(behavior) = self.behavior(source)? else {
-                continue;
-            };
-            let Some(enhancement) = behavior.enhancement.as_ref() else {
-                continue;
-            };
-            if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
+            if source.agenda_qualification_ready_round == done || !self.dissent_live(source)? {
                 continue;
             }
-            let host = source
-                .attached_to
-                .as_deref()
-                .and_then(|host| self.state.instances.get(host));
-            guard(
-                enhancement.agenda_unrest_upkeep == Some(true)
-                    && source.agenda_qualification_ready_round.map(|r| r.0) != Some(rounds as f64)
-                    && host.is_some_and(|host| {
-                        host.zone == ZoneName::Agenda && !self.reaction_card_ready_skip(host)
-                    }),
-                "promptAgendaQualification: Dissent",
-            )?;
-            guard(
-                enhancement.check_agenda_sponsor_at_end_ready == Some(true) && !source.face_down,
-                "promptAgendaQualification: agenda sponsors",
-            )?;
+            let host = source.attached_to.as_deref().and_then(|host| self.state.instances.get(host));
+            let Some(host) =
+                host.filter(|host| host.zone == ZoneName::Agenda && !self.reaction_card_ready_skip(host))
+            else {
+                continue;
+            };
+            let actor = host.controller_seat.clone();
+            let seat = faction(&self.state, &actor)?;
+            let cost = seat.unrest;
+            let mut options = Vec::new();
+            if self.payment_spendable(seat)? >= cost as f64 {
+                options.push(serde_json::json!({"id": "pay", "label": format!("Apply {cost} influence")}));
+            }
+            options.push(serde_json::json!({
+                "id": "blank", "label": "Do not apply influence; blank agenda",
+            }));
+            let resume = literal(serde_json::json!({
+                "flow": "dissent-upkeep", "sourceId": source.id, "generation": source.entry_generation,
+                "hostId": host.id, "hostGeneration": host.entry_generation, "turn": self.state.turn,
+                "readyRound": rounds, "cost": cost,
+            }))?;
+            let partial = serde_json::json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": format!(
+                    "Apply {cost} influence for Dissent, or blank your agenda for the rest of this turn."
+                ),
+                "publicPrompt": format!("{} must resolve Dissent.", self.name(&actor)),
+                "options": options, "min": 1, "max": 1,
+            });
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(true);
         }
-        Ok(())
+        let mut reservations = None;
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !source.face_down
+                && !source.neutralized
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().is_some_and(|e| e.check_agenda_sponsor_at_end_ready == Some(true))
+                })
+                && !self.host_text_blanked(source)?
+            {
+                reservations = Some(source.id.clone());
+                break;
+            }
+        }
+        let Some(reservations) = reservations else {
+            return Ok(false);
+        };
+        let agendas: Vec<(String, String)> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| {
+                card.zone == ZoneName::Agenda
+                    && card.agenda_qualification_ready_round != done
+                    && !self.reaction_card_ready_skip(card)
+            })
+            .map(|card| (card.id.clone(), card.controller_seat.clone()))
+            .collect();
+        for (agenda, seat) in agendas {
+            self.instance_mut(&agenda)?.agenda_qualification_ready_round = done;
+            if !self.agenda_sponsor_qualified(&agenda)? {
+                let op = literal(serde_json::json!({"op": "suppressTextUntilEot", "anyCard": true}))?;
+                self.apply_ops(&seat, &reservations, &[op], &[agenda])?;
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: the dissent-upkeep answer of Engine.resolveOption
+    pub(super) fn finish_dissent_upkeep(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default();
+        let number = |key: &str| pending.resume.get(key).and_then(Value::as_i64);
+        let (source_id, host_id) = (text("sourceId"), text("hostId"));
+        let unrest = faction(&self.state, actor)?.unrest;
+        let legal = match (self.state.instances.get(source_id), self.state.instances.get(host_id)) {
+            (Some(source), Some(host)) => {
+                self.dissent_live(source)?
+                    && Some(source.entry_generation) == number("generation")
+                    && source.attached_to.as_deref() == Some(host_id)
+                    && host.zone == ZoneName::Agenda
+                    && Some(host.entry_generation) == number("hostGeneration")
+                    && host.controller_seat == actor
+                    && self.state.phase == PhaseName::Ready
+                    && Some(self.state.turn) == number("turn")
+                    && Some(self.state.ready_rounds) == number("readyRound")
+                    && Some(unrest) == number("cost")
+            }
+            _ => false,
+        };
+        if !legal {
+            return Err(EngineError::Rejected("That Dissent payment opportunity changed.".to_owned()));
+        }
+        if option == "pay" {
+            if let Some(error) = self.pay_influence(actor, unrest as f64)? {
+                return Err(EngineError::Rejected(error));
+            }
+        } else {
+            let op = literal(serde_json::json!({"op": "suppressTextUntilEot", "anyCard": true}))?;
+            self.apply_ops(actor, source_id, &[op], &[host_id.to_owned()])?;
+        }
+        let rounds = self.state.ready_rounds;
+        self.instance_mut(source_id)?.agenda_qualification_ready_round = Some(JsNumber(rounds as f64));
+        self.leave_ready()
     }
 }
