@@ -1355,55 +1355,150 @@ impl Engine {
             }
             return self.prompt_precision_strike_discard(actor, &scan, context);
         }
-        if context.get("rewardKind").and_then(Value::as_str) != Some(REWARD_KIND) {
-            return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", "telepathic scan"));
-        }
-        let mut scan: ScanDiscard = literal(context.clone())?;
-        if scan.kind != "follow-reward" || scan.zone != ZoneName::Hand || scan.remaining != 1
-            || context.get("optionalDiscard").is_some()
-        {
-            return Err(EngineError::Unsupported("Telepathic Scan: a different inspection reward"));
+        if context.get("kind").and_then(Value::as_str) != Some("follow-reward") {
+            return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", "an inspection follow-up"));
         }
         if review {
+            // ts: the hand-inspection flow: page through, then `promptFollowDiscard`
             if option != "done" {
+                let source: String = literal(resume.get("sourceId").cloned().unwrap_or(Value::Null))?;
                 let page = inspection_page(option)?;
                 let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
-                return self.prompt_inspection_review(actor, &scan.source_id, &cards, page, DeckOrHand::Hand, Some(context));
+                return self.prompt_inspection_review(actor, &source, &cards, page, zone.unwrap_or(DeckOrHand::Hand), Some(context));
             }
-            scan.entries.retain(|entry| self.scan_entry_live(&scan.seat_id, entry));
-            if scan.entries.is_empty() {
-                return self.finish_telepathic_inspection(&scan.conflict_id);
-            }
-            let options = scan.entries.iter().map(|entry| {
-                Ok(json!({"id":entry.id,"label":self.def(self.instance(&entry.id)?)?.name}))
-            }).collect::<EngineResult<Vec<_>>>()?;
-            let mut context = object(context)?;
-            context.insert("flow".to_owned(), json!("follow-discard"));
-            context.insert("entries".to_owned(), json!(entry_refs(&scan.entries)));
-            let choice = self.choice(json!({
-                "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
-                "prompt":"Choose an inspected card to discard (1 remaining).",
-                "publicPrompt":format!("{} is resolving inspected cards.",self.name(actor)),
-                "options":options,"min":1,"max":1
-            }),context)?;
-            self.prompt(choice);
-            return Ok(());
+            return self.prompt_follow_discard(actor, object(context)?);
         }
-        if !scan.entries.iter().any(|entry| entry.id == option && self.scan_entry_live(&scan.seat_id, entry)) {
+        self.answer_follow_discard(actor, object(context)?, option)
+    }
+
+    // ts: the follow-discard flow of Engine.resolveOptionNative
+    fn answer_follow_discard(&mut self, actor: &str, context: Map<String, Value>, selected: &str) -> EngineResult<()> {
+        let scan: ScanDiscard = literal(Value::Object(context.clone()))?;
+        if scan.zone != ZoneName::Hand {
+            return Err(EngineError::Unsupported("follow-discard: an inspected deck"));
+        }
+        if selected == "decline" && context.get("optionalDiscard").is_some_and(|flag| flag.as_bool() == Some(true)) {
+            return self.finish_telepathic_inspection(&scan.conflict_id);
+        }
+        if selected == "decline" {
+            return Err(EngineError::Unsupported("follow-discard: an inspected deck"));
+        }
+        if !scan.entries.iter().any(|entry| entry.id == selected && self.scan_entry_live(&scan.seat_id, entry)) {
             return Err(EngineError::Rejected("That inspected card changed.".to_owned()));
         }
-        self.remove_instance(option, ZoneName::Discard)?;
-        let card = self.instance_mut(option)?;
+        self.remove_instance(selected, ZoneName::Discard)?;
+        let card = self.instance_mut(selected)?;
         card.face_down = false;
         let generation = card.entry_generation;
         let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
         let recorded = self.record_benefit(json!({
-            "kind":"handDiscard","seatId":scan.seat_id,"amount":1,"targetInstanceId":option,
+            "kind":"handDiscard","seatId":scan.seat_id,"amount":1,"targetInstanceId":selected,
             "targetEntryGeneration":generation,"conflictId":scan.conflict_id,"sourceInstanceId":scan.source_id
         }));
         self.context.recording_event_effects = previous;
         recorded?;
-        self.finish_telepathic_inspection(&scan.conflict_id)
+        let mut next = context;
+        let entries: Vec<_> = scan.entries.iter().filter(|entry| entry.id != selected).cloned().collect();
+        next.insert("entries".to_owned(), json!(entry_refs(&entries)));
+        next.insert("remaining".to_owned(), json!(scan.remaining - 1));
+        self.prompt_follow_discard(actor, next)
+    }
+
+    // ts: Engine.promptFollowDiscard, for an inspected hand
+    fn prompt_follow_discard(&mut self, actor: &str, context: Map<String, Value>) -> EngineResult<()> {
+        let scan: ScanDiscard = literal(Value::Object(context.clone()))?;
+        if scan.zone != ZoneName::Hand {
+            return Err(EngineError::Unsupported("promptFollowDiscard: an inspected deck"));
+        }
+        if context.get("rewardKind").and_then(Value::as_str) == Some(UNDERUTILIZED_REWARD) {
+            return Err(EngineError::Unsupported("promptFollowDiscard: matching in-play cards"));
+        }
+        let entries: Vec<_> = scan.entries.iter().filter(|entry| self.scan_entry_live(&scan.seat_id, entry)).cloned().collect();
+        if entries.is_empty() || scan.remaining <= 0 {
+            return self.finish_telepathic_inspection(&scan.conflict_id);
+        }
+        let mut options = Vec::new();
+        if context.get("optionalDiscard").is_some_and(|flag| flag.as_bool() == Some(true)) {
+            options.push(json!({"id":"decline","label":"Do not discard an inspected card"}));
+        }
+        for entry in &entries {
+            options.push(json!({"id":entry.id,"label":self.def(self.instance(&entry.id)?)?.name}));
+        }
+        let mut resume = context;
+        resume.insert("flow".to_owned(), json!("follow-discard"));
+        resume.insert("entries".to_owned(), json!(entry_refs(&entries)));
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
+            "prompt":format!("Choose an inspected card to discard ({} remaining).", scan.remaining),
+            "publicPrompt":format!("{} is resolving inspected cards.",self.name(actor)),
+            "options":options,"min":1,"max":1
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.applyConflictCardRewards, the leading side's hand inspection (Well of Forever)
+    pub(super) fn prompt_well_hand(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let Some(actor) = conflict.leading_inspection_seat.clone() else {
+            return Ok(());
+        };
+        if conflict.inspection_reward_done == Some(true)
+            || conflict.declaration_blanked_at_reveal == Some(true)
+            || conflict.status == crate::model::ConflictStateStatus::Canceled
+        {
+            return Ok(());
+        }
+        let source = conflict.card_instance_id.clone();
+        self.conflict_mut(id)?.inspection_reward_done = Some(true);
+        let mut options = vec![json!({"id":"decline","label":"Do not inspect a hand"})];
+        for seat in active_factions(&self.state) {
+            options.push(json!({"id":seat.seat_id,"label":self.name(&seat.seat_id)}));
+        }
+        let mut resume = object(json!({"flow":"well-hand","conflictId":id}))?;
+        if let Some(source) = source {
+            resume.insert("sourceId".to_owned(), json!(source));
+        }
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":true,"visibility":"chooser",
+            "prompt":"You may inspect one player's hand.",
+            "publicPrompt":format!("{} may inspect a hand.", self.name(&actor)),
+            "options":options,"min":1,"max":1
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the well-hand flow of Engine.resolveOptionNative
+    pub(super) fn answer_well_hand(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let id: String = literal(pending.resume.get("conflictId").cloned().unwrap_or(Value::Null))?;
+        if !self.state.conflicts.iter().any(|conflict| conflict.id == id && conflict.leading_inspection_seat.as_deref() == Some(actor)) {
+            return Err(EngineError::Rejected("That leading-side reward changed.".to_owned()));
+        }
+        if option == "decline" {
+            return self.finish_telepathic_inspection(&id);
+        }
+        if !active_factions(&self.state).any(|seat| seat.seat_id == option) {
+            return Err(EngineError::Rejected("Choose an active hand owner.".to_owned()));
+        }
+        let mut entries = Vec::new();
+        let mut names = Vec::new();
+        for card in self.hand(option)? {
+            names.push(self.def(card)?.name.clone());
+            entries.push(IdGenerationKey { id: card.id.clone(), key: card.secret_key.clone(), generation: card.entry_generation });
+        }
+        if entries.is_empty() {
+            return self.finish_telepathic_inspection(&id);
+        }
+        let source = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        self.begin_inspection_review(actor, &source, &entries, &names, DeckOrHand::Hand)?;
+        if let Some(pending) = self.state.pending.as_mut() {
+            pending.resume.insert("inspectionNext".to_owned(), json!({
+                "kind":"follow-reward","rewardKind":"well","optionalDiscard":true,"conflictId":id,
+                "seatId":option,"sourceId":source,"zone":"hand","entries":entry_refs(&entries),"remaining":1,
+            }))?;
+        }
+        Ok(())
     }
 }
 

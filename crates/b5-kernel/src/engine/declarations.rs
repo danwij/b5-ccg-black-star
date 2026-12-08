@@ -1783,6 +1783,7 @@ impl Engine {
                     | "bottom-hand-card"
                     | "follow-discard"
                     | "follow-hand-player"
+                    | "well-hand"
                     | "optional-hand-inspection"
                     | "inspection-keep-event"
                     | "inspection-hand-top"
@@ -1794,6 +1795,7 @@ impl Engine {
                     | "united-fleet"
                     | "participation-ability"
                     | "participation-side"
+                    | "wush-purge"
                     | "event-strength-choice"
                     | "event-rotation-cost"
                     | "player-intervention-prevent"
@@ -1951,7 +1953,6 @@ impl Engine {
                     | "event-selection"
                     | "coordinated-target"
                     | "coordinated-return"
-                    | "wush-purge"
                     | "strength-participation"
                     | "civic-counterpart"
                     | "participant-tension-benefit"
@@ -2478,6 +2479,7 @@ impl Engine {
             Some("conflict-verdict-choice") => {
                 return self.answer_deep_scan_verdict(actor, pending, &option);
             }
+            Some("well-hand") => return self.answer_well_hand(actor, pending, &option),
             Some("follow-hand-player") => {
                 return self.answer_precision_strike_hand(actor, pending, &option);
             }

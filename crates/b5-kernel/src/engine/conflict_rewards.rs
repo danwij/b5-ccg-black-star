@@ -367,6 +367,7 @@ impl Engine {
         self.settle_location_rebellion(id)?;
         self.settle_agitation(id)?;
         self.settle_euphrates(id)?;
+        self.prompt_well_hand(id)?;
         if deep_scan {
             self.begin_deep_scan(id)?;
         }
@@ -816,10 +817,6 @@ impl Engine {
         guard(
             conflict.printed_source.is_some(),
             "applyConflictCardRewards: a printed source",
-        )?;
-        guard(
-            conflict.leading_inspection_seat.is_some(),
-            "applyConflictCardRewards: a hand inspection",
         )?;
         guard(
             conflict.deck_inspection_reward.is_some()
@@ -1951,6 +1948,7 @@ impl Engine {
                                 || (kind == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism"))
                                 || kind == "declareWarState"
                                 || kind == "purgeMark"
+                                || kind == "removeMark"
                                 || kind == "purgeFactionMark"
                                 || (kind == "turnRule"
                                     && matches!(value.get("kind").and_then(Value::as_str),
@@ -4677,6 +4675,7 @@ impl Engine {
                 self.begin_oblivion(actor, source_id)
             }
             "timeJumpWin" => self.time_jump_win(actor, source_id),
+            "removeMark" => self.purge_mark(source_id, op, targets),
             "purgeMark" => {
                 let source = self.instance(source_id)?;
                 if op.get("mark").and_then(Value::as_str) == Some("strife")

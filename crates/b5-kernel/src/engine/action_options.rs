@@ -1036,10 +1036,23 @@ impl Engine {
         Ok(out)
     }
 
-    // ts: Engine.reactionActions (Mindwalkers, Unity and Misdirection keep their stops)
+    // ts: Engine.reactionActions (Mindwalkers and Misdirection keep their stops)
     pub(crate) fn reaction_actions(&self, actor: &str, mercenary: bool, collected: &mut Collected) -> EngineResult<()> {
         if mercenary {
             return Ok(());
+        }
+        let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+        for card in self.state.instances.values() {
+            if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Unity)
+                && card.zone == ZoneName::Discard
+                && card.owner_seat == actor
+                && spendable >= 11.0
+            {
+                collected.options.push(json!({
+                    "id": format!("reaction-action:unity:{}:{}", card.id, card.entry_generation),
+                    "label": "Apply 11 influence to return Unity to your hand",
+                }));
+            }
         }
         for source in self.continuity_sources(ContinuityCardPolicy::Surprising, false)? {
             let Some(target) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
@@ -1170,15 +1183,6 @@ impl Engine {
         ] {
             if self.any_continuity_source(&[kind])? {
                 return Err(EngineError::unsupported_named("continuity actions", name));
-            }
-        }
-        // reactionActions: Unity in the discard pile
-        for card in self.state.instances.values() {
-            if card.zone == ZoneName::Discard && card.owner_seat == actor {
-                guard(
-                    self.continuity_kind(card)? == Some(ContinuityCardPolicy::Unity),
-                    "reactionActions: Unity",
-                )?;
             }
         }
         // sanctityActions

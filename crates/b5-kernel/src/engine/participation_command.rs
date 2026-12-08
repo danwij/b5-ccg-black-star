@@ -11,7 +11,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction, literal, safe_integer},
+    helpers::{controlled, faction, literal, safe_integer},
     monitored_contracts::{Action, wire},
     participation::{
         Chosen, ability_named, ability_text, conflict_part, printed_conflict, role_text,
@@ -187,10 +187,8 @@ impl Engine {
         let choose_side = role == SupportOrOppose::Support && conflict.multi_side
             && rule.is_some_and(|rule| rule.choose_supported_side == Some(true));
         if choose_side {
-            // Other multilateral families have different seat admission and are separately guarded.
-            guard(rule.is_some_and(|rule| rule.multilateral_outcome.is_some()), "participation-side: special seats")?;
             if let Some(side) = selected_side {
-                if !active_factions(&self.state).any(|seat| seat.seat_id == side) {
+                if !self.multilateral_sides(&conflict)?.iter().any(|seat| seat == side) {
                     return rejected("Choose an active supported player.");
                 }
             } else {
@@ -304,6 +302,7 @@ impl Engine {
             self.apply_participation_entry(
                 index,
                 &card.id,
+                true,
                 Some(match role {
                     SupportOrOppose::Support => CommitmentRole::Support,
                     SupportOrOppose::Oppose => CommitmentRole::Oppose,
@@ -334,47 +333,20 @@ impl Engine {
         let title = self.conflict_title(conflict, actor)?;
         let short = self.conflict_short_name(conflict, actor)?;
         let name = self.def(card)?.name.clone();
-        let hidden = self.conflict_estimate_blocked(conflict);
-        let mut totals: crate::model::JsRecord<f64> = crate::model::JsRecord::new();
-        if !hidden {
-            let mut add = |side: &str, amount: f64| {
-                let total = totals.get(side).copied().unwrap_or(0.0) + amount;
-                totals.insert(side.to_owned(), total)
-            };
-            for (effect, amount) in self.active_strength_adjustments(conflict)? {
-                if effect.role == SupportOrOppose::Support
-                    && let Some(side) = effect.side_seat.as_deref().filter(|side| !side.is_empty())
-                {
-                    add(side, amount)?;
-                }
-            }
-            if let Some(automatic) = conflict.initiation_automatic_support {
-                add(&conflict.initiator_seat, automatic as f64)?;
-            }
-            for entry in conflict.commitments.iter().chain(conflict.supplied_strength.iter().flatten()) {
-                add(&entry.side_seat, self.contribution(entry, conflict)?)?;
-            }
-            if let Some(base) = &conflict.prolonged_base {
-                for (seat, amount) in base.sides.iter() {
-                    add(seat, amount.0)?;
-                }
-            }
-        }
-        let options: Vec<_> = active_factions(&self.state).map(|seat| {
-            let faction = self.name(&seat.seat_id);
+        // ts: Engine.supportSideLabel
+        let mut options = Vec::new();
+        for seat_id in self.multilateral_sides(conflict)? {
+            let faction = self.name(&seat_id);
             let name = if faction.get(..3).is_some_and(|word| word.eq_ignore_ascii_case("the"))
                 && faction.get(3..).and_then(|tail| tail.chars().next()).is_some_and(char::is_whitespace) {
                 faction
             } else {
                 format!("the {faction}")
             };
-            let standing = if hidden { "standing concealed".to_owned() } else {
-                let total = totals.get(&seat.seat_id).copied().unwrap_or(0.0);
-                format!("that side is {}", crate::model::js::number_to_string(total))
-            };
-            json!({"id": seat.seat_id, "conflictId": conflict.id,
-                "label": format!("Support {name} in {title} — {standing}")})
-        }).collect();
+            let standing = self.side_standing_phrase(conflict, &seat_id)?;
+            options.push(json!({"id": seat_id, "conflictId": conflict.id,
+                "label": format!("Support {name} in {title} — {standing}")}));
+        }
         let mut permission = json!({"source": ability_text(ability.source), "as": ability_text(ability.counts_as)});
         if ability.half && let Some(fields) = permission.as_object_mut() {
             fields.insert("half".to_owned(), Value::Bool(true));
@@ -1135,7 +1107,7 @@ impl Engine {
                 .ok_or(EngineError::Invariant("joinFleetLeaders: the conflict"))?
                 .commitments
                 .push(commitment);
-            self.apply_participation_entry(index, &id, None)?;
+            self.apply_participation_entry(index, &id, false, None)?;
         }
         Ok(())
     }

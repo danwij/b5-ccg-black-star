@@ -2116,8 +2116,7 @@ impl Engine {
         } else {
             None
         };
-        if retrieval.reaction_action.is_some()
-            || retrieval.after_targeted_conflict.is_some()
+        if retrieval.after_targeted_conflict.is_some()
             || retrieval.after_roam_conflict_id.is_some()
         {
             return unsupported("finishResponseWindow: a retrieval follow-up");
@@ -2208,6 +2207,10 @@ impl Engine {
             }
         }
         self.state.pending_discard_retrieval = None;
+        if let Some(actor) = retrieval.reaction_action {
+            self.note_chance(&actor, true)?;
+            return self.after_action(&actor, true);
+        }
         if let Some(duel) = retrieval.after_duel {
             return self.resume_after_duel(&duel.conflict_id);
         }
