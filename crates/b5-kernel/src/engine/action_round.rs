@@ -11,7 +11,7 @@ use super::{
 };
 use crate::model::{
     JsNumber, PendingChoice, PublicCardAbilities,
-    AbilityName, ConflictStateStatus, EnhancementBehaviorConflictControl, PendingActiveSeat, PhaseName,
+    AbilityName, ConflictStateStatus, PendingActiveSeat, PhaseName,
 };
 use serde_json::{Map, Value, json};
 
@@ -257,14 +257,7 @@ impl Engine {
         if mercenary {
             return unsupported("promptAction: a mercenary action");
         }
-        // reconcileDefenseTreaties: needs a converted treaty enhancement in play.
-        if self.any_in_play_behavior(|behavior| {
-            behavior.enhancement.as_ref().is_some_and(|enhancement| {
-                enhancement.conflict_control == Some(EnhancementBehaviorConflictControl::Treaty)
-            })
-        })? {
-            return unsupported("reconcileDefenseTreaties");
-        }
+        self.reconcile_defense_treaties()?;
         // bindFavorObligations: needs an unbound obligation.
         if self.state.favor_obligations.iter().flatten().any(|grant| {
             !crate::model::js::truthy_str(grant.conflict_id.as_deref())

@@ -10,7 +10,7 @@ use super::{
 };
 use crate::model::{
     ActWarOrRamming, AttackHistory, CardType, ContinuityCardPolicy, DirectedChangeRecord,
-    EffectOp, EnhancementBehaviorConflictControl, MarkName, OngoingCardPolicy, Relations,
+    EffectOp, MarkName, OngoingCardPolicy, Relations,
     TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Value, json};
@@ -204,14 +204,7 @@ impl Engine {
             .map_err(|_| EngineError::Invariant("a tension key"))?;
         self.reconcile_air_tensions()?;
         self.expire_diplomatic_states()?;
-        // ts: Engine.reconcileDefenseTreaties; a converted treaty in play is not translated.
-        if self.any_in_play_behavior(|behavior| {
-            behavior.enhancement.as_ref().is_some_and(|enhancement| {
-                enhancement.conflict_control == Some(EnhancementBehaviorConflictControl::Treaty)
-            })
-        })? {
-            return unsupported("reconcileDefenseTreaties");
-        }
+        self.reconcile_defense_treaties()?;
         Ok(after)
     }
 

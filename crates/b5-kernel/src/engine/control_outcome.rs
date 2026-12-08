@@ -97,9 +97,6 @@ impl Engine {
             self.conflict_mut(id)?.control_reward_done = Some(true);
             return Ok(());
         }
-        if kind == Control::Treaty && won {
-            return unsupported("controlConflictOutcome: a Defense Treaty");
-        }
         if kind == Control::Anarchy && won && let Some(target) = target_faction.clone() {
             self.anarchy_outcome(id, &actor, &source_id, &target)?;
         }
@@ -151,9 +148,22 @@ impl Engine {
                     engine.record_control_conversion(&source_id, &owner)?;
                 }
             }
-            if kind == Control::Weakness && won {
+            if matches!(kind, Control::Weakness | Control::Treaty) && won {
                 let op = json!({"op": "convertConflict", "cardType": "enhancement", "target": "faction", "subtypes": ["Faction"]});
                 engine.convert_control(&actor, &source_id, op, &[])?;
+                if kind == Control::Treaty && let Some(other) = target_faction.clone() {
+                    let races = (
+                        engine.political_race(faction(&engine.state, &actor)?),
+                        engine.political_race(faction(&engine.state, &other)?),
+                    );
+                    let source = engine.instance_mut(&source_id)?;
+                    source.defense_treaty = Some(Box::new(crate::model::CardInstanceDefenseTreaty {
+                        generation: source.entry_generation,
+                        seats: (actor.clone(), other),
+                        races,
+                        beneficiaries: None,
+                    }));
+                }
                 engine.record_control_conversion(&source_id, &actor)?;
             }
             if kind == Control::Heart {
@@ -175,13 +185,37 @@ impl Engine {
             Ok(())
         })?;
         self.conflict_mut(id)?.control_reward_done = Some(true);
-        // ts: Engine.reconcileDefenseTreaties; a converted treaty in play is not translated.
-        if self.any_in_play_behavior(|behavior| {
-            behavior.enhancement.as_ref().is_some_and(|enhancement| {
-                enhancement.conflict_control == Some(EnhancementBehaviorConflictControl::Treaty)
-            })
-        })? {
-            return unsupported("reconcileDefenseTreaties");
+        self.reconcile_defense_treaties()?;
+        Ok(())
+    }
+
+    // ts: Engine.reconcileDefenseTreaties, with Engine.controlConverted("treaty")
+    pub(crate) fn reconcile_defense_treaties(&mut self) -> EngineResult<()> {
+        let mut broken = Vec::new();
+        for source in self.state.instances.values() {
+            let treaty = self.behavior(source)?.is_some_and(|b| {
+                b.enhancement.as_ref().is_some_and(|e| e.conflict_control == Some(EnhancementBehaviorConflictControl::Treaty))
+            });
+            if !treaty || !self.in_play(source) || source.face_down || self.host_text_blanked(source)? {
+                continue;
+            }
+            let enhancement = match source.converted_card_type {
+                Some(kind) => kind == EnhancementOrContingencyOrAftermath::Enhancement,
+                None => self.def(source)?.primary_type == CardType::Enhancement,
+            };
+            let Some(treaty) = source.defense_treaty.as_ref()
+                .filter(|treaty| enhancement && treaty.generation == source.entry_generation)
+            else {
+                continue;
+            };
+            let (a, b) = &treaty.seats;
+            let active = |seat: &str| super::helpers::active_factions(&self.state).any(|entry| entry.seat_id == seat);
+            if !active(a) || !active(b) || self.tension_toward_seat(a, b)? >= 5.0 || self.tension_toward_seat(b, a)? >= 5.0 {
+                broken.push(source.id.clone());
+            }
+        }
+        for id in broken {
+            self.remove_instance(&id, ZoneName::Discard)?;
         }
         Ok(())
     }
