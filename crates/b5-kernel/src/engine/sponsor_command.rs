@@ -867,21 +867,41 @@ impl Engine {
 
     /// The optional discounts that would ask before the payment.
     fn sponsor_discount_offers(
-        &mut self, actor: &str, instance_id: &str, sponsor_id: &str, destination: &str,
+        &mut self, actor: &str, instance_id: &str, sponsor_id: &str, destination: &str, ask: bool,
     ) -> EngineResult<bool> {
         let card = self.instance(instance_id)?;
-        // `offerGoodPressSaving`
-        let used = card.good_press_selection.as_ref().is_some_and(|selection| {
+        // ts: Engine.offerGoodPressSaving
+        let selected = card.good_press_selection.as_ref().is_some_and(|selection| {
             selection.turn == self.state.turn && selection.generation == card.entry_generation
         });
+        let mut available = false;
         for rule in self.active_turn_rules(TurnRuleKind::GoodPress) {
-            guard(
-                !used
-                    && rule.actor_seat.as_deref() == Some(actor)
-                    && rule.discount_used != Some(true)
-                    && self.loyal_to(card, rule.race.as_deref())?,
-                "offerGoodPressSaving",
-            )?;
+            if rule.actor_seat.as_deref() == Some(actor)
+                && self.loyal_to(card, rule.race.as_deref())?
+                && rule.discount_used != Some(true)
+            {
+                available = true;
+                break;
+            }
+        }
+        if available && !selected {
+            let mut resume = Map::new();
+            resume.insert("flow".to_owned(), json!("good-press-saving"));
+            resume.insert("sourceId".to_owned(), json!(card.id));
+            resume.insert("generation".to_owned(), json!(card.entry_generation));
+            resume.insert("turn".to_owned(), json!(self.state.turn));
+            resume.insert("sponsorId".to_owned(), json!(sponsor_id));
+            resume.insert("destinationSeat".to_owned(), json!(destination));
+            resume.insert("acolytePhase".to_owned(), json!(if ask { "ask" } else { "apply" }));
+            let choice = self.choice(json!({
+                "questionSourceId": card.id, "chooserSeat": actor, "kind": "list", "optional": false,
+                "visibility": "public", "prompt": "Use your Good Press discount on this card?",
+                "publicPrompt": format!("{} is choosing whether to use Good Press.", self.name(actor)),
+                "options": [{"id": "use", "label": "Use the discount"}, {"id": "keep", "label": "Keep the discount for another card"}],
+                "min": 1, "max": 1,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(true);
         }
         if let Some(host) = card.sponsorship_host_id.as_deref().filter(|id| !id.is_empty()) {
             let legal = match self.state.instances.get(host) {
@@ -1254,7 +1274,7 @@ impl Engine {
             .clone()
             .filter(|host| !host.is_empty());
         if !free_entry && !burn {
-            if self.sponsor_discount_offers(actor, instance_id, sponsor_id, destination)? {
+            if self.sponsor_discount_offers(actor, instance_id, sponsor_id, destination, ask)? {
                 return Ok(());
             }
             if ask && self.offer_acolyte_sponsorship(actor, instance_id, sponsor_id, destination)? {
@@ -1349,6 +1369,26 @@ impl Engine {
             let op = json!({"op": "purgeMark", "mark": "shadow", "amount": 1, "exactQuantity": true});
             self.purge_mark(instance_id, &op, &[payment.id])?;
             self.instance_mut(instance_id)?.upgrade_mark_payment = None;
+        }
+        if !free_entry {
+            // ts: each of the actor's Good Press rules for this race is spent when this card used it.
+            let card = self.instance(instance_id)?;
+            let selected = card.good_press_selection.as_ref().is_some_and(|selection| selection.r#use);
+            let mut spent = Vec::new();
+            for (index, rule) in self.state.turn_rules.iter().flatten().enumerate() {
+                if self.active_turn_rules(TurnRuleKind::GoodPress).iter().any(|active| std::ptr::eq(*active, rule))
+                    && rule.actor_seat.as_deref() == Some(actor)
+                    && self.loyal_to(card, rule.race.as_deref())?
+                    && selected
+                {
+                    spent.push(index);
+                }
+            }
+            for (index, rule) in self.state.turn_rules.iter_mut().flatten().enumerate() {
+                if spent.contains(&index) {
+                    rule.discount_used = Some(true);
+                }
+            }
         }
         let uses = if free_entry || burn { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };
         let (acolyte_rotations, discards) = self.apply_acolyte_uses(actor, &uses)?;
@@ -1812,6 +1852,33 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.resolvePending, flow "good-press-saving"
+    pub(crate) fn finish_good_press_saving(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source_id = text("sourceId");
+        let live = self.state.instances.get(&source_id).is_some_and(|card| {
+            self.zone_seat(card) == actor
+                && card.zone == ZoneName::Hand
+                && Some(card.entry_generation) == resume.get("generation").and_then(Value::as_i64)
+        });
+        if !live
+            || Some(self.state.turn) != resume.get("turn").and_then(Value::as_i64)
+            || !matches!(option, "use" | "keep")
+        {
+            return rejected("That sponsorship choice changed.");
+        }
+        let turn = self.state.turn;
+        let card = self.instance_mut(&source_id)?;
+        card.good_press_selection = Some(crate::model::CardInstanceGoodPressSelection {
+            turn,
+            generation: card.entry_generation,
+            r#use: option == "use",
+        }.into());
+        let ask = text("acolytePhase") != "apply";
+        self.finish_sponsor_phased(actor, &source_id, &text("sponsorId"), &text("destinationSeat"), ask)
+    }
+
     // ts: Engine.resolvePending, flow "faction-enhancement-destination"
     /// The chosen faction or shared ISA host, then sponsorship again.
     pub(crate) fn finish_faction_enhancement_destination(
@@ -1881,20 +1948,6 @@ impl Engine {
             .instances
             .get(instance_id)
             .ok_or(EngineError::Invariant("finishSponsor: the card"))?;
-        // A Good Press discount is used only when this card's selection says so, and choosing it
-        // is not translated.
-        let selected = card
-            .good_press_selection
-            .as_ref()
-            .is_some_and(|selection| selection.r#use);
-        for rule in self.active_turn_rules(TurnRuleKind::GoodPress) {
-            guard(
-                selected
-                    && rule.actor_seat.as_deref() == Some(actor)
-                    && self.loyal_to(card, rule.race.as_deref())?,
-                "finishSponsor: a Good Press discount",
-            )?;
-        }
         let seat = faction(&self.state, actor)?;
         let alternate = card.alternate_price.is_some();
         let banked = if alternate { 0.0 } else { seat.sponsor_discount as f64 };
