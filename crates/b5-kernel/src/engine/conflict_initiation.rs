@@ -21,10 +21,6 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 /// The `addConflict` partial fields that are copied into the conflict when present, in the order
 /// of TypeScript's object literal.
 const COPIED: [&str; 30] = [
