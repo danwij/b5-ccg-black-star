@@ -1867,6 +1867,7 @@ impl Engine {
                             kind == "convertConflict"
                                 || kind == "timeJumpWin"
                                 || (kind == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism"))
+                                || kind == "declareWarState"
                                 || kind == "purgeMark"
                                 || kind == "purgeFactionMark"
                                 || (kind == "turnRule"

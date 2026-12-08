@@ -359,6 +359,10 @@ impl Engine {
             "combatHistoryEvent" => {
                 self.apply_combat_history_event(actor, source_id, op, targets)?;
             }
+            "beginCivilWar" => {
+                let race = faction(&self.state, actor)?.race.clone();
+                self.begin_civil_war(&race, actor, source_id)?;
+            }
             "declareWarState" => self.declare_war_state(actor, source_id, targets)?,
             "neutralizeTarget" => self.neutralize_target(targets)?,
             "grantTrait" => {

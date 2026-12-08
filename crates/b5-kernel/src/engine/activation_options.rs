@@ -1460,8 +1460,6 @@ impl Engine {
         if actor == card.controller_seat {
             return self.can_rotate_card_for_cost(card);
         }
-        // Another seat's rotation: the tyrant check reads fleets, the location ban only the
-        // controller's own rotations.
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
@@ -1472,27 +1470,7 @@ impl Engine {
                 .is_some_and(|sources| !sources.is_empty()),
             "withEffectRecipient",
         )?;
-        if unstuck_placeholder(Some(card)) {
-            return Ok(false);
-        }
-        guard(
-            self.def(card)?.primary_type == CardType::Fleet,
-            "canRotateCard: another seat's fleet",
-        )?;
-        if self
-            .state
-            .immediate_action_burst
-            .as_ref()
-            .is_some_and(|burst| {
-                burst
-                    .blocked
-                    .iter()
-                    .any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
-            })
-        {
-            return Ok(false);
-        }
-        Ok(!self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotAct)?)
+        self.rotation_allowed(card, actor, super::sponsor_sources::RotationPurpose::Cost)
     }
 
     // ts: Engine.activationActorAllowed, without ISA, beneficiary and actor conditions

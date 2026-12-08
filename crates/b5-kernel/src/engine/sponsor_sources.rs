@@ -10,10 +10,11 @@ use super::{
 };
 use crate::model::{
     AftermathBehavior, AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType,
-    CharacterBehaviorForeignAction, ConflictStateStatus, EnhancementBehaviorForeignAction,
-    EnhancementBehaviorRecoveryService, FactionState, FactionStateSponsorActionGrantsKind,
+    CharacterBehaviorForeignAction, ConflictBehaviorLateConflictKind, ConflictStateStatus,
+    EnhancementBehaviorForeignAction, EnhancementBehaviorRecoveryService,
+    EnhancementOrContingencyOrAftermath, FactionState, FactionStateSponsorActionGrantsKind,
     ForeignCharacterAction, ForeignCharacterActionKind, MarkName, NativeCharacterActionKind,
-    ResponseCardPolicy, ZoneName,
+    ResponseCardPolicy, SupportOrOppose, ZoneName,
 };
 
 /// A host aftermath flag `hostHasAftermathFlag` reads, by its TypeScript key.
@@ -805,29 +806,24 @@ impl Engine {
 
     // ts: Engine.canRotateCard, for a cost rotation by the card's controller without a conflict
     pub(crate) fn can_rotate_card_for_cost(&self, card: &CardInstance) -> EngineResult<bool> {
-        self.can_rotate_by_controller(card, RotationPurpose::Cost)
+        self.can_rotate_card(card, &card.controller_seat, RotationPurpose::Cost)
     }
 
     // ts: Engine.canRotateCard, for a repair without a conflict
-    /// Only a repair by the card's controller is translated: another seat's repair of a fleet
-    /// would need `lateConflictTyrant`.
     pub(crate) fn can_rotate_card_to_repair(
         &self,
         card: &CardInstance,
         actor: &str,
     ) -> EngineResult<bool> {
-        if actor != card.controller_seat {
-            return Err(EngineError::Unsupported("canRotateCard: a foreign repair"));
-        }
-        self.can_rotate_by_controller(card, RotationPurpose::Repair)
+        self.can_rotate_card(card, actor, RotationPurpose::Repair)
     }
 
     // ts: Engine.canRotateCard, for an effect rotation by the card's controller without a conflict
     pub(crate) fn can_rotate_card_for_effect(&self, card: &CardInstance) -> EngineResult<bool> {
-        self.can_rotate_by_controller(card, RotationPurpose::Effect)
+        self.can_rotate_card(card, &card.controller_seat, RotationPurpose::Effect)
     }
 
-    fn can_rotate_by_controller(&self, card: &CardInstance, purpose: RotationPurpose) -> EngineResult<bool> {
+    fn can_rotate_card(&self, card: &CardInstance, actor: &str, purpose: RotationPurpose) -> EngineResult<bool> {
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
@@ -851,20 +847,64 @@ impl Engine {
         {
             return Err(EngineError::Unsupported("withEffectRecipient"));
         }
-        self.rotation_allowed_by_controller(card, purpose)
+        self.rotation_allowed(card, actor, purpose)
     }
 
-    // ts: Engine.rotationAllowedForRecipient, purpose "cost", "repair" or "effect" by the
-    // controller, no conflict
-    fn rotation_allowed_by_controller(
+    // ts: Engine.lateConflictTyrant, as Engine.rotationAllowedForRecipient reads it
+    /// Whether a converted Tyranny keeps the actor, an ISA member, from rotating its controller's fleet.
+    pub(crate) fn tyrant_forbids_rotation(&self, card: &CardInstance, actor: &str) -> EngineResult<bool> {
+        if card.controller_seat == actor || self.def(card)?.primary_type != CardType::Fleet {
+            return Ok(false);
+        }
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && source.converted_card_type == Some(EnhancementOrContingencyOrAftermath::Aftermath)
+                && !source.face_down
+                && !self.host_text_blanked(source)?
+                && self.definition_behavior(self.def(source)?.as_ref())?.is_some_and(|behavior| {
+                    behavior.conflict.as_ref().and_then(|conflict| conflict.late_conflict_kind)
+                        == Some(ConflictBehaviorLateConflictKind::Tyranny)
+                })
+            {
+                // Only the first one counts.
+                return Ok(card.controller_seat == source.controller_seat
+                    && self.active_isa_members().iter().any(|seat| seat == actor));
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.markedFleetDuty
+    pub(crate) fn marked_fleet_duty(&self, card: &CardInstance) -> EngineResult<bool> {
+        let priority = self.behavior(card)?.is_some_and(|behavior| {
+            behavior.fleet.as_ref().is_some_and(|fleet| fleet.marked_support_priority == Some(true))
+        });
+        if !priority || self.host_text_blanked(card)? {
+            return Ok(false);
+        }
+        for conflict in &self.state.conflicts {
+            if self.marked_fleet_support(card, conflict)?
+                && self.can_participate(card, conflict, SupportOrOppose::Support, &card.controller_seat)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.rotationAllowedForRecipient, purpose "cost", "repair" or "effect", no conflict
+    pub(crate) fn rotation_allowed(
         &self,
         card: &CardInstance,
+        actor: &str,
         purpose: RotationPurpose,
     ) -> EngineResult<bool> {
         if unstuck_placeholder(Some(card)) {
             return Ok(false);
         }
-        // The tyrant check needs a fleet rotated by another seat; the actor is the controller.
+        if self.tyrant_forbids_rotation(card, actor)? {
+            return Ok(false);
+        }
         if self
             .state
             .immediate_action_burst
@@ -894,17 +934,17 @@ impl Engine {
             if only && purpose != RotationPurpose::Repair {
                 return Ok(false);
             }
-            if priority {
-                return Err(EngineError::Unsupported("markedFleetDuty"));
+            if priority && self.marked_fleet_duty(card)? {
+                return Ok(false);
             }
         }
         if self.host_has_aftermath_flag(card, AftermathFlag::HostCannotAct)? {
             return Ok(false);
         }
-        if self.def(card)?.primary_type != CardType::Location {
+        if self.def(card)?.primary_type != CardType::Location || card.controller_seat != actor {
             return Ok(true);
         }
-        let unrest = faction(&self.state, &card.controller_seat)?.unrest;
+        let unrest = faction(&self.state, actor)?.unrest;
         for source in self.state.instances.values() {
             let threshold = self.behavior(source)?.and_then(|behavior| {
                 behavior
@@ -924,7 +964,7 @@ impl Engine {
     }
 }
 
-/// The `purpose` of `canRotateCard` for a rotation by the card's controller.
+/// The `purpose` of `canRotateCard` outside a conflict and an attack.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum RotationPurpose {
     Cost,

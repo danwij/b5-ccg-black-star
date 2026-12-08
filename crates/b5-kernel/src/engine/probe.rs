@@ -112,6 +112,7 @@ pub const METHODS: &[&str] = &[
     "attackTargets",
     "beginActivate",
     "beginActivateReadied",
+    "beginCivilWar",
     "beginDraw",
     "beginPlay",
     "beginPlayReadied",
@@ -4788,7 +4789,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             if cause != "self" {
                 return Err(EngineError::Unsupported("declareWar: forced").into());
             }
-            mutate(engine, |copy| copy.declare_own_war(from, to))
+            mutate(engine, |copy| copy.declare_own_war(from, to, ""))
+        }
+        "beginCivilWar" => {
+            let race = arguments.text(0)?;
+            mutate(engine, |copy| copy.begin_civil_war(race, "", ""))
         }
         "agendaVictoryReadyMilitary" => {
             json(JsNumber(engine.agenda_victory_ready_military(arguments.text(0)?)?))
