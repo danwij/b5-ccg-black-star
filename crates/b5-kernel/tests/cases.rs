@@ -24,6 +24,8 @@ use std::sync::Arc;
 
 #[path = "support/matrix_templates.rs"]
 mod matrix_templates;
+#[path = "support/regex.rs"]
+mod regex;
 
 type Fallible<T> = Result<T, Box<dyn Error>>;
 
@@ -446,8 +448,7 @@ fn object_equality_omits_undefined_properties() {
 
 /// `toMatchObject`: every key of `expected` matches, recursively.
 fn partial(actual: &Value, expected: &Value) -> bool {
-    // Matchers inside expected values (vocabulary v0.1). `$matches` patterns with regex syntax are
-    // refused before this point (see `regex_matcher`).
+    // Matchers inside expected values (vocabulary v0.1).
     // `{"$all": [a, b]}`: the value matches every listed expectation.
     if let Some(all) = expected.get("$all").and_then(Value::as_array) {
         return all.iter().all(|inner| partial(actual, inner));
@@ -456,9 +457,9 @@ fn partial(actual: &Value, expected: &Value) -> bool {
         return actual.as_str().is_some_and(|text| text.contains(needle));
     }
     if let Some(pattern) = expected.get("$matches").and_then(Value::as_str) {
-        return actual.as_str().is_some_and(|text| {
-            fixed_regex_match(pattern, text, false).unwrap_or_else(|| text.contains(pattern))
-        });    }
+        // As `new RegExp(pattern).test(actual)`; an invalid pattern throws in TypeScript, so it fails here.
+        return actual.as_str().is_some_and(|text| regex::Regex::new(pattern, "").is_ok_and(|regex| regex.test(text)));
+    }
     // `{"$length": n}`: an array or string of that length.
     if let Some(length) = expected.get("$length").and_then(Value::as_u64) {
         let found = actual.as_array().map(Vec::len).or_else(|| actual.as_str().map(|text| text.encode_utf16().count()));
@@ -521,57 +522,6 @@ fn partial(actual: &Value, expected: &Value) -> bool {
     }
 }
 
-/// Shared exact matcher classification for authored ECMAScript regex forms.
-fn fixed_regex_match(pattern: &str, text: &str, ignore_case: bool) -> Option<bool> {
-    match pattern {
-        ".+" => Some(text.chars().any(|ch| !matches!(ch, '\n' | '\r' | '\u{2028}' | '\u{2029}'))),
-        r"\|doom$" => {
-            let suffix = "|doom";
-            Some(if ignore_case {
-                text.len().checked_sub(suffix.len())
-                    .and_then(|start| text.get(start..))
-                    .is_some_and(|tail| tail.eq_ignore_ascii_case(suffix))
-            } else {
-                text.ends_with(suffix)
-            })
-        }
-        "[Cc][Aa][Ss][Tt][Ee]" => Some(text.to_ascii_lowercase().contains("caste")),
-        _ => {
-            let alternation = pattern.strip_prefix("^(")?.strip_suffix(")$")?;
-            let (left, right) = alternation.split_once('|')?;
-            let is_instance_id = |id: &str| {
-                id.strip_prefix("inst-").is_some_and(|suffix| {
-                    !suffix.is_empty() && suffix.bytes().all(|byte| byte.is_ascii_digit())
-                })
-            };
-            if !is_instance_id(left) || !is_instance_id(right) {
-                return None;
-            }
-            Some(if ignore_case {
-                text.eq_ignore_ascii_case(left) || text.eq_ignore_ascii_case(right)
-            } else {
-                text == left || text == right
-            })
-        }
-    }
-}
-
-/// A `$matches` matcher whose pattern needs real regex support, which the Rust harness lacks.
-fn regex_matcher(value: &Value) -> Option<String> {
-    match value {
-        Value::Object(fields) => fields
-            .get("$matches")
-            .and_then(Value::as_str)
-            .filter(|pattern| {
-                pattern.chars().any(|ch| "\\^$.|?*+()[]{}".contains(ch))
-                    && fixed_regex_match(pattern, "", false).is_none()
-            })            .map(str::to_owned)
-            .or_else(|| fields.values().find_map(regex_matcher)),
-        Value::Array(items) => items.iter().find_map(regex_matcher),
-        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => None,
-    }
-}
-
 /// True when some object at any depth of `value` has `key`.
 fn has_key_deep(value: &Value, key: &str) -> bool {
     match value {
@@ -581,19 +531,12 @@ fn has_key_deep(value: &Value, key: &str) -> bool {
     }
 }
 
-/// Case-insensitive match for patterns without regex syntax; others are not supported in Rust yet.
-fn text_matches(pattern: &str, text: &str, ignore_case: bool) -> Step<bool> {
-    if let Some(hit) = fixed_regex_match(pattern, text, ignore_case) {
-        return Ok(hit);
+/// `new RegExp(pattern, flags).test(text)`.
+fn text_matches(pattern: &str, text: &str, flags: &str) -> Step<bool> {
+    match regex::Regex::new(pattern, flags) {
+        Ok(regex) => Ok(regex.test(text)),
+        Err(error) => failed(format!("invalid regex /{pattern}/: {error}")),
     }
-    if pattern.chars().any(|ch| "\\^$.|?*+()[]{}".contains(ch)) {
-        return unsupported(format!("regex pattern /{pattern}/"));
-    }
-    Ok(if ignore_case {
-        text.to_lowercase().contains(&pattern.to_lowercase())
-    } else {
-        text.contains(pattern)
-    })
 }
 
 struct Slot {
@@ -1218,7 +1161,7 @@ impl Run<'_> {
             }
             (Err(error), Some(pattern)) => {
                 let message = error.to_string();
-                let ok = pattern == Value::Bool(true) || text_matches(&as_text(&pattern), &message, true)?;
+                let ok = pattern == Value::Bool(true) || text_matches(&as_text(&pattern), &message, "i")?;
                 self.expectations.push((index, (!ok).then(|| format!("expected /{}/, threw {message}", as_text(&pattern)))));
                 Ok(())
             }
@@ -1959,7 +1902,7 @@ impl Run<'_> {
                         let message = error.rejection().map_or_else(|| error.to_string(), str::to_owned);
                         let pattern = expected_throw.as_ref().map(as_text).unwrap_or_default();
                         let ok = expected_throw.as_ref().is_some_and(|expected| expected == &Value::Bool(true))
-                            || text_matches(&pattern, &message, true)?;
+                            || text_matches(&pattern, &message, "i")?;
                         self.expectations.push((index, (!ok).then(|| format!("expected /{pattern}/, threw {message}"))));
                         return Ok(());
                     }
@@ -2711,7 +2654,7 @@ impl Run<'_> {
                 Some(pattern) => {
                     let message = error.rejection().map_or_else(|| error.to_string(), str::to_owned);
                     // `"throws": true` accepts any error.
-                    let ok = step.get("throws") == Some(&Value::Bool(true)) || text_matches(&pattern, &message, true)?;
+                    let ok = step.get("throws") == Some(&Value::Bool(true)) || text_matches(&pattern, &message, "i")?;
                     self.expectations.push((index, (!ok).then(|| format!("expected /{pattern}/, threw {message}"))));
                     Ok(())
                 }
@@ -2746,9 +2689,6 @@ impl Run<'_> {
         let present: Vec<&str> = kinds.into_iter().filter(|kind| step.get(*kind).is_some()).collect();
         let [kind] = present.as_slice() else { return failed("expect needs exactly one kind") };
         let expected = self.substitute(&step.get(*kind).cloned().unwrap_or(Value::Null))?;
-        if let Some(pattern) = regex_matcher(&expected) {
-            return unsupported(format!("regex matcher /{pattern}/"));
-        }
         let number = |value: &Value| value.as_f64();
         let ok = match *kind {
             // As vitest's `toEqual(undefined)`: missing equals missing.
@@ -2797,11 +2737,11 @@ impl Run<'_> {
             }
             "notMatches" => {
                 let flags = step.get("flags").map(as_text).unwrap_or_default();
-                actual.as_str().map(|text| text_matches(&as_text(&expected), text, flags.contains('i'))).transpose()?.is_some_and(|hit| !hit)
+                actual.as_str().map(|text| text_matches(&as_text(&expected), text, &flags)).transpose()?.is_some_and(|hit| !hit)
             }
             "matches" => {
                 let flags = step.get("flags").map(as_text).unwrap_or_default();
-                actual.as_str().map(|text| text_matches(&as_text(&expected), text, flags.contains('i'))).transpose()?.unwrap_or(false)
+                actual.as_str().map(|text| text_matches(&as_text(&expected), text, &flags)).transpose()?.unwrap_or(false)
             }
             "noKey" => !absent && !has_key_deep(&actual, &as_text(&expected)),
             "greaterThan" => matches!((number(&actual), number(&expected)), (Some(a), Some(b)) if a > b),
