@@ -1146,6 +1146,18 @@ impl Engine {
             let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
             return self.prompt_inspection_review(actor, source, &cards, page, zone, None);
         }
+        // A shown face-down contingency without a follow-up (Psi Spies, Snoop).
+        if review
+            && resume.get("inspectionNext").is_none()
+            && resume.get("zone").and_then(Value::as_str) == Some("support")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+        {
+            if option == "done" {
+                return Ok(());
+            }
+            let cards: Vec<Value> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_support_inspection_review(actor, source, &cards, inspection_page(option)?);
+        }
         if review
             && resume.get("inspectionNext").and_then(|next| next.get("kind")).and_then(Value::as_str) == Some("hidden-agent")
             && let Some(source) = resume.get("sourceId").and_then(Value::as_str)

@@ -765,6 +765,7 @@ fields
                     || (key == "specialistAction" && super::activation_options::justin_mark_doubling(ability))
                     || (key == "specialistAction" && super::activation_options::darkness_shadow_transfer(ability))
                     || (key == "hiddenCardAction" && super::activation_options::refa_return_contingency(ability))
+                    || (key == "contingencyInspectionTeeps" && super::activation_options::psi_spies_inspection(ability))
                     || (key == "factionAttackWardRace" && super::activation_options::faction_attack_ward(ability))
                     || (key == "deckService" && super::activation_options::tech_mage_recovery(ability))
                     || (key == "deckService" && super::activation_options::reprogram_activation(ability))
@@ -1457,7 +1458,9 @@ fields
             {
                 continue;
             }
-            let label = if super::activation_options::refa_return_contingency(ability) {
+            let label = if super::activation_options::refa_return_contingency(ability)
+                || super::activation_options::psi_spies_inspection(ability)
+            {
                 self.contingency_public_label(target)?
             } else {
                 self.def(target)?.name.clone()
@@ -1474,6 +1477,244 @@ fields
             Some(host) => format!("Face-down contingency on {}", self.def(host)?.name),
             None => format!("Face-down contingency on {}", self.name(&target.controller_seat)),
         })
+    }
+
+    // ts: Engine.contingencyTeepCandidates
+    pub(super) fn contingency_teep_candidates(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<&CardInstance>> {
+        let mut candidates = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if card.id != source.id
+                && self.in_play(card)
+                && !card.face_down
+                && self.is_teep(card)?
+                && !card.rotated
+                && !card.neutralized
+                && card.neutralized_at_turn != Some(self.state.turn)
+                && !self.action_banned(card, "activate-cost")?
+                && self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Cost)?
+            {
+                candidates.push(card);
+            }
+        }
+        Ok(candidates)
+    }
+
+    fn current_psi(&self, card: &CardInstance) -> EngineResult<f64> {
+        self.reader().current_ability(card, self.def(card)?.as_ref(), AbilityName::Psi)
+    }
+
+    // ts: Engine.contingencyInspectionThreshold
+    fn contingency_inspection_threshold(&self, target: &CardInstance) -> EngineResult<f64> {
+        let mut highest: f64 = 0.0;
+        for card in controlled(&self.state.instances, &target.controller_seat) {
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            highest = js::max(highest, self.reader().current_ability(card, definition.as_ref(), AbilityName::Psi)?);
+            highest = js::max(highest, self.reader().current_ability(card, definition.as_ref(), AbilityName::Intrigue)?);
+        }
+        Ok(highest)
+    }
+
+    // ts: Engine.contingencyTeepTargetLegal
+    pub(super) fn contingency_teep_target_legal(&self, actor: &str, source: &CardInstance, target: &CardInstance) -> EngineResult<bool> {
+        if !self.in_play(target) || !target.face_down || self.def(target)?.primary_type != CardType::Contingency {
+            return Ok(false);
+        }
+        let budget = self.payment_spendable(faction(&self.state, actor)?)? - self.host_rotate_influence_cost(source)?;
+        if budget < 0.0 {
+            return Ok(false);
+        }
+        // Sparse cost/Psi frontier: (cost, best Psi), keyed by cost.
+        let mut frontier: Vec<(f64, f64)> = vec![(0.0, 0.0)];
+        for card in self.contingency_teep_candidates(actor, source)? {
+            let tax = self.host_rotate_influence_cost(card)?;
+            let psi = self.current_psi(card)?;
+            let mut next = frontier.clone();
+            for &(cost, value) in &frontier {
+                if cost + tax <= budget {
+                    match next.iter_mut().find(|(key, _)| *key == cost + tax) {
+                        Some(entry) => entry.1 = js::max(entry.1, value + psi),
+                        None => next.push((cost + tax, js::max(0.0, value + psi))),
+                    }
+                }
+            }
+            frontier = next;
+        }
+        let best = frontier.iter().fold(f64::NEG_INFINITY, |best, &(_, value)| js::max(best, value));
+        Ok(best > self.contingency_inspection_threshold(target)?)
+    }
+
+    // ts: Engine.activate, contingencyInspectionTeeps
+    fn prompt_contingency_teep_cost(&mut self, actor: &str, source_id: &str, target_id: Option<&str>) -> EngineResult<()> {
+        let card = self.instance(source_id)?;
+        let target = target_id.and_then(|id| self.state.instances.get(id));
+        let Some(target) = target.filter(|target| self.contingency_teep_target_legal(actor, card, target).unwrap_or(false)) else {
+            return Err(EngineError::Rejected("Choose a legal face-down contingency.".to_owned()));
+        };
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for teep in self.contingency_teep_candidates(actor, card)? {
+            let psi = self.current_psi(teep)?;
+            options.push(json!({"id": teep.id, "label": format!("{} (current Psi {})", self.def(teep)?.name, js::number_to_string(psi))}));
+            entries.insert(teep.id.clone(), json!(teep.entry_generation));
+        }
+        let count = options.len();
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Choose one or more teeps whose total current Psi exceeds both the highest current Psi and the highest current Intrigue in the target faction.",
+                "publicPrompt": format!("{} is choosing teeps to rotate.", self.name(actor)),
+                "options": options, "min": 1, "max": count,
+            }),
+            json_object(json!({
+                "flow": "contingency-inspection-teep-cost", "sourceId": card.id, "sourceGeneration": card.entry_generation,
+                "targetId": target.id, "targetGeneration": target.entry_generation, "targetKey": target.secret_key,
+                "entries": entries,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishContingencyTeepInspection
+    pub(super) fn finish_contingency_teep_inspection(&mut self, actor: &str, pending: &PendingChoice, ids: &[String]) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let generation = |key: &str| resume.get(key).and_then(Value::as_i64);
+        let source = self.state.instances.get(&text("sourceId"));
+        let source_usable = match source {
+            Some(source) => {
+                Some(source.entry_generation) == generation("sourceGeneration")
+                    && source.controller_seat == actor
+                    && self.in_play(source)
+                    && !source.face_down
+                    && !source.rotated
+                    && !source.neutralized
+                    && source.neutralized_at_turn != Some(self.state.turn)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|behavior| behavior.enhancement.as_ref()
+                        .and_then(|enhancement| enhancement.activated.as_ref())
+                        .is_some_and(|activated| activated.contingency_inspection_teeps == Some(true)))
+                    && !self.action_banned(source, "activate:default")?
+                    && self.can_rotate_card(source, actor, super::sponsor_sources::RotationPurpose::Cost)?
+            }
+            None => false,
+        };
+        let Some(source) = source.filter(|_| source_usable) else {
+            return Err(EngineError::Rejected("That inspection source cannot act.".to_owned()));
+        };
+        let target = self.state.instances.get(&text("targetId"));
+        let target_usable = match target {
+            Some(target) => Some(target.entry_generation) == generation("targetGeneration")
+                && Some(target.secret_key.as_str()) == resume.get("targetKey").and_then(Value::as_str)
+                && self.contingency_teep_target_legal(actor, source, target)?,
+            None => false,
+        };
+        let Some(target) = target.filter(|_| target_usable) else {
+            return Err(EngineError::Rejected("That contingency target changed.".to_owned()));
+        };
+        let candidates = self.contingency_teep_candidates(actor, source)?;
+        let mut distinct: Vec<&String> = ids.iter().collect();
+        distinct.sort();
+        distinct.dedup();
+        if ids.is_empty() || distinct.len() != ids.len() {
+            return Err(EngineError::Rejected("Choose distinct teeps.".to_owned()));
+        }
+        let mut selected = Vec::new();
+        for id in ids {
+            let card = candidates.iter().find(|card| &card.id == id).filter(|card| {
+                resume.get("entries").and_then(|entries| entries.get(id)).and_then(Value::as_i64) == Some(card.entry_generation)
+            });
+            let Some(card) = card else {
+                return Err(EngineError::Rejected("That teep cannot pay the rotation cost.".to_owned()));
+            };
+            selected.push(*card);
+        }
+        let mut psi = 0.0;
+        for card in &selected {
+            psi += self.current_psi(card)?;
+        }
+        if psi <= self.contingency_inspection_threshold(target)? {
+            return Err(EngineError::Rejected("The selected current Psi must exceed both faction maxima.".to_owned()));
+        }
+        let mut cost = self.host_rotate_influence_cost(source)?;
+        for card in &selected {
+            cost += self.host_rotate_influence_cost(card)?;
+        }
+        if cost > self.payment_spendable(faction(&self.state, actor)?)? {
+            return Err(EngineError::Rejected("Not enough influence for the rotation costs.".to_owned()));
+        }
+        let source_id = source.id.clone();
+        let target_id = target.id.clone();
+        let selected: Vec<String> = selected.iter().map(|card| card.id.clone()).collect();
+        let action = self.begin_card_action(&source_id, "activate:default")?;
+        let previous = self.context.current_source_action_id.replace(action);
+        let result = (|| {
+            self.rotate_for_cost(&source_id, actor)?;
+            for id in &selected {
+                self.rotate_for_cost(id, actor)?;
+            }
+            self.begin_support_inspection(actor, &source_id, &target_id)
+        })();
+        self.context.current_source_action_id = previous;
+        result?;
+        self.note_chance(actor, true)?;
+        if self.state.pending.is_some() {
+            self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)
+        } else {
+            self.after_action(actor, true)
+        }
+    }
+
+    // ts: Engine.beginCardInspection, a face-down contingency shown in the "support" zone
+    pub(super) fn begin_support_inspection(&mut self, actor: &str, source_id: &str, target_id: &str) -> EngineResult<()> {
+        if let Some(play) = self.state.event_plays.iter_mut().rev()
+            .find(|play| play.source_instance_id.as_deref() == Some(source_id))
+        {
+            play.irreversible_reason = Some("Private information cannot be unrevealed (REV03).".to_owned());
+        }
+        let target = self.instance(target_id)?;
+        let name = self.def(target)?.name.clone();
+        let cards = vec![json!({"id": target.id, "key": target.secret_key, "generation": target.entry_generation})];
+        self.log("chooser", &format!("Shown cards: {name}."), Some(actor))?;
+        self.prompt_support_inspection_review(actor, source_id, &cards, 0)
+    }
+
+    // ts: Engine.promptHandInspection, zone "support" with no follow-up
+    pub(super) fn prompt_support_inspection_review(&mut self, actor: &str, source_id: &str, cards: &[Value], page: usize) -> EngineResult<()> {
+        if let Some(conflict) = self.current_resolving()?
+            && conflict.card_instance_id.as_deref() == Some(source_id)
+            && !cards.is_empty()
+        {
+            let id = conflict.id.clone();
+            self.conflict_mut(&id)?.irreversible_effect_reason =
+                Some("A printed conflict effect revealed private information (REV03).".to_owned());
+        }
+        let pages = cards.len().div_ceil(3);
+        if page >= pages {
+            return Err(EngineError::Rejected("Choose a hand page.".to_owned()));
+        }
+        let mut options = Vec::new();
+        if page > 0 {
+            options.push(json!({"id":format!("page:{}", page - 1),"label":"Previous cards"}));
+        }
+        if page + 1 < pages {
+            options.push(json!({"id":format!("page:{}", page + 1),"label":"Next cards"}));
+        }
+        options.push(json!({"id":"done","label":"Finished reviewing"}));
+        let choice = self.choice(
+            json!({
+                "chooserSeat":actor,"kind":"hand-inspection","optional":false,"visibility":"chooser",
+                "prompt":format!("Review the shown contingency (page {} of {pages}). Tap a card to inspect it.", page + 1),
+                "publicPrompt":format!("{} is reviewing shown cards.", self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }),
+            json_object(json!({"flow":"hand-inspection","sourceId":source_id,"cards":cards,"page":page,"zone":"support"}))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
     }
 
     // ts: Engine.topDeckEntry
@@ -1777,6 +2018,9 @@ fields
             } else {
                 self.prompt_watch_restoration(actor,instance_id,target)
             };
+        }
+        if super::activation_options::psi_spies_inspection(activated) {
+            return self.prompt_contingency_teep_cost(actor, instance_id, target_id);
         }
         // ts: Engine.beginHiddenCardAction, return-contingency
         if super::activation_options::refa_return_contingency(activated) {
@@ -4333,5 +4577,12 @@ fields
     // ts: Engine.rotateCard, for an ability's cost rotation
     pub(super) fn rotate_for_activation(&mut self, id: &str, actor: &str) -> EngineResult<()> {
         self.rotate_card(id, actor, |engine, card| engine.can_rotate_for_activation(card, actor))
+    }
+}
+
+fn json_object(value: Value) -> EngineResult<Map<String, Value>> {
+    match value {
+        Value::Object(fields) => Ok(fields),
+        _ => Err(EngineError::Invariant("a resume: an object")),
     }
 }

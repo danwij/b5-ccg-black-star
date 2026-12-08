@@ -1814,6 +1814,7 @@ impl Engine {
                     | "shadow-refresh-exhaustion"
                     | "cycle-hand-return"
                     | "racial-event-options"
+                    | "contingency-inspection-teep-cost"
                     | "inspection-payment"
                     | "inspection-paid-offer"
                     | "inspection-order"
@@ -2036,6 +2037,9 @@ impl Engine {
                     other.unwrap_or("none"),
                 ),
             });
+        }
+        if flow == Some("contingency-inspection-teep-cost") {
+            return self.finish_contingency_teep_inspection(actor, pending, option_ids);
         }
         if flow == Some("racial-event-options") {
             return self.answer_racial_event_options(actor, pending, option_ids);

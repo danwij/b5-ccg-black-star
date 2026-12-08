@@ -590,6 +590,18 @@ pub(super) fn refa_return_contingency(ability: &ActivatedBehavior) -> bool {
         && ability.choice_id.is_none()
 }
 
+/// Psi Spies: rotate with teeps whose Psi beats the target faction to inspect a face-down contingency.
+pub(super) fn psi_spies_inspection(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::AnyInPlay
+        && ability.validate_targets == Some(true)
+        && ability.contingency_inspection_teeps == Some(true)
+        && ability.hidden_card_action.is_none()
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
 /// The Tech: rotate to put a Techno-mage contingency or event from the discard pile under a pile.
 pub(super) fn tech_mage_recovery(ability: &ActivatedBehavior) -> bool {
     ability.rotate
@@ -1323,6 +1335,7 @@ fields.keys().find(|&key| {
                 || key == "targetParticipatingConflictType" && lurkers_activation(ability)
                 || key == "hiddenCardAction" && lethke_retains_top(ability)
                 || key == "hiddenCardAction" && refa_return_contingency(ability)
+                || key == "contingencyInspectionTeeps" && psi_spies_inspection(ability)
                 || key == "factionAttackWardRace" && faction_attack_ward(ability)
                 || key == "deckService" && tech_mage_recovery(ability)
                 || key == "deckService" && reprogram_activation(ability)
@@ -2364,6 +2377,13 @@ impl Engine {
             {
                 return Ok(false);
             }
+        }
+        // ts: Engine.activatedTargetLegal, contingencyInspectionTeeps
+        if psi_spies_inspection(ability) {
+            return match target {
+                Some(target) => self.contingency_teep_target_legal(actor, source, target),
+                None => Ok(false),
+            };
         }
         // ts: Engine.activatedTargetLegal, hiddenCardAction return-contingency
         if refa_return_contingency(ability) {
