@@ -51,6 +51,92 @@ const MARKS: [MarkName; 6] = [
 ];
 
 impl Engine {
+    // ts: Engine.reprisalGroups
+    pub(crate) fn reprisal_groups(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        let entries = self.resolution_participant_entries(conflict);
+        let mut groups = Vec::new();
+        for group in self.state.instances.values() {
+            if !self.in_play(group) || self.def(group)?.primary_type != CardType::Group {
+                continue;
+            }
+            let generation = group.entry_generation;
+            let entry_matches = |id: &str, wanted: Option<i64>| entries.iter().any(|e| {
+                e.instance_id == id && e.entry_generation.is_none_or(|g| Some(g) == wanted)
+            });
+            let affected = conflict.generated_source.as_ref().and_then(|s| s.entry.as_ref())
+                    .is_some_and(|entry| entry.id == group.id && entry.generation == generation)
+                || conflict.strength_adjustments.iter().flatten().any(|a| {
+                    a.source_instance_id == group.id && a.source_generation.is_none_or(|g| g == generation)
+                })
+                || self.state.group_service_targets.iter().flatten().any(|t| {
+                    t.source_id == group.id && t.source_generation == generation && t.turn == self.state.turn
+                        && (t.target_id == conflict.id || entry_matches(&t.target_id, t.target_generation))
+                })
+                || self.state.rabble_bonuses.iter().flatten().any(|b| {
+                    b.source_id == group.id && b.turn == self.state.turn
+                        && self.state.source_actions.iter().flatten().any(|a| a.id == b.action_id && a.generation == generation)
+                        && entry_matches(&b.host_id, Some(b.generation))
+                });
+            if affected {
+                groups.push(group.id.clone());
+                continue;
+            }
+            if self.host_text_blanked(group)? {
+                continue;
+            }
+            let mut muted = self.state.clone();
+            if let Some(entry) = muted.instances.get_mut(&group.id) {
+                entry.suppressed = true;
+            }
+            let reader = super::blanking::Reader::detached(&muted, &self.content);
+            let mut changes = false;
+            'entries: for entry in &entries {
+                let (Some(target), Some(other)) = (self.state.instances.get(&entry.instance_id), muted.instances.get(&entry.instance_id)) else {
+                    continue;
+                };
+                if !self.in_play(target) {
+                    continue;
+                }
+                let definition = self.def(target)?;
+                for ability in ABILITIES {
+                    if self.reader().pre_damage_ability(target, &definition, ability, &[])?
+                        != reader.pre_damage_ability(other, &definition, ability, &[])?
+                    {
+                        changes = true;
+                        break 'entries;
+                    }
+                }
+            }
+            if changes {
+                groups.push(group.id.clone());
+            }
+        }
+        Ok(groups)
+    }
+
+    // ts: the reprisal kind of Engine.applyRecoveryService
+    pub(crate) fn apply_reprisal(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target_id = targets.first().map_or("", String::as_str);
+        let legal = match self.current_resolving()? {
+            Some(conflict) if self.state.instances.contains_key(target_id) => {
+                self.reprisal_groups(conflict)?.iter().any(|id| id == target_id)
+            }
+            _ => false,
+        };
+        if !legal {
+            return Err(EngineError::Rejected("Choose a group which affected this conflict.".to_owned()));
+        }
+        let target = self.instance(target_id)?;
+        let owner = target.owner_seat.clone();
+        let identity = self.def(target)?.identity_key.clone();
+        self.return_ranked_character(actor, target_id, source_id)?;
+        let ban = crate::model::SponsorshipIdentityBans {
+            seat_id: owner, identity_key: identity, turn: self.state.turn + 1, source_id: source_id.to_owned(),
+        };
+        self.state.sponsorship_identity_bans.get_or_insert_default().push(ban);
+        Ok(())
+    }
+
     // ts: Engine.settlementEntries
     pub(crate) fn settlement_entries(
         &self,
@@ -456,10 +542,23 @@ impl Engine {
         let Some(effect) = effect else {
             return Ok(true);
         };
-        guard(
-            effect.recovery_constraint.is_some(),
-            "aftermathTargets: a recovery constraint",
-        )?;
+        if effect.recovery_constraint == Some(crate::model::AftermathBehaviorRecoveryConstraint::Incantation) {
+            let Some(host) = host else {
+                return Ok(false);
+            };
+            if self.def(host)?.printed_cost.is_none()
+                || !self.state.operations.iter().any(|op| {
+                    text(&op.kind).is_ok_and(|kind| kind == "gainInfluence")
+                        && op.amount > 0
+                        && !op.reversed
+                        && op.conflict_id.as_deref() == Some(conflict.id.as_str())
+                        && op.aftermath_play_id.as_deref().is_none_or(str::is_empty)
+                        && op.seat_id == host.controller_seat
+                })
+            {
+                return Ok(false);
+            }
+        }
         if let Some(mark) = effect.require_target_mark {
             let Some(host) = host else {
                 return Ok(false);
@@ -1108,7 +1207,7 @@ impl Engine {
                     }
                     return Ok(found);
                 }
-                Some("reprisal") => return Err(EngineError::Unsupported("aftermathTargets: a reprisal recovery service")),
+                Some("reprisal") => return self.reprisal_groups(conflict),
                 _ => {}
             }
             if truthy(effect.line_of_duty) {

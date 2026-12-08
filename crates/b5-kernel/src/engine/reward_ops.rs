@@ -1510,7 +1510,7 @@ impl Engine {
 impl Engine {
     // ts: Engine.combatSearchFirstOneOptions
     /// Each option as its ID, generation, kind and label.
-    pub(super) fn combat_search_first_one_options(
+    pub(crate) fn combat_search_first_one_options(
         &self,
         actor: &str,
         source_id: &str,

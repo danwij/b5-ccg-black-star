@@ -81,6 +81,10 @@ pub(crate) struct PlayChoices {
     pub(crate) signed_amount: Option<i64>,
     /// ts: `participantRole`, the side a `chooseParticipantRole` event boosts.
     pub(crate) participant_role: Option<SupportOrOppose>,
+    /// ts: `conversionTo`, the mark a conversion event converts to.
+    pub(crate) conversion_to: Option<MarkName>,
+    /// ts: `conversionAmount`, how many Destiny an ambassador conversion converts.
+    pub(crate) conversion_amount: Option<f64>,
 }
 
 /// What `finishPlay` settled before the payment.
@@ -1033,7 +1037,11 @@ impl Engine {
         {
             return Ok(None);
         }
-        guard(event.combat_search_policy.is_some(), "finishPlay: a combat search")?;
+        if event.combat_search_policy == Some(crate::model::CombatSearchPolicy::ShotDark)
+            && !self.instance(card_id)?.combat_search_plan.as_ref().and_then(|plan| plan.shot.as_ref()).is_some_and(|shot| set(shot.paid))
+        {
+            return Err(EngineError::unsupported_named("finishPlay: a combat search", "combatSearchShotCosts"));
+        }
         if let Some(kind) = event.entry_policy_event
             && self.prepare_entry_policy_event(actor, card_id, kind)?
         {
@@ -1205,16 +1213,6 @@ impl Engine {
             if !self.modifier_target_legal(actor, kind, conflict)? {
                 return rejected("Choose a legal conflict for this event.");
             }
-            guard(
-                !matches!(kind, crate::model::ConflictModifierKind::Strange
-                    | crate::model::ConflictModifierKind::Accommodations
-                    | crate::model::ConflictModifierKind::Right
-                    | crate::model::ConflictModifierKind::Momentum
-                    | crate::model::ConflictModifierKind::Demons
-                    | crate::model::ConflictModifierKind::Duel
-                    | crate::model::ConflictModifierKind::Change),
-                "addConflictModifier",
-            )?;
         }
         guard(set(event.require_war_or_shadow_military), "finishPlay: a war or shadow conflict effect")?;
         guard(event.select_own_fleets_up_to.is_some(), "finishPlay: fleet selection")?;
@@ -1311,8 +1309,94 @@ impl Engine {
                 return rejected("Choose a legal target.");
             }
         }
-        guard(set(event.ambassador_destiny_conversion), "finishPlay: a conversion")?;
-        guard(set(event.choose_doom_destiny_conversion), "finishPlay: a conversion")?;
+        if set(event.ambassador_destiny_conversion) {
+            let seat = faction(&self.state, actor)?;
+            let Some(target) = self.ambassador_card(seat).filter(|target| self.in_play(target)) else {
+                return rejected("There is no ambassador.");
+            };
+            // ts: `targetId = target.id`; every caller with an amount already names the ambassador.
+            if choices.conversion_amount.is_some() && target_id != Some(target.id.as_str()) {
+                return Err(EngineError::Invariant("an ambassador conversion for another target"));
+            }
+            let cap = self.mark_total(target, MarkName::Destiny)?.min(2.0);
+            match (choices.conversion_amount, choices.conversion_to) {
+                (None, _) => {
+                    let mut options = vec![json!({"id": "0:shadow", "label": "Convert no marks"})];
+                    for to in [MarkName::Shadow, MarkName::Vorlon] {
+                        if self.mark_compatible(seat, to)? && self.mark_gain_allowed(target, to)? {
+                            let name = wire(to)?;
+                            let mut amount = 1.0;
+                            while amount <= cap {
+                                options.push(json!({
+                                    "id": format!("{amount}:{name}"),
+                                    "label": format!("Convert {amount} Destiny to {name}"),
+                                }));
+                                amount += 1.0;
+                            }
+                        }
+                    }
+                    let resume = json!({
+                        "flow": "event-ambassador-conversion", "instanceId": card_id, "targetId": target.id,
+                        "sourceGeneration": self.instance(card_id)?.entry_generation, "targetGeneration": target.entry_generation,
+                    });
+                    let choice = self.choice(
+                        json!({
+                            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                            "prompt": "Choose how many marks to convert and their type.",
+                            "publicPrompt": format!("{} is choosing an ambassador conversion.", self.name(actor)),
+                            "options": options, "min": 1, "max": 1,
+                        }),
+                        literal(resume)?,
+                    )?;
+                    self.prompt(choice);
+                    return Ok(None);
+                }
+                (Some(amount), to) => {
+                    let legal = match to {
+                        Some(to @ (MarkName::Shadow | MarkName::Vorlon)) => {
+                            amount.fract() == 0.0
+                                && (0.0..=cap).contains(&amount)
+                                && (amount <= 0.0
+                                    || self.mark_compatible(seat, to)? && self.mark_gain_allowed(target, to)?)
+                        }
+                        _ => false,
+                    };
+                    if !legal {
+                        return rejected("That conversion is not legal.");
+                    }
+                }
+            }
+        }
+        if set(event.choose_doom_destiny_conversion) {
+            match choices.conversion_to {
+                None => {
+                    let target = target_id
+                        .and_then(|id| self.state.instances.get(id))
+                        .ok_or(EngineError::Invariant("a mark conversion without its target"))?;
+                    let resume = json!({
+                        "flow": "event-mark-conversion", "instanceId": card_id, "targetId": target.id,
+                        "sourceGeneration": self.instance(card_id)?.entry_generation, "targetGeneration": target.entry_generation,
+                    });
+                    let choice = self.choice(
+                        json!({
+                            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                            "prompt": "Choose one mark to convert.",
+                            "publicPrompt": format!("{} is choosing a mark conversion.", self.name(actor)),
+                            "options": [
+                                {"id": "destiny", "label": "Convert one Doom to Destiny"},
+                                {"id": "doom", "label": "Convert one Destiny to Doom"},
+                            ],
+                            "min": 1, "max": 1,
+                        }),
+                        literal(resume)?,
+                    )?;
+                    self.prompt(choice);
+                    return Ok(None);
+                }
+                Some(MarkName::Doom | MarkName::Destiny) => {}
+                Some(_) => return rejected("Choose Doom or Destiny."),
+            }
+        }
         if set(event.require_conflict_card)
             && !conflict.is_some_and(|c| {
                 matches!(
@@ -1364,7 +1448,36 @@ impl Engine {
                 }
             }
             Some(EventBehaviorParticipationEvent::SacrificePlay) => {
-                return Err(EngineError::unsupported_named("finishPlay: a participation event", "sacrifice-play"));
+                let target = target_id
+                    .and_then(|id| self.state.instances.get(id))
+                    .ok_or(EngineError::Invariant("a sacrifice play without its target"))?;
+                let conflicts = self.sacrifice_conflicts(target);
+                let Some(selected) = choices.selected_conflict_id.as_deref() else {
+                    let mut options = Vec::with_capacity(conflicts.len());
+                    for id in &conflicts {
+                        let label = self.conflict_title(self.conflict(id)?, actor)?;
+                        options.push(json!({"id": id, "label": label}));
+                    }
+                    let resume = json!({
+                        "flow": "event-target-conflict", "instanceId": card_id,
+                        "sourceGeneration": self.instance(card_id)?.entry_generation,
+                        "targetId": target.id, "targetGeneration": target.entry_generation,
+                    });
+                    let choice = self.choice(
+                        json!({
+                            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                            "prompt": "Choose the fleet's conflict.",
+                            "publicPrompt": format!("{} is choosing a conflict.", self.name(actor)),
+                            "options": options, "min": 1, "max": 1,
+                        }),
+                        literal(resume)?,
+                    )?;
+                    self.prompt(choice);
+                    return Ok(None);
+                };
+                if !conflicts.iter().any(|id| id == selected) {
+                    return rejected("That leader no longer participates in the selected conflict.");
+                }
             }
             _ => {}
         }
@@ -1507,10 +1620,11 @@ impl Engine {
         {
             return Ok(None);
         }
-        guard(
-            set(event.require_conflict_target_character),
-            "finishPlay: the event-target-conflict prompt",
-        )?;
+        if set(event.require_conflict_target_character)
+            && !self.conflict_target_character_stage(actor, card_id, target_id, choices)?
+        {
+            return Ok(None);
+        }
         if set(event.sortie) && self.prompt_sortie_conflict(actor, card_id, target_id)? {
             return Ok(None);
         }
@@ -1527,6 +1641,9 @@ impl Engine {
                 actor, card_id, event, target_id, influence, rotation,
             )?;
             return Ok(None);
+        }
+        if event.choose_influence == Some(EventBehaviorChooseInfluence::FirstOne) {
+            self.combat_search_prepare_first_one(actor, card_id, variable.unwrap_or_default())?;
         }
         if let Some(mode) = event.choose_influence {
             self.chosen_influence_checks(
@@ -1832,6 +1949,57 @@ impl Engine {
             .current_ability(card, &definition, AbilityName::Intrigue)
     }
 
+    // ts: Engine.combatSearchPrepareFirstOne
+    fn combat_search_prepare_first_one(&mut self, actor: &str, card_id: &str, amount: f64) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
+        // ts: Engine.combatSearchFirstOneReady
+        if !(self.state.shadow_war
+            && self.faction_mark_total(seat, MarkName::Shadow)? == 0.0
+            && self.faction_mark_total(seat, MarkName::Vorlon)? == 0.0)
+        {
+            return rejected("First One Involvement requires the Shadow War and no elder marks.");
+        }
+        let generation = self.instance(card_id)?.entry_generation;
+        let count = whole(amount, "First One Involvement allocations")?;
+        let mut rows: Vec<Value> = Vec::new();
+        for n in 0..count {
+            let options = self.combat_search_first_one_options(actor, card_id)?;
+            if options.is_empty() {
+                return rejected("No legal allocation remains.");
+            }
+            let keys: Vec<Value> = options.iter().map(|(id, generation, kind, _)| json!([id, generation, kind])).collect();
+            let labels = options.iter().enumerate().map(|(index, (.., label))| json!({"id": index.to_string(), "label": label})).collect();
+            let parts = vec![json!(generation), json!(count), json!(n), Value::Array(rows.clone()), Value::Array(keys)];
+            let key = self.continuity_rule_decision(actor, card_id, "combat-first-one", parts, labels, false)?;
+            // ts: `options[Number(key)]`
+            let Some((id, row_generation, kind, _)) = key.as_deref().and_then(|key| key.parse::<usize>().ok()).and_then(|index| options.get(index)) else {
+                return rejected("Choose a legal allocation.");
+            };
+            let kind = json!(kind);
+            match rows.iter_mut().find(|row| row["id"] == json!(id) && row["kind"] == kind && row["generation"] == json!(row_generation)) {
+                Some(row) => row["amount"] = json!(row["amount"].as_i64().unwrap_or_default() + 1),
+                None => rows.push(json!({"id": id, "generation": row_generation, "kind": kind, "amount": 1})),
+            }
+        }
+        let mut targets = Vec::new();
+        for row in &rows {
+            let id = if row["kind"] == "fleet" {
+                row["id"].as_str().map(str::to_owned)
+            } else {
+                self.state.conflicts.iter().find(|conflict| row["id"] == json!(conflict.id)).and_then(|conflict| conflict.card_instance_id.clone())
+            };
+            if let Some(id) = id {
+                targets.push(json!({"id": id, "generation": self.instance(&id)?.entry_generation}));
+            }
+        }
+        let plan = literal(json!({"generation": generation, "amount": count, "allocations": rows}))?;
+        let targets = literal(Value::Array(targets))?;
+        let source = self.instance_mut(card_id)?;
+        source.combat_search_plan = Some(plan);
+        source.event_treatment_targets = Some(targets);
+        Ok(())
+    }
+
     /// The checks of `finishPlay` on a chosen influence amount.
     fn chosen_influence_checks(
         &self,
@@ -1846,7 +2014,8 @@ impl Engine {
         guard_named(
 (!matches!(
                 mode.as_str(),
-                "fireball"
+                "first-one"
+                    | "fireball"
                     | "military-strength"
                     | "next-turn-investment"
                     | "aid-shadow"
@@ -3010,6 +3179,22 @@ impl Engine {
                 && self.mark_total(card, MarkName::Vorlon)? < 2.0))
     }
 
+    // ts: Engine.sacrificeConflicts
+    fn sacrifice_conflicts(&self, card: &CardInstance) -> Vec<String> {
+        if led_fleet_ids(&self.state, card).is_empty() {
+            return Vec::new();
+        }
+        self.state
+            .conflicts
+            .iter()
+            .filter(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && self.resolution_participant_entries(conflict).iter().any(|entry| entry.instance_id == card.id)
+            })
+            .map(|conflict| conflict.id.clone())
+            .collect()
+    }
+
     // ts: Engine.sacrificeConflicts, as "is there one"
     fn has_sacrifice_conflict(&self, card: &CardInstance) -> bool {
         !led_fleet_ids(&self.state, card).is_empty()
@@ -3039,8 +3224,7 @@ impl Engine {
         guard_named(
 (matches!(
                 mode.as_str(),
-                "first-one"
-                    | "retributive"
+                "retributive"
             )).then_some(mode.as_str()),
 "finishPlay: a chosen influence",
         )?;
@@ -3052,7 +3236,9 @@ impl Engine {
             "draw-return" | "reveal-agendas" => self.deck(actor).len() as f64,
             _ => f64::INFINITY,
         };
-        let maximum = if mode == "restore-services" {
+        let maximum = if mode == "first-one" && self.combat_search_first_one_options(actor, card_id)?.is_empty() {
+            0.0
+        } else if mode == "restore-services" {
             js::min(seat.applied_influence as f64, self.effective_babylon_influence()?.0).floor()
         } else {
             let spendable = (self.payment_spendable(seat)? - influence_paid).floor();
@@ -3062,6 +3248,7 @@ impl Engine {
         let mut options = Vec::new();
         for amount in 0..=maximum {
             let label = match mode.as_str() {
+                "first-one" => format!("Apply {amount} influence and allocate {amount} effects"),
                 "restore-services" => {
                     format!("Restore {amount} influence for promotion or fleet repair")
                 }
@@ -4701,7 +4888,14 @@ impl Engine {
             };
             self.add_participation_event_policy(actor, card_id, wire(kind)?.as_str(), target, conflict)?;
             if kind == EventBehaviorParticipationEvent::SacrificePlay {
-                return Err(EngineError::unsupported_named("finishPlay: a participation event", "sacrifice-play"));
+                let target = target.ok_or(EngineError::Invariant("a sacrifice play without its target"))?.to_owned();
+                let card = self.instance(&target)?;
+                let definition = self.def(card)?;
+                let amount = self.reader().current_ability(card, &definition, AbilityName::Leadership)?;
+                let grant = literal(json!({
+                    "op": "continuousAbility", "ability": "leadership", "amount": crate::model::JsNumber(amount), "until": "endOfTurn",
+                }))?;
+                self.apply_ops(actor, card_id, &[grant], &[target])?;
             }
         }
         if let Some(kind) = event.damage_event {
@@ -4712,6 +4906,19 @@ impl Engine {
             let rotation = choices.rotation_cost_id.as_deref();
             self.apply_chosen_influence(actor, card_id, mode, paid, targets, rotation)?;
         }
+        // ts: the chosen conversion follows the printed ops as one convertMark.
+        let conversion = match choices.conversion_to {
+            Some(to) => {
+                let from = if set(event.ambassador_destiny_conversion) || to == MarkName::Doom {
+                    MarkName::Destiny
+                } else {
+                    MarkName::Doom
+                };
+                let amount = choices.conversion_amount.unwrap_or(1.0);
+                Some(literal::<EffectOp>(json!({"op": "convertMark", "from": from, "to": to, "amount": crate::model::JsNumber(amount)}))?)
+            }
+            None => None,
+        };
         if let Some(spec) = event.variable_influence.as_ref() {
             let paid = variable.ok_or(EngineError::Invariant("a variable event without its amount"))?;
             // A faction target is a seat, and only a character's ability is read.
@@ -4720,10 +4927,11 @@ impl Engine {
                 None => self.instance(card_id)?,
             };
             let mut ops = event.ops.clone();
+            ops.extend(conversion);
             ops.push(self.variable_influence_op(spec, target, paid)?);
             return self.apply_ops(actor, card_id, &ops, targets);
         }
-        if choices.signed_amount.is_none() && choices.participant_role.is_none() {
+        if choices.signed_amount.is_none() && choices.participant_role.is_none() && conversion.is_none() {
             return self.apply_ops(actor, card_id, &event.ops, targets);
         }
         // ts: the signed amount and the participant role replace their ops' printed fields.
@@ -4746,6 +4954,7 @@ impl Engine {
             }
             ops.push(literal(value_op)?);
         }
+        ops.extend(conversion);
         self.apply_ops(actor, card_id, &ops, targets)
     }
 
@@ -4790,6 +4999,43 @@ impl Engine {
     }
 
     // ts: Engine.resolveOptionNative, the signed-delta answer of an event
+    // ts: Engine.resolveOptionNative, the event-ambassador-conversion and event-mark-conversion answers
+    pub(crate) fn answer_event_conversion(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source, target) = (text("instanceId"), text("targetId"));
+        let same = |id: &str, key: &str| {
+            self.state.instances.get(id).is_some_and(|card| pending.resume.get(key).and_then(Value::as_i64) == Some(card.entry_generation))
+        };
+        let current = same(&source, "sourceGeneration") && same(&target, "targetGeneration");
+        let ambassador = pending.resume.get("flow").and_then(Value::as_str) == Some("event-ambassador-conversion");
+        let choices = if ambassador {
+            if !current || faction(&self.state, actor)?.ambassador_instance_id.as_deref() != Some(target.as_str()) {
+                return rejected("That ambassador conversion refers to an earlier entry.");
+            }
+            let mut parts = option.split(':');
+            // ts: `Number(amount)`; an amount that is not a number fails the conversion check.
+            let amount = parts.next().and_then(|amount| amount.parse::<f64>().ok()).unwrap_or(f64::NAN);
+            let to = parts.next().and_then(|to| literal::<MarkName>(json!(to)).ok());
+            PlayChoices { conversion_to: to, conversion_amount: Some(amount), ..PlayChoices::default() }
+        } else {
+            if !current {
+                return rejected("That conversion refers to an earlier entry.");
+            }
+            let to = match option {
+                "doom" => MarkName::Doom,
+                "destiny" => MarkName::Destiny,
+                _ => return rejected("Choose Doom or Destiny."),
+            };
+            PlayChoices { conversion_to: Some(to), ..PlayChoices::default() }
+        };
+        self.finish_play_with(actor, &source, Some(target.as_str()), &choices)
+    }
+
     pub(crate) fn answer_event_signed_amount(
         &mut self,
         actor: &str,
@@ -5582,57 +5828,26 @@ impl Engine {
                 rule.play_id.clone_from(&last_play);
             }
         }
-        let state = &self.state;
-        guard(
-            state
-                .condition_rules
-                .iter()
-                .flatten()
-                .any(|rule| rule.source_id == card_id)
-                || state
-                    .deferred_political_rules
-                    .iter()
-                    .flatten()
-                    .any(|rule| {
-                        rule.source_id == card_id
-                            && !rule.event_play_id.as_ref().is_some_and(|id| {
-                                state.event_plays.iter().any(|play| play.id == *id
-                                    && play.definition_id == political_rule_event(rule.kind)
-                                    && play.source_instance_id.as_deref() == Some(card_id))
-                            })
-                    })
-                || state
-                    .recovery_recycle
-                    .as_ref()
-                    .is_some_and(|recycle| recycle.source_id == card_id && recycle.play_id.is_none())
-                || state
-                    .council_vote_effect
-                    .as_ref()
-                    .is_some_and(|effect| {
-                        if effect.source_id != card_id {
-                            return false;
-                        }
-                        let linked_spirit = effect.after_conflict_id.is_none()
-                            && effect.aftermath_play_id.is_none()
-                            && effect.source_snapshot.as_ref().is_some_and(|source| {
-                                source.id == card_id
-                                    && state.instances.get(card_id).is_some_and(|live| {
-                                        live.definition_id == source.definition_id
-                                            && live.entry_generation == source.entry_generation
-                                    })
-                            })
-                            && effect.event_play_id.as_ref().is_some_and(|play_id| {
-                                state.event_plays.iter().any(|play| {
-                                    play.id == *play_id
-                                        && effect.source_snapshot.as_ref().is_some_and(|source| source.definition_id == play.definition_id)
-                                        && play.source_instance_id.as_deref() == Some(card_id)
-                                        && play.player_seat == effect.actor_seat
-                                })
-                            });
-                        !linked_spirit
-                    }),
-            "finishPlay: a rule the event left",
-        )?;
+        for rule in self.state.condition_rules.iter_mut().flatten() {
+            if rule.source_id == card_id && rule.play_id.as_deref().is_none_or(str::is_empty) {
+                rule.play_id.clone_from(&last_play);
+            }
+        }
+        for effect in self.state.deferred_political_rules.iter_mut().flatten() {
+            if effect.source_id == card_id && effect.event_play_id.as_deref().is_none_or(str::is_empty) {
+                effect.event_play_id.clone_from(&last_play);
+            }
+        }
+        let generation = self.instance(card_id)?.entry_generation;
+        if let Some(recycle) = self.state.recovery_recycle.as_mut().filter(|recycle| recycle.source_id == card_id) {
+            recycle.generation = generation;
+            recycle.play_id.clone_from(&last_play);
+        }
+        if let Some(effect) = self.state.council_vote_effect.as_mut()
+            .filter(|effect| effect.source_id == card_id && effect.aftermath_play_id.as_deref().is_none_or(str::is_empty))
+        {
+            effect.event_play_id.clone_from(&last_play);
+        }
         // ts: the restoration choice of Engine.finishPlay
         let record = self.state.event_plays.last().map(|play| play.id.clone());
         if let (Some(pending), Some(record)) = (self.state.pending.as_mut(), record)
@@ -5847,7 +6062,80 @@ impl Engine {
         }
     }
 
-    // ts: the "event-target-conflict" flow of Engine.resolveOptionNative, without a rotation cost
+    // ts: Engine.finishPlay, the requireConflictTargetCharacter conflict prompt
+    /// False after prompting for the conflict.
+    fn conflict_target_character_stage(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        target_id: Option<&str>,
+        choices: &PlayChoices,
+    ) -> EngineResult<bool> {
+        // ts: Engine.targetConflicts
+        let target = target_id.and_then(|id| self.state.instances.get(id));
+        let conflicts: Vec<&crate::model::ConflictState> = match target {
+            Some(target) => self.state.conflicts.iter().filter(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.target_card_id.as_deref() == Some(target.id.as_str())
+                    && conflict.target_card_generation.is_none_or(|generation| generation == target.entry_generation)
+            }).collect(),
+            None => Vec::new(),
+        };
+        let Some(target) = target.filter(|_| !conflicts.is_empty()) else {
+            return rejected("Choose a current conflict target character.");
+        };
+        if let Some(selected) = choices.selected_conflict_id.as_deref().filter(|id| !id.is_empty()) {
+            if !conflicts.iter().any(|conflict| conflict.id == selected) {
+                return rejected("That conflict no longer targets the character.");
+            }
+            return Ok(true);
+        }
+        let card = self.instance(card_id)?;
+        let rotation = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty());
+        let tactics = self.participation_tactic_previews(actor, card, target_id, rotation, None)?;
+        let mut options = Vec::with_capacity(conflicts.len());
+        for conflict in &conflicts {
+            let named = conflict.card_instance_id.as_deref().filter(|id| !id.is_empty() && !conflict.face_down);
+            let title = match named {
+                Some(id) => self.def(self.instance(id)?)?.name.clone(),
+                None => conflict.r#type.clone(),
+            };
+            let mut option = Map::new();
+            option.insert("id".to_owned(), json!(conflict.id));
+            if let Some(quotes) = &tactics {
+                let mine: Vec<Value> = quotes.iter()
+                    .filter(|quote| quote.get("conflictId").and_then(Value::as_str) == Some(conflict.id.as_str()))
+                    .cloned().collect();
+                option.insert("participationTactics".to_owned(), Value::Array(mine));
+            }
+            option.insert("label".to_owned(), json!(format!("{title} ({})", self.name(&conflict.initiator_seat))));
+            options.push(Value::Object(option));
+        }
+        let mut resume = Map::from_iter([
+            ("flow".to_owned(), json!("event-target-conflict")),
+            ("instanceId".to_owned(), json!(card_id)),
+            ("sourceGeneration".to_owned(), json!(card.entry_generation)),
+            ("targetId".to_owned(), json!(target.id)),
+            ("targetGeneration".to_owned(), json!(target.entry_generation)),
+        ]);
+        if let Some(rotation) = choices.rotation_cost_id.as_deref() {
+            resume.insert("rotationCostId".to_owned(), json!(rotation));
+            if let Some(payer) = self.state.instances.get(rotation).filter(|_| !rotation.is_empty()) {
+                resume.insert("rotationGeneration".to_owned(), json!(payer.entry_generation));
+            }
+        }
+        let partial = json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose which conflict prevents further participation.",
+            "publicPrompt": format!("{} is choosing a conflict.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(false)
+    }
+
+    // ts: the "event-target-conflict" flow of Engine.resolveOptionNative
     pub(crate) fn finish_event_target_conflict(
         &mut self,
         actor: &str,
@@ -5858,18 +6146,23 @@ impl Engine {
         let string = |field| pending.resume.get(field).and_then(Value::as_str);
         let source = self.instance(string("instanceId").ok_or_else(changed)?)?;
         let target = self.instance(string("targetId").ok_or_else(changed)?)?;
-        if pending.resume.get("rotationCostId").is_some_and(|v| !v.is_null())
-            || Some(source.entry_generation) != pending.resume.get("sourceGeneration").and_then(Value::as_i64)
+        let rotation = string("rotationCostId").filter(|id| !id.is_empty());
+        let payer = rotation.and_then(|id| self.state.instances.get(id));
+        if Some(source.entry_generation) != pending.resume.get("sourceGeneration").and_then(Value::as_i64)
             || Some(target.entry_generation) != pending.resume.get("targetGeneration").and_then(Value::as_i64)
+            || rotation.is_some() && payer.is_none_or(|payer| {
+                Some(payer.entry_generation) != pending.resume.get("rotationGeneration").and_then(Value::as_i64)
+            })
         {
             return Err(changed());
         }
         let (source_id, target_id) = (source.id.clone(), target.id.clone());
+        let rotation_cost_id = payer.map(|payer| payer.id.clone());
         self.finish_play_with(
             actor,
             &source_id,
             Some(&target_id),
-            &PlayChoices { selected_conflict_id: Some(option.to_owned()), ..PlayChoices::default() },
+            &PlayChoices { selected_conflict_id: Some(option.to_owned()), rotation_cost_id, ..PlayChoices::default() },
         )
     }
 }

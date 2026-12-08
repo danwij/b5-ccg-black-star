@@ -758,9 +758,240 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.applyUnstuckInTime
+    pub(crate) fn apply_unstuck_in_time(&mut self, source_id: &str, target_id: &str) -> EngineResult<()> {
+        let target = self.instance(target_id)?;
+        let definition = self.def(target)?.into_owned();
+        let legal = match self.current_resolving()? {
+            Some(conflict) => self.conflict_is_babylon4(conflict)?
+                && matches!(definition.primary_type, CardType::Character | CardType::Fleet)
+                && !self.state.factions.iter().any(|f| f.ambassador_instance_id.as_deref() == Some(target_id))
+                && conflict.commitments.iter().any(|c| {
+                    c.instance_id == target_id && c.entry_generation.is_none_or(|g| g == target.entry_generation)
+                }),
+            None => false,
+        };
+        if !legal {
+            return rejected("Unstuck in Time needs a non-ambassador participant in a Babylon 4 conflict.");
+        }
+        let controller = target.controller_seat.clone();
+        let zone = target.zone;
+        let owner = target.owner_seat.clone();
+        let old_generation = target.entry_generation;
+        let attachments: Vec<String> = self.reader().attached_cards(target_id).into_iter()
+            .filter(|card| self.in_play(card)).map(|card| card.id.clone()).collect();
+        let source_definition = self.instance(source_id)?.definition_id.clone();
+        let raw = self.content.definition(&source_definition)
+            .ok_or(EngineError::Invariant("Unstuck in Time: the printing"))?;
+        let mut copy = super::copy_conflict::compose_full_copy(raw, &definition);
+        copy.printed_abilities = literal(json!({}))?;
+        copy.printed_text = String::new();
+        let mut texts = crate::model::JsRecord::default();
+        texts.insert(self.state.manifest.ruleset_id.clone(), String::new())?;
+        copy.effective_text_by_ruleset = texts;
+        copy.behavior_refs_by_ruleset = crate::model::JsRecord::default();
+        self.move_zone(source_id, zone)?;
+        let source = self.instance_mut(source_id)?;
+        source.entry_generation += 1;
+        let generation = source.entry_generation;
+        source.copied_card = Some(literal::<crate::model::CardInstanceCopiedCard>(json!({
+            "generation": generation, "scope": "all", "definition": copy,
+        }))?.into());
+        source.unstuck_in_time = Some(literal::<crate::model::CardInstanceUnstuckInTime>(json!({
+            "generation": generation, "definitionId": definition.id, "zone": zone,
+        }))?.into());
+        source.controller_seat = controller.clone();
+        source.face_down = false;
+        source.attached_to = None;
+        source.marks = literal(json!({}))?;
+        source.continuous = Vec::new();
+        source.printed_delta = literal(json!({}))?;
+        for id in attachments {
+            let contingency = self.def(self.instance(&id)?)?.primary_type == CardType::Contingency;
+            let attachment = self.instance_mut(&id)?;
+            attachment.attached_to = Some(source_id.to_owned());
+            if contingency {
+                attachment.contingency_host_generation = Some(generation);
+            }
+        }
+        for leader in self.state.instances.values_mut() {
+            if leader.leader_of.as_deref() == Some(target_id) {
+                leader.leader_of = None;
+            }
+            if let Some(led) = leader.additional_leader_of.as_mut()
+                && led.iter().any(|id| id == target_id)
+            {
+                led.retain(|id| id != target_id);
+            }
+        }
+        let fresh_id = self.make_instance(&owner, &definition.id, ZoneName::Deck)?;
+        let mut fresh = self.state.instances.remove(&fresh_id)
+            .ok_or(EngineError::Invariant("Unstuck in Time: the fresh instance"))?;
+        let custody = |generation| crate::model::GenerationSeatId { generation, seat_id: controller.clone() };
+        if owner != controller {
+            self.state.private_zone_custody.get_or_insert_default().insert(target_id.to_owned(), custody(old_generation))?;
+        }
+        self.move_zone(target_id, ZoneName::Deck)?;
+        fresh.id = target_id.to_owned();
+        fresh.entry_generation = old_generation + 1;
+        fresh.face_down = true;
+        *self.instance_mut(target_id)? = fresh;
+        if owner != controller {
+            self.state.private_zone_custody.get_or_insert_default().insert(target_id.to_owned(), custody(old_generation + 1))?;
+        }
+        let mut order: Vec<String> = self.state.deck_order.get(&controller).cloned().unwrap_or_default()
+            .into_iter().filter(|key| key != target_id).collect();
+        order.push(target_id.to_owned());
+        self.set_deck_order(&controller, order)?;
+        self.shuffle_owned_deck(&controller, "unstuck-in-time")?;
+        let message = format!("{} shuffles the participant into their deck and keeps an Unstuck in Time placeholder.", self.name(&controller));
+        self.log("public", &message, None)
+    }
+
+    // ts: Engine.finishAftermathPlay, the cultural-connection prompt
+    fn prompt_cultural_connection(
+        &mut self, actor: &str, source: &str, conflict: &str, targets: &[String], races: &[String],
+    ) -> EngineResult<()> {
+        let options: Vec<Value> = races.iter().map(|race| json!({"id": race, "label": race})).collect();
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("cultural-connection"));
+        resume.insert("sourceId".to_owned(), json!(source));
+        resume.insert("generation".to_owned(), json!(self.instance(source)?.entry_generation));
+        if let Some(host) = targets.first() {
+            resume.insert("hostId".to_owned(), json!(host));
+            if let Some(card) = self.state.instances.get(host) {
+                resume.insert("hostGeneration".to_owned(), json!(card.entry_generation));
+            }
+        }
+        resume.insert("conflictId".to_owned(), json!(conflict));
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose the supporting race whose characters your ambassador may sponsor at two less influence.",
+            "publicPrompt": format!("{} is choosing a cultural connection.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the cultural-connection flow of Engine.resolveChoice
+    pub(super) fn finish_cultural_connection(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let word = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source, host, conflict) = (word("sourceId"), word("hostId"), word("conflictId"));
+        let number = |key: &str| pending.resume.get(key).and_then(Value::as_i64);
+        let current = self.state.instances.get(&source).is_some_and(|card| Some(card.entry_generation) == number("generation"))
+            && self.state.instances.get(&host).is_some_and(|card| Some(card.entry_generation) == number("hostGeneration"))
+            && self.state.conflicts.iter().any(|c| c.id == conflict);
+        if !current {
+            return rejected("That cultural connection changed.");
+        }
+        let choice = CasualtyChoice { chosen: Some(option.to_owned()), ..CasualtyChoice::default() };
+        self.finish_aftermath_play(actor, &source, &conflict, &[host], choice)
+    }
+
+    // ts: Engine.redTapePayers
+    fn red_tape_payers(&self, actor: &str) -> EngineResult<Vec<&crate::model::CardInstance>> {
+        let mut payers = Vec::new();
+        for card in super::helpers::controlled(&self.state.instances, actor) {
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Character
+                && !card.rotated
+                && !card.neutralized
+                && card.neutralized_at_turn != Some(self.state.turn)
+                && self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Cost)?
+                && (self.has_character_trait(Some(card), &definition, "Senator")?
+                    || self.reader().current_ability(card, &definition, AbilityName::Diplomacy)? >= 7.0)
+            {
+                payers.push(card);
+            }
+        }
+        Ok(payers)
+    }
+
+    // ts: Engine.promptRedTape
+    fn prompt_red_tape(&mut self, actor: &str, source: &str, conflict: &str) -> EngineResult<()> {
+        let mut options = vec![json!({"id": "discard", "label": "Discard Red Tape"})];
+        if self.payment_spendable(faction(&self.state, actor)?)? >= 3.0 {
+            options.push(json!({"id": "influence", "label": "Apply 3 influence and return Red Tape"}));
+        }
+        let mut entries = Map::new();
+        for card in self.red_tape_payers(actor)? {
+            options.push(json!({"id": card.id, "label": format!("Rotate {} and return Red Tape", self.def(card)?.name)}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        let generation = self.instance(source)?.entry_generation;
+        let choice = self.choice(json!({
+            "questionSourceId": source, "chooserSeat": actor, "kind": "list", "optional": true, "visibility": "public",
+            "prompt": "Return Red Tape to your hand by paying a cost, or discard it.",
+            "publicPrompt": format!("{} may retain Red Tape.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(json!({
+            "flow": "red-tape", "sourceId": source, "generation": generation, "conflictId": conflict, "entries": entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the red-tape flow of Engine.resolveChoice
+    pub(super) fn finish_red_tape(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let unchanged = self.state.instances.get(&source_id).is_some_and(|source| {
+            Some(source.entry_generation) == pending.resume.get("generation").and_then(Value::as_i64)
+                && source.zone == ZoneName::Discard
+                && source.owner_seat == actor
+        });
+        if !unchanged {
+            return rejected("That Red Tape entry changed.");
+        }
+        if option != "discard" {
+            if option == "influence" {
+                if let Some(error) = self.pay_influence(actor, 3.0)? {
+                    return Err(EngineError::Rejected(error));
+                }
+            } else {
+                let offered = pending.resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+                if !self.red_tape_payers(actor)?.iter().any(|card| card.id == option && Some(card.entry_generation) == offered) {
+                    return rejected("That Red Tape payment changed.");
+                }
+                self.rotate_for_cost(option, actor)?;
+            }
+            self.move_zone(&source_id, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let source = self.instance_mut(&source_id)?;
+            source.face_down = true;
+            source.secret_key = format!("hand-{source_id}-{serial}");
+        }
+        self.advance_aftermath_round()
+    }
+
+    // ts: Engine.reconcileSanctuaries
+    pub(super) fn reconcile_sanctuaries(&mut self) -> EngineResult<()> {
+        let mut spent = Vec::new();
+        for source in self.state.instances.values() {
+            let Some(host) = source.attached_to.as_deref().filter(|host| !host.is_empty()) else { continue };
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|b| b.aftermath.as_ref().is_some_and(|a| a.sanctuary == Some(true)))
+                && !self.host_text_blanked(source)?
+                && self.state.instances.get(host)
+                    .and_then(|host| host.effect_counters.as_ref())
+                    .and_then(|counters| counters.get("sanctuary").copied())
+                    .unwrap_or(0) <= 0
+            {
+                spent.push(source.id.clone());
+            }
+        }
+        for id in spent {
+            self.remove_instance(&id, ZoneName::Discard)?;
+        }
+        Ok(())
+    }
+
     /// The clauses of `finishAftermathPlay` that need a further choice or a special effect.
     fn aftermath_play_guards(effect: &AftermathBehavior) -> EngineResult<()> {
-        guard(truthy(effect.cultural_connections), "culturalConnectionRaces")?;
         // Rules bug 7: Focus Your Efforts and News of Defeat change the ability while they are in play
         // (`continuousAbility`, `whileSourceInPlay`), and Focus cannot raise Psi from zero (R2:p43:e3).
         guard(
@@ -779,9 +1010,7 @@ impl Engine {
             effect.boost_ability_used_in_conflict.is_some(),
             "finishAftermathPlay: a used ability boost",
         )?;
-        guard(truthy(effect.unstuck_in_time), "applyUnstuckInTime")?;
-        guard(truthy(effect.sanctuary), "finishAftermathPlay: a sanctuary (absorbSanctuary)")?;
-        guard(truthy(effect.red_tape), "finishAftermathPlay: Red Tape (promptRedTape)")
+        Ok(())
     }
 
     // ts: Engine.declaredPlayTargets
@@ -845,6 +1074,15 @@ impl Engine {
         self.aftermath_protection(actor, conflict_id, targets, &effect)?;
         self.aftermath_target_recheck(actor, card_id, conflict_id, targets, &effect)?;
         Self::aftermath_play_guards(&effect)?;
+        if truthy(effect.cultural_connections) {
+            let races = self.cultural_connection_races(actor, self.conflict(conflict_id)?)?;
+            let Some(chosen) = choice.chosen.as_deref() else {
+                return self.prompt_cultural_connection(actor, card_id, conflict_id, targets, &races);
+            };
+            if !races.iter().any(|race| race == chosen) {
+                return rejected("That supporting race is no longer eligible.");
+            }
+        }
         if effect.ops.iter().any(|op| op.op() == "discardSupportingFleetLeadersOnePerSeat") {
             self.casualty_report_singletons(self.conflict(conflict_id)?)?;
         }
@@ -1254,6 +1492,9 @@ impl Engine {
             self.instance_mut(card_id)?.aftermath_control = Some(Box::new(control));
         }
         self.state.aftermath_marks = Vec::new();
+        if truthy(effect.cultural_connections) {
+            self.instance_mut(card_id)?.designated_race = choice.chosen.clone();
+        }
         if let Some(bonus) = effect
             .host_ability_bonuses
             .as_ref()
@@ -1269,11 +1510,24 @@ impl Engine {
             &format!("{} plays {name}.", self.name(actor)),
             None,
         )?;
+        if truthy(effect.sanctuary) {
+            let host = effect_targets.first().ok_or(EngineError::Invariant("a sanctuary without its host"))?;
+            let influence = self.state.babylon5_influence;
+            let counters = self.instance_mut(host)?.effect_counters.get_or_insert_default();
+            let stored = counters.get("sanctuary").copied().unwrap_or(0) + influence;
+            counters.insert("sanctuary".to_owned(), stored)?;
+            if stored <= 0 {
+                self.remove_instance(card_id, ZoneName::Discard)?;
+            }
+        }
         if truthy(effect.unauthorized_scan)
             && let Some(target) = effect_targets.first()
         {
             let strife = self.faction_mark_total(faction(&self.state, actor)?, MarkName::Strife)?;
             self.rule_damage(target, strife, Some(card_id), false)?;
+        }
+        if truthy(effect.red_tape) {
+            return self.prompt_red_tape(actor, card_id, conflict_id);
         }
         if self.state.aftermath_recovery_queue.is_some() {
             return self.continue_aftermath_discard_recovery();
@@ -1738,7 +1992,9 @@ impl Engine {
         effect: &AftermathBehavior,
     ) -> EngineResult<()> {
         let remains = truthy(effect.remains_in_play);
-        if remains {
+        if truthy(effect.unstuck_in_time) {
+            // applyUnstuckInTime already installed the standalone protected body.
+        } else if remains {
             self.attach_played_aftermath(actor, card_id, conflict_id, targets, effect)?;
         } else {
             self.move_zone(card_id, ZoneName::Discard)?;

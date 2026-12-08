@@ -226,24 +226,7 @@ impl Engine {
                 return unsupported("removeInstance");
             }
         }
-        // ts: Engine.reconcileSanctuaries
-        for source in self.state.instances.values() {
-            if self.in_play(source)
-                && self.behavior(source)?.is_some_and(|behavior| {
-                    behavior
-                        .aftermath
-                        .as_ref()
-                        .is_some_and(|a| a.sanctuary == Some(true))
-                })
-                && !self.host_text_blanked(source)?
-                && source
-                    .attached_to
-                    .as_deref()
-                    .is_some_and(|host| !host.is_empty())
-            {
-                return unsupported("reconcileSanctuaries");
-            }
-        }
+        self.reconcile_sanctuaries()?;
         self.reconcile_while_rotated_actions()?;
         if self.state.status != crate::model::Status::Finished {
             self.reconcile_provided_host_marks()?;

@@ -7,7 +7,7 @@ use super::{
     Engine,
     content::get_behavior,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction},
+    helpers::{active_factions, controlled, faction, literal},
 };
 use crate::model::{
     AbilityName, AftermathBehavior, BetterPlaceOrAloneOrPundits, CardInstance, CardType, OpportunityOrRise, CommitmentRole, ConflictPolicyKind, ConflictState, ConflictStateAftermathOutcome,
@@ -166,21 +166,13 @@ impl Engine {
         let conflict = self
             .current_resolving()?
             .map(|conflict| conflict.id.clone());
-        // ts: Engine.valensWarSources
-        guard(
-            self.state.phase == PhaseName::Resolution
-                && self.any_in_play(|card, behavior| {
-                    card.controller_seat == seat_id
-                        && !card.face_down
-                        && !card.neutralized
-                        && behavior
-                            .aftermath
-                            .as_ref()
-                            .is_some_and(|a| a.valens_war == Some(true))
-                })?,
-            "promptAftermath: Valen's War",
-        )?;
         let mut options = vec![json!({ "id": "pass", "label": "Pass aftermath" })];
+        for source in self.valens_war_sources(Some(&seat_id))? {
+            options.push(json!({
+                "id": format!("valens-war:{source}"),
+                "label": "Discard Valen's War to halve an elder power and gain 2 influence",
+            }));
+        }
         if let Some(conflict) = conflict {
             let hand: Vec<String> = self
                 .hand(&seat_id)?
@@ -293,7 +285,7 @@ impl Engine {
         )?;
         let card = self.instance(card_id)?;
         let name = self.def(card)?.name.clone();
-        let play = super::helpers::literal(json!({
+        let play = literal(json!({
             "definitionId": card.definition_id,
             "instanceId": card.id,
             "generation": card.entry_generation,
@@ -1110,6 +1102,22 @@ impl Engine {
         Ok(races.into_iter().collect())
     }
 
+    // ts: Engine.politicsSideOptions (the ids; each label is its id)
+    pub(crate) fn politics_side_options(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let own = self.political_race(faction(&self.state, actor)?);
+        let mut options = Vec::new();
+        for endpoint in self.civic_endpoints() {
+            if endpoint != own
+                && self.politics_endpoint_tension(actor, &endpoint)? <= 2
+                && !self.politics_endpoint_war(actor, &endpoint)?
+                && active_factions(&self.state).any(|f| self.political_race(f) == endpoint && self.at_war(&f.seat_id))
+            {
+                options.push(endpoint);
+            }
+        }
+        Ok(options)
+    }
+
     /// The requirements `aftermathLegal` reads before it asks whether the card can be played.
     fn aftermath_conditions(
         &self,
@@ -1118,10 +1126,9 @@ impl Engine {
         conflict: &ConflictState,
     ) -> EngineResult<bool> {
         let policy = behavior.continuity_policy;
-        guard(
-            policy == Some(ContinuityCardPolicy::TakingSides),
-            "politicsSideOptions",
-        )?;
+        if policy == Some(ContinuityCardPolicy::TakingSides) && self.politics_side_options(seat_id)?.is_empty() {
+            return Ok(false);
+        }
         if policy == Some(ContinuityCardPolicy::Culture) && !self.continuity_culture_eligible(conflict)? {
             return Ok(false);
         }
@@ -1612,8 +1619,82 @@ impl Engine {
         Ok(total)
     }
 
+    // ts: Engine.valensWarSources
+    pub(crate) fn valens_war_sources(&self, actor: Option<&str>) -> EngineResult<Vec<String>> {
+        if self.state.phase != PhaseName::Resolution {
+            return Ok(Vec::new());
+        }
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !source.face_down
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| b.aftermath.as_ref().is_some_and(|a| a.valens_war == Some(true)))
+                && actor.is_none_or(|actor| source.controller_seat == actor)
+            {
+                sources.push(source.id.clone());
+            }
+        }
+        Ok(sources)
+    }
+
+    // ts: Engine.promptValensWar
+    pub(crate) fn prompt_valens_war(&mut self, source_id: &str, after: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let (seat, generation) = (source.controller_seat.clone(), source.entry_generation);
+        let choice = self.choice(json!({
+            "chooserSeat": seat, "kind": "list", "optional": true, "visibility": "public",
+            "prompt": "Discard Valen's War to halve Shadow or Vorlon influence and gain two influence?",
+            "publicPrompt": format!("{} may use Valen's War.", self.name(&seat)),
+            "options": [
+                {"id": "shadow", "label": "Discard; halve Shadow influence and gain 2 influence"},
+                {"id": "vorlon", "label": "Discard; halve Vorlon influence and gain 2 influence"},
+                {"id": "decline", "label": "Keep Valen's War"},
+            ],
+            "min": 1, "max": 1,
+        }), literal(json!({
+            "flow": "valens-war", "sourceId": source_id, "generation": generation, "turn": self.state.turn, "after": after,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishValensWar
+    pub(crate) fn finish_valens_war(&mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let generation = resume.get("generation").and_then(Value::as_i64);
+        let after = resume.get("after").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let found = self.valens_war_sources(Some(actor))?.contains(&source_id)
+            && self.state.instances.get(&source_id).is_some_and(|card| Some(card.entry_generation) == generation);
+        if !found || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn) {
+            return Err(EngineError::Rejected("That Valen's War opportunity changed.".to_owned()));
+        }
+        if option != "decline" {
+            let influence = match option {
+                "shadow" => self.state.shadow_influence,
+                "vorlon" => self.state.vorlon_influence,
+                _ => return Err(EngineError::Rejected("Choose an elder power.".to_owned())),
+            };
+            let amount = crate::model::js::ceil(influence as f64 / 2.0);
+            self.remove_instance(&source_id, ZoneName::Discard)?;
+            let lose = if option == "shadow" { "loseShadowInfluence" } else { "loseVorlonInfluence" };
+            let ops: Vec<crate::model::EffectOp> = literal(json!([{"op": lose, "amount": JsNumber(amount)}, {"op": "gainInfluence", "amount": 2}]))?;
+            self.apply_ops(actor, &source_id, &ops, &[])?;
+            self.state.aftermath_marks = Vec::new();
+        }
+        if after == "next" {
+            self.resolve_next_conflict()
+        } else if option == "decline" {
+            self.prompt_aftermath()
+        } else {
+            self.advance_aftermath_round()
+        }
+    }
+
     // ts: Engine.resolveAftermath, with resolveAftermathWithBudgetQuote
-    /// The pass and play answers of the aftermath round. Valen's War and a card entering after
+    /// The pass and play answers of the aftermath round. A card entering after
     /// the conflict are not translated.
     pub(crate) fn resolve_aftermath(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         let card = option.strip_prefix("aftermath:").map(str::to_owned);
@@ -1624,10 +1705,12 @@ impl Engine {
 
     // ts: Engine.resolveAftermathWithBudgetQuote
     fn resolve_aftermath_with_budget_quote(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        guard(
-            option.starts_with("valens-war:"),
-            "resolveAftermath: Valen's War",
-        )?;
+        if let Some(id) = option.strip_prefix("valens-war:") {
+            if !self.valens_war_sources(Some(actor))?.iter().any(|source| source == id) {
+                return Err(EngineError::Rejected("That Valen's War is unavailable.".to_owned()));
+            }
+            return self.prompt_valens_war(id, "aftermath");
+        }
         if let Some(id) = option.strip_prefix("aftermath:")
             && self.prepare_dark_legacy(actor, id, "aftermath", option)?
         {

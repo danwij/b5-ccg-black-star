@@ -2274,6 +2274,9 @@ impl Engine {
                     | "participant-tension-benefit"
                     | "timing-resolution"
                     | "rose-killer"
+                    | "red-tape"
+                    | "valens-war"
+                    | "cultural-connection"
                     | "nug-destiny"
                     | "generated-discard-type"
                     | "plague-species"
@@ -2462,6 +2465,10 @@ impl Engine {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_sortie_conflict(actor, pending, option);
         }
+        if matches!(flow, Some("event-ambassador-conversion" | "event-mark-conversion")) {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_event_conversion(actor, pending, option);
+        }
         if flow == Some("event-participant-role") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_event_participant_role(actor, pending, option);
@@ -2595,6 +2602,15 @@ impl Engine {
         }
         if flow == Some("timing-resolution") {
             return self.finish_timing_resolution(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("cultural-connection") {
+            return self.finish_cultural_connection(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("valens-war") {
+            return self.finish_valens_war(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("red-tape") {
+            return self.finish_red_tape(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("rose-killer") {
             return self.finish_rose_killer(actor, option_ids.first().map_or("", String::as_str), pending);
