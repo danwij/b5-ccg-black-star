@@ -174,14 +174,51 @@ impl Engine {
         Ok(true)
     }
 
-    // ts: Engine.resolutionAftermathPayers, the Pundits payer branch
+    // ts: Engine.aloneVictims
+    pub(crate) fn alone_victims(&self, conflict: &ConflictState) -> Vec<&CardInstance> {
+        let won = conflict.aftermath_outcome.as_ref().is_some_and(|outcome| outcome.margin.is_some())
+            || conflict.won == Some(true);
+        let role = if won { CommitmentRole::Oppose } else { CommitmentRole::Support };
+        let mut ids: Vec<&str> = Vec::new();
+        for entry in self.resolution_participant_entries(conflict) {
+            if entry.role == role && !ids.contains(&entry.instance_id.as_str()) {
+                ids.push(&entry.instance_id);
+            }
+        }
+        ids.into_iter().filter_map(|id| self.state.instances.get(id)).collect()
+    }
+
+    // ts: Engine.resolutionAftermathPayers
     pub(crate) fn resolution_aftermath_payers(
         &self,
         actor: &str,
-        _conflict: &ConflictState,
+        conflict: &ConflictState,
         kind: &str,
     ) -> EngineResult<Vec<&CardInstance>> {
-        guard(kind != "pundits", "resolutionAftermathPayers: another resolution change")?;
+        if kind == "alone" {
+            return Ok(Vec::new());
+        }
+        if kind == "better-place" {
+            let participants: Vec<&str> = self
+                .resolution_participant_entries(conflict)
+                .into_iter()
+                .map(|entry| entry.instance_id.as_str())
+                .collect();
+            let mut payers = Vec::new();
+            for card in controlled(&self.state.instances, actor) {
+                if !self.in_play(card) || card.zone != ZoneName::InnerCircle || !participants.contains(&card.id.as_str()) {
+                    continue;
+                }
+                let definition = self.def(card)?;
+                if definition.primary_type == CardType::Character
+                    && matches!(text(&definition.identity_class)?.as_str(), "limited" | "unique")
+                    && self.is_teep(card)?
+                {
+                    payers.push(card);
+                }
+            }
+            return Ok(payers);
+        }
         let mut payers = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if !self.in_play(card)
