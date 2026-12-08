@@ -387,6 +387,7 @@ impl Engine {
             _ => {}
         }
         self.begin_pci_conflict_inspection(id)?;
+        self.apply_elder_target_reward(id)?;
         self.record_conflict_victory(id)?;
         self.generated_reward_guard(id)?;
         let conflict = self.conflict(id)?;
@@ -399,6 +400,40 @@ impl Engine {
             return Ok(());
         }
         self.printed_reward(id, &card_id)
+    }
+
+    // ts: Engine.applyConflictCardRewards, the elder target reward
+    fn apply_elder_target_reward(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let Some(reward) = get_behavior(Some(&conflict.behavior_id))?
+            .as_ref()
+            .and_then(|behavior| behavior.conflict.as_ref())
+            .and_then(|rule| rule.elder_target_reward.clone())
+        else {
+            return Ok(());
+        };
+        let Some(elder) = conflict.elder_target else {
+            return Ok(());
+        };
+        if !truthy(conflict.reward_threshold_met)
+            || conflict.status == ConflictStateStatus::Canceled
+            || truthy(conflict.elder_reward_applied)
+        {
+            return Ok(());
+        }
+        let initiator = conflict.initiator_seat.clone();
+        self.conflict_mut(id)?.elder_reward_applied = Some(true);
+        self.gain_under_policies(&initiator, reward.gain.0, Some(id), None)?;
+        let (key, before) = match elder {
+            crate::model::ShadowOrVorlon::Shadow => ("shadowInfluence", self.state.shadow_influence),
+            crate::model::ShadowOrVorlon::Vorlon => ("vorlonInfluence", self.state.vorlon_influence),
+        };
+        let after = safe_integer((before as f64 - reward.loss.0).max(0.0), "elder influence")?;
+        match elder {
+            crate::model::ShadowOrVorlon::Shadow => self.state.shadow_influence = after,
+            crate::model::ShadowOrVorlon::Vorlon => self.state.vorlon_influence = after,
+        }
+        self.record_benefit(json!({"kind": key, "seatId": initiator, "amount": after - before, "conflictId": id}))
     }
 
     // ts: Engine.beginFollowInspection, free-location
@@ -769,10 +804,6 @@ impl Engine {
 (inspection_due && inspection.is_none() && !deep_scan).then_some(conflict.behavior_id.as_str()),
 "applyConflictCardRewards: an inspection reward",
             )?;
-            guard(
-                rule.elder_target_reward.is_some() && conflict.elder_target.is_some(),
-                "applyConflictCardRewards: an elder target",
-            )?;
         }
         guard(
             conflict.behavior_id == "conflict.subvert-nexus",
@@ -1116,10 +1147,20 @@ impl Engine {
         let target_faction = conflict.target_faction_seat.clone();
         let target_card = conflict.target_card_id.clone();
         let target_location = conflict.target_location_id.clone();
-        guard(
-            is_won && truthy(rule.exposed_deadline) && target_faction.is_some(),
-            "applyConflictCardRewards: an exposed deadline",
-        )?;
+        if is_won
+            && truthy(rule.exposed_deadline)
+            && let Some(seat) = target_faction.as_deref().filter(|seat| !seat.is_empty())
+            && !self.state.exposed_deadlines.iter().flatten().any(|due| due.source_id == card_id && due.start_turn == turn)
+        {
+            let due = crate::model::ExposedDeadlines {
+                source_id: card_id.to_owned(),
+                seat_id: seat.to_owned(),
+                start_turn: JsNumber(turn as f64),
+                due_turn: JsNumber((turn + 2) as f64),
+                done: None,
+            };
+            self.state.exposed_deadlines.get_or_insert_default().push(due);
+        }
         let reward_targets: Vec<String> = match (&target_faction, &target_card, &target_location) {
             (Some(seat), _, _) => vec![format!("seat:{seat}")],
             (None, Some(card), _) => vec![card.clone()],
