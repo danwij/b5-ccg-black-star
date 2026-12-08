@@ -344,7 +344,8 @@ impl Engine {
             Ok(Err(error)) => self.fail(backup, command, &error.code, &error.message),
             Err(EngineError::Rejected(message)) => self.fail(backup, command, "illegal", &message),
             // The control-flow exceptions: the scopes the throw left unwind, and `success()` runs.
-            Err(error @ (EngineError::Paused | EngineError::Settled | EngineError::Warned(_))) => {
+            Err(error @ (EngineError::Paused | EngineError::Settled | EngineError::Warned(_)
+                | EngineError::Refused(_))) => {
                 let context = std::mem::take(&mut self.context);
                 self.context = super::CommandContext {
                     executing_command: context.executing_command,
@@ -355,14 +356,15 @@ impl Engine {
                     crossed_deck: context.crossed_deck,
                     ..super::CommandContext::default()
                 };
+                self.context.replaying_command = context.replaying_command;
                 let staged = if let EngineError::Warned(warning) = &error {
-                    self.context.replaying_command = context.replaying_command;
-                    let staged = self.stage_monitored_warning(warning);
-                    self.context.replaying_command = None;
-                    staged
+                    self.stage_monitored_warning(warning)
+                } else if let EngineError::Refused(refusal) = &error {
+                    self.offer_corporation_refusal(refusal)
                 } else {
                     Ok(())
                 };
+                self.context.replaying_command = None;
                 staged.and_then(|()| self.succeed(command))
             }
             Err(error) if foreign_sponsor_unrest_started => {
@@ -478,7 +480,8 @@ impl Engine {
         });
         if let Some(checkpoint) = recovery_checkpoint.or(schism_checkpoint).or(resolution_checkpoint)
             && outcome.as_ref().is_err_and(|error| {
-                !matches!(error, EngineError::Rejected(_) | EngineError::Paused | EngineError::Settled | EngineError::Warned(_))
+                !matches!(error, EngineError::Rejected(_) | EngineError::Paused | EngineError::Settled | EngineError::Warned(_)
+                    | EngineError::Refused(_))
             })
         {
             *self = checkpoint;

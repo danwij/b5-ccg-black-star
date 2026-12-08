@@ -914,7 +914,7 @@ impl Engine {
         self.begin_pci_deck_inspection(actor, source, actor, 1, None)
     }
 
-    fn begin_pci_deck_inspection(
+    pub(super) fn begin_pci_deck_inspection(
         &mut self, actor: &str, source: &str, deck_seat: &str, amount: usize, after: Option<&str>,
     ) -> EngineResult<()> {
         let mut entries = Vec::new();

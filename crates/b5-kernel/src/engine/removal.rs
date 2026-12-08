@@ -96,6 +96,53 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.reconcileDrakhEnhancementCustody
+    pub(super) fn reconcile_drakh_enhancement_custody(&mut self) -> EngineResult<()> {
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let source = self.instance(&id)?;
+            if !self.in_play(source) {
+                continue;
+            }
+            let definition = self.def(source)?;
+            let reference = definition.behavior_refs_by_ruleset.get(&self.state.manifest.ruleset_id).map(String::as_str);
+            let drakh_only = super::content::get_behavior(reference)?.is_some_and(|b| {
+                b.enhancement.as_ref().is_some_and(|e| truthy(e.drakh_sponsorship_only))
+            });
+            if drakh_only && !faction(&self.state, &source.controller_seat)?.drakh {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.reconcileResolutionPsiDeparture
+    /// In Resolution a character that leaves at its resting Psi is discarded once it reaches it.
+    pub(super) fn reconcile_resolution_psi_departure(&mut self) -> EngineResult<()> {
+        if self.state.phase != crate::model::PhaseName::Resolution {
+            return Ok(());
+        }
+        self.with_discard_batch(|engine| {
+            let ids: Vec<String> = engine.state.instances.keys().cloned().collect();
+            for id in ids {
+                let source = engine.instance(&id)?;
+                let threshold = engine.behavior(source)?.and_then(|b| {
+                    b.character.as_ref().and_then(|c| c.resolution_discard_at_resting_psi)
+                });
+                let Some(threshold) = threshold else { continue };
+                if !engine.in_play(source) || engine.host_text_blanked(source)? {
+                    continue;
+                }
+                let definition = engine.def(source)?;
+                let psi = engine.reader().pre_damage_ability(source, &definition, crate::model::AbilityName::Psi, &[])?;
+                if psi >= threshold.0 {
+                    engine.remove_instance(&id, ZoneName::Discard)?;
+                }
+            }
+            Ok(())
+        })
+    }
+
     // ts: Engine.removeInstance
     /// Remove a card from play (or from wherever it is) into the discard pile or out of the game.
     pub(crate) fn remove_instance(&mut self, id: &str, zone: ZoneName) -> EngineResult<()> {

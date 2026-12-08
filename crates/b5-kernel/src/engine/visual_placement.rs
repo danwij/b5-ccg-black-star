@@ -176,6 +176,7 @@ impl Engine {
             match played {
                 Ok(()) | Err(EngineError::Paused) => {}
                 Err(EngineError::Rejected(reason)) => return Ok(unavailable(&reason)),
+                Err(error @ EngineError::Refused(_)) => return Ok(unavailable(&error.to_string())),
                 Err(error) => return Err(error),
             }
             if let Some(pending) = self.state.pending.as_ref() {

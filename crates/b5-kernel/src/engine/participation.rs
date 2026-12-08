@@ -171,7 +171,7 @@ impl Engine {
             .any(|effect| effect.turn == self.state.turn && sourceless_entry_ban(effect))
     }
 
-    fn ongoing_mothership_grant(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
+    pub(super) fn ongoing_mothership_grant(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
         if self.def(card)?.primary_type != CardType::Fleet
             || !self.state.ongoing_admissions.iter().flatten().any(|entry| {
                 entry.turn == self.state.turn && entry.target_id == card.id && entry.generation == card.entry_generation

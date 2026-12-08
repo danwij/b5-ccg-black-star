@@ -85,7 +85,7 @@ impl Engine {
     }
 
     // ts: Engine.freeCharacterEntryActionsUncached
-    fn free_character_entry_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
+    pub(super) fn free_character_entry_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
         let mut actions = Vec::new();
         let Some(seat) = self.state.factions.iter().find(|seat| seat.seat_id == actor) else {
             return Ok(actions);

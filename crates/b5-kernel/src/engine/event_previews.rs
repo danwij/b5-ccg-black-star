@@ -1572,7 +1572,7 @@ impl Engine {
 
 // ts: firstEligibleProbabilities (deck-knowledge.ts)
 /// The chance each eligible definition is the first eligible card of the deck.
-fn first_eligible_probabilities(
+pub(super) fn first_eligible_probabilities(
     knowledge: &crate::model::DeckKnowledge,
     eligible: &BTreeSet<String>,
 ) -> Option<indexmap::IndexMap<String, f64>> {

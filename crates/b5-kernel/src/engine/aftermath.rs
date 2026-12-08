@@ -27,7 +27,7 @@ fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
 
 // ts: Engine.aftermathConflictContext
 /// The conflict as an aftermath sees it: a recorded outcome margin makes it won by that much.
-fn aftermath_conflict_context(conflict: &ConflictState) -> EngineResult<Cow<'_, ConflictState>> {
+pub(super) fn aftermath_conflict_context(conflict: &ConflictState) -> EngineResult<Cow<'_, ConflictState>> {
     let Some(margin) = conflict.aftermath_outcome.as_ref().and_then(|outcome| outcome.margin) else {
         return Ok(Cow::Borrowed(conflict));
     };
@@ -1605,7 +1605,7 @@ impl Engine {
 
     // ts: Engine.factionConflictSupport
     /// Total support contribution from one seat toward a conflict.
-    fn faction_conflict_support(&self, conflict: &ConflictState, seat: &str) -> EngineResult<f64> {
+    pub(super) fn faction_conflict_support(&self, conflict: &ConflictState, seat: &str) -> EngineResult<f64> {
         let mut total = 0.0;
         for commitment in conflict
             .commitments

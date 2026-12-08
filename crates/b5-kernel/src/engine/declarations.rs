@@ -265,7 +265,7 @@ impl Engine {
     }
 
     // ts: Engine.printedConflictTargets
-    fn printed_conflict_target_cards(&self, kind: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn printed_conflict_target_cards(&self, kind: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut found = Vec::new();
         for card in self.state.instances.values() {
             if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character {
@@ -2250,6 +2250,8 @@ impl Engine {
                     | "location-conflict-target"
                     | "fleet-conflict-target"
                     | "any-in-play-conflict-target"
+                    | "discard-character-conflict-target"
+                    | "densha-reveal"
                     | "copy-enhancement-destination"
                     | "copy-entry-drone"
                     | "fleet-copy-return"
@@ -2361,6 +2363,7 @@ impl Engine {
                     | "elder-cancel-target"
                     | "elder-cancel-pay"
                     | "find-focus-agenda"
+                    | "corporation-refusal"
                     | "settlement-partner"
                     | "conference-outcome"
                     | "event-selection"
@@ -2552,7 +2555,10 @@ impl Engine {
             } else {
                 candidate.finish_damage_contingency(actor, pending, option_ids)
             };
-            if matches!(result, Ok(()) | Err(EngineError::Paused | EngineError::Settled)) {
+            // A warning or refusal needs the command the candidate was replaying.
+            if matches!(result, Ok(()) | Err(EngineError::Paused | EngineError::Settled | EngineError::Warned(_)
+                | EngineError::Refused(_)))
+            {
                 *self = candidate;
             } else {
                 self.state.pending = Some(pending.clone());
@@ -2603,6 +2609,9 @@ impl Engine {
             }
             None => actor,
         };
+        if flow == Some("corporation-refusal") {
+            return self.finish_corporation_refusal(actor, pending, first);
+        }
         if flow == Some("ongoing-consent") {
             return self.finish_ongoing_consent(actor, pending, first);
         }
@@ -2698,6 +2707,11 @@ impl Engine {
         }
         if flow == Some("fleet-resolution-support") {
             return self.finish_fleet_resolution_support(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("continuity-card")
+            && pending.resume.get("kind").and_then(Value::as_str) == Some("culture-blank")
+        {
+            return self.answer_culture_blank(actor, option_ids, pending);
         }
         if flow == Some("continuity-card")
             && pending.resume.get("kind").and_then(Value::as_str) == Some("mistaken-target")
@@ -3448,6 +3462,12 @@ impl Engine {
         ) = flow
         {
             return self.finish_target_answer(actor, flow, &option, pending);
+        }
+        if flow == Some("discard-character-conflict-target") {
+            return self.finish_discard_character_conflict_target(actor, &option, pending);
+        }
+        if flow == Some("densha-reveal") {
+            return self.finish_densha_reveal(actor, &option, pending);
         }
         if flow == Some("copy-entry-net") {
             return self.copy_entry_net_finish(actor, option_ids, pending);

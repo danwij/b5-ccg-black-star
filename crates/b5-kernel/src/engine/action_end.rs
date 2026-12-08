@@ -225,12 +225,7 @@ impl Engine {
         self.mobilization_start_resolution()?;
         self.settle_liquidation_gains()?;
         self.apply_intervention_policies()?;
-        self.refuse_in_play("reconcileResolutionPsiDeparture", |_, behavior| {
-            behavior
-                .character
-                .as_ref()
-                .is_some_and(|c| c.resolution_discard_at_resting_psi.is_some())
-        })?;
+        self.reconcile_resolution_psi_departure()?;
         "order".clone_into(&mut self.state.substep);
         self.queue_conflicts()
     }
@@ -400,10 +395,8 @@ impl Engine {
         Ok(())
     }
 
-    fn end_armistice_civil_war(&mut self, actor: &str, race: &str) -> EngineResult<()> {
-        let relations = self.state.relations.clone();
-        let tensions = self.state.tensions.clone();
-        let unrest: Vec<_> = self.state.factions.iter().map(|seat| (seat.seat_id.clone(), seat.unrest)).collect();
+    // ts: Engine.endCivilWar
+    pub(super) fn end_civil_war(&mut self, race: &str) -> EngineResult<()> {
         let members: Vec<_> = active_factions(&self.state).filter(|seat| seat.race == race)
             .map(|seat| (seat.seat_id.clone(), seat.faction_id.clone())).collect();
         if self.state.relations.iter().any(|relation| relation.kind == "war") {
@@ -441,7 +434,14 @@ impl Engine {
             }
         }
         self.state.civil_war_races.retain(|entry| entry != race);
-        self.log("public", &format!("{race} civil war ends."), None)?;
+        self.log("public", &format!("{race} civil war ends."), None)
+    }
+
+    fn end_armistice_civil_war(&mut self, actor: &str, race: &str) -> EngineResult<()> {
+        let relations = self.state.relations.clone();
+        let tensions = self.state.tensions.clone();
+        let unrest: Vec<_> = self.state.factions.iter().map(|seat| (seat.seat_id.clone(), seat.unrest)).collect();
+        self.end_civil_war(race)?;
         for removed in relations {
             if !self.state.relations.iter().any(|live| live.id == removed.id) {
                 let seat = removed.parties.first()

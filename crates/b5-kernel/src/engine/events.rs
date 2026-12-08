@@ -4328,7 +4328,7 @@ impl Engine {
     }
 
     // ts: Engine.entryPromotionDefectorAllowed
-    fn entry_promotion_defector_allowed(
+    pub(super) fn entry_promotion_defector_allowed(
         &self,
         actor: &str,
         target: &CardInstance,

@@ -470,7 +470,7 @@ impl Engine {
     }
 
     // ts: Engine.roundForsakenCapture
-    fn round_forsaken_capture(&mut self, source_id: &str, target_id: &str) -> EngineResult<()> {
+    pub(super) fn round_forsaken_capture(&mut self, source_id: &str, target_id: &str) -> EngineResult<()> {
         let (source, target) = (self.instance(source_id)?, self.instance(target_id)?);
         if !self.in_play(source)
             || self.host_text_blanked(source)?

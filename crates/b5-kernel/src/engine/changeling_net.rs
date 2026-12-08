@@ -75,7 +75,7 @@ fn copied_text_behavior_ref(
 }
 
 /// ts: composeCopiedDefinition, for the scope "text"
-fn compose_text_copy(raw: &CardDefinition, donor: &CardDefinition) -> EngineResult<CardDefinition> {
+pub(super) fn compose_text_copy(raw: &CardDefinition, donor: &CardDefinition) -> EngineResult<CardDefinition> {
     let mut texts = JsRecord::new();
     for (ruleset, value) in donor.effective_text_by_ruleset.iter() {
         texts.insert(ruleset.clone(), ordinary_copied_text(value, donor))?;

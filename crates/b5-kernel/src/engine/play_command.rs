@@ -2214,37 +2214,6 @@ impl Engine {
         result
     }
 
-    // ts: Engine.enhancementMoveHosts
-    pub(crate) fn enhancement_move_hosts(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<String>> {
-        if self.late_conflict_locked_president(source)? {
-            return Ok(Vec::new());
-        }
-        let Some(old) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
-            return Ok(Vec::new());
-        };
-        if !self.in_play(source) || !self.in_play(old) || old.controller_seat != actor
-            || !self.is_effective_enhancement(source)?
-        {
-            return Ok(Vec::new());
-        }
-        let mut moved = source.clone();
-        moved.controller_seat = actor.to_owned();
-        let mut hosts = Vec::new();
-        for host in controlled(&self.state.instances, actor) {
-            if host.id == old.id || (host.zone == ZoneName::Agenda && host.face_down)
-                || self.behavior(host)?.is_some_and(|behavior| {
-                    behavior.enhancement.as_ref().is_some_and(|enhancement| enhancement.global == Some(true))
-                })
-            {
-                continue;
-            }
-            if self.enhancement_attachment_legal(&moved, host)? {
-                hosts.push(host.id.clone());
-            }
-        }
-        Ok(hosts)
-    }
-
     /// The checks of `finishPlay` on a chosen influence amount.
     fn chosen_influence_checks(
         &self,

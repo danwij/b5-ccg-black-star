@@ -323,9 +323,12 @@ impl Engine {
         self.resolve_next_conflict()
     }
 
-    // ts: conflictResolutionOrder (conflict-order.ts)
     pub(super) fn resolution_order(&self) -> EngineResult<Vec<String>> {
-        let initiative = self.turn_order();
+        self.resolution_order_for(&self.turn_order())
+    }
+
+    // ts: conflictResolutionOrder (conflict-order.ts)
+    pub(super) fn resolution_order_for(&self, initiative: &[String]) -> EngineResult<Vec<String>> {
         let mut ordinary: Vec<&ConflictState> = self
             .state
             .conflicts
@@ -2447,7 +2450,7 @@ impl Engine {
     }
 
     // ts: Engine.applyOutcomeUnrest
-    fn apply_outcome_unrest(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn apply_outcome_unrest(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         if truthy(conflict.unrest_outcome_applied)
             || conflict.status == ConflictStateStatus::Canceled
@@ -3360,7 +3363,7 @@ impl Engine {
         Ok(())
     }
 
-    fn blackmail_options(&self, conflict: &ConflictState) -> EngineResult<Vec<Value>> {
+    pub(super) fn blackmail_options(&self, conflict: &ConflictState) -> EngineResult<Vec<Value>> {
         let Some(target) = self.live_conflict_card_target(conflict) else { return Ok(Vec::new()) };
         let seat = faction(&self.state, &target.controller_seat)?;
         let definition = self.def(target)?;
@@ -3761,10 +3764,9 @@ impl Engine {
             return self.open_aftermath(&id);
         }
         // With no conflict every reward prompt declines.
-        guard(
-            self.state.holo_payment_queue.as_ref().is_some_and(|queue| !queue.is_empty()),
-            "promptQueuedHolo",
-        )?;
+        if self.prompt_queued_holo(&json!({"kind": "aftermath"}))? {
+            return Ok(());
+        }
         self.begin_aftermath_round()
     }
 
@@ -3867,7 +3869,7 @@ impl Engine {
     }
 
     // ts: Engine.conflictIncomeBonus and Engine.homeworldBonusLegal
-    fn homeworld_bonus_amount(
+    pub(super) fn homeworld_bonus_amount(
         &self,
         card: &CardInstance,
         seat: &str,
@@ -4301,7 +4303,7 @@ impl Engine {
     }
 
     // ts: Engine.applyExposedDeadlines
-    fn apply_exposed_deadlines(&mut self) -> EngineResult<()> {
+    pub(super) fn apply_exposed_deadlines(&mut self) -> EngineResult<()> {
         let deadlines = self.state.exposed_deadlines.clone().unwrap_or_default();
         for (index, due) in deadlines.into_iter().enumerate() {
             if truthy(due.done) || due.due_turn > self.state.turn {

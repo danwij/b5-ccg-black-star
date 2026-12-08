@@ -322,38 +322,56 @@ impl Engine {
     }
 
     // ts: Engine.ongoingTradePactTarget
-    /// A free-trade treaty under a monopoly source is not translated.
-    fn ongoing_trade_pact_target(&self, spec: Option<&ConflictBehavior>) -> EngineResult<bool> {
+    /// Under a monopoly of another faction, a free-trade treaty can only target the monopoly's race.
+    pub(super) fn ongoing_trade_pact_target(
+        &self,
+        actor: &str,
+        spec: Option<&ConflictBehavior>,
+        target: &FactionState,
+    ) -> EngineResult<bool> {
         if spec.is_none_or(|spec| {
             spec.racial_treaty != Some(ConflictBehaviorRacialTreaty::FreeTrade)
         }) {
             return Ok(true);
         }
-        if self
-            .ongoing_sources(crate::model::OngoingCardPolicy::Monopoly)?
-            .is_empty()
-        {
-            return Ok(true);
+        let race = self.political_race(target);
+        for source in self.ongoing_sources(crate::model::OngoingCardPolicy::Monopoly)? {
+            // ts: Engine.ongoingMonopoly
+            if source.converted_card_type != Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement) {
+                continue;
+            }
+            let holders = self.faction_enhancement_targets(source)?;
+            if holders.iter().any(|seat| seat == actor) {
+                continue;
+            }
+            let mut shared = false;
+            for seat in &holders {
+                shared = shared || self.political_race(faction(&self.state, seat)?) == race;
+            }
+            if !shared {
+                return Ok(false);
+            }
         }
-        unsupported("ongoingTradePactTarget: a monopoly")
+        Ok(true)
     }
 
     // ts: Engine.expulsionProtected
-    fn expulsion_immunity_guard(&self) -> EngineResult<()> {
+    pub(super) fn expulsion_protected(&self, actor: &str) -> EngineResult<bool> {
         for source in self.state.instances.values() {
             if self.in_play(source)
-                && source.converted_card_type.is_some()
+                && source.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
                 && !self.host_text_blanked(source)?
                 && self.behavior(source)?.is_some_and(|b| {
                     b.aftermath
                         .as_ref()
                         .is_some_and(|a| a.expulsion_immunity == Some(true))
                 })
+                && self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor)
             {
-                return unsupported("expulsionProtected");
+                return Ok(true);
             }
         }
-        Ok(())
+        Ok(false)
     }
 
     // ts: Engine.factionConflictTargetLegal
@@ -369,7 +387,7 @@ impl Engine {
         }
         let behavior = crate::engine::content::get_behavior(Some(partial.behavior_id))?;
         let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
-        if !self.ongoing_trade_pact_target(spec)? {
+        if !self.ongoing_trade_pact_target(actor, spec, entry)? {
             return Ok(false);
         }
         if spec.is_some_and(|s| {
@@ -401,8 +419,8 @@ impl Engine {
         if self.corporate_protection(&entry.seat_id, gate.race_wide == Some(true))? {
             return Ok(false);
         }
-        if partial.behavior_id == "conflict.expelled" {
-            self.expulsion_immunity_guard()?;
+        if partial.behavior_id == "conflict.expelled" && self.expulsion_protected(&entry.seat_id)? {
+            return Ok(false);
         }
         if !self.targeted_mark_requirement_met(
             actor,
@@ -975,7 +993,7 @@ impl Engine {
             {
                 return Ok(false);
             }
-            if !self.ongoing_trade_pact_target(Some(spec))? {
+            if !self.ongoing_trade_pact_target(actor, Some(spec), seat)? {
                 return Ok(false);
             }
             let own = faction(&self.state, actor)?;

@@ -91,24 +91,7 @@ impl Engine {
         if !self.round_control_allowed(controller, card)? {
             return rejected("This faction cannot control that card.");
         }
-        // `payAidEntryRemainder`: only a fee still owed pays.
         let definition = self.def(card)?;
-        let owed = if method.sponsored() {
-            self.aid_entry_fee(sponsoring, &definition, card.sponsorship_host_id.as_deref())?
-        } else {
-            0.0
-        };
-        let paid = card
-            .aid_entry_paid
-            .as_ref()
-            .filter(|prior| {
-                prior.turn == self.state.turn && prior.generation == card.entry_generation
-            })
-            .map_or(0.0, |prior| prior.amount as f64);
-        guard(
-            method.sponsored() && owed > paid,
-            "payAidEntryRemainder: a fee",
-        )?;
         if !method.sponsored()
             && self
                 .behavior(card)?
@@ -423,7 +406,13 @@ impl Engine {
             .instances
             .get(id)
             .ok_or(EngineError::Invariant("enterPlay: the card"))?;
-        self.entry_checks(card, controller, sponsoring, method)?;
+        // TypeScript pays after the first check and before the others.
+        if method.sponsored() && self.round_control_allowed(controller, card)? {
+            let host = card.sponsorship_host_id.clone();
+            self.pay_aid_entry_remainder(sponsoring, id, host.as_deref())?;
+        }
+        self.entry_checks(self.instance(id)?, controller, sponsoring, method)?;
+        let card = self.instance(id)?;
         if self.behavior(card)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| yes(e.propaganda))) {
             let card = self.instance_mut(id)?;
             card.designated_race = None;

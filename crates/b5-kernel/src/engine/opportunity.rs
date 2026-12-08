@@ -320,22 +320,7 @@ impl Engine {
         let view = quiet.project_reconstruction_visibility(viewer)?;
         let packet = quiet.capture_public_state_from(viewer, &view)?;
         let binding = packet.get("binding").cloned().unwrap_or(Value::Null);
-        let manifest = packet.get("manifest").cloned().unwrap_or(Value::Null);
-        let seats: Vec<Value> = packet
-            .get("factions")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .map(|seat| {
-                let mut setup = Map::new();
-                for key in ["seatId", "factionId", "race", "displayName", "designations"] {
-                    setup.insert(key.to_owned(), seat.get(key).cloned().unwrap_or(Value::Null));
-                }
-                Value::Object(setup)
-            })
-            .collect();
-        let fresh = Engine::fresh_match_state("public-state-analysis", &manifest, &seats, 1.0)?;
-        let state = Engine::new(fresh, self.content.clone()).reconstruct_public_state(&packet, &binding)?;
+        let state = self.rebuild_public_state(&packet, &binding)?;
         let mut world = Engine::new(state, self.content.clone());
         world.context.planning_actor = Some(viewer.to_owned());
         Ok(world)

@@ -144,7 +144,7 @@ impl Engine {
     }
 
     // ts: Engine.expireOngoingCards
-    fn expire_ongoing_cards(&mut self) -> EngineResult<()> {
+    pub(super) fn expire_ongoing_cards(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         let grants: Vec<(String, f64)> = self
             .state

@@ -7,7 +7,6 @@ use super::{
     control_transfer::ControlTransfer,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, safe_integer},
-    sponsor_costs::tension_key,
     stat_reads::led_fleet_ids,
 };
 use super::random::random_shuffle;
@@ -81,7 +80,7 @@ impl Engine {
             }
             "endCivilWar" => {
                 let race = faction(&self.state, actor)?.race.clone();
-                self.end_civil_war(actor, source_id, &race)?
+                self.end_civil_war(&race)?
             }
             "denshaWin" => self.resolve_densha_win(actor)?,
             "freeTrade" => {
@@ -592,50 +591,6 @@ impl Engine {
         }
         let seat = self.name(actor);
         self.log("public", &format!("{seat} gains control of {name}."), None)
-    }
-
-    // ts: Engine.endCivilWar
-    fn end_civil_war(&mut self, actor: &str, source_id: &str, race: &str) -> EngineResult<()> {
-        if self.state.relations.iter().any(|relation| relation.kind == "war") {
-            self.state.war_observed_turn = Some(self.state.turn);
-        }
-        let members: Vec<(String, String)> = active_factions(&self.state)
-            .filter(|seat| seat.race == race)
-            .map(|seat| (seat.seat_id.clone(), seat.faction_id.clone()))
-            .collect();
-        self.state.relations.retain(|relation| {
-            !(relation.kind == "war"
-                && relation.parties.iter().all(|id| members.iter().any(|(seat, _)| seat == id)))
-        });
-        // R1 Civil War: keep agreements so their pre-war/during-war suppression can reverse later.
-        for (seat, _) in &members {
-            let unrest = faction(&self.state, seat)?.unrest;
-            self.set_unrest(seat, (unrest - 1) as f64, source_id, actor)?;
-        }
-        if !members.is_empty() {
-            let mut others: Vec<String> = Vec::new();
-            for seat in active_factions(&self.state).filter(|seat| seat.race != race) {
-                let other = self.political_race(seat);
-                if !others.contains(&other) {
-                    others.push(other);
-                }
-            }
-            for other in others {
-                for outbound in [true, false] {
-                    let key = if outbound { tension_key(race, &other) } else { tension_key(&other, race) };
-                    let mut sum = 0_i64;
-                    for (_, faction_id) in &members {
-                        let own = if outbound { tension_key(faction_id, &other) } else { tension_key(&other, faction_id) };
-                        let tensions = &self.state.tensions;
-                        sum += tensions.get(&own).or_else(|| tensions.get(&key)).copied().unwrap_or(2);
-                    }
-                    let average = (sum as f64 / members.len() as f64).ceil();
-                    self.set_tension(&key, average, None)?;
-                }
-            }
-        }
-        self.state.civil_war_races.retain(|entry| entry != race);
-        self.log("public", &format!("{race} civil war ends."), None)
     }
 
     // ts: Engine.resolveDenshaWin

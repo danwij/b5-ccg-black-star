@@ -173,7 +173,7 @@ impl Engine {
     }
 
     // ts: Engine.warPairAllowance
-    fn war_pair_allowance(&self, source: &CardInstance) -> EngineResult<i64> {
+    pub(super) fn war_pair_allowance(&self, source: &CardInstance) -> EngineResult<i64> {
         let behavior = self.behavior(source)?;
         let flagged = behavior
             .as_ref()

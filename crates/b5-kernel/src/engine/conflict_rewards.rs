@@ -565,7 +565,7 @@ impl Engine {
     }
 
     // ts: Engine.beginFollowInspection, free-location
-    fn begin_free_location_inspection(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn begin_free_location_inspection(&mut self, id: &str) -> EngineResult<()> {
         self.conflict_mut(id)?.inspection_reward_done = Some(true);
         let conflict = self.conflict(id)?;
         let (Some(seat), Some(source)) = (conflict.target_faction_seat.clone(), conflict.card_instance_id.clone()) else {

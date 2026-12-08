@@ -3020,6 +3020,9 @@ impl Engine {
         if matches!(kind, "observer-target" | "observer-agree") {
             return self.answer_observer_consent(actor, kind, option, pending);
         }
+        if kind == "observer-pay" {
+            return self.answer_observer_pay(actor, option, pending);
+        }
         if kind == "react-master-plan-cost" {
             return self.answer_master_plan_cost(actor, option, pending);
         }

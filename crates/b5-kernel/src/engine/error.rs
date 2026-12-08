@@ -11,6 +11,14 @@ use std::{
     sync::{Mutex, PoisonError},
 };
 
+/// `PaymentApplicationRefused`: who proposed the payment, for which Corporation card and event.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PaymentRefusal {
+    pub actor: String,
+    pub source_id: String,
+    pub event_id: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EngineError {
     /// The TypeScript engine throws this message; the command is rejected with it.
@@ -28,6 +36,8 @@ pub enum EngineError {
     /// `MonitoredCommandWarning`: the command would breach a monitored agreement. It holds the
     /// action, its assessment, the clock and the public entries; `apply` stages the warning.
     Warned(Box<serde_json::Value>),
+    /// No willing player covers a Corporation payment; `apply` offers to abandon or retry it.
+    Refused(Box<PaymentRefusal>),
     /// `RuleCommandPaused`: the command waits for a choice; `apply` records it as successful.
     Paused,
     /// `RuleCommandSettled`: a replayed command finished the work of the answering command.
@@ -72,6 +82,9 @@ impl fmt::Display for EngineError {
             Self::Unrepresentable(reason) => write!(formatter, "not representable: {reason}"),
             Self::Invariant(what) => write!(formatter, "engine invariant broken: {what}"),
             Self::Warned(_) => formatter.write_str(self.warning().unwrap_or_default()),
+            Self::Refused(_) => {
+                formatter.write_str("No willing player agreed to cover the proposed application.")
+            }
             Self::Paused => formatter.write_str("the command paused for a choice"),
             Self::Settled => formatter.write_str("a replayed command settled the command"),
         }
