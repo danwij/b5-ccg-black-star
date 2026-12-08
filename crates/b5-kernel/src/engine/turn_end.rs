@@ -36,15 +36,81 @@ impl Engine {
             .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))
     }
 
+    // ts: Engine.settleWorldGoneMad
+    /// Each World Gone Mad target whose controller did not win against its race this turn is
+    /// discarded or demoted, as its controller chooses.
+    fn settle_world_gone_mad(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let mut index = 0;
+        while let Some(duty) = self.state.world_gone_mad.as_ref().and_then(|duties| duties.get(index)).cloned() {
+            index += 1;
+            if duty.settled == Some(true) || duty.due != turn {
+                continue;
+            }
+            let target = self.state.instances.get(&duty.target_id);
+            let live = self.state.instances.contains_key(&duty.source_id)
+                && target.is_some_and(|target| self.in_play(target) && target.entry_generation == duty.generation);
+            let settle = |engine: &mut Self| -> EngineResult<()> {
+                if let Some(entry) = engine.state.world_gone_mad.as_mut().and_then(|duties| duties.get_mut(index - 1)) {
+                    entry.settled = Some(true);
+                }
+                Ok(())
+            };
+            let Some(target) = target.filter(|_| live) else {
+                settle(self)?;
+                continue;
+            };
+            let won = self.state.conflicts.iter().any(|conflict| {
+                conflict.initiator_seat == duty.controller
+                    && conflict.won == Some(true)
+                    && conflict.status == crate::model::ConflictStateStatus::Resolved
+                    && conflict.initiated_turn.or(conflict.declared_turn) == Some(turn)
+                    && conflict.world_target_races.as_ref().is_some_and(|races| races.contains(&duty.race))
+            });
+            if won || faction(&self.state, &target.controller_seat)?.ambassador_instance_id.as_deref() == Some(target.id.as_str()) {
+                settle(self)?;
+                continue;
+            }
+            let name = self.def(target)?.name.clone();
+            let mut options = vec![serde_json::json!({"id": "discard", "label": format!("Discard {name}")})];
+            if target.zone == ZoneName::InnerCircle {
+                options.push(serde_json::json!({"id": "demote", "label": format!("Demote {name}")}));
+            }
+            let controller = target.controller_seat.clone();
+            let parts = vec![
+                serde_json::json!(duty.id), serde_json::json!(target.entry_generation), serde_json::to_value(target.zone)
+                    .map_err(|error| EngineError::Unrepresentable(format!("a zone: {error}")))?,
+            ];
+            let answer = self.continuity_rule_decision(&controller, &duty.source_id, "world-penalty", parts, options.clone(), false)?;
+            let Some(answer) = answer.filter(|answer| {
+                options.iter().any(|option| option.get("id").and_then(serde_json::Value::as_str) == Some(answer.as_str()))
+            }) else {
+                return Err(EngineError::Rejected("Choose a legal penalty.".to_owned()));
+            };
+            let op = literal(if answer == "demote" {
+                serde_json::json!({"op": "demoteReversibly"})
+            } else {
+                serde_json::json!({"op": "discardTarget"})
+            })?;
+            let target_id = duty.target_id.clone();
+            self.assembly_receipt(duty.play_id.as_deref(), |engine| {
+                engine.apply_ops(&duty.actor, &duty.source_id, &[op], std::slice::from_ref(&target_id))
+            })?;
+            settle(self)?;
+        }
+        Ok(())
+    }
+
     // ts: Engine.expireEndOfTurn
     pub(crate) fn expire_end_of_turn(&mut self) -> EngineResult<()> {
+        self.settle_world_gone_mad()?;
         self.end_turn_duty_guards()?;
         self.settle_doomed_returns()?;
         self.expire_ongoing_cards()?;
         self.expire_promotions()?;
         self.expire_conflict_cost_modifiers()?;
         self.expire_temporary_babylon();
-        self.peace_income_guard()?;
+        self.peace_income()?;
         self.discard_enhancement_rule_guard()?;
         self.expire_turn_ledgers()?;
         self.expire_cards()?;
@@ -55,14 +121,6 @@ impl Engine {
     /// duty due this turn.
     fn end_turn_duty_guards(&self) -> EngineResult<()> {
         let turn = self.state.turn;
-        guard(
-            self.state
-                .world_gone_mad
-                .iter()
-                .flatten()
-                .any(|duty| duty.settled != Some(true) && duty.due == turn),
-            "settleWorldGoneMad",
-        )?;
         guard(
             self.state.instances.values().any(|card| {
                 card.continuity_return
@@ -220,29 +278,49 @@ impl Engine {
         self.state.babylon5_influence = influence;
     }
 
-    /// A "peace" enhancement pays its Babylon 5 income at the end of the turn.
-    fn peace_income_guard(&self) -> EngineResult<()> {
+    // ts: Engine.expireEndOfTurn, the peace Babylon 5 income
+    /// A "peace" enhancement pays its Babylon 5 income once at the end of the turn.
+    fn peace_income(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
-        for source in self.state.instances.values() {
+        let war = self.state.war_observed_turn == Some(turn)
+            || self.state.relations.iter().any(|relation| relation.kind == "war");
+        let military = self.state.conflicts.iter().any(|conflict| {
+            conflict.initiated_type.as_deref().unwrap_or(conflict.r#type.as_str()) == "military"
+                && (conflict.initiated_turn == Some(turn)
+                    || conflict.initiated_turn.is_none()
+                        && conflict.declared_turn == Some(turn)
+                        && !conflict.face_down
+                        && conflict.status != crate::model::ConflictStateStatus::Declared)
+        });
+        for id in self.card_ids() {
+            let source = self.instance(&id)?;
             if !self.in_play(source)
+                || self.host_text_blanked(source)?
                 || !self.behavior(source)?.is_some_and(|b| {
                     b.enhancement
                         .as_ref()
                         .is_some_and(|e| e.peace_babylon_income == Some(true))
                 })
-                || self.host_text_blanked(source)?
+                || self.def(source)?.primary_type != CardType::Enhancement
+                || source
+                    .effect_counters
+                    .as_ref()
+                    .and_then(|counters| counters.get("peace-income-turn"))
+                    == Some(&turn)
             {
                 continue;
             }
-            guard(
-                self.def(source)?.primary_type == CardType::Enhancement
-                    && source
-                        .effect_counters
-                        .as_ref()
-                        .and_then(|counters| counters.get("peace-income-turn"))
-                        != Some(&turn),
-                "expireEndOfTurn: peace income",
-            )?;
+            let margin = source.conversion_margin.unwrap_or(0);
+            let controller = source.controller_seat.clone();
+            self.instance_mut(&id)?
+                .effect_counters
+                .get_or_insert_default()
+                .insert("peace-income-turn".to_owned(), turn)?;
+            let amount = i64::from(!war) + i64::from(margin >= 20 && !military);
+            if amount != 0 {
+                let op = literal(serde_json::json!({"op": "gainBabylonInfluence", "amount": amount}))?;
+                self.apply_ops(&controller, &id, &[op], &[])?;
+            }
         }
         Ok(())
     }

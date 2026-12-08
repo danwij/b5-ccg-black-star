@@ -888,7 +888,7 @@ impl Engine {
                     }
                 }
             }
-            if self.purge_mark_blocked(mark)? || total < self.required_purge(1.0)? {
+            if self.purge_mark_blocked(mark)? || total < self.required_purge(&owner, 1.0)? {
                 continue;
             }
             let parts = vec![json!(conflict_id), json!(card.id), json!(card.entry_generation), json!(rotation)];

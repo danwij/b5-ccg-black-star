@@ -1662,7 +1662,7 @@ impl Engine {
 
     // ts: Engine.promptRetainedValensWar
     pub(crate) fn prompt_retained_valens_war(&mut self) -> EngineResult<bool> {
-        let (turn, order) = (i64::from(self.state.turn), self.turn_order());
+        let (turn, order) = (self.state.turn, self.turn_order());
         let sources = self.valens_war_sources(None)?;
         let source = sources
             .iter()

@@ -452,6 +452,10 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.resolve_martial_law(actor, option);
         }
+        if option == "racial-command" {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_racial_command(actor);
+        }
         if option == "anti-psi" {
             self.action_answer_preamble(actor, option)?;
             return self.begin_anti_psi(actor);
@@ -567,8 +571,10 @@ impl Engine {
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.
-        let answers: [(&str, bool, Answer); 24] = [
+        let answers: [(&str, bool, Answer); 26] = [
             ("sortie:", false, Engine::use_sortie),
+            ("consultants-store:", true, Engine::consultants_store_option),
+            ("consultants-deploy:", false, Engine::consultants_deploy),
             ("tension-support:", false, Engine::begin_tension_support),
             ("global-draw:", false, Engine::begin_global_draw),
             ("bureaucratic-counter:", true, Engine::begin_ongoing_counter),

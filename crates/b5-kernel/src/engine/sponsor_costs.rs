@@ -895,10 +895,10 @@ impl Engine {
         if source.controller_seat != actor {
             return Ok(false);
         }
-        if source.zone != ZoneName::InnerCircle {
-            if self.state.cult_sponsorship.is_some() {
-                return Err(EngineError::Unsupported("cultHost"));
-            }
+        if source.zone != ZoneName::InnerCircle
+            && !(self.state.cult_sponsorship.is_some()
+                && self.cult_host(None)?.is_some_and(|host| host.id == source.id))
+        {
             return Ok(false);
         }
         if source.neutralized || self.host_text_blanked(source)? {
@@ -1308,7 +1308,7 @@ impl Engine {
         card: &CardInstance,
     ) -> EngineResult<Vec<&CardInstance>> {
         if self.state.cult_sponsorship.is_some() {
-            return Err(EngineError::Unsupported("cultHost"));
+            return Ok(self.cult_host(Some(&card.id))?.into_iter().collect());
         }
         let state = &self.state;
         let card_behavior = self.behavior(card)?;

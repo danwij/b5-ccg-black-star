@@ -2214,6 +2214,7 @@ impl Engine {
                         .get("op")
                         .is_some_and(|kind| {
                             kind == "convertConflict"
+                                || kind == "joinUsConflict"
                                 || kind == "timeJumpWin"
                                 || (kind == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism"))
                                 || kind == "declareWarState"
@@ -2543,6 +2544,14 @@ impl Engine {
             }
             if matches!(op.op(), "grantPawn" | "redirectConflictIncome") {
                 self.grant_conflict_permission(actor, op.op() == "grantPawn")?;
+                continue;
+            }
+            if op.op() == "joinUsConflict" {
+                self.apply_join_us_conflict(actor, source_id, targets)?;
+                continue;
+            }
+            if op.op() == "ignoreFateAwaits" {
+                self.apply_ignore_fate_awaits(actor, source_id)?;
                 continue;
             }
             if op.op() == "joinUsMark" {

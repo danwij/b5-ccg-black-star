@@ -70,14 +70,8 @@ impl Engine {
 
     // ts: Engine.promptActionStartPayments
     pub(crate) fn prompt_action_start_payments(&mut self) -> EngineResult<()> {
-        // ts: Engine.promptCallingShots
-        if self.any_in_play_behavior(|behavior| {
-            behavior
-                .enhancement
-                .as_ref()
-                .is_some_and(|enhancement| enhancement.calling_shots == Some(true))
-        })? {
-            return unsupported("promptActionStartPayments: Calling the Shots");
+        if self.prompt_calling_shots()? {
+            return Ok(());
         }
         let turn = self.state.turn;
         let due = |engine: &Self, source: &crate::model::CardInstance| -> EngineResult<Option<String>> {

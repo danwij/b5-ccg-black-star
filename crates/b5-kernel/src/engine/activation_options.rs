@@ -1421,6 +1421,7 @@ fields.keys().find(|&key| {
                 || (key == "requireLeadingFleet" && lennan_repair(ability))
                 || (key == "requireFactionEnhancement" && looking_ahead_inspection(ability))
                 || key == "suppliedParticipation"
+                || key == "joinUsConflict"
                 || key == "multiConflictParticipation" && cynthia_participation(ability)
                 || key == "negateFreeTradeChaos" && free_trade_negation(ability)
                 || key == "withdrawHostConflictType" && deception_withdrawal(ability)
@@ -1494,7 +1495,8 @@ fields.keys().find(|&key| {
                 && !(name == "grantAlternateOpposition" && gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && milashi_suppression(ability))
                 && !(name == "loseInfluence" && kullenbrak_event_gain(ability))
-                && !(name == "skipNextReady" && ability.supplied_participation == Some(true)))
+                && !(name == "skipNextReady" && ability.supplied_participation == Some(true))
+                && !matches!(name, "joinUsConflict" | "ignoreFateAwaits"))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true))).then_some(name),
 "activation options: an untranslated effect op",
         )?;
@@ -3658,6 +3660,9 @@ impl Engine {
         if let Some(mark) = ability.require_target_mark
             && self.mark_total(target, mark)? < 1.0
         {
+            return Ok(false);
+        }
+        if flag(ability.join_us_conflict) && !self.join_us_target(actor, source, target)? {
             return Ok(false);
         }
         let primary = self.def(target)?.primary_type;

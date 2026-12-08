@@ -15,7 +15,7 @@ use super::{
     traits::babylon5_fleet,
 };
 use crate::model::{
-    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, ConquestResponses, ConquestResponsesKind, ContingencyTrigger, InfluenceLossResponsesEntries, PendingChoice, ConflictStateStatus, ContinuityCardPolicy, MarkName,
+    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, ConquestResponses, ConquestResponsesKind, ContingencyTrigger, InfluenceLossResponsesEntries, PendingChoice, ConflictStateStatus, MarkName, SupportOrOppose,
     PhaseName, ZoneName, js,
 };
 
@@ -47,12 +47,6 @@ impl Engine {
             .pending
             .as_ref()
             .is_some_and(|pending| serde_json::to_value(&pending.kind).is_ok_and(|v| v == kind))
-    }
-
-    fn any_initiated_conflict(&self) -> bool {
-        self.state.conflicts.iter().any(|conflict| {
-            conflict.status == ConflictStateStatus::Initiated && !conflict.face_down
-        })
     }
 
     // ts: Engine.neutralizationThreshold, with calculateNeutralizationThreshold
@@ -203,7 +197,9 @@ impl Engine {
         self.reconcile_continuity_cards()?;
         self.reconcile_service_attachments()?;
         self.reconcile_timing_enhancements()?;
-        // ts: Engine.promptMissingTimingDesignation (no timing enhancement: false)
+        if self.prompt_missing_timing_designation()? {
+            return Ok(true);
+        }
         if self.prompt_settlement_partner()? {
             return Ok(true);
         }
@@ -602,8 +598,6 @@ impl Engine {
     }
 
     // ts: Engine.reconcileTimingEnhancements with Engine.timingEnhancements
-    /// A propaganda war is not translated; Calling the Shots needs the designation prompt that
-    /// follows this reconcile.
     pub(super) fn reconcile_timing_enhancements(&mut self) -> EngineResult<()> {
         let mut sources = Vec::new();
         for source in self.state.instances.values() {
@@ -622,12 +616,6 @@ impl Engine {
             let Some(effect) = behavior.as_deref().and_then(|rule| rule.enhancement.as_ref()) else {
                 continue;
             };
-            if effect.calling_shots == Some(true)
-                && !js::truthy_str(source.enhanced_faction_seat.as_deref())
-                && source.isa_enhancement_relay.is_none()
-            {
-                return unsupported("reconcileTimingEnhancements: Calling the Shots");
-            }
             if effect.underground_resistance == Some(true)
                 && let Some(host) = source.attached_to.as_deref().and_then(|host| self.state.instances.get(host))
             {
@@ -638,7 +626,14 @@ impl Engine {
                 }
             }
             if effect.propaganda == Some(true) {
-                return unsupported("reconcileTimingEnhancements: propaganda");
+                let card = self.instance(&id)?;
+                let seat = self.faction_enhancement_targets(card)?.into_iter().next();
+                if let Some(seat) = seat
+                    && js::truthy_str(card.designated_race.as_deref())
+                    && !self.propaganda_war_active(card, &seat)?
+                {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                }
             }
             if effect.corporations_go_on == Some(true) {
                 let seat = self.faction_enhancement_targets(self.instance(&id)?)?.into_iter().next();
@@ -823,25 +818,315 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.promptOverwhelmed
-    /// Only an Overwhelmed contingency facing an initiated conflict is marked or prompts.
-    fn prompt_overwhelmed(&mut self) -> EngineResult<bool> {
-        if self.state.mobilization_initiation.is_some()
-            || self.state.continuity_anytime_resume.is_some()
-            || self.state.continuity_rule_choice.is_some()
-            || !self.any_initiated_conflict()
-        {
-            return Ok(false);
-        }
-        for source in self.state.instances.values() {
-            if source.face_down
-                && self.in_play(source)
-                && self.continuity_kind(source)? == Some(ContinuityCardPolicy::Overwhelmed)
+    // ts: Engine.lossResponseCandidates
+    fn loss_response_candidates(&self, event: &crate::model::InfluenceLossResponses) -> EngineResult<Vec<&CardInstance>> {
+        let mut cards = Vec::new();
+        for entry in &event.entries {
+            let Some(card) = self.state.instances.get(&entry.id) else { continue };
+            let Some(host) = self.contingency_host_live(card) else { continue };
+            if self.reveal_affordable(card)?
+                && host.uncontrolled_global != Some(true)
+                && host.id == entry.host_id
+                && host.entry_generation == entry.host_generation
+                && card.entry_generation == entry.generation
+                && card.face_down
+                && card.controller_seat == event.seat_id
+                && !self.host_text_blanked(card)?
+                && self.behavior(card)?.and_then(|b| b.contingency.as_ref().map(|c| c.trigger))
+                    == Some(ContingencyTrigger::LoseInfluenceNotYourAction)
+                && !event.revealed.contains(&card.definition_id)
             {
-                return unsupported("promptOverwhelmed");
+                cards.push(card);
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.promptInfluenceLossResponse
+    pub(super) fn prompt_influence_loss_response(&mut self) -> EngineResult<bool> {
+        if self.pending_flow() == Some("influence-loss-response") {
+            return Ok(true);
+        }
+        while let Some(event) = self.state.influence_loss_responses.as_ref().and_then(|queue| queue.first()).cloned() {
+            let cards: Vec<(String, i64, String)> = self.loss_response_candidates(&event)?.into_iter()
+                .map(|card| Ok((card.id.clone(), card.entry_generation, self.def(card)?.name.clone())))
+                .collect::<EngineResult<_>>()?;
+            if cards.is_empty() {
+                if let Some(queue) = self.state.influence_loss_responses.as_mut() {
+                    queue.remove(0);
+                }
+                continue;
+            }
+            if self.state.influence_loss_resume.is_none() {
+                self.state.influence_loss_resume = Some(crate::model::InfluenceLossResume {
+                    pending: self.state.pending.clone(),
+                    active_seat: self.state.active_seat.clone(),
+                    refresh_action: None,
+                });
+            }
+            let mut options = vec![json!({"id": "decline", "label": "Decline to reveal"})];
+            let mut entries = serde_json::Map::new();
+            for (id, generation, name) in &cards {
+                options.push(json!({"id": id, "label": format!("Reveal {name}")}));
+                entries.insert(id.clone(), json!(generation));
+            }
+            let mut partial = json!({
+                "chooserSeat": event.seat_id, "kind": "response", "optional": true, "visibility": "chooser",
+                "prompt": "You lost influence outside your action. Reveal a contingency?",
+                "publicPrompt": format!("{} may respond to influence loss.", self.name(&event.seat_id)),
+                "options": options, "min": 1, "max": 1,
+            });
+            // ts: Engine.singleQuestionSource
+            if let [(id, _, _)] = cards.as_slice()
+                && let Some(fields) = partial.as_object_mut()
+            {
+                fields.insert("questionSourceId".to_owned(), json!(id));
+            }
+            let resume = literal(json!({"flow": "influence-loss-response", "eventId": event.id, "entries": entries}))?;
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        if let Some(resume) = self.state.influence_loss_resume.take() {
+            self.state.pending = resume.pending;
+            self.state.active_seat = resume.active_seat;
+            if resume.refresh_action == Some(true) && self.pending_flow() == Some("action") {
+                let mercenary = self.state.substep == "mercenary";
+                self.prompt_action(mercenary)?;
             }
         }
         Ok(false)
+    }
+
+    // ts: Engine.finishInfluenceLossResponse
+    pub(super) fn finish_influence_loss_response(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let event = self.state.influence_loss_responses.as_ref().and_then(|queue| queue.first()).cloned()
+            .filter(|event| pending.resume.get("eventId").and_then(Value::as_str) == Some(event.id.as_str())
+                && event.seat_id == actor)
+            .ok_or_else(|| EngineError::Rejected("That influence-loss occurrence changed.".to_owned()))?;
+        if option == "decline" {
+            if let Some(queue) = self.state.influence_loss_responses.as_mut() {
+                queue.remove(0);
+            }
+        } else {
+            let entry = pending.resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+            let source = self.loss_response_candidates(&event)?.into_iter()
+                .find(|card| card.id == option && Some(card.entry_generation) == entry)
+                .ok_or_else(|| EngineError::Rejected("That response source or host changed.".to_owned()))?;
+            let definition_id = source.definition_id.clone();
+            let ops = self.behavior(source)?.and_then(|b| b.contingency.as_ref().map(|c| c.ops.clone()))
+                .ok_or(EngineError::Invariant("finishInfluenceLossResponse: a contingency"))?;
+            if let Some(event) = self.state.influence_loss_responses.as_mut().and_then(|queue| queue.first_mut()) {
+                event.revealed.push(definition_id);
+            }
+            if let Some(resume) = self.state.influence_loss_resume.as_mut() {
+                resume.refresh_action = Some(true);
+            }
+            self.agenda_round_reveal(option, actor)?;
+            self.instance_mut(option)?.face_down = false;
+            self.remove_instance(option, ZoneName::Discard)?;
+            self.instance_mut(option)?.attached_to = None;
+            self.apply_ops(actor, option, &ops, &[])?;
+            let name = self.def(self.instance(option)?)?.name.clone();
+            self.log("public", &format!("{} reveals {name}.", self.name(actor)), None)?;
+        }
+        self.prompt_influence_loss_response()?;
+        Ok(())
+    }
+
+    // ts: Engine.promptResolutionService
+    fn prompt_resolution_service(&mut self) -> EngineResult<bool> {
+        if self.pending_flow() == Some("resolution-service") || self.state.phase != PhaseName::Resolution {
+            return Ok(false);
+        }
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let source = self.instance(&id)?;
+            let kind = self.behavior(source)?
+                .and_then(|behavior| behavior.aftermath.as_ref().map(|aftermath| serde_json::to_value(aftermath.recovery_service)))
+                .transpose()
+                .map_err(|_| EngineError::Invariant("promptResolutionService: a recovery service"))?;
+            let kind = kind.as_ref().and_then(Value::as_str).unwrap_or_default().to_owned();
+            if kind != "refusal" && kind != "reparations" || !self.in_play(source) || source.face_down {
+                continue;
+            }
+            if source.recovery_data.is_none() {
+                self.instance_mut(&id)?.recovery_data = Some(Box::new(literal(json!({}))?));
+            }
+            let source = self.instance(&id)?;
+            let count = i64::try_from(self.state.operations.len())
+                .map_err(|_| EngineError::Invariant("promptResolutionService: the operation count"))?;
+            if kind == "reparations" {
+                let start = source.recovery_data.as_ref().and_then(|data| data.after_operation_index).unwrap_or(count);
+                if self.host_text_blanked(source)? {
+                    if let Some(data) = self.instance_mut(&id)?.recovery_data.as_mut() {
+                        data.after_operation_index = Some(count);
+                    }
+                    continue;
+                }
+                let target = self.faction_enhancement_targets(source)?.into_iter().next();
+                let start = usize::try_from(start).unwrap_or(0);
+                let found = self.state.operations.iter().enumerate().skip(start).find(|(_, op)| {
+                    op.kind == crate::model::OperationKind::GainInfluence
+                        && !op.reversed
+                        && op.amount >= 2
+                        && Some(&op.seat_id) == target.as_ref()
+                        && op.effect_turn == Some(self.state.turn)
+                        && op.effect_phase == Some(PhaseName::Resolution)
+                }).map(|(index, op)| (index, op.id.clone()));
+                let after = match found.as_ref() {
+                    Some((index, _)) => i64::try_from(index + 1)
+                        .map_err(|_| EngineError::Invariant("promptResolutionService: the operation index"))?,
+                    None => count,
+                };
+                if let Some(data) = self.instance_mut(&id)?.recovery_data.as_mut() {
+                    data.after_operation_index = Some(after);
+                }
+                let Some((_, operation)) = found else { continue };
+                let mut extra = serde_json::Map::new();
+                extra.insert("operationId".to_owned(), json!(operation));
+                if let Some(target) = target {
+                    extra.insert("targetSeat".to_owned(), json!(target));
+                }
+                let options = vec![json!({"id": "use", "label": "Discard Reparations and transfer one influence"})];
+                self.prompt_resolution_reaction(&id, &kind, options, extra)?;
+                return Ok(true);
+            }
+            if self.host_text_blanked(source)?
+                || source.recovery_data.as_ref().is_some_and(|data| data.turn == Some(self.state.turn))
+            {
+                continue;
+            }
+            let turn = self.state.turn;
+            let conflict = self.state.conflicts.iter().find(|c| {
+                c.status == ConflictStateStatus::Resolved
+                    && c.resolved_turn.or(c.initiated_turn).or(c.declared_turn).unwrap_or(turn) == turn
+                    && c.won == Some(true)
+                    && c.initiator_seat == source.controller_seat
+                    && c.card_instance_id.as_deref().is_some_and(|card| !card.is_empty())
+                    && source.effect_counters.as_ref()
+                        .and_then(|counters| counters.get(&format!("refusal:{}", c.id)))
+                        .is_none_or(|n| *n == 0)
+            }).map(|c| c.id.clone());
+            let Some(conflict) = conflict else { continue };
+            self.instance_mut(&id)?.effect_counters.get_or_insert_default().insert(format!("refusal:{conflict}"), 1)?;
+            let controller = self.instance(&id)?.controller_seat.clone();
+            let mut options = Vec::new();
+            let mut entries = serde_json::Map::new();
+            for card in self.refusal_victims(&controller)? {
+                options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+                entries.insert(card.id.clone(), json!(card.entry_generation));
+            }
+            if options.is_empty() {
+                continue;
+            }
+            let mut extra = serde_json::Map::new();
+            extra.insert("conflictId".to_owned(), json!(conflict));
+            extra.insert("entries".to_owned(), Value::Object(entries));
+            self.prompt_resolution_reaction(&id, &kind, options, extra)?;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.refusalVictims
+    fn refusal_victims(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref();
+        let mut victims = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if card.zone == ZoneName::InnerCircle
+                && self.def(card)?.primary_type == crate::model::CardType::Character
+                && Some(card.id.as_str()) != ambassador
+            {
+                victims.push(card);
+            }
+        }
+        Ok(victims)
+    }
+
+    // ts: Engine.promptResolutionReaction
+    fn prompt_resolution_reaction(
+        &mut self, source_id: &str, kind: &str, options: Vec<Value>, extra: serde_json::Map<String, Value>,
+    ) -> EngineResult<()> {
+        let prior = self.state.pending.take();
+        let source = self.instance(source_id)?;
+        let controller = source.controller_seat.clone();
+        let generation = source.entry_generation;
+        let name = self.def(source)?.name.clone();
+        let mut all = vec![json!({"id": "decline", "label": "Decline"})];
+        all.extend(options);
+        let mut resume = serde_json::Map::new();
+        resume.insert("flow".to_owned(), json!("resolution-service"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("kind".to_owned(), json!(kind));
+        resume.insert("priorPending".to_owned(), json!(prior));
+        resume.extend(extra);
+        let prompt = if kind == "refusal" {
+            "Discard an Inner Circle character to prevent victory checks this turn?"
+        } else {
+            "Discard Reparations to transfer one influence?"
+        };
+        let choice = self.choice(json!({
+            "questionSourceId": source_id, "chooserSeat": controller, "kind": "list", "optional": false,
+            "visibility": "public", "prompt": prompt,
+            "publicPrompt": format!("{} is resolving {name}.", self.name(&controller)),
+            "options": all, "min": 1, "max": 1,
+        }), literal(Value::Object(resume))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishResolutionService
+    pub(super) fn finish_resolution_service(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source_id = text("sourceId");
+        let live = match self.state.instances.get(&source_id) {
+            Some(source) => resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+                && source.controller_seat == actor && self.in_play(source) && !self.host_text_blanked(source)?,
+            None => false,
+        };
+        if !live {
+            return Err(EngineError::Rejected("The aftermath entry changed.".to_owned()));
+        }
+        if option != "decline" {
+            if text("kind") == "reparations" {
+                let operation = text("operationId");
+                if !self.state.operations.iter().any(|o| {
+                    o.id == operation && o.kind == crate::model::OperationKind::GainInfluence && !o.reversed && o.amount >= 2
+                }) {
+                    return Err(EngineError::Rejected("The influence gain changed.".to_owned()));
+                }
+                self.remove_instance(&source_id, ZoneName::Discard)?;
+                if self.instance(&source_id)?.zone == ZoneName::Discard {
+                    let donor = text("targetSeat");
+                    // transferInfluence returns its error instead of throwing; the answer ignores it.
+                    if faction(&self.state, &donor)?.influence_rating as f64 - 1.0 >= 3.0 {
+                        self.transfer_rating(&donor, actor, 1.0, None)?;
+                    }
+                }
+            } else {
+                let entry = resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+                let found = self.refusal_victims(actor)?.iter()
+                    .any(|card| card.id == option && Some(card.entry_generation) == entry);
+                let source = self.instance(&source_id)?;
+                if !found || source.recovery_data.as_ref().is_some_and(|data| data.turn == Some(self.state.turn)) {
+                    return Err(EngineError::Rejected("That sacrifice is unavailable.".to_owned()));
+                }
+                self.remove_instance(option, ZoneName::Discard)?;
+                if !self.in_play(self.instance(option)?) {
+                    self.instance_mut(&source_id)?.recovery_data =
+                        Some(Box::new(literal(json!({"turn": self.state.turn}))?));
+                    let rule = literal(json!({"op": "turnRule", "kind": "no-victory-checks"}))?;
+                    self.apply_ops(actor, &source_id, &[rule], &[])?;
+                    let next = crate::model::JsNumber((self.state.turn + 1) as f64);
+                    self.state.shadow_war_bans.get_or_insert_default().push(next);
+                }
+            }
+        }
+        self.state.pending = literal(resume.get("priorPending").cloned().unwrap_or(Value::Null))?;
+        Ok(())
     }
 
     /// One pass of the pump loop up to the pending-choice check. `Ok(true)` stops the pump.
@@ -919,39 +1204,11 @@ impl Engine {
         }
         let continuing = self.state.damage_command_continuation.is_some()
             || self.state.discard_command_continuation.is_some();
-        // ts: Engine.promptResolutionService
-        // Only a face-up refusal or reparations source in play can prompt or record anything.
-        if !continuing
-            && self.state.attack_damage_batch.is_none()
-            && self.pending_flow() != Some("resolution-service")
-            && self.state.phase == PhaseName::Resolution
-        {
-            for source in self.state.instances.values() {
-                let serves = self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.aftermath.as_ref().is_some_and(|aftermath| {
-                        serde_json::to_value(aftermath.recovery_service)
-                            .is_ok_and(|kind| kind == "refusal" || kind == "reparations")
-                    })
-                });
-                if serves && self.in_play(source) && !source.face_down {
-                    return unsupported("promptResolutionService");
-                }
-            }
+        if !continuing && self.state.attack_damage_batch.is_none() && self.prompt_resolution_service()? {
+            return Ok(true);
         }
-        // ts: Engine.promptInfluenceLossResponse
-        if !continuing {
-            if self.pending_flow() == Some("influence-loss-response") {
-                return Ok(true);
-            }
-            if self
-                .state
-                .influence_loss_responses
-                .as_ref()
-                .is_some_and(|q| !q.is_empty())
-                || self.state.influence_loss_resume.is_some()
-            {
-                return unsupported("promptInfluenceLossResponse");
-            }
+        if !continuing && self.prompt_influence_loss_response()? {
+            return Ok(true);
         }
         self.prompt_verdict_tension()?;
         self.pump_board_reconciles()?;
@@ -1114,15 +1371,34 @@ impl Engine {
 
     // ts: Engine.reconcileFleetLeaderEligibility
     /// Only a leader its fleet no longer allows is changed.
-    fn fleet_leader_eligibility_guard(&self) -> EngineResult<()> {
-        for leader in self.state.instances.values() {
-            for id in led_fleet_ids(&self.state, leader) {
-                let Some(fleet) = self.state.instances.get(id) else {
+    // ts: Engine.reconcileFleetLeaderEligibility
+    fn reconcile_fleet_leader_eligibility(&mut self) -> EngineResult<()> {
+        let leaders: Vec<String> = self.state.instances.keys().cloned().collect();
+        for leader_id in leaders {
+            let led: Vec<String> = led_fleet_ids(&self.state, self.instance(&leader_id)?)
+                .into_iter().map(str::to_owned).collect();
+            for id in led {
+                let Some(fleet) = self.state.instances.get(&id) else { continue };
+                let leader = self.instance(&leader_id)?;
+                if !self.in_play(fleet) || self.fleet_leader_allowed(leader, fleet)? {
                     continue;
-                };
-                if self.in_play(fleet) && !self.fleet_leader_allowed(leader, fleet)? {
-                    return unsupported("reconcileFleetLeaderEligibility");
                 }
+                let generation = leader.entry_generation;
+                for action in self.state.source_actions.iter_mut().flatten() {
+                    if action.source_id == leader_id && action.generation == generation
+                        && action.leading_fleet_id.as_deref() == Some(id.as_str())
+                    {
+                        action.stopped = Some(true);
+                    }
+                }
+                let leader = self.instance_mut(&leader_id)?;
+                if leader.leader_of.as_deref() == Some(id.as_str()) {
+                    leader.leader_of = None;
+                }
+                if let Some(others) = leader.additional_leader_of.as_mut() {
+                    others.retain(|other| *other != id);
+                }
+                self.check_neutralization(&id)?;
             }
         }
         Ok(())
@@ -1395,7 +1671,7 @@ impl Engine {
                 Ok(())
             })?;
         }
-        self.fleet_leader_eligibility_guard()?;
+        self.reconcile_fleet_leader_eligibility()?;
         self.reconcile_agenda_policies()?;
         self.reconcile_direct_rating()?;
         // ts: Engine.reconcileParticipantBonuses, unforced and forced
@@ -1866,13 +2142,121 @@ impl Engine {
     // ts: Engine.promptRangersTransfer
     /// `rangersTransferCandidate`: a fleet outside the ISA that must move, or that active
     /// Rangers can hand to a member, is not translated yet.
-    fn rangers_transfer_guard(&self) -> EngineResult<()> {
-        if self.state.isa_fleet_transfer.is_some()
+    // ts: Engine.mandatoryOppositionConflicts
+    fn mandatory_opposition_conflicts(&self, source: &CardInstance) -> EngineResult<Vec<String>> {
+        if !self.in_play(source)
+            || !self.behavior(source)?.is_some_and(|b| {
+                b.fleet.as_ref().is_some_and(|f| f.must_oppose_military_location == Some(true))
+            })
+            || self.host_text_blanked(source)?
+        {
+            return Ok(Vec::new());
+        }
+        let mut conflicts = Vec::new();
+        for conflict in &self.state.conflicts {
+            let location_card = match conflict.target_card_id.as_deref().filter(|id| !id.is_empty()) {
+                Some(id) => match self.state.instances.get(id) {
+                    Some(card) => self.def(card)?.primary_type == crate::model::CardType::Location,
+                    None => false,
+                },
+                None => false,
+            };
+            if conflict.r#type == "military"
+                && (conflict.target_location_id.as_deref().is_some_and(|id| !id.is_empty()) || location_card)
+                && self.can_participate(source, conflict, SupportOrOppose::Oppose, &source.controller_seat)?
+                && self.ability_use_allowed(source, AbilityName::Military, SupportOrOppose::Oppose, conflict, AbilityName::Military)?
+            {
+                conflicts.push(conflict.id.clone());
+            }
+        }
+        Ok(conflicts)
+    }
+
+    // ts: Engine.promptMandatoryFleetOpposition
+    fn prompt_mandatory_fleet_opposition(&mut self) -> EngineResult<bool> {
+        if self.state.mandatory_fleet_opposition.is_some()
+            || self.state.isa_fleet_transfer.is_some()
             || self.state.damage_command_continuation.is_some()
             || self.state.discard_command_continuation.is_some()
+            || self.state.attack_damage_batch.is_some()
         {
-            return Ok(());
+            return Ok(false);
         }
+        for source in self.state.instances.values() {
+            let conflicts = self.mandatory_opposition_conflicts(source)?;
+            if conflicts.is_empty() {
+                continue;
+            }
+            let name = self.def(source)?.name.clone();
+            let mut options = Vec::new();
+            for id in &conflicts {
+                let conflict = self.state.conflicts.iter().find(|c| &c.id == id)
+                    .ok_or(EngineError::Invariant("promptMandatoryFleetOpposition: the conflict"))?;
+                let label = match conflict.card_instance_id.as_deref().filter(|id| !id.is_empty()) {
+                    Some(card) if !conflict.face_down => self.def(self.instance(card)?)?.name.clone(),
+                    _ => format!("Military location conflict {id}"),
+                };
+                options.push(json!({"id": id, "label": label}));
+            }
+            let frame = crate::model::IsaFleetTransfer {
+                fleet_id: source.id.clone(),
+                generation: source.entry_generation,
+                prior_pending: self.state.pending.clone(),
+            };
+            let choice = self.choice(json!({
+                "questionSourceId": source.id, "chooserSeat": source.controller_seat, "kind": "list", "optional": false,
+                "visibility": "public", "prompt": format!("Choose a location conflict for {name} to oppose."),
+                "publicPrompt": format!("{name} must oppose a location conflict."),
+                "options": options, "min": 1, "max": 1,
+            }), literal(json!({"flow": "mandatory-fleet-opposition"}))?)?;
+            self.state.mandatory_fleet_opposition = Some(frame);
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.resolveOptionNative, mandatory-fleet-opposition
+    pub(super) fn finish_mandatory_fleet_opposition(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let frame = self.state.mandatory_fleet_opposition.clone();
+        let source = frame.as_ref().and_then(|frame| {
+            self.state.instances.get(&frame.fleet_id)
+                .filter(|source| source.entry_generation == frame.generation && source.controller_seat == actor)
+        });
+        let (Some(frame), Some(source)) = (frame.as_ref(), source) else {
+            return Err(EngineError::Rejected("That mandatory fleet entry changed.".to_owned()));
+        };
+        let eligible = self.mandatory_opposition_conflicts(source)?;
+        if !eligible.is_empty() {
+            if !eligible.iter().any(|id| id == option) {
+                return Err(EngineError::Rejected("That mandatory opposition is no longer legal.".to_owned()));
+            }
+            let id = frame.fleet_id.clone();
+            let controller = source.controller_seat.clone();
+            self.rotate_for_cost(&id, &controller)?;
+            self.begin_card_action(&id, "oppose")?;
+            self.monitored_opposition(actor, option, crate::model::VoluntaryOrMandatoryOrReversal::Voluntary)?;
+            let source = self.instance(&id)?;
+            let commitment: crate::model::Commitment = literal(json!({
+                "monitoredCause": {"actor": self.monitored_responsible_actor(actor, None), "origin": "voluntary"},
+                "instanceId": id, "entryGeneration": source.entry_generation, "seatId": actor, "sideSeat": actor,
+                "role": "oppose", "sourceAbility": "military", "asAbility": "military",
+            }))?;
+            let index = self.state.conflicts.iter().position(|c| c.id == option)
+                .ok_or(EngineError::Invariant("mandatory-fleet-opposition: the conflict"))?;
+            self.state.conflicts.get_mut(index)
+                .ok_or(EngineError::Invariant("mandatory-fleet-opposition: the conflict"))?
+                .commitments.push(commitment);
+            self.apply_participation_entry(index, &id, true, Some(crate::model::CommitmentRole::Oppose))?;
+            self.join_fleet_leaders(index, &id)?;
+        }
+        self.state.pending = frame.prior_pending.clone();
+        self.state.mandatory_fleet_opposition = None;
+        Ok(())
+    }
+
+    // ts: Engine.rangersTransferCandidate
+    fn rangers_transfer_candidate(&self) -> EngineResult<Option<(String, Vec<String>)>> {
         let rangers = self.reader().active_rangers()?;
         let members = self.active_isa_members();
         for fleet in self.state.instances.values() {
@@ -1882,15 +2266,82 @@ impl Engine {
             {
                 continue;
             }
-            let must_move = self.behavior(fleet)?.is_some_and(|b| {
+            let discard_if_no_recipient = self.behavior(fleet)?.is_some_and(|b| {
                 b.fleet
                     .as_ref()
                     .is_some_and(|f| f.require_isa_controller_or_transfer_discard == Some(true))
             }) && !self.host_text_blanked(fleet)?;
-            if must_move || rangers && !members.is_empty() && babylon5_fleet(&*self.def(fleet)?) {
-                return unsupported("promptRangersTransfer");
+            if !discard_if_no_recipient && !(rangers && babylon5_fleet(&*self.def(fleet)?)) {
+                continue;
+            }
+            let mut targets = Vec::new();
+            for member in &members {
+                if self.flagship_control_allowed(fleet, member)? {
+                    targets.push(member.clone());
+                }
+            }
+            if !targets.is_empty() || discard_if_no_recipient {
+                return Ok(Some((fleet.id.clone(), targets)));
             }
         }
+        Ok(None)
+    }
+
+    // ts: Engine.promptRangersTransfer
+    fn prompt_rangers_transfer(&mut self) -> EngineResult<bool> {
+        if self.state.isa_fleet_transfer.is_some()
+            || self.state.damage_command_continuation.is_some()
+            || self.state.discard_command_continuation.is_some()
+        {
+            return Ok(false);
+        }
+        let Some((fleet_id, targets)) = self.rangers_transfer_candidate()? else {
+            return Ok(false);
+        };
+        if targets.is_empty() {
+            self.remove_instance(&fleet_id, ZoneName::Discard)?;
+            return Ok(true);
+        }
+        let fleet = self.instance(&fleet_id)?;
+        let controller = fleet.controller_seat.clone();
+        let name = self.def(fleet)?.name.clone();
+        self.state.isa_fleet_transfer = Some(crate::model::IsaFleetTransfer {
+            fleet_id: fleet_id.clone(),
+            generation: fleet.entry_generation,
+            prior_pending: self.state.pending.clone(),
+        });
+        let options: Vec<Value> = targets.iter().map(|id| json!({"id": id, "label": self.name(id)})).collect();
+        let choice = self.choice(json!({
+            "questionSourceId": fleet_id, "chooserSeat": controller, "kind": "list", "optional": false,
+            "visibility": "public", "prompt": format!("Choose an ISA member to receive {name}."),
+            "publicPrompt": format!("{} must transfer a Babylon 5 fleet.", self.name(&controller)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(json!({"flow": "rangers-transfer"}))?)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.resolveOptionNative, rangers-transfer
+    pub(super) fn finish_rangers_transfer(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let frame = self.state.isa_fleet_transfer.clone();
+        let live = frame.as_ref().and_then(|frame| {
+            self.state.instances.get(&frame.fleet_id)
+                .filter(|fleet| fleet.entry_generation == frame.generation && fleet.controller_seat == actor)
+        });
+        let (Some(frame), Some(_)) = (frame.as_ref(), live) else {
+            return Err(EngineError::Rejected("That transfer source changed.".to_owned()));
+        };
+        if let Some((candidate, targets)) = self.rangers_transfer_candidate()?
+            && candidate == frame.fleet_id
+        {
+            if !targets.iter().any(|target| target == option) {
+                return Err(EngineError::Rejected("That ISA recipient is no longer legal.".to_owned()));
+            }
+            self.transfer_control(&frame.fleet_id, option, &super::control_transfer::ControlTransfer::default())?;
+            self.move_zone(&frame.fleet_id, ZoneName::Support)?;
+        }
+        self.state.pending = frame.prior_pending.clone();
+        self.state.isa_fleet_transfer = None;
         Ok(())
     }
 
@@ -1919,26 +2370,10 @@ impl Engine {
     }
 
     fn pump_tail(&mut self) -> EngineResult<bool> {
-        self.rangers_transfer_guard()?;
-        if self.state.mandatory_fleet_opposition.is_none()
-            && self.state.isa_fleet_transfer.is_none()
-            && self.state.damage_command_continuation.is_none()
-            && self.state.discard_command_continuation.is_none()
-            && self.state.attack_damage_batch.is_none()
-        {
-            for source in self.state.instances.values() {
-                if self.in_play(source)
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.fleet
-                            .as_ref()
-                            .is_some_and(|f| f.must_oppose_military_location == Some(true))
-                    })
-                    && !self.host_text_blanked(source)?
-                {
-                    return unsupported("promptMandatoryFleetOpposition");
-                }
-            }
+        if self.prompt_rangers_transfer()? && self.state.isa_fleet_transfer.is_none() {
+            return Ok(false);
         }
+        self.prompt_mandatory_fleet_opposition()?;
         if self
             .state
             .trait_benefits

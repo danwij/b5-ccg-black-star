@@ -2088,6 +2088,83 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.joinUsTarget
+    pub(crate) fn join_us_target(&self, actor: &str, source: &CardInstance, target: &CardInstance) -> EngineResult<bool> {
+        Ok(target.id != source.id
+            && target.zone == ZoneName::Agenda
+            && !target.face_down
+            && !self.effect_untargetable(target)?
+            && !self.agenda_conflict_blocked(&source.id)?
+            && self.active_turn_rules(crate::model::TurnRuleKind::NoConflicts).is_empty()
+            && self.isa_declaration_allowed(actor, "psi", "conflict.come-join-us", Some(&target.controller_seat), Some(&target.id))?)
+    }
+
+    // ts: Engine.applyOps, joinUsConflict
+    pub(crate) fn apply_join_us_conflict(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let target = targets.first().and_then(|id| self.state.instances.get(id));
+        let legal = match target {
+            Some(target) => self.join_us_target(actor, source, target)?,
+            None => false,
+        };
+        let Some(target) = target.filter(|_| legal) else {
+            return rejected("Choose another visible agenda in play.");
+        };
+        let (target_id, target_generation, target_seat) =
+            (target.id.clone(), target.entry_generation, target.controller_seat.clone());
+        let generated = self.conflict_source(source)?;
+        let partial: Map<String, Value> = literal(json!({
+            "origin": "agenda", "generatedSource": generated, "cardInstanceId": null, "initiatorSeat": actor,
+            "type": "psi", "alternateOppositionAbilities": ["intrigue"], "behaviorId": "conflict.come-join-us",
+            "status": "initiated", "faceDown": false, "resolveFirst": false, "rewardMargin": null, "multiSide": false,
+            "war": false, "automaticOpposition": 0,
+        }))?;
+        let id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&id)?;
+        conflict.target_card_id = Some(target_id);
+        conflict.target_card_generation = Some(target_generation);
+        conflict.target_faction_seat = Some(target_seat);
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, ignoreFateAwaits
+    pub(crate) fn apply_ignore_fate_awaits(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let fate = self.behavior(source)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.fate_awaits == Some(true)));
+        if !fate || !self.in_play(source) || self.host_text_blanked(source)? {
+            return rejected("Fate Awaits is no longer active.");
+        }
+        let ignore = crate::model::FateIgnores {
+            source_id: source.id.clone(),
+            generation: source.entry_generation,
+            actor: actor.to_owned(),
+            turn: self.state.turn,
+            action_id: self.ongoing_action_id(source_id)?,
+        };
+        self.state.fate_ignores.get_or_insert_with(Vec::new).push(ignore);
+        Ok(())
+    }
+
+    // ts: Engine.racePsiPak
+    /// Another player may not initiate a race-psi conflict against the actor next turn.
+    fn race_psi_pak(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
+        let borrowed: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let target = self.target_seat(&borrowed, actor);
+        if targets.len() != 1 || target == actor || !active_factions(&self.state).any(|f| f.seat_id == target) {
+            return rejected("Choose another player for this conflict restriction.");
+        }
+        let id = format!("pak-ward-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let turn = self.state.turn + 1;
+        self.state.race_psi_conflict_wards.get_or_insert_with(Vec::new).push(crate::model::RacePsiConflictWards {
+            id: id.clone(), actor: target, target: actor.to_owned(), turn: crate::model::JsNumber(turn as f64),
+        });
+        self.record_benefit_with(
+            json!({"kind": "racePsiWard", "seatId": actor, "amount": 1, "ruleEffectId": id, "effectTurn": turn}),
+            true,
+        )
+    }
+
     // ts: Engine.reactionOperation, nexus
     fn continuity_nexus(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let target = targets.first().and_then(|id| self.state.instances.get(id));
@@ -2459,6 +2536,9 @@ impl Engine {
         if kind == Some("inevitable") {
             return self.omen_inevitable(actor, source_id);
         }
+        if kind == Some("overwhelmed") {
+            return self.continuity_overwhelmed(actor, source_id);
+        }
         if kind == Some("pacification") {
             return self.politics_pacification(actor, source_id);
         }
@@ -2482,6 +2562,9 @@ impl Engine {
             let mode = if ability_one { "ability-one" } else { "accident" };
             return self.continuity_ordered_search(actor, source_id, mode, false);
         }
+        if kind == Some("pak") {
+            return self.race_psi_pak(actor, targets);
+        }
         if kind == Some("nexus") {
             return self.continuity_nexus(actor, source_id, targets);
         }
@@ -2499,6 +2582,18 @@ impl Engine {
             if rating < 10.0 {
                 let gain = literal(json!({"op": "gainInfluence", "amount": 1}))?;
                 self.apply_ops(actor, source_id, &[gain], &[])?;
+            }
+            return Ok(());
+        }
+        if kind == Some("taking-sides") {
+            let options = self.politics_side_options(actor)?;
+            if options.is_empty() {
+                return rejected("Choose a peaceful low-tension race that is at war.");
+            }
+            let options = options.into_iter().map(|race| json!({"id": race, "label": race})).collect();
+            let turn = json!(self.state.turn);
+            if let Some(race) = self.continuity_rule_decision(actor, source_id, "taking-sides-race", vec![turn], options, false)? {
+                self.instance_mut(source_id)?.politics_side_race = Some(race);
             }
             return Ok(());
         }
@@ -2710,6 +2805,9 @@ impl Engine {
         }
         if kind == "react-president" {
             return self.answer_react_president(actor, option, pending);
+        }
+        if matches!(kind, "overwhelmed-target" | "overwhelmed-negate") {
+            return self.answer_overwhelmed(actor, kind, option, pending);
         }
         if matches!(kind, "fast-fleet" | "fast-leader") {
             return self.answer_fast_transport(actor, kind, option, pending);

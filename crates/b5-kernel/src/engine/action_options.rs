@@ -1427,24 +1427,9 @@ impl Engine {
                     format!("Rotate {} to apply location opposition.", self.def(target)?.name));
             }
         }
-        let turn = self.state.turn;
-        // ts: Engine.racialCommandActive, which racialCommandOptions needs before directedJoinLegal
-        if self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
-            for play in &self.state.event_plays {
-                if play.turn != Some(turn) || play.reversed {
-                    continue;
-                }
-                let source = play
-                    .source_instance_id
-                    .as_deref()
-                    .and_then(|id| self.state.instances.get(id));
-                if let Some(source) = source {
-                    guard(
-                        self.behaves(source, |b| b.event.as_ref().is_some_and(|e| e.racial_command == Some(true)))?,
-                        "racialCommandOptions",
-                    )?;
-                }
-            }
+        if !self.racial_command_options(actor)?.is_empty() {
+            collected.push("racial-command".to_owned(),
+                "Apply 5 influence: rotate a supporting character of your race to support or oppose a conflict.".to_owned());
         }
         if !self.anti_psi_options(actor)?.is_empty() {
             collected.push("anti-psi".to_owned(), "Rotate a character to apply +2 opposition without participating.".to_owned());
@@ -3121,13 +3106,8 @@ impl Engine {
                 );
             }
         }
-        for card in controlled(&self.state.instances, actor) {
-            guard(
-                self.behaves(card, |b| {
-                    b.group.as_ref().is_some_and(|g| g.consultants.is_some())
-                })?,
-                "consultants",
-            )?;
+        for (id, label) in self.consultants_options(actor)? {
+            collected.push(id, label);
         }
         if let Some(host) = self
             .state

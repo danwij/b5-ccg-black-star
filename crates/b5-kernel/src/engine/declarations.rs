@@ -2137,11 +2137,16 @@ impl Engine {
                     | "host-tool-choice"
                     | "filter"
                     | "consumed-choice"
+                    | "resolution-service"
+                    | "rangers-transfer"
+                    | "faction-enhancement-destination"
+                    | "good-press-saving"
+                    | "mandatory-fleet-opposition"
+                    | "influence-loss-response"
                     | "condition-choice"
                     | "attachment-action"
                     | "united-fleet"
                     | "participation-ability"
-                    | "character-ability-use"
                     | "homunculus-reveal"
                     | "homunculus-return"
                     | "sever-states"
@@ -2325,6 +2330,8 @@ impl Engine {
                     | "civic-counterpart"
                     | "participant-tension-benefit"
                     | "timing-resolution"
+                    | "calling-shots"
+                    | "propaganda-race"
                     | "rose-killer"
                     | "red-tape"
                     | "valens-war"
@@ -2346,6 +2353,7 @@ impl Engine {
                     | "settlement-reward"
                     | "contingency-action-target"
                     | "directed-participation"
+                    | "racial-command"
                     | "resolution-package"
                     | "fleet-resolution-support"
                     | "resolution-location-opposition"
@@ -2652,6 +2660,9 @@ impl Engine {
         if flow == Some("resolution-reaction-tension") {
             return self.finish_treachery_tension(actor, option_ids.first().map_or("", String::as_str), pending);
         }
+        if matches!(flow, Some("calling-shots" | "propaganda-race")) {
+            return self.finish_timing_designation(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
         if flow == Some("timing-resolution") {
             return self.finish_timing_resolution(actor, option_ids.first().map_or("", String::as_str), pending);
         }
@@ -2699,6 +2710,9 @@ impl Engine {
         }
         if flow == Some("settlement-reward") {
             return self.finish_settlement_reward(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("racial-command") {
+            return self.finish_racial_command(actor, option_ids.first().map_or("", String::as_str));
         }
         if matches!(flow, Some("directed-participation" | "directed-host-role")) {
             return self.finish_directed_participation(actor, pending, option_ids.first().map_or("", String::as_str));
@@ -3079,6 +3093,24 @@ impl Engine {
         if matches!(flow, Some("participant-tactic-target" | "participant-tactic-ability")) {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_at_any_cost(actor, pending, option);
+        }
+        if flow == Some("influence-loss-response") {
+            return self.finish_influence_loss_response(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("mandatory-fleet-opposition") {
+            return self.finish_mandatory_fleet_opposition(actor, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("good-press-saving") {
+            return self.finish_good_press_saving(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("faction-enhancement-destination") {
+            return self.finish_faction_enhancement_destination(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("rangers-transfer") {
+            return self.finish_rangers_transfer(actor, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("resolution-service") {
+            return self.finish_resolution_service(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("consumed-choice") {
             let option = option_ids.first().map_or("", String::as_str);

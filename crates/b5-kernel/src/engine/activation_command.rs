@@ -256,6 +256,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "addConflictSupport" && super::activation_options::aide_support(ability))
                 && !(name == "loseInfluence" && super::activation_options::kullenbrak_event_gain(ability))
                 && !(name == "skipNextReady" && ability.supplied_participation == Some(true))
+                && !matches!(name, "joinUsConflict" | "ignoreFateAwaits")
                 && !(name == "readyAction" && (super::activation_options::sector_90_ready(ability).is_some()
                     || super::activation_options::repeating_lasers_ready(ability).is_some()
                     || super::activation_options::katai_ready(ability).is_some()
@@ -871,6 +872,7 @@ fields
                     || (key == "requireFactionEnhancement"
                         && super::activation_options::looking_ahead_inspection(ability))
                     || key == "suppliedParticipation"
+                    || key == "joinUsConflict"
                     || (key == "multiConflictParticipation" && super::activation_options::cynthia_participation(ability))
                     || (key == "negateFreeTradeChaos" && super::activation_options::free_trade_negation(ability))
                     || (key == "withdrawHostConflictType" && super::activation_options::deception_withdrawal(ability))
@@ -3694,14 +3696,14 @@ fields
             self.draw_to_keep(actor, instance_id, order.draw.0, order.keep.0)?;
         }
         if let Some(choice) = strength {
-            if super::activation_options::probes_counter_strength(activated) {
-                let spent = super::helpers::safe_integer(choice.paid, "Probes payment")?;
+            if let Some(ActivatedBehaviorChosenConflictStrength::Object1(token)) = activated.chosen_conflict_strength.as_ref() {
+                let spent = super::helpers::safe_integer(choice.paid, "a token payment")?;
                 let source = self.instance_mut(instance_id)?;
                 let counters = source.effect_counters.get_or_insert_default();
-                let remaining = counters.get("probe").copied().unwrap_or(0) - spent;
-                counters.insert("probe".to_owned(), remaining)?;
+                let remaining = counters.get(&token.token).copied().unwrap_or(0) - spent;
+                counters.insert(token.token.clone(), remaining)?;
                 self.apply_chosen_strength(actor, instance_id, target_id, choice)?;
-                if remaining == 0 {
+                if token.discard_when_empty != Some(false) && remaining == 0 {
                     self.remove_instance(instance_id, ZoneName::Discard)?;
                 }
             } else if super::activation_options::crystal_cities_paid_strength(activated) {
@@ -4129,7 +4131,13 @@ fields
             return rejected("Choose an active conflict.");
         };
         let card = self.instance(instance_id)?;
-        let token_strength = super::activation_options::probes_counter_strength(activated);
+        let token_spec = match spec {
+            ActivatedBehaviorChosenConflictStrength::Object1(token) => Some(token),
+            ActivatedBehaviorChosenConflictStrength::Object0(_) => None,
+        };
+        let token_strength = token_spec.is_some();
+        // ts: a fixed amount, or a token spec with spendAll, must spend exactly the maximum.
+        let exact = token_spec.is_none_or(|token| token.spend_all == Some(true));
         let maximum = match spec {
             ActivatedBehaviorChosenConflictStrength::Object0(fixed) => {
                 match &fixed.amount {
@@ -4146,12 +4154,9 @@ fields
                     }
                 }
             }
-            ActivatedBehaviorChosenConflictStrength::Object1(_) if token_strength => {
-                card.effect_counters.as_ref().and_then(|counters| counters.get("probe"))
+            ActivatedBehaviorChosenConflictStrength::Object1(token) => {
+                card.effect_counters.as_ref().and_then(|counters| counters.get(&token.token))
                     .copied().unwrap_or(0).max(0) as f64
-            }
-            ActivatedBehaviorChosenConflictStrength::Object1(_) => {
-                return Err(EngineError::Unsupported("activate: a token-paid conflict strength"));
             }
         };
         let roles: Vec<(&str, Option<String>)> = if super::activation_options::underground_leader_opposition(activated) {
@@ -4170,8 +4175,8 @@ fields
             ]
         };
         if let Some(choice) = choice {
-            if ((!token_strength && choice.paid != maximum)
-                || (token_strength && (choice.paid.fract() != 0.0 || choice.paid < 0.0 || choice.paid > maximum)))
+            if (exact && choice.paid != maximum)
+                || (token_strength && (choice.paid.fract() != 0.0 || choice.paid < 0.0 || choice.paid > maximum))
                 || !roles
                     .iter()
                     .any(|(role, side)| *role == choice.role && *side == choice.side_seat)
@@ -4181,7 +4186,7 @@ fields
             return Ok(true);
         }
         let amount = super::helpers::safe_integer(maximum, "a chosen strength")?;
-        let minimum = if token_strength { 0 } else { amount };
+        let minimum = if exact { amount } else { 0 };
         let mut options = Vec::new();
         for (role, side) in &roles {
             for amount in minimum..=amount {

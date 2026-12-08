@@ -1126,6 +1126,6 @@ impl Engine {
         } else {
             return Err(EngineError::Rejected("Illegal Shadow Assault choice.".to_owned()));
         }
-        self.probe_open_aftermath()
+        self.open_current_aftermath()
     }
 }
