@@ -852,6 +852,16 @@ impl Engine {
         actor: &str,
         kind: ConflictStateRecurringKind,
     ) -> EngineResult<Vec<String>> {
+        self.recurring_location_targets_with(actor, kind, false)
+    }
+
+    /// `repeat`: a recurring reinitiation ignores the actor's military block.
+    pub(crate) fn recurring_location_targets_with(
+        &self,
+        actor: &str,
+        kind: ConflictStateRecurringKind,
+        repeat: bool,
+    ) -> EngineResult<Vec<String>> {
         let (opposing, own) = if kind == ConflictStateRecurringKind::Cloud {
             (MarkName::Vorlon, MarkName::Shadow)
         } else {
@@ -879,7 +889,7 @@ impl Engine {
                     && card.uncontrolled_global != Some(true)
                     && self.def(card)?.primary_type == CardType::Location
                     && !self.effect_untargetable(card)?
-                    && !self.blocked_military(actor, Some(&seat.seat_id))?
+                    && (repeat || !self.blocked_military(actor, Some(&seat.seat_id))?)
                 {
                     let military = self.reader().current_ability(
                         card,
