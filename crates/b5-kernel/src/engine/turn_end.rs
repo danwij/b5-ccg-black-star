@@ -111,7 +111,7 @@ impl Engine {
         self.expire_conflict_cost_modifiers()?;
         self.expire_temporary_babylon();
         self.peace_income()?;
-        self.discard_enhancement_rule_guard()?;
+        self.discard_enhancement_rules()?;
         self.expire_turn_ledgers()?;
         self.expire_cards()?;
         self.expire_turn_records()
@@ -337,21 +337,31 @@ impl Engine {
         Ok(())
     }
 
-    fn discard_enhancement_rule_guard(&self) -> EngineResult<()> {
-        for rule in self.active_turn_rules(crate::model::TurnRuleKind::DiscardEnhancementEot) {
-            let target = self
-                .state
-                .instances
-                .get(rule.target_id.as_deref().unwrap_or(""));
-            let source = self.state.instances.get(&rule.source_id);
-            guard(
-                source.is_some()
-                    && target.is_some_and(|target| {
-                        self.in_play(target)
-                            && Some(target.entry_generation) == rule.target_generation
-                    }),
-                "expireEndOfTurn: discard-enhancement-eot",
-            )?;
+    // ts: Engine.expireEndOfTurn, the discard-enhancement-eot turn rules
+    fn discard_enhancement_rules(&mut self) -> EngineResult<()> {
+        let rules: Vec<(String, String, Option<i64>, Option<String>)> = self
+            .active_turn_rules(crate::model::TurnRuleKind::DiscardEnhancementEot).into_iter()
+            .map(|rule| (rule.target_id.clone().unwrap_or_default(), rule.source_id.to_string(),
+                rule.target_generation, rule.actor_seat.clone()))
+            .collect();
+        for (target_id, source_id, generation, actor_seat) in rules {
+            let (Some(target), Some(source)) = (self.state.instances.get(&target_id), self.state.instances.get(&source_id)) else {
+                continue;
+            };
+            if !self.in_play(target) || Some(target.entry_generation) != generation {
+                continue;
+            }
+            let actor = actor_seat.unwrap_or_else(|| source.owner_seat.clone());
+            let before = self.state.operations.len();
+            let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let op = literal(serde_json::json!({"op": "discardEnhancementReversibly"}))?;
+            let applied = self.apply_ops(&actor, &source_id, &[op], std::slice::from_ref(&target_id));
+            self.context.recording_event_effects = previous;
+            applied?;
+            let added: Vec<String> = self.state.operations.iter().skip(before).map(|entry| entry.id.clone()).collect();
+            if let Some(play) = self.state.event_plays.iter_mut().rev().find(|play| play.source_instance_id.as_deref() == Some(source_id.as_str())) {
+                play.operation_ids.extend(added);
+            }
         }
         Ok(())
     }
