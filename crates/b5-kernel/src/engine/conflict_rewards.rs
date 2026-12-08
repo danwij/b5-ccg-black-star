@@ -2940,7 +2940,6 @@ impl Engine {
     fn rotate_target_if_ready(
         &mut self,
         actor: &str,
-        source: &str,
         op: &Value,
         targets: &[String],
     ) -> EngineResult<()> {
@@ -2950,18 +2949,7 @@ impl Engine {
         if card.rotated || card.neutralized {
             return Ok(());
         }
-        let primary = self.def(card)?.primary_type;
-        let fleet_effect = primary == CardType::Fleet
-            && self.behavior(self.instance(source)?)?.is_some_and(|behavior| {
-                matches!(behavior.id.as_str(), "character.movekk" | "fleet.drakh-raiders")
-            });
-        guard(primary == CardType::Fleet && !fleet_effect, "rotateTargetIfReady: a fleet")?;
-        let can_rotate = if fleet_effect {
-            self.can_effect_rotate_fleet(actor, card)?
-        } else {
-            self.can_rotate_card_for_cost(card)?
-        };
-        if !can_rotate {
+        if !self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Effect)? {
             return Ok(());
         }
         let id = card.id.clone();
@@ -4076,7 +4064,7 @@ impl Engine {
                 );
                 Ok(())
             }
-            "rotateTargetIfReady" => self.rotate_target_if_ready(actor, source_id, op, targets),
+            "rotateTargetIfReady" => self.rotate_target_if_ready(actor, op, targets),
             // ts: Engine.applyApplicableOps, readyAction and monitoredDealContext
             "readyAction" => {
                 let spec = op
