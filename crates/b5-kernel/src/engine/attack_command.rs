@@ -285,8 +285,7 @@ impl Engine {
             "attack: an interrupting attack",
         )?;
         guard(
-            attacker.controller_seat != actor
-                || self.state.pawn_action.is_some()
+            (attacker.controller_seat != actor && !self.pawn_attack_authority(actor, attacker))
                 || !self.foreign_character_frames().is_empty()
                 || super::blanking::unstuck_placeholder(Some(attacker)),
             "attack: another controller",
@@ -2003,7 +2002,7 @@ impl Engine {
             + self.character_attack_modifier(
                 attacker,
                 Some(target),
-                Some(attack_ability),
+                Some(attack_ability.into()),
                 true,
                 true,
             )?;
@@ -2011,7 +2010,7 @@ impl Engine {
             returned += self.character_attack_modifier(
                 target,
                 Some(attacker),
-                Some(attack_ability),
+                Some(attack_ability.into()),
                 false,
                 true,
             )?;

@@ -7,6 +7,7 @@
 //! enum its TypeScript string. [`METHODS`] lists the methods a probe can call; the harness probes
 //! the methods both sides know.
 
+use super::abilities::StatAbility;
 use super::activation_options::supported;
 use super::casualty_probes::CasualtySetup;
 use super::declare_admission::DeclaredKind;
@@ -3123,7 +3124,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(arguments.error(args.len(), "unsupported argument count"));
             }
             let opponent = arguments.optional_text(2)?.map(|_| arguments.card(2)).transpose()?;
-            let ability = arguments.optional_text(3)?.map(|_| arguments.parsed(3)).transpose()?;
+            let ability = arguments.optional_text(3)?.map(StatAbility::of_type);
             json(JsNumber(engine.dynamic_attack_resistance(
                 arguments.card(0)?,
                 arguments.parsed(1)?,
@@ -3997,7 +3998,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.reader().base_ability(
                 card,
                 &definition,
-                arguments.parsed(1)?,
+                StatAbility::of_type(arguments.text(1)?),
             )?))
         }
         "stats.characterMarkCount" => json(JsNumber(
@@ -4013,7 +4014,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.reader().current_ability(
                 card,
                 &definition,
-                arguments.parsed(1)?,
+                StatAbility::of_type(arguments.text(1)?),
             )?))
         }
         "stats.effectiveBabylonInfluence" => {
@@ -4032,7 +4033,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.reader().effective_printed_ability(
                 card,
                 &definition,
-                arguments.parsed(1)?,
+                StatAbility::of_type(arguments.text(1)?),
             )?))
         }
         "stats.factionMarkCount" => json(JsNumber(
@@ -4068,7 +4069,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.reader().pre_damage_ability(
                 card,
                 &definition,
-                arguments.parsed(1)?,
+                StatAbility::of_type(arguments.text(1)?),
                 &[],
             )?))
         }
@@ -4443,7 +4444,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             let opponent = arguments.optional_text(1)?.map(|id| engine.instance(id)).transpose()?;
             let ability = match arguments.optional_text(2)? {
-                Some(_) => Some(arguments.parsed(2)?),
+                Some(_) => Some(StatAbility::of_type(arguments.text(2)?)),
                 None => None,
             };
             let outgoing = match arguments.text(4)? {
@@ -4612,7 +4613,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             })
         }
         "resist" => {
-            let attack_ability = arguments.optional_parsed(2)?;
+            let attack_ability = arguments.optional_text(2)?.map(StatAbility::of_type);
             let force_half = arguments.optional_parsed(3)?.unwrap_or(false);
             let opponent = arguments.optional_text(4)?.map(|_| arguments.card(4)).transpose()?;
             let was_attacked = arguments.optional_parsed(5)?.unwrap_or(false);
@@ -4699,7 +4700,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             engine.simple_purgeable_total(arguments.card(0)?, arguments.parsed(1)?)?,
         )),
         "outgoingDamage" => json(JsNumber(
-            engine.outgoing_damage(arguments.card(0)?, arguments.parsed(1)?)?,
+            engine.outgoing_damage(arguments.card(0)?, StatAbility::of_type(arguments.text(1)?))?,
         )),
         "strifeAttackDamage" => {
             if !(1..=2).contains(&args.len()) {

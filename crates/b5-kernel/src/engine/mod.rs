@@ -64,6 +64,7 @@ mod discard_order;
 mod draw;
 mod discard_recovery;
 mod drakh_pawn;
+mod generated_rewards;
 mod character_reaction;
 mod drakh_exchange;
 mod reprogram;

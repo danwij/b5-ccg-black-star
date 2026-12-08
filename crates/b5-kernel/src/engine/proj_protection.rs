@@ -352,7 +352,7 @@ impl Engine {
             self.resist_traced(
                 card,
                 1_000_000.0,
-                ability,
+                ability.map(Into::into),
                 false,
                 None,
                 true,

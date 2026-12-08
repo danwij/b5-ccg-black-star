@@ -378,7 +378,7 @@ impl Engine {
         }
         self.begin_pci_conflict_inspection(id)?;
         self.record_conflict_victory(id)?;
-        self.generated_reward_guard(id)?;
+        self.settle_generated_reward(id)?;
         let conflict = self.conflict(id)?;
         let Some(card_id) = conflict.card_instance_id.clone() else {
             return Ok(());
@@ -938,29 +938,6 @@ impl Engine {
             .conflict_victories
             .get_or_insert_with(Vec::new)
             .push(record);
-        Ok(())
-    }
-
-    /// The branches of `applyConflictCardRewards` for a conflict with no card.
-    fn generated_reward_guard(&self, id: &str) -> EngineResult<()> {
-        let conflict = self.conflict(id)?;
-        if conflict.card_instance_id.is_some() {
-            return Ok(());
-        }
-        if conflict.behavior_id == "conflict.come-join-us"
-            || self.printed_conflict_is(id, |rule| {
-                truthy(rule.pawn_conflict)
-                    || rule.continuity_policy.is_some()
-                    || rule.ongoing_policy.is_some()
-                    || rule.condition_conflict.is_some()
-                    || rule.faction_service.is_some()
-            })?
-        {
-            return Err(EngineError::unsupported_named(
-                "applyConflictCardRewards: a generated conflict's service",
-                &conflict.behavior_id,
-            ));
-        }
         Ok(())
     }
 
@@ -2157,6 +2134,14 @@ impl Engine {
                         self.apply_ops(actor, source_id, &[payment], targets)?;
                     }
                 }
+                continue;
+            }
+            if matches!(op.op(), "grantPawn" | "redirectConflictIncome") {
+                self.grant_conflict_permission(actor, op.op() == "grantPawn")?;
+                continue;
+            }
+            if op.op() == "joinUsMark" {
+                self.join_us_mark()?;
                 continue;
             }
             if reduces {

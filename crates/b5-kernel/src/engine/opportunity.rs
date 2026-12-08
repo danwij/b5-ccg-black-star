@@ -5,6 +5,7 @@
 //! match (milestone 19).
 
 use super::{
+    abilities::StatAbility,
     Engine,
     attack_damage::Packet,
     error::{EngineError, EngineResult},
@@ -758,10 +759,7 @@ impl Engine {
                     if pairs.len() >= 32 {
                         break;
                     }
-                    let ability: AbilityName =
-                        serde_json::from_value(json!(conflict.r#type)).map_err(|_| {
-                            EngineError::Unsupported("controlMeasure: a conflict type attack")
-                        })?;
+                    let ability = StatAbility::of_type(&conflict.r#type);
                     let amount = self.outgoing_damage(attacker, ability)?
                         + self.strife_attack_damage(attacker, Some(target))?
                         + self.attack_outgoing_bonus(attacker)?

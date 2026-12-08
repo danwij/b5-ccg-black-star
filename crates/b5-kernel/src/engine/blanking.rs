@@ -15,7 +15,7 @@ use super::{
     helpers::action_active,
 };
 use crate::model::{
-    AbilityName, ActionGrantKind, AgendaBehavior, EnhancementBehavior, CardDefinition, CardInstance,
+    ActionGrantKind, AgendaBehavior, EnhancementBehavior, CardDefinition, CardInstance,
     CardInstanceCopiedCardScope, CardType, ConflictStateStatus,
     EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, MarkName, MatchState,
     NextCardCostOrRestoreTextOrInterceptInfluence, ZoneName, js,
@@ -1134,7 +1134,7 @@ impl<'a> Reader<'a> {
         &self,
         target: &CardInstance,
         kind: ActionGrantKind,
-        ability: Option<AbilityName>,
+        ability: Option<super::abilities::StatAbility>,
     ) -> EngineResult<i64> {
         let state = self.state;
         let mut total = 0;

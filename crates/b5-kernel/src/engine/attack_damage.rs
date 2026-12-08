@@ -6,6 +6,7 @@
 use std::collections::HashSet;
 
 use super::{
+    abilities::StatAbility,
     Engine,
     blanking::{hive_dormant_attachment, inactive_character_body, unstuck_placeholder},
     content::get_behavior,
@@ -65,7 +66,7 @@ fn mark_in(marks: &PublicCardMarks, mark: MarkName) -> f64 {
 pub(crate) struct Packet {
     pub attack: bool,
     pub amount: f64,
-    pub ability: Option<AbilityName>,
+    pub ability: Option<StatAbility>,
     pub force_half: bool,
     pub was_attacked: bool,
     pub redirected: bool,
@@ -81,7 +82,7 @@ impl Packet {
         Self {
             attack: proposal.attack.unwrap_or(false),
             amount: proposal.amount as f64,
-            ability: proposal.attack_ability,
+            ability: proposal.attack_ability.map(StatAbility::from),
             force_half: proposal.force_half,
             was_attacked: proposal.was_attacked,
             redirected: proposal.redirected,
@@ -612,7 +613,7 @@ impl Engine {
         &self,
         card: &CardInstance,
         amount: f64,
-        attack_ability: Option<AbilityName>,
+        attack_ability: Option<StatAbility>,
         force_half: bool,
         opponent: Option<&CardInstance>,
         was_attacked: bool,
@@ -656,7 +657,7 @@ impl Engine {
         &self,
         card: &CardInstance,
         amount: f64,
-        attack_ability: Option<AbilityName>,
+        attack_ability: Option<StatAbility>,
         force_half: bool,
         opponent: Option<&CardInstance>,
         was_attacked: bool,
@@ -670,7 +671,7 @@ impl Engine {
                 .filter(|context| !context.outside_conflict.unwrap_or(false))
                 .map(|context| context.conflict_id.as_str())
         });
-        let amount = if was_attacked && attack_ability == Some(AbilityName::Psi) {
+        let amount = if was_attacked && attack_ability.is_some_and(|ability| ability == AbilityName::Psi) {
             amount + self.sustained_psi_modifier(card, false)
         } else {
             amount
@@ -1084,7 +1085,7 @@ impl Engine {
             remaining = 0f64.max(remaining - reduction);
         }
         let cap = character
-            .filter(|_| was_attacked && attack_ability != Some(AbilityName::Psi) && !blanked)
+            .filter(|_| was_attacked && attack_ability.is_none_or(|ability| ability != AbilityName::Psi) && !blanked)
             .and_then(|c| c.max_damage_when_attacked_except_psi);
         if let Some(cap) = cap {
             emit(
@@ -1358,7 +1359,7 @@ impl Engine {
         card: &CardInstance,
         was_attacked: bool,
         opponent: Option<&CardInstance>,
-        attack_ability: Option<AbilityName>,
+        attack_ability: Option<StatAbility>,
         mut trace: Option<&mut ResistanceTrace<'_>>,
     ) -> EngineResult<f64> {
         let definition = self.def(card)?;
@@ -1606,7 +1607,7 @@ impl Engine {
                     character.and_then(|c| c.attacked_resistance_per_ability.as_ref())
                 && spec
                     .attack_ability
-                    .is_none_or(|ability| Some(ability) == attack_ability)
+                    .is_none_or(|wanted| attack_ability.is_some_and(|ability| ability == wanted))
             {
                 let value =
                     reader.current_ability(card, definition.as_ref(), spec.ability)? / spec.per.0;
@@ -1881,7 +1882,7 @@ impl Engine {
     pub(crate) fn outgoing_damage(
         &self,
         card: &CardInstance,
-        ability: AbilityName,
+        ability: impl Into<StatAbility>,
     ) -> EngineResult<f64> {
         if card.neutralized {
             return Ok(0.0);
@@ -2064,7 +2065,7 @@ impl Engine {
         &self,
         card: &CardInstance,
         opponent: Option<&CardInstance>,
-        ability: Option<AbilityName>,
+        ability: Option<StatAbility>,
         attacking: bool,
         outgoing: bool,
     ) -> EngineResult<f64> {
@@ -2118,7 +2119,7 @@ impl Engine {
                 return Ok(granted);
             }
         }
-        if effect.ability.is_some_and(|wanted| Some(wanted) != ability)
+        if effect.ability.is_some_and(|wanted| ability.is_none_or(|ability| ability != wanted))
             || (effect.attacker_only == Some(true) && !attacking)
         {
             return Ok(granted);
