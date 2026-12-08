@@ -18,10 +18,10 @@ use crate::model::{
 };
 use serde_json::{Value, json};
 
-/// ts: the permission of `finishReplace`'s options. `Defector` is added with its
-/// caller.
+/// ts: the permission of `finishReplace`'s options.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ReplacePermission {
+    Defector,
     Expendable,
     Mindwipe,
 }
@@ -52,6 +52,7 @@ fn opts_record(opts: &ReplaceOptions) -> Value {
     record.insert("transferMarks".to_owned(), json!(opts.transfer_marks));
     if let Some(permission) = opts.permission {
         let name = match permission {
+            ReplacePermission::Defector => "defector",
             ReplacePermission::Expendable => "expendable",
             ReplacePermission::Mindwipe => "mindwipe",
         };
@@ -73,6 +74,7 @@ fn opts_from_record(record: Option<&Value>) -> EngineResult<ReplaceOptions> {
     let flag = |key: &str| record.and_then(|r| r.get(key)).and_then(Value::as_bool) == Some(true);
     let permission = match record.and_then(|r| r.get("permission")).and_then(Value::as_str) {
         None => None,
+        Some("defector") => Some(ReplacePermission::Defector),
         Some("expendable") => Some(ReplacePermission::Expendable),
         Some("mindwipe") => Some(ReplacePermission::Mindwipe),
         Some(_) => return unsupported("finishReplacementDiscard: another permission"),
@@ -1287,7 +1289,11 @@ impl Engine {
                 return rejected("That Drakh replacement permission changed.");
             }
         }
-        if free && !expendable && !mindwipe {
+        let defector = opts.permission == Some(ReplacePermission::Defector);
+        if defector && !self.entry_promotion_defector_allowed(actor, target, replacement)? {
+            return rejected("That Disaffected replacement changed.");
+        }
+        if free && !expendable && !mindwipe && !defector {
             if !self.can_free_replace(target, replacement)? {
                 return rejected("That free replace is not available.");
             }
