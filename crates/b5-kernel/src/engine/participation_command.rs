@@ -302,6 +302,7 @@ impl Engine {
             self.apply_participation_entry(
                 index,
                 &card.id,
+                true,
                 Some(match role {
                     SupportOrOppose::Support => CommitmentRole::Support,
                     SupportOrOppose::Oppose => CommitmentRole::Oppose,
@@ -1106,7 +1107,7 @@ impl Engine {
                 .ok_or(EngineError::Invariant("joinFleetLeaders: the conflict"))?
                 .commitments
                 .push(commitment);
-            self.apply_participation_entry(index, &id, None)?;
+            self.apply_participation_entry(index, &id, false, None)?;
         }
         Ok(())
     }

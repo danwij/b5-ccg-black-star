@@ -2059,7 +2059,7 @@ impl Engine {
             .filter(|conflict| committed_to(conflict, fleet_id))
             .collect();
         if !committed.is_empty() {
-            self.committed_lead_guard(character)?;
+            self.committed_lead_guard()?;
         }
         let seat = faction(&self.state, actor)?;
         if self.host_rotate_influence_cost(character)? > self.payment_spendable(seat)? {
@@ -2082,8 +2082,8 @@ impl Engine {
     }
 
     /// What a lead into a conflict could meet beyond joining it: the Irrelevant fee, Master
-    /// Manipulation and Media permission prompts, and the leader's own participation text.
-    fn committed_lead_guard(&self, character: &CardInstance) -> EngineResult<()> {
+    /// Manipulation and Media permission prompts.
+    fn committed_lead_guard(&self) -> EngineResult<()> {
         guard(
             !self
                 .continuity_sources(ContinuityCardPolicy::MasterManipulation, false)?
@@ -2106,16 +2106,7 @@ impl Engine {
             });
             guard(media, "requestMediaPermission")?;
         }
-        guard(
-            !self.host_text_blanked(character)?
-                && self.behavior(character)?.is_some_and(|b| {
-                    b.character.as_ref().is_some_and(|c| {
-                        c.character_policy.is_some()
-                            || c.on_participate_ambassador_damage_per_doom.is_some()
-                    })
-                }),
-            "applyParticipationEntry: a character policy",
-        )
+        Ok(())
     }
 
     // ts: Engine.finishLead's commitment and its participation entry
@@ -2147,7 +2138,7 @@ impl Engine {
         at_mut(&mut self.state.conflicts, index, "finishLead: a conflict")?
             .commitments
             .push(commitment);
-        self.apply_participation_entry(index, character_id, None)
+        self.apply_participation_entry(index, character_id, true, None)
     }
 
     // ts: Engine.rotateCard and Engine.markRotated, for a leader's cost rotation

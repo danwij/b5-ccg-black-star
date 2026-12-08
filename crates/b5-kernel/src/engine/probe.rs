@@ -2626,7 +2626,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             if live != card.as_ref() || engine.def(live)?.primary_type != CardType::Fleet {
                 return Err(EngineError::Unsupported("applyParticipationEntry: outside live fleet entry").into());
             }
-            mutate(engine, |copy| copy.apply_participation_entry(index, &card.id, None))
+            mutate(engine, |copy| copy.apply_participation_entry(index, &card.id, true, None))
         }
         "applyOps" => {
             let actor = arguments.text(0)?;

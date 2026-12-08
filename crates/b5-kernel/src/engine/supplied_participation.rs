@@ -288,7 +288,7 @@ impl Engine {
             return Ok(());
         }
         conflict.commitments.push(entry);
-        self.apply_participation_entry(index, card_id, Some(role))
+        self.apply_participation_entry(index, card_id, true, Some(role))
     }
 
     // ts: Engine.resolveOption, the strength-participation flow
