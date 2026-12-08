@@ -767,8 +767,11 @@ impl Engine {
         behavior_id: &str,
         effect: Option<&ConflictBehavior>,
     ) -> EngineResult<bool> {
-        if behavior_id == "conflict.reverse-engineering" {
-            return unsupported("conflictAssetLegal: reverse engineering");
+        if effect.is_some() && behavior_id == "conflict.reverse-engineering" {
+            let definition = self.def(card)?;
+            if self.copy_enhancement_destinations(actor, &definition, None)?.is_empty() {
+                return Ok(false);
+            }
         }
         if effect
             .is_some_and(|e| e.continuity_policy == Some(ContinuityCardPolicy::ContestPresident))
@@ -1883,7 +1886,7 @@ impl Engine {
         }
         if behavior
             .as_ref()
-            .is_some_and(|b| b.copy_entry_kind.is_some())
+            .is_some_and(|b| b.copy_entry_kind == Some(crate::model::BehaviorCopyEntryKind::Agenda))
         {
             return unsupported("copyAgendaAllowed");
         }

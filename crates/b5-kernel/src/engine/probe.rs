@@ -24,6 +24,7 @@ use std::{borrow::Cow, error::Error, fmt};
 
 /// The TypeScript names of the methods [`call`] can run.
 pub const METHODS: &[&str] = &[
+    "abilityAftermathPreview",
     "abilityDevelopmentPreview",
     "abilityDevelopmentPreviewBoard",
     "action-lifetime.beginCardAction",
@@ -695,7 +696,7 @@ impl ProbeError {
         match self {
             Self::Engine(EngineError::Rejected(message)) => Some(message),
             Self::Engine(error) => error.warning(),
-            _ => None,
+            Self::UnknownMethod(_) | Self::Argument { .. } | Self::Result(_) => None,
         }
     }
 }
@@ -2335,6 +2336,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let ids = engine.father_agendas(arguments.text(0)?, Some(arguments.card(1)?))?;
             json(ids.iter().map(|id| engine.instance(id)).collect::<Result<Vec<_>, _>>()?)
         }
+        "abilityAftermathPreview" => json(engine.ability_aftermath_preview(
+            arguments.text(0)?,
+            &*arguments.card_value(1)?,
+            &*arguments.conflict_value(2)?,
+        )?),
         "abilityDevelopmentPreview" => json(engine.leader_development_preview(
             arguments.text(0)?,
             arguments.card(1)?,

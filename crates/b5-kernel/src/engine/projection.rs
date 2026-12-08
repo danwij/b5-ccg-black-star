@@ -1,7 +1,5 @@
 //! The seat projection: what one seat (or a spectator) may see of the match, as JSON in the
 //! shape of TypeScript's `SeatObservation`. Computer seats read only this.
-//!
-//! One option preview is not translated: `abilityPaymentPreview`, which returns `Unsupported`.
 
 use super::{
     Engine,
@@ -540,10 +538,13 @@ impl Engine {
         let instance_id = text(resume.get("instanceId"));
         let source_of = |key: &str| text(resume.get(key)).and_then(|id| self.state.instances.get(id));
         if matches!(flow.as_str(), "activate-own-tension-race" | "activate-ability-payment")
-            && instance_id.is_some_and(|id| self.state.instances.contains_key(id))
-            && !self.nightwatch_tension_pending(pending)?
+            && let Some(source) = source_of("instanceId")
         {
-            return Err(EngineError::Unsupported("abilityPaymentPreview"));
+            let selected: Vec<String> = resume.get("selected").and_then(Value::as_array).into_iter().flatten()
+                .filter_map(|entry| text(entry.get("id")).map(str::to_owned)).collect();
+            if let Some(payment) = self.ability_payment_preview(pending.chooser_seat.as_str(), source, &selected)? {
+                d.insert("abilityPayment".into(), payment);
+            }
         }
         let event_target = flow == "target" && text(resume.get("mode")) == Some("event");
         let source_ref = if (event_target

@@ -125,7 +125,7 @@ impl Engine {
             }
             CouncilVoteAction::ActivateLastHope(_) => self.mark_council_source(effect, "hopeActive"),
             CouncilVoteAction::ActivateHeavyResistance(_) => self.mark_council_source(effect, "heavyActive"),
-            CouncilVoteAction::ContinuityCompensation(_) => Err(EngineError::Unsupported("continuityCompensationPassed")),
+            CouncilVoteAction::ContinuityCompensation(vote) => self.compensation_passed(&vote.conflict_id),
             CouncilVoteAction::EndTargetWarUnderBabylon(_) => self.end_war_under_babylon(effect),
             CouncilVoteAction::MilitaryOpposition(opposition) => {
                 let base = match &opposition.amount {
@@ -489,6 +489,54 @@ impl Engine {
         self.open_named_council_vote(actor, &source, &spec, &[])?;
         self.note_chance(actor, true)?;
         self.after_action(actor, true)
+    }
+
+    // ts: Engine.continuityCompensationVote
+    pub(super) fn call_compensation_vote(&mut self, source_id: &str) -> EngineResult<()> {
+        let conflict = self.current_resolving()?
+            .ok_or_else(|| EngineError::Rejected("Compensation needs resolution.".to_owned()))?;
+        let (actor, id) = (conflict.initiator_seat.clone(), conflict.id.clone());
+        let spec = json!({"pass": [{"kind": "continuityCompensation", "conflictId": id}], "fail": []});
+        self.open_named_council_vote(&actor, source_id, &spec, &[])
+    }
+
+    // ts: Engine.continuityCompensationPassed
+    fn compensation_passed(&mut self, conflict_id: &str) -> EngineResult<()> {
+        let Some(conflict) = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id) else {
+            return Ok(());
+        };
+        let saved = conflict.continuity_compensation_target.clone()
+            .ok_or_else(|| EngineError::Rejected("Compensation's original agenda is missing.".to_owned()))?;
+        if self.state.instances.get(&saved.id)
+            .is_some_and(|target| target.entry_generation == saved.generation && target.zone == ZoneName::Agenda)
+        {
+            self.remove_instance_forcing(&saved.id, ZoneName::Discard, true)?;
+        }
+        let conflict = self.conflict(conflict_id)?;
+        let banned = conflict.support - conflict.opposition >= 15;
+        // Read after the discard, which can remove a participant.
+        let mut seats: Vec<String> = Vec::new();
+        for entry in self.resolution_participant_entries(conflict) {
+            if entry.role == crate::model::CommitmentRole::Support && !seats.contains(&entry.seat_id) {
+                seats.push(entry.seat_id.clone());
+            }
+        }
+        for (seat, total) in conflict.resolved_support_by_seat.iter().flat_map(|totals| totals.iter()) {
+            if *total > 0 && !seats.contains(seat) {
+                seats.push(seat.clone());
+            }
+        }
+        let source = conflict.card_instance_id.clone().filter(|id| self.state.instances.contains_key(id));
+        if banned {
+            self.state.continuity_agenda_bans.get_or_insert_default().push(crate::model::ContinuityAgendaBans {
+                actor: saved.seat.clone(), identity_key: saved.identity_key,
+            });
+        }
+        if let Some(source) = source && !seats.is_empty() {
+            let gain = literal(json!({"op": "gainInfluence", "amount": seats.len()}))?;
+            self.with_conflict_benefit(conflict_id, |engine| engine.apply_ops(&saved.seat, &source, &[gain], &[]))?;
+        }
+        Ok(())
     }
 
     // ts: Engine.applyResponseCard, hope

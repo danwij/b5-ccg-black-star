@@ -39,10 +39,8 @@ pub type EngineResult<T> = Result<T, EngineError>;
 impl EngineError {
     /// The text a monitored warning asks its player to confirm.
     pub(crate) fn warning(&self) -> Option<&str> {
-        match self {
-            Self::Warned(warning) => warning.pointer("/assessment/warning").and_then(serde_json::Value::as_str),
-            _ => None,
-        }
+        let Self::Warned(warning) = self else { return None };
+        warning.pointer("/assessment/warning").and_then(serde_json::Value::as_str)
     }
 
     /// `Unsupported` naming what is missing, as `path: name`.

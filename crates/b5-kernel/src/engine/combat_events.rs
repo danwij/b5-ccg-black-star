@@ -216,7 +216,7 @@ impl Engine {
     }
 
     // ts: Engine.previewTension
-    fn preview_tension(&self, key: &str, proposed: f64) -> EngineResult<f64> {
+    pub(super) fn preview_tension(&self, key: &str, proposed: f64) -> EngineResult<f64> {
         let before = self.state.tensions.get(key).copied().unwrap_or(2) as f64;
         let (origin, target) = key
             .split_once("->")

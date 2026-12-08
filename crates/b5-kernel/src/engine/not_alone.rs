@@ -233,7 +233,8 @@ impl Engine {
         let candidates = match self.def(card)?.primary_type {
             CardType::Character => vec![self.instance(&card.id)?],
             CardType::Fleet => leaders_for_fleet(&self.state, &card.id),
-            _ => Vec::new(),
+            CardType::Group | CardType::Location | CardType::Enhancement | CardType::Agenda | CardType::Event
+            | CardType::Contingency | CardType::Conflict | CardType::Aftermath => Vec::new(),
         };
         for holder in candidates {
             if self.in_play(holder)

@@ -345,14 +345,13 @@ impl Engine {
                     crossed_deck: context.crossed_deck,
                     ..super::CommandContext::default()
                 };
-                let staged = match &error {
-                    EngineError::Warned(warning) => {
-                        self.context.replaying_command = context.replaying_command;
-                        let staged = self.stage_monitored_warning(warning);
-                        self.context.replaying_command = None;
-                        staged
-                    }
-                    _ => Ok(()),
+                let staged = if let EngineError::Warned(warning) = &error {
+                    self.context.replaying_command = context.replaying_command;
+                    let staged = self.stage_monitored_warning(warning);
+                    self.context.replaying_command = None;
+                    staged
+                } else {
+                    Ok(())
                 };
                 staged.and_then(|()| self.succeed(command))
             }

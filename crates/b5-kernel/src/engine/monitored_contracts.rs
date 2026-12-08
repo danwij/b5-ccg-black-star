@@ -1016,13 +1016,14 @@ fn breaches(
                 if conflict.target_seats.contains(&clause.beneficiary_seat)
                     && clause.types.as_ref().is_none_or(|types| types.contains(&conflict.r#type)))
         }
-        MonitoredClause::Commit(commit) => match action {
-            MonitoredAction::AbandonEntryDuty(exit) => {
+        MonitoredClause::Commit(commit) => {
+            if let MonitoredAction::AbandonEntryDuty(exit) = action {
                 let expires = matches!(&commit.until, MonitoredEnd::EntryLeaves(end) if end.entry == exit.entry);
                 commit.entry == exit.entry && !expires
+            } else {
+                unmade(action)
             }
-            _ => unmade(action),
-        },
+        }
         MonitoredClause::Support(_) => unmade(action),
         MonitoredClause::Vote(vote) => {
             let MonitoredAction::CastVote(cast) = action else { return false };

@@ -1880,6 +1880,8 @@ impl Engine {
                     | "location-conflict-target"
                     | "fleet-conflict-target"
                     | "any-in-play-conflict-target"
+                    | "copy-enhancement-destination"
+                    | "activate-ability-payment"
                     | "race-conflict-target"
                     | "bluff-target"
                     | "war-target"
@@ -2407,6 +2409,9 @@ impl Engine {
         {
             return self.answer_nightwatch_tension(actor, &option, pending);
         }
+        if self.ability_payment_pending(pending)? {
+            return self.answer_ability_payment(actor, &option, pending);
+        }
         if flow == Some("flagship-transfer") {
             return self.finish_flagship_transfer(actor, &option, pending);
         }
@@ -2856,6 +2861,9 @@ impl Engine {
         ) = flow
         {
             return self.finish_target_answer(actor, flow, &option, pending);
+        }
+        if flow == Some("copy-enhancement-destination") {
+            return self.finish_copy_enhancement_destination(actor, &option, pending);
         }
         if flow == Some("race-conflict-target") {
             return self.finish_race_conflict_target(actor, &option, pending);

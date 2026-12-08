@@ -7,6 +7,7 @@
 //! `activatedTargetLegal` cannot be skipped. The option previews are not translated: an option
 //! that TypeScript would give one is refused by name.
 
+use super::ability_payment::ability_payment;
 use super::error::guard_named;
 use super::{
     CharacterPaymentContext, Engine,
@@ -200,6 +201,7 @@ pub(super) struct Supported<'a> {
     repairs_damage: bool,
     /// A `responseCard` of kind `kulan`.
     needs_kulan_fleet: bool,
+    calls_hope_vote: bool,
     /// Galen stores a card from the acting seat's hand once per turn.
     needs_galen_storage: bool,
 }
@@ -1297,6 +1299,8 @@ fields.keys().find(|&key| {
                 || matches!(key.as_str(), "requireReadyTarget" | "rotateTargetCost")
                     && yellow_journalism_restore(ability)
                 || matches!(key.as_str(), "pickOwnTensionRace" | "signedDelta") && nightwatch_tension(ability)
+                || matches!(key.as_str(), "pickOwnTensionRace" | "rotateAbilityCost") && ability_payment(ability).is_some()
+                || key == "isaAdmission"
                 || matches!(key.as_str(), "targetChosenEffectRace" | "payTargetPrintedCost" | "payTargetPrintedCostWithoutDiscount")
                     && government_opposition(ability)
                 || matches!(key.as_str(), "requireFactionInfluenceReward" | "fixedRewardSupport")
@@ -1386,6 +1390,7 @@ fields.keys().find(|&key| {
     let mut repairs_per_military = false;
     let mut repairs_damage = false;
     let mut needs_kulan_fleet = false;
+    let mut calls_hope_vote = false;
     let mut needs_galen_storage = false;
     for op in fields
         .get("ops")
@@ -1428,6 +1433,8 @@ fields.keys().find(|&key| {
                 && !(matches!(name, "grantTrait" | "addMark") && ranger_training(ability))
                 && !(name == "restoreAppliedInfluence" && yellow_journalism_restore(ability))
                 && !(matches!(name, "adjustTensionFromTargetRace" | "adjustUnrest") && nightwatch_tension(ability))
+                && !(name == "adjustTensionFromTargetRace" && ability_payment(ability).is_some())
+                && !(name == "isaAdmissionVote" && flag(ability.isa_admission))
                 && !(name == "adjustTension" && signed_tension(ability))
                 && !(name == "promoteTargetToInnerCircle" && species_promotion(ability))
                 && !(name == "suppressTextUntilEot" && government_opposition(ability))
@@ -1448,10 +1455,11 @@ fields.keys().find(|&key| {
         if name == "responseCard" {
             let kind = op.get("kind").and_then(Value::as_str).unwrap_or("");
             guard(
-                matches!(kind, "hope" | "power-supreme"),
-                "activatedTargetLegal: a hope or power-supreme response",
+                kind == "power-supreme",
+                "activatedTargetLegal: a power-supreme response",
             )?;
             needs_kulan_fleet |= kind == "kulan";
+            calls_hope_vote |= kind == "hope";
         }
     }
     Ok(Supported {
@@ -1459,6 +1467,7 @@ fields.keys().find(|&key| {
         repairs_per_military,
         repairs_damage,
         needs_kulan_fleet,
+        calls_hope_vote,
         needs_galen_storage,
     })
 }
@@ -1574,14 +1583,28 @@ impl Engine {
         self.rotation_allowed(card, actor, super::sponsor_sources::RotationPurpose::Cost)
     }
 
-    // ts: Engine.activationActorAllowed, without ISA, beneficiary and actor conditions
+    // ts: Engine.isaAdmissionAllowed
+    pub(super) fn isa_admission_allowed(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(source)
+            && source.converted_card_type == Some(EnhancementOrContingencyOrAftermath::Aftermath)
+            && self.behavior(source)?.is_some_and(|behavior| behavior.event.as_ref()
+                .is_some_and(|event| event.remaining_tactics == Some(crate::model::IsaOrWorldOrExpendable::Isa)))
+            && self.state.isa.exists
+            && !faction(&self.state, actor)?.drakh
+            && !self.state.isa.members.iter().any(|member| member == actor)
+            && !self.isa_membership_blocked(actor)?)
+    }
+
+    // ts: Engine.activationActorAllowed, without beneficiary and actor conditions
     pub(super) fn activation_actor_allowed(
         &self,
         actor: &str,
         source: &CardInstance,
         ability: &ActivatedBehavior,
     ) -> EngineResult<bool> {
-        if !self.activation_actor_conditions(actor, ability)? {
+        if !self.activation_actor_conditions(actor, ability)?
+            || (flag(ability.isa_admission) && !self.isa_admission_allowed(actor, source)?)
+        {
             return Ok(false);
         }
         if shadow_medallion_search(ability)
@@ -2283,6 +2306,14 @@ impl Engine {
         if continuity == Some(ContinuityCardPolicy::Legend) && !self.legend_has_sheridan()? {
             return Ok(false);
         }
+        if activated.calls_hope_vote
+            && !match self.ambassador_card(faction(&self.state, actor)?) {
+                Some(ambassador) => self.character_service_ready(actor, ambassador, "hope-vote")?,
+                None => false,
+            }
+        {
+            return Ok(false);
+        }
         if activated.needs_kulan_fleet && self.kulan_fleets(actor, source)?.is_empty() {
             return Ok(false);
         }
@@ -2672,6 +2703,11 @@ impl Engine {
             {
                 return Ok(false);
             }
+        }
+        if let Some(payment) = ability_payment(ability)
+            && !self.ability_payment_legal(actor, payment)?
+        {
+            return Ok(false);
         }
         if nightwatch_tension(ability)
             && (!behavior.is_some_and(|behavior| behavior.id == "group.nightwatch-enforcers")
@@ -4353,10 +4389,6 @@ impl Engine {
                     && variable_ability_gain(activated).is_none(),
                 "paidAbilityDevelopmentPreviews",
             )?;
-            guard(
-                activated.rotate_ability_cost.is_some(),
-                "abilityPaymentPreview",
-            )?;
         }
         Ok(())
     }
@@ -4813,6 +4845,12 @@ impl Engine {
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("developmentChoices".to_owned(), Value::Array(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(payment) = self.ability_payment_preview(actor, card, &[])?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("abilityPayment".to_owned(), payment);
         }
         if !self.context.offers_only
             && let Some(quotes) = self.weapon_suppression_previews(actor, card, 0.0, None)?

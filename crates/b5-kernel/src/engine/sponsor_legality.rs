@@ -1508,11 +1508,12 @@ impl Engine {
     }
 
     // ts: Engine.legalIsaEnhancementHosts
-    /// Whether any ISA-sharing host in play could take this faction enhancement.
-    fn any_isa_enhancement_host(&self, source: &CardInstance) -> EngineResult<bool> {
+    /// The ISA-sharing hosts in play that could take this faction enhancement.
+    pub(super) fn legal_isa_enhancement_hosts(&self, source: &CardInstance) -> EngineResult<Vec<&CardInstance>> {
+        let mut hosts = Vec::new();
         let behavior = self.behavior(source)?;
         let Some(effect) = behavior.as_ref().and_then(|b| b.enhancement.as_ref()) else {
-            return Ok(false);
+            return Ok(hosts);
         };
         let definition = self.def(source)?;
         if !definition
@@ -1530,14 +1531,14 @@ impl Engine {
                 .is_some_and(|race| !race.is_empty() && race != "Neutral")
             || !self.state.isa.exists
         {
-            return Ok(false);
+            return Ok(hosts);
         }
         if !self
             .legal_faction_enhancement_targets(source, true)?
             .iter()
             .any(|seat| self.state.isa.members.contains(seat))
         {
-            return Ok(false);
+            return Ok(hosts);
         }
         for host in self.state.instances.values() {
             if !self.in_play(host)
@@ -1563,10 +1564,10 @@ impl Engine {
                 }
             }
             if !copy {
-                return Ok(true);
+                hosts.push(host);
             }
         }
-        Ok(false)
+        Ok(hosts)
     }
 
     // ts: Engine.sponsorshipConspiracy
@@ -2124,7 +2125,7 @@ impl Engine {
             && self
                 .legal_faction_enhancement_targets(card, false)?
                 .is_empty()
-            && !self.any_isa_enhancement_host(card)?
+            && self.legal_isa_enhancement_hosts(card)?.is_empty()
         {
             return Ok(false);
         }
