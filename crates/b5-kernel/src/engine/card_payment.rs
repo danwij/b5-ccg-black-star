@@ -189,6 +189,7 @@ impl Engine {
                 let Some((actor, cost, (ordinary, temporary))) = payment.filter(|(_, cost, _)| *cost > 0.0) else {
                     return Ok(());
                 };
+                let cost = super::helpers::safe_integer(cost, "a tactical rotation cost")?;
                 let seat = super::helpers::faction(&engine.state, actor)?;
                 let record = json!({
                     "kind": "effectTextApplication", "seatId": actor, "amount": cost,
@@ -198,7 +199,7 @@ impl Engine {
                 });
                 engine.record_benefit(record)?;
                 if let Some(play) = engine.state.event_plays.iter_mut().find(|play| Some(&play.id) == play_id.as_ref()) {
-                    play.influence_paid += super::helpers::safe_integer(cost, "a tactical rotation cost")?;
+                    play.influence_paid += cost;
                 }
                 Ok(())
             })?;

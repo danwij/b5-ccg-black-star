@@ -8082,6 +8082,10 @@ impl Engine {
             );
         }
         record.extend(partial);
+        // A card rotated without a sequence: TypeScript's undefined, which the record leaves out.
+        if record.get("effectSequence").is_some_and(Value::is_null) {
+            record.shift_remove("effectSequence");
+        }
         let record: OperationRecord = literal(Value::Object(record))?;
         self.state.operations.push(record);
         Ok(())
