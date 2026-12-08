@@ -249,15 +249,40 @@ impl Engine {
         } else {
             0.0
         };
-        guard(
-            source.is_some_and(|source| {
-                source
-                    .copied_application
-                    .as_ref()
-                    .is_some_and(|copy| copy.generation == source.entry_generation)
-            }),
-            "sponsorActionTargets: a copied event",
-        )?;
+        // A copied event pays its application from the copy, and only the premium and the entry
+        // fees from the seat.
+        if let Some(source) = source
+            && let Some(copy) = source.copied_application.as_ref()
+                .filter(|copy| copy.generation == source.entry_generation)
+        {
+            let event_entry = self.card_entry_application(actor, source, None)?;
+            let target_entry = if action == SponsorOrPromote::Sponsor {
+                self.card_entry_application(actor, card, card.sponsorship_host_id.as_deref())?
+            } else {
+                0.0
+            };
+            let application = js::max(0.0, event_cost - event_entry) + js::max(0.0, entry_cost - target_entry);
+            if application > copy.remaining.unwrap_or(copy.amount) as f64 {
+                return Ok(false);
+            }
+            let premium = if copy.premium_paid.unwrap_or(false) {
+                0.0
+            } else if copy.kind == crate::model::CoincidenceOrPremonition::Coincidence {
+                (copy.amount + 3) as f64
+            } else {
+                0.0
+            };
+            if copy.funding.as_ref().is_some_and(|funding| premium > funding.remaining.0) {
+                return Ok(false);
+            }
+            let actual_premium = if copy.funding.is_some() { 0.0 } else { premium };
+            let hooks = self.final_payment_hooks();
+            let reserved = self.context.payment_reservations.as_ref()
+                .and_then(|reservations| reservations.get(actor)).copied().unwrap_or(0.0);
+            let capacity = self.payment_capacity(seat, &hooks, self.context.character_payment_context.as_ref(), false)?
+                - reserved;
+            return Ok(capacity >= actual_premium + event_entry + target_entry);
+        }
         let mut ordinary_seat = seat.clone();
         ordinary_seat.reaction_budget_quote = None;
         let ordinary = self.payment_spendable(&ordinary_seat)?;

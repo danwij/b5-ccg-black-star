@@ -1317,7 +1317,10 @@ impl Engine {
     fn pump_board_reconciles(&mut self) -> EngineResult<()> {
         self.reconcile_fleet_attack_marks()?;
         self.reconcile_mark_bound_characters()?;
-        for source in self.state.instances.values() {
+        // ts: Engine.reconcileSpecialistDemotions; each card is tested when the loop reaches it.
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let Some(source) = self.state.instances.get(&id) else { continue };
             if source.zone == ZoneName::InnerCircle
                 && faction(&self.state, &source.controller_seat)?
                     .ambassador_instance_id
@@ -1331,7 +1334,7 @@ impl Engine {
                 })
                 && faction(&self.state, &source.controller_seat)?.unrest > 1
             {
-                return unsupported("reconcileSpecialistDemotions");
+                self.move_zone(&id, ZoneName::Support)?;
             }
         }
         self.observe_marked_card_plays()

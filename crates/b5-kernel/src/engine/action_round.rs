@@ -252,7 +252,9 @@ impl Engine {
         self.state.pass_marks = Vec::new();
         self.state.cursor = 0;
         if self.state.skip_action_round_until_turn == Some(turn) {
-            return unsupported("completeVerdictReveal: Impasse skips the Action round");
+            self.state.skip_action_round_until_turn = None;
+            self.log("public", "The Action round is skipped (Impasse).", None)?;
+            return self.end_action();
         }
         self.prompt_action_start_payments()
     }

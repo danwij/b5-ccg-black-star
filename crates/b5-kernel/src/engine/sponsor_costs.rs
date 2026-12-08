@@ -5,7 +5,7 @@
 use super::{
     Engine,
     blanking::in_zone,
-    error::{EngineError, EngineResult},
+    error::EngineResult,
     helpers::{active_factions, controlled, faction},
     sponsor_sources::is_zathras_character,
 };
@@ -240,7 +240,9 @@ impl Engine {
             && source.suppressed_until_turn.is_none()
         {
             // TypeScript reads a detached copy with `suppressed: false`.
-            return Err(EngineError::Unsupported("locationCostTextActive"));
+            let mut copy = source.clone();
+            copy.suppressed = false;
+            return Ok(!self.reader().card_text_blanked(&copy)?);
         }
         Ok(!self.reader().card_text_blanked(source)?)
     }

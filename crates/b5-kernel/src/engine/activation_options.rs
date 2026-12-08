@@ -3736,13 +3736,11 @@ impl Engine {
             ActivatedBehaviorTarget::CharacterOrFleet => {
                 primary == CardType::Character || primary == CardType::Fleet
             }
-            ActivatedBehaviorTarget::Enhancement => {
-                guard(
-                    target.converted_card_type.is_some(),
-                    "activatedTargetLegal: a converted enhancement target",
-                )?;
-                primary == CardType::Enhancement
-            }
+            // `(target.convertedCardType ?? type) === "enhancement"`
+            ActivatedBehaviorTarget::Enhancement => target.converted_card_type.map_or(
+                primary == CardType::Enhancement,
+                |kind| kind == EnhancementOrContingencyOrAftermath::Enhancement,
+            ),
             ActivatedBehaviorTarget::Group => primary == CardType::Group,
             ActivatedBehaviorTarget::Location => primary == CardType::Location,
             ActivatedBehaviorTarget::FleetOrLocation => {
