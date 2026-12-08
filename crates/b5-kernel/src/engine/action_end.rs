@@ -455,17 +455,39 @@ impl Engine {
             hand_sizes.insert(seat, count)?;
         }
         self.state.draw_round_start = Some(DrawRoundStart { turn, hand_sizes });
-        for source in self.continuity_sources(ContinuityCardPolicy::Maintain, false)? {
-            guard(
-                self.def(source)?.primary_type == crate::model::CardType::Agenda,
-                "mobilizationPeaceRound",
-            )?;
-        }
+        self.mobilization_peace_round()?;
         self.state.phase = PhaseName::Draw;
         if self.open_draw_responses()? {
             return Ok(());
         }
         self.search_reaction_finish_draw_start()
+    }
+
+    // ts: Engine.mobilizationPeaceRound
+    fn mobilization_peace_round(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let mut sources = Vec::new();
+        for source in self.continuity_sources(ContinuityCardPolicy::Maintain, false)? {
+            if self.def(source)?.primary_type == crate::model::CardType::Agenda
+                && source.effect_counters.as_ref().and_then(|counters| counters.get("peaceRound").copied()) != Some(turn)
+            {
+                sources.push(source.id.clone());
+            }
+        }
+        let peace = !self.state.conflicts.iter().any(|conflict| {
+            conflict.status == crate::model::ConflictStateStatus::Resolved
+                && conflict.r#type == "military"
+                && conflict.resolved_turn.or(conflict.declared_turn).unwrap_or(turn) == turn
+        });
+        for id in sources {
+            let counters = self.instance_mut(&id)?.effect_counters.get_or_insert_default();
+            counters.insert("peaceRound".to_owned(), turn)?;
+            if peace {
+                let rounds = counters.get("peace").copied().unwrap_or(0) + 1;
+                counters.insert("peace".to_owned(), rounds)?;
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.applyTableDrawLosses
