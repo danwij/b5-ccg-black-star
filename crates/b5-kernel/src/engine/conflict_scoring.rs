@@ -271,15 +271,6 @@ impl Engine {
     // ts: Engine.beginResolution, from the resolution order on
     /// Queue the initiated conflicts in resolution order and resolve the first.
     pub(crate) fn queue_conflicts(&mut self) -> EngineResult<()> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .conflict_order_effects
-                .iter()
-                .flatten()
-                .any(|effect| effect.turn == turn),
-            "conflictResolutionOrder: an ordering effect",
-        )?;
         for conflict in &self.state.conflicts {
             guard(
                 conflict.status == ConflictStateStatus::Initiated
@@ -307,17 +298,8 @@ impl Engine {
         self.resolve_next_conflict()
     }
 
-    // ts: conflictResolutionOrder (conflict-order.ts), without an ordering effect
+    // ts: conflictResolutionOrder (conflict-order.ts)
     pub(super) fn resolution_order(&self) -> EngineResult<Vec<String>> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .conflict_order_effects
-                .iter()
-                .flatten()
-                .any(|effect| effect.turn == turn),
-            "conflictResolutionOrder: an ordering effect",
-        )?;
         let initiative = self.turn_order();
         let mut ordinary: Vec<&ConflictState> = self
             .state
@@ -342,10 +324,32 @@ impl Engine {
             }
         };
         ordinary.sort_by_key(|conflict| group(conflict));
-        Ok(ordinary
-            .into_iter()
-            .map(|conflict| conflict.id.clone())
-            .collect())
+        // The latest ordering effect of this turn places its movable conflicts first, in its
+        // sequence; R2 Secret Strike: later declarations follow the whole designated sequence.
+        let turn = self.state.turn;
+        let effect = self
+            .state
+            .conflict_order_effects
+            .iter()
+            .flatten()
+            .rev()
+            .find(|effect| effect.turn == turn);
+        let mut ids: Vec<String> = ordinary.iter().map(|conflict| conflict.id.clone()).collect();
+        if let Some(effect) = effect {
+            let movable: Vec<String> =
+                ordinary.iter().filter(|c| group(c) == 1).map(|c| c.id.clone()).collect();
+            let mut selected: Vec<String> = Vec::new();
+            for id in &effect.conflict_ids {
+                if movable.contains(id) && !selected.contains(id) {
+                    selected.push(id.clone());
+                }
+            }
+            let first = ordinary.iter().filter(|c| group(c) == 0).map(|c| c.id.clone());
+            let rest = movable.iter().filter(|id| !selected.contains(id)).cloned();
+            let last = ordinary.iter().filter(|c| group(c) == 2).map(|c| c.id.clone());
+            ids = first.chain(selected.clone()).chain(rest).chain(last).collect();
+        }
+        Ok(ids)
     }
 
     // ts: Engine.resolveNextConflict

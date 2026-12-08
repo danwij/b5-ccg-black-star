@@ -1362,10 +1362,10 @@ impl Engine {
         if self.draws_forbidden(actor)? {
             return Ok(false);
         }
-        // `markConflictIrreversible` marks the conflict whose rewards are applying, if any.
-        if let Some(id) = self.context.conflict_reward_context_id.clone() {
-            guard(self.conflict(&id)?.behavior_id != "conflict.removed-from-power",
-                  "drawOne: inside a conflict reward")?;
+        // ts: Engine.markConflictIrreversible, the conflict whose rewards are applying, if any.
+        if let Some(id) = self.context.conflict_reward_context_id.clone()
+            && self.context.aftermath_play_context_id.is_none()
+        {
             self.mark_conflict_irreversible(&id, "A printed conflict effect drew private information (REV03).");
         }
         let next = deck

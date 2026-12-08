@@ -1109,8 +1109,17 @@ impl Engine {
         if event.casualty_treatment.is_some() && self.prepare_casualty(actor, card_id, target_id)? {
             return Ok(None);
         }
+        if set(event.reorder_conflicts) {
+            match self.instance(card_id)?.event_conflict_order.clone() {
+                None => {
+                    let original = self.reorderable_conflicts();
+                    self.prompt_conflict_order(actor, card_id, Vec::new(), original)?;
+                    return Ok(None);
+                }
+                Some(order) => self.validate_conflict_order(&order)?,
+            }
+        }
         let card = self.instance(card_id)?;
-        guard(set(event.reorder_conflicts), "promptConflictOrder")?;
         if let Some(trait_name) = event.rotation_inspection_trait.as_deref() {
             guard(
                 trait_name != "Seeress"
@@ -3336,6 +3345,101 @@ impl Engine {
         }
         self.instance_mut(id)?.event_conflict_destination = Some(destination.to_owned());
         self.finish_play(actor, id, Some(conflict_id))
+    }
+
+    // ts: reorderableConflicts (conflict-order.ts)
+    pub(crate) fn reorderable_conflicts(&self) -> Vec<String> {
+        self.state
+            .conflicts
+            .iter()
+            .filter(|c| {
+                c.status == ConflictStateStatus::Initiated
+                    && !c.resolve_first
+                    && c.resolve_last != Some(true)
+            })
+            .map(|c| c.id.clone())
+            .collect()
+    }
+
+    // ts: validateConflictOrder (conflict-order.ts)
+    pub(crate) fn validate_conflict_order(&self, ids: &[String]) -> EngineResult<()> {
+        let expected = self.reorderable_conflicts();
+        let mut seen: Vec<&String> = Vec::new();
+        for id in ids {
+            if seen.contains(&id) || !expected.contains(id) {
+                return Err(EngineError::Rejected("Choose every movable conflict exactly once.".to_owned()));
+            }
+            seen.push(id);
+        }
+        if ids.len() != expected.len() {
+            return Err(EngineError::Rejected("Choose every movable conflict exactly once.".to_owned()));
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptConflictOrder
+    fn prompt_conflict_order(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        chosen: Vec<String>,
+        original: Vec<String>,
+    ) -> EngineResult<()> {
+        let remaining: Vec<&String> = original.iter().filter(|id| !chosen.contains(id)).collect();
+        if remaining.is_empty() {
+            self.instance_mut(source_id)?.event_conflict_order = Some(chosen);
+            return self.finish_play(actor, source_id, None);
+        }
+        let mut options = Vec::new();
+        for id in remaining {
+            let conflict = self.conflict(id)?;
+            options.push(json!({"id": id, "label": format!("{} ({id})", conflict.r#type)}));
+        }
+        let generation = self.instance(source_id)?.entry_generation;
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": format!("Choose conflict {} in the resolution sequence.", chosen.len() + 1),
+            "publicPrompt": format!("{} is ordering conflicts.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(json!({
+            "flow": "event-conflict-order", "sourceId": source_id, "generation": generation,
+            "originalIds": original, "chosenIds": chosen,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, flow "event-conflict-order"
+    pub(crate) fn finish_event_conflict_order(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let source = self.must_control_hand(actor, &source_id)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || !self
+                .behavior(source)?
+                .is_some_and(|b| b.event.as_ref().is_some_and(|e| e.reorder_conflicts == Some(true)))
+        {
+            return Err(EngineError::Rejected("That ordering event changed.".to_owned()));
+        }
+        let read = |key: &str| -> Vec<String> {
+            pending
+                .resume
+                .get(key)
+                .and_then(Value::as_array)
+                .map(|ids| ids.iter().filter_map(|id| id.as_str().map(str::to_owned)).collect())
+                .unwrap_or_default()
+        };
+        let (original, mut chosen) = (read("originalIds"), read("chosenIds"));
+        self.validate_conflict_order(&original)?;
+        if !original.iter().any(|id| id == option) || chosen.iter().any(|id| id == option) {
+            return Err(EngineError::Rejected("Choose an unassigned conflict.".to_owned()));
+        }
+        chosen.push(option.to_owned());
+        self.prompt_conflict_order(actor, &source_id, chosen, original)
     }
 
     // ts: Engine.finishPlay
