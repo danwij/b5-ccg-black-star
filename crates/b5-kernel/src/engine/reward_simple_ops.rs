@@ -2,9 +2,11 @@
 
 use super::{
     Engine,
+    entry::EntryMethod,
     control_transfer::ControlTransfer,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, safe_integer},
+    sponsor_costs::tension_key,
     stat_reads::led_fleet_ids,
 };
 use crate::model::{AbilityName, CardType, ConflictState, ConflictStateStatus, Isa, ZoneName};
@@ -73,6 +75,11 @@ impl Engine {
             "captureTargetFleetIfMarginExceedsMilitary" => {
                 self.capture_target_fleet_if_margin_exceeds(actor, source_id)?
             }
+            "endCivilWar" => {
+                let race = faction(&self.state, actor)?.race.clone();
+                self.end_civil_war(actor, source_id, &race)?
+            }
+            "denshaWin" => self.resolve_densha_win(actor)?,
             _ => return Ok(false),
         }
         Ok(true)
@@ -322,5 +329,86 @@ impl Engine {
         }
         let seat = self.name(actor);
         self.log("public", &format!("{seat} gains control of {name}."), None)
+    }
+
+    // ts: Engine.endCivilWar
+    fn end_civil_war(&mut self, actor: &str, source_id: &str, race: &str) -> EngineResult<()> {
+        if self.state.relations.iter().any(|relation| relation.kind == "war") {
+            self.state.war_observed_turn = Some(self.state.turn);
+        }
+        let members: Vec<(String, String)> = active_factions(&self.state)
+            .filter(|seat| seat.race == race)
+            .map(|seat| (seat.seat_id.clone(), seat.faction_id.clone()))
+            .collect();
+        self.state.relations.retain(|relation| {
+            !(relation.kind == "war"
+                && relation.parties.iter().all(|id| members.iter().any(|(seat, _)| seat == id)))
+        });
+        // R1 Civil War: keep agreements so their pre-war/during-war suppression can reverse later.
+        for (seat, _) in &members {
+            let unrest = faction(&self.state, seat)?.unrest;
+            self.set_unrest(seat, (unrest - 1) as f64, source_id, actor)?;
+        }
+        if !members.is_empty() {
+            let mut others: Vec<String> = Vec::new();
+            for seat in active_factions(&self.state).filter(|seat| seat.race != race) {
+                let other = self.political_race(seat);
+                if !others.contains(&other) {
+                    others.push(other);
+                }
+            }
+            for other in others {
+                for outbound in [true, false] {
+                    let key = if outbound { tension_key(race, &other) } else { tension_key(&other, race) };
+                    let mut sum = 0_i64;
+                    for (_, faction_id) in &members {
+                        let own = if outbound { tension_key(faction_id, &other) } else { tension_key(&other, faction_id) };
+                        let tensions = &self.state.tensions;
+                        sum += tensions.get(&own).or_else(|| tensions.get(&key)).copied().unwrap_or(2);
+                    }
+                    let average = (sum as f64 / members.len() as f64).ceil();
+                    self.set_tension(&key, average, None)?;
+                }
+            }
+        }
+        self.state.civil_war_races.retain(|entry| entry != race);
+        self.log("public", &format!("{race} civil war ends."), None)
+    }
+
+    // ts: Engine.resolveDenshaWin
+    fn resolve_densha_win(&mut self, actor: &str) -> EngineResult<()> {
+        let Some(conflict) = self.resolving_or_resolved()? else {
+            return rejected("There is no resolving conflict.");
+        };
+        let revealed_id = conflict.revealed_card_id.clone().filter(|id| !id.is_empty());
+        let needle = "ranger one";
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let card = self.instance(&id)?;
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                continue;
+            }
+            for t in self.effective_bold_traits(card)? {
+                let card = self.instance(&id)?;
+                if t.to_lowercase().contains(needle) && !card.suppressed_bold_traits.contains(&t) {
+                    self.instance_mut(&id)?.suppressed_bold_traits.push(t);
+                    let name = self.def(self.instance(&id)?)?.name.clone();
+                    self.log("public", &format!("{name} loses Ranger One text."), None)?;
+                }
+            }
+        }
+        let Some(revealed_id) = revealed_id else {
+            return Ok(());
+        };
+        let Some(revealed) = self.state.instances.get(&revealed_id) else {
+            return Ok(());
+        };
+        if revealed.zone == ZoneName::Hand && self.zone_seat(revealed) == actor {
+            self.enter_play_by(&revealed_id, ZoneName::Support, actor, actor, EntryMethod::PutIntoPlay)?;
+            let seat = self.name(actor);
+            let name = self.def(self.instance(&revealed_id)?)?.name.clone();
+            self.log("public", &format!("{seat} plays {name} for free."), None)?;
+        }
+        Ok(())
     }
 }
