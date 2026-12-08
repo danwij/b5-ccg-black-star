@@ -14,7 +14,8 @@ use crate::model::{
     ConflictStateIsaOverridePayment, JsNumber,
     MarkName,
     ConflictStateInitiationOperations, ConflictStateInitiationOperationsMark, SeatIdAmount,
-    CardInstance, ConflictBehaviorAutomaticOppositionFrom, ConflictBehaviorConference,
+    Amount, IdGeneration,
+    CardInstance, CardType, ConflictBehaviorAutomaticOppositionFrom, ConflictBehaviorConference,
     ConflictBehaviorConflictControl, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
     PhaseName, TurnRuleKind, ZoneName,
 };
@@ -906,9 +907,58 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.markRotated
+    fn mark_rotated(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.instance(id)?;
+        if card.rotated {
+            return Ok(());
+        }
+        let definition = self.def(card)?;
+        let primary_character = definition.primary_type == CardType::Character;
+        let character = match card.converted_card_type {
+            Some(converted) => serde_json::to_value(converted).is_ok_and(|value| value == "character"),
+            None => primary_character,
+        };
+        let mage = primary_character && self.has_character_trait(Some(card), &definition, "Techno-mage")?;
+        let controller = card.controller_seat.clone();
+        let sequence = self.state.next_serial;
+        self.state.next_serial += 1;
+        let turn = self.state.turn;
+        let card = self.instance_mut(id)?;
+        card.rotated = true;
+        card.rotation_sequence = Some(sequence);
+        let generation = card.entry_generation;
+        if character {
+            let rotation = literal(json!({"id": id, "generation": generation, "turn": turn, "sequence": sequence}))?;
+            let rotations = self.state.native_character_rotations.get_or_insert_default();
+            rotations.retain(|rotation| rotation.turn >= turn - 1);
+            rotations.push(rotation);
+        }
+        if mage {
+            let mut sources = Vec::new();
+            for source in controlled(&self.state.instances, &controller) {
+                if self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.character.as_ref().is_some_and(|c| c.ready_mage_after_action == Some(true))
+                    })
+                    && source.effect_counters.as_ref().and_then(|counters| counters.get("mageReady").copied()) != Some(turn)
+                {
+                    sources.push(json!({"id": source.id, "generation": source.entry_generation}));
+                }
+            }
+            if !sources.is_empty() {
+                let offer = literal(json!({"targetId": id, "generation": generation, "rotation": sequence,
+                    "turn": turn, "sources": sources}))?;
+                self.state.mage_ready_offers.get_or_insert_default().push(offer);
+            }
+        }
+        self.queue_draw_rotation_offers(id, primary_character, sequence)?;
+        self.apply_doom_rotation_damage(id)
+    }
+
     // ts: Engine.applyInitiationSupport
-    /// Treaty opposition, initiation text, plague species, late raids, the virus, arrogance,
-    /// Death of Kosh, Force Majeure and taking sides are not translated.
+    /// Coup costs and taking sides are not translated.
     pub(super) fn apply_initiation_support(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let behavior = crate::engine::content::get_behavior(Some(&conflict.behavior_id))?;
@@ -920,35 +970,63 @@ impl Engine {
         let blanked = conflict.declaration_blanked_at_reveal == Some(true);
         let war = conflict.war;
         if spec.is_some_and(|s| s.conflict_control == Some(ConflictBehaviorConflictControl::Treaty))
-            && conflict.target_faction_seat.is_some()
+            && let Some(target) = conflict.target_faction_seat.clone()
+            && conflict.treaty_opposition_applied != Some(true)
         {
-            return unsupported("applyInitiationSupport: treaty opposition");
+            let tension = self.tension_toward_seat(&initiator, &target)?
+                + self.tension_toward_seat(&target, &initiator)?;
+            let conflict = self.conflict_mut(id)?;
+            conflict.automatic_opposition =
+                safe_integer(conflict.automatic_opposition as f64 + tension, "automaticOpposition")?;
+            conflict.treaty_opposition_applied = Some(true);
         }
         self.agenda_round_apply_initiation(id)?;
-        if spec
-            .is_some_and(|s| s.council_policy == Some(crate::model::EffectOpObject70Kind::Plague))
+        if spec.is_some_and(|s| s.council_policy == Some(crate::model::EffectOpObject70Kind::Plague))
+            && let Some(species) = self.conflict(id)?.council_species.clone().filter(|species| !species.is_empty())
+            && self.conflict(id)?.council_species_entries.is_none()
         {
-            return unsupported("applyInitiationSupport: plague species");
-        }
-        if let Some(spec) = spec {
-            let raid = spec.late_conflict_kind
-                == Some(crate::model::ConflictBehaviorLateConflictKind::Raid);
-            if raid && conflict_type == "military" && !blanked {
-                return unsupported("applyInitiationSupport: a late raid");
+            let mut entries = Vec::new();
+            for card in self.state.instances.values() {
+                if self.in_play(card) && self.is_species_member(card, &species)? {
+                    entries.push(IdGeneration { id: card.id.clone(), generation: card.entry_generation });
+                }
             }
+            self.conflict_mut(id)?.council_species_entries = Some(entries);
+        }
+        let source_exists = self.state.instances.contains_key(&card_id);
+        if source_exists
+            && spec.is_some_and(|s| s.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Raid))
+            && conflict_type == "military"
+            && self.conflict(id)?.late_conflict_initiation_done != Some(true)
+            && !blanked
+        {
+            self.conflict_mut(id)?.late_conflict_initiation_done = Some(true);
+            let before = self.state.babylon5_influence;
+            let op = literal(json!({"op": "loseBabylonInfluence", "amount": 1}))?;
+            self.apply_ops(&initiator, &card_id, &[op], &[])?;
+            let amount = self.state.babylon5_influence - before;
+            self.conflict_mut(id)?
+                .initiation_operations
+                .get_or_insert_with(Vec::new)
+                .push(ConflictStateInitiationOperations::Babylon(Amount { amount }));
         }
         if let Some(source) = self.state.instances.get(&card_id)
             && source.search_magic_support.as_ref().is_some_and(|magic| {
                 magic.turn == self.state.turn && magic.generation == source.entry_generation
             })
         {
-            return unsupported("applyInitiationSupport: search magic");
+            self.conflict_mut(id)?.search_magic_support = Some(JsNumber(10.0));
+            self.instance_mut(&card_id)?.search_magic_support = None;
         }
         if let Some(spec) = spec {
-            if spec.condition_conflict
-                == Some(crate::model::ConflictBehaviorConditionConflict::Virus)
+            if spec.condition_conflict == Some(crate::model::ConflictBehaviorConditionConflict::Virus)
+                && self.shadow_marks_in_play()? < 7.0
             {
-                return unsupported("applyInitiationSupport: the virus");
+                self.conflict_mut(id)?.status = ConflictStateStatus::Canceled;
+                if source_exists {
+                    self.move_zone(&card_id, ZoneName::Discard)?;
+                }
+                return Ok(());
             }
             if let Some(cost) = spec
                 .initiation_cost
@@ -963,7 +1041,17 @@ impl Engine {
             if spec.cosmic_outcome == Some(crate::model::ConflictBehaviorCosmicOutcome::Arrogant)
                 && self.conflict(id)?.cosmic_ambassadors.is_none()
             {
-                return unsupported("applyInitiationSupport: arrogant ambassadors");
+                self.conflict_mut(id)?.cosmic_ambassadors = Some(Vec::new());
+                for seat in self.active_isa_members() {
+                    let Some(ambassador) = self.ambassador_card(faction(&self.state, &seat)?) else { continue };
+                    if !self.in_play(ambassador) {
+                        continue;
+                    }
+                    let entry = IdGeneration { id: ambassador.id.clone(), generation: ambassador.entry_generation };
+                    let ambassador_id = entry.id.clone();
+                    self.conflict_mut(id)?.cosmic_ambassadors.get_or_insert_with(Vec::new).push(entry);
+                    self.mark_rotated(&ambassador_id)?;
+                }
             }
         }
         if self.conflict(id)?.seasons_sources.is_none() {
@@ -988,22 +1076,32 @@ impl Engine {
             self.conflict_mut(id)?.seasons_sources = Some(seasons);
         }
         if !blanked
-            && spec.is_some_and(|s| s.death_of_kosh == Some(true))
             && self.conflict(id)?.targeted_initiation_done != Some(true)
+            && spec.is_some_and(|s| s.death_of_kosh == Some(true))
         {
-            return unsupported("applyInitiationSupport: Death of Kosh");
+            self.conflict_mut(id)?.targeted_initiation_done = Some(true);
+            let amount = self.faction_mark_total(faction(&self.state, &initiator)?, MarkName::Vorlon)?;
+            if source_exists && crate::model::js::truthy_number(amount) && !self.purge_mark_blocked(MarkName::Vorlon)? {
+                let op = literal(json!({"op": "purgeFactionMark", "mark": "vorlon", "amount": amount, "upTo": true}))?;
+                self.apply_ops(&initiator, &card_id, &[op], &[])?;
+            }
         }
         if war {
+            let mut majeure = Vec::new();
             for source in controlled(&self.state.instances, &initiator) {
                 if source.zone == ZoneName::Agenda
                     && self.behavior(source)?.is_some_and(|b| {
-                        b.agenda
-                            .as_ref()
-                            .is_some_and(|a| a.force_majeure == Some(true))
+                        b.agenda.as_ref().is_some_and(|a| a.force_majeure == Some(true))
                     })
                 {
-                    return unsupported("applyInitiationSupport: Force Majeure");
+                    majeure.push((source.id.clone(), source.entry_generation));
                 }
+            }
+            for (source_id, generation) in majeure {
+                self.instance_mut(&source_id)?
+                    .effect_counters
+                    .get_or_insert_default()
+                    .insert(format!("force:{id}"), generation)?;
             }
         }
         if initiated
