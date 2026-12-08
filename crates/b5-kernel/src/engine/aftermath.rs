@@ -17,14 +17,6 @@ use crate::model::{
 use serde_json::{Map, Value, json};
 use std::borrow::Cow;
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
 // ts: Engine.aftermathConflictContext
 /// The conflict as an aftermath sees it: a recorded outcome margin makes it won by that much.
 pub(super) fn aftermath_conflict_context(conflict: &ConflictState) -> EngineResult<Cow<'_, ConflictState>> {
