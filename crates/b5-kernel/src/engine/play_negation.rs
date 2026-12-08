@@ -408,7 +408,15 @@ impl Engine {
             {
                 push("premonition");
             }
-            match spec.and_then(|b| b.character.as_ref()?.event_negation) {
+            let event_window = frame.kind == CardPlayWindowKind::Event;
+            if !event_window
+                && self.continuity_kind(source)? == Some(ContinuityCardPolicy::Observers)
+                && source.enhanced_faction_seat.as_ref().is_some_and(|seat| frame.faction_targets.contains(seat))
+                && !frame.used_names.contains(&format!("observers|{}|{}", source.id, source.entry_generation))
+            {
+                push("observers");
+            }
+            match spec.and_then(|b| b.character.as_ref()?.event_negation).filter(|_| event_window) {
                 Some(CharacterBehaviorEventNegation::Jadoc) if ready => push("jadoc"),
                 Some(CharacterBehaviorEventNegation::Sharrukin) if ready => push("sharrukin"),
                 Some(CharacterBehaviorEventNegation::Sharrukin) => {
@@ -450,17 +458,20 @@ impl Engine {
                 push("protected");
             }
             guard(
-                contingency.and_then(|c| c.continuity_policy) == Some(ContinuityCardPolicy::Zog),
+                event_window && contingency.and_then(|c| c.continuity_policy) == Some(ContinuityCardPolicy::Zog),
                 "playNegationOffers: zog",
             )?;
-            // Rumors answers only an aftermath.
-            if contingency.and_then(|c| c.card_play_negation)
-                == Some(ContingencyBehaviorCardPlayNegation::Masters)
-                && faction(&self.state, actor)?.ambassador_instance_id.as_deref()
-                    == Some(host.id.as_str())
-                && frame.requires_elder
-            {
-                push("masters");
+            let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref()
+                == Some(host.id.as_str());
+            match contingency.and_then(|c| c.card_play_negation) {
+                Some(ContingencyBehaviorCardPlayNegation::Masters)
+                    if ambassador && event_window && frame.requires_elder => push("masters"),
+                Some(ContingencyBehaviorCardPlayNegation::Rumors)
+                    if ambassador && !event_window && frame.faction_targets.iter().any(|seat| seat == actor) =>
+                {
+                    push("rumors");
+                }
+                _ => {}
             }
         }
         Ok(offers)
@@ -577,11 +588,6 @@ impl Engine {
             }
             return self.prompt_card_play_negation();
         }
-        // The Rumors and Observers offers of an aftermath window are not translated.
-        guard(
-            frame.kind != CardPlayWindowKind::Event,
-            "finishCardPlayNegation: an aftermath window",
-        )?;
         let quoted = pending
             .resume
             .get("offers")
@@ -603,6 +609,21 @@ impl Engine {
         let source = offer.source_id.as_str();
         match offer.kind {
             "premonition" => self.negate_with_premonition(actor, source),
+            "observers" => Err(EngineError::Unsupported("continuityObserverPay")),
+            "rumors" => {
+                self.reveal_negation_source(actor, source)?;
+                let name = self.def(self.instance(source)?)?.name.clone();
+                let summary = format!("{} reveals {name}.", self.name(actor));
+                self.log("public", &summary, None)?;
+                let declared = self.def(self.instance(&frame.source_id)?)?.name.clone();
+                let turn = JsNumber(self.state.turn as f64);
+                self.state.aftermath_negation_bans.get_or_insert_default().push(crate::model::AftermathNegationBans {
+                    name: declared, seat: actor.to_owned(), turn,
+                });
+                self.remove_instance(source, ZoneName::Discard)?;
+                self.commit_declared_costs()?;
+                self.settle_negated_play()
+            }
             "protected" => {
                 self.reveal_negation_source(actor, source)?;
                 self.remove_instance(source, ZoneName::Discard)?;
@@ -770,10 +791,9 @@ impl Engine {
             .card_play_window
             .clone()
             .ok_or(EngineError::Invariant("no declared play"))?;
-        guard(
-            frame.kind != CardPlayWindowKind::Event,
-            "commitDeclaredCosts: an aftermath",
-        )?;
+        if frame.kind == CardPlayWindowKind::Aftermath {
+            return self.commit_declared_costs_native(&frame);
+        }
         let target = frame.targets.first().map(String::as_str);
         self.with_event_payment_source(&frame.actor, &frame.source_id, target, |engine| {
             engine.commit_declared_costs_native(&frame)
@@ -783,6 +803,12 @@ impl Engine {
     fn commit_declared_costs_native(&mut self, frame: &CardPlayWindow) -> EngineResult<()> {
         if frame.costs_paid == Some(true) {
             return Ok(());
+        }
+        if frame.kind == CardPlayWindowKind::Aftermath
+            && self.continuity_kind(self.instance(&frame.source_id)?)? == Some(ContinuityCardPolicy::Stops)
+            && !self.state.continuity_stops_played.iter().flatten().any(|seat| *seat == frame.actor)
+        {
+            self.state.continuity_stops_played.get_or_insert_default().push(frame.actor.clone());
         }
         let behavior = self.behavior(self.instance(&frame.source_id)?)?;
         let event = behavior.as_ref().and_then(|b| b.event.as_ref());
@@ -825,11 +851,16 @@ impl Engine {
             .card_play_window
             .clone()
             .ok_or(EngineError::Invariant("no declared play"))?;
-        guard(
-            frame.kind != CardPlayWindowKind::Event,
-            "settleNegatedPlay: an aftermath",
-        )?;
         let id = frame.source_id.as_str();
+        self.instance_mut(id)?.directed_event_plan = None;
+        if self.state.monitored_opening.as_ref().is_some_and(|opening| opening.source_id == id) {
+            self.state.monitored_opening = None;
+        }
+        if frame.kind == CardPlayWindowKind::Aftermath
+            && self.def(self.instance(id)?)?.identity_class == crate::model::IdentityClass::Unique
+        {
+            self.consume_unique(id)?;
+        }
         let source = self.instance_mut(id)?;
         source.directed_event_plan = None;
         source.entry_promotion_choice = None;
@@ -858,6 +889,10 @@ impl Engine {
         let name = self.def(self.instance(id)?)?.name.clone();
         self.log("public", &format!("{name} is negated."), None)?;
         self.state.card_play_window = None;
+        if frame.kind == CardPlayWindowKind::Aftermath {
+            self.state.aftermath_marks = Vec::new();
+            return self.advance_aftermath_round();
+        }
         guard(
             self.state
                 .round_sneak
@@ -1079,6 +1114,9 @@ impl Engine {
         if source.is_none_or(|card| card.entry_generation != frame.generation) {
             return rejected("That declared source changed.");
         }
+        if frame.entry == CardPlayWindowEntry::Aftermath {
+            return self.resume_declared_aftermath(&frame);
+        }
         guard(
             frame.entry != CardPlayWindowEntry::Event,
             "resumeDeclaredPlay: another entry",
@@ -1125,6 +1163,117 @@ impl Engine {
             generation: frame.generation,
         });
         let result = self.finish_play_with(actor, card_id, text(2), &choices);
+        self.context.negation_bypass = previous;
+        result
+    }
+
+    // ts: Engine.offerCardPlayNegation, for an aftermath
+    /// Whether the declared aftermath now waits for a response.
+    pub(crate) fn offer_aftermath_negation(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        args: Vec<Value>,
+        targets: &[String],
+        influence: f64,
+        rotation_ids: &[String],
+    ) -> EngineResult<bool> {
+        let card = self.instance(card_id)?;
+        let generation = card.entry_generation;
+        if self.context.negation_bypass.as_ref()
+            .is_some_and(|bypass| bypass.id == card_id && bypass.generation == generation)
+        {
+            return Ok(false);
+        }
+        if self.def(card)?.irrevocable.unwrap_or(false) || self.reader().card_irrevocable(card)? {
+            return Ok(false);
+        }
+        let mut references = JsRecord::new();
+        references.insert(card_id.to_owned(), generation)?;
+        for arg in &args {
+            self.collect_references(arg, &mut references)?;
+        }
+        let faction_targets = if targets.is_empty() {
+            vec![actor.to_owned()]
+        } else {
+            self.declared_play_targets(targets)
+        };
+        let mut rotations: Vec<IdGeneration> = Vec::new();
+        for id in rotation_ids {
+            if !rotations.iter().any(|entry| &entry.id == id) {
+                rotations.push(IdGeneration { id: id.clone(), generation: self.instance(id)?.entry_generation });
+            }
+        }
+        let frame = CardPlayWindow {
+            actor: actor.to_owned(),
+            source_id: card_id.to_owned(),
+            generation,
+            kind: CardPlayWindowKind::Aftermath,
+            entry: CardPlayWindowEntry::Aftermath,
+            args,
+            targets: targets.to_vec(),
+            faction_targets,
+            requires_shadow: false,
+            requires_elder: false,
+            marks: 0,
+            influence: whole(influence)?,
+            native_application_influence: None,
+            copied_rotation_application: None,
+            rotations,
+            declined: Vec::new(),
+            used_names: Vec::new(),
+            references,
+            mark_cost: None,
+            confirmed: None,
+            costs_paid: None,
+        };
+        if self.next_negation_responder(&frame)?.is_none() {
+            return Ok(false);
+        }
+        self.state.card_play_window = Some(frame);
+        let card = self.instance_mut(card_id)?;
+        card.public_declaration_key = Some(card.secret_key.clone());
+        let name = self.def(self.instance(card_id)?)?.name.clone();
+        let seat = self.name(actor);
+        self.log("public", &format!("{seat} declares {name}."), None)?;
+        self.prompt_card_play_negation()?;
+        Ok(true)
+    }
+
+    // ts: Engine.resumeDeclaredPlay, the aftermath entry
+    fn resume_declared_aftermath(&mut self, frame: &CardPlayWindow) -> EngineResult<()> {
+        let args = &frame.args;
+        let text = |index: usize| args.get(index).and_then(Value::as_str);
+        // [4], [5] and [6] (a chosen mark, a reduced and a raised ability) are not translated.
+        guard(
+            [4, 5, 6].iter().any(|index| args.get(*index).is_some_and(|value| !value.is_null())),
+            "resumeDeclaredPlay: an aftermath's chosen mark or ability",
+        )?;
+        let parsed = |index: usize| -> EngineResult<Option<Value>> {
+            Ok(args.get(index).filter(|value| !value.is_null()).cloned())
+        };
+        let targets: Vec<String> = match parsed(3)? {
+            Some(value) => serde_json::from_value(value)
+                .map_err(|error| EngineError::Unrepresentable(format!("declared aftermath targets: {error}")))?,
+            None => Vec::new(),
+        };
+        let development: Option<crate::model::AbilityName> = parsed(7)?.map(serde_json::from_value).transpose()
+            .map_err(|error| EngineError::Unrepresentable(format!("a declared development ability: {error}")))?;
+        let recovery: Option<Vec<IdGeneration>> = parsed(9)?.map(serde_json::from_value).transpose()
+            .map_err(|error| EngineError::Unrepresentable(format!("declared recovery entries: {error}")))?;
+        let choice: super::casualty_aftermath::CasualtyChoice = parsed(10)?.map(serde_json::from_value).transpose()
+            .map_err(|error| EngineError::Unrepresentable(format!("a declared settlement choice: {error}")))?
+            .unwrap_or_default();
+        let (Some(actor), Some(card_id), Some(conflict_id)) = (text(0), text(1), text(2)) else {
+            return Err(EngineError::Invariant("a declared aftermath without its card"));
+        };
+        let previous = self.context.negation_bypass.replace(IdGeneration {
+            id: frame.source_id.clone(),
+            generation: frame.generation,
+        });
+        let result = self.finish_aftermath_play_with_recovery(
+            actor, card_id, conflict_id, &targets, choice, recovery, text(8), development,
+        );
         self.context.negation_bypass = previous;
         result
     }

@@ -2062,6 +2062,9 @@ impl Engine {
         if flow == Some("condition-choice") && pending.resume.get("kind").and_then(Value::as_str) == Some("schism") {
             return self.answer_schism(actor, pending, option_ids);
         }
+        if flow == Some("condition-choice") && pending.resume.get("kind").and_then(Value::as_str) == Some("allegiance") {
+            return self.finish_condition_payment(actor, pending, option_ids);
+        }
         if flow == Some("inspection-rotation-costs") {
             return self.answer_portents_costs(actor, pending, option_ids);
         }
@@ -2701,6 +2704,9 @@ impl Engine {
         }
         if flow == Some("replacement-transfer") {
             return self.finish_replacement_transfer(actor, pending, option_ids);
+        }
+        if flow == Some("replacement-aftermaths") {
+            return self.finish_replacement_aftermaths(actor, pending, option_ids);
         }
         if flow == Some("conversion-initiation-rotation") {
             return self.finish_initiation_rotation(actor, pending, &option);

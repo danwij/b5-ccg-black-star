@@ -725,14 +725,8 @@ impl Engine {
             return Ok(true);
         }
         // ts: promptConditionPayment, promptFleetCopyReturn
-        if self.pending_flow() != Some("condition-choice")
-            && self
-                .state
-                .condition_payments
-                .as_ref()
-                .is_some_and(|q| !q.is_empty())
-        {
-            return unsupported("promptConditionPayment");
+        if self.prompt_condition_payment()? {
+            return Ok(true);
         }
         if self.state.fleet_copy_return.is_some() {
             if self.pending_flow() == Some("fleet-copy-return") {

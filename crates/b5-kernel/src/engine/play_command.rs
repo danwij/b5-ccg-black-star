@@ -408,12 +408,10 @@ impl Engine {
             return rejected("This event has no legal current use.");
         }
         guard(event.entry_promotion_event.is_some(), "entryPromotionPrepareEvent")?;
-        if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism) {
-            if card.event_treatment_targets.is_none() {
-                return self.prompt_schism(actor, instance_id);
-            }
-        } else {
-            guard(event.condition_event.is_some(), "beginPlay: a condition event")?;
+        if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism)
+            && card.event_treatment_targets.is_none()
+        {
+            return self.prompt_schism(actor, instance_id);
         }
         guard(
             event.recovery_service.is_some() && card.event_mode.as_deref() == Some("damage"),
@@ -701,12 +699,10 @@ impl Engine {
             {
                 continue;
             }
-            if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::NightwatchPurge) {
-                if !self.nightwatch_majority(&seat_id)? {
-                    continue;
-                }
-            } else {
-                guard(event.condition_event.is_some(), "faction options: a condition event")?;
+            if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::NightwatchPurge)
+                && !self.nightwatch_majority(&seat_id)?
+            {
+                continue;
             }
             if (!allow_self && seat_id == actor) || (other_race_only && seat.race == race) {
                 continue;
@@ -981,12 +977,10 @@ impl Engine {
             return Ok(None);
         }
         let card = self.instance(card_id)?;
-        if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism) {
-            if !self.schism_selection_legal(actor, card.event_treatment_targets.as_deref().unwrap_or(&[]))? {
-                return rejected("The Schism selection changed.");
-            }
-        } else {
-            guard(event.condition_event.is_some(), "finishPlay: a condition event")?;
+        if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism)
+            && !self.schism_selection_legal(actor, card.event_treatment_targets.as_deref().unwrap_or(&[]))?
+        {
+            return rejected("The Schism selection changed.");
         }
         guard(card.copied_application.is_some(), "finishPlay: a copied event")?;
         guard(
@@ -3572,7 +3566,7 @@ impl Engine {
         } else {
             0.0
         };
-        let shadow_restricted = if repair.is_some() {
+        let shadow_restricted = if repair {
             0.0
         } else {
             js::min(influence, self.reaction_card_budget(actor, Some(self.instance(card_id)?))?)

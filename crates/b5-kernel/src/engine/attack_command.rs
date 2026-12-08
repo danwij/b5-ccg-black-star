@@ -637,23 +637,7 @@ impl Engine {
             return self.after_action(actor, true);
         }
         self.record_attack(attack, source, ability, prior)?;
-        // `combatSearchMainGun`
-        let attacker = self.attack_card(&attack.attacker)?;
-        if attacker_type == CardType::Fleet && target_type == CardType::Fleet {
-            for card in self.reader().host_effect_sources(attacker)? {
-                guard(
-                    self.behavior(card)?.is_some_and(|b| {
-                        b.enhancement
-                            .as_ref()
-                            .is_some_and(|e| e.combat_search_policy.is_some())
-                            || b.aftermath
-                                .as_ref()
-                                .is_some_and(|a| a.combat_search_policy.is_some())
-                    }),
-                    "combatSearchMainGun",
-                )?;
-            }
-        }
+        self.combat_search_main_gun()?;
         guard(
             target_type == CardType::Location && attacker_type == CardType::Fleet,
             "applyMassDriversUse",
