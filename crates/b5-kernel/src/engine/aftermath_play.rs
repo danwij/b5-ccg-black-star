@@ -366,13 +366,138 @@ impl Engine {
         )
     }
 
+    // ts: Engine.finishAftermathPlay, the payment choice of a resolution change
+    fn prompt_aftermath_resolution(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        conflict_id: &str,
+        kind: &str,
+        payers: &[(String, i64, String)],
+    ) -> EngineResult<()> {
+        let prompt = if kind == "better-place" {
+            "Choose a limited Inner Circle participant teep to remove from the game."
+        } else {
+            "Choose Media cards to rotate (four grants success by ten for aftermaths)."
+        };
+        let options: Vec<Value> = payers.iter().map(|(id, _, name)| json!({"id": id, "label": name})).collect();
+        let entries: Map<String, Value> = payers.iter().map(|(id, generation, _)| (id.clone(), json!(generation))).collect();
+        let generation = self.instance(card_id)?.entry_generation;
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public", "prompt": prompt,
+                "publicPrompt": format!("{} is choosing an aftermath payment.", self.name(actor)),
+                "options": options, "min": 1, "max": if kind == "better-place" { 1 } else { payers.len() },
+            }),
+            literal(json!({
+                "flow": "aftermath-resolution", "sourceId": card_id, "generation": generation,
+                "conflictId": conflict_id, "entries": entries,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, aftermath-resolution
+    pub(crate) fn finish_aftermath_resolution_choice(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option_ids: &[String],
+    ) -> EngineResult<()> {
+        let data = &pending.resume;
+        let source_id = super::zones::js_string(data.get("sourceId"))?;
+        let conflict_id = data.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let current = self.state.instances.get(&source_id)
+            .is_some_and(|source| Some(source.entry_generation) == data.get("generation").and_then(Value::as_i64))
+            && self.state.conflicts.iter().any(|conflict| conflict.id == conflict_id);
+        if !current || !self.aftermath_legal(actor, &source_id, &conflict_id)? {
+            return rejected("That aftermath opportunity changed.");
+        }
+        let kind = self
+            .behavior(self.instance(&source_id)?)?
+            .and_then(|b| b.aftermath.as_ref().and_then(|a| a.resolution_change.clone()))
+            .ok_or(EngineError::Invariant("aftermath-resolution: a resolution change"))?;
+        let kind = text(&kind)?;
+        let entries = data.get("entries").and_then(Value::as_object);
+        let payers: Vec<(String, i64)> = self
+            .resolution_aftermath_payers(actor, self.conflict(&conflict_id)?, &kind)?
+            .into_iter()
+            .map(|card| (card.id.clone(), card.entry_generation))
+            .collect();
+        let mut chosen = Vec::new();
+        for id in option_ids {
+            let recorded = entries.and_then(|entries| entries.get(id)).and_then(Value::as_i64);
+            match recorded.filter(|generation| payers.iter().any(|(payer, live)| payer == id && live == generation)) {
+                Some(generation) => chosen.push(IdGeneration { id: id.clone(), generation }),
+                None => return rejected("That aftermath payment changed."),
+            }
+        }
+        let choice = CasualtyChoice { entries: Some(chosen), ..CasualtyChoice::default() };
+        self.finish_aftermath_play(actor, &source_id, &conflict_id, &[], choice)
+    }
+
+    // ts: Engine.applyOps, the aftermathResolution op
+    pub(crate) fn apply_aftermath_resolution(&mut self, actor: &str, op: &Value) -> EngineResult<()> {
+        let conflict_id = op.get("conflictId").and_then(Value::as_str).unwrap_or_default();
+        let Some(index) = self.state.conflicts.iter().position(|conflict| conflict.id == conflict_id) else {
+            return rejected("Missing aftermath conflict.");
+        };
+        let conflict = self.state.conflicts.get(index).ok_or(EngineError::Invariant("the aftermath conflict"))?;
+        match op.get("kind").and_then(Value::as_str) {
+            Some("better-place") => {
+                let receipts = self.direct_conflict_receipts(conflict)?;
+                for receipt in receipts.iter().rev() {
+                    self.reverse_benefit(receipt, false)?;
+                }
+            }
+            Some("alone") => {
+                let mut victims = Vec::new();
+                for card in self.alone_victims(conflict) {
+                    victims.push((card.id.clone(), faction(&self.state, &card.controller_seat)?.unrest));
+                }
+                for (id, amount) in &victims {
+                    if *amount > 0 {
+                        let before = self.instance(id)?.normal_damage;
+                        self.add_direct_damage(id, *amount as f64)?;
+                        let card = self.instance(id)?;
+                        let record = json!({
+                            "kind": "damage", "seatId": card.controller_seat, "amount": card.normal_damage - before,
+                            "targetInstanceId": id, "targetEntryGeneration": card.entry_generation,
+                        });
+                        self.record_benefit(record)?;
+                    }
+                }
+                for (id, _) in &victims {
+                    if self.state.instances.get(id).is_some_and(|card| self.in_play(card)) {
+                        self.check_neutralization(id)?;
+                    }
+                }
+            }
+            _ => {
+                let before = conflict.aftermath_outcome.clone();
+                let id = format!("aftermath-outcome-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                let payments = op.get("payments").and_then(Value::as_array).map_or(0, Vec::len);
+                let outcome = literal(if payments >= 4 { json!({"id": id, "margin": 10}) } else { json!({"id": id}) })?;
+                self.state.conflicts.get_mut(index).ok_or(EngineError::Invariant("the aftermath conflict"))?.aftermath_outcome = Some(outcome);
+                let mut record = json!({
+                    "kind": "aftermathOutcome", "seatId": actor, "amount": 1, "targetConflictId": conflict_id,
+                    "ruleEffectId": id,
+                });
+                if let (Some(before), Some(fields)) = (before, record.as_object_mut()) {
+                    fields.insert("aftermathOutcomeBefore".to_owned(), serde_json::to_value(before)
+                        .map_err(|error| EngineError::Unrepresentable(format!("an aftermath outcome: {error}")))?);
+                }
+                self.record_benefit(record)?;
+            }
+        }
+        Ok(())
+    }
+
     /// The clauses of `finishAftermathPlay` that need a further choice or a special effect.
     fn aftermath_play_guards(effect: &AftermathBehavior) -> EngineResult<()> {
         guard(truthy(effect.cultural_connections), "culturalConnectionRaces")?;
-        guard(
-            effect.resolution_change.is_some(),
-            "finishAftermathPlay: a resolution change",
-        )?;
         guard(truthy(effect.war_surrender), "finishAftermathPlay: a surrender")?;
         guard(
             effect.benefit_settlement.is_some(),
@@ -517,6 +642,33 @@ impl Engine {
         } else {
             None
         };
+        let resolution = effect.resolution_change.as_ref().map(text).transpose()?;
+        if let Some(kind) = resolution.as_deref() {
+            if !self.aftermath_legal(actor, card_id, conflict_id)? {
+                return rejected("That aftermath is no longer legal.");
+            }
+            let conflict = self.conflict(conflict_id)?;
+            let payers: Vec<(String, i64, String)> = self
+                .resolution_aftermath_payers(actor, conflict, kind)?
+                .into_iter()
+                .map(|card| Ok((card.id.clone(), card.entry_generation, self.def(card)?.name.clone())))
+                .collect::<EngineResult<_>>()?;
+            if kind != "alone" && choice.entries.is_none() {
+                return self.prompt_aftermath_resolution(actor, card_id, conflict_id, kind, &payers);
+            }
+            let payments = choice.entries.clone().unwrap_or_default();
+            let mut ids: Vec<&str> = payments.iter().map(|p| p.id.as_str()).collect();
+            ids.sort_unstable();
+            ids.dedup();
+            if kind != "alone"
+                && (payments.is_empty()
+                    || kind == "better-place" && payments.len() != 1
+                    || ids.len() != payments.len()
+                    || payments.iter().any(|p| !payers.iter().any(|(id, generation, _)| *id == p.id && *generation == p.generation)))
+            {
+                return rejected("Choose current legal aftermath payments.");
+            }
+        }
         if let Some(kind) = effect.casualty_settlement
             && !self.prepare_casualty_aftermath(
                 actor,
@@ -639,14 +791,26 @@ impl Engine {
                 attack_op = Some(op);
             }
         }
+        let resolution_op = match resolution.as_deref() {
+            Some(kind) => {
+                let payments = choice.entries.clone().unwrap_or_default();
+                let op = json!({"op": "aftermathResolution", "kind": kind, "conflictId": conflict_id, "payments": payments});
+                ops.push(literal(op.clone())?);
+                Some(op)
+            }
+            None => None,
+        };
         if let Some(settlement) = &settlement {
             ops.extend(Self::settlement_ops(settlement)?);
         }
         let effect_targets = settlement.as_ref().map_or_else(|| targets.to_vec(), |s| s.targets.clone());
-        let banned_seats = if targets.is_empty() {
-            vec![actor.to_owned()]
-        } else {
+        let banned_seats = if !targets.is_empty() {
             self.declared_play_seats(targets)
+        } else if resolution.as_deref() == Some("alone") {
+            let conflict = self.conflict(conflict_id)?;
+            self.alone_victims(conflict).iter().map(|card| card.controller_seat.clone()).collect()
+        } else {
+            vec![actor.to_owned()]
         };
         let name = self.def(self.instance(card_id)?)?.name.clone();
         if banned_seats
@@ -668,6 +832,27 @@ impl Engine {
         let payer: Vec<String> = settlement.as_ref().and_then(|s| s.payer.clone()).into_iter().collect();
         if self.offer_aftermath_negation(actor, card_id, args, targets, influence, &payer)? {
             return Ok(());
+        }
+        if let Some(kind) = resolution.as_deref() {
+            // Printed sacrifices and rotations are costs, kept out of the reversible receipts.
+            let recording = std::mem::replace(&mut self.context.recording_event_effects, false);
+            let context = self.context.aftermath_play_context_id.take();
+            let paid: EngineResult<()> = (|| {
+                for entry in choice.entries.iter().flatten() {
+                    if kind == "better-place" {
+                        let definition = self.def(self.instance(&entry.id)?)?.into_owned();
+                        self.ban_character_reentry(&definition)?;
+                        self.remove_instance(&entry.id, ZoneName::Removed)?;
+                    } else {
+                        self.rotate_for_cost(&entry.id, actor)?;
+                    }
+                }
+                Ok(())
+            })();
+            self.context.recording_event_effects = recording;
+            self.context.aftermath_play_context_id = context;
+            paid?;
+            start = self.state.operations.len();
         }
         if let Some(payer) = settlement.as_ref().and_then(|s| s.payer.as_deref()) {
             self.rotate_for_cost(payer, actor)?;
@@ -737,6 +922,7 @@ impl Engine {
                 added.push(json!({"op":"recoverSelectedCards","from":if deck_recovery { "deck" } else { "discard" },"entries":entries}));
             }
             added.extend(attack_op);
+            added.extend(resolution_op);
             added.extend(settlement.iter().flat_map(|s| s.ops.iter().cloned()));
             if !added.is_empty() {
                 let mut listed: Vec<Value> = serde_json::from_str(&ops_json).map_err(|error| {

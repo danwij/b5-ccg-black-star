@@ -3977,6 +3977,7 @@ impl Engine {
                 targets.first().map(String::as_str),
             ),
             "casualtyAftermath" => self.apply_casualty_aftermath(actor, source_id, op, targets),
+            "aftermathResolution" => self.apply_aftermath_resolution(actor, op),
             "casualtyTreatment" => self.apply_casualty_treatment(actor, source_id, op, targets),
             "damageControlledFleetsAndLocations" => {
                 let victim = self.target_seat(&borrowed(targets), actor);

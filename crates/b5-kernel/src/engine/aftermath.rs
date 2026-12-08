@@ -373,7 +373,7 @@ impl Engine {
     }
 
     // ts: Engine.directConflictReceipts
-    fn direct_conflict_receipts(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+    pub(crate) fn direct_conflict_receipts(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
         let source = conflict.card_instance_id.as_ref().and_then(|id| self.state.instances.get(id));
         if conflict.irreversible_effect_reason.as_deref().is_some_and(|reason| !reason.is_empty()) {
             return Ok(Vec::new());
