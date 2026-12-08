@@ -1804,7 +1804,10 @@ impl Engine {
     fn continue_relaxation_awards(&mut self) -> EngineResult<()> {
         use crate::model::DrawAwardsAfter;
         let Some(mut frame) = self.state.draw_awards.take() else { return Ok(()); };
-        guard(frame.after != DrawAwardsAfter::Buy, "continueDrawAwards: another draw continuation")?;
+        guard(
+            !matches!(frame.after, DrawAwardsAfter::Buy | DrawAwardsAfter::Action),
+            "continueDrawAwards: another draw continuation",
+        )?;
         while !frame.queue.is_empty() {
             let award = frame.queue.remove(0);
             let actor = award.seat_id.as_str();
@@ -1849,7 +1852,7 @@ impl Engine {
                 // The buyer moves up when a seat before them leaves `turn_order`.
                 let order = self.turn_order();
                 let place = |seat: &str| order.iter().position(|id| id == seat);
-                if place(actor) < place(&frame.return_seat) {
+                if frame.after == DrawAwardsAfter::Buy && place(actor) < place(&frame.return_seat) {
                     self.state.cursor -= 1;
                 }
                 let seat = self.faction_mut(actor)?;
@@ -1868,7 +1871,81 @@ impl Engine {
             self.prompt(choice);
             return Ok(());
         }
+        if frame.after == DrawAwardsAfter::Action {
+            return self.after_action(&frame.return_seat, true);
+        }
         self.offer_buy(&frame.return_seat)
+    }
+
+    // ts: Engine.beginGlobalDraw
+    pub(crate) fn begin_global_draw(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let Some(source) = self.state.instances.get(id) else {
+            return Err(EngineError::Rejected("That global draw action is unavailable.".to_owned()));
+        };
+        if self.global_draw_cost(actor, source)?.is_none() {
+            return Err(EngineError::Rejected("That global draw action is unavailable.".to_owned()));
+        }
+        let generation = source.entry_generation;
+        let options: Vec<Value> = super::helpers::active_factions(&self.state)
+            .map(|seat| json!({ "id": seat.seat_id, "label": seat.display_name }))
+            .collect();
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose any player to draw a card.",
+            "publicPrompt": format!("{} is choosing a player to draw.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(json!({ "flow": "global-paid-draw", "sourceId": id, "generation": generation }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, flow global-paid-draw
+    pub(crate) fn finish_global_draw(
+        &mut self,
+        actor: &str,
+        target: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let changed = || EngineError::Rejected("That draw action changed.".to_owned());
+        let source = self.state.instances.get(&source_id).ok_or_else(changed)?;
+        let cost = self.global_draw_cost(actor, source)?;
+        let generation = source.entry_generation;
+        let Some(cost) = cost.filter(|_| {
+            Some(generation) == pending.resume.get("generation").and_then(Value::as_i64)
+                && super::helpers::active_factions(&self.state).any(|seat| seat.seat_id == target)
+        }) else {
+            return Err(changed());
+        };
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let turn = self.state.turn;
+        let name = self.def(self.instance(&source_id)?)?.name.clone();
+        self.instance_mut(&source_id)?.global_draw_uses.get_or_insert_default().push(
+            crate::model::CardInstanceGlobalDrawUses { turn, seat_id: actor.to_owned() },
+        );
+        let summary = format!(
+            "{} applies {} influence using {name}; {} must draw a card.",
+            self.name(actor),
+            js::number_to_string(cost),
+            self.name(target),
+        );
+        self.log("public", &summary, None)?;
+        self.note_chance(actor, true)?;
+        self.state.draw_awards = Some(crate::model::DrawAwards {
+            queue: vec![crate::model::EnhancementDrawQueue {
+                seat_id: target.to_owned(),
+                count: JsNumber(1.0),
+                source_id: source_id.clone(),
+                generation: JsNumber(generation as f64),
+            }],
+            return_seat: actor.to_owned(),
+            after: crate::model::DrawAwardsAfter::Action,
+            conflict_id: None,
+            discard_count: None,
+        });
+        self.continue_relaxation_awards()
     }
 
     pub(super) fn finish_relaxation_award_exhaustion(&mut self, actor: &str, target: &str) -> EngineResult<()> {
