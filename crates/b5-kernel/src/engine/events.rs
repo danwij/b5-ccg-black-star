@@ -1384,23 +1384,6 @@ impl Engine {
         Ok(true)
     }
 
-    // ts: Engine.reactionCardBudget
-    /// A shadow-requirement card's reaction budget from Morden sources. The budget's mark total
-    /// (`factionMarkTotal`) is not translated; without Morden sources it is never read.
-    pub(crate) fn reaction_card_budget_is_zero(&self, card: &CardInstance) -> EngineResult<bool> {
-        if !self.definition_id_played_mark(&card.definition_id, MarkName::Shadow)? {
-            return Ok(true);
-        }
-        // ts: Engine.reactionShadowBudget maps over the Morden sources; with none it is empty.
-        if self
-            .continuity_sources(crate::model::ContinuityCardPolicy::Morden, false)?
-            .is_empty()
-        {
-            return Ok(true);
-        }
-        Err(EngineError::Unsupported("reactionShadowBudget"))
-    }
-
     // ts: Engine.eventPlayLegal
     /// `withReactionBudget` around the quote: with a nonzero reaction budget it quotes with the
     /// budget active, which needs the untranslated mark totals, so only the budget-free path runs.

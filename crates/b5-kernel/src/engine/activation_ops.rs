@@ -1048,7 +1048,7 @@ impl Engine {
     }
 
     // ts: Engine.incomingEntryAffordable, with no ordinary reservation
-    fn incoming_entry_affordable(&self, actor: &str, card: &CardInstance, amount: f64) -> EngineResult<bool> {
+    pub(crate) fn incoming_entry_affordable(&self, actor: &str, card: &CardInstance, amount: f64) -> EngineResult<bool> {
         let mut seat = faction(&self.state, actor)?.clone();
         seat.reaction_budget_quote = None;
         let ordinary = self.payment_spendable(&seat)?;
@@ -1058,7 +1058,7 @@ impl Engine {
             .as_ref()
             .and_then(|applied| applied.limit.map(|limit| (limit - applied.applied).max(0) as f64))
             .unwrap_or(f64::INFINITY);
-        Ok(amount <= (ordinary + budget).min(limit))
+        Ok(0.0 <= ordinary && amount <= (ordinary + budget).min(limit))
     }
 
     // ts: Engine.applyResponseCard, all kinds but `power-supreme` and `toast`

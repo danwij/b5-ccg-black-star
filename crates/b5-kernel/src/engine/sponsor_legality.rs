@@ -291,13 +291,18 @@ impl Engine {
         use crate::model::AgendaBehaviorAgendaRoundPolicy;
 
         let seat = faction(&self.state, actor)?;
-        let quoted = seat
-            .reaction_budget_quote
-            .as_ref()
-            .is_some_and(|quote| quote.card_id == card.id);
-        if !quoted && !self.reaction_card_budget_is_zero(card)? {
-            return Err(EngineError::Unsupported("reactionShadowBudget"));
+        // `withReactionBudget`: only paymentSpendable reads the quote, so it is set on a copy of the seat.
+        let mut budget_seat = None;
+        if self.reaction_budget_applies(actor, card)? {
+            let mut copy = seat.clone();
+            copy.reaction_budget_quote = Some(crate::model::FactionStateReactionBudgetQuote {
+                card_id: card.id.clone(),
+                amount: js::JsNumber(self.reaction_card_budget(actor, Some(card))?),
+                active: true,
+            });
+            budget_seat = Some(copy);
         }
+        let spending_seat = budget_seat.as_ref().unwrap_or(seat);
         let definition = self.def(card)?;
         if seat.drakh
             || self.ongoing_sponsorship_banned(actor, card)?
@@ -346,7 +351,7 @@ impl Engine {
             } else {
                 self.host_rotate_influence_cost(source)?
             };
-            if self.payment_spendable(seat)? >= cost + rotation_cost {
+            if self.payment_spendable(spending_seat)? >= cost + rotation_cost {
                 sponsors.push(source);
             }
         }

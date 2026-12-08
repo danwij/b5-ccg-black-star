@@ -1006,13 +1006,7 @@ impl Engine {
         let legal = if definition.primary_type == CardType::Character && (!drakh || seat.drakh)
             && self.can_sponsor(seat, &candidate, false, true)?
         {
-            guard(!self.reaction_card_budget_is_zero(self.instance(&top_id)?)?,
-                "Ranger Operations: a recipient reaction budget")?;
-            let mut ordinary = seat.clone();
-            ordinary.reaction_budget_quote = None;
-            let continuity = ordinary.continuity_application.as_ref()
-                .and_then(|limit| limit.limit.map(|cap| (cap - limit.applied).max(0) as f64));
-            self.payment_spendable(&ordinary)? >= fee && continuity.is_none_or(|cap| cap >= fee)
+            self.incoming_entry_affordable(target, self.instance(&top_id)?, fee)?
         } else {
             false
         };
