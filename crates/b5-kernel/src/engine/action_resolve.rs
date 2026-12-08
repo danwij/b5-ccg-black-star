@@ -80,6 +80,9 @@ impl Engine {
         actor: &str,
         option: &str,
     ) -> EngineResult<()> {
+        if self.state.substep != "mercenary" && option.starts_with("weakness-aid:") {
+            return self.use_weakness(actor, option);
+        }
         if !option.starts_with("loyalty-bid:") && !option.starts_with("weakness-aid:") {
             self.feint_option_allowed(actor, option)?;
         }
@@ -534,6 +537,60 @@ impl Engine {
             "resolveActionNative: an action other than pass",
             option.split(':').next().unwrap_or(option),
         ))
+    }
+
+    // ts: Engine.useWeakness
+    /// Rotate a Psi character to boost a fleet with every ability but Military while it stays rotated.
+    fn use_weakness(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if !self.weakness_actions(actor)?.iter().any(|choice| choice.get("id").and_then(Value::as_str) == Some(option)) {
+            return Err(EngineError::Rejected("That Psi aid action changed.".to_owned()));
+        }
+        let parts: Vec<&str> = option.split(':').collect();
+        let part = |index: usize| parts.get(index).copied().unwrap_or_default();
+        let (character_id, fleet_id) = (part(1).to_owned(), part(3).to_owned());
+        let generation = part(2).parse::<f64>().unwrap_or(f64::NAN);
+        let fleet_generation = part(4).parse::<f64>().unwrap_or(f64::NAN);
+        let fleet = self.instance(&fleet_id)?;
+        let fleet_entry = fleet.entry_generation;
+        let mut sources = Vec::new();
+        for source in self.weakness_sources(actor)? {
+            sources.push((source.id.clone(), source.entry_generation, self.def(source)?.name.clone()));
+        }
+        let source_id = match sources.as_slice() {
+            [(id, _, _)] => Some(id.clone()),
+            _ => {
+                let options = sources.iter().map(|(id, _, name)| json!({"id": id, "label": name})).collect();
+                let parts = vec![json!(self.state.turn), json!(fleet_id), json!(fleet_entry)];
+                self.continuity_rule_decision(actor, &character_id, "weakness-source", parts, options, false)?
+            }
+        };
+        let source = sources.iter().find(|(id, _, _)| Some(id) == source_id.as_ref());
+        let character_entry = self.instance(&character_id)?.entry_generation;
+        let Some((source_id, source_generation, _)) = source.cloned().filter(|_| {
+            character_entry as f64 == generation && fleet_entry as f64 == fleet_generation
+        }) else {
+            return Err(EngineError::Rejected("The Psi aid entries changed.".to_owned()));
+        };
+        self.rotate_for_cost(&character_id, actor)?;
+        let action_id = self.begin_card_action(&character_id, "weakness-aid")?;
+        let action = self
+            .state
+            .source_actions
+            .iter_mut()
+            .flatten()
+            .find(|action| action.id == action_id)
+            .ok_or(EngineError::Invariant("the weakness-aid action"))?;
+        action.weakness_aid = Some(crate::model::CardActionRecordWeaknessAid {
+            source_id,
+            source_generation,
+            fleet_id: fleet_id.clone(),
+            fleet_generation: fleet_entry,
+        });
+        let spec: crate::model::SustainedBoostSpec =
+            literal(json!({"kind": "all", "amount": 0, "whileRotated": true}))?;
+        self.start_sustained_boost(actor, &character_id, &spec, Some(&fleet_id))?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
     }
 
     pub(crate) fn faction_mut(&mut self, seat_id: &str) -> EngineResult<&mut crate::model::FactionState> {

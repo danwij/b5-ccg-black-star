@@ -605,6 +605,7 @@ impl Engine {
             collected.options.extend(self.delenn_entry_promotion_options(actor)?);
         }
         if !mercenary {
+            collected.options.extend(self.weakness_actions(actor)?);
             collected.options.extend(self.late_conflict_machine_actions(actor)?);
         }
         if !mercenary && self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
@@ -663,6 +664,67 @@ impl Engine {
         self.control_bid_guards(actor, &mut collected)?;
         let feint = if mercenary { Vec::new() } else { self.feint_sheridans(actor)? };
         self.filtered_options(collected, &feint)
+    }
+
+    // ts: Engine.controlConverted("weakness"), the ones whose faction target is the actor
+    pub(crate) fn weakness_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut sources = Vec::new();
+        for card in self.state.instances.values() {
+            let matches = self.behavior(card)?.is_some_and(|behavior| {
+                behavior.enhancement.as_ref().and_then(|e| e.conflict_control)
+                    == Some(crate::model::EnhancementBehaviorConflictControl::Weakness)
+            });
+            if self.in_play(card)
+                && !card.face_down
+                && !self.host_text_blanked(card)?
+                && matches
+                && match card.converted_card_type {
+                    Some(kind) => kind == crate::model::EnhancementOrContingencyOrAftermath::Enhancement,
+                    None => self.def(card)?.primary_type == CardType::Enhancement,
+                }
+                && self.faction_enhancement_targets(card)?.iter().any(|seat| seat == actor)
+            {
+                sources.push(card);
+            }
+        }
+        Ok(sources)
+    }
+
+    // ts: Engine.weaknessActions
+    pub(crate) fn weakness_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        if self.weakness_sources(actor)?.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut fleets = Vec::new();
+        for card in self.state.instances.values() {
+            if self.in_play(card) && self.def(card)?.primary_type == CardType::Fleet {
+                fleets.push(card);
+            }
+        }
+        let seat = faction(&self.state, actor)?;
+        let mut options = Vec::new();
+        for character in controlled(&self.state.instances, actor) {
+            let definition = self.def(character)?;
+            if !(self.in_play(character)
+                && definition.primary_type == CardType::Character
+                && !character.rotated
+                && !character.neutralized
+                && character.neutralized_at_turn != Some(self.state.turn)
+                && !self.action_banned(character, "weakness-aid")?
+                && self.can_rotate_card(character, actor, super::sponsor_sources::RotationPurpose::Cost)?
+                && self.reader().current_ability(character, &definition, crate::model::AbilityName::Psi)? > 0.0
+                && self.payment_spendable(seat)? >= self.host_rotate_influence_cost(character)?)
+            {
+                continue;
+            }
+            for fleet in &fleets {
+                options.push(json!({
+                    "id": format!("weakness-aid:{}:{}:{}:{}", character.id, character.entry_generation, fleet.id, fleet.entry_generation),
+                    "label": format!("Rotate {} to aid {}", definition.name, self.def(fleet)?.name),
+                }));
+            }
+        }
+        Ok(options)
     }
 
     /// Under a native character selection only the selected card's activations can be offered, so
@@ -918,19 +980,6 @@ impl Engine {
                 .flatten()
                 .any(|contest| !contest.settled.unwrap_or(false) && contest.due_turn == turn),
             "loyaltyBidOptions",
-        )?;
-        // weaknessActions
-        guard(
-            self.any_live_behavior(|_, behavior| {
-                behavior
-                    .enhancement
-                    .as_ref()
-                    .and_then(|e| e.conflict_control.as_ref())
-                    .and_then(super::sponsor_costs::js_name)
-                    .as_deref()
-                    == Some("weakness")
-            })?,
-            "weaknessActions",
         )?;
         Ok(())
     }
