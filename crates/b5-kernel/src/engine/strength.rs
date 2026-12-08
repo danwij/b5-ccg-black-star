@@ -167,10 +167,6 @@ impl Engine {
             }),
             "conflictStrength: conflict modifiers",
         )?;
-        guard(
-            filled(&conflict.politics_double),
-            "conflictStrength: a doubled character",
-        )?;
         // Only these policies change what a participant contributes.
         guard(
             self.active_participant_policies().iter().any(|policy| policy.kind == ParticipationPolicyKind::FullAbility),
@@ -780,6 +776,12 @@ impl Engine {
         let printed = printed_conflict(conflict)?;
         let rule = conflict_part(&printed);
         let text_resolution = self.state.phase == PhaseName::Resolution && !truthy(conflict.declaration_blanked_at_reveal);
+        // A character whose Psi a Subtle conflict doubles is not doubled by other effects.
+        let subtle = text_resolution && source == AbilityName::Psi && conflict.politics_double.iter().flatten()
+            .any(|entry| entry.id == card.id && entry.generation == card.entry_generation);
+        if subtle {
+            value *= 2.0;
+        }
         let diplomat = text_resolution && source == AbilityName::Diplomacy && definition.primary_type == CardType::Character;
         if diplomat
             && rule.is_some_and(|rule| rule.late_conflict_kind == Some(ConflictBehaviorLateConflictKind::Legitimacy))
@@ -814,14 +816,15 @@ impl Engine {
         {
             value *= 2.0;
         }
-        // The Subtle Psi doubling is refused by the scope guard, so it never excludes this one.
-        if self.state.phase == PhaseName::Resolution
+        if !subtle
+            && self.state.phase == PhaseName::Resolution
             && truthy(commitment.highest_trait_ability)
             && self.highest_trait_participant(card, conflict)?
         {
             value *= 2.0;
         }
-        if self.state.phase == PhaseName::Resolution
+        if !subtle
+            && self.state.phase == PhaseName::Resolution
             && commitment.role == CommitmentRole::Support
             && commitment.seat_id == conflict.initiator_seat
         {
@@ -851,7 +854,7 @@ impl Engine {
         }
         let resolution = self.state.phase == PhaseName::Resolution;
         if resolution {
-            value = self.resolution_contribution(commitment, conflict, card, value)?;
+            value = self.resolution_contribution(commitment, conflict, card, value, subtle)?;
         }
         if commitment.role == CommitmentRole::Support && source == AbilityName::Diplomacy {
             for attached in self.state.instances.values() {
@@ -967,13 +970,15 @@ impl Engine {
         conflict: &ConflictState,
         card: &CardInstance,
         mut value: f64,
+        subtle: bool,
     ) -> EngineResult<f64> {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
         let opposing = commitment.role == CommitmentRole::Oppose;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let fleet = behavior.as_ref().and_then(|b| b.fleet.as_ref());
-        if !blanked
+        if !subtle
+            && !blanked
             && opposing
             && character
                 .and_then(|c| c.double_opposition_when_controller_targeted.as_ref())
@@ -985,7 +990,8 @@ impl Engine {
             value *= 2.0;
         }
         for modifier in conflict.modifiers.iter().flatten() {
-            if modifier.kind == ConflictModifierKind::Cost
+            if !subtle
+                && modifier.kind == ConflictModifierKind::Cost
                 && modifier.canceled != Some(true)
                 && modifier.turn == self.state.turn
                 && modifier.recipient.as_ref().is_some_and(|recipient| {
@@ -999,7 +1005,7 @@ impl Engine {
                 value *= 2.0;
             }
         }
-        if card.resolution_double {
+        if !subtle && card.resolution_double {
             value *= 2.0;
         }
         if !truthy(conflict.declaration_blanked_at_reveal)
@@ -1011,7 +1017,7 @@ impl Engine {
         {
             value *= 2.0;
         }
-        if !blanked && commitment.role == CommitmentRole::Support
+        if !subtle && !blanked && commitment.role == CommitmentRole::Support
             && let Some(trait_name) = character
                 .and_then(|rule| rule.double_contribution_while_supporting_trait_at_resolution.as_deref())
                 .filter(|name| !name.is_empty())

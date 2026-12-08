@@ -901,15 +901,9 @@ impl Engine {
         if self.offer_fleet_resolution_support(id)? {
             return Ok(true);
         }
-        guard(
-            self.any_in_play(|_, behavior| {
-                behavior
-                    .agenda
-                    .as_ref()
-                    .is_some_and(|a| a.faction_service == Some(AgendaBehaviorFactionService::Eye))
-            })?,
-            "promptEyeResolution",
-        )?;
+        if self.prompt_eye_resolution(id)? {
+            return Ok(true);
+        }
         if self.prompt_resolution_character_opposition(id)? {
             return Ok(true);
         }
@@ -947,24 +941,197 @@ impl Engine {
                 return Ok(true);
             }
         }
-        guard(
-            self.state.prolonged_talks.iter().flatten().any(|record| {
-                record.conflict_id == id
-                    && !truthy(record.revoked)
-                    && record.stage == ProlongedTalksStage::Waiting
-            }),
-            "postponeProlongedConflict",
-        )?;
+        if self.postpone_prolonged_conflict(id)? {
+            return Ok(true);
+        }
         if self.prompt_galen_boost(Some(id))? {
             return Ok(true);
         }
-        guard(
-            self.printed_conflict_is(id, |c| {
-                c.continuity_policy == Some(ContinuityCardPolicy::Subtle)
-            })?,
-            "politicsSubtleBeforeScore",
-        )?;
+        self.politics_subtle_before_score(id)?;
         self.prompt_income_veto(id)
+    }
+
+    // ts: Engine.eyeAgenda
+    fn eye_agenda(&self, actor: &str) -> EngineResult<Option<&CardInstance>> {
+        for card in controlled(&self.state.instances, actor) {
+            if card.zone == ZoneName::Agenda
+                && !card.face_down
+                && !self.host_text_blanked(card)?
+                && self.behavior(card)?.is_some_and(|behavior| {
+                    behavior.agenda.as_ref().is_some_and(|a| a.faction_service == Some(AgendaBehaviorFactionService::Eye))
+                })
+            {
+                return Ok(Some(card));
+            }
+        }
+        Ok(None)
+    }
+
+    // ts: Engine.promptEyeResolution
+    fn prompt_eye_resolution(&mut self, id: &str) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        let key = format!("eye:{id}");
+        let mut offer = None;
+        for seat in active_factions(&self.state) {
+            let Some(source) = self.eye_agenda(&seat.seat_id)? else { continue };
+            if seat.unrest != 1
+                || !self.conflict_targets_controller(conflict, &seat.seat_id)?
+                || source.effect_counters.as_ref().and_then(|c| c.get(&key)).is_some_and(|used| *used != 0)
+            {
+                continue;
+            }
+            let mut options = vec![json!({"id": "decline", "label": "Decline"})];
+            if conflict.multi_side {
+                for (side, _) in self.live_multi_side_totals(conflict)? {
+                    options.push(json!({"id": format!("side:{side}"), "label": format!("Support {}", self.name(&side))}));
+                }
+            } else {
+                let rating = crate::model::js::number_to_string(self.reader().effective_influence_rating(seat)?);
+                options.push(json!({"id": "oppose", "label": format!("Apply {rating} opposition")}));
+            }
+            let partial = json!({
+                "questionSourceId": source.id, "chooserSeat": seat.seat_id, "kind": "list", "optional": true,
+                "visibility": "public", "prompt": "Apply Eye of the Storm's automatic strength?",
+                "publicPrompt": format!("{} may use Eye of the Storm.", self.name(&seat.seat_id)),
+                "options": options, "min": 1, "max": 1,
+            });
+            let resume = json!({
+                "flow": "eye-resolution", "sourceId": source.id, "generation": source.entry_generation, "conflictId": id,
+            });
+            offer = Some((partial, resume));
+            break;
+        }
+        let Some((partial, resume)) = offer else { return Ok(false) };
+        self.ask(partial, resume)?;
+        Ok(true)
+    }
+
+    // ts: Engine.finishEyeResolution
+    pub(super) fn finish_eye_resolution(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let field = |name: &str| pending.resume.get(name).and_then(Value::as_str).unwrap_or_default();
+        let (source_id, id) = (field("sourceId"), field("conflictId"));
+        let generation = pending.resume.get("generation").and_then(Value::as_i64);
+        let seat = faction(&self.state, actor)?;
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == id)
+            .filter(|conflict| conflict.status == ConflictStateStatus::Initiated);
+        let current = self.eye_agenda(actor)?.is_some_and(|source| {
+            source.id == source_id && Some(source.entry_generation) == generation
+        });
+        let Some(conflict) = conflict.filter(|_| current && seat.unrest == 1) else {
+            return Err(EngineError::Rejected("That Eye of the Storm opportunity changed.".to_owned()));
+        };
+        if !self.conflict_targets_controller(conflict, actor)? {
+            return Err(EngineError::Rejected("That Eye of the Storm opportunity changed.".to_owned()));
+        }
+        let mut adjustment = None;
+        if option != "decline" {
+            let side = option.strip_prefix("side:").filter(|side| conflict.multi_side && !side.is_empty());
+            let legal = if conflict.multi_side {
+                match side {
+                    Some(side) => self.live_multi_side_totals(conflict)?.iter().any(|(seat, _)| seat == side),
+                    None => false,
+                }
+            } else {
+                option == "oppose"
+            };
+            if !legal {
+                return Err(EngineError::Rejected("Choose the offered opposition or side.".to_owned()));
+            }
+            let amount = safe_integer(self.reader().effective_influence_rating(seat)?, "Eye of the Storm")?;
+            let mut entry = json!({
+                "id": format!("eye-{}", self.state.next_serial), "role": if conflict.multi_side { "support" } else { "oppose" },
+                "amount": amount, "sourceInstanceId": source_id,
+            });
+            if let (Some(side), Some(fields)) = (side, entry.as_object_mut()) {
+                fields.insert("sideSeat".to_owned(), json!(side));
+            }
+            adjustment = Some(literal(entry)?);
+        }
+        self.instance_mut(source_id)?.effect_counters.get_or_insert_default().insert(format!("eye:{id}"), 1)?;
+        if let Some(adjustment) = adjustment {
+            self.state.next_serial += 1;
+            self.conflict_mut(id)?.strength_adjustments.get_or_insert_default().push(adjustment);
+        }
+        self.resolve_next_conflict()
+    }
+
+    // ts: Engine.postponeProlongedConflict
+    fn postpone_prolonged_conflict(&mut self, id: &str) -> EngineResult<bool> {
+        let waiting = |record: &crate::model::ProlongedTalks| {
+            record.conflict_id == id && !truthy(record.revoked) && record.stage == ProlongedTalksStage::Waiting
+        };
+        if !self.state.prolonged_talks.iter().flatten().any(waiting) {
+            return Ok(false);
+        }
+        self.reconcile_eyes_opposition(id)?;
+        let conflict = self.conflict(id)?;
+        let (support, opposition) = self.conflict_strength(conflict)?;
+        let sides = if conflict.multi_side { self.live_multi_side_totals(conflict)? } else { Vec::new() };
+        let support = safe_integer(support, "a postponed support total")?;
+        let opposition = safe_integer(opposition, "a postponed opposition total")?;
+        let side_support = sides.iter().find(|(seat, _)| *seat == conflict.initiator_seat).map_or(0.0, |(_, total)| *total);
+        let generation = conflict.card_instance_id.as_deref()
+            .and_then(|card| self.state.instances.get(card)).map(|card| card.entry_generation);
+        let mut retained = JsRecord::new();
+        for (seat, total) in &sides {
+            retained.insert(seat.clone(), crate::model::JsNumber(*total))?;
+        }
+        for record in self.state.prolonged_talks.iter_mut().flatten().filter(|record| waiting(record)) {
+            record.stage = ProlongedTalksStage::Postponed;
+            record.totals = Some(crate::model::ProlongedTalksTotals { support, opposition, sides: retained.clone() });
+            record.physical_generation = generation;
+        }
+        let sides = seat_record(sides)?;
+        let conflict = self.conflict_mut(id)?;
+        conflict.status = ConflictStateStatus::Postponed;
+        conflict.support = if conflict.multi_side { safe_integer(side_support, "a postponed side total")? } else { support };
+        conflict.opposition = opposition;
+        conflict.sides = sides;
+        conflict.won = None;
+        conflict.reward_threshold_met = None;
+        conflict.contested = None;
+        self.log("public", "A Diplomacy conflict is postponed; its resolution totals are retained.", None)?;
+        self.state.cursor += 1;
+        self.resolve_next_conflict()?;
+        Ok(true)
+    }
+
+    // ts: Engine.politicsSubtleBeforeScore
+    fn politics_subtle_before_score(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if truthy(conflict.politics_subtle_chosen)
+            || truthy(conflict.declaration_blanked_at_reveal)
+            || !self.printed_conflict_is(id, |c| c.continuity_policy == Some(ContinuityCardPolicy::Subtle))?
+        {
+            return Ok(());
+        }
+        let Some(source) = conflict.card_instance_id.clone().filter(|card| self.state.instances.contains_key(card)) else {
+            return Ok(());
+        };
+        let mut actors = vec![conflict.initiator_seat.clone()];
+        if let Some(target) = conflict.target_faction_seat.clone().filter(|seat| !actors.contains(seat)) {
+            actors.push(target);
+        }
+        let mut options = vec![json!({"id": "decline", "label": "Do not double a character"})];
+        for card in self.state.instances.values() {
+            if self.in_play(card) && !card.face_down && self.def(card)?.primary_type == CardType::Character {
+                options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            }
+        }
+        let mut selected: Vec<crate::model::IdGeneration> = Vec::new();
+        for actor in actors.iter().filter(|actor| !actor.is_empty()) {
+            let parts = vec![json!(id), json!(actor)];
+            let chosen = self.continuity_rule_decision(actor, &source, "subtle-double", parts, options.clone(), false)?;
+            if let Some(target) = chosen.and_then(|chosen| self.state.instances.get(&chosen))
+                && !selected.iter().any(|entry| entry.id == target.id)
+            {
+                selected.push(crate::model::IdGeneration { id: target.id.clone(), generation: target.entry_generation });
+            }
+        }
+        let conflict = self.conflict_mut(id)?;
+        conflict.politics_double = Some(selected);
+        conflict.politics_subtle_chosen = Some(true);
+        Ok(())
     }
 
     // ts: Engine.scoreConflict
@@ -1236,19 +1403,47 @@ impl Engine {
     }
 
     /// `omenZogResolution` and `reconcileEyesOpposition`.
-    fn score_entry_guards(&self, id: &str) -> EngineResult<()> {
-        let conflict = self.conflict(id)?;
+    fn score_entry_guards(&mut self, id: &str) -> EngineResult<()> {
         guard(
-            !conflict.multi_side && self.face_down_continuity(ContinuityCardPolicy::Zog)?,
+            !self.conflict(id)?.multi_side && self.face_down_continuity(ContinuityCardPolicy::Zog)?,
             "omenZogResolution",
         )?;
-        guard(
-            !truthy(conflict.declaration_blanked_at_reveal)
-                && self.printed_conflict_is(id, |c| {
-                    serde_json::to_value(c.condition_conflict).is_ok_and(|v| v == "eyes")
-                })?,
-            "reconcileEyesOpposition",
-        )
+        self.reconcile_eyes_opposition(id)
+    }
+
+    // ts: Engine.reconcileEyesOpposition
+    fn reconcile_eyes_opposition(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if truthy(conflict.declaration_blanked_at_reveal)
+            || !self.printed_conflict_is(id, |c| {
+                serde_json::to_value(c.condition_conflict).is_ok_and(|v| v == "eyes")
+            })?
+        {
+            return Ok(());
+        }
+        let mut marked = std::collections::BTreeSet::new();
+        for entry in self.resolution_participant_entries(conflict) {
+            if entry.role == CommitmentRole::Oppose
+                && let Some(card) = self.state.instances.get(&entry.instance_id)
+                && !card.neutralized
+                && self.mark_total(card, MarkName::Shadow)? > 0.0
+            {
+                marked.insert(entry.instance_id.as_str());
+            }
+        }
+        let amount = 2 * super::helpers::length_i64(marked.len(), "marked opponents")?;
+        let source = conflict.generated_source.as_ref()
+            .and_then(|source| source.entry.as_ref()).map(|entry| entry.id.clone())
+            .or_else(|| conflict.card_instance_id.clone())
+            .unwrap_or_default();
+        let key = format!("eyes:{id}");
+        let adjustments = self.conflict_mut(id)?.strength_adjustments.get_or_insert_default();
+        if let Some(entry) = adjustments.iter_mut().find(|entry| entry.id == key) {
+            entry.amount = amount;
+        } else {
+            adjustments.push(literal(json!({"id": key, "sourceInstanceId": source, "role": "oppose", "amount": amount}))?);
+        }
+        Ok(())
     }
 
     /// Record on each commitment whether its participant used its own Psi.
@@ -1633,17 +1828,141 @@ impl Engine {
         self.log("public", &format!("{name} fails (no Psi support)."), None)
     }
 
+    /// Set a once-per-conflict counter; `false` when it was already set.
+    fn count_once(&mut self, source: &str, key: String) -> EngineResult<bool> {
+        let counters = self.instance_mut(source)?.effect_counters.get_or_insert_default();
+        if counters.get(&key).is_some_and(|used| *used != 0) {
+            return Ok(false);
+        }
+        counters.insert(key, 1)?;
+        Ok(true)
+    }
+
+    // ts: Engine.responseCharacterRewards
+    fn response_character_rewards(&mut self, id: &str) -> EngineResult<()> {
+        let sources: Vec<(String, String)> = self.response_sources(ResponseCardPolicy::Ivanova)?
+            .into_iter().map(|source| (source.id.clone(), source.controller_seat.clone())).collect();
+        for (source, actor) in sources {
+            if !self.count_once(&source, format!("ivanova:{id}"))? {
+                continue;
+            }
+            let conflict = self.conflict(id)?;
+            let own = conflict.initiator_seat == actor;
+            if truthy(conflict.won) && conflict.war && own
+                || conflict.won == Some(false) && !own && self.conflict_targets_controller(conflict, &actor)?
+            {
+                let ops = [
+                    literal(json!({"op": "gainInfluence", "amount": 1}))?,
+                    literal(json!({"op": "adjustUnrest", "amount": -1, "who": "actor"}))?,
+                ];
+                self.with_conflict_benefit(id, |engine| engine.apply_ops(&actor, &source, &ops, &[]))?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.responseAgendaRewards
+    fn response_agenda_rewards(&mut self, id: &str) -> EngineResult<()> {
+        let initiator = self.conflict(id)?.initiator_seat.clone();
+        for source_id in self.instance_ids() {
+            let source = self.instance(&source_id)?;
+            if !self.in_play(source)
+                || source.face_down
+                || source.controller_seat != initiator
+                || self.response_kind(Some(source))? != Some(ResponseCardPolicy::PowerSupreme)
+                || !self.count_once(&source_id, format!("supreme:{id}"))?
+            {
+                continue;
+            }
+            let conflict = self.conflict(id)?;
+            if self.host_text_blanked(self.instance(&source_id)?)?
+                || !truthy(conflict.won)
+                || !self.conflict_participation_unrestricted(conflict)?
+            {
+                continue;
+            }
+            let counters = self.instance_mut(&source_id)?.effect_counters.get_or_insert_default();
+            let power = counters.get("power").copied().unwrap_or(0) + 1;
+            counters.insert("power".to_owned(), power)?;
+            let mut ambassadors = Vec::new();
+            for card in controlled(&self.state.instances, &initiator) {
+                if self.in_play(card)
+                    && self.behavior(card)?.is_some_and(|b| b.character.as_ref().is_some_and(|c| truthy(c.drakh_ambassador)))
+                {
+                    ambassadors.push(card.id.clone());
+                }
+            }
+            for ambassador in ambassadors {
+                self.instance_mut(&ambassador)?.chaos += 1;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyHyachThreshold
+    /// Without their leaders, foreign fleets in the conflict may be neutralized by the damage they have.
+    fn apply_hyach_threshold(&mut self, id: &str) -> EngineResult<()> {
+        if truthy(self.conflict(id)?.hyach_checked) {
+            return Ok(());
+        }
+        self.conflict_mut(id)?.hyach_checked = Some(true);
+        let conflict = self.conflict(id)?;
+        let live = |card: &CardInstance| {
+            self.in_play(card) && conflict.commitments.iter().any(|entry| {
+                entry.instance_id == card.id
+                    && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                    && action_active(&self.state, entry.card_action_id.as_deref())
+            })
+        };
+        let mut hyach = false;
+        for source in self.state.instances.values() {
+            if live(source)
+                && !source.neutralized
+                && self.behavior(source)?.is_some_and(|b| b.character.as_ref().is_some_and(|c| {
+                    serde_json::to_value(c.character_policy).is_ok_and(|v| v == "hyach")
+                }))
+                && !self.host_text_blanked(source)?
+            {
+                hyach = true;
+                break;
+            }
+        }
+        if !hyach {
+            return Ok(());
+        }
+        let mut fleets = Vec::new();
+        for fleet in self.participant_fleet_cards(conflict)? {
+            if live(fleet) && !fleet.neutralized && !self.loyal_to(fleet, Some("Non-Aligned"))? {
+                fleets.push(fleet.id.clone());
+            }
+        }
+        for fleet in fleets {
+            let mut query = Self::new(self.state.clone(), self.content.clone());
+            for leader in query.state.instances.values_mut() {
+                if leader.leader_of.as_deref() == Some(fleet.as_str()) {
+                    leader.leader_of = None;
+                }
+                if let Some(additional) = leader.additional_leader_of.as_mut() {
+                    additional.retain(|led| *led != fleet);
+                }
+            }
+            let target = query.instance(&fleet)?;
+            if !truthy(target.ignore_normal_damage_until_eot)
+                && query.reader().action_grant_amount(target, crate::model::ActionGrantKind::IgnoreDamage, None)? <= 0
+                && target.normal_damage > 0
+                && target.normal_damage as f64 >= query.neutralization_threshold(target)?
+            {
+                self.mark_neutralized(&fleet)?;
+                self.neutralize_fleet_leaders(&fleet)?;
+            }
+        }
+        Ok(())
+    }
+
     // ts: Engine.recordAgendaConflictOutcomes
     pub(crate) fn record_agenda_conflict_outcomes(&mut self, id: &str) -> EngineResult<()> {
-        for kind in [
-            ResponseCardPolicy::Ivanova,
-            ResponseCardPolicy::PowerSupreme,
-        ] {
-            guard(
-                !self.response_sources(kind)?.is_empty(),
-                "recordAgendaConflictOutcomes: a response card",
-            )?;
-        }
+        self.response_character_rewards(id)?;
+        self.response_agenda_rewards(id)?;
         let conflict = self.conflict(id)?.clone();
         let mut buyouts = Vec::new();
         for source in self.state.instances.values() {
@@ -2323,18 +2642,7 @@ impl Engine {
             }),
             "promptHomunculusReturn",
         )?;
-        // ts: Engine.applyHyachThreshold
-        if !truthy(conflict.hyach_checked) {
-            guard(
-                self.any_in_play(|_, behavior| {
-                    behavior.character.as_ref().is_some_and(|c| {
-                        serde_json::to_value(c.character_policy).is_ok_and(|v| v == "hyach")
-                    })
-                })?,
-                "applyHyachThreshold",
-            )?;
-            self.conflict_mut(id)?.hyach_checked = Some(true);
-        }
+        self.apply_hyach_threshold(id)?;
         let conflict = self.conflict(id)?;
         let has_card = conflict
             .card_instance_id
@@ -3255,14 +3563,70 @@ impl Engine {
         result
     }
 
+    // ts: Engine.continuityResolutionOpportunity
+    fn continuity_resolution_opportunity(&mut self, id: &str) -> EngineResult<bool> {
+        let sources: Vec<String> = self.continuity_sources(ContinuityCardPolicy::RangerLennier, false)?
+            .iter().map(|card| card.id.clone()).collect();
+        for source_id in sources {
+            if !self.count_once(&source_id, format!("lennier:{id}"))? {
+                continue;
+            }
+            let (conflict, source) = (self.conflict(id)?, self.instance(&source_id)?);
+            let actor = source.controller_seat.clone();
+            if conflict.initiator_seat != actor
+                || !truthy(conflict.won)
+                || conflict.r#type != "intrigue"
+                || !self.conflict_participation_unrestricted(conflict)?
+                || source.neutralized
+                || !self.resolution_participant_entries(conflict).iter().any(|entry| entry.instance_id == source_id)
+                || conflict.card_instance_id.as_deref().is_none_or(str::is_empty)
+                || self.payment_spendable(faction(&self.state, &actor)?)? < 6.0
+            {
+                continue;
+            }
+            let options = vec![
+                json!({"id": "decline", "label": "Leave the conflict"}),
+                json!({"id": "pay", "label": "Apply 6 influence to return the conflict"}),
+            ];
+            let mut data = serde_json::Map::new();
+            data.insert("conflictId".to_owned(), json!(id));
+            self.continuity_prompt_with(&actor, &source_id, "lennier-return", options, data, false)?;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.continuityChoice, lennier-return
+    pub(super) fn answer_lennier_return(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let field = |name: &str| pending.resume.get(name).and_then(Value::as_str).unwrap_or_default();
+        let source_id = field("sourceId");
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == field("conflictId"));
+        if !self.state.instances.get(source_id).zip(conflict).is_some_and(|(source, conflict)| {
+            source.controller_seat == actor
+                && !source.neutralized
+                && self.in_play(source)
+                && self.resolution_participant_entries(conflict).iter().any(|entry| entry.instance_id == source_id)
+        }) {
+            return Err(EngineError::Rejected("That Lennier opportunity changed.".to_owned()));
+        }
+        match option {
+            "pay" => {
+                if let Some(error) = self.pay_influence(actor, 6.0)? {
+                    return Err(EngineError::Rejected(error));
+                }
+                self.apply_ops(actor, source_id, &[literal(json!({"op": "returnConflictToHand"}))?], &[])?;
+            }
+            "decline" => {}
+            _ => return Err(EngineError::Rejected("Choose payment or decline.".to_owned())),
+        }
+        self.open_current_aftermath()
+    }
+
     // ts: Engine.openAftermath
     fn open_aftermath(&mut self, id: &str) -> EngineResult<()> {
-        guard(
-            !self
-                .continuity_sources(ContinuityCardPolicy::RangerLennier, false)?
-                .is_empty(),
-            "continuityResolutionOpportunity",
-        )?;
+        if self.continuity_resolution_opportunity(id)? {
+            return Ok(());
+        }
         guard(
             self.state
                 .holo_payment_queue
@@ -3440,16 +3804,12 @@ impl Engine {
         self.open_aftermath(conflict_id)
     }
 
-    // ts: Engine.openAftermath, called by the harness for the current resolving conflict
-    pub(super) fn probe_open_aftermath(&mut self) -> EngineResult<()> {
+    // ts: Engine.openAftermath, for the current resolving conflict
+    pub(super) fn open_current_aftermath(&mut self) -> EngineResult<()> {
         if let Some(id) = self.current_resolving()?.map(|conflict| conflict.id.clone()) {
             return self.open_aftermath(&id);
         }
         // With no conflict every reward prompt declines.
-        guard(
-            !self.continuity_sources(ContinuityCardPolicy::RangerLennier, false)?.is_empty(),
-            "continuityResolutionOpportunity",
-        )?;
         guard(
             self.state.holo_payment_queue.as_ref().is_some_and(|queue| !queue.is_empty()),
             "promptQueuedHolo",

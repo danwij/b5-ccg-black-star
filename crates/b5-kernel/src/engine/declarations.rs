@@ -637,14 +637,89 @@ impl Engine {
     }
 
     // ts: Engine.prepareProlongedConflicts
-    fn prepare_prolonged_conflicts(&self) -> EngineResult<()> {
+    /// A postponed conflict returns as a new one with its recorded totals and no participants.
+    fn prepare_prolonged_conflicts(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
-        if self.state.prolonged_talks.iter().flatten().any(|record| {
-            record.revoked != Some(true)
-                && record.stage == ProlongedTalksStage::Postponed
-                && record.due_turn <= turn
-        }) {
-            return unsupported("prepareProlongedConflicts");
+        for index in 0..self.state.prolonged_talks.as_ref().map_or(0, Vec::len) {
+            let Some(record) = self.state.prolonged_talks.as_ref().and_then(|list| list.get(index)).cloned() else {
+                continue;
+            };
+            if record.revoked == Some(true) || record.stage != ProlongedTalksStage::Postponed || record.due_turn > turn {
+                continue;
+            }
+            if self.no_conflicts_rule() {
+                if let Some(live) = self.state.prolonged_talks.as_mut().and_then(|list| list.get_mut(index)) {
+                    live.due_turn = turn + 1;
+                }
+                continue;
+            }
+            let old = self.state.conflicts.iter().find(|conflict| conflict.id == record.conflict_id).cloned();
+            let returning = old.as_ref().zip(record.totals.as_ref()).filter(|(old, _)| {
+                old.status == ConflictStateStatus::Postponed
+                    && active_factions(&self.state).any(|seat| seat.seat_id == old.initiator_seat)
+                    && old.card_instance_id.as_deref().filter(|id| !id.is_empty()).is_none_or(|id| {
+                        self.state.instances.get(id).is_some_and(|source| {
+                            self.in_play(source) && Some(source.entry_generation) == record.physical_generation
+                        })
+                    })
+            });
+            let Some((old, totals)) = returning else {
+                if let Some(live) = self.state.prolonged_talks.as_mut().and_then(|list| list.get_mut(index)) {
+                    live.stage = ProlongedTalksStage::Expired;
+                }
+                if let Some(old) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == record.conflict_id)
+                    && old.status == ConflictStateStatus::Postponed
+                {
+                    old.status = ConflictStateStatus::Canceled;
+                }
+                continue;
+            };
+            let prior: Map<String, Value> = super::helpers::literal(json!(old))?;
+            let mut partial = prior.clone();
+            for (key, value) in [
+                ("status", json!("initiated")), ("faceDown", json!(false)), ("initiatedTurn", json!(turn)),
+                ("initiatedPhase", json!(self.state.phase)), ("initiationTextCostPaid", json!(true)),
+                ("agendaRoundSeparateReveal", json!(false)), ("additionalDeclaration", json!(true)), ("war", json!(false)),
+            ] {
+                partial.insert(key.to_owned(), value);
+            }
+            let fresh_id = self.add_conflict(&partial)?;
+            let mut fresh: Map<String, Value> = super::helpers::literal(json!(self.conflict(&fresh_id)?))?;
+            for key in [
+                "targetLocationId", "targetFactionSeat", "targetCardId", "targetCardGeneration", "targetLocationGeneration",
+                "targetRace", "targetConflictId", "targetAgendaId", "targetAgendaGeneration", "targetEnhancementId",
+                "targetEnhancementGeneration", "rebellionTargetGeneration", "copyConflictPlan", "chosenParticipationAbility",
+                "chosenSide", "declarationBlankedAtReveal", "printedSource", "generatedSource", "lateConflictRootId",
+                "lateConflictSibling", "lateConflictInitiationDone", "recurringKind", "recurringIndependent",
+            ] {
+                if let Some(value) = prior.get(key) {
+                    fresh.insert(key.to_owned(), value.clone());
+                }
+            }
+            *self.conflict_mut(&fresh_id)? = super::helpers::literal(Value::Object(fresh))?;
+            let fresh = self.conflict(&fresh_id)?;
+            let (support, opposition) = self.conflict_strength(fresh)?;
+            let base = if fresh.multi_side { self.live_multi_side_totals(fresh)? } else { Vec::new() };
+            let mut sides = crate::model::JsRecord::new();
+            for seat in totals.sides.keys().chain(base.iter().map(|(seat, _)| seat)) {
+                let now = base.iter().find(|(side, _)| side == seat).map_or(0.0, |(_, total)| *total);
+                let kept = totals.sides.get(seat).map_or(0.0, |total| total.0);
+                sides.insert(seat.clone(), JsNumber(kept - now))?;
+            }
+            self.conflict_mut(&fresh_id)?.prolonged_base = Some(crate::model::ConflictStateProlongedBase {
+                record_id: record.id.clone(),
+                support: totals.support - super::helpers::safe_integer(support, "a reinitiated support total")?,
+                opposition: totals.opposition - super::helpers::safe_integer(opposition, "a reinitiated opposition total")?,
+                sides,
+            });
+            self.conflict_mut(&old.id)?.prolonged_successor = Some(fresh_id.clone());
+            for sibling in self.state.prolonged_talks.iter_mut().flatten() {
+                if sibling.conflict_id == old.id && sibling.stage == ProlongedTalksStage::Postponed && sibling.revoked != Some(true) {
+                    sibling.stage = ProlongedTalksStage::Reinitiated;
+                    sibling.reinitiated_conflict_id = Some(fresh_id.clone());
+                }
+            }
+            self.log("public", "The postponed Diplomacy conflict reinitiates with its recorded totals and no previous participants.", None)?;
         }
         Ok(())
     }
@@ -1866,6 +1941,7 @@ impl Engine {
                     | "character-ability-use"
                     | "combat-return-ability"
                     | "conquest-response"
+                    | "eye-resolution"
                     | "fleet-mode"
                     | "gestalt-allocation"
                     | "mage-attack-reaction"
@@ -2514,6 +2590,9 @@ impl Engine {
         if flow == Some("continuity-card") && pending.resume.get("kind").and_then(Value::as_str) == Some("react-thomas") {
             return self.answer_thomas_end(actor, option_ids, pending);
         }
+        if flow == Some("continuity-card") && pending.resume.get("kind").and_then(Value::as_str) == Some("lennier-return") {
+            return self.answer_lennier_return(actor, first, pending);
+        }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
         if flow == Some("search") {
             return self.finish_open_search(actor, pending, &option);
@@ -2577,6 +2656,9 @@ impl Engine {
         }
         if flow == Some("jacob-version") {
             return self.finish_jacob_search(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("eye-resolution") {
+            return self.finish_eye_resolution(actor, first, pending);
         }
         if flow == Some("fleet-mode") {
             return self.finish_fleet_mode(actor, pending, option_ids.first().map_or("", String::as_str));
