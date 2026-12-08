@@ -383,6 +383,19 @@ impl Engine {
     }
 
     // ts: Engine.aftermathProtected
+    // ts: Engine.surrenderPair
+    pub(crate) fn surrender_pair(&self, conflict: &ConflictState) -> Option<[String; 2]> {
+        let location = conflict.target_location_id.as_deref().and_then(|id| self.state.instances.get(id));
+        let defender = conflict
+            .war_defender_seat
+            .clone()
+            .or_else(|| conflict.target_faction_seat.clone())
+            .or_else(|| location.and_then(|card| card.captured_from_seat.clone()))
+            .or_else(|| location.map(|card| card.controller_seat.clone()))?;
+        (conflict.war && !defender.is_empty() && defender != conflict.initiator_seat)
+            .then(|| [conflict.initiator_seat.clone(), defender])
+    }
+
     // ts: Engine.benefitPayers
     pub(crate) fn benefit_payers(&self, actor: &str, kind: OpportunityOrRise) -> EngineResult<Vec<&CardInstance>> {
         let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref();
@@ -645,10 +658,17 @@ impl Engine {
         if !self.casualty_settlement_legal(seat_id, behavior, conflict)? {
             return Ok(false);
         }
-        guard(
-            truthy(behavior.war_surrender),
-            "aftermathLegal: a war surrender",
-        )?;
+        if truthy(behavior.war_surrender) {
+            let Some([first, second]) = self.surrender_pair(conflict) else {
+                return Ok(false);
+            };
+            if !self.war_end_target_allowed(seat_id, [&first, &second])?
+                || self.aftermath_protected(&first)
+                || self.aftermath_protected(&second)
+            {
+                return Ok(false);
+            }
+        }
         if let Some(kind) = behavior.benefit_settlement {
             let illegal = self.benefit_payers(seat_id, kind)?.is_empty()
                 || (kind == OpportunityOrRise::Opportunity && self.most_opposition(conflict)?.is_none())
