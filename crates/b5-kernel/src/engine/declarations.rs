@@ -2850,6 +2850,9 @@ impl Engine {
                 .collect();
             return self.finish_contingency_choice(actor, &resume, &option);
         }
+        if flow == Some("conquest-response") {
+            return self.finish_conquest_response(actor, pending, &option);
+        }
         if flow == Some("elder-location-rotate") {
             let resume: Map<String, Value> = pending
                 .resume

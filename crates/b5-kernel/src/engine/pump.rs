@@ -15,7 +15,7 @@ use super::{
     traits::babylon5_fleet,
 };
 use crate::model::{
-    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, PendingChoice, ConflictStateStatus, ContinuityCardPolicy, MarkName,
+    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, ConquestResponses, ConquestResponsesKind, ContingencyTrigger, InfluenceLossResponsesEntries, PendingChoice, ConflictStateStatus, ContinuityCardPolicy, MarkName,
     PhaseName, ZoneName, js,
 };
 
@@ -309,50 +309,240 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.conflictCanConquerLocation
+    fn conflict_can_conquer_location(conflict: &ConflictState) -> EngineResult<bool> {
+        if conflict.target_location_id.as_deref().is_none_or(str::is_empty) {
+            return Ok(false);
+        }
+        Ok(conflict.war
+            || conflict.recapture_source.is_some()
+            || get_behavior(Some(&conflict.behavior_id))?
+                .as_ref()
+                .and_then(|behavior| behavior.conflict.as_ref())
+                .and_then(|rule| rule.on_win.as_ref())
+                .is_some_and(|ops| ops.iter().any(|op| op.op() == "captureConflictTargetLocation")))
+    }
+
+    // ts: Engine.queueConquestResponse
+    pub(crate) fn queue_conquest_response(
+        &mut self,
+        kind: ConquestResponsesKind,
+        actor: &str,
+        location_id: &str,
+        conflict_id: Option<&str>,
+    ) -> EngineResult<()> {
+        let trigger = match kind {
+            ConquestResponsesKind::ConquerLocation => ContingencyTrigger::ConquerLocation,
+            ConquestResponsesKind::HostConquestThreat => ContingencyTrigger::HostConquestThreat,
+        };
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            if !(source.face_down
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.contingency.as_ref().is_some_and(|contingency| contingency.trigger == trigger)
+                })
+                && match kind {
+                    ConquestResponsesKind::ConquerLocation => source.controller_seat == actor,
+                    ConquestResponsesKind::HostConquestThreat => source.attached_to.as_deref() == Some(location_id),
+                })
+            {
+                continue;
+            }
+            let Some(host) = self.state.instances.get(source.attached_to.as_deref().unwrap_or("")) else {
+                continue;
+            };
+            if self.in_play(host) {
+                sources.push(InfluenceLossResponsesEntries {
+                    id: source.id.clone(),
+                    generation: source.entry_generation,
+                    host_id: host.id.clone(),
+                    host_generation: host.entry_generation,
+                });
+            }
+        }
+        if !sources.is_empty() {
+            let location_generation = self.instance(location_id)?.entry_generation;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            self.state.conquest_responses.get_or_insert_with(Vec::new).push(ConquestResponses {
+                id: format!("conquest-{serial}"),
+                kind,
+                actor: actor.to_owned(),
+                location_id: location_id.to_owned(),
+                location_generation,
+                conflict_id: conflict_id.map(str::to_owned),
+                sources,
+                revealed: Vec::new(),
+            });
+        }
+        Ok(())
+    }
+
+    // ts: Engine.conquestResponseLegal
+    fn conquest_response_legal(&self, event: &ConquestResponses, entry: &InfluenceLossResponsesEntries) -> EngineResult<bool> {
+        let (Some(source), Some(host)) = (self.state.instances.get(&entry.id), self.state.instances.get(&entry.host_id))
+        else {
+            return Ok(false);
+        };
+        let trigger = match event.kind {
+            ConquestResponsesKind::ConquerLocation => ContingencyTrigger::ConquerLocation,
+            ConquestResponsesKind::HostConquestThreat => ContingencyTrigger::HostConquestThreat,
+        };
+        if !self.reveal_affordable(source)?
+            || !source.face_down
+            || !self.in_play(source)
+            || !self.in_play(host)
+            || source.entry_generation != entry.generation
+            || host.entry_generation != entry.host_generation
+            || source.attached_to.as_deref() != Some(host.id.as_str())
+            || self.host_text_blanked(source)?
+            || !self.behavior(source)?.is_some_and(|behavior| {
+                behavior.contingency.as_ref().is_some_and(|contingency| contingency.trigger == trigger)
+            })
+            || event.revealed.contains(&source.definition_id)
+        {
+            return Ok(false);
+        }
+        if event.kind == ConquestResponsesKind::ConquerLocation {
+            return Ok(source.controller_seat == event.actor);
+        }
+        let conflict = self.state.conflicts.iter().find(|conflict| Some(&conflict.id) == event.conflict_id.as_ref());
+        let location = self.state.instances.get(&event.location_id);
+        Ok(match (location, conflict) {
+            (Some(location), Some(conflict)) => {
+                location.entry_generation == event.location_generation
+                    && self.in_play(location)
+                    && conflict.status == ConflictStateStatus::Initiated
+                    && !conflict.face_down
+                    && conflict.target_location_id.as_deref() == Some(host.id.as_str())
+                    && Self::conflict_can_conquer_location(conflict)?
+            }
+            _ => false,
+        })
+    }
+
     // ts: Engine.promptConquestResponse
-    /// Mark each new threat to a targeted location. A face-down threat contingency attached to
-    /// that location, or a queued response, is not translated yet.
-    fn conquest_threats(&mut self) -> EngineResult<()> {
-        let mut threats = Vec::new();
-        for (index, conflict) in self.state.conflicts.iter().enumerate() {
-            let Some(location_id) = conflict.target_location_id.as_ref().filter(|id| !id.is_empty())
-            else {
+    /// Queue each new threat to a targeted location, then offer the queued conquest responses.
+    pub(crate) fn prompt_conquest_response(&mut self) -> EngineResult<bool> {
+        for index in 0..self.state.conflicts.len() {
+            let conflict = super::helpers::at(&self.state.conflicts, index, "conflicts")?;
+            let Some(key) = conflict.target_location_id.clone().filter(|id| !id.is_empty()) else {
                 continue;
             };
             if conflict.face_down
                 || conflict.status != ConflictStateStatus::Initiated
-                || conflict.conquest_threat_key.as_ref() == Some(location_id)
+                || conflict.conquest_threat_key.as_ref() == Some(&key)
             {
                 continue;
             }
-            for source in self.state.instances.values() {
-                if source.face_down
-                    && source.attached_to.as_ref() == Some(location_id)
-                    && self.in_play(source)
-                    && self.behavior(source)?.is_some_and(|behavior| {
-                        behavior.contingency.as_ref().is_some_and(|contingency| {
-                            serde_json::to_value(contingency.trigger)
-                                .is_ok_and(|trigger| trigger == "hostConquestThreat")
-                        })
-                    })
-                {
-                    return unsupported("queueConquestResponse");
-                }
+            super::helpers::at_mut(&mut self.state.conflicts, index, "conflicts")?.conquest_threat_key = Some(key.clone());
+            let conflict = super::helpers::at(&self.state.conflicts, index, "conflicts")?;
+            let conflict_id = conflict.id.clone();
+            if let Some(location) = self.state.instances.get(&key)
+                && self.in_play(location)
+                && Self::conflict_can_conquer_location(conflict)?
+            {
+                let controller = location.controller_seat.clone();
+                self.queue_conquest_response(
+                    ConquestResponsesKind::HostConquestThreat,
+                    &controller,
+                    &key,
+                    Some(&conflict_id),
+                )?;
             }
-            threats.push((index, location_id.clone()));
         }
-        for (index, key) in threats {
-            super::helpers::at_mut(&mut self.state.conflicts, index, "conflicts")?
-                .conquest_threat_key = Some(key);
+        loop {
+            let Some(event) = self.state.conquest_responses.as_ref().and_then(|queue| queue.first()) else {
+                break;
+            };
+            let Some(entry) = event.sources.first() else {
+                if let Some(queue) = self.state.conquest_responses.as_mut() {
+                    queue.remove(0);
+                }
+                continue;
+            };
+            if !self.conquest_response_legal(event, entry)? {
+                if let Some(event) = self.state.conquest_responses.as_mut().and_then(|queue| queue.first_mut()) {
+                    event.sources.remove(0);
+                }
+                continue;
+            }
+            if self.pending_flow() == Some("conquest-response") {
+                return Ok(true);
+            }
+            let (event_id, source_id, generation) = (event.id.clone(), entry.id.clone(), entry.generation);
+            if self.state.conquest_response_resume.is_none() {
+                self.state.conquest_response_resume = Some(crate::model::Pending { pending: self.state.pending.clone() });
+            }
+            let source = self.instance(&source_id)?;
+            let name = self.def(source)?.name.clone();
+            let chooser = source.controller_seat.clone();
+            let choice = self.choice(json!({
+                "chooserSeat": chooser, "kind": "response", "optional": true, "visibility": "chooser",
+                "prompt": format!("Reveal {name}?"), "publicPrompt": "A conquest response is available.",
+                "options": [{"id":"decline","label":"Keep the contingency hidden"},{"id":"reveal","label":format!("Reveal {name}")}],
+                "min": 1, "max": 1,
+            }), literal(json!({"flow":"conquest-response","eventId":event_id,"sourceId":source_id,"generation":generation}))?)?;
+            self.prompt(choice);
+            return Ok(true);
         }
-        if self
-            .state
-            .conquest_responses
-            .as_ref()
-            .is_some_and(|q| !q.is_empty())
+        if let Some(resume) = self.state.conquest_response_resume.take() {
+            self.state.pending = resume.pending;
+        }
+        Ok(false)
+    }
+
+    // ts: the `conquest-response` flow of Engine.resolveOption
+    pub(crate) fn finish_conquest_response(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let changed = || Err(EngineError::Rejected("That conquest response changed.".to_owned()));
+        let Some(event) = self.state.conquest_responses.as_ref().and_then(|queue| queue.first()) else {
+            return changed();
+        };
+        let Some(entry) = event.sources.first() else {
+            return changed();
+        };
+        if pending.resume.get("eventId").and_then(Value::as_str) != Some(event.id.as_str())
+            || pending.resume.get("sourceId").and_then(Value::as_str) != Some(entry.id.as_str())
+            || !self.conquest_response_legal(event, entry)?
+            || self.instance(&entry.id)?.controller_seat != actor
         {
-            return unsupported("promptConquestResponse");
+            return changed();
         }
+        let source_id = entry.id.clone();
+        let source = self.instance(&source_id)?;
+        let definition_id = source.definition_id.clone();
+        let effect = self
+            .behavior(source)?
+            .and_then(|behavior| behavior.contingency.clone())
+            .ok_or(EngineError::Invariant("a conquest response contingency"))?;
+        if option == "reveal" {
+            if let Some(event) = self.state.conquest_responses.as_mut().and_then(|queue| queue.first_mut()) {
+                event.revealed.push(definition_id);
+            }
+            self.agenda_round_reveal(&source_id, actor)?;
+            self.instance_mut(&source_id)?.face_down = false;
+            if effect.convert_to_host_military.is_some_and(|amount| js::truthy_number(amount.0)) {
+                let source = self.instance_mut(&source_id)?;
+                source.converted_card_type = Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement);
+                source.converted_subtypes = Some(vec!["Location".to_owned()]);
+            } else {
+                let reward = effect.conquest_reward.ok_or(EngineError::Invariant("a conquest reward"))?;
+                self.remove_instance(&source_id, ZoneName::Discard)?;
+                let ops = [
+                    literal(json!({"op":"gainInfluence","amount":reward.influence}))?,
+                    literal(json!({"op":"drawCards","amount":reward.draw}))?,
+                ];
+                self.apply_ops(actor, &source_id, &ops, &[])?;
+            }
+        }
+        if let Some(event) = self.state.conquest_responses.as_mut().and_then(|queue| queue.first_mut())
+            && !event.sources.is_empty()
+        {
+            event.sources.remove(0);
+        }
+        self.prompt_conquest_response()?;
         Ok(())
     }
 
@@ -802,12 +992,22 @@ impl Engine {
             self.resolve_option(&chooser, pending, &[auto])?;
             return Ok(false);
         }
-        if self.pending_flow() == Some("conquest-response") {
-            return unsupported("autoOption");
-        }
-        self.conquest_threats()?;
-        if let Some(resume) = self.state.conquest_response_resume.take() {
-            self.state.pending = resume.pending;
+        self.prompt_conquest_response()?;
+        if let Some(pending) = self
+            .state
+            .pending
+            .as_ref()
+            .filter(|pending| pending.flow() == Some("conquest-response"))
+        {
+            let Some(auto) = self.auto_option(pending)? else {
+                return Ok(true);
+            };
+            let Some(pending) = self.state.pending.take() else {
+                return Err(EngineError::Invariant("pump: the pending choice vanished"));
+            };
+            let chooser = pending.chooser_seat.clone();
+            self.resolve_option(&chooser, pending, &[auto])?;
+            return Ok(false);
         }
         if self.state.attack_damage_batch.is_none() && !continuing {
             // ts: promptCharacterSearch, promptPromotionReaction, promptCharacterReaction
