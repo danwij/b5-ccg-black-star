@@ -1495,7 +1495,7 @@ impl Engine {
     }
 
     // ts: Engine.promptSustainSources
-    fn prompt_sustain_sources(
+    pub(super) fn prompt_sustain_sources(
         &mut self, ids: &[String], keep: Vec<String>, kept_actions: Option<Vec<String>>,
     ) -> EngineResult<()> {
         let selected = if let Some(selected) = kept_actions {

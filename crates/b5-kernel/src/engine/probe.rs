@@ -589,6 +589,7 @@ pub const METHODS: &[&str] = &[
     "sponsorshipSponsors",
     "standardVictoryBlocked",
     "stopSustainedAbility",
+    "promptSustainSources",
     "stats.activeFreeTrade",
     "stats.agendaPowerAllowed",
     "stats.baseAbility",
@@ -2473,6 +2474,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let keep: Vec<String> = arguments.parsed(0)?;
             let kept_actions: Option<Vec<String>> = if args.len() == 2 { Some(arguments.parsed(1)?) } else { None };
             mutate(engine, |copy| copy.finish_ready(keep, kept_actions, false))
+        }
+        "promptSustainSources" => {
+            let ids: Vec<String> = arguments.parsed(0)?;
+            let keep: Vec<String> = arguments.parsed(1)?;
+            let kept_actions: Option<Vec<String>> = if args.len() > 2 { Some(arguments.parsed(2)?) } else { None };
+            mutate(engine, |copy| copy.prompt_sustain_sources(&ids, keep, kept_actions))
         }
         "stopSustainedAbility" => {
             let source = &arguments.card(0)?.id;
