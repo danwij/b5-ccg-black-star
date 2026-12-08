@@ -3004,6 +3004,18 @@ impl Run<'_> {
                 self.engine_names.insert(name);
                 return Ok(());
             }
+            // `engine.hasOwnProperty(marker)`: whether this is still the engine the case marked.
+            Some("hasOwnProperty") => {
+                let name = step.pointer("/args/0").map(as_text).unwrap_or_default();
+                if !ENGINE_MARKERS.contains(&name.as_str()) {
+                    return unsupported(format!("hasOwnProperty of the engine field {name}"));
+                }
+                let marked = self.slot()?.flags.iter().any(|(known, _)| *known == name);
+                if let Some(name) = step.get("as") {
+                    self.bind_value(as_text(name), Value::Bool(marked));
+                }
+                return Ok(());
+            }
             // `engine.withParticipationReadScope(() => argument)`: a read cache around one read.
             Some("withParticipationReadScope") if step.pointer("/args/0/$fn").is_some() && step.get("throws").is_none() => {
                 let body = step.pointer("/args/0/$fn").cloned().unwrap_or(Value::Null);
