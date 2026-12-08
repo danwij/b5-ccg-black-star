@@ -130,6 +130,7 @@ struct EffectPayment {
     amount: f64,
     ordinary: f64,
     restricted: f64,
+    shadow: f64,
     restricted_applied: Vec<IdAmount>,
     receipts_before: usize,
 }
@@ -3580,7 +3581,7 @@ impl Engine {
                 spendable
                     - quoted
                     - seat.temporary_influence as f64
-                    - js::max(0.0, printed_paid),
+                    - js::max(0.0, printed_paid - shadow_restricted),
             ),
         );
         if event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Business) {
@@ -3755,6 +3756,7 @@ impl Engine {
                 amount: effect_text,
                 ordinary: ordinary_for_effect,
                 restricted: restricted_for_effect,
+                shadow: shadow_for_effect,
                 restricted_applied,
                 receipts_before,
             },
@@ -4373,13 +4375,13 @@ impl Engine {
                 .filter(|receipt| receipt.actor == actor)
                 .cloned()
                 .collect();
-            let refunds = refundable_payment_tail(&tail, payment.amount)?;
+            let refunds = refundable_payment_tail(&tail, payment.amount - payment.shadow)?;
             self.record_benefit(json!({
                 "kind": "effectTextApplication",
                 "seatId": actor,
                 "amount": whole(payment.amount, "an effect cost")?,
                 "ordinaryApplied": whole(payment.ordinary, "an ordinary payment")?,
-                "temporaryApplied": whole(payment.amount - payment.ordinary - payment.restricted, "a temporary payment")?,
+                "temporaryApplied": whole(payment.amount - payment.ordinary - payment.restricted - payment.shadow, "a temporary payment")?,
                 "restrictedApplied": payment.restricted_applied,
                 "applicationPayments": refunds,
                 "effectTurn": self.state.turn,
