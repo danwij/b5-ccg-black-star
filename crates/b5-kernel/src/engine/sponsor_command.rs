@@ -1153,12 +1153,16 @@ impl Engine {
         }
         let talia = policy.as_deref() == Some("talia");
         guard(talia && card.definition_id != "owner:1448", "finishSponsor: Talia")?;
-        guard(
-            card.valarius_faction
-                .as_ref()
-                .is_some_and(|shared| shared.generation == card.entry_generation),
-            "finishSponsor: a shared fleet",
-        )?;
+        // TypeScript keeps the grant object, which enterPlay advances with the card.
+        let shared_fleet = card.valarius_faction.as_deref().cloned();
+        if let Some(shared) = shared_fleet.as_ref().filter(|shared| shared.generation == card.entry_generation)
+            && (!self.valarius_candidate(actor, card)?
+                || !self.valarius_sources(actor)?.iter().any(|source| {
+                    source.id == shared.source_id && source.entry_generation == shared.source_generation
+                }))
+        {
+            return rejected("The Valarius permission changed before sponsorship.");
+        }
         let something_in_air = enhancement.is_some_and(|e| e.something_in_air == Some(true));
         let mode = card.sponsor_action_mode;
         guard(free_agenda_entry && (mode.is_some() || card.sponsorship_host_id.is_some()
@@ -1447,6 +1451,17 @@ impl Engine {
         );
         self.context.preserve_sponsor_discounts = false;
         entered?;
+        if let Some(shared) = shared_fleet.as_ref() {
+            let card = self.instance_mut(instance_id)?;
+            card.valarius_faction = Some(Box::new(crate::model::CardInstanceValariusFaction {
+                generation: card.entry_generation,
+                ..shared.clone()
+            }));
+            card.converted_card_type = Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement);
+            card.converted_subtypes = Some(vec!["Faction".to_owned()]);
+            card.enhanced_faction_seat = Some(actor.to_owned());
+            card.attached_to = None;
+        }
         self.copy_entry_drone_commit(instance_id)?;
         if variable {
             let card = self.instance_mut(instance_id)?;
@@ -1514,7 +1529,27 @@ impl Engine {
         if self.state.pending.as_ref().and_then(|p| p.flow()) == Some("group-effect-race") {
             return Ok(());
         }
-        self.after_sponsorship(actor, instance_id, destination, faction_destination, host_id)
+        if shared_fleet.is_some() {
+            let card = self.instance(instance_id)?;
+            let generation = card.entry_generation;
+            if self.behavior(card)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.council_host_penalty.is_some()))
+                && card.effect_counters.as_ref().and_then(|counters| counters.get("councilEntry").copied()) != Some(generation)
+            {
+                self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
+                    .insert("councilEntry".to_owned(), generation)?;
+                let op = literal(json!({"op": "councilVote", "spec": {
+                    "pass": [{"kind": "babylon", "amount": 1}, {"kind": "activateHostPenalty"}], "fail": [],
+                }}))?;
+                self.apply_ops(actor, instance_id, &[op], &[format!("seat:{actor}")])?;
+                if let Some(round) = self.state.vote_round.as_mut() {
+                    round.sponsored = Some(crate::model::VoteRoundSponsored {
+                        actor: actor.to_owned(), id: instance_id.to_owned(), generation,
+                    });
+                }
+                return Ok(());
+            }
+        }
+        self.after_sponsorship(actor, instance_id, destination, faction_destination, host_id, shared_fleet.is_some())
     }
 
     pub(super) fn finish_air_partner(
@@ -1555,6 +1590,7 @@ impl Engine {
         destination: &str,
         faction_destination: Option<CardInstanceSponsorshipFactionDestination>,
         host_id: Option<String>,
+        shared_fleet: bool,
     ) -> EngineResult<()> {
         let card = self
             .state
@@ -1569,6 +1605,9 @@ impl Engine {
                 actor: actor.to_owned(), id: instance_id.to_owned(), generation: card.entry_generation,
             });
             return Ok(());
+        }
+        if shared_fleet {
+            return self.open_character_sponsored_responses();
         }
         let behavior = self.behavior(card)?;
         let generation = card.entry_generation;

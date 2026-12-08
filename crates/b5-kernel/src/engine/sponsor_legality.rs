@@ -786,8 +786,38 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.valariusCandidate
+    pub(crate) fn valarius_candidate(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        if card.zone != ZoneName::Hand
+            || self.zone_seat(card) != actor
+            || definition.primary_type != CardType::Enhancement
+            || definition.printed_cost.is_none()
+            || definition.undefined_influence_cost == Some(true)
+            || !self.definition_behavior(&definition)?.is_some_and(|behavior| {
+                behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                    js_name(&enhancement.attach_to).as_deref() == Some("fleet")
+                        && enhancement.cannot_become_faction_enhancement != Some(true)
+                })
+            })
+        {
+            return Ok(false);
+        }
+        for other in self.state.instances.values() {
+            if self.in_play(other)
+                && other.valarius_faction.as_ref().is_some_and(|grant| {
+                    grant.generation == other.entry_generation && grant.seat_id == actor
+                })
+                && self.def(other)?.identity_key == definition.identity_key
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     // ts: Engine.valariusSources
-    fn valarius_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(crate) fn valarius_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut result = Vec::new();
         for source in controlled(&self.state.instances, actor) {
             if self.in_play(source)
