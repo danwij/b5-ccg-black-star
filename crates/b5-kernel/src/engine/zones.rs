@@ -177,7 +177,8 @@ impl Engine {
         let departing_marks = leaving_play
             && (card.provided_host_marks_state.is_some() || card.provided_ambassador_marks.is_some());
         if leaving_play {
-            self.leaving_play_guards(id, zone)?;
+            self.leaving_play_guards(id)?;
+            self.count_burned_location(id, zone)?;
             self.release_lethke_top(id, zone == ZoneName::Outside)?;
             self.release_galen_pile(id)?;
         }
@@ -326,9 +327,44 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.moveZone, a location discarded or removed counts for each other faction's
+    // Let the Galaxy Burn (Engine.leadersWorldBurnSources)
+    fn count_burned_location(&mut self, id: &str, zone: ZoneName) -> EngineResult<()> {
+        let card = self.instance_ref(id)?;
+        let location = match card.converted_card_type {
+            Some(_) => false,
+            None => self.def(card)?.primary_type == CardType::Location,
+        };
+        if !matches!(zone, ZoneName::Discard | ZoneName::Removed)
+            || !location
+            || card.uncontrolled_global == Some(true)
+            || self.context.leaders_world_replacing_location.as_deref() == Some(id)
+        {
+            return Ok(());
+        }
+        let controller = card.controller_seat.clone();
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            if source.zone == ZoneName::Agenda
+                && !source.face_down
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.leaders_world_burn == Some(true)))
+                && source.controller_seat != controller
+            {
+                sources.push(source.id.clone());
+            }
+        }
+        for source in sources {
+            let counters = self.instance_mut(&source)?.effect_counters.get_or_insert_with(Default::default);
+            let burned = counters.get("burn").copied().unwrap_or(0) + 1;
+            counters.insert("burn".to_owned(), burned).map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+        }
+        Ok(())
+    }
+
     /// The reactions of a card leaving play that come before its state is cleared. Each is a
     /// guard that holds whenever TypeScript could act.
-    fn leaving_play_guards(&self, id: &str, zone: ZoneName) -> EngineResult<()> {
+    fn leaving_play_guards(&self, id: &str) -> EngineResult<()> {
         let card = self.instance_ref(id)?;
         let refuse = |condition: bool, path: &'static str| {
             if condition {
@@ -338,29 +374,6 @@ impl Engine {
             }
         };
         self.monitored_entry_exit(card)?;
-        let location = match card.converted_card_type {
-            Some(_) => false,
-            None => self.def(card)?.primary_type == CardType::Location,
-        };
-        if matches!(zone, ZoneName::Discard | ZoneName::Removed)
-            && location
-            && card.uncontrolled_global != Some(true)
-        {
-            // ts: Engine.leadersWorldBurnSources
-            for source in self.state.instances.values() {
-                refuse(
-                    source.zone == ZoneName::Agenda
-                        && !source.face_down
-                        && source.controller_seat != card.controller_seat
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.agenda
-                                .as_ref()
-                                .is_some_and(|a| a.leaders_world_burn == Some(true))
-                        }),
-                    "leadersWorldBurnSources",
-                )?;
-            }
-        }
         for conflict in &self.state.conflicts {
             if conflict.target_card_id.as_deref() == Some(id) {
                 refuse(

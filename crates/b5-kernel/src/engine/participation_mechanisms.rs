@@ -8,7 +8,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{action_active, faction, literal},
     participation::{ABILITIES, Chosen},
-    stat_reads::{conflict_targets_controller, led_fleet_ids},
+    stat_reads::led_fleet_ids,
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardInstance, CardType, CharacterBehaviorLeadersWorldCharacter,
@@ -272,8 +272,8 @@ impl Engine {
                         || conflict.initiator_seat == seat,
                         |allowed| allowed.contains(&conflict.id),
                     )
-                    && !conflict_targets_controller(&self.state, conflict, seat)
-            }) {
+            }) && !self.conflict_targets_controller(conflict, seat)?
+            {
                 return Ok(true);
             }
         }
@@ -331,7 +331,7 @@ impl Engine {
                     .iter()
                     .any(|o| o.source == source && o.counts_as == source)
             {
-                options.push(Chosen {
+                options.push(Chosen { highest: false,
                     source,
                     counts_as: source,
                     half: false,
@@ -356,7 +356,7 @@ impl Engine {
         let unbound = |policy: &crate::model::ParticipationPolicies| {
             policy.conflict_id.as_deref().is_none_or(str::is_empty)
         };
-        let plain = |source| Chosen {
+        let plain = |source| Chosen { highest: false,
             source,
             counts_as: source,
             half: false,

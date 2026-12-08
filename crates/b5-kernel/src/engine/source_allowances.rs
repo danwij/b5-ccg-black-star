@@ -1,15 +1,22 @@
 //! `Engine.reconcileSourceAllowances`: the per-turn influence that cards such as People First,
 //! Legacy, Free Trade and the rating-based enhancements schedule for their recipients.
 
+use std::collections::BTreeSet;
+
 use super::{
     Engine,
-    error::{EngineError, EngineResult},
-    helpers::{faction, safe_integer},
+    error::EngineResult,
+    helpers::{controlled, faction, safe_integer},
 };
 use crate::model::{
-    CardInstance, ContinuityCardPolicy, EnhancementOrContingencyOrAftermath,
+    CardInstance, CardType, ContinuityCardPolicy, EnhancementOrContingencyOrAftermath,
     FactionStateScheduledInfluence, OngoingCardPolicy, ZoneName, js,
 };
+
+/// A count as a JavaScript array length.
+fn count(n: usize) -> i64 {
+    i64::try_from(n).unwrap_or(i64::MAX)
+}
 
 /// Which amount formula a source uses; the unported ones keep their own named stop.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -85,21 +92,15 @@ impl Engine {
         let enhancement = behavior.as_ref().and_then(|b| b.enhancement.as_ref());
         let amount = match kind {
             AllowanceKind::Species => safe_integer(self.species_allowance(source)? as f64, "speciesAllowance")?,
-            AllowanceKind::PeopleFirst => {
-                return Err(EngineError::Unsupported("reconcileSourceAllowances: agendaVictoryPeopleAllowance"));
-            }
-            AllowanceKind::Legacy => {
-                return Err(EngineError::Unsupported("reconcileSourceAllowances: continuityLegacyCharacters"));
-            }
-            AllowanceKind::Monopoly => {
-                return Err(EngineError::Unsupported("reconcileSourceAllowances: ongoingFreeTradeCount"));
-            }
-            AllowanceKind::Population => {
-                return Err(EngineError::Unsupported("reconcileSourceAllowances: populationAllowance"));
-            }
-            AllowanceKind::WarPair => {
-                return Err(EngineError::Unsupported("reconcileSourceAllowances: warPairAllowance"));
-            }
+            AllowanceKind::PeopleFirst => self.agenda_victory_people_allowance(&source.controller_seat)?,
+            AllowanceKind::Legacy => self.continuity_legacy_characters(&source.controller_seat)?,
+            AllowanceKind::Monopoly => count(
+                self.state.relations.iter()
+                    .filter(|r| r.kind == "free-trade" && self.reader().diplomatic_state_active(r))
+                    .count(),
+            ),
+            AllowanceKind::Population => self.population_allowance(source)?,
+            AllowanceKind::WarPair => self.war_pair_allowance(source)?,
             AllowanceKind::PerRating => {
                 let divisor = enhancement
                     .and_then(|e| e.additional_influence_per_rating.as_ref())
@@ -126,6 +127,118 @@ impl Engine {
             )?,
         };
         Ok(amount)
+    }
+
+    // ts: Engine.agendaVictoryPeopleAllowance
+    fn agenda_victory_people_allowance(&self, actor: &str) -> EngineResult<i64> {
+        let mut total = 0;
+        for card in controlled(&self.state.instances, actor) {
+            if card.zone != ZoneName::InnerCircle || card.converted_card_type.is_some() {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Character
+                && self.has_character_trait(Some(card), &definition, "Nightwatch")?
+            {
+                total += 1;
+            }
+        }
+        Ok(total)
+    }
+
+    // ts: Engine.populationAllowance
+    fn population_allowance(&self, source: &CardInstance) -> EngineResult<i64> {
+        let behavior = self.behavior(source)?;
+        let Some(trait_name) = behavior
+            .as_ref()
+            .and_then(|b| b.group.as_ref())
+            .and_then(|g| g.additional_influence_per_character_trait.clone())
+            .filter(|t| !t.is_empty())
+        else {
+            return Ok(0);
+        };
+        let mut total = 0;
+        for card in controlled(&self.state.instances, &source.controller_seat) {
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Character
+                && self.has_character_trait(Some(card), &definition, &trait_name)?
+            {
+                total += 1;
+            }
+        }
+        Ok(total)
+    }
+
+    // ts: Engine.warPairAllowance
+    fn war_pair_allowance(&self, source: &CardInstance) -> EngineResult<i64> {
+        let behavior = self.behavior(source)?;
+        let flagged = behavior
+            .as_ref()
+            .and_then(|b| b.character.as_ref())
+            .is_some_and(|c| c.additional_influence_per_war_pair == Some(true));
+        if !flagged || self.at_war(&source.controller_seat) {
+            return Ok(0);
+        }
+        let mut pairs = BTreeSet::new();
+        for relation in self.state.relations.iter().filter(|r| r.kind == "war") {
+            let mut races = Vec::new();
+            for party in &relation.parties {
+                races.push(faction(&self.state, party)?.race.clone());
+            }
+            races.sort_by(|a, b| js::compare_utf16(a, b));
+            if let [a, b] = races.as_slice()
+                && a != b
+            {
+                pairs.insert(format!("{a}|{b}"));
+            }
+        }
+        Ok(count(pairs.len()))
+    }
+
+    // ts: Engine.continuityWonOnCards, the hosts of the controller's Won aftermaths
+    fn continuity_won_hosts(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let mut hosts = Vec::new();
+        for card in self.state.instances.values() {
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            let aftermath = match card.converted_card_type {
+                Some(converted) => converted == EnhancementOrContingencyOrAftermath::Aftermath,
+                None => definition.primary_type == CardType::Aftermath,
+            };
+            let subtypes = card.converted_subtypes.as_ref().unwrap_or(&definition.subtypes);
+            // /Won/i: "won" as a whole word of [A-Za-z0-9_] characters.
+            let won = subtypes.iter().any(|subtype| {
+                subtype
+                    .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                    .any(|word| word.eq_ignore_ascii_case("won"))
+            });
+            if aftermath
+                && won
+                && let Some(host) = card.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.in_play(host)
+                && host.controller_seat == actor
+            {
+                hosts.push(host.id.clone());
+            }
+        }
+        Ok(hosts)
+    }
+
+    // ts: Engine.continuityLegacyCharacters, counted
+    fn continuity_legacy_characters(&self, actor: &str) -> EngineResult<i64> {
+        let hosts = self.continuity_won_hosts(actor)?;
+        let mut total = 0;
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card) && self.def(card)?.primary_type == CardType::Character && hosts.contains(&card.id) {
+                total += 1;
+            }
+        }
+        Ok(total)
     }
 
     // ts: Engine.reconcileSourceAllowances

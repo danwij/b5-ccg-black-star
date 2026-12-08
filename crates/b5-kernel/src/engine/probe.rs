@@ -1904,13 +1904,18 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "distrustOpposition" => json(JsNumber(
             engine.distrust_opposition(arguments.conflict(0)?)?,
         )),
-        "participationOptions" => json(
-            engine
-                .participation_options(arguments.text(0)?, arguments.conflict(1)?)?
-                .into_iter()
-                .map(|(option, _)| option)
-                .collect::<Vec<_>>(),
-        ),
+        "participationOptions" => {
+            let labels = arguments.optional_parsed(2)?.unwrap_or(true);
+            let mut options = engine.participation_options(arguments.text(0)?, arguments.conflict(1)?)?;
+            if !labels {
+                for (option, _) in &mut options {
+                    if let Some(fields) = option.as_object_mut() {
+                        fields.insert("label".to_owned(), Value::from(""));
+                    }
+                }
+            }
+            json(options.into_iter().map(|(option, _)| option).collect::<Vec<_>>())
+        }
         "oppositionAbilities" => json(engine.opposition_abilities(arguments.conflict(0)?)?),
         "commitTargetedLocationOpposition" => {
             let conflict_id = arguments.conflict(0)?.id.clone();
@@ -2336,11 +2341,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let ids = engine.father_agendas(arguments.text(0)?, Some(arguments.card(1)?))?;
             json(ids.iter().map(|id| engine.instance(id)).collect::<Result<Vec<_>, _>>()?)
         }
-        "abilityAftermathPreview" => json(engine.ability_aftermath_preview(
-            arguments.text(0)?,
-            &*arguments.card_value(1)?,
-            &*arguments.conflict_value(2)?,
-        )?),
+        "abilityAftermathPreview" => {
+            let preview = engine.ability_aftermath_preview(
+                arguments.text(0)?,
+                &*arguments.card_value(1)?,
+                &*arguments.conflict_value(2)?,
+            )?;
+            json(preview.unwrap_or_else(|| serde_json::json!({"$undefined": true})))
+        }
         "abilityDevelopmentPreview" => json(engine.leader_development_preview(
             arguments.text(0)?,
             arguments.card(1)?,
@@ -2938,81 +2946,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "reverseBenefit" if args.len() == 1 => {
             let id = arguments.text(0)?;
-            use crate::model::OperationKind;
-
-            if !engine.state.operations.iter().find(|op| op.id == id).is_some_and(|op| {
-                if matches!(op.kind, OperationKind::RestrictedRestoration | OperationKind::ReadySkip
-                    | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence)
-                {
-                    return true;
-                }
-                if op.kind == OperationKind::ParticipationEffect
-                    && op.conflict_id.is_some()
-                    && op.rule_effect_id.as_deref().is_some_and(|id| id.starts_with("participation-effect-"))
-                    && op.source_instance_id.as_deref().and_then(|id| engine.state.instances.get(id))
-                        .is_some_and(|source| source.definition_id == "owner:1560")
-                {
-                    return true;
-                }
-                if op.kind == OperationKind::ReadyAction
-                    && op.ready_receipt.as_ref().is_some_and(|receipt| {
-                        op.target_instance_id.as_deref() == Some(receipt.target_id.as_str())
-                            && op.target_entry_generation == Some(receipt.generation)
-                    })
-                {
-                    return true;
-                }
-                if op.kind == OperationKind::EffectTextApplication
-                    && engine.state.event_plays.iter().any(|play| {
-                        play.definition_id == "owner:443"
-                            && play.player_seat == op.seat_id
-                            && play.turn == op.effect_turn
-                            && play.source_instance_id.is_some()
-                            && play.operation_ids.iter().any(|id| id == &op.id)
-                    })
-                {
-                    return true;
-                }
-                if op.kind == OperationKind::DiscardRetrieval
-                    && op.entry_origin.is_none()
-                    && op.target_instance_id.is_some()
-                    && op.target_entry_generation.is_some()
-                    && op.retrieval_hand_key.is_some()
-                    && op.aftermath_play_id.as_ref().is_some_and(|id| {
-                        engine.state.aftermath_plays.iter().any(|play| {
-                            play.id == *id && play.definition_id == "owner:72"
-                                && play.operation_ids.contains(&op.id)
-                        })
-                    })
-                {
-                    return true;
-                }
-                // Printed inspection rewards record their own discard and support
-                // a one-entry reversal.
-                let (Some(conflict_id), Some(source_id)) =
-                    (op.conflict_id.as_deref(), op.source_instance_id.as_deref())
-                else {
-                    return false;
-                };
-                op.kind == OperationKind::HandDiscard
-                    && op.entry_origin.is_none()
-                    && op.target_instance_id.is_some()
-                    && op.target_entry_generation.is_some()
-                    && engine.state.conflicts.iter().any(|conflict| {
-                        conflict.id == conflict_id
-                            && conflict.card_instance_id.as_deref()
-                                .or(conflict.inspection_source_id.as_deref()) == Some(source_id)
-                            && match conflict.behavior_id.as_str() {
-                                "conflict.telepathic-scan" | "conflict.underutilized-resources" =>
-                                    conflict.target_faction_seat.as_deref() == Some(op.seat_id.as_str()),
-                                "conflict.precision-strike" => conflict.inspection_reward_done == Some(true),
-                                _ => false,
-                            }
-                    })
-            }) {
-                return Err(EngineError::Unsupported("reverseBenefit: another operation").into());
-            }
-            mutate(engine, |copy| copy.reverse_benefit(id))
+            mutate(engine, |copy| copy.reverse_benefit(id, false))
         }
         "recordConflictTurnObligations" if args.len() == 1 => {
             let id = &arguments.conflict(0)?.id;
@@ -4230,9 +4164,6 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "limitedStrikeSeatAllowed" => json(engine.limited_strike_seat_allowed(arguments.text(0)?, arguments.conflict(1)?)),
         "immediateDeclarationOptions" if (1..=5).contains(&args.len()) => {
             let reserve = args.get(1).and_then(Value::as_f64).unwrap_or(0.0);
-            if reserve != 0.0 || arguments.optional_text(2)?.is_some() {
-                return Err(EngineError::Unsupported("immediateDeclarationOptions: a reserve or rotating card").into());
-            }
             let card_only = match args.get(3).and_then(Value::as_bool) {
                 Some(value) => value,
                 None => engine.state.immediate_declaration.as_ref().and_then(|frame| frame.card_only).unwrap_or(false),
@@ -4242,7 +4173,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     items.iter().filter_map(Value::as_str).map(str::to_owned).collect()
                 }).unwrap_or_default()
             });
-            json(engine.immediate_declaration_options(arguments.text(0)?, card_only, candidates.as_ref())?)
+            let options = engine.immediate_declaration_entries_reserved(
+                arguments.text(0)?, reserve, arguments.optional_text(2)?, card_only, candidates.as_ref(),
+            )?;
+            json(options.iter().map(|(id, label)| serde_json::json!({"id": id, "label": label})).collect::<Vec<_>>())
         }
         "eventSelectionCards" => {
             json(engine.event_selection_cards(arguments.text(0)?, arguments.card(1)?)?)
@@ -4425,22 +4359,28 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "ambassadorOfferPreviews" if (2..=4).contains(&args.len()) => {
             let existing: Option<Value> = arguments.optional_parsed(2)?;
-            json(engine.ambassador_offer_previews(
+            match engine.ambassador_offer_previews(
                 arguments.text(0)?,
                 arguments.card(1)?,
                 existing.as_ref(),
                 arguments.optional_parsed(3)?,
-            )?)
+            )? {
+                Some(previews) => json(previews),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
         }
         "coordinatedFirePreviews" if (2..=5).contains(&args.len()) => {
             let selection: Option<Vec<String>> = arguments.optional_parsed(2)?;
-            json(engine.coordinated_fire_previews(
+            match engine.coordinated_fire_previews(
                 arguments.text(0)?,
                 arguments.card(1)?,
                 selection.as_deref(),
                 arguments.optional_text(3)?,
                 arguments.optional_text(4)?,
-            )?)
+            )? {
+                Some(previews) => json(previews),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
         }
         "coordinatedOptions" if args.len() == 1 => {
             let options = engine.coordinated_options(arguments.text(0)?)?;
@@ -5164,11 +5104,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(arguments.error(args.len(), "expected a conflict and seat ID"));
             }
             let conflict = arguments.conflict_value(0)?;
-            json(super::stat_reads::conflict_targets_controller(
-                &engine.state,
-                conflict.as_ref(),
-                arguments.text(1)?,
-            ))
+            json(engine.conflict_targets_controller(conflict.as_ref(), arguments.text(1)?)?)
         }
         "finalizeIsaDeclaration" => {
             if args.len() != 1 {

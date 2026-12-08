@@ -1141,7 +1141,7 @@ impl Engine {
     }
 
     // ts: Engine.leadersWorldBurnLocation
-    fn leaders_world_burn_location(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn leaders_world_burn_location(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         let d = self.def(card)?;
         if self.zone_seat(card) != actor
             || card.zone != ZoneName::Hand

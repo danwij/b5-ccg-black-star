@@ -397,25 +397,6 @@ impl Engine {
         self.ask_ordinary_council_vote(&id, &order, 0, &JsRecord::new(), false)
     }
 
-    // ts: Engine.lateConflictConverted
-    fn late_conflict_converted(
-        &self, kind: crate::model::ConflictBehaviorLateConflictKind,
-    ) -> EngineResult<Vec<&crate::model::CardInstance>> {
-        let mut found = Vec::new();
-        for card in self.state.instances.values() {
-            if self.in_play(card) && !card.face_down
-                && card.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
-                && self.definition_behavior(self.def(card)?.as_ref())?.is_some_and(|behavior| {
-                    behavior.conflict.as_ref().is_some_and(|conflict| conflict.late_conflict_kind == Some(kind))
-                })
-                && !self.host_text_blanked(card)?
-            {
-                found.push(card);
-            }
-        }
-        Ok(found)
-    }
-
     // ts: Engine.lateConflictExtraBallots
     /// Each recognized race's character casts a ballot of its own.
     fn add_legitimacy_ballots(&mut self, order: &mut Vec<String>) -> EngineResult<()> {

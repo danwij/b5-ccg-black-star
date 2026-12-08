@@ -6,10 +6,16 @@
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
 mod race_stats;
+mod late_conflict;
+mod agenda_verdict;
+mod surrender;
+mod psi_bid;
 mod discard_responses;
 mod abilities;
 mod ability_actions;
 mod action_end;
+mod condition_events;
+mod main_gun;
 mod action_options;
 mod action_previews;
 mod conflict_previews;
@@ -68,6 +74,10 @@ mod draw;
 mod discard_recovery;
 mod drakh_pawn;
 mod generated_rewards;
+mod agenda_victory_rewards;
+mod control_outcome;
+mod multilateral;
+mod cosmic_conflict;
 mod character_reaction;
 mod drakh_exchange;
 mod reprogram;
@@ -175,6 +185,10 @@ mod special_attack;
 mod pump;
 mod queries;
 mod raid_search;
+mod recovery_services;
+mod anti_psi;
+mod entry_prompts;
+mod leaders_world;
 mod random;
 mod ratings;
 mod ready;
@@ -385,6 +399,8 @@ pub(crate) struct CommandContext {
     pub(crate) monitored_war: Option<MonitoredWar>,
     /// ts: Engine.currentSourceActionId: the card action whose ops are being applied.
     pub(crate) current_source_action_id: Option<String>,
+    /// ts: Engine.leadersWorldReplacingLocation: a replaced Homeworld leaves without feeding Burn.
+    pub(crate) leaders_world_replacing_location: Option<String>,
     /// ts: Engine.continuityDiscardHeavy: a heavy card's own discard is allowed.
     pub(crate) continuity_discard_heavy: bool,
     /// ts: Engine.committedSearchEvent: the actor, source and entry of an event played in a round.

@@ -322,7 +322,7 @@ impl Engine {
                 continue;
             }
             let start = self.state.operations.len();
-            self.reverse_benefit(id)?;
+            self.reverse_benefit(id, true)?;
             let turn = self.state.turn;
             if let Some(source_id) = source_id {
                 for gain in self.state.operations.iter_mut().skip(start) {
@@ -483,7 +483,9 @@ impl Engine {
         clippy::wildcard_enum_match_arm,
         reason = "every other kind is refused"
     )]
-    pub(super) fn reverse_benefit(&mut self, id: &str) -> EngineResult<()> {
+    /// `restoration` is TypeScript's `eventRestorationGain`: an event reversal records the
+    /// restored entries and rotations as gains of its own.
+    pub(super) fn reverse_benefit(&mut self, id: &str, restoration: bool) -> EngineResult<()> {
         let Some(op) = self.operation(id).cloned() else {
             return Ok(());
         };
@@ -517,13 +519,22 @@ impl Engine {
         };
         let live = target.and_then(|id| self.state.instances.get(id));
         match op.kind {
+            OperationKind::GainInfluence => {
+                let origin = if op.aftermath_play_id.is_some() { None } else { op.conflict_id.clone() };
+                self.lose_rating_from(&op.seat_id, op.amount as f64, 3.0, Some(origin))?;
+            }
             OperationKind::LoseInfluence => {
-                self.gain_under_policies(
-                    &op.seat_id,
-                    op.amount as f64,
-                    None,
-                    None,
-                )?;
+                let intercepted = self.state.phase == crate::model::PhaseName::Action
+                    && self.state.zathras_effects.iter().flatten().any(|effect| {
+                        effect.kind == crate::model::NextCardCostOrRestoreTextOrInterceptInfluence::InterceptInfluence
+                            && effect.turn == turn
+                            && super::helpers::action_active(&self.state, effect.card_action_id.as_deref())
+                    });
+                if restoration || intercepted {
+                    self.gain_under_policies(&op.seat_id, op.amount as f64, None, None)?;
+                } else {
+                    self.faction_mut(&op.seat_id)?.influence_rating += op.amount;
+                }
                 let applied = op.ordinary_applied.unwrap_or(0);
                 self.faction_mut(&op.seat_id)?.applied_influence += applied;
             }
@@ -597,35 +608,16 @@ impl Engine {
                 }
             }
             OperationKind::ConflictModifier => {
-                use crate::model::ConflictModifierKind;
-                let play = self.state.event_plays.iter().find(|play| {
-                    play.player_seat == op.seat_id && play.source_instance_id.is_some()
-                        && play.source_instance_id == op.source_instance_id
-                        && play.operation_ids.iter().any(|id| id == &op.id)
-                });
-                let kind = match play.map(|play| play.definition_id.as_str()) {
-                    Some("owner:28") => Some(ConflictModifierKind::Accommodations),
-                    Some("owner:1251") => Some(ConflictModifierKind::Right),
-                    Some("owner:123") => Some(ConflictModifierKind::Momentum),
-                    Some("owner:647") => Some(ConflictModifierKind::Demons),
-                    Some("owner:418") => Some(ConflictModifierKind::Duel),
-                    _ => None,
-                };
                 let modifier = self.state.conflicts.iter_mut()
                     .find(|conflict| Some(conflict.id.as_str()) == op.target_conflict_id.as_deref())
-                    .and_then(|conflict| conflict.modifiers.iter_mut().flatten().find(|modifier| {
-                        Some(modifier.id.as_str()) == op.rule_effect_id.as_deref()
-                            && modifier.kind == kind.unwrap_or(ConflictModifierKind::Cost)
-                            && (kind.is_none() || Some(modifier.source_id.as_str()) == op.source_instance_id.as_deref())
-                    }));
+                    .and_then(|conflict| conflict.modifiers.iter_mut().flatten()
+                        .find(|modifier| Some(modifier.id.as_str()) == op.rule_effect_id.as_deref()));
                 if let Some(modifier) = modifier {
                     modifier.canceled = Some(op.amount > 0);
                     self.record_benefit(json!({
                         "kind": "conflictModifier", "seatId": op.seat_id, "amount": -op.amount,
                         "ruleEffectId": op.rule_effect_id, "targetConflictId": op.target_conflict_id,
                     }))?;
-                } else if kind.is_none() {
-                    return Err(EngineError::Unsupported("reverseBenefit: another operation"));
                 }
             }
             OperationKind::ConflictStrength => {
@@ -705,11 +697,11 @@ impl Engine {
                         && same_entry(card)
                 });
                 if back && let Some(id) = target {
-                    self.return_discarded_card(id, &op)?;
+                    self.return_discarded_card(id, &op, restoration)?;
                 }
             }
             OperationKind::EventZoneChange if target.is_some() => {
-                self.reverse_zone_change(&op)?;
+                self.reverse_zone_change(&op, restoration)?;
             }
             OperationKind::PowerBonus => {
                 self.faction_mut(&op.seat_id)?.power_bonus -= op.amount;
@@ -1026,13 +1018,7 @@ impl Engine {
                     grant.remaining = 0;
                 }
             }
-            OperationKind::EventRotation
-                if op.source_instance_id.as_deref().is_some_and(|id| {
-                    self.state.instances.get(id).is_some_and(|source| {
-                        source.definition_id == "owner:647"
-                    })
-                }) =>
-            {
+            OperationKind::EventRotation => {
                 if let Some(card) = live.filter(|card| {
                     self.in_play(card) && op.target_entry_generation == Some(card.entry_generation)
                         && op.effect_sequence == card.rotation_sequence && op.effect_turn == Some(turn)
@@ -1053,7 +1039,25 @@ impl Engine {
                     }
                     let id = card.id.clone();
                     self.instance_mut(&id)?.rotated = op.rotation_before.unwrap_or(false);
-                    self.record_benefit(Value::Object(receipt))?;
+                    if restoration {
+                        self.record_benefit(Value::Object(receipt))?;
+                    }
+                }
+            }
+            OperationKind::EventEntry => {
+                if let Some(id) = target
+                    && live.is_some_and(|card| same_entry(card) && self.in_play(card))
+                {
+                    let hand = op.entry_origin.and_then(|origin| super::sponsor_costs::js_name(&origin)).as_deref() == Some("hand");
+                    if hand {
+                        // returnRankedCharacter records its card return only for an event reversal.
+                        guard(!restoration, "reverseBenefit: an entry returned to hand without its receipt")?;
+                        let source = op.source_instance_id.clone().unwrap_or_default();
+                        self.return_ranked_character(&op.seat_id, id, &source)?;
+                    } else {
+                        guard(restoration, "reverseBenefit: a reversible discard of a restored entry")?;
+                        self.remove_instance(id, ZoneName::Discard)?;
+                    }
                 }
             }
             OperationKind::DiscardRetrieval if op.target_instance_id.is_some() => {
@@ -1130,9 +1134,476 @@ impl Engine {
                     }
                 }
             }
-            _ => return Err(EngineError::Unsupported("reverseBenefit: another operation")),
+            _ => {
+                if !self.reverse_benefit_record(&op)? {
+                    return Err(EngineError::Unsupported("reverseBenefit: another operation"));
+                }
+            }
         }
         self.mark_reversed(id)
+    }
+
+    /// A transfer's reversal makes the operation it replaced reversible again.
+    fn restore_operation(&mut self, id: &str) {
+        if let Some(original) = self.state.operations.iter_mut().find(|op| op.id == id) {
+            original.reversed = false;
+        }
+    }
+
+    // ts: Engine.reverseBenefit, the record kinds that cancel or remove one rule or grant
+    /// Returns false for a kind this port does not translate.
+    fn reverse_benefit_record(&mut self, op: &OperationRecord) -> EngineResult<bool> {
+        use crate::model::{ActionBans, CommitmentRole, ConflictStateStatus, DeckOrHand, JsNumber};
+        let turn = self.state.turn;
+        let rule = op.rule_effect_id.as_deref();
+        let target = op.target_instance_id.as_deref().unwrap_or("");
+        let same_entry = |card: &CardInstance| op.target_entry_generation == Some(card.entry_generation);
+        match op.kind {
+            OperationKind::LateConflictSanction => {
+                if let Some(rules) = self.state.late_conflict_sanctions.as_mut() {
+                    rules.retain(|item| Some(item.id.as_str()) != rule);
+                }
+            }
+            OperationKind::BabylonDestroyed => {
+                let count = self.state.babylon_destroyed_count.map_or(0.0, |count| count.0);
+                self.state.babylon_destroyed_count = Some(JsNumber((count - op.amount as f64).max(0.0)));
+            }
+            OperationKind::HeroicLeadership => {
+                let fleet = rule.unwrap_or("");
+                let leads = self.state.instances.get(target).is_some_and(|card| {
+                    same_entry(card) && card.leader_of.as_deref() == Some(fleet)
+                }) && self.state.instances.get(fleet).is_some_and(|card| Some(card.entry_generation) == op.effect_sequence);
+                if leads {
+                    self.instance_mut(target)?.leader_of = None;
+                    for conflict in &mut self.state.conflicts {
+                        conflict.commitments.retain(|entry| {
+                            !(entry.instance_id == target && entry.role == CommitmentRole::Leader
+                                && entry.leading_fleet_id.as_deref() == Some(fleet))
+                        });
+                    }
+                }
+            }
+            OperationKind::TacticalAction => {
+                let card = self.state.instances.get(target).filter(|card| same_entry(card))
+                    .map(|card| (card.id.clone(), card.entry_generation));
+                if let Some((target_id, generation)) = card
+                    && let Some(action) = self.state.source_actions.iter_mut().flatten()
+                        .find(|action| Some(action.id.as_str()) == rule)
+                    && action.turn == turn
+                    && Some(action.disposition_revision.unwrap_or(0)) == op.effect_sequence
+                {
+                    action.canceled = op.amount > 0;
+                    let revision = action.disposition_revision.unwrap_or(0) + 1;
+                    action.disposition_revision = Some(revision);
+                    let (action_id, canceled) = (action.id.clone(), action.canceled);
+                    let ban = format!("event-attack-ban-{action_id}");
+                    if let Some(bans) = self.state.action_bans.as_mut() {
+                        bans.retain(|item| item.id != ban);
+                    }
+                    if canceled {
+                        self.state.action_bans.get_or_insert_default().push(ActionBans {
+                            id: ban, source_id: target_id.clone(), generation, turn, key: "attack".to_owned(),
+                        });
+                    }
+                    self.record_benefit(json!({
+                        "kind": "tacticalAction", "seatId": op.seat_id, "amount": -op.amount,
+                        "ruleEffectId": action_id, "targetInstanceId": target_id,
+                        "targetEntryGeneration": generation, "effectTurn": op.effect_turn,
+                        "effectSequence": revision,
+                    }))?;
+                }
+            }
+            OperationKind::TacticalRetaliation => {
+                if self.state.instances.get(target).is_some_and(same_entry)
+                    && let Some(grants) = self.instance_mut(target)?.special_retaliations.as_mut()
+                {
+                    grants.retain(|grant| grant.event_id.as_deref() != rule);
+                }
+            }
+            OperationKind::AftermathOutcome => {
+                if let Some(conflict) = self.state.conflicts.iter_mut()
+                    .find(|conflict| Some(conflict.id.as_str()) == op.target_conflict_id.as_deref())
+                    && conflict.aftermath_outcome.as_ref().map(|outcome| outcome.id.as_str()) == rule
+                    && rule.is_some()
+                {
+                    conflict.aftermath_outcome.clone_from(&op.aftermath_outcome_before);
+                }
+            }
+            OperationKind::UniqueAgenda => {
+                let found = self.state.unique_agenda_effects.iter_mut().flatten()
+                    .find(|effect| Some(effect.id.as_str()) == rule);
+                if let Some(effect) = found {
+                    effect.canceled = Some(op.amount > 0);
+                    let effect_id = effect.id.clone();
+                    let mut keys: Vec<String> = Vec::new();
+                    for effect in self.state.unique_agenda_effects.iter().flatten() {
+                        if effect.canceled != Some(true) && !keys.contains(&effect.key) {
+                            keys.push(effect.key.clone());
+                        }
+                    }
+                    self.state.unique_agenda_keys = Some(keys);
+                    self.record_benefit(json!({
+                        "kind": "uniqueAgenda", "seatId": op.seat_id, "amount": -op.amount, "ruleEffectId": effect_id,
+                    }))?;
+                }
+            }
+            OperationKind::MarkAbilityEffect | OperationKind::PromotionExpiry => {
+                let canceled = if op.kind == OperationKind::MarkAbilityEffect {
+                    self.state.mark_ability_effects.iter_mut().flatten()
+                        .find(|effect| Some(effect.id.as_str()) == rule)
+                        .map(|effect| effect.canceled = Some(op.amount > 0))
+                } else {
+                    self.state.promotion_expiries.iter_mut().flatten()
+                        .find(|effect| Some(effect.id.as_str()) == rule)
+                        .map(|effect| effect.canceled = Some(op.amount > 0))
+                };
+                if canceled.is_some() {
+                    let kind = if op.kind == OperationKind::MarkAbilityEffect { "markAbilityEffect" } else { "promotionExpiry" };
+                    self.record_benefit(json!({
+                        "kind": kind, "seatId": op.seat_id, "amount": -op.amount, "ruleEffectId": rule,
+                    }))?;
+                }
+            }
+            OperationKind::EventReadyLock => {
+                if let Some(generation) = self.state.instances.get(target).filter(|card| same_entry(card))
+                    .map(|card| card.entry_generation)
+                {
+                    let id = rule.unwrap_or("").to_owned();
+                    let card = self.instance_mut(target)?;
+                    if op.amount > 0 {
+                        if let Some(locks) = card.event_ready_locks.as_mut() {
+                            locks.retain(|lock| lock.id != id);
+                        }
+                        if let Some(skips) = card.ready_skips.as_mut() {
+                            skips.retain(|skip| skip.id != id);
+                        }
+                    } else {
+                        let until = op.effect_turn.ok_or(EngineError::Invariant("an event ready lock without its turn"))?;
+                        card.event_ready_locks.get_or_insert_default().push(crate::model::CardInstanceEventReadyLocks {
+                            id: id.clone(), generation, until_turn: until,
+                        });
+                        for next in turn + 1..=until {
+                            card.ready_skips.get_or_insert_default().push(crate::model::CardInstanceReadySkips {
+                                id: id.clone(), turn: next, generation,
+                            });
+                        }
+                    }
+                    self.record_benefit(json!({
+                        "kind": "eventReadyLock", "seatId": op.seat_id, "amount": -op.amount, "ruleEffectId": rule,
+                        "targetInstanceId": target, "targetEntryGeneration": generation, "effectTurn": op.effect_turn,
+                    }))?;
+                }
+            }
+            OperationKind::AftermathBan => {
+                if self.state.instances.contains_key(target)
+                    && let Some(bans) = self.instance_mut(target)?.aftermath_bans.as_mut()
+                {
+                    bans.retain(|ban| Some(ban.id.as_str()) != rule);
+                }
+            }
+            OperationKind::ConflictIncomeRedirect => {
+                if let Some(grant) = self.state.conflict_income_redirects.iter_mut().flatten()
+                    .find(|grant| Some(grant.id.as_str()) == rule)
+                {
+                    grant.canceled = Some(true);
+                }
+            }
+            OperationKind::PawnPermission => {
+                let grant = self.state.pawn_permissions.iter_mut().flatten()
+                    .find(|grant| Some(grant.id.as_str()) == rule && grant.canceled != Some(true));
+                if let Some(grant) = grant {
+                    grant.canceled = Some(true);
+                    let (host, generation) = (grant.target_id.clone(), grant.generation);
+                    if self.state.instances.get(&host).is_some_and(|card| card.entry_generation == generation) {
+                        let counters = self.instance_mut(&host)?.effect_counters.get_or_insert_default();
+                        let pawn = counters.get("pawn").copied().unwrap_or(0);
+                        counters.insert("pawn".to_owned(), (pawn - 1).max(0))?;
+                    }
+                }
+            }
+            OperationKind::ConflictConversion => {
+                if self.state.instances.get(target).is_some_and(|card| {
+                    same_entry(card) && self.in_play(card) && card.converted_card_type.is_some()
+                }) {
+                    self.remove_instance(target, ZoneName::Discard)?;
+                }
+            }
+            OperationKind::ReadyLock => {
+                guard(op.pacification_transfer.is_some(), "reverseBenefit: a pacification transfer")?;
+                for action in self.state.source_actions.iter_mut().flatten() {
+                    if action.boost.as_ref().is_some_and(|boost| Some(boost.id.as_str()) == rule) {
+                        action.stopped = Some(true);
+                    }
+                }
+                if let Some(source) = self.state.instances.get_mut(target)
+                    && source.sustained_ability.as_ref().is_some_and(|ability| Some(ability.id.as_str()) == rule)
+                {
+                    source.sustained_ability = None;
+                }
+            }
+            OperationKind::UnexpectedActivity => {
+                if let Some(grant) = self.state.unexpected_activities.iter_mut().flatten()
+                    .find(|grant| Some(grant.id.as_str()) == rule)
+                {
+                    grant.canceled = Some(true);
+                }
+            }
+            OperationKind::DoomedReturn => {
+                if let Some(row) = self.state.doomed_returns.iter_mut().flatten().find(|row| Some(row.id.as_str()) == rule) {
+                    row.canceled = Some(true);
+                }
+            }
+            OperationKind::TacticsThree => {
+                if let Some(grant) = self.state.tactics_three.iter_mut().flatten().find(|grant| Some(grant.id.as_str()) == rule) {
+                    grant.canceled = Some(true);
+                }
+            }
+            OperationKind::Gestalt => {
+                if let Some(grant) = self.state.gestalts.iter_mut().flatten().find(|grant| Some(grant.id.as_str()) == rule) {
+                    grant.canceled = Some(true);
+                }
+            }
+            OperationKind::AttachmentMove => {
+                let Some(movement) = op.attachment_move.as_ref() else {
+                    return Ok(false);
+                };
+                let moved = self.state.instances.get(target).is_some_and(|card| {
+                    same_entry(card) && self.in_play(card) && card.attached_to.as_deref() == Some(movement.to.as_str())
+                }) && self.state.instances.get(&movement.from).is_some_and(|old| {
+                    self.in_play(old) && old.entry_generation == movement.from_generation
+                }) && self.state.instances.get(&movement.to)
+                    .is_some_and(|host| host.entry_generation == movement.to_generation);
+                if moved {
+                    let card = self.instance_mut(target)?;
+                    card.attached_to = Some(movement.from.clone());
+                    if let Some(protected) = card.protected_character.as_mut() {
+                        protected.host_generation = movement.from_generation;
+                    }
+                    self.reconcile_attached_mark_purges()?;
+                    self.check_neutralization(&movement.from)?;
+                    self.check_neutralization(&movement.to)?;
+                }
+            }
+            OperationKind::MedicalFaceUp => {
+                if self.state.instances.get(target).is_some_and(|card| self.in_play(card) && same_entry(card) && !card.face_down) {
+                    self.instance_mut(target)?.face_down = true;
+                }
+            }
+            OperationKind::NeutralizationBlanking => {
+                if self.state.instances.get(target).is_some_and(same_entry)
+                    && let Some(effects) = self.instance_mut(target)?.neutralization_blanking.as_mut()
+                {
+                    effects.retain(|effect| Some(effect.id.as_str()) != rule);
+                }
+            }
+            OperationKind::CasualtyReady => {
+                if self.state.instances.get(target).is_some_and(|card| {
+                    self.in_play(card) && same_entry(card) && !card.rotated
+                        && card.rotation_sequence == op.effect_sequence && op.effect_turn == Some(turn)
+                }) {
+                    self.instance_mut(target)?.rotated = true;
+                }
+            }
+            OperationKind::CasualtyDiscard => {
+                if let Some(before) = op.casualty_discard.as_ref()
+                    && self.state.instances.get(target).is_some_and(|card| card.zone == ZoneName::Discard && same_entry(card))
+                {
+                    self.move_zone(target, before.zone)?;
+                    let card = self.instance_mut(target)?;
+                    card.controller_seat.clone_from(&before.controller);
+                    card.entry_generation = before.generation;
+                    card.face_down = before.face_down;
+                }
+            }
+            OperationKind::ForeignCharacterAction => {
+                let action = self.state.source_actions.iter().flatten().find(|action| Some(action.id.as_str()) == rule);
+                let live = self.state.instances.get(target).filter(|card| same_entry(card));
+                if let (Some(action), Some(card)) = (action, live)
+                    && action.source_id == card.id && action.generation == card.entry_generation && action.turn == turn
+                    && Some(action.disposition_revision.unwrap_or(0)) == op.effect_sequence
+                    && !action.canceled && action.stopped != Some(true)
+                {
+                    let action_id = action.id.clone();
+                    let key = action.key.clone();
+                    let (card_id, generation) = (card.id.clone(), card.entry_generation);
+                    let acts = |id: Option<&String>| id == Some(&action_id);
+                    let ongoing = ["support", "oppose", "lead"].contains(&key.as_str()) || action.boost.is_some()
+                        || self.state.conflicts.iter().any(|conflict| {
+                            conflict.status == ConflictStateStatus::Initiated
+                                && (conflict.supplied_strength.iter().flatten().any(|effect| acts(effect.card_action_id.as_ref()))
+                                    || conflict.strength_adjustments.iter().flatten().any(|effect| acts(effect.card_action_id.as_ref())))
+                        })
+                        || self.state.instances.values().any(|card| card.continuous.iter().any(|modifier| {
+                            acts(modifier.card_action_id.as_ref())
+                                && modifier.until != crate::model::ContinuousModUntil::Permanent
+                        }));
+                    if ongoing {
+                        if let Some(action) = self.state.source_actions.iter_mut().flatten().find(|action| action.id == action_id) {
+                            action.canceled = true;
+                            action.disposition_revision = Some(action.disposition_revision.unwrap_or(0) + 1);
+                        }
+                        self.state.action_bans.get_or_insert_default().push(ActionBans {
+                            id: format!("foreign-action-ban-{}", op.id), source_id: card_id, generation, turn, key,
+                        });
+                        for conflict in &mut self.state.conflicts {
+                            if conflict.status != ConflictStateStatus::Initiated {
+                                continue;
+                            }
+                            conflict.commitments.retain(|entry| entry.card_action_id.as_ref() != Some(&action_id));
+                            if let Some(supplied) = conflict.supplied_strength.as_mut() {
+                                supplied.retain(|effect| effect.card_action_id.as_ref() != Some(&action_id));
+                            }
+                            if let Some(adjustments) = conflict.strength_adjustments.as_mut() {
+                                adjustments.retain(|effect| effect.card_action_id.as_ref() != Some(&action_id));
+                            }
+                        }
+                    }
+                }
+            }
+            OperationKind::ParticipationWithdrawal => {
+                for conflict in &mut self.state.conflicts {
+                    if let Some(added) = op.added_participation_id.as_ref() {
+                        conflict.commitments.retain(|entry| entry.participation_change_id.as_ref() != Some(added));
+                    }
+                    if let Some(suppression) = op.contest_suppression_id.as_ref() {
+                        for member in &mut conflict.commitments {
+                            if let Some(by) = member.contest_suppressed_by.as_mut() {
+                                by.retain(|id| id != suppression);
+                            }
+                        }
+                    }
+                }
+                if self.state.instances.get(target).is_some_and(|card| self.in_play(card) && same_entry(card))
+                    && op.effect_turn == Some(turn)
+                {
+                    for saved in op.withdrawn_commitments.iter().flatten() {
+                        let entry = &saved.entry;
+                        let present = self.state.instances.get(&entry.instance_id).is_some_and(|card| {
+                            self.in_play(card) && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                        });
+                        let active = super::helpers::action_active(&self.state, entry.card_action_id.as_deref());
+                        if let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == saved.conflict_id)
+                            && conflict.status == ConflictStateStatus::Initiated && present && active
+                            && !conflict.commitments.iter().any(|current| {
+                                current.instance_id == entry.instance_id && current.role == entry.role
+                                    && current.leading_fleet_id == entry.leading_fleet_id
+                            })
+                        {
+                            conflict.commitments.push(entry.clone());
+                        }
+                    }
+                }
+            }
+            OperationKind::ConflictGeneration => {
+                if op.effect_turn == Some(turn) {
+                    for saved in op.generated_conflicts.iter().flatten() {
+                        let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == saved.id) else {
+                            continue;
+                        };
+                        if !matches!(conflict.status, ConflictStateStatus::Initiated | ConflictStateStatus::Declared) {
+                            continue;
+                        }
+                        conflict.status = ConflictStateStatus::Canceled;
+                        conflict.won = None;
+                        conflict.control_revision = Some(conflict.control_revision.unwrap_or(0) + 1);
+                        if let Some(card_id) = saved.card_id.as_deref()
+                            && self.state.instances.get(card_id).is_some_and(|card| {
+                                self.in_play(card) && Some(card.entry_generation) == saved.generation
+                            })
+                        {
+                            self.move_zone(card_id, ZoneName::Discard)?;
+                            self.instance_mut(card_id)?.face_down = false;
+                        }
+                    }
+                }
+            }
+            OperationKind::EventRecovery => {
+                let item = self.state.end_turn_event_returns.iter().flatten().find(|item| Some(item.id.as_str()) == rule);
+                if let Some(item) = item
+                    && item.resolved
+                    && let Some(destination) = item.destination
+                    && let Some(card) = self.state.instances.get(&item.source_id)
+                    && card.entry_generation == item.generation
+                    && card.zone == if destination == DeckOrHand::Deck { ZoneName::Deck } else { ZoneName::Hand }
+                    && item.return_secret_key.as_ref() == Some(&card.secret_key)
+                    && (destination != DeckOrHand::Deck
+                        || self.state.deck_order.get(&item.actor).and_then(|order| order.first()) == Some(&card.id))
+                {
+                    let (card_id, actor) = (card.id.clone(), item.actor.clone());
+                    if destination == DeckOrHand::Deck {
+                        let order = self.state.deck_order.get(&actor).into_iter().flatten()
+                            .filter(|id| **id != card_id).cloned().collect();
+                        self.set_deck_order(&actor, order)?;
+                    }
+                    self.move_zone(&card_id, ZoneName::Discard)?;
+                }
+                if let Some(items) = self.state.end_turn_event_returns.as_mut() {
+                    items.retain(|item| Some(item.id.as_str()) != rule);
+                }
+            }
+            OperationKind::RowTransition => {
+                if let Some(row) = op.row_receipt.as_ref()
+                    && self.state.instances.get(target).is_some_and(|card| {
+                        same_entry(card) && card.controller_seat == row.controller && card.zone == row.after
+                            && card.row_revision == Some(row.revision)
+                    })
+                {
+                    self.move_zone(target, row.before)?;
+                }
+            }
+            OperationKind::AgendaVictoryStandard => {
+                let rule_id = rule.unwrap_or("").to_owned();
+                let restore = op.agenda_victory_transfer.clone();
+                if let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == rule_id)
+                    && conflict.agenda_victory_win.as_ref()
+                        .is_some_and(|win| Some(win.turn) == op.effect_turn && win.actor == op.seat_id)
+                {
+                    match (restore, conflict.agenda_victory_win.as_mut()) {
+                        (Some(transfer), Some(win)) => {
+                            win.actor = transfer.actor;
+                            self.restore_operation(&transfer.operation_id);
+                        }
+                        _ => conflict.agenda_victory_win = None,
+                    }
+                }
+            }
+            OperationKind::TimeJumpPermission => {
+                if let Some(grant) = self.state.time_jump_grants.iter_mut().flatten()
+                    .find(|grant| Some(grant.id.as_str()) == rule)
+                    && grant.used != Some(true) && grant.revoked != Some(true) && grant.actor == op.seat_id
+                {
+                    if let Some(transfer) = op.time_jump_transfer.as_ref() {
+                        grant.actor.clone_from(&transfer.actor);
+                        self.restore_operation(&transfer.operation_id);
+                    } else {
+                        grant.revoked = Some(true);
+                    }
+                }
+            }
+            OperationKind::LateConflictAftermath => {
+                if self.state.instances.get(target).is_some_and(|source| {
+                    self.in_play(source) && same_entry(source) && source.controller_seat == op.seat_id
+                        && source.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
+                }) {
+                    guard(op.late_aftermath_transfer.is_some(), "reverseBenefit: a transferred late conflict aftermath")?;
+                    self.remove_instance(target, ZoneName::Discard)?;
+                }
+            }
+            OperationKind::LoyaltyContest => {
+                if let Some(contests) = self.state.loyalty_contests.as_mut() {
+                    contests.retain(|contest| Some(contest.id.as_str()) != rule);
+                }
+            }
+            OperationKind::ReadyPayment => {
+                self.state.ready_payments.get_or_insert_default().retain(|payment| Some(payment.id.as_str()) != rule);
+            }
+            OperationKind::InfluenceRestoration => {
+                let seat = self.faction_mut(&op.seat_id)?;
+                seat.applied_influence = seat.influence_rating.min(seat.applied_influence + op.amount);
+            }
+            OperationKind::Chaos | OperationKind::Damage | OperationKind::MonitoredSource | OperationKind::MonitoredPenalty | OperationKind::ProlongedTalks | OperationKind::AgendaConspiracy | OperationKind::CopyAgendaEntry | OperationKind::ControlConversion | OperationKind::ControlAlienTransfer | OperationKind::ControlAmbassador | OperationKind::Feint | OperationKind::LateConflictPresident | OperationKind::ConflictModifier | OperationKind::EventRotation | OperationKind::EventEntry | OperationKind::CardReturn | OperationKind::RestrictedRestoration | OperationKind::LocationHealing | OperationKind::CouncilSuccessPenalty | OperationKind::SupportingControl | OperationKind::NeutralizationState | OperationKind::PoliticsUnrest | OperationKind::PoliticsRefuge | OperationKind::ReactionNuclearBlank | OperationKind::RacePsiWard | OperationKind::ReactionRestriction | OperationKind::ReactionPurse | OperationKind::ReactionChange | OperationKind::ConflictCardTarget | OperationKind::ConflictControl | OperationKind::ConflictOrder | OperationKind::TraitGrant | OperationKind::ParticipationEffect | OperationKind::DirectedChange | OperationKind::ReadyAction | OperationKind::ForcedRotation | OperationKind::ScheduledInfluence | OperationKind::CouncilAbstention | OperationKind::DrawObligation | OperationKind::EventZoneChange | OperationKind::ConflictStrength | OperationKind::PairRule | OperationKind::RelationRemoval | OperationKind::CivilWarEnd | OperationKind::PoliticalSchedule | OperationKind::CouncilVoteControl | OperationKind::RelationCreation | OperationKind::ConflictPolicy | OperationKind::ReadySkip | OperationKind::TurnRule | OperationKind::HandDiscard | OperationKind::HandReductionReversal | OperationKind::EffectTextApplication | OperationKind::DamageRemoval | OperationKind::GarrisonDuty | OperationKind::TemporaryMarkGrant | OperationKind::ContextualMarkPurge | OperationKind::ContextualMarkGrant | OperationKind::AbilityActionGrant | OperationKind::ConflictParticipationMark | OperationKind::MajorVictory | OperationKind::ConflictDiscard | OperationKind::OppositionPermission | OperationKind::LeadershipClear | OperationKind::AttachedMarkPurge | OperationKind::ForcedApplication | OperationKind::TextSuppression | OperationKind::GainInfluence | OperationKind::LoseInfluence | OperationKind::BuildInfluence | OperationKind::UniqueUse | OperationKind::Other | OperationKind::PowerBonus | OperationKind::MarkGrant | OperationKind::DiscardRetrieval | OperationKind::BabylonInfluence | OperationKind::EntryPolicy | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence | OperationKind::PrintedAbility | OperationKind::ContinuousAbility | OperationKind::CombatRestriction | OperationKind::AttackResistance | OperationKind::SponsorAction => return Ok(false),
+        }
+        Ok(true)
     }
 
     // ts: Engine.reverseBenefit, the sponsorship action receipt
@@ -1269,7 +1740,7 @@ impl Engine {
     }
 
     /// A card an event promoted or discarded goes back, if it has not moved on since.
-    fn reverse_zone_change(&mut self, op: &OperationRecord) -> EngineResult<()> {
+    fn reverse_zone_change(&mut self, op: &OperationRecord, restoration: bool) -> EngineResult<()> {
         let Some(id) = op.target_instance_id.as_deref() else {
             return Ok(());
         };
@@ -1344,7 +1815,7 @@ impl Engine {
             }
         }
         self.reconcile_attached_mark_purges()?;
-        if op
+        if !restoration || op
             .entry_origin
             .and_then(|origin| super::sponsor_costs::js_name(&origin))
             .as_deref()
@@ -1427,7 +1898,7 @@ impl Engine {
     }
 
     /// A discarded hand card goes back, concealed under a new key, and the return is recorded.
-    fn return_discarded_card(&mut self, id: &str, op: &OperationRecord) -> EngineResult<()> {
+    fn return_discarded_card(&mut self, id: &str, op: &OperationRecord, restoration: bool) -> EngineResult<()> {
         self.move_zone(id, ZoneName::Hand)?;
         let key = format!("hand-{id}-{}", self.state.next_serial);
         self.state.next_serial += 1;
@@ -1436,7 +1907,7 @@ impl Engine {
         card.controller_seat = card.owner_seat.clone();
         card.secret_key = key.clone();
         let generation = card.entry_generation;
-        if op
+        if !restoration || op
             .entry_origin
             .and_then(|origin| super::sponsor_costs::js_name(&origin))
             .as_deref()

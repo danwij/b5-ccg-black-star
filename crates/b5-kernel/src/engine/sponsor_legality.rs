@@ -1624,6 +1624,73 @@ impl Engine {
         Ok(count)
     }
 
+    // ts: Engine.withReactionBudget
+    /// Runs with the card's reaction purse quoted, then restores the prior quote and files the
+    /// card's reactionPurse operations under its event play.
+    pub(crate) fn with_reaction_budget<T>(
+        &mut self,
+        actor: &str,
+        card_id: Option<&str>,
+        run: impl FnOnce(&mut Self) -> EngineResult<T>,
+    ) -> EngineResult<T> {
+        let Some(card) = card_id.and_then(|id| self.state.instances.get(id)) else {
+            return run(self);
+        };
+        if !self.reaction_budget_applies(actor, card)? {
+            return run(self);
+        }
+        let amount = self.reaction_card_budget(actor, Some(card))?;
+        let (card_id, event_id) = (card.id.clone(), card.sponsor_action_event_id.clone());
+        let operation_start = self.state.operations.len();
+        let prior = self.faction_mut(actor)?.reaction_budget_quote.replace(
+            crate::model::FactionStateReactionBudgetQuote { card_id: card_id.clone(), amount: js::JsNumber(amount), active: true },
+        );
+        let result = run(self);
+        if let Some(live) = self.state.factions.iter_mut().find(|seat| seat.seat_id == actor) {
+            live.reaction_budget_quote = prior;
+        }
+        let ops: Vec<String> = self.state.operations.iter().skip(operation_start)
+            .filter(|op| op.kind == crate::model::OperationKind::ReactionPurse
+                && op.source_instance_id.as_deref() == Some(card_id.as_str()))
+            .map(|op| op.id.clone())
+            .collect();
+        if !ops.is_empty() {
+            let turn = self.state.turn;
+            if let Some(play) = self.state.event_plays.iter_mut().rev().find(|play| {
+                event_id.as_deref() == Some(play.id.as_str())
+                    || play.source_instance_id.as_deref() == Some(card_id.as_str()) && play.turn == Some(turn)
+            }) {
+                for op in ops {
+                    if !play.operation_ids.contains(&op) {
+                        play.operation_ids.push(op);
+                    }
+                }
+            }
+        }
+        result
+    }
+
+    // ts: Engine.withReactionBudget, for a read-only run
+    /// The quote is set on a copy of the engine; a read-only run records no operations.
+    pub(crate) fn with_reaction_budget_read<T>(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        run: impl FnOnce(&Self) -> EngineResult<T>,
+    ) -> EngineResult<T> {
+        if !self.reaction_budget_applies(actor, card)? {
+            return run(self);
+        }
+        let amount = self.reaction_card_budget(actor, Some(card))?;
+        let mut quoted = self.clone();
+        quoted.faction_mut(actor)?.reaction_budget_quote = Some(crate::model::FactionStateReactionBudgetQuote {
+            card_id: card.id.clone(),
+            amount: js::JsNumber(amount),
+            active: true,
+        });
+        run(&quoted)
+    }
+
     // ts: Engine.withReactionBudget with reactionCardBudget
     /// A reaction purse quote is set only when the card has a positive Shadow reaction budget.
     fn reaction_budget_applies(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
@@ -1659,6 +1726,27 @@ impl Engine {
         }
     }
 
+    // ts: Engine.reactionShadowBudget
+    /// Each Morden source's unused Shadow purse this turn: source, generation and amount.
+    pub(crate) fn reaction_shadow_grants(&self, actor: &str) -> EngineResult<Vec<(String, i64, i64)>> {
+        let seat = faction(&self.state, actor)?;
+        let marks = self.faction_mark_total(seat, MarkName::Shadow)?;
+        let mut grants = Vec::new();
+        for source in self.continuity_sources(ContinuityCardPolicy::Morden, false)? {
+            let used: i64 = seat.reaction_shadow_uses.iter().flatten()
+                .filter(|grant| grant.source_id == source.id
+                    && grant.generation == source.entry_generation
+                    && grant.turn == self.state.turn)
+                .map(|grant| grant.amount)
+                .sum();
+            let amount = js::JsNumber(non_negative(marks - used as f64)).to_safe_integer().ok_or_else(|| {
+                EngineError::Unrepresentable(format!("a Shadow purse {marks}"))
+            })?;
+            grants.push((source.id.clone(), source.entry_generation, amount));
+        }
+        Ok(grants)
+    }
+
     // ts: Engine.reactionShadowBudget, summed
     fn reaction_shadow_budget(&self, seat: &FactionState) -> EngineResult<f64> {
         let marks = self.faction_mark_total(seat, MarkName::Shadow)?;
@@ -1691,10 +1779,10 @@ impl Engine {
         if self.copy_entry_unprepared_drone(card)? {
             return Err(EngineError::Unsupported("copyEntryDroneStage"));
         }
-        if self.reaction_budget_applies(&seat.seat_id, card)? {
-            return Err(EngineError::Unsupported("withReactionBudget"));
-        }
-        self.can_sponsor_with_budget_quote(seat, card, free_agenda, requirements_only)
+        self.with_reaction_budget_read(&seat.seat_id, card, |engine| {
+            let seat = faction(&engine.state, &seat.seat_id)?;
+            engine.can_sponsor_with_budget_quote(seat, card, free_agenda, requirements_only)
+        })
     }
 
     // ts: Engine.canSponsorWithBudgetQuote

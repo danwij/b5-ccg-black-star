@@ -1405,22 +1405,9 @@ impl Engine {
     /// `withReactionBudget` around the quote: with a nonzero reaction budget it quotes with the
     /// budget active, which needs the untranslated mark totals, so only the budget-free path runs.
     pub(crate) fn event_play_legal(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
-        // ts: Engine.withReactionBudget
-        let seat = self
-            .state
-            .factions
-            .iter()
-            .find(|seat| seat.seat_id == actor);
-        if let Some(seat) = seat {
-            let quoted = seat
-                .reaction_budget_quote
-                .as_ref()
-                .is_some_and(|quote| quote.card_id == card.id);
-            if !quoted && !self.reaction_card_budget_is_zero(card)? {
-                return Err(EngineError::Unsupported("withReactionBudget"));
-            }
-        }
-        self.event_play_legal_with_budget_quote(actor, card)
+        self.with_reaction_budget_read(actor, card, |engine| {
+            engine.event_play_legal_with_budget_quote(actor, card)
+        })
     }
 
     // ts: Engine.eventModes

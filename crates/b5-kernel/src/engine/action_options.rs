@@ -17,7 +17,6 @@ use super::{
 };
 use crate::model::{BehaviorCopyEntryKind, 
     ActivatedBehavior, Behavior, CardInstance, CardType, IdentityClass,
-    ConflictBehaviorLateConflictKind,
     ConflictEntryPoliciesKind, ConflictState,
     ConflictStateStatus, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EventBehavior,
     EventBehaviorSelection, EventBehaviorTarget, FactionState, ForeignCharacterActionKind,
@@ -605,8 +604,14 @@ impl Engine {
         if !mercenary && self.state.substep != "mercenary" {
             collected.options.extend(self.delenn_entry_promotion_options(actor)?);
         }
+        if !mercenary {
+            collected.options.extend(self.late_conflict_machine_actions(actor)?);
+        }
         if !mercenary && self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
             collected.options.extend(self.inspection_declaration_options(actor)?);
+        }
+        if !mercenary {
+            self.leaders_world_options(actor, &mut collected)?;
         }
         collected.options.extend(self.ongoing_counter_actions(actor)?);
         collected.options.extend(self.martial_law_actions(actor)?);
@@ -622,14 +627,7 @@ impl Engine {
         self.ability_action_options(actor, &mut collected)?;
         self.character_recovery_plans_guard(actor, &mut collected)?;
         let recovery_start = collected.options.len();
-        for source in self.character_action_sources(actor, None)? {
-            if self.natchok_var_source(source)? && self.natchok_var_ready(actor, source)? {
-                self.character_action_offer(&mut collected, source, json!({
-                    "id":format!("recovery-service:{}:{}", source.id, source.entry_generation),
-                    "label":format!("Rotate {}: find the first ability-increasing event", self.def(source)?.name),
-                }), NativeCharacterActionKind::Effect, None)?;
-            }
-        }
+        self.recovery_actions(actor, &mut collected)?;
         collected.options.extend(self.self_discard_recovery_options(actor)?);
         collected.options.extend(self.empire_builder_options(actor)?);
         collected.options.extend(self.mother_ship_options(actor)?);
@@ -934,74 +932,7 @@ impl Engine {
             })?,
             "weaknessActions",
         )?;
-        self.late_conflict_machine_guard()?;
-        self.leaders_world_options_guard(actor)
-    }
-
-    /// `lateConflictMachineActions`: only an initiated, unsacrificed Great Machine Diplomacy
-    /// conflict offers a sacrifice.
-    fn late_conflict_machine_guard(&self) -> EngineResult<()> {
-        for conflict in &self.state.conflicts {
-            if conflict.r#type != "diplomacy"
-                || conflict.status != ConflictStateStatus::Initiated
-                || conflict.declaration_blanked_at_reveal == Some(true)
-                || conflict.late_conflict_machine_sacrifice_done == Some(true)
-            {
-                continue;
-            }
-            let Some(source) = conflict
-                .card_instance_id
-                .as_ref()
-                .and_then(|id| self.state.instances.get(id))
-            else {
-                continue;
-            };
-            let definition = self.def(source)?;
-            let machine = self
-                .definition_behavior(&definition)?
-                .and_then(|b| b.conflict.as_ref()?.late_conflict_kind)
-                == Some(ConflictBehaviorLateConflictKind::Machine);
-            guard(machine, "lateConflictMachineActions")?;
-        }
         Ok(())
-    }
-
-    // ts: Engine.leadersWorldOptions
-    fn leaders_world_options_guard(&self, actor: &str) -> EngineResult<()> {
-        if self.state.phase != PhaseName::Action {
-            return Ok(());
-        }
-        guard(
-            self.any_live_behavior(|_, behavior| {
-                behavior
-                    .group
-                    .as_ref()
-                    .is_some_and(|g| g.leaders_world_hive.is_some())
-                    || behavior.character.as_ref().is_some_and(|c| {
-                        matches!(
-                            c.leaders_world_character
-                                .as_ref()
-                                .and_then(super::sponsor_costs::js_name)
-                                .as_deref(),
-                            Some("theo")
-                        ) || (super::sponsor_costs::js_name(&c.leaders_world_character).as_deref() == Some("kosh")
-                            && self.state.conflicts.iter().any(|conflict| {
-                                conflict.r#type == "diplomacy" && conflict.status == ConflictStateStatus::Initiated
-                            }))
-                    })
-            })?,
-            "leadersWorldOptions",
-        )?;
-        // leadersWorldBurnSponsorLegal and leadersWorldBurnSources need the Burn agenda.
-        let burn = self.any_behavior(|card, behavior| {
-            card.zone == ZoneName::Agenda
-                && card.controller_seat == actor
-                && behavior
-                    .agenda
-                    .as_ref()
-                    .is_some_and(|a| a.leaders_world_burn.is_some())
-        })?;
-        guard(burn, "leadersWorldOptions: Let the Galaxy Burn")
     }
 
     // ts: Engine.martialLawActions
@@ -1196,7 +1127,7 @@ impl Engine {
     }
 
     /// The families from `ongoingCounterActions` to `canReturnHostEnhancement`.
-    fn board_action_guards(&self, actor: &str) -> EngineResult<()> {
+    fn board_action_guards(&self, _actor: &str) -> EngineResult<()> {
         let turn = self.state.turn;
         // martialLawActions, shadowwatchActions and the reactionActions continuity sources
         for (kind, name) in [
@@ -1215,38 +1146,6 @@ impl Engine {
             }),
             "sanctityActions",
         )?;
-        // recoveryActions filters serviceSourceReady before inspecting service kinds.
-        if self.state.phase == PhaseName::Action {
-            for source in self
-                .character_action_sources(actor, None)?
-                .into_iter()
-                .filter(|source| self.in_play(source))
-            {
-                guard(
-                    self.behaves(source, |b| {
-                        b.character
-                            .as_ref()
-                            .is_some_and(|c| c.recovery_service.is_some())
-                            && b.id != "character.natchok-var"
-                            || b.enhancement
-                                .as_ref()
-                                .is_some_and(|e| e.recovery_service.is_some_and(|service| {
-                                    service != crate::model::EnhancementBehaviorRecoveryService::Luxuries
-                                }))
-                            || b.aftermath
-                                .as_ref()
-                                .is_some_and(|a| a.recovery_service.is_some())
-                            || b.agenda
-                                .as_ref()
-                                .is_some_and(|a| a.faction_service.is_some())
-                            || b.group
-                                .as_ref()
-                                .is_some_and(|g| g.recovery_service.is_some())
-                    })?,
-                    "recoveryActions",
-                )?;
-            }
-        }
         Ok(())
     }
 
@@ -1370,7 +1269,7 @@ impl Engine {
             "sortieLegal",
         )?;
         let turn = self.state.turn;
-        // racialCommandOptions and antiPsiOptions come from this turn's event plays.
+        // ts: Engine.racialCommandActive, which racialCommandOptions needs before directedJoinLegal
         if self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
             for play in &self.state.event_plays {
                 if play.turn != Some(turn) || play.reversed {
@@ -1382,15 +1281,14 @@ impl Engine {
                     .and_then(|id| self.state.instances.get(id));
                 if let Some(source) = source {
                     guard(
-                        self.behaves(source, |b| {
-                            b.event.as_ref().is_some_and(|e| {
-                                e.racial_command.is_some() || e.anti_psi_training.is_some()
-                            })
-                        })?,
+                        self.behaves(source, |b| b.event.as_ref().is_some_and(|e| e.racial_command == Some(true)))?,
                         "racialCommandOptions",
                     )?;
                 }
             }
+        }
+        if !self.anti_psi_options(actor)?.is_empty() {
+            collected.push("anti-psi".to_owned(), "Rotate a character to apply +2 opposition without participating.".to_owned());
         }
         self.per_source_options(actor, collected)?;
         guard(
@@ -2674,16 +2572,8 @@ impl Engine {
             }
         }
         self.character_replacement_options(actor, &hand, collected)?;
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                !card.neutralized
-                    && behavior
-                        .character
-                        .as_ref()
-                        .is_some_and(|c| c.open_psi_influence_bid.is_some())
-            })?,
-            "psi bid",
-        )
+        collected.options.extend(self.psi_bid_options(actor)?);
+        Ok(())
     }
 
     /// The probe `homeworldReplacementLegal`: the replacement in its owner's hand and the target

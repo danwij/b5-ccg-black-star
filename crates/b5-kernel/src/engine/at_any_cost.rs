@@ -37,7 +37,7 @@ fn permission_json(permission: Chosen) -> Value {
 }
 
 fn chosen(permission: &RoundSneakArgsSelectedPermission) -> Chosen {
-    Chosen { source: permission.source, counts_as: permission.r#as, half: permission.half == Some(true) }
+    Chosen { source: permission.source, counts_as: permission.r#as, half: permission.half == Some(true), highest: false }
 }
 
 impl Engine {

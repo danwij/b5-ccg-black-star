@@ -100,7 +100,6 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "takeControl" => "applyOps: takeControl",
         "convertMark" => "applyOps: convertMark",
         "drawCards" => "applyOps: drawCards",
-        "cosmicConflict" => "applyOps: cosmicConflict",
         "conditionConflict" => "applyOps: conditionConflict",
         "councilOutcome" => "applyOps: councilOutcome",
         "warDiplomacy" => "applyOps: warDiplomacy",
@@ -358,18 +357,26 @@ impl Engine {
 
     // ts: Engine.applyConflictCardRewards
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
+        self.late_conflict_rewards(id)?;
         self.recurring_rewards(id)?;
-        let (inspection, deep_scan) = self.conflict_reward_guards(id)?;
+        self.agenda_victory_rewards(id)?;
+        let (inspection, verdict) = self.conflict_reward_guards(id)?;
         self.apply_requested_conflict_rewards(id)?;
         self.apply_vital_interests(id)?;
         self.record_conflict_turn_obligations(id)?;
         self.apply_character_outcome_rewards(id)?;
+        self.settle_subvert_nexus(id)?;
         self.settle_location_rebellion(id)?;
+        self.settle_psi_lock(id)?;
+        self.settle_printed_source(id)?;
         self.settle_agitation(id)?;
         self.settle_euphrates(id)?;
         self.prompt_well_hand(id)?;
-        if deep_scan {
-            self.begin_deep_scan(id)?;
+        match verdict {
+            Some(crate::model::ConflictBehaviorInspectionVerdict::DeepScan) => self.begin_deep_scan(id)?,
+            Some(crate::model::ConflictBehaviorInspectionVerdict::Plans) => self.begin_agenda_verdict(id, true)?,
+            Some(crate::model::ConflictBehaviorInspectionVerdict::Statement) => self.begin_agenda_verdict(id, false)?,
+            _ => {}
         }
         match inspection {
             Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard) => self.begin_telepathic_scan(id)?,
@@ -392,6 +399,14 @@ impl Engine {
         self.record_conflict_victory(id)?;
         self.settle_generated_reward(id)?;
         let conflict = self.conflict(id)?;
+        if conflict.r#type == "military" && conflict.status == ConflictStateStatus::Resolved {
+            let peace: Vec<String> = self.continuity_sources(ContinuityCardPolicy::Maintain, false)?
+                .into_iter().map(|source| source.id.clone()).collect();
+            for source in peace {
+                self.instance_mut(&source)?.effect_counters.get_or_insert_default().insert("peace".to_owned(), 0)?;
+            }
+        }
+        let conflict = self.conflict(id)?;
         let Some(card_id) = conflict.card_instance_id.clone() else {
             return Ok(());
         };
@@ -401,6 +416,111 @@ impl Engine {
             return Ok(());
         }
         self.printed_reward(id, &card_id)
+    }
+
+    // ts: Engine.applyConflictCardRewards, the printed source (R2:p88:e6, p103:e5)
+    fn settle_printed_source(&mut self, id: &str) -> EngineResult<()> {
+        use crate::model::ConflictStatePrintedSourceKind as Kind;
+        let conflict = self.conflict(id)?;
+        let Some(printed) = conflict.printed_source.clone() else {
+            return Ok(());
+        };
+        if truthy(printed.reward_applied) || conflict.status == ConflictStateStatus::Canceled {
+            return Ok(());
+        }
+        let Some(won) = conflict.won else {
+            return Ok(());
+        };
+        let actor = conflict.initiator_seat.clone();
+        let margin = Self::conflict_outcome_margin(conflict);
+        let target = conflict.target_card_id.as_deref().and_then(|target| self.state.instances.get(target))
+            .filter(|target| self.in_play(target) && Some(target.entry_generation) == conflict.target_card_generation)
+            .map(|target| target.id.clone());
+        if let Some(printed) = self.conflict_mut(id)?.printed_source.as_mut() {
+            printed.reward_applied = Some(true);
+        }
+        let live = self.state.instances.get(&printed.id);
+        let live_entry = live.is_some_and(|card| self.in_play(card) && card.entry_generation == printed.generation);
+        if live.is_none() {
+            // shortcut: a departed source acts through its snapshot, which apply_ops cannot read.
+            return if printed.snapshot.is_some() {
+                Err(EngineError::Unsupported("applyConflictCardRewards: a departed printed source"))
+            } else {
+                Ok(())
+            };
+        }
+        let source = printed.id.clone();
+        let op = |value: Value| -> EngineResult<EffectOp> { literal(value) };
+        match printed.kind {
+            Kind::Knowledge if won && margin.max(0).div_euclid(10) > 0 => {
+                return Err(EngineError::Unsupported("applyConflictCardRewards: a Knowledge draw award"));
+            }
+            Kind::Arthur if won => {
+                self.apply_ops(&actor, &source, &[op(json!({"op": "drawCards", "amount": 1}))?], &[])?;
+            }
+            Kind::Knowledge | Kind::Arthur | Kind::Sebastian | Kind::MediaCircus => {}
+        }
+        match (printed.kind, target) {
+            (Kind::MediaCircus, Some(target)) if won => {
+                let raise = op(json!({"op": "printedAbility", "ability": "diplomacy", "amount": 1}))?;
+                self.apply_ops(&actor, &source, &[raise], &[target])?;
+            }
+            (Kind::Sebastian, Some(target)) if won => {
+                let purge = op(json!({"op": "purgeMark", "mark": "destiny", "amount": 1}))?;
+                self.apply_ops(&actor, &source, &[purge], &[target])?;
+            }
+            (Kind::Sebastian, Some(target)) => {
+                if live_entry {
+                    self.remove_instance(&source, ZoneName::Discard)?;
+                }
+                let mark = op(json!({"op": "addMark", "mark": "vorlon", "amount": 1}))?;
+                self.apply_ops(&actor, &source, &[mark], &[target])?;
+            }
+            (Kind::Sebastian, None) if !won && live_entry => {
+                self.remove_instance(&source, ZoneName::Discard)?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyConflictCardRewards, Subvert the Nexus, with reactionOperation "nexus-win"
+    fn settle_subvert_nexus(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if conflict.behavior_id != "conflict.subvert-nexus" || truthy(conflict.reaction_nexus_settled) {
+            return Ok(());
+        }
+        let source = conflict
+            .generated_source
+            .as_ref()
+            .and_then(|source| source.entry.as_ref())
+            .map(|entry| entry.id.clone())
+            .filter(|source| self.state.instances.contains_key(source));
+        let due = conflict.won == Some(true) && !truthy(conflict.declaration_blanked_at_reveal);
+        let actor = conflict.initiator_seat.clone();
+        self.conflict_mut(id)?.reaction_nexus_settled = Some(true);
+        let Some(source) = source.filter(|_| due) else {
+            return Ok(());
+        };
+        self.with_conflict_benefit(id, |engine| {
+            let target = match engine.current_resolving()? {
+                Some(current) => engine.live_conflict_card_target(current).map(|card| card.id.clone()),
+                None => None,
+            };
+            let ambassador = engine.ambassador_card(faction(&engine.state, &actor)?).map(|card| card.id.clone());
+            let (Some(target), Some(ambassador)) = (target, ambassador) else {
+                return Ok(());
+            };
+            if engine.mark_total(engine.instance(&target)?, MarkName::Destiny)? > 0.0
+                && engine.mark_gain_allowed(engine.instance(&ambassador)?, MarkName::Destiny)?
+            {
+                let remove = literal(json!({"op": "removeMark", "mark": "destiny", "amount": 1}))?;
+                engine.apply_ops(&actor, &source, &[remove], &[target])?;
+                let add = literal(json!({"op": "addMark", "mark": "destiny", "amount": 1}))?;
+                engine.apply_ops(&actor, &source, &[add], &[ambassador])?;
+            }
+            Ok(())
+        })
     }
 
     // ts: Engine.applyConflictCardRewards, the elder target reward
@@ -696,6 +816,45 @@ impl Engine {
         self.continue_resolved_conflict(&id)
     }
 
+    // ts: Engine.applyConflictCardRewards, the psi lock
+    fn settle_psi_lock(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if !truthy(conflict.won) || truthy(conflict.declaration_blanked_at_reveal)
+            || !self.printed_conflict_is(id, |rule| truthy(rule.psi_attack_sustain))?
+        {
+            return Ok(());
+        }
+        let Some(reference) = conflict.psi_initial_support.clone() else {
+            return Ok(());
+        };
+        let target = self.live_conflict_card_target(conflict).map(|card| (card.id.clone(), card.entry_generation));
+        let initiator = conflict.initiator_seat.clone();
+        let live = self.state.instances.get(&reference.id).is_some_and(|source| {
+            source.entry_generation == reference.generation && source.rotated && !source.neutralized && self.in_play(source)
+        });
+        let recorded = self.state.source_actions.iter().flatten().any(|action| action.id == reference.action_id);
+        let (true, Some((target, target_generation)), true) = (live, target, recorded) else {
+            return Ok(());
+        };
+        if !super::helpers::action_active(&self.state, Some(&reference.action_id)) {
+            return Ok(());
+        }
+        let boost_id = format!("psi-lock-{id}");
+        let boost: crate::model::CardActionRecordBoost = literal(json!({
+            "id": boost_id, "generation": reference.generation,
+            "spec": {"kind": "readyLock", "readyLock": true, "whileRotated": true, "blankText": false},
+            "targets": [{"id": target, "generation": target_generation}],
+        }))?;
+        self.instance_mut(&reference.id)?.sustained_ability = Some(Box::new(boost.clone()));
+        if let Some(record) = self.state.source_actions.iter_mut().flatten().find(|action| action.id == reference.action_id) {
+            record.boost = Some(boost);
+        }
+        self.with_conflict_benefit(id, |engine| engine.record_benefit(json!({
+            "kind": "readyLock", "seatId": initiator, "amount": 1,
+            "targetInstanceId": reference.id, "targetEntryGeneration": reference.generation, "ruleEffectId": boost_id,
+        })))
+    }
+
     // ts: Engine.applyConflictCardRewards, Sponsor Rebels
     fn settle_location_rebellion(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
@@ -751,27 +910,15 @@ impl Engine {
     /// The reward branches of `applyConflictCardRewards` that are not translated, in order:
     /// each refuses whenever its own conditions could hold. Returns the supported
     /// inspection reward due for this conflict.
-    fn conflict_reward_guards(&self, id: &str) -> EngineResult<(Option<ConflictBehaviorInspectionReward>, bool)> {
+    fn conflict_reward_guards(&self, id: &str) -> EngineResult<(Option<ConflictBehaviorInspectionReward>, Option<crate::model::ConflictBehaviorInspectionVerdict>)> {
         let conflict = self.conflict(id)?;
         let printed = get_behavior(Some(&conflict.behavior_id))?;
         let rule = printed.as_ref().and_then(|b| b.conflict.as_ref());
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
         let won = truthy(conflict.won);
         let mut inspection = None;
-        let mut deep_scan = false;
-        guard(
-            conflict.alien_transfer.is_some() || rule.is_some_and(|r| r.conflict_control.is_some()),
-            "controlConflictOutcome",
-        )?;
-        guard(
-            rule.is_some_and(|r| r.late_conflict_kind.is_some()),
-            "lateConflictRewards",
-        )?;
+        let mut verdict = None;
         if let Some(rule) = rule {
-            guard(
-                rule.continuity_policy.is_some_and(|policy| policy != ContinuityCardPolicy::Compensation),
-                "applyConflictCardRewards: an agenda victory conflict",
-            )?;
             guard(rule.civic_outcome.is_some_and(|kind| !matches!(kind,
                     crate::model::ConflictBehaviorCivicOutcome::Agitation | crate::model::ConflictBehaviorCivicOutcome::Euphrates)),
                 "applyCivicOutcome")?;
@@ -779,17 +926,17 @@ impl Engine {
                 rule.resolution_policy.is_some() && won,
                 "applyResolutionPolicy",
             )?;
-            guard(
-                won && !blanked && truthy(rule.psi_attack_sustain),
-                "applyConflictCardRewards: a psi lock",
-            )?;
             let inspection_due = won
                 && !blanked
                 && conflict.status != ConflictStateStatus::Canceled
                 && !truthy(conflict.inspection_reward_done)
                 && (rule.inspection_verdict.is_some() || rule.inspection_reward.is_some());
-            if inspection_due && rule.inspection_verdict == Some(crate::model::ConflictBehaviorInspectionVerdict::DeepScan) {
-                deep_scan = true;
+            if inspection_due && matches!(rule.inspection_verdict, Some(
+                crate::model::ConflictBehaviorInspectionVerdict::DeepScan
+                    | crate::model::ConflictBehaviorInspectionVerdict::Plans
+                    | crate::model::ConflictBehaviorInspectionVerdict::Statement))
+            {
+                verdict = rule.inspection_verdict;
             }
             if inspection_due && rule.inspection_verdict.is_none() {
                 inspection = match rule.inspection_reward {
@@ -803,21 +950,13 @@ impl Engine {
                 };
             }
             guard_named(
-(inspection_due && inspection.is_none() && !deep_scan).then_some(conflict.behavior_id.as_str()),
+(inspection_due && inspection.is_none() && verdict.is_none()).then_some(conflict.behavior_id.as_str()),
 "applyConflictCardRewards: an inspection reward",
             )?;
         }
         guard(
-            conflict.behavior_id == "conflict.subvert-nexus",
-            "applyConflictCardRewards: Subvert Nexus",
-        )?;
-        guard(
             conflict.recapture_source.is_some(),
             "applyConflictCardRewards: a recapture",
-        )?;
-        guard(
-            conflict.printed_source.is_some(),
-            "applyConflictCardRewards: a printed source",
         )?;
         guard(
             conflict.deck_inspection_reward.is_some()
@@ -825,7 +964,7 @@ impl Engine {
                 && conflict.behavior_id != "conflict.psi-corps-inspection",
             "applyConflictCardRewards: a deck inspection",
         )?;
-        Ok((inspection, deep_scan))
+        Ok((inspection, verdict))
     }
 
     fn apply_vital_interests(&mut self, id: &str) -> EngineResult<()> {
@@ -1056,10 +1195,26 @@ impl Engine {
             return Ok(());
         };
         let name = definition.name.clone();
-        guard(
-            rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative),
-            "applyConflictCardRewards: a demonstrative conflict",
-        )?;
+        if rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative)
+            && self.conflict_mut(id)?.service_outcome_done.replace(true) != Some(true)
+        {
+            let conflict = self.conflict(id)?;
+            let side = |seat: &str| conflict.sides.get(seat).copied().unwrap_or(0);
+            let highest = conflict.sides.values().fold(0, |high, amount| high.max(*amount));
+            let victims: Vec<String> = active_factions(&self.state)
+                .filter(|seat| highest - side(&seat.seat_id) >= 10)
+                .map(|seat| seat.seat_id.clone())
+                .collect();
+            if !victims.is_empty() {
+                let card = self.instance_mut(card_id)?;
+                card.demonstrative_victims = Some(victims);
+                card.converted_card_type = Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath);
+                card.converted_subtypes = Some(vec!["Global".to_owned()]);
+                card.uncontrolled_global = Some(true);
+                card.attached_to = None;
+                card.face_down = false;
+            }
+        }
         let conflict = self.conflict(id)?;
         let actor = conflict.initiator_seat.clone();
         let won = conflict.won;
@@ -2304,6 +2459,12 @@ impl Engine {
             }
             if op.op() == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism") {
                 self.apply_schism(targets)?;
+                continue;
+            }
+            if op.op() == "conditionEffect"
+                && let Some(kind) = value.get("kind").and_then(Value::as_str)
+            {
+                self.apply_condition_effect(actor, source_id, kind, targets)?;
                 continue;
             }
             if op.op() == "transferInfluenceFromTarget"
@@ -4729,6 +4890,10 @@ impl Engine {
                 self.begin_oblivion(actor, source_id)
             }
             "timeJumpWin" => self.time_jump_win(actor, source_id),
+            "cosmicConflict" => {
+                let kind = op.get("kind").and_then(Value::as_str).unwrap_or_default().to_owned();
+                self.apply_cosmic_conflict(source_id, &kind)
+            }
             "removeMark" => self.purge_mark(source_id, op, targets),
             "purgeMark" => {
                 let source = self.instance(source_id)?;
@@ -6383,6 +6548,11 @@ impl Engine {
         self.gain_under_policies_with_printing(seat, amount, conflict_id, source_id, false)
     }
 
+    // ts: Engine.gainUnderPolicies with rulesGain: a rules gain has no source.
+    pub(crate) fn gain_under_rules(&mut self, seat: &str, amount: f64, conflict_id: Option<&str>) -> EngineResult<()> {
+        self.gain_under_policies_inner(seat, amount, conflict_id, None, false, true)
+    }
+
     pub(super) fn gain_printed_settlement_reward(&mut self, seat: &str, id: &str) -> EngineResult<()> {
         self.gain_under_policies_with_printing(seat, 1.0, Some(id), None, true)
     }
@@ -6395,7 +6565,22 @@ impl Engine {
         source_id: Option<&str>,
         printed_reward: bool,
     ) -> EngineResult<()> {
-        let source_id = source_id.map(str::to_owned).or_else(|| {
+        self.gain_under_policies_inner(seat, amount, conflict_id, source_id, printed_reward, false)
+    }
+
+    fn gain_under_policies_inner(
+        &mut self,
+        seat: &str,
+        amount: f64,
+        conflict_id: Option<&str>,
+        source_id: Option<&str>,
+        printed_reward: bool,
+        rules_gain: bool,
+    ) -> EngineResult<()> {
+        let source_id = source_id.map(str::to_owned).filter(|_| !rules_gain).or_else(|| {
+            if rules_gain {
+                return None;
+            }
             conflict_id.and_then(|id| {
                 self.state
                     .conflicts

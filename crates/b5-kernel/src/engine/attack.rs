@@ -798,7 +798,7 @@ impl Engine {
     }
 
     // ts: Engine.highestTraitParticipant
-    fn highest_trait_participant(
+    pub(crate) fn highest_trait_participant(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,

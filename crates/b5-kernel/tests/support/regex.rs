@@ -365,7 +365,7 @@ impl Regex {
         if count < min {
             return more(caps, next);
         }
-        if lazy { next(pos, caps) || more(caps, next) } else { more(caps, next) || next(pos, caps) }
+        (lazy && next(pos, caps)) || more(caps, next) || (!lazy && next(pos, caps))
     }
 }
 

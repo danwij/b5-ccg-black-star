@@ -28,7 +28,7 @@ impl Engine {
     }
 
     // ts: Engine.powerRestrictionActions
-    fn power_restriction_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
+    pub(super) fn power_restriction_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
         let mut actions = Vec::new();
         if self.anytime_suspended() {
             return Ok(actions);

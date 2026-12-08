@@ -409,41 +409,8 @@ impl Engine {
             "finishAftermathPlay: a recovery service",
         )?;
         guard(truthy(effect.unstuck_in_time), "applyUnstuckInTime")?;
-        guard(
-            truthy(effect.walkabout)
-                || truthy(effect.led_astray)
-                || truthy(effect.sanctuary)
-                || truthy(effect.unauthorized_scan)
-                || truthy(effect.red_tape),
-            "finishAftermathPlay: a special lifetime",
-        )
-    }
-
-    // ts: Engine.offerCardPlayNegation, for an aftermath
-    /// Only a premonition, an observers enhancement or a face-down contingency answers one.
-    fn aftermath_negation_guard(&self, card_id: &str) -> EngineResult<()> {
-        let card = self.instance(card_id)?;
-        if self.def(card)?.irrevocable.unwrap_or(false)
-            || self.reader().card_irrevocable(card)?
-        {
-            return Ok(());
-        }
-        for source in self.state.instances.values() {
-            if !self.in_play(source) {
-                continue;
-            }
-            let behavior = self.behavior(source)?;
-            let negates = behavior
-                .as_ref()
-                .is_some_and(|b| b.final_event_copy_kind.is_some())
-                || self.continuity_kind(source)?
-                    == Some(crate::model::ContinuityCardPolicy::Observers);
-            let contingency = source.face_down
-                && (self.def(source)?.primary_type == CardType::Contingency
-                    || behavior.as_ref().is_some_and(|b| b.contingency.is_some()));
-            guard(negates || contingency, "offerCardPlayNegation")?;
-        }
-        Ok(())
+        guard(truthy(effect.sanctuary), "finishAftermathPlay: a sanctuary (absorbSanctuary)")?;
+        guard(truthy(effect.red_tape), "finishAftermathPlay: Red Tape (promptRedTape)")
     }
 
     // ts: Engine.declaredPlayTargets
@@ -475,7 +442,7 @@ impl Engine {
     }
 
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
-    fn finish_aftermath_play_with_recovery(
+    pub(super) fn finish_aftermath_play_with_recovery(
         &mut self,
         actor: &str,
         card_id: &str,
@@ -688,7 +655,20 @@ impl Engine {
         {
             return rejected("That aftermath cannot target this faction for the rest of the turn.");
         }
-        self.aftermath_negation_guard(card_id)?;
+        let args = vec![
+            json!(actor), json!(card_id), json!(conflict_id), json!(targets), Value::Null, Value::Null, Value::Null,
+            json!(development), json!(attack_mark), json!(recovery),
+            serde_json::to_value(&choice).map_err(|error| EngineError::Unrepresentable(format!("a settlement choice: {error}")))?,
+        ];
+        let definition = self.def(self.instance(card_id)?)?.into_owned();
+        let seat = faction(&self.state, actor)?;
+        let influence = crate::model::js::max(0.0,
+            self.shadow_card_surcharge(seat, &definition)? - self.mark_required_play_discount(seat, &definition)?)
+            + self.aid_entry_fee(actor, &definition, targets.first().map(String::as_str))?;
+        let payer: Vec<String> = settlement.as_ref().and_then(|s| s.payer.clone()).into_iter().collect();
+        if self.offer_aftermath_negation(actor, card_id, args, targets, influence, &payer)? {
+            return Ok(());
+        }
         if let Some(payer) = settlement.as_ref().and_then(|s| s.payer.as_deref()) {
             self.rotate_for_cost(payer, actor)?;
             start = self.state.operations.len();
@@ -804,6 +784,12 @@ impl Engine {
             &format!("{} plays {name}.", self.name(actor)),
             None,
         )?;
+        if truthy(effect.unauthorized_scan)
+            && let Some(target) = effect_targets.first()
+        {
+            let strife = self.faction_mark_total(faction(&self.state, actor)?, crate::model::MarkName::Strife)?;
+            self.rule_damage(target, strife, Some(card_id), false)?;
+        }
         if self.state.aftermath_recovery_queue.is_some() {
             return self.continue_aftermath_discard_recovery();
         }
@@ -862,7 +848,7 @@ impl Engine {
         let mut settled = self.clone();
         for (play_id, operations) in replay {
             for id in operations {
-                settled.reverse_benefit(&id)?;
+                settled.reverse_benefit(&id, false)?;
             }
             let play = settled.state.aftermath_plays.iter_mut().find(|play| play.id == play_id)
                 .ok_or(EngineError::Invariant("Spotlight: Crystal play"))?;
@@ -1532,6 +1518,38 @@ impl Engine {
         }
         self.instance_mut(card_id)?.controller_seat = actor.to_owned();
         let next_turn = self.state.turn + 1;
+        // The opposing side's margin over the support, which Walkabout and Led Astray last by.
+        let conflict = self.conflict(conflict_id)?;
+        let rival = if conflict.multi_side {
+            conflict.sides.iter().filter(|(seat, _)| *seat != &conflict.initiator_seat)
+                .map(|(_, amount)| *amount).fold(0, i64::max)
+        } else {
+            conflict.opposition
+        };
+        let margin = rival - conflict.support;
+        if truthy(effect.walkabout) {
+            let host_id = host.as_deref().filter(|id| self.state.instances.contains_key(*id))
+                .ok_or(EngineError::Rejected("Missing aftermath host.".to_owned()))?;
+            let host_card = self.instance(host_id)?;
+            let generation = host_card.entry_generation;
+            let mut control = json!({"hostGeneration": generation});
+            if margin >= 5 {
+                let doom = safe_integer(self.mark_total(host_card, crate::model::MarkName::Doom)?, "Walkabout's Doom")?;
+                let duration = margin.div_euclid(5) + doom;
+                control = json!({"hostGeneration": generation, "startTurn": next_turn, "readyUntil": self.state.turn + duration});
+                self.instance_mut(card_id)?.aftermath_control = Some(Box::new(literal(control)?));
+                self.instance_mut(card_id)?.discard_at_end_of_turn_number = Some(Some(self.state.turn + duration));
+            } else {
+                self.instance_mut(card_id)?.aftermath_control = Some(Box::new(literal(control)?));
+                self.remove_instance(card_id, ZoneName::Discard)?;
+                self.instance_mut(card_id)?.face_down = false;
+            }
+        }
+        if truthy(effect.led_astray) {
+            let card = self.instance_mut(card_id)?;
+            card.effect_counters.get_or_insert_default().insert("ledAstrayStart".to_owned(), next_turn)?;
+            card.discard_at_end_of_turn_number = Some(Some(next_turn + margin.max(0).div_euclid(5)));
+        }
         if truthy(effect.disrupt_host_faction_agenda) {
             self.instance_mut(card_id)?.discard_at_end_of_turn_number = Some(Some(next_turn));
         }

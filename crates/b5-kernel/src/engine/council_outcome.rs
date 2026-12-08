@@ -8,9 +8,9 @@ use super::{
     sponsor_costs::tension_key,
 };
 use crate::model::{
-    ActorOrTarget, CardType, ConflictBehaviorResolutionPackage, ConflictStateStatus, ContingencyTrigger, ContinuityCardPolicy,
+    ActorOrTarget, CardInstance, CardType, ConflictBehaviorResolutionPackage, ConflictStateStatus, ContingencyTrigger, ContinuityCardPolicy,
     CouncilAbstentions, CouncilConflictPenalties, CouncilVoteAction, CouncilVoteActionBabylonPerVote,
-    CouncilVoteActionConflictStrengthAmount, CouncilVoteActionMilitaryOppositionAmount, CouncilVoteEffect, PendingChoice,
+    CouncilVoteActionConflictStrengthAmount, CouncilVoteActionMilitaryOppositionAmount, CouncilVoteEffect, EffectOp, MatchState, PendingChoice,
     SupportOrOppose, VoteRoundAfter, VoteRoundKind, VoteRoundPhase, ZoneName,
 };
 use serde_json::{Map, Value, json};
@@ -29,8 +29,8 @@ impl Engine {
     pub(super) fn resolve_council_vote(&mut self, yes: i128, no: i128, yes_seats: &[String]) -> EngineResult<()> {
         let effect = self.state.council_vote_effect.clone()
             .ok_or(EngineError::Invariant("resolveCouncilVote: no vote effect"))?;
-        if self.state.instances.get(&effect.source_id).is_none() {
-            return Err(EngineError::Unsupported("resolveCouncilVote: a source that left the game"));
+        if council_source(&self.state, &effect).is_none() {
+            return Err(EngineError::Rejected("The accepted vote source is missing.".to_owned()));
         }
         let outcome = Outcome {
             yes: i64::try_from(yes).map_err(|_| OVERFLOW)?,
@@ -83,12 +83,27 @@ impl Engine {
     }
 
     fn council_op(&mut self, seat: &str, effect: &CouncilVoteEffect, op: Value, targets: &[String]) -> EngineResult<()> {
-        self.apply_ops(seat, &effect.source_id, &[literal(op)?], targets)
+        self.council_ops(seat, effect, &[literal(op)?], targets)
+    }
+
+    /// `apply_ops` reads its source from the game, so a vote that outlived its source stops here.
+    fn council_ops(&mut self, seat: &str, effect: &CouncilVoteEffect, ops: &[EffectOp], targets: &[String]) -> EngineResult<()> {
+        if !self.state.instances.contains_key(&effect.source_id) {
+            return Err(EngineError::Unsupported("resolveCouncilVote: an operation of a source that left the game"));
+        }
+        self.apply_ops(seat, &effect.source_id, ops, targets)
     }
 
     /// The source is still the card that called the vote, and still in play.
     fn council_source_live(&self, effect: &CouncilVoteEffect) -> EngineResult<bool> {
-        let source = self.instance(&effect.source_id)?;
+        let Some(source) = self.state.instances.get(&effect.source_id) else {
+            // TypeScript reads and marks the saved copy; only one saved in play could matter.
+            return if effect.source_snapshot.as_ref().is_some_and(|saved| self.in_play(saved)) {
+                Err(EngineError::Unsupported("resolveCouncilVote: an in-play source that left the game"))
+            } else {
+                Ok(false)
+            };
+        };
         Ok(self.in_play(source)
             && effect.source_snapshot.as_ref().is_some_and(|saved| saved.entry_generation == source.entry_generation))
     }
@@ -168,7 +183,7 @@ impl Engine {
                     {"op": format!("{change}ShadowInfluence"), "amount": amount.abs()},
                     {"op": format!("{change}VorlonInfluence"), "amount": amount.abs()},
                 ]))?;
-                self.apply_ops(actor, &effect.source_id, &ops, &[])
+                self.council_ops(actor, effect, &ops, &[])
             }
             CouncilVoteAction::ReadyPayment(payment) => {
                 let seat = match payment.who {
@@ -333,7 +348,9 @@ impl Engine {
     }
 
     fn council_tensions(&mut self, effect: &CouncilVoteEffect, amount: i64, minimum: i64) -> EngineResult<()> {
-        let controller = self.instance(&effect.source_id)?.controller_seat.clone();
+        let controller = council_source(&self.state, effect)
+            .ok_or_else(|| EngineError::Rejected("The accepted vote source is missing.".to_owned()))?
+            .controller_seat.clone();
         let start = self.state.change_log.len();
         let tensions: Vec<_> = self.state.tensions.iter().map(|(key, before)| (key.clone(), *before)).collect();
         for (key, before) in tensions {
@@ -673,6 +690,11 @@ impl Engine {
         }
         self.continue_resolved_conflict(id)
     }
+}
+
+/// The card that called the vote, or its saved copy once it left the game.
+fn council_source<'s>(state: &'s MatchState, effect: &'s CouncilVoteEffect) -> Option<&'s CardInstance> {
+    state.instances.get(&effect.source_id).or(effect.source_snapshot.as_ref())
 }
 
 fn after(effect: &CouncilVoteEffect) -> VoteRoundAfter {

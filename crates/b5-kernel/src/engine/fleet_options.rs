@@ -8,7 +8,7 @@ use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{action_active, controlled, faction},
-    stat_reads::{conflict_targets_controller, leaders_for_fleet, led_fleet_ids},
+    stat_reads::{leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
     ConflictStateStrengthAdjustments,
@@ -509,11 +509,12 @@ impl Engine {
         actor: &str,
         fleet: &CardInstance,
     ) -> EngineResult<bool> {
-        let defended = self.state.conflicts.iter().any(|conflict| {
-            conflict.status == ConflictStateStatus::Initiated
+        let mut defended = false;
+        for conflict in &self.state.conflicts {
+            defended |= conflict.status == ConflictStateStatus::Initiated
                 && conflict.r#type == "military"
-                && conflict_targets_controller(&self.state, conflict, actor)
-        });
+                && self.conflict_targets_controller(conflict, actor)?;
+        }
         if !defended {
             return Ok(false);
         }

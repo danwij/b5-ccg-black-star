@@ -35,7 +35,7 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 73] = [
+const COMMAND_KEYS: [&str; 74] = [
     "cancelWarOrCardConflict",
     "readyCharacterSelection",
     "supportStrengthAbility",
@@ -77,6 +77,7 @@ const COMMAND_KEYS: [&str; 73] = [
     "ops",
     "influenceCost",
     "oncePerTurn",
+    "oncePerTurnGroup",
     "loseInfluenceCost",
     "fleetTargetAnyFaction",
     "excludeSelf",

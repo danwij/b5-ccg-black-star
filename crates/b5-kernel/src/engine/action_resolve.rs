@@ -108,6 +108,28 @@ impl Engine {
             }
             return self.call_war_crimes_vote(actor, conflict);
         }
+        if option.starts_with("psi-bid:") {
+            self.next_action_duties_guard(actor)?;
+            self.activate_participation_bans(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected("That canceled action cannot be repeated this turn.".to_owned()));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
+            }
+            return self.begin_psi_influence_bid(actor, option);
+        }
+        if self.state.substep != "mercenary" && option.starts_with("machine-sacrifice:") {
+            self.next_action_duties_guard(actor)?;
+            self.activate_participation_bans(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected("That canceled action cannot be repeated this turn.".to_owned()));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
+            }
+            return self.late_conflict_machine_action(actor, option);
+        }
         if option.starts_with("attack:") {
             self.next_action_duties_guard(actor)?;
             return self.attack_option(actor, option);
@@ -341,13 +363,23 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.resolve_shadowwatch(actor, option);
         }
+        if ["leaders-burn-sponsor:", "leaders-burn-war:", "leaders-hive:", "leaders-kosh:", "leaders-theo:"]
+            .iter().any(|prefix| option.starts_with(prefix))
+        {
+            self.action_answer_preamble(actor, option)?;
+            return self.leaders_world_action(actor, option);
+        }
         if option.starts_with("martial-law:") {
             self.action_answer_preamble(actor, option)?;
             return self.resolve_martial_law(actor, option);
         }
+        if option == "anti-psi" {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_anti_psi(actor);
+        }
         if option.starts_with("recovery-service:") {
             self.action_answer_preamble(actor, option)?;
-            return self.natchok_var_recovery(actor, option);
+            return self.begin_service_action(actor, option);
         }
         if let Some(source) = option.strip_prefix("persist-oblivion:") {
             self.action_answer_preamble(actor, option)?;

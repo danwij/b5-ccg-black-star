@@ -1729,6 +1729,27 @@ impl Engine {
         if flow == Some("event-conflict-order") {
             return self.finish_event_conflict_order(actor, pending, first);
         }
+        if flow == Some("anti-psi") {
+            return self.finish_anti_psi(actor, pending, first);
+        }
+        if flow == Some("leaders-roam") {
+            return self.leaders_world_finish_roam(actor, pending, first);
+        }
+        if flow == Some("juphar-draw") {
+            return self.finish_juphar_draw(actor, pending, first);
+        }
+        if flow == Some("zathras-entry-transfer") {
+            return self.finish_zathras_entry_transfer(actor, pending, first);
+        }
+        if flow == Some("entry-mark-purge") {
+            return self.finish_entry_mark_purge(actor, pending, first);
+        }
+        if flow == Some("faction-service") {
+            return self.finish_faction_service(actor, first, pending);
+        }
+        if flow == Some("recovery-service") {
+            return self.finish_recovery_choice(actor, first, pending);
+        }
         if flow == Some("pressure-hand-discard") {
             return self.finish_pressure_hand_discard(actor, pending, first);
         }
@@ -1811,6 +1832,7 @@ impl Engine {
                     | "follow-discard"
                     | "follow-hand-player"
                     | "well-hand"
+                    | "cosmic-failure-fleet"
                     | "optional-hand-inspection"
                     | "inspection-keep-event"
                     | "inspection-hand-top"
@@ -1895,6 +1917,8 @@ impl Engine {
                     | "neutralization-restore"
                     | "event-state-targets"
                     | "time-jump-target"
+                    | "late-conflict-race"
+                    | "psi-bid-sign"
                     | "sponsor-pick"
                     | "sponsor-destination"
                     | "enhance-faction"
@@ -2048,6 +2072,9 @@ impl Engine {
         }
         if flow == Some("condition-choice") && pending.resume.get("kind").and_then(Value::as_str) == Some("schism") {
             return self.answer_schism(actor, pending, option_ids);
+        }
+        if flow == Some("condition-choice") && pending.resume.get("kind").and_then(Value::as_str) == Some("allegiance") {
+            return self.finish_condition_payment(actor, pending, option_ids);
         }
         if flow == Some("inspection-rotation-costs") {
             return self.answer_portents_costs(actor, pending, option_ids);
@@ -2524,9 +2551,13 @@ impl Engine {
                 return self.answer_income_veto(actor, pending, &option);
             }
             Some("conflict-verdict-choice") => {
+                if matches!(pending.resume.get("mode").and_then(Value::as_str), Some("plans" | "statement")) {
+                    return self.answer_agenda_verdict(actor, pending, &option);
+                }
                 return self.answer_deep_scan_verdict(actor, pending, &option);
             }
             Some("well-hand") => return self.answer_well_hand(actor, pending, &option),
+            Some("cosmic-failure-fleet") => return self.answer_cosmic_failure_fleet(actor, pending, &option),
             Some("follow-hand-player") => {
                 return self.answer_precision_strike_hand(actor, pending, &option);
             }
@@ -2690,6 +2721,9 @@ impl Engine {
         }
         if flow == Some("replacement-transfer") {
             return self.finish_replacement_transfer(actor, pending, option_ids);
+        }
+        if flow == Some("replacement-aftermaths") {
+            return self.finish_replacement_aftermaths(actor, pending, option_ids);
         }
         if flow == Some("conversion-initiation-rotation") {
             return self.finish_initiation_rotation(actor, pending, &option);
@@ -2882,6 +2916,14 @@ impl Engine {
         }
         if flow == Some("faction-pair-conflict-target") {
             return self.finish_faction_pair_target(actor, &option, pending);
+        }
+        if flow == Some("psi-bid-sign") {
+            let sign = option_ids.first().map_or("", String::as_str);
+            return self.finish_psi_influence_bid(actor, pending, sign);
+        }
+        if flow == Some("late-conflict-race") {
+            let id = option_ids.first().map_or("", String::as_str);
+            return self.late_conflict_race_finish(actor, id, pending);
         }
         if flow == Some("time-jump-target") {
             let id = option_ids.first().map_or("", String::as_str);

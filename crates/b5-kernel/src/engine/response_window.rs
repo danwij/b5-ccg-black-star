@@ -1406,7 +1406,7 @@ impl Engine {
         }
         let choose_ability = |key| chosen.get(key).and_then(Value::as_str)
             .and_then(super::participation::ability_named).ok_or_else(illegal);
-        let ability = super::participation::Chosen {
+        let ability = super::participation::Chosen { highest: false,
             source:choose_ability("source")?,counts_as:choose_ability("as")?,
             half:chosen.get("half").and_then(Value::as_bool) == Some(true),
         };
@@ -2061,9 +2061,7 @@ impl Engine {
         } else {
             None
         };
-        if retrieval.after_targeted_conflict.is_some()
-            || retrieval.after_roam_conflict_id.is_some()
-        {
+        if retrieval.after_targeted_conflict.is_some() {
             return unsupported("finishResponseWindow: a retrieval follow-up");
         }
         let id = retrieval.card_id;
@@ -2155,6 +2153,12 @@ impl Engine {
         if let Some(actor) = retrieval.reaction_action {
             self.note_chance(&actor, true)?;
             return self.after_action(&actor, true);
+        }
+        if let Some(conflict) = retrieval.after_roam_conflict_id {
+            if self.state.conflicts.iter().any(|c| c.id == conflict) {
+                self.continue_resolved_conflict(&conflict)?;
+            }
+            return Ok(());
         }
         if let Some(duel) = retrieval.after_duel {
             return self.resume_after_duel(&duel.conflict_id);
