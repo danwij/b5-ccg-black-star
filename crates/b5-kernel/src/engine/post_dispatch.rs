@@ -191,7 +191,8 @@ impl Engine {
     /// A card in play that its controller may no longer control (and that is not an ambassador)
     /// is discarded.
     pub(crate) fn reconcile_root_control(&mut self) -> EngineResult<()> {
-        for card in self.state.instances.values() {
+        for id in self.instance_ids() {
+            let card = self.instance(&id)?;
             if self.in_play(card)
                 && !card.face_down
                 && !self.round_control_allowed(&card.controller_seat, card)?
@@ -201,7 +202,7 @@ impl Engine {
                     .iter()
                     .any(|seat| seat.ambassador_instance_id.as_deref() == Some(card.id.as_str()))
             {
-                return Err(EngineError::Unsupported("removeInstance"));
+                self.remove_instance(&id, ZoneName::Discard)?;
             }
         }
         Ok(())
@@ -209,13 +210,16 @@ impl Engine {
 
     // ts: Engine.reconcileRecoveryConstraints
     pub(crate) fn reconcile_recovery_constraints(&mut self) -> EngineResult<()> {
-        if self
-            .state
-            .instances
-            .values()
-            .any(|host| host.medical_treatment.is_some())
-        {
-            return Err(EngineError::Unsupported("settleMedicalTreatment"));
+        for id in self.instance_ids() {
+            let host = self.instance(&id)?;
+            let row = host.zone;
+            if host.medical_treatment.is_none() {
+                continue;
+            }
+            self.settle_medical_treatment(&id)?;
+            if self.instance(&id)?.zone != row {
+                self.check_neutralization(&id)?;
+            }
         }
         Ok(())
     }
@@ -248,7 +252,7 @@ impl Engine {
             || source.map(|source| source.entry_generation) != self.state.isa.generation
         {
             if source_in_play {
-                return Err(EngineError::Unsupported("moveZone"));
+                self.move_zone(&source_id, ZoneName::Discard)?;
             }
             self.state.isa = Isa {
                 exists: false,

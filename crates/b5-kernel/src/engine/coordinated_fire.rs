@@ -746,7 +746,7 @@ impl Engine {
 
     /// ts: `continueAttackDamageBatch`: each joint attack that hit a card neutralized in the
     /// shared exchange is credited with it. `hits` are the attackers that damaged it.
-    pub(super) fn credit_joint_neutralization(&mut self, card_id: &str, hits: &[String]) -> EngineResult<()> {
+    pub(super) fn credit_joint_neutralization(&mut self, card_id: &str, hits: &[String], printed_military: i64) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         let generation = card.entry_generation;
         let entry = json!({
@@ -777,21 +777,15 @@ impl Engine {
             else {
                 continue;
             };
-            if let Some(attacker) = self.state.instances.get(&attacker_id)
-                && self.in_play(attacker)
-                && !self.host_text_blanked(attacker)?
-                && self.behavior(attacker)?.is_some_and(|b| {
-                    b.fleet.as_ref().is_some_and(|f| f.chaos_per_neutralized_printed_military.is_some())
-                })
-            {
-                return Err(EngineError::Unsupported("chaosPerNeutralizedPrintedMilitary"));
-            }
             if let Some(history) = self.state.attack_history.as_mut().and_then(|all| all.get_mut(index)) {
                 history.neutralized = Some(true);
                 let targets = history.neutralized_targets.get_or_insert_default();
                 if !targets.iter().any(|target| target.id == card_id && target.generation == generation) {
                     targets.push(literal(entry.clone())?);
                 }
+            }
+            if self.state.instances.contains_key(&attacker_id) {
+                self.neutralization_chaos(&attacker_id, printed_military)?;
             }
         }
         Ok(())

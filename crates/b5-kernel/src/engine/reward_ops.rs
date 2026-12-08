@@ -752,7 +752,10 @@ impl Engine {
             if amount <= 0.0 {
                 return Ok(());
             }
-            self.sanctuary_guard(id)?;
+            let amount = self.absorb_sanctuary(id, amount)?;
+            if amount <= 0.0 {
+                return Ok(());
+            }
             self.note_draw_damage(id)?;
             let amount = safe_integer(amount, "addSevereDamage")?;
             let turn = self.state.turn;

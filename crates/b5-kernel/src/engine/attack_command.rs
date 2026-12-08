@@ -22,7 +22,7 @@ use crate::model::{
     AbilityName, AttackDamageBatch, AttackDamageStage, CardInstance, CardType, CommitmentRole,
     ContingencyBehaviorDamageResponse, DamageProposal,
     EnhancementBehaviorFleetPolicy,
-    ContinuityCardPolicy, ForeignCharacterActionKind, NativeCharacterActionKind, OngoingCardPolicy,
+    ForeignCharacterActionKind, NativeCharacterActionKind, OngoingCardPolicy,
     SevereOrNormal,
     IdGeneration, SpecialAttackSpecRetaliation, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
     MarkName, PendingChoice, PremonitionReplaysResumeStackType,
@@ -2659,33 +2659,20 @@ impl Engine {
                 self.rotate_for_cost(&rotation.id, &rotation.seat_id)?;
             }
         }
-        let joint = self.joint_damage();
         for (proposal, amount) in batch.proposals.iter().zip(&amounts) {
-            let id = proposal.recipient_id.as_str();
-            let ready = joint
-                && self.state.instances.get(id).is_some_and(|card| {
-                    card.entry_generation == proposal.recipient_generation
-                        && self.in_play(card)
-                        && !card.neutralized
-                });
-            let history_id =
-                self.packet_history_id(proposal.source_id.as_deref(), &proposal.original_target_id);
-            self.apply_neutralization(proposal, *amount, history_id.as_deref())?;
-            if ready && self.attack_card(id)?.neutralized {
-                let hits: Vec<String> = batch
-                    .proposals
-                    .iter()
-                    .zip(&amounts)
-                    .filter(|(packet, dealt)| {
-                        packet.recipient_id == id
-                            && packet.attack == Some(true)
-                            && packet.was_attacked
-                            && **dealt > 0.0
-                    })
-                    .filter_map(|(packet, _)| packet.source_id.clone())
-                    .collect();
-                self.credit_joint_neutralization(id, &hits)?;
-            }
+            let hits: Vec<String> = batch
+                .proposals
+                .iter()
+                .zip(&amounts)
+                .filter(|(packet, dealt)| {
+                    packet.recipient_id == proposal.recipient_id
+                        && packet.attack == Some(true)
+                        && packet.was_attacked
+                        && **dealt > 0.0
+                })
+                .filter_map(|(packet, _)| packet.source_id.clone())
+                .collect();
+            self.apply_neutralization(proposal, *amount, &hits)?;
         }
         self.state.attack_damage_batch = None;
         let attacker = self.state.instances.get(&attack.attacker);
@@ -2835,7 +2822,10 @@ impl Engine {
         if super::blanking::unstuck_placeholder(Some(card)) || amount <= 0.0 || card.neutralized {
             return Ok(());
         }
-        self.sanctuary_guard(id)?;
+        let amount = self.absorb_sanctuary(id, amount)?;
+        if amount <= 0.0 {
+            return Ok(());
+        }
         self.note_draw_damage(id)?;
         let turn = self.state.turn;
         let amount = safe_integer(amount, "addNormalDamage")?;
@@ -2856,21 +2846,31 @@ impl Engine {
     }
 
     // ts: Engine.absorbSanctuary
-    /// Absorbing damage is not translated.
-    pub(super) fn sanctuary_guard(&self, id: &str) -> EngineResult<()> {
-        for source in self.reader().attached_cards(id) {
-            guard(
-                self.in_play(source)
-                    && !self.host_text_blanked(source)?
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.aftermath
-                            .as_ref()
-                            .is_some_and(|a| a.sanctuary.is_some())
-                    }),
-                "absorbSanctuary",
-            )?;
+    /// The damage a card's sanctuaries leave.
+    pub(super) fn absorb_sanctuary(&mut self, id: &str, mut amount: f64) -> EngineResult<f64> {
+        let attached: Vec<String> =
+            self.reader().attached_cards(id).into_iter().map(|source| source.id.clone()).collect();
+        for source_id in attached {
+            let source = self.instance(&source_id)?;
+            if amount <= 0.0
+                || !self.in_play(source)
+                || self.host_text_blanked(source)?
+                || !self.behavior(source)?.is_some_and(|b| {
+                    b.aftermath.as_ref().is_some_and(|a| a.sanctuary == Some(true))
+                })
+            {
+                continue;
+            }
+            let counters = self.instance_mut(id)?.effect_counters.get_or_insert_default();
+            let stored = counters.get("sanctuary").copied().unwrap_or(0);
+            let used = safe_integer(crate::model::js::min(amount, stored as f64), "absorbSanctuary")?;
+            counters.insert("sanctuary".to_owned(), stored - used)?;
+            amount -= used as f64;
+            if stored - used <= 0 {
+                self.remove_instance(&source_id, ZoneName::Discard)?;
+            }
         }
-        Ok(())
+        Ok(amount)
     }
 
     // ts: Engine.noteDrawDamage, for positive damage
@@ -2889,197 +2889,6 @@ impl Engine {
             let turn = self.state.turn
                 + i64::from(self.state.phase == crate::model::PhaseName::Draw);
             self.attack_card_mut(id)?.discard_on_draw_turn = Some(turn);
-        }
-        Ok(())
-    }
-
-    /// The neutralization pass of the batch for one packet.
-    fn apply_neutralization(
-        &mut self,
-        proposal: &DamageProposal,
-        amount: f64,
-        history_id: Option<&str>,
-    ) -> EngineResult<()> {
-        let Some(card) = self.state.instances.get(&proposal.recipient_id) else {
-            return Ok(());
-        };
-        if card.entry_generation != proposal.recipient_generation || !self.in_play(card) {
-            return Ok(());
-        }
-        let was_neutralized = card.neutralized;
-        self.check_neutralization_from(
-            &proposal.recipient_id,
-            proposal.source_id.as_deref().filter(|_| amount > 0.0),
-        )?;
-        let card = self.attack_card(&proposal.recipient_id)?;
-        if was_neutralized || !card.neutralized || proposal.attack != Some(true) {
-            return Ok(());
-        }
-        let source = proposal
-            .source_id
-            .as_deref()
-            .and_then(|id| self.state.instances.get(id));
-        let history = self
-            .state
-            .attack_history
-            .iter()
-            .flatten()
-            .find(|history| Some(history.id.as_str()) == history_id);
-        let (Some(source), Some(history)) = (source, history) else {
-            // The shared target's return damage belongs to no attack of its own.
-            let returned = self.joint_damage() && self.def(card)?.primary_type != CardType::Character;
-            guard(source.is_some() && amount > 0.0 && !returned, "agendaRoundNeutralization")?;
-            return Ok(());
-        };
-        let attacking = source.id == history.attacker_id
-            && source.entry_generation == history.attacker_generation;
-        let definition = self.def(card)?;
-        let card_type = definition.primary_type;
-        guard(
-            self.behavior(source)?.is_some_and(|b| {
-                b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.chaos_per_neutralized_printed_military.is_some())
-            }) && !self.host_text_blanked(source)?,
-            "chaosPerNeutralizedPrintedMilitary",
-        )?;
-        let (card_id, generation, controller, zone) = (
-            card.id.clone(),
-            card.entry_generation,
-            card.controller_seat.clone(),
-            card.zone,
-        );
-        let mut loss = None;
-        let mut seizing = None;
-        if attacking && amount > 0.0 {
-            let actor = history.attacker_seat.as_deref()
-                .or_else(|| self.state.attack_context.as_ref().and_then(|context| context.actor.as_deref()))
-                .unwrap_or(&source.controller_seat);
-            if source.controller_seat == actor && source.controller_seat != controller
-                && card_type == CardType::Character && self.def(source)?.primary_type == CardType::Character
-                && self.in_play(source)
-            {
-                seizing = Some((source.id.clone(), source.entry_generation, actor.to_owned()));
-            }
-            // `agendaVictoryNeutralized`
-            if card.uncontrolled_global != Some(true) {
-                loss = Some(safe_integer(
-                    self.reader().effective_printed_ability(
-                        card,
-                        &definition,
-                        AbilityName::Military,
-                    )?,
-                    "agendaVictoryNeutralized",
-                )?);
-            }
-            // `roundForsakenCapture`
-            guard(
-                proposal.was_attacked
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.character.as_ref().is_some_and(|c| {
-                            c.round_character
-                                .as_ref()
-                                .and_then(super::sponsor_costs::js_name)
-                                .as_deref()
-                                == Some("forsaken")
-                        })
-                    }),
-                "roundForsakenCapture",
-            )?;
-        }
-        let neutralization = (amount > 0.0
-            && zone == ZoneName::Support
-            && card_type == CardType::Character
-            && source.controller_seat != controller)
-            .then(|| {
-                json!({
-                    "victimId": card_id,
-                    "victimGeneration": generation,
-                    "seatId": controller,
-                    "attackerId": source.id,
-                    "attackerGeneration": source.entry_generation,
-                    "attackerSeat": source.controller_seat,
-                })
-            });
-        let note_history = proposal.was_attacked && attacking && !self.joint_damage();
-        let history_id = history.id.clone();
-        let was_target = card_id == history.target_id && generation == history.target_generation;
-        let conflict_id = self
-            .state
-            .attack_context
-            .as_ref()
-            .map(|context| context.conflict_id.clone());
-        let turn = self.state.turn;
-        if let Some((source, source_generation, actor)) = seizing {
-            self.record_seizing_neutralization(&card_id, generation, &source, source_generation, &actor)?;
-        }
-        if note_history
-            && let Some(history) = self
-                .state
-                .attack_history
-                .iter_mut()
-                .flatten()
-                .find(|history| history.id == history_id)
-        {
-            history.neutralized_targets.get_or_insert_default().push(record(
-                "a neutralized target",
-                json!({
-                    "id": card_id,
-                    "generation": generation,
-                    "seatId": controller,
-                    "type": text(card_type)?,
-                }),
-            )?);
-            if was_target {
-                history.neutralized = Some(true);
-            }
-        }
-        if let Some(military) = loss {
-            let loss = record(
-                "an agenda loss",
-                json!({
-                    "id": card_id,
-                    "generation": generation,
-                    "seat": controller,
-                    "turn": turn,
-                    "military": military,
-                }),
-            )?;
-            self.state
-                .agenda_victory_losses
-                .get_or_insert_default()
-                .push(loss);
-            let lost: i64 = self
-                .state
-                .agenda_victory_losses
-                .iter()
-                .flatten()
-                .filter(|loss| loss.turn == turn && loss.seat == controller)
-                .map(|loss| loss.military)
-                .sum();
-            if lost >= 10 {
-                for source in self.state.instances.values() {
-                    guard(
-                        source.zone == ZoneName::Agenda
-                            && !source.face_down
-                            && self.continuity_kind(source)?
-                                == Some(ContinuityCardPolicy::Feast),
-                        "agendaVictoryNeutralized: a feast",
-                    )?;
-                }
-            }
-        }
-        if let Some(entry) = neutralization
-            && let Some(conflict) = self
-                .state
-                .conflicts
-                .iter_mut()
-                .find(|conflict| Some(&conflict.id) == conflict_id.as_ref())
-        {
-            conflict
-                .attack_neutralizations
-                .get_or_insert_default()
-                .push(record("an attack neutralization", entry)?);
         }
         Ok(())
     }
@@ -3213,8 +3022,8 @@ impl Engine {
         damage_source: Option<&str>,
         from_aftermath: bool,
     ) -> EngineResult<()> {
+        self.settle_medical_treatment(id)?;
         let card = self.instance(id)?;
-        guard(card.medical_treatment.is_some(), "settleMedicalTreatment")?;
         if card.normal_damage < 1
             || card.ignore_normal_damage_until_eot == Some(true)
             || self.reader().action_grant_amount(
@@ -3253,7 +3062,7 @@ impl Engine {
             self.neutralize_fleet_leaders(id)?;
             if let Some(source) = damage_source {
                 if excess > 0 {
-                    self.apply_fleet_severe_to_leaders(source, id, f64::from(i32::try_from(excess).unwrap_or(i32::MAX)))?;
+                    self.apply_fleet_severe_to_leaders(source, id, excess as f64)?;
                 }
             } else {
                 guard(
@@ -3295,6 +3104,8 @@ impl Engine {
         if super::blanking::unstuck_placeholder(Some(card)) || card.neutralized {
             return Ok(());
         }
+        self.note_conflict_neutralization(id)?;
+        let card = self.instance(id)?;
         let definition = self.def(card)?;
         let card_type = definition.primary_type;
         let generation = card.entry_generation;
@@ -3302,64 +3113,14 @@ impl Engine {
         let zone = card.zone;
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
-        // `noteMultilateralNeutralization` and the Babylon attack outcome.
-        for conflict in &self.state.conflicts {
-            let rule = get_behavior(Some(&conflict.behavior_id))?.and_then(|b| b.conflict.clone());
-            guard(
-                rule.as_ref().is_some_and(|rule| {
-                    rule.multilateral_outcome
-                        .as_ref()
-                        .and_then(super::sponsor_costs::js_name)
-                        .as_deref()
-                        == Some("fight")
-                        || (card_type == CardType::Fleet
-                            && rule
-                                .cosmic_outcome
-                                .as_ref()
-                                .and_then(super::sponsor_costs::js_name)
-                                .as_deref()
-                                == Some("attack-babylon"))
-                }),
-                "markNeutralized: a conflict neutralization outcome",
-            )?;
-        }
-        guard(
-            !blanked
-                && behavior.as_ref().is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.extra_severe_on_neutralization.is_some())
-                }),
-            "markNeutralized: extra severe damage",
-        )?;
-        guard(card.retained_deck_entry.is_some() && card.definition_id != "owner:796", "releaseRetainedDeckEntry")?;
-        guard(
-            self.state
-                .source_actions
-                .iter()
-                .flatten()
-                .any(|action| action.weakness_aid.is_some()),
-            "markNeutralized: a weakness action",
-        )?;
-        guard(
-            self.state.source_actions.iter().flatten().any(|action| {
-                action.source_id == id
-                    && action.generation == card.entry_generation
-                    && action.boost.as_ref().is_some_and(|boost| {
-                        boost.spec.ready_lock == Some(true) || boost.spec.pacification.is_some()
-                    })
-            }),
-            "markNeutralized: a ready lock or pacification",
-        )?;
-        guard(
-            card_type == CardType::Fleet
-                && self.any_live(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.discard_when_led_fleet_neutralized == Some(true))
-                })?,
-            "markNeutralized: a leader discarded with its fleet",
-        )?;
+        let extra_severe = if blanked {
+            0.0
+        } else {
+            behavior
+                .as_ref()
+                .and_then(|b| b.character.as_ref()?.extra_severe_on_neutralization)
+                .map_or(0.0, |n| n.0)
+        };
         let reactions = if card_type == CardType::Character
             && self.effective_bold_traits(card)?.iter()
                 .any(|name| contains_word_ignore_ascii_case(name, "corporate"))
@@ -3368,31 +3129,6 @@ impl Engine {
         } else {
             Vec::new()
         };
-        if card_type == CardType::Character {
-            for source in self.state.instances.values() {
-                guard(
-                    source.attached_to.as_deref() == Some(id)
-                        && self.in_play(source)
-                        && source.converted_card_type.is_some()
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.aftermath
-                                .as_ref()
-                                .is_some_and(|a| a.remove_host_when_neutralized == Some(true))
-                        }),
-                    "markNeutralized: a host removed with its neutralization",
-                )?;
-            }
-        }
-        guard(
-            self.in_play(card)
-                && !blanked
-                && behavior.as_ref().is_some_and(|b| {
-                    b.location
-                        .as_ref()
-                        .is_some_and(|l| l.remove_when_neutralized == Some(true))
-                }),
-            "markNeutralized: a removed location",
-        )?;
         let multiple = super::sponsor_costs::js_name(&definition.identity_class).as_deref()
             == Some("multiple");
         let printed = {
@@ -3506,11 +3242,15 @@ impl Engine {
                 .push(entry);
         }
         self.release_lethke_top(id, true)?;
+        self.stop_neutralized_boosts(id)?;
+        self.attack_card_mut(id)?.neutralized = true;
+        if card_type == CardType::Fleet {
+            self.neutralize_with_fleet(id)?;
+        }
         if !reactions.is_empty() {
             self.state.promotion_reactions.get_or_insert_default().extend(reactions);
         }
         let card = self.attack_card_mut(id)?;
-        card.neutralized = true;
         card.neutralized_at_turn = Some(turn);
         card.neutralized_at_generation = Some(Some(generation));
         card.neutralized_at_sequence = Some(sequence);
@@ -3543,6 +3283,12 @@ impl Engine {
         if self.return_personal_crusade(id)? {
             return Ok(());
         }
+        if extra_severe > 0.0
+            && self.effect_application_allows(id)?
+            && self.effect_source_applies(self.instance(id)?, self.instance(id)?, None, &[])?
+        {
+            self.add_scoped_severe_damage(id, id, extra_severe)?;
+        }
         // A source whose sustained boost holds this card is neutralized with it.
         let sources: Vec<String> = self.state.instances.keys().cloned().collect();
         for source_id in sources {
@@ -3563,11 +3309,11 @@ impl Engine {
                 })
                 .is_some_and(|boost| boost.generation == source.entry_generation);
             if held && !source.neutralized && self.in_play(source) {
-                self.mark_neutralized(&source_id)?;
+                self.mark_neutralized_with(&source_id, explicit_from_aftermath)?;
                 self.neutralize_fleet_leaders(&source_id)?;
             }
         }
-        Ok(())
+        self.remove_neutralized(id)
     }
 
     // ts: Engine.withNativeCharacterActor, with Engine.withCharacterPaymentActor

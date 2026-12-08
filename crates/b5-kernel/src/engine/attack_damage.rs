@@ -1012,18 +1012,20 @@ impl Engine {
         {
             remaining = 0f64.max(remaining - self.cosmic_database_resistance()?);
         }
-        // `weaknessResistance` and `activeWeaknessAids`
-        guard(
-            definition.primary_type == CardType::Fleet
-                && opponent.is_some()
-                && self.state.source_actions.iter().flatten().any(|action| {
-                    action
-                        .weakness_aid
-                        .as_ref()
-                        .is_some_and(|aid| aid.fleet_id == card.id)
-                }),
-            "weaknessResistance",
-        )?;
+        // `weaknessResistance`
+        if definition.primary_type == CardType::Fleet
+            && let Some(opponent) = opponent
+            && self.def(opponent)?.primary_type == CardType::Fleet
+            && self.loyal_to(opponent, Some("Shadow"))?
+        {
+            let mut aid = 0.0;
+            for action in self.active_weakness_aids(card)? {
+                let character = self.instance(&action.source_id)?;
+                let psi = reader.current_ability(character, self.def(character)?.as_ref(), AbilityName::Psi)?;
+                aid += (psi / 2.0).ceil();
+            }
+            remaining = 0f64.max(remaining - aid);
+        }
         let modifier = self.character_attack_modifier(
             card,
             opponent,
