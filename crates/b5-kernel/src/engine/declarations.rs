@@ -1783,6 +1783,7 @@ impl Engine {
                     | "bottom-hand-card"
                     | "follow-discard"
                     | "follow-hand-player"
+                    | "well-hand"
                     | "optional-hand-inspection"
                     | "inspection-keep-event"
                     | "inspection-hand-top"
@@ -2465,6 +2466,7 @@ impl Engine {
             Some("conflict-verdict-choice") => {
                 return self.answer_deep_scan_verdict(actor, pending, &option);
             }
+            Some("well-hand") => return self.answer_well_hand(actor, pending, &option),
             Some("follow-hand-player") => {
                 return self.answer_precision_strike_hand(actor, pending, &option);
             }

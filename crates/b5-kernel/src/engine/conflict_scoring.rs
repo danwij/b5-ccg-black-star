@@ -1049,7 +1049,6 @@ impl Engine {
                 rule.ranked_resolution.is_some_and(|kind| kind != ConflictBehaviorRankedResolution::Campaign)
                     || rule.multilateral_outcome.is_some()
                     // The reward dispatch still runs for these printed rules when blanked.
-                    || truthy(rule.unique_leading_hand_discard)
                     || rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative)
                     || (!truthy(conflict.declaration_blanked_at_reveal)
                         && (rule.late_conflict_kind.is_some()
@@ -1076,6 +1075,7 @@ impl Engine {
             .or(printed)
             .and_then(|rule| rule.reward_unique_leading_side_influence)
             .filter(|value| value.0 > 0.0 && !truthy(conflict.declaration_blanked_at_reveal));
+        let leading_inspection = printed.is_some_and(|rule| truthy(rule.unique_leading_hand_discard));
         let non_leader_penalty = card_rule
             .and_then(|rule| rule.reward_non_leading_sides_lose_influence)
             .filter(|value| value.0 > 0.0);
@@ -1167,6 +1167,9 @@ impl Engine {
 
         if let Some(leader) = leader {
             if let Some(reward) = leading_reward {
+                if leading_inspection {
+                    self.conflict_mut(id)?.leading_inspection_seat = Some(leader.clone());
+                }
                 self.gain_under_policies(&leader, reward.0, Some(id), None)?;
                 let name = self.name(&leader);
                 self.log("public", &format!("{name} gains {} influence (leading side).", reward.0), None)?;
@@ -1207,6 +1210,9 @@ impl Engine {
         }
         self.record_agenda_conflict_outcomes(id)?;
         self.apply_outcome_unrest(id)?;
+        if leading_inspection {
+            self.apply_conflict_card_rewards(id)?;
+        }
         self.after_reward_guards(id)
     }
 

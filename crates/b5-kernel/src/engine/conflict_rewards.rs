@@ -367,6 +367,7 @@ impl Engine {
         self.settle_location_rebellion(id)?;
         self.settle_agitation(id)?;
         self.settle_euphrates(id)?;
+        self.prompt_well_hand(id)?;
         if deep_scan {
             self.begin_deep_scan(id)?;
         }
@@ -816,10 +817,6 @@ impl Engine {
         guard(
             conflict.printed_source.is_some(),
             "applyConflictCardRewards: a printed source",
-        )?;
-        guard(
-            conflict.leading_inspection_seat.is_some(),
-            "applyConflictCardRewards: a hand inspection",
         )?;
         guard(
             conflict.deck_inspection_reward.is_some()
