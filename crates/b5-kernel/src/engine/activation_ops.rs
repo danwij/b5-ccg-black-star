@@ -1320,6 +1320,7 @@ impl Engine {
                 data.insert("entries".to_owned(), Value::Object(entries));
                 self.response_prompt(actor, source_id, "supreme-target", options, data, false, false)
             }
+            Some("toast") => self.apply_response_toast(source_id),
             _ => unsupported("applyResponseCard: another kind"),
         }
     }
@@ -3235,6 +3236,9 @@ impl Engine {
         }
         if matches!(kind, "priorities-cost" | "priorities-type" | "round-own" | "round-other" | "round-agree") {
             return self.finish_response_zone(actor, kind, option, pending);
+        }
+        if matches!(kind, "toast-seats" | "toast-character") {
+            return self.finish_response_toast(actor, kind, option, pending);
         }
         if matches!(kind, "getaway-ready" | "getaway-heal" | "getaway-amount") {
             return self.finish_getaway(actor, kind, option, pending);

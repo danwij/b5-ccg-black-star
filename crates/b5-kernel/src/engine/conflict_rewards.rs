@@ -4330,11 +4330,12 @@ impl Engine {
                 Ok(())
             }
             "removeDamage" => self.remove_effect_damage(op, targets, amount()?),
+            "fleetRecovery" => self.apply_fleet_recovery(actor, source_id, targets),
             "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("heroic") => {
                 self.apply_heroic_aid(actor, source_id)
             }
             "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("not-dead") => {
-                self.apply_not_dead_yet_ready(actor, source_id)
+                self.apply_not_dead_yet(actor, source_id)
             }
             "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("triple") => {
                 self.apply_triple_cross(actor, source_id)

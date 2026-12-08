@@ -648,10 +648,7 @@ impl Engine {
                     if target.rotated || target.neutralized {
                         continue;
                     }
-                    if self.def(target)?.primary_type == CardType::Fleet {
-                        return Err(EngineError::Unsupported("applyEventSelection: newly-sponsored fleet rotation"));
-                    }
-                    if !self.can_rotate_card_for_cost(target)? {
+                    if !self.can_rotate_card(target, actor, super::sponsor_sources::RotationPurpose::Effect)? {
                         continue;
                     }
                     self.rotate_location_for_effect(&id, actor)?;

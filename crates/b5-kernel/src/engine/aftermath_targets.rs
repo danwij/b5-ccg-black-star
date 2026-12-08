@@ -1279,7 +1279,7 @@ impl Engine {
             "any-faction" => Ok(active_factions(&self.state)
                 .map(|entry| format!("seat:{}", entry.seat_id))
                 .collect()),
-            "other-faction" => self.other_faction_targets(actor, effect),
+            "other-faction" => self.other_faction_targets(actor, conflict, effect),
             "own-supporting-with-mark" => {
                 let Some(mark) = effect.and_then(|e| e.require_target_mark) else {
                     return Ok(Vec::new());
@@ -1541,6 +1541,7 @@ impl Engine {
     fn other_faction_targets(
         &self,
         actor: &str,
+        conflict: &ConflictState,
         effect: Option<&AftermathBehavior>,
     ) -> EngineResult<Vec<String>> {
         let mut found = Vec::new();
@@ -1564,21 +1565,38 @@ impl Engine {
                 if self
                     .behavior(agenda)?
                     .is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.major))
+                    || Self::has_op(effect, "discardTargetAgenda") && self.agenda_discard_protected(agenda)?
                 {
                     continue;
                 }
-                guard(
-                    Self::has_op(effect, "discardTargetAgenda"),
-                    "agendaDiscardProtected",
-                )?;
             }
-            guard(
-                effect.is_some_and(|e| truthy(e.require_target_lost_fleet_in_conflict)),
-                "factionLostFleetInConflict",
-            )?;
+            if effect.is_some_and(|e| truthy(e.require_target_lost_fleet_in_conflict))
+                && !self.faction_lost_fleet_in_conflict(&entry.seat_id, conflict)?
+            {
+                continue;
+            }
             found.push(format!("seat:{}", entry.seat_id));
         }
         Ok(found)
+    }
+
+    // ts: Engine.factionLostFleetInConflict
+    fn faction_lost_fleet_in_conflict(&self, seat_id: &str, conflict: &ConflictState) -> EngineResult<bool> {
+        for commitment in &conflict.commitments {
+            if commitment.seat_id != seat_id && commitment.side_seat != seat_id {
+                continue;
+            }
+            let Some(fleet) = self.state.instances.get(&commitment.instance_id) else {
+                return Ok(true);
+            };
+            if self.def(fleet)?.primary_type != CardType::Fleet {
+                continue;
+            }
+            if fleet.neutralized || !matches!(fleet.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// The `requireTargetSupportedElderConflict` clause of `aftermathTargets`.

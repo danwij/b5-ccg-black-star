@@ -230,17 +230,18 @@ impl Engine {
             if saved.generation != generation || !plans.contains(&saved.plan) {
                 return rejected("That recovery selection changed.");
             }
-            if saved.plan.mode != "ready" {
-                return Err(EngineError::Unsupported("Not Dead Yet: an aftermath"));
+            let count = saved.plan.marks;
+            if let Some(selected) = saved.marks.clone() {
+                self.validate_recovery_marks(actor, &selected, count)?;
+                return Ok(false);
             }
-            let saved = self.instance_mut(source_id)?.recovery_event_choice.as_mut()
-                .ok_or(EngineError::Invariant("Not Dead Yet: recovery plan"))?;
-            match &saved.marks {
-                None => saved.marks = Some(Vec::new()),
-                Some(marks) if !marks.is_empty() => return rejected("The chosen mark payment changed."),
-                Some(_) => {}
+            if count == 0 {
+                self.instance_mut(source_id)?.recovery_event_choice.as_mut()
+                    .ok_or(EngineError::Invariant("Not Dead Yet: recovery plan"))?.marks = Some(Vec::new());
+                return Ok(false);
             }
-            return Ok(false);
+            let tokens = self.not_dead_yet_recycle_tokens(actor)?;
+            return self.prompt_recovery_marks(actor, source_id, &tokens, count, false).map(|()| true);
         }
         let mut options = Vec::with_capacity(plans.len());
         for (index, plan) in plans.iter().enumerate() {
@@ -260,7 +261,174 @@ impl Engine {
         Ok(true)
     }
 
-    pub(super) fn apply_not_dead_yet_ready(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+    // ts: Engine.validateRecoveryMarks, for Not Dead Yet's marks
+    fn validate_recovery_marks(
+        &self, actor: &str, selected: &[crate::model::CardInstanceRecoveryEventChoiceMarks], count: i64,
+    ) -> EngineResult<()> {
+        use crate::model::MarkName;
+        let tokens = self.not_dead_yet_recycle_tokens(actor)?;
+        let mut legal = i64::try_from(selected.len()).ok() == Some(count)
+            && !selected.iter().enumerate().any(|(index, token)| {
+                selected.iter().take(index).any(|prior| prior.id == token.id && prior.mark == token.mark && prior.index == token.index)
+                    || !tokens.contains(token)
+            });
+        for mark in [MarkName::Destiny, MarkName::Conspiracy, MarkName::Shadow, MarkName::Vorlon] {
+            if !legal {
+                break;
+            }
+            let base = selected.iter().filter(|token| token.mark == mark).count() as f64;
+            let holders = self.purge_payment_holders(actor, mark)?;
+            legal = self.purge_payment_available(actor, mark, base, &holders)?;
+        }
+        if !legal {
+            return rejected("The chosen mark payment changed.");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptRecoveryMarks
+    fn prompt_recovery_marks(
+        &mut self, actor: &str, source_id: &str, tokens: &[crate::model::CardInstanceRecoveryEventChoiceMarks],
+        count: i64, recycle: bool,
+    ) -> EngineResult<()> {
+        let mut options = Vec::with_capacity(tokens.len());
+        for (index, token) in tokens.iter().enumerate() {
+            let mark = super::sponsor_costs::js_name(&token.mark)
+                .ok_or(EngineError::Invariant("a recovery mark type"))?;
+            let name = &self.def(self.instance(&token.id)?)?.name;
+            let number = token.index + 1;
+            options.push(json!({"id":index.to_string(), "label":format!("{name}: {mark} mark {number}")}));
+        }
+        let generation = self.instance(source_id)?.entry_generation;
+        let choice = self.choice(json!({
+            "questionSourceId":source_id, "chooserSeat":actor, "kind":"list", "optional":false,
+            "visibility":"public", "prompt":format!("Choose {count} marks to purge."),
+            "publicPrompt":format!("{} is choosing mark costs.", self.name(actor)),
+            "options":options, "min":count, "max":count,
+        }), literal(json!({
+            "flow":"recovery-marks", "sourceId":source_id, "generation":generation,
+            "tokens":tokens, "count":count, "recycle":recycle,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishRecoveryEventChoice, the recovery-marks answer of Not Dead Yet
+    pub(super) fn finish_not_dead_yet_marks(
+        &mut self, actor: &str, pending: &PendingChoice, answers: &[String],
+    ) -> EngineResult<()> {
+        use crate::model::CardInstanceRecoveryEventChoiceMarks;
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let generation = match self.state.instances.get(&source_id) {
+            Some(source) if source.owner_seat == actor
+                && pending.resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation) =>
+                source.entry_generation,
+            _ => return rejected("That event entry changed."),
+        };
+        let tokens: Vec<CardInstanceRecoveryEventChoiceMarks> = literal(pending.resume.get("tokens").cloned()
+            .ok_or(EngineError::Invariant("Not Dead Yet: the pending tokens"))?)?;
+        let mut selected = Vec::with_capacity(answers.len());
+        for answer in answers {
+            let Some(token) = answer.parse::<usize>().ok().and_then(|index| tokens.get(index)) else {
+                return rejected("The chosen mark payment changed.");
+            };
+            selected.push(token.clone());
+        }
+        let count = pending.resume.get("count").and_then(Value::as_i64).unwrap_or(0);
+        self.validate_recovery_marks(actor, &selected, count)?;
+        let choice = self.instance_mut(&source_id)?.recovery_event_choice.as_mut()
+            .filter(|choice| choice.generation == generation)
+            .ok_or(EngineError::Invariant("Not Dead Yet: the pending recovery plan"))?;
+        choice.marks = Some(selected);
+        self.finish_play_with(actor, &source_id, None, &super::play_command::PlayChoices::default())
+    }
+
+    // ts: Engine.payRecoveryMarks
+    fn pay_recovery_marks(
+        &mut self, actor: &str, source_id: &str, tokens: &[crate::model::CardInstanceRecoveryEventChoiceMarks],
+    ) -> EngineResult<()> {
+        use crate::model::MarkName;
+        let mut allocation: Vec<(String, i64, MarkName, i64)> = Vec::new();
+        for token in tokens {
+            match allocation.iter_mut().find(|row| row.0 == token.id && row.2 == token.mark) {
+                Some(row) => row.3 += 1,
+                None => allocation.push((token.id.clone(), token.generation, token.mark, 1)),
+            }
+        }
+        let mut marks: Vec<MarkName> = Vec::new();
+        for token in tokens {
+            if !marks.contains(&token.mark) {
+                marks.push(token.mark);
+            }
+        }
+        let source_generation = self.instance(source_id)?.entry_generation;
+        for mark in marks {
+            let base = tokens.iter().filter(|token| token.mark == mark).count();
+            let required = self.required_purge(actor, base as f64)?;
+            let holders = self.purge_payment_holders(actor, mark)?;
+            if !self.purge_payment_available(actor, mark, base as f64, &holders)? {
+                return rejected("A recovery purge payment changed.");
+            }
+            let mut n = base;
+            while (n as f64) < required {
+                let mut choices: Vec<(String, i64, String)> = Vec::new();
+                for holder in self.purge_payment_holders(actor, mark)? {
+                    let taken: i64 = allocation.iter().filter(|row| row.0 == holder.id && row.2 == mark).map(|row| row.3).sum();
+                    if self.simple_purgeable_total(holder, mark)? > taken as f64 {
+                        choices.push((holder.id.clone(), holder.entry_generation, self.def(holder)?.name.clone()));
+                    }
+                }
+                let chosen = if let [(only, _, _)] = choices.as_slice() {
+                    Some(only.clone())
+                } else {
+                    let label = super::sponsor_costs::js_name(&mark).ok_or(EngineError::Invariant("a recovery mark type"))?;
+                    let options = choices.iter()
+                        .map(|(id, _, name)| json!({"id": id, "label": format!("Purge {label} from {name}")}))
+                        .collect();
+                    let rows: Vec<Value> = allocation.iter()
+                        .map(|(id, generation, mark, amount)| json!({"id": id, "generation": generation, "mark": mark, "amount": amount}))
+                        .collect();
+                    let parts = vec![json!(source_generation), json!(mark), json!(n), json!(rows)];
+                    self.continuity_rule_decision(actor, source_id, "fate-recovery-cost", parts, options, false)?
+                };
+                let Some((id, generation, _)) = choices.into_iter().find(|choice| Some(&choice.0) == chosen.as_ref()) else {
+                    return rejected("Choose an additional recovery payment.");
+                };
+                match allocation.iter_mut().find(|row| row.0 == id && row.2 == mark) {
+                    Some(row) => row.3 += 1,
+                    None => allocation.push((id, generation, mark, 1)),
+                }
+                n += 1;
+            }
+        }
+        let recording = std::mem::replace(&mut self.context.recording_event_effects, false);
+        let result = allocation.into_iter().try_for_each(|(id, _, mark, amount)| {
+            self.purge_mark(source_id, &json!({"op":"purgeMark","mark":mark,"amount":amount,"exactQuantity":true}), &[id])
+        });
+        self.context.recording_event_effects = recording;
+        result
+    }
+
+    // ts: Engine.applyRecoveryEvent, the not-dead kind
+    pub(super) fn apply_not_dead_yet(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let choice = source.recovery_event_choice.as_deref()
+            .filter(|choice| choice.generation == source.entry_generation && choice.plan.kind == RecoveryEventKind::NotDead)
+            .ok_or(EngineError::Invariant("Not Dead Yet: committed plan"))?;
+        if choice.plan.mode == "ready" {
+            return self.apply_not_dead_yet_ready(actor, source_id);
+        }
+        let (target, marks, generation) = (choice.plan.target_id.clone(), choice.marks.clone().unwrap_or_default(), source.entry_generation);
+        self.pay_recovery_marks(actor, source_id, &marks)?;
+        let discard = literal(json!({"op": "discardEnhancementReversibly"}))?;
+        self.apply_ops(actor, source_id, &[discard], &[target])?;
+        self.state.recovery_recycle = Some(crate::model::RecoveryRecycle {
+            actor: actor.to_owned(), source_id: source_id.to_owned(), generation, play_id: None,
+        });
+        Ok(())
+    }
+
+    fn apply_not_dead_yet_ready(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
         if self.state.event_ready_queue.is_some() || self.state.recovery_recycle.is_some() {
             return Err(EngineError::Unsupported("Not Dead Yet: another active recovery"));
         }

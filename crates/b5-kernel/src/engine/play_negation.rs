@@ -81,13 +81,12 @@ fn declared_args(declared: &Declaration<'_>) -> Vec<Value> {
         }
         value
     });
-    // [4] is an argument no translated play passes.
     vec![
         json!(declared.actor),
         json!(declared.card_id),
         json!(declared.target_id),
         json!(choices.signed_amount),
-        Value::Null,
+        json!(choices.destination_race),
         json!(choices.mark_source_id),
         json!(choices.rotation_cost_id),
         json!(choices.participant_role),
@@ -220,14 +219,19 @@ impl Engine {
             confirmed: None,
             costs_paid: None,
         };
+        let target_ids: Vec<&str> = frame.targets.iter().map(String::as_str).collect();
+        let drakh_target = event.irrevocable_while_target_drakh.unwrap_or(false)
+            && target_ids.iter().try_fold(false, |found, id| {
+                Ok::<bool, EngineError>(found || faction(&self.state, &self.target_seat(&[id], actor))?.drakh)
+            })?;
+        if drakh_target
+            || event.irrevocable_if_initiator_marked.unwrap_or(false) && self.initiator_marked(&target_ids)?
+        {
+            return Ok(false);
+        }
         if self.next_negation_responder(&frame)?.is_none() {
             return Ok(false);
         }
-        guard(
-            event.irrevocable_while_target_drakh.is_some()
-                || event.irrevocable_if_initiator_marked.is_some(),
-            "offerCardPlayNegation: a conditionally irrevocable event",
-        )?;
         self.state.card_play_window = Some(frame);
         let card = self.instance_mut(card_id)?;
         card.public_declaration_key = Some(card.secret_key.clone());
@@ -236,6 +240,23 @@ impl Engine {
         self.log("public", &format!("{seat} declares {name}."), None)?;
         self.prompt_card_play_negation()?;
         Ok(true)
+    }
+
+    /// Whether a conflict among `ids` has an initiator with Doom or Shadow Marks
+    /// (`irrevocableIfInitiatorMarked`).
+    pub(super) fn initiator_marked(&self, ids: &[&str]) -> EngineResult<bool> {
+        for conflict in &self.state.conflicts {
+            if !ids.contains(&conflict.id.as_str()) {
+                continue;
+            }
+            let seat = faction(&self.state, &conflict.initiator_seat)?;
+            for mark in [MarkName::Doom, MarkName::Shadow] {
+                if self.faction_mark_total(seat, mark)? > 0.0 {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
     }
 
     fn collect_references(
@@ -1006,7 +1027,17 @@ impl Engine {
                 self.rotate_for_cost(&rotation.id, &frame.actor)?;
             }
         }
-        guard(frame.mark_cost.is_some(), "commitDeclaredCosts: a mark cost")?;
+        if let Some(cost) = frame.mark_cost.as_ref() {
+            let current = self.state.instances.get(&cost.id).is_some_and(|source| source.entry_generation == cost.generation)
+                && self.mark_cost_sources(&frame.actor, cost.mark)?.contains(&cost.id);
+            if !current {
+                return rejected("That declared mark payment changed.");
+            }
+            let event = event.ok_or(EngineError::Invariant("a declared mark payment without its event"))?;
+            let holders: Vec<String> =
+                self.event_mark_cost_sources(&frame.actor, event)?.iter().map(|card| card.id.clone()).collect();
+            self.pay_purge_cost(&frame.actor, &frame.source_id, cost.mark, &holders, Some(&cost.id))?;
+        }
         self.combat_search_commit_costs(&frame.source_id)?;
         if let Some(frame) = self.state.card_play_window.as_mut() {
             frame.costs_paid = Some(true);
@@ -1305,12 +1336,6 @@ impl Engine {
             return result;
         }
         let text = |index: usize| frame.args.get(index).and_then(Value::as_str);
-        guard(
-            [4, 9, 10]
-                .iter()
-                .any(|index| frame.args.get(*index).is_some_and(|value| !value.is_null())),
-            "resumeDeclaredPlay: an untranslated argument",
-        )?;
         let strength = frame.args.get(11).filter(|value| !value.is_null()).map(|value| {
             StrengthChoice {
                 role: if value.get("role").and_then(Value::as_str) == Some("oppose") {
@@ -1334,6 +1359,7 @@ impl Engine {
             selected_conflict_id: text(13).map(str::to_owned),
             selection: frame.args.get(12).filter(|value| !value.is_null()).cloned(),
             signed_amount: frame.args.get(3).and_then(Value::as_i64),
+            destination_race: text(4).map(str::to_owned),
             participant_role: match text(7) {
                 Some("support") => Some(SupportOrOppose::Support),
                 Some("oppose") => Some(SupportOrOppose::Oppose),
@@ -1551,11 +1577,6 @@ impl Engine {
     fn resume_declared_aftermath(&mut self, frame: &CardPlayWindow) -> EngineResult<()> {
         let args = &frame.args;
         let text = |index: usize| args.get(index).and_then(Value::as_str);
-        // [4], [5] and [6] (a chosen mark, a reduced and a raised ability) are not translated.
-        guard(
-            [4, 5, 6].iter().any(|index| args.get(*index).is_some_and(|value| !value.is_null())),
-            "resumeDeclaredPlay: an aftermath's chosen mark or ability",
-        )?;
         let parsed = |index: usize| -> EngineResult<Option<Value>> {
             Ok(args.get(index).filter(|value| !value.is_null()).cloned())
         };
@@ -1566,6 +1587,14 @@ impl Engine {
         };
         let development: Option<crate::model::AbilityName> = parsed(7)?.map(serde_json::from_value).transpose()
             .map_err(|error| EngineError::Unrepresentable(format!("a declared development ability: {error}")))?;
+        let picks = super::aftermath_play::AftermathPicks {
+            mark: parsed(4)?.map(serde_json::from_value).transpose()
+                .map_err(|error| EngineError::Unrepresentable(format!("a declared aftermath mark: {error}")))?,
+            reduce: parsed(5)?.map(serde_json::from_value).transpose()
+                .map_err(|error| EngineError::Unrepresentable(format!("a declared reduced ability: {error}")))?,
+            raise: parsed(6)?.map(serde_json::from_value).transpose()
+                .map_err(|error| EngineError::Unrepresentable(format!("a declared raised ability: {error}")))?,
+        };
         let recovery: Option<Vec<IdGeneration>> = parsed(9)?.map(serde_json::from_value).transpose()
             .map_err(|error| EngineError::Unrepresentable(format!("declared recovery entries: {error}")))?;
         let choice: super::casualty_aftermath::CasualtyChoice = parsed(10)?.map(serde_json::from_value).transpose()
@@ -1579,7 +1608,7 @@ impl Engine {
             generation: frame.generation,
         });
         let result = self.finish_aftermath_play_with_recovery(
-            actor, card_id, conflict_id, &targets, choice, recovery, text(8), development,
+            actor, card_id, conflict_id, &targets, choice, recovery, text(8), development, picks,
         );
         self.context.negation_bypass = previous;
         result
