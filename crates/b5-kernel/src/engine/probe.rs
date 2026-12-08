@@ -3196,8 +3196,13 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
         }
         "reverseBenefit" if args.len() == 1 => {
-            let id = arguments.text(0)?;
-            mutate(engine, |copy| copy.reverse_benefit(id, false))
+            if args.first().is_some_and(Value::is_object) {
+                let op: crate::model::OperationRecord = arguments.parsed(0)?;
+                mutate(engine, |copy| copy.reverse_detached_benefit(op))
+            } else {
+                let id = arguments.text(0)?;
+                mutate(engine, |copy| copy.reverse_benefit(id, false))
+            }
         }
         "recordConflictTurnObligations" if args.len() == 1 => {
             let id = &arguments.conflict(0)?.id;

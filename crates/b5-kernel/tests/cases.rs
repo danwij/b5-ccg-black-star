@@ -2732,12 +2732,13 @@ impl Run<'_> {
             {
                 return self.definition_argument(arg);
             }
-            if method == "reverseBenefit" && index == 0 {
-                let Some(path) = arg.get("$ref").and_then(Value::as_str)
-                    .filter(|_| arg.as_object().is_some_and(|fields| fields.len() == 1))
-                else {
+            // An inline record (no `$ref`) is reversed detached, as TypeScript reverses that object.
+            if method == "reverseBenefit" && index == 0
+                && let Some(path) = arg.get("$ref").and_then(Value::as_str)
+            {
+                if !arg.as_object().is_some_and(|fields| fields.len() == 1) {
                     return unsupported("reverseBenefit: operation outside the current state");
-                };
+                }
                 if !matches!(
                     self.segments(path)?.as_slice(),
                     [root, key, selector] if root == "state" && key == "operations"

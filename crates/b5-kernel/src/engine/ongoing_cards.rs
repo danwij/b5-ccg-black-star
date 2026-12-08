@@ -886,6 +886,17 @@ impl Engine {
         target_id: &str,
         source_id: &str,
     ) -> EngineResult<()> {
+        self.return_ranked_character_recorded(actor, target_id, source_id, true)
+    }
+
+    /// `record` is TypeScript's `record` argument: false leaves out the cardReturn receipt.
+    pub(super) fn return_ranked_character_recorded(
+        &mut self,
+        actor: &str,
+        target_id: &str,
+        source_id: &str,
+        record: bool,
+    ) -> EngineResult<()> {
         let before = self.instance(target_id)?.clone();
         let mut ids = vec![target_id.to_owned()];
         let mut children = Vec::new();
@@ -918,6 +929,9 @@ impl Engine {
         fresh.entry_generation = generation;
         let hand_key = fresh.secret_key.clone();
         *self.instance_mut(target_id)? = fresh;
+        if !record {
+            return Ok(());
+        }
         let mut benefit = json!({
             "kind": "cardReturn", "sourceInstanceId": source_id, "seatId": actor, "amount": 1,
             "targetInstanceId": target_id, "targetEntryGeneration": before.entry_generation,
