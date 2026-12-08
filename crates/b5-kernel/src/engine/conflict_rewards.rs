@@ -2548,12 +2548,6 @@ impl Engine {
                 self.apply_minds_that_matter(actor, source_id, targets, compare.amount.0)?;
                 continue;
             }
-            if let EffectOp::Object118(policy) = op
-                && policy.kind == crate::model::ConflictPolicyKind::NoConflictGains
-            {
-                self.apply_hollow_victory_policy(actor, source_id, targets, policy.through_next_turn == Some(true))?;
-                continue;
-            }
             if matches!(op, EffectOp::Object219(_))
                 && self.behavior(self.instance(source_id)?)?
                     .is_some_and(|behavior| behavior.id == "group.ranger-operations")
@@ -4300,7 +4294,7 @@ impl Engine {
                 }
                 (ConflictPolicyKind::InsufficientSupport, targets.first().cloned())
             }
-            Some(kind @ ("stakes-marks" | "exclude-neutral" | "dangerous-game")) => {
+            Some(kind @ ("stakes-marks" | "exclude-neutral" | "dangerous-game" | "no-conflict-gains")) => {
                 if let Some(target) = targets.first()
                     && !self.state.conflicts.iter().any(|conflict| {
                         conflict.id == *target && conflict.status == ConflictStateStatus::Initiated
@@ -4311,11 +4305,13 @@ impl Engine {
                 let kind = match kind {
                     "exclude-neutral" => ConflictPolicyKind::ExcludeNeutral,
                     "dangerous-game" => ConflictPolicyKind::DangerousGame,
+                    "no-conflict-gains" => ConflictPolicyKind::NoConflictGains,
                     _ => ConflictPolicyKind::StakesMarks,
                 };
                 (kind, targets.first().cloned())
             }
-            _ => return Err(EngineError::Unsupported("conflictPolicy: another timed policy")),
+            Some("forbid-lost-aftermaths") => (ConflictPolicyKind::ForbidLostAftermaths, None),
+            _ => return Err(EngineError::Invariant("conflictPolicy: a kind outside ConflictPolicyKind")),
         };
         let id = format!("conflict-policy-{}", self.state.next_serial);
         self.state.next_serial += 1;
@@ -4329,35 +4325,6 @@ impl Engine {
             id: id.clone(), source_id: source.to_owned(), kind,
             start_turn: self.state.turn, end_turn: self.state.turn + i64::from(through_next),
             seat_id: actor.to_owned(), conflict_id, outcome_applied: None, source_snapshot,
-        });
-        self.record_benefit(json!({
-            "kind": "conflictPolicy", "ruleEffectId": id, "seatId": actor, "amount": 1,
-        }))
-    }
-
-    fn apply_hollow_victory_policy(
-        &mut self,
-        actor: &str,
-        source: &str,
-        targets: &[String],
-        through_next_turn: bool,
-    ) -> EngineResult<()> {
-        if !self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "event.hollow-victory") {
-            return Err(EngineError::Unsupported("conflictPolicy: another gain suppression"));
-        }
-        let target = targets.first().ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
-        if !self.costed_conflict_control_target_legal(
-            crate::model::EventBehaviorConflictControl::AgendaNoGain, self.conflict(target)?,
-        ) {
-            return Err(EngineError::Rejected("Choose an active conflict.".to_owned()));
-        }
-        let id = format!("conflict-policy-{}", self.state.next_serial);
-        self.state.next_serial += 1;
-        self.state.conflict_policies.get_or_insert_default().push(crate::model::ConflictPolicyEffect {
-            outcome_applied: None, source_snapshot: None, id: id.clone(), source_id: source.to_owned(),
-            kind: crate::model::ConflictPolicyKind::NoConflictGains, start_turn: self.state.turn,
-            end_turn: self.state.turn + i64::from(through_next_turn), seat_id: actor.to_owned(),
-            conflict_id: Some(target.clone()),
         });
         self.record_benefit(json!({
             "kind": "conflictPolicy", "ruleEffectId": id, "seatId": actor, "amount": 1,
