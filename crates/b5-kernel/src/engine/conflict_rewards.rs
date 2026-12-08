@@ -1051,10 +1051,26 @@ impl Engine {
             return Ok(());
         };
         let name = definition.name.clone();
-        guard(
-            rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative),
-            "applyConflictCardRewards: a demonstrative conflict",
-        )?;
+        if rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative)
+            && self.conflict_mut(id)?.service_outcome_done.replace(true) != Some(true)
+        {
+            let conflict = self.conflict(id)?;
+            let side = |seat: &str| conflict.sides.get(seat).copied().unwrap_or(0);
+            let highest = conflict.sides.values().fold(0, |high, amount| high.max(*amount));
+            let victims: Vec<String> = active_factions(&self.state)
+                .filter(|seat| highest - side(&seat.seat_id) >= 10)
+                .map(|seat| seat.seat_id.clone())
+                .collect();
+            if !victims.is_empty() {
+                let card = self.instance_mut(card_id)?;
+                card.demonstrative_victims = Some(victims);
+                card.converted_card_type = Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath);
+                card.converted_subtypes = Some(vec!["Global".to_owned()]);
+                card.uncontrolled_global = Some(true);
+                card.attached_to = None;
+                card.face_down = false;
+            }
+        }
         let conflict = self.conflict(id)?;
         let actor = conflict.initiator_seat.clone();
         let won = conflict.won;

@@ -1043,26 +1043,18 @@ impl Engine {
 
     fn score_multi_side(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
-        self.strength_scope_guard(conflict)?;
         let behavior = get_behavior(Some(&conflict.behavior_id))?;
         let printed = behavior.as_ref().and_then(|b| b.conflict.as_ref());
-        guard(
-            printed.is_some_and(|rule| {
-                rule.ranked_resolution.is_some_and(|kind| kind != ConflictBehaviorRankedResolution::Campaign)
-                    || rule.multilateral_outcome.is_some()
-                    // The reward dispatch still runs for these printed rules when blanked.
-                    || rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative)
-                    || (!truthy(conflict.declaration_blanked_at_reveal)
-                        && (rule.late_conflict_kind.is_some()
-                            || rule.conflict_control.is_some()
-                            || rule.resolution_package == Some(ConflictBehaviorResolutionPackage::MicroHelper)))
-            }),
-            "scoreConflict: a special multi-side outcome",
-        )?;
-
+        let blanked = truthy(conflict.declaration_blanked_at_reveal);
+        let mut sides = self.live_multi_side_totals(conflict)?;
         let extremes = printed
             .and_then(|rule| rule.reward_support_extremes.as_ref())
-            .filter(|_| !truthy(conflict.declaration_blanked_at_reveal));
+            .filter(|_| !blanked);
+        if extremes.is_some() {
+            for seat in active_factions(&self.state) {
+                add_total(&mut sides, &seat.seat_id, 0.0);
+            }
+        }
         let initiator = conflict.initiator_seat.clone();
         let card_behavior = match conflict
             .card_instance_id
@@ -1076,80 +1068,55 @@ impl Engine {
         let leading_reward = card_rule
             .or(printed)
             .and_then(|rule| rule.reward_unique_leading_side_influence)
-            .filter(|value| value.0 > 0.0 && !truthy(conflict.declaration_blanked_at_reveal));
+            .filter(|value| value.0 > 0.0 && !blanked);
         let leading_inspection = printed.is_some_and(|rule| truthy(rule.unique_leading_hand_discard));
+        let demonstrative = printed.is_some_and(|rule| rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative));
+        let micro_helper = !blanked
+            && printed.is_some_and(|rule| rule.resolution_package == Some(ConflictBehaviorResolutionPackage::MicroHelper));
         let non_leader_penalty = card_rule
             .and_then(|rule| rule.reward_non_leading_sides_lose_influence)
             .filter(|value| value.0 > 0.0);
 
-        let adjustments = self.active_strength_adjustments(conflict)?;
-        let mut sides = Vec::new();
-        if printed.is_some_and(|rule| rule.ranked_resolution == Some(ConflictBehaviorRankedResolution::Campaign)) {
-            sides.extend(active_factions(&self.state).map(|seat| (seat.seat_id.clone(), 0.0)));
-        }
-        for (effect, amount) in &adjustments {
-            if effect.role == crate::model::SupportOrOppose::Support
-                && let Some(side) = effect.side_seat.as_deref().filter(|side| !side.is_empty())
-            {
-                add_total(&mut sides, side, *amount);
-            }
-        }
-        let automatic = conflict.initiation_automatic_support.unwrap_or(0);
-        if automatic != 0 {
-            add_total(&mut sides, &conflict.initiator_seat, automatic as f64);
-        }
-        for entry in conflict.commitments.iter().chain(conflict.supplied_strength.iter().flatten()) {
-            add_total(&mut sides, &entry.side_seat, self.contribution(entry, conflict)?);
-        }
-        if let Some(base) = &conflict.prolonged_base {
-            for (seat, amount) in base.sides.iter() {
-                add_total(&mut sides, seat, amount.0);
-            }
-        }
-        let extreme_seats = extremes.map(|reward| {
-            let seats: Vec<_> = active_factions(&self.state)
-                .map(|seat| seat.seat_id.clone())
-                .collect();
-            for seat in &seats {
-                if !sides.iter().any(|(side, _)| side == seat) {
-                    sides.push((seat.clone(), 0.0));
-                }
-            }
-            let high = sides.iter().map(|(_, amount)| *amount).fold(f64::NEG_INFINITY, f64::max);
-            let low = sides.iter().map(|(_, amount)| *amount).fold(f64::INFINITY, f64::min);
-            (reward, seats, high, low)
-        });
-        let support = sides.iter().find(|(seat, _)| seat == &conflict.initiator_seat)
-            .map_or(0.0, |(_, amount)| *amount);
+        let support = sides.iter().find(|(seat, _)| seat == &initiator).map_or(0.0, |(_, amount)| *amount);
         let best = sides.iter().fold(0.0_f64, |best, (_, amount)| best.max(*amount));
-        let mut leaders = sides.iter().filter(|(_, amount)| best > 0.0 && *amount == best);
-        let leader = leaders.next().filter(|_| leaders.next().is_none()).map(|(seat, _)| seat.clone());
-        let won = leader.as_ref() == Some(&conflict.initiator_seat);
+        let leaders: Vec<String> = sides.iter()
+            .filter(|(_, amount)| best > 0.0 && *amount == best)
+            .map(|(seat, _)| seat.clone())
+            .collect();
+        let leader = match leaders.as_slice() {
+            [only] => Some(only.clone()),
+            _ => None,
+        };
+        let won = support > 0.0 && support >= best && leader.as_ref() == Some(&initiator);
 
+        let adjustments = self.active_strength_adjustments(conflict)?;
+        let automatic = conflict.initiation_automatic_support.unwrap_or(0);
         let mut contested_sides = 0;
         for (seat, _) in &sides {
-            let mut active = (seat == &conflict.initiator_seat && automatic != 0)
-                || adjustments.iter().any(|(effect, _)| effect.side_seat.as_ref() == Some(seat));
-            if !active {
-                for entry in conflict.commitments.iter().filter(|entry| &entry.side_seat == seat) {
-                    if self.commitment_contests(entry)? {
-                        active = true;
-                        break;
-                    }
+            let mut active = false;
+            for entry in conflict.commitments.iter().filter(|entry| &entry.side_seat == seat) {
+                if self.commitment_contests(entry)? {
+                    active = true;
+                    break;
                 }
             }
+            active = active
+                || adjustments.iter().any(|(effect, _)| effect.side_seat.as_ref() == Some(seat))
+                || (seat == &initiator && automatic != 0);
             contested_sides += usize::from(active);
         }
-        let extremes = extreme_seats.map(|(reward, seats, high, low)| {
+        let extremes = extremes.map(|reward| {
+            let high = sides.iter().map(|(_, amount)| *amount).fold(f64::NEG_INFINITY, f64::max);
+            let low = sides.iter().map(|(_, amount)| *amount).fold(f64::INFINITY, f64::min);
             let mut winners = Vec::new();
             let mut losers = Vec::new();
-            for seat in seats {
-                if let Some((_, amount)) = sides.iter().find(|(side, _)| side == &seat) {
+            for seat in active_factions(&self.state) {
+                if let Some((_, amount)) = sides.iter().find(|(side, _)| side == &seat.seat_id) {
                     if *amount == high {
-                        winners.push(seat.clone());
+                        winners.push(seat.seat_id.clone());
                     }
                     if *amount == low {
-                        losers.push(seat);
+                        losers.push(seat.seat_id.clone());
                     }
                 }
             }
@@ -1167,6 +1134,23 @@ impl Engine {
         conflict.contested = Some(contested_sides > 1);
         conflict.reward_threshold_met = Some(won);
 
+        if micro_helper && let Some(recipient) = leader.as_ref() {
+            let rating = self.reader().effective_influence_rating(faction(&self.state, recipient)?)?;
+            let grant_id = format!("micro-helper-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let grant = literal(json!({
+                "id": grant_id, "turn": self.state.turn + 1,
+                "amount": safe_integer(rating, "a micro-helper grant")?, "ratingAtEndTurn": self.state.turn,
+            }))?;
+            let index = self.seat_index(recipient)?;
+            self.state.factions.get_mut(index)
+                .ok_or(EngineError::Invariant("Micro-helper recipient is missing"))?
+                .scheduled_influence.get_or_insert_default().push(grant);
+            self.record_benefit(json!({
+                "kind": "scheduledInfluence", "seatId": recipient, "amount": 0,
+                "ruleEffectId": grant_id, "conflictId": id,
+            }))?;
+        }
         if let Some(leader) = leader {
             if let Some(reward) = leading_reward {
                 if leading_inspection {
@@ -1210,9 +1194,11 @@ impl Engine {
             conflict.won = Some(gained && !initiator_lost);
             conflict.reward_threshold_met = Some(false);
         }
+        self.late_conflict_rewards(id)?;
+        self.resolve_multilateral(id)?;
         self.record_agenda_conflict_outcomes(id)?;
         self.apply_outcome_unrest(id)?;
-        if leading_inspection {
+        if leading_inspection || demonstrative {
             self.apply_conflict_card_rewards(id)?;
         }
         self.after_reward_guards(id)
@@ -2122,25 +2108,42 @@ impl Engine {
         Ok(())
     }
 
-    /// Record enhancement conflict-win guard; multi-side resolution has no aftermath discard step.
-    fn after_reward_guards(&self, id: &str) -> EngineResult<()> {
+    // ts: Engine.recordEnhancementConflictWin
+    fn after_reward_guards(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
-        if conflict.won == Some(true) && conflict.status != ConflictStateStatus::Canceled {
-            for source in self.state.instances.values() {
-                let counts = self.behavior(source)?.is_some_and(|b| {
-                    b.enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.conflict_win_counter.is_some())
-                });
-                guard(
-                    counts
-                        && self.in_play(source)
-                        && self
-                            .faction_enhancement_targets(source)?
-                            .iter()
-                            .any(|seat| seat == &conflict.initiator_seat),
-                    "recordEnhancementConflictWin",
-                )?;
+        if conflict.won != Some(true) || conflict.status == ConflictStateStatus::Canceled {
+            return Ok(());
+        }
+        let initiator = conflict.initiator_seat.clone();
+        let key = format!("won:{id}");
+        let mut counted = Vec::new();
+        for source in self.state.instances.values() {
+            let Some(definition) = self.reader().effective_catalog_definition(source)? else {
+                continue;
+            };
+            let reference = definition.behavior_refs_by_ruleset.get(&self.state.manifest.ruleset_id).map(String::as_str);
+            let counter = get_behavior(reference)?
+                .as_ref()
+                .and_then(|behavior| behavior.enhancement.as_ref())
+                .and_then(|enhancement| enhancement.conflict_win_counter.clone());
+            let Some(counter) = counter else {
+                continue;
+            };
+            if !self.in_play(source) || !self.faction_enhancement_targets(source)?.contains(&initiator) {
+                continue;
+            }
+            if source.effect_counters.as_ref().and_then(|counters| counters.get(&key)).is_some_and(|count| *count != 0) {
+                continue;
+            }
+            let active = !source.face_down && !source.neutralized && !self.host_text_blanked(source)?;
+            counted.push((source.id.clone(), active.then_some(counter)));
+        }
+        for (source, counter) in counted {
+            let counters = self.instance_mut(&source)?.effect_counters.get_or_insert_default();
+            counters.insert(key.clone(), 1)?;
+            if let Some(counter) = counter {
+                let next = counters.get(&counter).copied().unwrap_or(0) + 1;
+                counters.insert(counter, next)?;
             }
         }
         Ok(())
