@@ -41,7 +41,8 @@ pub(crate) enum EntryMethod<'a> {
     Replace { explicit: bool },
     PutIntoPlay,
     ReturnToPlay,
-    /// A return that TypeScript's `dayOfDead` flag lets past replacement-only and mark rules.
+    /// A return that TypeScript's `dayOfDead` flag lets past the Presidential Coup,
+    /// replacement-only and mark rules.
     ReturnReplacementOnly,
 }
 
@@ -384,7 +385,7 @@ impl Engine {
                 if next.probe_try_discard_retrieve(&seat, &id)? {
                     continue;
                 }
-                next.enter_play_by(&id, ZoneName::Support, &seat, &seat, EntryMethod::ReturnToPlay)?;
+                next.enter_play_by(&id, ZoneName::Support, &seat, &seat, EntryMethod::ReturnReplacementOnly)?;
                 let name = next.def(next.instance(&id)?)?.name.clone();
                 next.instance_mut(&id)?.temporary_until_end_of_turn = true;
                 next.log(

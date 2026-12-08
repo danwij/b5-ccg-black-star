@@ -831,7 +831,8 @@ impl Engine {
         let id = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or_default();
         let expired = || EngineError::Rejected("This conflict is no longer resolving.".to_owned());
         let Some(conflict) = self.current_resolving()?.filter(|entry| {
-            entry.id == id && entry.status == ConflictStateStatus::Initiated
+            entry.id == id && self.state.resolving_conflict_id.as_deref() == Some(id)
+                && entry.status == ConflictStateStatus::Initiated
                 && self.state.phase == crate::model::PhaseName::Resolution
         }) else { return Err(expired()) };
         if choice == "accept" {
@@ -2545,7 +2546,8 @@ impl Engine {
                 "allowance" => queue.first().map(String::as_str),
                 _ => Some(entry.initiator_seat.as_str()),
             };
-            entry.id == id && entry.status == ConflictStateStatus::Resolved
+            entry.id == id && self.state.resolving_conflict_id.as_deref() == Some(id.as_str())
+                && entry.status == ConflictStateStatus::Resolved
                 && entry.won == Some(true) && chooser == Some(actor)
                 && self.state.phase == crate::model::PhaseName::Resolution
                 && pending.resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
@@ -2787,7 +2789,8 @@ impl Engine {
         let r = &pending.resume;
         let id = r.get("conflictId").and_then(Value::as_str).ok_or_else(expired)?.to_owned();
         let conflict = self.current_resolving()?.filter(|c| {
-            c.id == id && c.won == Some(true) && c.status == ConflictStateStatus::Resolved
+            c.id == id && self.state.resolving_conflict_id.as_deref() == Some(id.as_str())
+                && c.won == Some(true) && c.status == ConflictStateStatus::Resolved
                 && r.get("turn").and_then(Value::as_i64) == Some(self.state.turn) && ids.len() == 1
         }).ok_or_else(expired)?;
         let source = conflict.card_instance_id.clone().filter(|s| self.state.instances.contains_key(s)).ok_or_else(expired)?;

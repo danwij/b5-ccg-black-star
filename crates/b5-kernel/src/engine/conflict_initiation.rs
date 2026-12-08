@@ -587,6 +587,10 @@ impl Engine {
         if admitted {
             return Ok(());
         }
+        // Rangers already waives this Babylon 5 fleet requirement at native admission.
+        if self.rangers_fleet_permission(faction(&self.state, actor)?, &*self.def(card)?)? {
+            return Ok(());
+        }
         let sources = self.copy_entry_shadow_sources(actor, card)?;
         if sources.is_empty() {
             let behavior = self.behavior(card)?;

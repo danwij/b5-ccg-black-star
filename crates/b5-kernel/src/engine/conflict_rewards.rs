@@ -684,7 +684,8 @@ impl Engine {
     pub(crate) fn finish_civic_counterpart(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
         let id = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or_default().to_owned();
         let live = self.current_resolving()?.is_some_and(|c| {
-            c.id == id && c.status == ConflictStateStatus::Resolved && c.initiator_seat == actor
+            c.id == id && self.state.resolving_conflict_id.as_deref() == Some(id.as_str())
+                && c.status == ConflictStateStatus::Resolved && c.initiator_seat == actor
         }) && pending.resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
             && self.euphrates_counterparts(&id)?.iter().any(|endpoint| endpoint == option);
         if !live {
@@ -7730,8 +7731,10 @@ impl Engine {
                 "recordBenefit: the record is not an object".to_owned(),
             ));
         };
-        let conflict_id = self.context.conflict_reward_context_id.clone();
-        let aftermath_id = self.context.aftermath_play_context_id.clone();
+        // The record's own conflict and aftermath win over the context.
+        let named = |key: &str| partial.get(key).and_then(Value::as_str).map(str::to_owned);
+        let conflict_id = named("conflictId").or_else(|| self.context.conflict_reward_context_id.clone());
+        let aftermath_id = named("aftermathPlayId").or_else(|| self.context.aftermath_play_context_id.clone());
         let power = partial.get("kind").and_then(Value::as_str) == Some("powerBonus");
         let recorded = persist || self.context.recording_event_effects || power;
         if conflict_id.is_none() && aftermath_id.is_none() && !recorded {
