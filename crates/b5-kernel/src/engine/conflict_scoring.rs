@@ -889,15 +889,7 @@ impl Engine {
 
     /// The prompts and effects `resolveNextConflict` runs before it scores a conflict.
     fn pre_score_checks(&mut self, id: &str) -> EngineResult<bool> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .homunculus_gains
-                .iter()
-                .flatten()
-                .any(|grant| grant.turn == turn && grant.conflict_id == id),
-            "applyHomunculusSupport",
-        )?;
+        self.apply_homunculus_support(id)?;
         if self.offer_fleet_resolution_support(id)? {
             return Ok(true);
         }
@@ -2311,20 +2303,17 @@ impl Engine {
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
-        let turn = self.state.turn;
         guard(
             won && !truthy(conflict.service_outcome_done)
                 && self.printed_conflict_is(id, |c| c.faction_service.is_some())?,
             "promptFavorReward",
         )?;
-        guard(
-            won && self.state.homunculus_gains.iter().flatten().any(|grant| {
-                grant.turn == turn && grant.conflict_id == id && !truthy(grant.return_done)
-            }),
-            "promptHomunculusReturn",
-        )?;
+        let hyach_checked = truthy(conflict.hyach_checked);
+        if self.prompt_homunculus_return(id)? {
+            return Ok(true);
+        }
         // ts: Engine.applyHyachThreshold
-        if !truthy(conflict.hyach_checked) {
+        if !hyach_checked {
             guard(
                 self.any_in_play(|_, behavior| {
                     behavior.character.as_ref().is_some_and(|c| {

@@ -21,7 +21,7 @@ use super::{
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    AbilityName, CardInstance, CardType, Commitment,
+    AbilityName, CardInstance, CardType, Commitment, ConflictStateStatus, ZoneName,
     CommitmentRole, ConflictBehaviorInspectionReward, ConflictModifierKind, ConflictState, ConflictStateModifiers, HoloPaymentQueue,
     ConflictStateFirstRotatedSupporter,
     ContingencyBehaviorRecoveryService, IdGeneration,
@@ -1181,24 +1181,210 @@ impl Engine {
         if self.prompt_response_participation(actor, id, &conflict_id, role)? {
             return Ok(());
         }
-        // `promptHomunculus`
-        if role == SupportOrOppose::Support {
-            for source in self.state.instances.values() {
-                guard(
-                    source.face_down
-                        && self.in_play(source)
-                        && source.attached_to.as_deref() == Some(id)
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.contingency.as_ref().is_some_and(|c| {
-                                c.recovery_service
-                                    == Some(ContingencyBehaviorRecoveryService::Homunculus)
-                            })
-                        }),
-                    "promptHomunculus",
-                )?;
-            }
+        if role == SupportOrOppose::Support && self.prompt_homunculus(actor, id, &conflict_id)? {
+            return Ok(());
         }
         self.after_action(actor, true)
+    }
+
+    // ts: Engine.promptHomunculus
+    fn prompt_homunculus(&mut self, action_actor: &str, host_id: &str, conflict_id: &str) -> EngineResult<bool> {
+        let host = self.instance(host_id)?.clone();
+        let mut sources = Vec::new();
+        for card in self.state.instances.values() {
+            if card.face_down && self.reveal_affordable(card)? && self.in_play(card)
+                && card.attached_to.as_deref() == Some(host.id.as_str())
+                && !self.host_text_blanked(card)?
+                && self.behavior(card)?.and_then(|b| b.contingency.as_ref().and_then(|c| c.recovery_service))
+                    == Some(ContingencyBehaviorRecoveryService::Homunculus)
+                && card.controller_seat == host.controller_seat
+                && self.is_techno_mage(&host)?
+            {
+                sources.push((card.id.clone(), card.entry_generation));
+            }
+        }
+        if sources.is_empty() {
+            return Ok(false);
+        }
+        let mut options = vec![json!({"id": "decline", "label": "Decline"})];
+        options.extend(sources.iter().map(|(id, _)| json!({"id": id, "label": "Reveal Homunculus"})));
+        let entries: Map<String, Value> = sources.iter().map(|(id, generation)| (id.clone(), json!(generation))).collect();
+        let seat = host.controller_seat.clone();
+        let partial = json!({
+            "chooserSeat": seat, "kind": "list", "optional": true, "visibility": "chooser",
+            "prompt": "Reveal a Homunculus for this supporting Techno-mage?",
+            "publicPrompt": format!("{} may reveal a contingency.", self.name(&seat)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let resume = Map::from_iter([
+            ("flow".to_owned(), json!("homunculus-reveal")), ("actionActor".to_owned(), json!(action_actor)),
+            ("hostId".to_owned(), json!(host.id)), ("hostGeneration".to_owned(), json!(host.entry_generation)),
+            ("conflictId".to_owned(), json!(conflict_id)), ("entries".to_owned(), Value::Object(entries)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.applyHomunculusSupport
+    pub(crate) fn apply_homunculus_support(&mut self, conflict_id: &str) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let count = self.state.homunculus_gains.as_ref().map_or(0, Vec::len);
+        for at in 0..count {
+            let Some(grant) = self.state.homunculus_gains.as_ref().and_then(|gains| gains.get(at)).cloned() else {
+                continue;
+            };
+            if grant.bonus_done == Some(true) || grant.turn != turn || grant.conflict_id != conflict_id {
+                continue;
+            }
+            if let Some(live) = self.state.homunculus_gains.as_mut().and_then(|gains| gains.get_mut(at)) {
+                live.bonus_done = Some(true);
+            }
+            let conflict = self.conflict(conflict_id)?;
+            let supports = conflict.commitments.iter().any(|entry| {
+                entry.instance_id == grant.host_id && entry.entry_generation == Some(grant.host_generation)
+                    && entry.role == CommitmentRole::Support
+                    && self.state.instances.get(&entry.instance_id)
+                        .is_some_and(|card| Some(card.entry_generation) == entry.entry_generation && self.in_play(card))
+                    && super::helpers::action_active(&self.state, entry.card_action_id.as_deref())
+            });
+            if !supports {
+                continue;
+            }
+            let side = conflict.commitments.iter()
+                .find(|entry| entry.instance_id == grant.host_id && entry.role == CommitmentRole::Support)
+                .map(|entry| entry.side_seat.clone())
+                .ok_or(EngineError::Invariant("applyHomunculusSupport: the supporting entry"))?;
+            let id = format!("homunculus-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let adjustment = literal(json!({
+                "id": id, "sourceInstanceId": grant.source_id, "role": "support", "sideSeat": side, "amount": 3,
+            }))?;
+            self.conflict_mut(conflict_id)?.strength_adjustments.get_or_insert_default().push(adjustment);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptHomunculusReturn
+    pub(crate) fn prompt_homunculus_return(&mut self, conflict_id: &str) -> EngineResult<bool> {
+        if self.conflict(conflict_id)?.won != Some(true) {
+            return Ok(false);
+        }
+        let turn = self.state.turn;
+        let count = self.state.homunculus_gains.as_ref().map_or(0, Vec::len);
+        for at in 0..count {
+            let Some(grant) = self.state.homunculus_gains.as_ref().and_then(|gains| gains.get(at)).cloned() else {
+                continue;
+            };
+            if grant.return_done == Some(true) || grant.turn != turn || grant.conflict_id != conflict_id {
+                continue;
+            }
+            let current = self.state.instances.get(&grant.source_id)
+                .is_some_and(|source| source.zone == ZoneName::Discard && source.entry_generation == grant.generation);
+            if !current {
+                if let Some(live) = self.state.homunculus_gains.as_mut().and_then(|gains| gains.get_mut(at)) {
+                    live.return_done = Some(true);
+                }
+                continue;
+            }
+            let partial = json!({
+                "questionSourceId": grant.source_id, "chooserSeat": grant.actor, "kind": "list", "optional": true,
+                "visibility": "public", "prompt": "Shuffle Homunculus back into your deck?",
+                "publicPrompt": format!("{} may shuffle Homunculus into their deck.", self.name(&grant.actor)),
+                "options": [{"id": "decline", "label": "Leave in discard"}, {"id": "shuffle", "label": "Shuffle into deck"}],
+                "min": 1, "max": 1,
+            });
+            let resume = Map::from_iter([
+                ("flow".to_owned(), json!("homunculus-return")), ("sourceId".to_owned(), json!(grant.source_id)),
+                ("generation".to_owned(), json!(grant.generation)), ("conflictId".to_owned(), json!(conflict_id)),
+                ("turn".to_owned(), json!(turn)),
+            ]);
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.finishHomunculus
+    pub(crate) fn finish_homunculus(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |name: &str| resume.get(name).and_then(Value::as_str).unwrap_or("").to_owned();
+        let turn = self.state.turn;
+        if pending.flow() == Some("homunculus-return") {
+            let (source_id, conflict_id) = (text("sourceId"), text("conflictId"));
+            let generation = resume.get("generation").and_then(Value::as_i64);
+            let at = self.state.homunculus_gains.iter().flatten().position(|grant| {
+                grant.source_id == source_id && Some(grant.generation) == generation
+                    && grant.conflict_id == conflict_id && grant.turn == turn && grant.return_done != Some(true)
+            });
+            let grant = at.and_then(|at| self.state.homunculus_gains.as_ref()?.get(at)).cloned();
+            let won = self.state.conflicts.iter().find(|c| c.id == conflict_id).is_some_and(|c| c.won == Some(true));
+            let valid = grant.as_ref().is_some_and(|grant| {
+                grant.actor == actor && self.state.instances.get(&grant.source_id).is_some_and(|source| {
+                    Some(source.entry_generation) == generation && source.zone == ZoneName::Discard
+                })
+            });
+            if !valid || !won {
+                return rejected("That Homunculus return changed.");
+            }
+            if let Some(live) = at.and_then(|at| self.state.homunculus_gains.as_mut()?.get_mut(at)) {
+                live.return_done = Some(true);
+            }
+            match option {
+                "shuffle" => {
+                    self.conceal_in_deck(actor, vec![source_id])?;
+                    self.shuffle_owned_deck(actor, "homunculus")?;
+                }
+                "decline" => {}
+                _ => return rejected("Choose shuffle or decline."),
+            }
+            return self.continue_resolved_conflict(&conflict_id);
+        }
+        let (host_id, conflict_id) = (text("hostId"), text("conflictId"));
+        let host = self.state.instances.get(&host_id).cloned();
+        let conflict = self.state.conflicts.iter().find(|c| c.id == conflict_id);
+        let supporting = match (&host, conflict) {
+            (Some(host), Some(conflict)) => Some(host.entry_generation) == resume.get("hostGeneration").and_then(Value::as_i64)
+                && host.controller_seat == actor
+                && conflict.status == ConflictStateStatus::Initiated
+                && conflict.commitments.iter().any(|entry| {
+                    entry.instance_id == host.id && entry.entry_generation == Some(host.entry_generation)
+                        && entry.role == CommitmentRole::Support
+                }),
+            _ => false,
+        };
+        let Some(host) = host.filter(|_| supporting) else {
+            return rejected("That supporting entry changed.");
+        };
+        if option != "decline" {
+            let generation = resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+            let current = match self.state.instances.get(option) {
+                Some(source) => Some(source.entry_generation) == generation && source.face_down
+                    && source.controller_seat == actor && source.attached_to.as_deref() == Some(host.id.as_str())
+                    && self.in_play(source) && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.and_then(|b| b.contingency.as_ref().and_then(|c| c.recovery_service))
+                        == Some(ContingencyBehaviorRecoveryService::Homunculus)
+                    && self.is_techno_mage(&host)?,
+                None => false,
+            };
+            if !current {
+                return rejected("Choose a current Homunculus.");
+            }
+            let controller = self.instance(option)?.controller_seat.clone();
+            self.agenda_round_reveal(option, &controller)?;
+            self.instance_mut(option)?.face_down = false;
+            let op = literal(json!({"op": "grantCannotBeAttacked", "until": "endOfTurn"}))?;
+            self.apply_ops(actor, option, &[op], std::slice::from_ref(&host.id))?;
+            self.remove_instance(option, ZoneName::Discard)?;
+            let generation = self.instance(option)?.entry_generation;
+            let gain = literal(json!({
+                "sourceId": option, "generation": generation, "hostId": host.id, "hostGeneration": host.entry_generation,
+                "actor": actor, "conflictId": conflict_id, "turn": turn,
+            }))?;
+            self.state.homunculus_gains.get_or_insert_default().push(gain);
+        }
+        self.after_action(&text("actionActor"), true)
     }
 
     // ts: Engine.readyTargetLegal, for a rotated character of any controller, without preserving
