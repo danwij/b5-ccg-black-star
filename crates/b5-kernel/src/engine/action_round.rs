@@ -20,17 +20,212 @@ fn unsupported<T>(path: &'static str) -> EngineResult<T> {
 }
 
 impl Engine {
-    /// Whether any in-play card's behavior satisfies `test`.
-    pub(crate) fn any_in_play_behavior(
-        &self,
-        test: impl Fn(&crate::model::Behavior) -> bool,
-    ) -> EngineResult<bool> {
+    // ts: Engine.muddySources
+    fn muddy_sources(&self) -> EngineResult<Vec<&crate::model::CardInstance>> {
+        let turn = self.state.turn;
+        let mut sources = Vec::new();
         for source in self.state.instances.values() {
-            if self.in_play(source) && self.behavior(source)?.is_some_and(|behavior| test(&behavior)) {
-                return Ok(true);
+            if self.in_play(source)
+                && !source.face_down
+                && !source.neutralized
+                && source.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement)
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().is_some_and(|e| e.muddy_waters == Some(true))
+                })
+                && !self.host_text_blanked(source)?
+                && source.effect_counters.as_ref().and_then(|c| c.get("muddyExchangeTurn").copied()) != Some(turn)
+            {
+                sources.push(source);
             }
         }
+        Ok(sources)
+    }
+
+    // ts: Engine.muddyOldCards
+    fn muddy_old_cards(&self, actor: &str) -> EngineResult<Vec<&crate::model::CardInstance>> {
+        let turn = self.state.turn;
+        let mut ids: Vec<&str> = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.initiator_seat == actor
+                && conflict.initiated_turn == Some(turn)
+                && conflict.status == ConflictStateStatus::Initiated
+                && conflict.prolonged_successor.is_none()
+                && let Some(id) = conflict.card_instance_id.as_deref().filter(|id| !id.is_empty())
+                && !ids.contains(&id)
+            {
+                ids.push(id);
+            }
+        }
+        let mut cards = Vec::new();
+        for id in ids {
+            if let Some(card) = self.state.instances.get(id)
+                && self.in_play(card)
+                && card.converted_card_type.is_none()
+                && !self.effect_untargetable(card)?
+            {
+                cards.push(card);
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.muddyReplacementLegal
+    fn muddy_replacement_legal(&self, actor: &str, source: &str, old: &str, incoming: &str) -> EngineResult<bool> {
+        let Some(source_card) = self.state.instances.get(source) else { return Ok(false) };
+        let Some(new_card) = self.state.instances.get(incoming) else { return Ok(false) };
+        if !self.muddy_sources()?.iter().any(|card| card.id == source)
+            || source_card.enhanced_faction_seat.as_deref() != Some(actor)
+            || !self.muddy_old_cards(actor)?.iter().any(|card| card.id == old)
+            || new_card.zone != crate::model::ZoneName::Hand
+            || self.zone_seat(new_card) != actor
+            || self.def(new_card)?.primary_type != crate::model::CardType::Conflict
+        {
+            return Ok(false);
+        }
+        let mut preview = Engine::new(self.state.clone(), self.content.clone());
+        preview.context.muddy_quote = true;
+        preview.install_muddy_exchange(actor, source, old, incoming)?;
+        let card = preview.instance(incoming)?;
+        if !preview.card_conflict_offer_legal(actor, card, false, false)? {
+            return Ok(false);
+        }
+        match preview.resolve_declare(actor, &format!("declare:{incoming}")) {
+            Ok(()) | Err(EngineError::Paused) => {}
+            Err(EngineError::Rejected(_)) => return Ok(false),
+            Err(error) => return Err(error),
+        }
+        let turn = self.state.turn;
+        Ok(preview.state.conflicts.iter().any(|conflict| {
+            conflict.card_instance_id.as_deref() == Some(incoming) && conflict.declared_turn == Some(turn)
+        }) || preview.state.pending.as_ref().is_some_and(|pending| {
+            i64::try_from(pending.options.len()).is_ok_and(|count| count >= pending.min)
+        }))
+    }
+
+    // ts: Engine.installMuddyExchange
+    fn install_muddy_exchange(&mut self, actor: &str, source: &str, old: &str, incoming: &str) -> EngineResult<()> {
+        let source_generation = self.instance(source)?.entry_generation;
+        let old_generation = self.instance(old)?.entry_generation;
+        let new_generation = self.instance(incoming)?.entry_generation;
+        self.state.muddy_exchange = Some(crate::model::MuddyExchange {
+            actor: actor.to_owned(),
+            turn: JsNumber(self.state.turn as f64),
+            source_id: source.to_owned(),
+            source_generation: JsNumber(source_generation as f64),
+            old_card_id: old.to_owned(),
+            old_card_generation: JsNumber(old_generation as f64),
+            new_card_id: incoming.to_owned(),
+            new_card_generation: JsNumber(new_generation as f64),
+            before_ids: self.state.conflicts.iter().map(|conflict| conflict.id.clone()).collect(),
+            cursor: JsNumber(self.state.cursor as f64),
+        });
+        for conflict in &mut self.state.conflicts {
+            if conflict.card_instance_id.as_deref() == Some(old) && conflict.status == ConflictStateStatus::Initiated {
+                conflict.status = ConflictStateStatus::Canceled;
+            }
+        }
+        self.move_zone(old, crate::model::ZoneName::Hand)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self.instance_mut(old)?;
+        card.face_down = true;
+        card.secret_key = format!("muddy-hand-{actor}-{serial}");
+        Ok(())
+    }
+
+    // ts: Engine.continueMuddyExchanges
+    fn continue_muddy_exchanges(&mut self) -> EngineResult<bool> {
+        let turn = self.state.turn;
+        let sources: Vec<String> = self.muddy_sources()?.iter().map(|source| source.id.clone()).collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            let actor = source.enhanced_faction_seat.clone().unwrap_or_else(|| source.controller_seat.clone());
+            let generation = source.entry_generation;
+            let olds: Vec<String> = self.muddy_old_cards(&actor)?.iter().map(|card| card.id.clone()).collect();
+            let hand: Vec<String> = self.hand(&actor)?.iter().map(|card| card.id.clone()).collect();
+            let mut choices = vec![json!({"id": "keep", "label": "Keep the current conflict"})];
+            let mut entries = Map::new();
+            for old in &olds {
+                for incoming in &hand {
+                    if !self.muddy_replacement_legal(&actor, &source_id, old, incoming)? {
+                        continue;
+                    }
+                    let id = format!("exchange-{}", choices.len() - 1);
+                    let old_card = self.instance(old)?;
+                    let new_card = self.instance(incoming)?;
+                    entries.insert(id.clone(), json!({
+                        "oldId": old, "oldGeneration": old_card.entry_generation,
+                        "newId": incoming, "newGeneration": new_card.entry_generation, "key": new_card.secret_key,
+                    }));
+                    let label = format!("Return {}; initiate {}", self.def(old_card)?.name, self.def(new_card)?.name);
+                    choices.push(json!({"id": id, "label": label}));
+                }
+            }
+            if entries.is_empty() {
+                self.instance_mut(&source_id)?.effect_counters.get_or_insert_default()
+                    .insert("muddyExchangeTurn".to_owned(), turn)?;
+                continue;
+            }
+            let resume = Map::from_iter([
+                ("flow".to_owned(), json!("muddy-exchange")),
+                ("sourceId".to_owned(), json!(source_id)),
+                ("generation".to_owned(), json!(generation)),
+                ("turn".to_owned(), json!(turn)),
+                ("entries".to_owned(), Value::Object(entries)),
+            ]);
+            let choice = self.choice(json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
+                "visibility": "chooser",
+                "prompt": "Muddy the Waters: keep your conflict or replace it using the new card's normal requirements, costs and targets.",
+                "publicPrompt": format!("{} may exchange a conflict card.", self.name(&actor)),
+                "options": choices, "min": 1, "max": 1,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
         Ok(false)
+    }
+
+    // ts: Engine.finishMuddyChoice
+    pub(crate) fn finish_muddy_choice(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let live = match self.state.instances.get(&source_id) {
+            Some(source) => {
+                resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+                    && resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
+                    && self.muddy_sources()?.iter().any(|card| card.id == source.id)
+                    && source.enhanced_faction_seat.as_deref().unwrap_or(&source.controller_seat) == actor
+            }
+            None => false,
+        };
+        if !live {
+            return Err(EngineError::Rejected("That Muddy the Waters source changed.".to_owned()));
+        }
+        if option == "keep" {
+            let turn = self.state.turn;
+            self.instance_mut(&source_id)?.effect_counters.get_or_insert_default()
+                .insert("muddyExchangeTurn".to_owned(), turn)?;
+            return self.complete_verdict_reveal();
+        }
+        let row = resume.get("entries").and_then(|entries| entries.get(option));
+        let text = |key: &str| row.and_then(|row| row.get(key)).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let number = |key: &str| row.and_then(|row| row.get(key)).and_then(Value::as_i64);
+        let (old, incoming) = (text("oldId"), text("newId"));
+        let unchanged = match (self.state.instances.get(&old), self.state.instances.get(&incoming)) {
+            (Some(old_card), Some(new_card)) => {
+                number("oldGeneration") == Some(old_card.entry_generation)
+                    && number("newGeneration") == Some(new_card.entry_generation)
+                    && row.and_then(|row| row.get("key")).and_then(Value::as_str) == Some(new_card.secret_key.as_str())
+                    && self.muddy_replacement_legal(actor, &source_id, &old, &incoming)?
+            }
+            _ => false,
+        };
+        if row.is_none() || !unchanged {
+            return Err(EngineError::Rejected("That exchange, requirement, cost or target changed.".to_owned()));
+        }
+        self.install_muddy_exchange(actor, &source_id, &old, &incoming)?;
+        self.resolve_declare(actor, &format!("declare:{incoming}"))
     }
 
     // ts: Engine.completeVerdictReveal
@@ -48,14 +243,8 @@ impl Engine {
         }
         self.state.verdict_reveal_pending = None;
         let turn = self.state.turn;
-        // continueMuddyExchanges: needs a Muddy the Waters enhancement in play.
-        if self.any_in_play_behavior(|behavior| {
-            behavior
-                .enhancement
-                .as_ref()
-                .is_some_and(|enhancement| enhancement.muddy_waters == Some(true))
-        })? {
-            return unsupported("continueMuddyExchanges");
+        if self.continue_muddy_exchanges()? {
+            return Ok(());
         }
         self.state.action_first_seat = None;
         self.state.phase = PhaseName::Action;

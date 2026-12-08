@@ -451,6 +451,8 @@ pub(crate) struct CommandContext {
     pub(crate) participation_grant: RefCell<Option<participation_grant::ParticipationGrant>>,
     /// ts: Engine.directedCompletion: the A Call for Help choice the replayed play applies.
     pub(crate) directed_completion: Option<crate::model::CardInstanceDirectedEventPlanChoice>,
+    /// ts: `muddyQuote`, set on the preview that tests a Muddy the Waters replacement.
+    pub(crate) muddy_quote: bool,
     /// ts: `preserveSponsorDiscounts`, set while a seductive character enters.
     pub(crate) preserve_sponsor_discounts: bool,
     /// ts: `withContinuityVictory`, set on the copy that reads victory candidates.
