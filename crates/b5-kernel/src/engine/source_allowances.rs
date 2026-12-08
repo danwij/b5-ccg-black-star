@@ -93,7 +93,7 @@ impl Engine {
         let amount = match kind {
             AllowanceKind::Species => safe_integer(self.species_allowance(source)? as f64, "speciesAllowance")?,
             AllowanceKind::PeopleFirst => self.agenda_victory_people_allowance(&source.controller_seat)?,
-            AllowanceKind::Legacy => self.continuity_legacy_characters(&source.controller_seat)?,
+            AllowanceKind::Legacy => count(self.continuity_legacy_characters(&source.controller_seat)?.len()),
             AllowanceKind::Monopoly => count(
                 self.state.relations.iter()
                     .filter(|r| r.kind == "free-trade" && self.reader().diplomatic_state_active(r))
@@ -229,16 +229,16 @@ impl Engine {
         Ok(hosts)
     }
 
-    // ts: Engine.continuityLegacyCharacters, counted
-    fn continuity_legacy_characters(&self, actor: &str) -> EngineResult<i64> {
+    // ts: Engine.continuityLegacyCharacters
+    pub(super) fn continuity_legacy_characters(&self, actor: &str) -> EngineResult<Vec<String>> {
         let hosts = self.continuity_won_hosts(actor)?;
-        let mut total = 0;
+        let mut characters = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if self.in_play(card) && self.def(card)?.primary_type == CardType::Character && hosts.contains(&card.id) {
-                total += 1;
+                characters.push(card.id.clone());
             }
         }
-        Ok(total)
+        Ok(characters)
     }
 
     // ts: Engine.reconcileSourceAllowances

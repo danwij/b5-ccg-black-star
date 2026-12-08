@@ -783,12 +783,6 @@ impl Engine {
         self.record_benefit(json!({"kind": "participationEffect", "seatId": actor, "amount": 1, "ruleEffectId": id}))
     }
 
-    // ts: Engine.requiredPurgeAmount
-    pub(super) fn required_purge(&self, base: f64) -> EngineResult<f64> {
-        self.fate_awaits_guard()?;
-        Ok(base.max(0.0))
-    }
-
     // ts: Engine.eventDiplomaticFields
     fn event_diplomatic_fields(&self, actor: &str) -> EngineResult<Vec<String>> {
         let seat = faction(&self.state, actor)?;
@@ -814,7 +808,7 @@ impl Engine {
     /// ts: the cheat-fate branch of `promptEventSelection`.
     fn prompt_cheat_fate(&mut self, actor: &str, source_id: &str, mut plan: Value) -> EngineResult<()> {
         let characters = self.own_characters(actor)?;
-        let required = self.required_purge(1.0)?;
+        let required = self.required_purge(actor, 1.0)?;
         let Some(destiny) = plan.get("destinyId").and_then(Value::as_str).map(str::to_owned) else {
             let mut options = vec![json!({"id": "none", "label": "Purge no marks"})];
             for id in &characters {
@@ -907,12 +901,11 @@ impl Engine {
             Some(host) => self.purge_mark_blocked(MarkName::Destiny)? || self.mark_total(host, MarkName::Destiny)? < count,
             None => true,
         };
-        let destiny_required = self.required_purge(1.0)?;
-        let doom_required = self.required_purge(1.0)?;
+        let required = self.required_purge(actor, 1.0)?;
         if count.fract() != 0.0 || count < 0.0
             || (count > 0.0 && destiny_short)
-            || count % destiny_required != 0.0
-            || ids.len() as f64 % doom_required != 0.0
+            || count % required != 0.0
+            || ids.len() as f64 % required != 0.0
             || ids.len() as f64 > 2.0 * count
         {
             return rejected("That Destiny payment changed.");

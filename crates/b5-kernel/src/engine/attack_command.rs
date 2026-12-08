@@ -83,8 +83,8 @@ pub(super) struct DamageContingencyOption {
     pub(super) recipient_generation: i64,
     /// The card rotated as the protection's cost (`rotate`).
     pub(super) rotate_id: String,
-    mandatory: bool,
-    no_rotation: bool,
+    pub(super) mandatory: bool,
+    pub(super) no_rotation: bool,
     /// A damage-response contingency rather than a protector.
     pub(super) contingency: bool,
 }
@@ -689,7 +689,7 @@ impl Engine {
         let mut options = vec![json!({"id": "decline", "label": "Purge no mark"})];
         for mark in PURGED_ATTACKER_MARKS {
             if !self.purge_mark_blocked(mark)?
-                && self.simple_purgeable_total(attacker, mark)? >= self.required_purge(1.0)?
+                && self.simple_purgeable_total(attacker, mark)? >= self.required_purge(&attacker.controller_seat, 1.0)?
             {
                 let id = text(mark)?;
                 let label = format!("Purge one {} Mark", id.as_str().unwrap_or_default());
@@ -1441,6 +1441,46 @@ impl Engine {
         self.resolve_attack_damage(&Attack::parse(actor, option), AttackStage::Initial)
     }
 
+    // ts: Engine.queuePropagandaDraws with Engine.propagandaWarActive, for an attack between two fleets
+    fn queue_propaganda_draws(&mut self, attacker: &str, target: &str, neutralized: bool) -> EngineResult<()> {
+        let (attacker, target) = (self.attack_card(attacker)?, self.attack_card(target)?);
+        let mut draws = Vec::new();
+        for source in self.timing_enhancements()? {
+            let Some(designated) = source.designated_race.as_deref().filter(|race| !race.is_empty()) else {
+                continue;
+            };
+            if !self.behavior(source)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.propaganda == Some(true))) {
+                continue;
+            }
+            let Some(seat_id) = self.faction_enhancement_targets(source)?.into_iter().next() else {
+                continue;
+            };
+            let enemies = self.war_enemy_seats(&seat_id);
+            let at_war = super::helpers::active_factions(&self.state).any(|seat| {
+                seat.race == designated
+                    && enemies.contains(&seat.seat_id.as_str())
+                    && source.designated_player.as_ref().is_none_or(|player| {
+                        player.generation == source.entry_generation && player.seat_id == seat.seat_id
+                    })
+            });
+            if !at_war {
+                continue;
+            }
+            let race = &faction(&self.state, &seat_id)?.race;
+            let civil = race == designated && self.state.civil_war_races.contains(race);
+            if self.loyal_to(attacker, Some(race))? && self.loyal_to(target, Some(designated))? && (civil || neutralized) {
+                draws.push(json!({
+                    "seatId": seat_id, "count": 1, "sourceId": source.id, "generation": source.entry_generation,
+                }));
+            }
+        }
+        for draw in draws {
+            let draw = record("a Propaganda draw", draw)?;
+            self.state.enhancement_draw_queue.get_or_insert_default().push(draw);
+        }
+        Ok(())
+    }
+
     // ts: Engine.resolveAttackDamage
     fn resolve_attack_damage(&mut self, attack: &Attack, stage: AttackStage) -> EngineResult<()> {
         self.observe_contextual_mark_gains()?;
@@ -1585,19 +1625,8 @@ impl Engine {
                         grant.consumed = Some(true);
                     }
                 }
-                // `queuePropagandaDraws`
                 if fleets {
-                    for source in self.state.instances.values() {
-                        guard(
-                            self.in_play(source)
-                                && self.behavior(source)?.is_some_and(|b| {
-                                    b.enhancement
-                                        .as_ref()
-                                        .is_some_and(|e| e.propaganda == Some(true))
-                                }),
-                            "queuePropagandaDraws",
-                        )?;
-                    }
+                    self.queue_propaganda_draws(&attack.attacker, &attack.target, neutralized)?;
                 }
                 if let Some(history) = self
                     .state

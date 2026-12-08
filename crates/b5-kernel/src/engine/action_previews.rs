@@ -9,7 +9,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardType, ContinuousMod, ContinuousModUntil, JsNumber, MarkName, ShadowOrVorlon,
-    CardInstance, ContinuityCardPolicy, EffectOp,
+    CardInstance, EffectOp,
     EventBehaviorTarget, ZoneName,
 };
 use serde_json::{Value, json};
@@ -331,18 +331,5 @@ impl Engine {
             }));
         }
         Ok(Some(quotes))
-    }
-
-    /// The card's continuity policy is one of `kinds` while the card is in play and face up.
-    pub(crate) fn any_continuity_source(
-        &self,
-        kinds: &[ContinuityCardPolicy],
-    ) -> EngineResult<bool> {
-        for kind in kinds {
-            if !self.continuity_sources(*kind, true)?.is_empty() {
-                return Ok(true);
-            }
-        }
-        Ok(false)
     }
 }

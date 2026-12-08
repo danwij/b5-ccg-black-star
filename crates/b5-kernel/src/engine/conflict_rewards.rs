@@ -456,7 +456,12 @@ impl Engine {
         let op = |value: Value| -> EngineResult<EffectOp> { literal(value) };
         match printed.kind {
             Kind::Knowledge if won && margin.max(0).div_euclid(10) > 0 => {
-                return Err(EngineError::Unsupported("applyConflictCardRewards: a Knowledge draw award"));
+                let count = margin.div_euclid(10);
+                self.state.draw_awards = Some(literal(json!({
+                    "queue": [{"seatId": actor, "count": count, "sourceId": source, "generation": printed.generation}],
+                    "returnSeat": actor, "after": "knowledge", "conflictId": id, "discardCount": count,
+                }))?);
+                self.continue_draw_awards()?;
             }
             Kind::Arthur if won => {
                 self.apply_ops(&actor, &source, &[op(json!({"op": "drawCards", "amount": 1}))?], &[])?;
@@ -3042,7 +3047,6 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps, discardEnhancementReversibly
-    /// A stored contingency is not translated.
     fn discard_enhancement_reversibly(
         &mut self,
         actor: &str,
@@ -3053,14 +3057,25 @@ impl Engine {
         };
         let id = targets.first().ok_or_else(missing)?;
         let target = self.state.instances.get(id).ok_or_else(missing)?;
-        guard(
-            js::truthy_str(target.stored_on_instance_id.as_deref()),
-            "discardEnhancementReversibly: a stored contingency",
-        )?;
-        if !self.in_play(target) {
+        let stored_host = target
+            .stored_on_instance_id
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id));
+        let stored = match stored_host {
+            Some(host) => {
+                target.zone == ZoneName::Outside
+                    && self.in_play(host)
+                    && self.behavior(host)?.is_some_and(|b| {
+                        b.group.as_ref().is_some_and(|g| g.consultants == Some(true))
+                    })
+            }
+            None => false,
+        };
+        if !self.in_play(target) && !stored {
             return Err(missing());
         }
-        let host = target.attached_to.clone();
+        let stored_host = stored_host.map(|host| host.id.clone());
+        let host = target.attached_to.clone().filter(|id| !id.is_empty()).or_else(|| stored_host.clone());
         let zone = target.zone;
         let mut written = serde_json::to_value(target)
             .map_err(|error| EngineError::Unrepresentable(format!("a card: {error}")))?;
@@ -3082,10 +3097,16 @@ impl Engine {
             }));
         }
         self.remove_instance(id, ZoneName::Discard)?;
-        let target = self.instance(id)?;
-        if self.in_play(target) {
+        if self.in_play(self.instance(id)?) {
             return Ok(());
         }
+        if let Some(store) = stored_host {
+            self.instance_mut(&store)?.stored_instance_ids.retain(|held| held != id);
+            let card = self.instance_mut(id)?;
+            card.stored_on_instance_id = None;
+            card.face_down = false;
+        }
+        let target = self.instance(id)?;
         let mut record = serde_json::Map::new();
         record.insert("kind".to_owned(), Value::from("eventZoneChange"));
         record.insert("seatId".to_owned(), Value::from(actor));
@@ -5005,21 +5026,7 @@ impl Engine {
                 let kind = op.get("kind").and_then(Value::as_str).unwrap_or_default().to_owned();
                 self.apply_cosmic_conflict(source_id, &kind)
             }
-            "removeMark" => self.purge_mark(source_id, op, targets),
-            "purgeMark" => {
-                let source = self.instance(source_id)?;
-                if op.get("mark").and_then(Value::as_str) == Some("strife")
-                    && self.behavior(source)?.is_some_and(|behavior| behavior.id == "location.observation-post")
-                    && let Some(host) = targets.first().and_then(|id| self.state.instances.get(id))
-                    && self.def(host)?.primary_type == CardType::Fleet
-                {
-                    let faction_targets: Vec<_> = targets.iter().filter_map(|target| target.strip_prefix("seat:")).collect();
-                    if !self.effect_source_applies(source, host, Some(actor), &faction_targets)? {
-                        return Ok(());
-                    }
-                }
-                self.purge_mark(source_id, op, targets)
-            }
+            "purgeMark" | "removeMark" => self.purge_mark(source_id, op, targets),
             "conflictPolicy" => self.install_timed_conflict_policy(actor, source_id, op, targets),
             "conflictEntryPolicy" => {
                 match op.get("kind").and_then(Value::as_str) {
@@ -6945,16 +6952,6 @@ impl Engine {
         Ok(if accepted == 0.0 { 0.0 } else { amount })
     }
 
-    /// A face-down card of this continuity kind is in play.
-    pub(crate) fn face_down_continuity(&self, kind: ContinuityCardPolicy) -> EngineResult<bool> {
-        for card in self.state.instances.values() {
-            if card.face_down && self.in_play(card) && self.continuity_kind(card)? == Some(kind) {
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
-
     // ts: gainInfluence (stats.ts)
     fn gain_influence(
         &mut self,
@@ -7935,7 +7932,7 @@ impl Engine {
     }
 
     // ts: Engine.resolveBecomePsiCorps
-    fn resolve_become_psi_corps(&mut self, actor: &str) -> EngineResult<()> {
+    pub(super) fn resolve_become_psi_corps(&mut self, actor: &str) -> EngineResult<()> {
         if self.state.factions.iter().any(|seat| !seat.eliminated && seat.psi_corps) {
             return Err(EngineError::Rejected("A Psi Corps faction is already in the game.".to_owned()));
         }

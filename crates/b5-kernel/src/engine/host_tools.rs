@@ -235,7 +235,7 @@ impl Engine {
             return Ok(targets);
         }
         if kind == PairedPurge {
-            self.fate_awaits_guard()?;
+            let unit = self.required_purge(&host.controller_seat, 1.0)?;
             for (mark, label) in [
                 (MarkName::Destiny, "destiny"),
                 (MarkName::Strife, "strife"),
@@ -243,15 +243,17 @@ impl Engine {
                 (MarkName::Vorlon, "vorlon"),
                 (MarkName::Conspiracy, "conspiracy"),
             ] {
-                if self.purge_mark_blocked(mark)? || self.mark_total(host, mark)? < 1.0
-                    || self.simple_purgeable_total(host, mark)? < 1.0
+                if self.purge_mark_blocked(mark)? || self.simple_purgeable_total(host, mark)? < unit
                 {
                     continue;
                 }
                 for card in self.state.instances.values() {
-                    let required = if card.id == host.id { 2.0 } else { 1.0 };
+                    let required = if card.id == host.id {
+                        2.0 * unit
+                    } else {
+                        self.required_purge(&card.controller_seat, 1.0)?
+                    };
                     if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character
-                        || self.mark_total(card, mark)? < required
                         || self.simple_purgeable_total(card, mark)? < required
                     {
                         continue;

@@ -1,20 +1,15 @@
 //! Which cards a ready character or fleet may attack outside a conflict:
 //! `outsideAttackTargets` without a special attack (gameplay spine, milestone 15).
-//! Mindwalker retaliations and the protections `attack.rs` leaves out are reported as untranslated.
 //! Special and granted attacks (milestone 40) use `special_attack.rs`.
 
 use super::{
     Engine,
-    error::{EngineError, EngineResult},
+    error::EngineResult,
     helpers::{active_factions, faction},
     sponsor_costs::tension_key,
     stat_reads::led_fleet_ids,
 };
 use crate::model::{AbilityName, CardInstance, CardType, TurnRuleKind};
-
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
 
 /// The retaliation abilities special attacks have granted against `target`.
 fn retaliation_grants<'a>(
@@ -194,9 +189,8 @@ impl Engine {
         attacker: &CardInstance,
         target: &CardInstance,
     ) -> EngineResult<Option<AbilityName>> {
-        // reactionMindwalkerRetaliation needs a Mindwalkers boost on the target.
-        if self.any_continuity_source(&[crate::model::ContinuityCardPolicy::Mindwalkers])? {
-            return unsupported("reactionMindwalkerRetaliation");
+        if self.mindwalker_retaliation(attacker, target)? {
+            return Ok(Some(AbilityName::Psi));
         }
         let permission = self
             .behavior(attacker)?
@@ -223,6 +217,42 @@ impl Engine {
         Ok(self
             .personal_quest_exposed(target)?
             .then_some(AbilityName::Intrigue))
+    }
+
+    // ts: Engine.reactionMindwalkerRetaliation
+    /// The teep's Mindwalkers action still touches a card of the attacker's controller.
+    fn mindwalker_retaliation(&self, attacker: &CardInstance, teep: &CardInstance) -> EngineResult<bool> {
+        if !teep.rotated || !self.in_play(teep) {
+            return Ok(false);
+        }
+        for action in self.state.source_actions.iter().flatten() {
+            let Some(boost) = action.boost.as_ref() else { continue };
+            if boost.spec.mindwalkers != Some(true)
+                || action.source_id != teep.id
+                || action.generation != teep.entry_generation
+                || !super::helpers::action_active(&self.state, Some(&action.id))
+            {
+                continue;
+            }
+            let provider = boost.spec.permission_source_id.as_deref().and_then(|id| self.state.instances.get(id));
+            let Some(provider) = provider else { continue };
+            if Some(provider.entry_generation) != boost.spec.permission_source_generation
+                || !self.in_play(provider)
+                || self.host_text_blanked(provider)?
+            {
+                continue;
+            }
+            if boost.targets.iter().any(|entry| {
+                self.state.instances.get(&entry.id).is_some_and(|card| {
+                    card.entry_generation == entry.generation
+                        && self.in_play(card)
+                        && card.controller_seat == attacker.controller_seat
+                })
+            }) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// The fleet against fleet permissions of `outsideAttackAbility`.

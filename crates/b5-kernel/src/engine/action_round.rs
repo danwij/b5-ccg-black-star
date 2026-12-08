@@ -258,12 +258,7 @@ impl Engine {
             return unsupported("promptAction: a mercenary action");
         }
         self.reconcile_defense_treaties()?;
-        // bindFavorObligations: needs an unbound obligation.
-        if self.state.favor_obligations.iter().flatten().any(|grant| {
-            !crate::model::js::truthy_str(grant.conflict_id.as_deref())
-        }) {
-            return unsupported("bindFavorObligations");
-        }
+        self.bind_favor_obligations()?;
         self.state.ongoing_consents = None;
         self.state.media_permissions = None;
         self.state.vorlon_dream_payment = None;

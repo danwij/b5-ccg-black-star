@@ -561,7 +561,7 @@ impl Engine {
     }
 
     // ts: Engine.addRelation, for a war
-    fn add_native_war(&mut self, from: &str, to: &str, actor: &str, source_id: &str) -> EngineResult<()> {
+    pub(super) fn add_native_war(&mut self, from: &str, to: &str, actor: &str, source_id: &str) -> EngineResult<()> {
         let parties = [from.to_owned(), to.to_owned()];
         let at_war = self.state.relations.iter().any(|relation| {
             relation.kind == "war"

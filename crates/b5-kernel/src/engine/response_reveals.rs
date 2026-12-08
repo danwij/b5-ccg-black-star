@@ -58,10 +58,23 @@ impl Engine {
             return rejected("That No One Returns opportunity changed.");
         };
         let (fleet_id, host_id) = (fleet.id.clone(), host.id.clone());
+        self.no_return_strike(actor, card_id, &fleet_id, &host_id, true)?;
+        self.prompt_pre_attack_response()
+    }
+
+    /// The host's fleet loss; an attack also wards the location.
+    pub(super) fn no_return_strike(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        fleet_id: &str,
+        host_id: &str,
+        attacked: bool,
+    ) -> EngineResult<()> {
         self.agenda_round_reveal(card_id, actor)?;
         self.instance_mut(card_id)?.face_down = false;
         self.remove_instance(card_id, ZoneName::Discard)?;
-        if let Some(context) = self.state.attack_context.as_mut() {
+        if attacked && let Some(context) = self.state.attack_context.as_mut() {
             context.reaction_location_ward = Some(true);
         }
         let military = |id: &str| -> EngineResult<f64> {
@@ -69,17 +82,17 @@ impl Engine {
             let definition = self.def(card)?;
             self.reader().current_ability(card, &definition, AbilityName::Military)
         };
-        if military(&host_id)? > military(&fleet_id)? {
+        if military(host_id)? > military(fleet_id)? {
             let mut leaders = Vec::new();
             for leader in self.state.instances.values() {
                 if self.in_play(leader)
                     && self.def(leader)?.primary_type == CardType::Character
-                    && led_fleet_ids(&self.state, leader).contains(&fleet_id.as_str())
+                    && led_fleet_ids(&self.state, leader).contains(&fleet_id)
                 {
                     leaders.push(leader.id.clone());
                 }
             }
-            self.set_direct_neutralization(actor, card_id, &fleet_id, true)?;
+            self.set_direct_neutralization(actor, card_id, fleet_id, true)?;
             for leader in leaders {
                 self.set_direct_neutralization(actor, card_id, &leader, true)?;
                 let ambassador = self.state.factions.iter()
@@ -91,9 +104,9 @@ impl Engine {
                     self.remove_instance(&leader, ZoneName::Discard)?;
                 }
             }
-            self.remove_instance(&fleet_id, ZoneName::Discard)?;
+            self.remove_instance(fleet_id, ZoneName::Discard)?;
         }
-        self.prompt_pre_attack_response()
+        Ok(())
     }
 
     // ts: the under-protection branch of Engine.resolveResponse

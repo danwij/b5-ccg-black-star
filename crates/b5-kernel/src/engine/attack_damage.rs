@@ -527,8 +527,28 @@ impl Engine {
         })
     }
 
+    // ts: Engine.weaknessResistance
+    pub(super) fn weakness_resistance(&self, fleet: &CardInstance, opponent: Option<&CardInstance>) -> EngineResult<f64> {
+        let Some(opponent) = opponent else {
+            return Ok(0.0);
+        };
+        if self.def(fleet)?.primary_type != CardType::Fleet
+            || self.def(opponent)?.primary_type != CardType::Fleet
+            || !self.loyal_to(opponent, Some("Shadow"))?
+        {
+            return Ok(0.0);
+        }
+        let mut aid = 0.0;
+        for action in self.active_weakness_aids(fleet)? {
+            let character = self.instance(&action.source_id)?;
+            let psi = self.reader().current_ability(character, self.def(character)?.as_ref(), AbilityName::Psi)?;
+            aid += (psi / 2.0).ceil();
+        }
+        Ok(aid)
+    }
+
     // ts: Engine.participantHalfDamageApplies and Engine.participantHalfDamageSeats
-    fn participant_half_damage_applies(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn participant_half_damage_applies(&self, card: &CardInstance) -> EngineResult<bool> {
         if self.def(card)?.primary_type != CardType::Character || !self.in_play(card) {
             return Ok(false);
         }
@@ -993,20 +1013,7 @@ impl Engine {
         {
             remaining = 0f64.max(remaining - self.cosmic_database_resistance()?);
         }
-        // `weaknessResistance`
-        if definition.primary_type == CardType::Fleet
-            && let Some(opponent) = opponent
-            && self.def(opponent)?.primary_type == CardType::Fleet
-            && self.loyal_to(opponent, Some("Shadow"))?
-        {
-            let mut aid = 0.0;
-            for action in self.active_weakness_aids(card)? {
-                let character = self.instance(&action.source_id)?;
-                let psi = reader.current_ability(character, self.def(character)?.as_ref(), AbilityName::Psi)?;
-                aid += (psi / 2.0).ceil();
-            }
-            remaining = 0f64.max(remaining - aid);
-        }
+        remaining = 0f64.max(remaining - self.weakness_resistance(card, opponent)?);
         let modifier = self.character_attack_modifier(
             card,
             opponent,
@@ -1120,7 +1127,7 @@ impl Engine {
     }
 
     // ts: Engine.ledFleetAttackDamageResist
-    fn led_fleet_attack_damage_resist(
+    pub(super) fn led_fleet_attack_damage_resist(
         &self,
         fleet: &CardInstance,
         mut trace: Option<&mut ResistanceTrace<'_>>,
@@ -1164,7 +1171,7 @@ impl Engine {
     }
 
     // ts: Engine.supportAffinityResistance
-    fn support_affinity_resistance(
+    pub(super) fn support_affinity_resistance(
         &self,
         card: &CardInstance,
         mut trace: Option<&mut ResistanceTrace<'_>>,

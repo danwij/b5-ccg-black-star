@@ -921,7 +921,7 @@ impl Engine {
     }
 
     // ts: Engine.reviewedConflictTargetLegal
-    /// Death of Kosh, mind-wipe, agenda compensation, legitimacy targets and required-mark
+    /// Death of Kosh, agenda compensation, legitimacy targets and required-mark
     /// gates are not translated.
     pub(crate) fn reviewed_conflict_target_legal(
         &self,
@@ -1030,8 +1030,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if spec.continuity_policy == Some(ContinuityCardPolicy::Mindwipe) {
-            return unsupported("reviewedConflictTargetLegal: mind-wipe");
+        if spec.continuity_policy == Some(ContinuityCardPolicy::Mindwipe) && self.mark_total(target, MarkName::Doom)? < 1.0 {
+            return Ok(false);
         }
         if let Some(gate) = spec.target_agenda.as_ref() {
             if spec.continuity_policy == Some(ContinuityCardPolicy::Compensation)
@@ -1085,7 +1085,6 @@ impl Engine {
     }
 
     // ts: Engine.bluffTargets
-    /// Consultants storing cards outside play are not translated.
     pub(crate) fn bluff_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut targets = Vec::new();
         for card in self.state.instances.values() {
@@ -1101,12 +1100,13 @@ impl Engine {
                 continue;
             }
             if card.zone == ZoneName::Outside
-                && card
-                    .stored_on_instance_id
-                    .as_deref()
-                    .is_some_and(|id| !id.is_empty())
+                && let Some(store) = card.stored_on_instance_id.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.in_play(store)
+                && self.behavior(store)?.is_some_and(|b| {
+                    b.group.as_ref().is_some_and(|g| g.consultants == Some(true))
+                })
             {
-                return unsupported("bluffTargets: a stored card");
+                targets.push(card);
             }
         }
         Ok(targets)

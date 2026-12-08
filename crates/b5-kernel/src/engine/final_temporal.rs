@@ -8,9 +8,58 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::literal,
 };
-use crate::model::{DrawRecordKind, IdGenerationKey, PendingChoice, TalksOrThirdAge, ZoneName};
+use crate::model::{
+    ConflictStateStatus, DrawRecordKind, IdGenerationKey, PendingChoice, ProlongedTalksStage, TalksOrThirdAge, ZoneName,
+};
 
 impl Engine {
+    // ts: Engine.reverseProlongedTalks, without a new beneficiary; the caller marks the operation reversed
+    pub(super) fn reverse_prolonged_talks(&mut self, op: &crate::model::OperationRecord) -> EngineResult<()> {
+        let Some(record) = self.state.prolonged_talks.iter_mut().flatten()
+            .find(|record| Some(&record.id) == op.rule_effect_id.as_ref() && record.revoked != Some(true))
+        else {
+            return Ok(());
+        };
+        if let Some(transfer) = op.prolonged_transfer.as_ref() {
+            record.beneficiary = Some(transfer.beneficiary.clone());
+            if let Some(original) = self.state.operations.iter_mut().find(|entry| entry.id == transfer.operation_id) {
+                original.reversed = false;
+            }
+            return Ok(());
+        }
+        record.revoked = Some(true);
+        let record = record.clone();
+        if self.state.prolonged_talks.iter().flatten().any(|other| {
+            other.id != record.id && other.conflict_id == record.conflict_id && other.revoked != Some(true)
+        }) {
+            return Ok(());
+        }
+        let target = match record.stage {
+            ProlongedTalksStage::Postponed => Some(record.conflict_id),
+            ProlongedTalksStage::Reinitiated => record.reinitiated_conflict_id.filter(|id| {
+                self.state.conflicts.iter().any(|conflict| {
+                    conflict.id == *id && conflict.status == ConflictStateStatus::Initiated
+                })
+            }),
+            ProlongedTalksStage::Waiting | ProlongedTalksStage::Expired => None,
+        };
+        let Some(conflict) = target.and_then(|id| self.state.conflicts.iter_mut().find(|conflict| {
+            conflict.id == id && conflict.prolonged_successor.is_none()
+        })) else {
+            return Ok(());
+        };
+        conflict.status = ConflictStateStatus::Canceled;
+        conflict.commitments = Vec::new();
+        conflict.supplied_strength = Some(Vec::new());
+        let card = conflict.card_instance_id.clone().and_then(|id| self.state.instances.get(&id))
+            .filter(|card| Some(card.entry_generation) == record.physical_generation && self.in_play(card))
+            .map(|card| card.id.clone());
+        match card {
+            Some(id) => self.remove_instance(&id, ZoneName::Discard),
+            None => Ok(()),
+        }
+    }
+
     // ts: Engine.applyFinalTemporal
     pub(super) fn apply_final_temporal(
         &mut self,

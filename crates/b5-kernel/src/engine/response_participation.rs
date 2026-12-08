@@ -1,6 +1,6 @@
 //! `promptResponseParticipation`: the response window after a fleet joins a conflict, with
-//! its `response-participation` trigger in `contingencyMatchesTrigger` and
-//! `finishResponseWindow`. Revealing a card in this window is not translated yet.
+//! its `response-participation` trigger in `contingencyMatchesTrigger`, `resolveResponse` and
+//! `finishResponseWindow`.
 
 use super::{
     Engine,
@@ -8,7 +8,7 @@ use super::{
 };
 use crate::model::{
     CardInstance, CardType, ConflictStateStatus, ContinuityCardPolicy, ResponseCardPolicy,
-    ResponseParticipation, SupportOrOppose,
+    PendingChoice, ResponseParticipation, SupportOrOppose, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -147,14 +147,71 @@ impl Engine {
     }
 
     // ts: Engine.resolveResponse, for `response-participation`
-    pub(crate) fn resolve_participation_response(&mut self, option: &str) -> EngineResult<()> {
+    pub(crate) fn resolve_participation_response(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
         if option.starts_with("captain-search:") {
             return Err(EngineError::Rejected("Captain search requires an attack.".to_owned()));
         }
-        if option.starts_with("reveal:") {
-            return Err(EngineError::Unsupported("promptResponseParticipation: a reveal"));
+        if let Some(card_id) = option.strip_prefix("reveal:") {
+            return self.reveal_participation_response(actor, card_id, pending.resume.get("entries"));
         }
         self.state.response_index += 1;
+        self.prompt_participation_response()
+    }
+
+    /// No One Returns against the joining fleet, or Tactical Error on the conflict it opposes.
+    fn reveal_participation_response(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        entries: Option<&Value>,
+    ) -> EngineResult<()> {
+        let refused = |text: &str| Err(EngineError::Rejected(text.to_owned()));
+        let Some(card) = self.state.instances.get(card_id).filter(|card| {
+            card.controller_seat == actor
+                && entries.is_none_or(|entries| {
+                    entries.get(card_id).and_then(Value::as_i64) == Some(card.entry_generation)
+                })
+        }) else {
+            return refused("That contingency cannot be revealed.");
+        };
+        if !self.matches_participation_response(card)? {
+            return refused("That contingency cannot be revealed now.");
+        }
+        if self.state.revealed_this_trigger.contains(&card.definition_id) {
+            return refused("That contingency already answered this occurrence.");
+        }
+        let definition = card.definition_id.clone();
+        let fleet = self.reaction_no_return_participant(card)?;
+        let host = self.contingency_host_live(card).map(|host| host.id.clone());
+        self.state.revealed_this_trigger.push(definition);
+        if let Some(fleet) = fleet {
+            let host = host.ok_or_else(|| {
+                EngineError::Rejected("That No One Returns opportunity changed.".to_owned())
+            })?;
+            self.no_return_strike(actor, card_id, &fleet, &host, false)?;
+            return self.prompt_participation_response();
+        }
+        // ts: Engine.responseReveal, tactical-error
+        let conflict = self.state.response_participation.as_ref()
+            .map(|pending| pending.conflict_id.clone())
+            .ok_or(EngineError::Invariant("responseReveal: a participation"))?;
+        self.agenda_round_reveal(card_id, actor)?;
+        self.instance_mut(card_id)?.face_down = false;
+        self.move_zone(card_id, ZoneName::Discard)?;
+        self.instance_mut(card_id)?.attached_to = None;
+        let adjustment = super::helpers::literal(json!({
+            "id": format!("tactical-error-{}", self.state.next_serial),
+            "sourceInstanceId": card_id, "role": "oppose", "amount": 5,
+        }))?;
+        self.state.next_serial += 1;
+        let conflict = self.conflict_mut(&conflict)?;
+        conflict.response_tactical_error = Some(true);
+        conflict.strength_adjustments.get_or_insert_default().push(adjustment);
         self.prompt_participation_response()
     }
 }

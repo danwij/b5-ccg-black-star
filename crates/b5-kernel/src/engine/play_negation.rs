@@ -41,7 +41,7 @@ fn whole(value: f64) -> EngineResult<i64> {
 }
 
 #[derive(Serialize)]
-struct Offer {
+pub(super) struct Offer {
     id: String,
     #[serde(rename = "sourceId")]
     source_id: String,
@@ -265,7 +265,7 @@ impl Engine {
     }
 
     // ts: Engine.declaredPlayTargets
-    fn declared_play_targets(&self, targets: &[String]) -> Vec<String> {
+    pub(super) fn declared_play_targets(&self, targets: &[String]) -> Vec<String> {
         let mut seats: Vec<String> = Vec::new();
         for id in targets {
             let seat = match id.strip_prefix("seat:") {
@@ -432,7 +432,7 @@ impl Engine {
     }
 
     // ts: Engine.playNegationOffers, for an event
-    fn play_negation_offers(
+    pub(super) fn play_negation_offers(
         &mut self,
         frame: &CardPlayWindow,
         actor: &str,
@@ -495,7 +495,7 @@ impl Engine {
                     if frame.requires_shadow
                         && frame.faction_targets.iter().any(|seat| seat == actor) =>
                 {
-                    let required = self.required_purge(1.0)?;
+                    let required = self.required_purge(actor, 1.0)?;
                     let declared = frame.actor == actor
                         && frame.mark_cost.as_ref().is_some_and(|cost| {
                             cost.id == source.id && cost.mark == MarkName::Shadow
@@ -765,14 +765,12 @@ impl Engine {
                     )?;
                 }
                 if kind == "senator" {
-                    // ts: Engine.payPurgeCost, of one mark from the senator
                     let blocked = self.purge_mark_blocked(MarkName::Shadow)?;
                     let held = self.simple_purgeable_total(self.instance(source)?, MarkName::Shadow)?;
-                    if blocked || held < self.required_purge(1.0)? {
+                    if blocked || held < self.required_purge(actor, 1.0)? {
                         return rejected("The Shadow Mark cannot be purged.");
                     }
-                    let op = json!({ "op": "purgeMark", "mark": "shadow", "amount": 1, "exactQuantity": true });
-                    self.purge_mark(source, &op, &[source.to_owned()])?;
+                    self.pay_purge_cost(actor, source, MarkName::Shadow, &[source.to_owned()], Some(source))?;
                 } else {
                     self.remove_instance(source, ZoneName::Discard)?;
                 }

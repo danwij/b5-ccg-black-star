@@ -124,14 +124,7 @@ impl Engine {
     /// The start of a turn's Ready Round.
     pub(crate) fn begin_ready(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
-        guard(
-            self.state
-                .loyalty_contests
-                .iter()
-                .flatten()
-                .any(|contest| contest.settled != Some(true) && contest.due_turn < turn),
-            "settleLoyaltyContests",
-        )?;
+        self.settle_loyalty_contests()?;
         if let Some(list) = self.state.group_service_targets.as_mut() {
             list.retain(|entry| entry.turn >= turn);
         }
@@ -148,7 +141,8 @@ impl Engine {
         self.reconcile_diplomatic_ratings()?;
         self.state.phase = PhaseName::Ready;
         self.reconcile_response_recalled()?;
-        self.ready_opening_guards()?;
+        self.response_lorien_ready()?;
+        self.apply_beginning_turn_mark_floors()?;
         self.check_penalized_characters()?;
         self.refresh_scheduled_influence()?;
         if self.state.deferred_political_rules.iter().flatten().any(|rule| {
@@ -170,15 +164,7 @@ impl Engine {
                 seat.restricted_restorations = Some(Vec::new());
             }
         }
-        // ts: Engine.reactionReadyPayments
-        guard(
-            self.state.reaction_dues.iter().flatten().any(|due| {
-                due.turn.0 == turn as f64
-                    && due.settled != Some(true)
-                    && !self.reaction_ready_skip(&due.actor)
-            }),
-            "reactionReadyPayments",
-        )?;
+        self.reaction_ready_payments()?;
         self.state.ready_resources_open = Some(true);
         self.state.substep = "sustain".to_owned();
         let seats = self.seat_ids();
@@ -335,30 +321,131 @@ impl Engine {
         Ok(())
     }
 
-    /// `responseLorienReady` and `applyBeginningTurnMarkFloors`.
-    fn ready_opening_guards(&self) -> EngineResult<()> {
+    fn set_ready_counter(&mut self, id: &str, key: &str, value: i64) -> EngineResult<()> {
+        self.ready_card_mut(id)?.effect_counters.get_or_insert_default().insert(key.to_owned(), value)?;
+        Ok(())
+    }
+
+    // ts: Engine.settleLoyaltyContests
+    /// The one highest bidder keeps the entered card; the other entries are discarded.
+    fn settle_loyalty_contests(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
-        for source in self.response_sources(ResponseCardPolicy::Lorien)? {
-            guard(
-                !self.reaction_card_ready_skip(source)
-                    && counter(source, "lorienReady") != Some(turn),
-                "responseLorienReady",
-            )?;
+        for index in 0..self.state.loyalty_contests.as_ref().map_or(0, Vec::len) {
+            let Some(contest) = self.state.loyalty_contests.as_mut().and_then(|list| list.get_mut(index)) else {
+                continue;
+            };
+            if contest.settled == Some(true) || contest.due_turn >= turn {
+                continue;
+            }
+            contest.settled = Some(true);
+            let contest = contest.clone();
+            let values: Vec<i64> =
+                contest.entries.iter().map(|entry| contest.bids.get(&entry.seat).copied().unwrap_or(-1)).collect();
+            let highest = values.iter().copied().max().unwrap_or(-1);
+            let unique = highest >= 0 && values.iter().filter(|value| **value == highest).count() == 1;
+            for (entry, value) in contest.entries.iter().zip(values) {
+                let Some(card) = self.state.instances.get(&entry.id) else { continue };
+                if !self.in_play(card)
+                    || card.entry_generation != entry.generation
+                    || card.controller_seat != entry.seat
+                    || unique && value == highest
+                    || faction(&self.state, &entry.seat)?.ambassador_instance_id.as_deref() == Some(entry.id.as_str())
+                {
+                    continue;
+                }
+                self.remove_instance(&entry.id, ZoneName::Discard)?;
+            }
         }
-        for source in self.state.instances.values() {
-            if self.in_play(source)
-                && self.behavior(source)?.is_some_and(|b| {
-                    b.enhancement.as_ref().is_some_and(|e| {
-                        e.begin_turn_unrest_per_combined_elder_marks
-                            .is_some_and(|divisor| divisor.0 != 0.0)
-                    })
-                })
-                && !self.host_text_blanked(source)?
+        Ok(())
+    }
+
+    // ts: Engine.reactionReadyPayments
+    fn reaction_ready_payments(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn as f64;
+        for index in 0..self.state.reaction_dues.as_ref().map_or(0, Vec::len) {
+            let Some(due) = self.state.reaction_dues.as_ref().and_then(|dues| dues.get(index)) else {
+                continue;
+            };
+            if due.turn.0 != turn || due.settled == Some(true) || self.reaction_ready_skip(&due.actor) {
+                continue;
+            }
+            let (actor, owed) = (due.actor.clone(), due.amount.0);
+            if let Some(due) = self.state.reaction_dues.as_mut().and_then(|dues| dues.get_mut(index)) {
+                due.settled = Some(true);
+            }
+            let amount = owed.min(self.payment_spendable(faction(&self.state, &actor)?)?);
+            if let Some(error) = self.pay_influence(&actor, amount)? {
+                return Err(EngineError::Rejected(error));
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.responseLorienReady
+    fn response_lorien_ready(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let sources: Vec<(String, String)> = self
+            .response_sources(ResponseCardPolicy::Lorien)?
+            .into_iter()
+            .map(|source| (source.id.clone(), source.controller_seat.clone()))
+            .collect();
+        for (source, actor) in sources {
+            let card = self.ready_card(&source)?;
+            if self.reaction_card_ready_skip(card) || counter(card, "lorienReady") == Some(turn) {
+                continue;
+            }
+            self.set_ready_counter(&source, "lorienReady", turn)?;
+            let held: Vec<String> = controlled(&self.state.instances, &actor)
+                .filter(|card| self.in_play(card))
+                .map(|card| card.id.clone())
+                .collect();
+            for id in held {
+                for mark in [MarkName::Shadow, MarkName::Vorlon] {
+                    if self.purge_mark_blocked(mark)? {
+                        continue;
+                    }
+                    let count = self.simple_purgeable_total(self.ready_card(&id)?, mark)?;
+                    if count != 0.0 {
+                        let count = safe_integer(count, "purgeable marks")?;
+                        let op = literal(json!({"op": "purgeMark", "mark": mark, "amount": count, "upTo": true}))?;
+                        self.apply_ops(&actor, &source, &[op], std::slice::from_ref(&id))?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyBeginningTurnMarkFloors
+    fn apply_beginning_turn_mark_floors(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        for id in self.instance_ids() {
+            let source = self.ready_card(&id)?;
+            let Some(divisor) = self
+                .behavior(source)?
+                .and_then(|b| b.enhancement.as_ref().and_then(|e| e.begin_turn_unrest_per_combined_elder_marks))
+                .map(|divisor| divisor.0)
+                .filter(|divisor| *divisor != 0.0)
+            else {
+                continue;
+            };
+            if !self.in_play(source)
+                || self.host_text_blanked(source)?
+                || counter(source, "markFloorTurn") == Some(turn)
             {
-                guard(
-                    counter(source, "markFloorTurn") != Some(turn),
-                    "applyBeginningTurnMarkFloors",
-                )?;
+                continue;
+            }
+            self.set_ready_counter(&id, "markFloorTurn", turn)?;
+            let seats: Vec<String> = active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect();
+            for seat_id in seats {
+                let seat = faction(&self.state, &seat_id)?;
+                let marks = self.faction_mark_total(seat, MarkName::Shadow)?
+                    + self.faction_mark_total(seat, MarkName::Vorlon)?;
+                let floor = safe_integer((marks / divisor).ceil().min(5.0), "an unrest floor")?;
+                if seat.unrest < floor {
+                    let op = literal(json!({"op": "adjustUnrest", "amount": floor - seat.unrest}))?;
+                    self.apply_ops(&seat_id, &id, &[op], &[])?;
+                }
             }
         }
         Ok(())
@@ -694,6 +781,7 @@ impl Engine {
     pub(crate) fn apply_ready_effects(&mut self) -> EngineResult<()> {
         self.apply_ready_control_effects(false)?;
         self.ready_counters()?;
+        self.damaged_fleet_ready_damage()?;
         let mut group_damage = Vec::new();
         for source in self.state.instances.values() {
             if self.reaction_card_ready_skip(source) {
@@ -702,18 +790,6 @@ impl Engine {
             let Some(behavior) = self.behavior(source)? else {
                 continue;
             };
-            if in_play_zone(source.zone)
-                && !source.neutralized
-                && source.normal_damage > 0
-                && behavior
-                    .fleet
-                    .as_ref()
-                    .and_then(|fleet| fleet.ready_damage_if_damaged)
-                    .is_some_and(|damage| damage.0 > 0.0)
-                && !self.host_text_blanked(source)?
-            {
-                return unsupported("applyReadyEffects: ready damage");
-            }
             if let Some(effect) = behavior.group.as_ref()
                 .and_then(|group| group.ready_damage_other_race_with_base_psi.as_ref())
                 && self.in_play(source)
@@ -733,18 +809,6 @@ impl Engine {
                     }
                 }
             }
-            if behavior
-                .location
-                .as_ref()
-                .is_some_and(|l| l.ready_elder_influence.is_some())
-                && self.in_play(source)
-                && !source.face_down
-                && !source.neutralized
-                && !self.host_text_blanked(source)?
-                && counter(source, "readyElder") != Some(self.state.ready_rounds)
-            {
-                return unsupported("applyReadyEffects: grantElderInfluence");
-            }
         }
         // The oracle collects all recipients before applying any group damage.
         for (source, target) in group_damage {
@@ -755,10 +819,58 @@ impl Engine {
                 self.check_neutralization(&target)?;
             }
         }
+        let rounds = self.state.ready_rounds;
+        for id in self.instance_ids() {
+            let source = self.ready_card(&id)?;
+            let Some(side) = self
+                .behavior(source)?
+                .and_then(|b| b.location.as_ref().and_then(|l| l.ready_elder_influence))
+            else {
+                continue;
+            };
+            if self.reaction_card_ready_skip(source)
+                || !self.in_play(source)
+                || source.face_down
+                || source.neutralized
+                || self.host_text_blanked(source)?
+                || counter(source, "readyElder") == Some(rounds)
+            {
+                continue;
+            }
+            self.set_ready_counter(&id, "readyElder", rounds)?;
+            self.grant_elder_influence(side)?;
+        }
         self.state.ready_rounds += 1;
         self.reset_ready_turn_state();
         let seats = self.seat_ids();
         self.prompt_flagship_transfers(TransferTiming::Ready, &seats)
+    }
+
+    /// A damaged fleet that takes more damage each Ready Round, from its own text.
+    fn damaged_fleet_ready_damage(&mut self) -> EngineResult<()> {
+        for id in self.instance_ids() {
+            let card = self.ready_card(&id)?;
+            if self.reaction_card_ready_skip(card)
+                || !in_play_zone(card.zone)
+                || card.neutralized
+                || card.normal_damage <= 0
+                || self.host_text_blanked(card)?
+            {
+                continue;
+            }
+            let damage = self
+                .behavior(card)?
+                .and_then(|b| b.fleet.as_ref().and_then(|fleet| fleet.ready_damage_if_damaged))
+                .map_or(0.0, |damage| damage.0);
+            if damage <= 0.0 {
+                continue;
+            }
+            if self.effect_application_allows(&id)? && self.effect_source_applies(card, card, None, &[])? {
+                self.add_damage_from(Some(&id), &id, damage)?;
+            }
+            self.check_neutralization(&id)?;
+        }
+        Ok(())
     }
 
     // ts: Engine.applyReadyControlEffects, for physical Sycophant.
@@ -1193,7 +1305,7 @@ impl Engine {
 
     // ts: Engine.martialLawRecord
     /// The card's latest martial-law action that still holds, or `record` when it is one.
-    fn martial_law_record<'a>(
+    pub(super) fn martial_law_record<'a>(
         &'a self, card: &CardInstance, record: Option<&'a CardActionRecord>,
     ) -> EngineResult<Option<&'a CardActionRecord>> {
         let candidates: Vec<&CardActionRecord> = match record {
@@ -1265,7 +1377,7 @@ impl Engine {
     }
 
     // ts: Engine.continueReadySustain
-    fn continue_ready_sustain(&mut self) -> EngineResult<()> {
+    pub(super) fn continue_ready_sustain(&mut self) -> EngineResult<()> {
         if self.sustain_forbidden() {
             return self.finish_ready(Vec::new(), None, false);
         }
@@ -1716,7 +1828,7 @@ impl Engine {
     }
 
     // ts: Engine.collectReadyPayments
-    fn collect_ready_payments(&mut self, timing: ReadyOrEndReady) -> EngineResult<()> {
+    pub(super) fn collect_ready_payments(&mut self, timing: ReadyOrEndReady) -> EngineResult<()> {
         let turn = self.state.turn;
         let payments = self.state.ready_payments.take().unwrap_or_default();
         let due = |payment: &crate::model::ReadyPayments| {
@@ -2095,35 +2207,6 @@ impl Engine {
     }
 
     // ts: Engine.hostReadyInfluenceCost
-    /// A card that must pay to ready, or is discarded for doing so, is not translated.
-    pub(crate) fn ready_cost_guard(&self, card: &CardInstance) -> EngineResult<()> {
-        guard(
-            self.reader().has_active_group_suppression(card),
-            "hostReadyInfluenceCost: group suppression",
-        )?;
-        for attached in self.reader().attached_cards(&card.id) {
-            if attached.attached_to.as_deref() != Some(card.id.as_str()) {
-                continue;
-            }
-            guard(
-                self.behavior(attached)?.is_some_and(|b| {
-                    b.aftermath.as_ref().is_some_and(|a| {
-                        a.host_ready_influence_cost.is_some()
-                            || a.recovery_constraint
-                                == Some(AftermathBehaviorRecoveryConstraint::Fame)
-                            || a.host_ready_double_printed_cost_and_discard == Some(true)
-                    }) || b
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.host_ready_round_cost.is_some())
-                }),
-                "finishReady: a ready cost",
-            )?;
-        }
-        Ok(())
-    }
-
-    // ts: Engine.hostReadyInfluenceCost
     /// Quotes the live Fame and host Ready fees supported by the native cost readers.
     pub(crate) fn host_ready_influence_cost(&self, card: &CardInstance) -> EngineResult<f64> {
         let ready_phase = self.state.phase == PhaseName::Ready;
@@ -2452,7 +2535,7 @@ impl Engine {
             seat.temporary_influence += amount;
         }
         self.calculate_initiative()?;
-        self.end_ready_mark_payment_guard()?;
+        self.apply_end_ready_mark_payments()?;
         self.collect_ready_payments(ReadyOrEndReady::EndReady)?;
         let seats = self.seat_ids();
         self.prompt_flagship_transfers(TransferTiming::EndReady, &seats)
@@ -2625,18 +2708,31 @@ impl Engine {
     }
 
     // ts: Engine.applyEndReadyMarkPayments
-    fn end_ready_mark_payment_guard(&self) -> EngineResult<()> {
+    pub(super) fn apply_end_ready_mark_payments(&mut self) -> EngineResult<()> {
         let rounds = self.state.ready_rounds;
-        for source in self.state.instances.values() {
-            if self.behavior(source)?.is_some_and(|b| {
-                b.enhancement
-                    .as_ref()
-                    .is_some_and(|e| e.end_ready_apply_per_faction_mark.is_some())
-            }) && self.in_play(source)
-                && !self.host_text_blanked(source)?
-                && counter(source, "markPaymentReady") != Some(rounds)
+        for id in self.instance_ids() {
+            let source = self.ready_card(&id)?;
+            let Some(mark) = self
+                .behavior(source)?
+                .and_then(|b| b.enhancement.as_ref().and_then(|e| e.end_ready_apply_per_faction_mark))
+            else {
+                continue;
+            };
+            if !self.in_play(source)
+                || self.host_text_blanked(source)?
+                || counter(source, "markPaymentReady") == Some(rounds)
             {
-                return unsupported("applyEndReadyMarkPayments");
+                continue;
+            }
+            self.set_ready_counter(&id, "markPaymentReady", rounds)?;
+            let seats: Vec<String> = active_factions(&self.state)
+                .filter(|seat| !self.reaction_ready_skip(&seat.seat_id))
+                .map(|seat| seat.seat_id.clone())
+                .collect();
+            for seat in seats {
+                let amount = self.faction_mark_total(faction(&self.state, &seat)?, mark)?;
+                let op = literal(json!({"op": "forceApplyInfluence", "basis": "fixed", "amount": amount}))?;
+                self.apply_ops(&seat, &id, &[op], &[format!("seat:{seat}")])?;
             }
         }
         Ok(())

@@ -213,12 +213,7 @@ impl Engine {
                 "promptLobbyists",
             )?;
         }
-        guard(
-            self.state.favor_obligations.iter().flatten().any(|grant| {
-                !crate::model::js::truthy_str(grant.conflict_id.as_deref())
-            }),
-            "bindFavorObligations",
-        )?;
+        self.bind_favor_obligations()?;
         self.mobilization_start_resolution()?;
         self.settle_liquidation_gains()?;
         self.apply_intervention_policies()?;
@@ -467,31 +462,10 @@ impl Engine {
             )?;
         }
         self.state.phase = PhaseName::Draw;
-        self.search_draw_contingency_guard()?;
-        self.search_reaction_finish_draw_start()
-    }
-
-    /// `anyContingencyMatches("search-draw")`: only these contingencies answer that trigger.
-    fn search_draw_contingency_guard(&self) -> EngineResult<()> {
-        for card in self.state.instances.values() {
-            if !card.face_down
-                || !crate::model::js::truthy_str(card.attached_to.as_deref())
-            {
-                continue;
-            }
-            guard(
-                self.behavior(card)?.is_some_and(|behavior| {
-                    behavior.contingency.as_ref().is_some_and(|contingency| {
-                        contingency.response_policy.is_some()
-                            || contingency.continuity_policy
-                                == Some(ContinuityCardPolicy::MeddleUnknown)
-                            || named(contingency.trigger, "search-draw")
-                    })
-                }),
-                "anyContingencyMatches: search-draw",
-            )?;
+        if self.open_draw_responses()? {
+            return Ok(());
         }
-        Ok(())
+        self.search_reaction_finish_draw_start()
     }
 
     // ts: Engine.applyTableDrawLosses
@@ -523,7 +497,7 @@ impl Engine {
     }
 
     // ts: Engine.searchReactionFinishDrawStart
-    fn search_reaction_finish_draw_start(&mut self) -> EngineResult<()> {
+    pub(super) fn search_reaction_finish_draw_start(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         self.apply_nightwatch_purges()?;
         self.apply_table_draw_losses()?;

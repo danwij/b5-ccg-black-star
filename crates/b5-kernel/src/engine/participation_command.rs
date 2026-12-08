@@ -581,6 +581,9 @@ impl Engine {
             let actor = next.get("actor").and_then(Value::as_str).ok_or(EngineError::Invariant("Holo-Demons: the action's actor"))?;
             return self.after_action(actor, next.get("substantive").and_then(Value::as_bool) == Some(true));
         }
+        if next.get("kind").and_then(Value::as_str) == Some("aftermath") {
+            return self.open_current_aftermath();
+        }
         self.resolve_next_conflict()
     }
 

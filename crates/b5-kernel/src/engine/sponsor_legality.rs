@@ -432,37 +432,7 @@ impl Engine {
         {
             return Ok(false);
         }
-        Ok(!self.vorlon_mark_holders(seat_id)?.is_empty())
-    }
-
-    // ts: Engine.vorlonMarkHolders, with markCostSources, purgePaymentHolders and purgePaymentAvailable
-    fn vorlon_mark_holders(&self, seat_id: &str) -> EngineResult<Vec<&CardInstance>> {
-        let mark = MarkName::Vorlon;
-        if self.purge_mark_blocked(mark)? {
-            return Ok(Vec::new());
-        }
-        self.fate_awaits_guard()?;
-        let mut holders = Vec::new();
-        let mut total = 0.0;
-        for card in controlled(&self.state.instances, seat_id) {
-            if !self.in_play(card)
-                || !matches!(
-                    self.def(card)?.primary_type,
-                    CardType::Character | CardType::Fleet | CardType::Location
-                )
-            {
-                continue;
-            }
-            let marks = self.simple_purgeable_total(card, mark)?;
-            if marks > 0.0 {
-                total += marks;
-                holders.push(card);
-            }
-        }
-        if total < 1.0 {
-            holders.clear();
-        }
-        Ok(holders)
+        Ok(!self.mark_cost_sources(seat_id, MarkName::Vorlon)?.is_empty())
     }
 
     // ts: Engine.vorlonDreamPotential
@@ -996,10 +966,19 @@ impl Engine {
         Ok(false)
     }
 
-    // ts: Engine.factionMarkGainBlocked
     pub(crate) fn faction_mark_gain_blocked(&self, seat_id: &str, mark: MarkName) -> EngineResult<bool> {
+        self.faction_mark_gain_blocked_except(seat_id, mark, None)
+    }
+
+    // ts: Engine.factionMarkGainBlocked
+    pub(crate) fn faction_mark_gain_blocked_except(
+        &self,
+        seat_id: &str,
+        mark: MarkName,
+        except: Option<&str>,
+    ) -> EngineResult<bool> {
         for source in controlled(&self.state.instances, seat_id) {
-            if !self.in_play(source) || self.host_text_blanked(source)? {
+            if Some(source.id.as_str()) == except || !self.in_play(source) || self.host_text_blanked(source)? {
                 continue;
             }
             let behavior = self.behavior(source)?;
@@ -1106,7 +1085,7 @@ impl Engine {
     }
 
     // ts: Engine.foreignCharacterBarred
-    fn foreign_character_barred(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn foreign_character_barred(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         let seat = faction(&self.state, actor)?;
         let ambassador = self.ambassador_card(seat);
         let race = match ambassador {

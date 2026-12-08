@@ -34,7 +34,7 @@ impl Engine {
     }
 
     // ts: Engine.dragonCount
-    fn dragon_count(&self, actor: &str) -> EngineResult<usize> {
+    pub(super) fn dragon_count(&self, actor: &str) -> EngineResult<usize> {
         let mut count = 0;
         for card in controlled(&self.state.instances, actor) {
             if self.in_play(card)

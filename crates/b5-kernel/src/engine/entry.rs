@@ -12,8 +12,8 @@ use super::{
     sponsor_costs::js_name,
 };
 use crate::model::{IdentityClass, 
-    AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance, CardInstanceLastEntryMethod,
-    CardType, MarkName, TurnRuleKind, ZoneName, js,
+    AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance, CardInstanceFleetMode,
+    CardInstanceLastEntryMethod, CardType, MarkName, PendingChoice, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -1053,7 +1053,7 @@ impl Engine {
         &mut self,
         actor: &str,
         option: &str,
-        pending: &crate::model::PendingChoice,
+        pending: &PendingChoice,
     ) -> EngineResult<()> {
         let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
         let valid = self.state.instances.get(&source_id).is_some_and(|source| {
@@ -1166,6 +1166,39 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.resolveOptionNative, the fleet-mode flow
+    pub(super) fn finish_fleet_mode(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let id = resume.get("instanceId").and_then(Value::as_str).unwrap_or_default();
+        let mode = match option {
+            "pre-attack" => Some(CardInstanceFleetMode::PreAttack),
+            "leadership" => Some(CardInstanceFleetMode::Leadership),
+            "opposition" => Some(CardInstanceFleetMode::Opposition),
+            _ => None,
+        };
+        let mut name = None;
+        if let Some(card) = self.state.instances.get(id)
+            && self.in_play(card)
+            && card.controller_seat == actor
+            && resume.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+            && self.behavior(card)?.is_some_and(|b| b.fleet.as_ref().is_some_and(|fleet| yes(fleet.sponsor_mode_choice)))
+        {
+            name = Some(self.def(card)?.name.clone());
+        }
+        let (Some(name), Some(mode)) = (name, mode) else {
+            return Err(EngineError::Rejected("That sponsored fleet entry changed.".to_owned()));
+        };
+        self.instance_mut(id)?.fleet_mode = Some(mode);
+        self.log("public", &format!("{name} selects {option}."), None)?;
+        if resume.contains_key("armsRaceOrigin") {
+            return Err(EngineError::Unsupported("promptArmsRaceResponse"));
+        }
+        if resume.get("openResponses").and_then(Value::as_bool) == Some(true) {
+            self.open_character_sponsored_responses()?;
+        }
+        Ok(())
+    }
+
     fn prompt_keep_ability(&mut self, id: &str, controller: &str) -> EngineResult<()> {
         let partial = json!({
             "chooserSeat": controller,
@@ -1191,8 +1224,8 @@ impl Engine {
         Ok(())
     }
 
-    /// `issueEntryCharacterMarks`: a group that marks entering characters, or a conflict's
-    /// participation marks.
+    // ts: Engine.issueEntryCharacterMarks
+    /// A group that marks entering characters, and the conflicts' participation marks.
     pub(super) fn issue_entry_character_marks(&mut self, entered: &str, definition: &CardDefinition) -> EngineResult<()> {
         let ids = self.instance_ids();
         for source_id in &ids {
@@ -1203,7 +1236,6 @@ impl Engine {
             let Some(spec) = self.behavior(source)?.and_then(|behavior| {
                 behavior.group.as_ref().and_then(|group| group.entry_character_marks.clone())
             }) else { continue; };
-            guard(spec.mark != MarkName::Strife, "issueEntryCharacterMarks: unsupported mark")?;
             let amount = safe_integer(spec.amount.0, "an entry mark amount")?;
             if amount <= 0 {
                 return rejected("A mark grant requires a positive integer amount.");
@@ -1237,16 +1269,21 @@ impl Engine {
                 self.observe_contextual_mark_gain(recipient, index)?;
             }
         }
-        guard(
-            definition.primary_type == CardType::Character
-                && self.state.conflicts.iter().any(|conflict| {
-                    conflict
-                        .participation_mark_grants
-                        .as_ref()
-                        .is_some_and(|grants| !grants.is_empty())
-                }),
-            "issueEntryCharacterMarks: participation marks",
-        )
+        if definition.primary_type != CardType::Character {
+            return Ok(());
+        }
+        let grants: Vec<_> = self.state.conflicts.iter()
+            .flat_map(|conflict| conflict.participation_mark_grants.iter().flatten()
+                .map(|grant| (conflict.id.clone(), grant.clone())))
+            .collect();
+        for (conflict, grant) in grants {
+            if self.mark_gain_allowed(self.instance(entered)?, grant.mark)? {
+                self.add_attack_mark(entered, json!({
+                    "id": grant.id, "mark": grant.mark, "amount": grant.amount, "participatingIn": conflict,
+                }))?;
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.completeCharacterEntry
@@ -1383,7 +1420,7 @@ impl Engine {
     // ts: Engine.applySponsoredAbilityRules, for a character or fleet
     /// Each active halve-sponsored-abilities rule records the card's halved abilities once per
     /// entry; the card is then checked for neutralization.
-    fn apply_sponsored_ability_rules(&mut self, id: &str, definition: &CardDefinition) -> EngineResult<()> {
+    pub(super) fn apply_sponsored_ability_rules(&mut self, id: &str, definition: &CardDefinition) -> EngineResult<()> {
         let card = self.instance(id)?;
         let generation = card.entry_generation;
         let turn = self.state.turn;

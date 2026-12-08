@@ -12,7 +12,7 @@ use super::{
 use crate::model::MarkName;
 use crate::model::{
     CardInstance, CardType, ConflictModifierKind, DrawRecord, DrawRecordKind, DrawRecordPile, EnhancementBehaviorPaidDrawCost, JsNumber,
-    JsRecord, PaymentReceipts, PendingChoice, PhaseName, TurnRuleKind, ZoneName, js,
+    JsRecord, PendingChoice, PhaseName, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -25,7 +25,7 @@ fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
 }
 
 /// A number TypeScript stores in a field the model types `i64`.
-fn whole(value: f64) -> EngineResult<i64> {
+pub(super) fn whole(value: f64) -> EngineResult<i64> {
     JsNumber(value)
         .to_safe_integer()
         .ok_or_else(|| EngineError::Unrepresentable(format!("a draw number {value}")))
@@ -374,7 +374,7 @@ impl Engine {
                         "There is not enough influence to pay that upkeep.".to_owned(),
                     ));
                 }
-                if let Some(error) = self.pay_influence_outside_actions(actor, cost as f64)? {
+                if let Some(error) = self.pay_influence(actor, cost as f64)? {
                     return Err(EngineError::Rejected(error));
                 }
             }
@@ -1792,7 +1792,7 @@ impl Engine {
             return self.next_draw_seat(actor);
         }
         let cost = self.paid_draw_cost(actor)?;
-        if let Some(error) = self.pay_influence_outside_actions(actor, cost)? {
+        if let Some(error) = self.pay_influence(actor, cost)? {
             return Err(EngineError::Rejected(error));
         }
         let deck = self.deck(actor);
@@ -1809,7 +1809,7 @@ impl Engine {
             },
         )?;
         if cost > 0.0 && self.begin_relaxation_awards(actor)? {
-            return self.continue_relaxation_awards();
+            return self.continue_draw_awards();
         }
         self.offer_buy(actor)
     }
@@ -1849,13 +1849,10 @@ impl Engine {
         Ok(true)
     }
 
-    fn continue_relaxation_awards(&mut self) -> EngineResult<()> {
+    // ts: Engine.continueDrawAwards
+    pub(crate) fn continue_draw_awards(&mut self) -> EngineResult<()> {
         use crate::model::DrawAwardsAfter;
         let Some(mut frame) = self.state.draw_awards.take() else { return Ok(()); };
-        guard(
-            !matches!(frame.after, DrawAwardsAfter::Buy | DrawAwardsAfter::Action),
-            "continueDrawAwards: another draw continuation",
-        )?;
         while !frame.queue.is_empty() {
             let award = frame.queue.remove(0);
             let actor = award.seat_id.as_str();
@@ -1919,10 +1916,91 @@ impl Engine {
             self.prompt(choice);
             return Ok(());
         }
-        if frame.after == DrawAwardsAfter::Action {
-            return self.after_action(&frame.return_seat, true);
+        match frame.after {
+            DrawAwardsAfter::Action => self.after_action(&frame.return_seat, true),
+            DrawAwardsAfter::Buy => self.offer_buy(&frame.return_seat),
+            DrawAwardsAfter::Event => Ok(()),
+            DrawAwardsAfter::Knowledge => {
+                let conflict = frame.conflict_id.filter(|id| self.state.conflicts.iter().any(|conflict| conflict.id == *id));
+                match conflict {
+                    Some(id) => self.begin_knowledge_discard(&id, whole(frame.discard_count.map_or(0.0, |count| count.0))?),
+                    None => Ok(()),
+                }
+            }
         }
-        self.offer_buy(&frame.return_seat)
+    }
+
+    // ts: Engine.beginKnowledgeDiscard
+    pub(crate) fn begin_knowledge_discard(&mut self, conflict_id: &str, count: i64) -> EngineResult<()> {
+        let conflict = self.conflict(conflict_id)?;
+        let actor = conflict.initiator_seat.clone();
+        let source = conflict.card_instance_id.clone()
+            .or_else(|| conflict.printed_source.as_ref().map(|printed| printed.id.clone()));
+        let cards = self.hand(&actor)?;
+        let amount = count.min(i64::try_from(cards.len()).unwrap_or(i64::MAX));
+        if amount == 0 {
+            return self.continue_resolved_conflict(conflict_id);
+        }
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in cards {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!({"generation": card.entry_generation, "key": card.secret_key}));
+        }
+        let mut partial = json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "chooser",
+            "prompt": format!("Choose {amount} hand cards to discard."),
+            "publicPrompt": format!("{} is discarding after Seeking Knowledge.", self.name(&actor)),
+            "options": options, "min": amount, "max": amount,
+        });
+        if let (Some(source), Some(fields)) = (source, partial.as_object_mut()) {
+            fields.insert("questionSourceId".to_owned(), json!(source));
+        }
+        let choice = self.choice(partial, literal(json!({
+            "flow": "knowledge-discard", "conflictId": conflict_id, "count": amount, "entries": entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishKnowledgeDiscard
+    pub(super) fn finish_knowledge_discard(
+        &mut self, actor: &str, pending: &PendingChoice, ids: &[String],
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let conflict_id = resume.get("conflictId").and_then(Value::as_str).unwrap_or_default();
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id && conflict.initiator_seat == actor);
+        let current = |id: &String| {
+            let entry = resume.get("entries").and_then(|entries| entries.get(id));
+            self.state.instances.get(id).zip(entry).is_some_and(|(card, entry)| {
+                card.zone == ZoneName::Hand
+                    && self.zone_seat(card) == actor
+                    && entry.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                    && entry.get("key") == Some(&json!(card.secret_key))
+            })
+        };
+        let required = resume.get("count").and_then(Value::as_u64) == Some(ids.len() as u64)
+            && ids.iter().enumerate().all(|(index, id)| !ids.iter().take(index).any(|other| other == id) && current(id));
+        let Some(conflict) = conflict.filter(|_| required) else {
+            return Err(EngineError::Rejected("Choose the required current hand cards.".to_owned()));
+        };
+        let source = conflict.printed_source.as_ref().map(|printed| printed.id.clone());
+        self.with_conflict_benefit(conflict_id, |engine| engine.with_discard_batch(|engine| {
+            for id in ids {
+                let mut record = json!({
+                    "kind": "handDiscard", "seatId": actor, "amount": 1, "targetInstanceId": id,
+                    "targetEntryGeneration": engine.instance(id)?.entry_generation,
+                });
+                if let (Some(source), Some(fields)) = (&source, record.as_object_mut()) {
+                    fields.insert("sourceInstanceId".to_owned(), json!(source));
+                }
+                engine.record_benefit(record)?;
+                engine.move_zone(id, ZoneName::Discard)?;
+                engine.instance_mut(id)?.face_down = false;
+            }
+            Ok(())
+        }))?;
+        self.continue_resolved_conflict(conflict_id)
     }
 
     // ts: Engine.beginGlobalDraw
@@ -1993,7 +2071,7 @@ impl Engine {
             conflict_id: None,
             discard_count: None,
         });
-        self.continue_relaxation_awards()
+        self.continue_draw_awards()
     }
 
     pub(super) fn finish_relaxation_award_exhaustion(&mut self, actor: &str, target: &str) -> EngineResult<()> {
@@ -2005,95 +2083,7 @@ impl Engine {
             return Err(EngineError::Rejected("Choose a current non-ambassador Inner Circle character.".to_owned()));
         }
         self.remove_instance(target, ZoneName::Discard)?;
-        self.continue_relaxation_awards()
-    }
-
-    // ts: payWithPolicy (final-payments.ts), through Engine.payInfluence
-    /// A seat applies its own influence outside the Action round, where neither corporate debts
-    /// nor a corporation can take part. Returns TypeScript's error message.
-    pub(crate) fn pay_influence_outside_actions(
-        &mut self,
-        actor: &str,
-        amount: f64,
-    ) -> EngineResult<Option<String>> {
-        if !self.context.copied_payment_bypass
-            && self.copied_event_payment().is_some_and(|active| active.copy.actor == actor)
-        {
-            return self.apply_copied_application(actor, amount, None);
-        }
-        guard(
-            self.state.phase == PhaseName::Action,
-            "payInfluence: during the Action round",
-        )?;
-        guard(
-            self.context.character_payment_context.is_some()
-                || self.context.event_payment_source.is_some(),
-            "payInfluence: a character or event payment",
-        )?;
-        // Outside a command no payment policy applies and nothing is recorded.
-        if self.final_payment_hooks().current_actor.is_none() {
-            let seat = self
-                .state
-                .factions
-                .iter_mut()
-                .find(|entry| entry.seat_id == actor)
-                .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))?;
-            return super::payments::apply_influence(seat, amount);
-        }
-        if !amount.is_finite() || amount < 0.0 {
-            return Ok(Some(
-                "Influence costs must be finite and nonnegative.".to_owned(),
-            ));
-        }
-        if amount == 0.0 {
-            return Ok(None);
-        }
-        let seat = self
-            .state
-            .factions
-            .iter_mut()
-            .find(|entry| entry.seat_id == actor)
-            .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))?;
-        if super::payments::spendable(seat) < amount {
-            return Ok(Some(
-                "Not enough influence after the willing payments.".to_owned(),
-            ));
-        }
-        let before_applied = seat.applied_influence;
-        let before_temporary = seat.temporary_influence;
-        // Applying influence never changes the restricted restorations, so none of this payment
-        // is restricted influence.
-        if let Some(error) = super::payments::apply_influence(seat, amount)? {
-            return Ok(Some(error));
-        }
-        let ordinary = seat.applied_influence - before_applied;
-        let temporary = before_temporary - seat.temporary_influence;
-        let paid = whole(amount)?;
-        let serial = self.state.next_serial;
-        self.state.next_serial += 1;
-        let receipt = PaymentReceipts {
-            id: format!("payment-{serial}"),
-            actor: actor.to_owned(),
-            payer: actor.to_owned(),
-            amount: paid,
-            ordinary,
-            temporary,
-            restricted: Vec::new(),
-            turn: self.state.turn,
-            sequence: self.state.sequence,
-            character_id: None,
-            character_generation: None,
-            action_key: None,
-            event_source_id: None,
-            event_source_generation: None,
-            discount: None,
-            refunded: false,
-        };
-        self.state
-            .payment_receipts
-            .get_or_insert_with(Vec::new)
-            .push(receipt);
-        Ok(None)
+        self.continue_draw_awards()
     }
 
     // ts: Engine.nextDrawSeat

@@ -77,7 +77,12 @@ const CARD_ID_RESULTS: [(&str, &str); 16] = [
 /// own types do not (an event play without `id`, an invented field); Rust cannot hold that state, so
 /// the test is unsupported rather than failed.
 fn typed_state(state: &Value) -> Step<MatchState> {
-    MatchState::from_value(state.clone()).or_else(|error| unsupported(format!("state outside the typed model: {error}")))
+    let mut state = state.clone();
+    // Authored attack contexts may leave out the conflict; no conflict has the empty ID.
+    if let Some(context) = state.get_mut("attackContext").and_then(Value::as_object_mut) {
+        context.entry("conflictId").or_insert_with(|| json!(""));
+    }
+    MatchState::from_value(state).or_else(|error| unsupported(format!("state outside the typed model: {error}")))
 }
 
 // TypeScript's invariants.invariantProblems on a representable match state.
@@ -1258,8 +1263,8 @@ impl Run<'_> {
         if let Some(path) = arg.get("$jsonCopy").and_then(Value::as_str) {
             return self.value(path);
         }
-        // This fixture expression is intentionally limited to the pure behavior lookup
-        // used by authored legality cases; arbitrary mutating engine invocations remain guarded.
+        // This fixture expression is intentionally limited to the pure lookups used by authored
+        // cases; arbitrary mutating engine invocations remain guarded.
         if let Some(spec) = arg.get("$invoke") {
             let Some(fields) = spec.as_object() else {
                 return unsupported("nested `$invoke`: expected an object");
@@ -1268,18 +1273,26 @@ impl Run<'_> {
                 return unsupported("nested `$invoke`: unsupported fields");
             }
             let Some(method) = spec.get("method").and_then(Value::as_str)
-                .filter(|method| *method == "behavior")
+                .filter(|method| ["behavior", "deck", "def", "sponsorshipRace"].contains(method))
             else {
-                return unsupported("nested `$invoke`: expected the pure `behavior` helper");
+                return unsupported("nested `$invoke`: expected a pure lookup");
             };
-            let Some(args) = spec.get("args").and_then(Value::as_array).filter(|args| args.len() == 1) else {
-                return unsupported("nested `behavior` invocation: expected one argument");
+            let count = if method == "sponsorshipRace" { 2 } else { 1 };
+            let Some(args) = spec.get("args").and_then(Value::as_array).filter(|args| args.len() == count) else {
+                return unsupported("nested `$invoke`: unexpected argument count");
             };
-            let args = args.iter().map(|arg| self.argument(arg)).collect::<Step<Vec<_>>>()?;
+            let args = args.iter().map(|arg| {
+                if let Some(id) = arg.get("$card") {
+                    let id = as_text(&self.substitute(id)?);
+                    return self.slot()?.catalog.get(&id).cloned()
+                        .ok_or_else(|| Stop::Failed(format!("no catalog definition {id}")));
+                }
+                self.argument(arg)
+            }).collect::<Step<Vec<_>>>()?;
             let mut value = Self::read_helper_probe(&self.engine_now()?, method, &args)?;
             let path = match spec.get("path") {
                 Some(Value::String(path)) => Some(path.as_str()),
-                Some(_) => return unsupported("nested `behavior` path must be a string"),
+                Some(_) => return unsupported("nested `$invoke` path must be a string"),
                 None => None,
             };
             if let Some(path) = path {
@@ -1767,11 +1780,14 @@ impl Run<'_> {
         let args = step.get("args").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
         let is_state = |arg: &Value| arg.get("$ref").and_then(Value::as_str) == Some("state");
         let is_catalog = |arg: &Value| arg.get("$catalog") == Some(&Value::Bool(true));
+        let is_live_card = |card: &Value| card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                });
         if (step.get("live") == Some(&Value::Bool(true))
             && function != "action-lifetime.setActionDisposition"
             && function != "action-lifetime.beginCardAction"
             && function != "card-behaviors.getBehavior")
-            || (step.get("throws").is_some() && function != "discard-order.finishDiscardOrder") {
+            || (step.get("throws").is_some() && !["discard-order.finishDiscardOrder", "public-action-sandbox.simulatePublicHealing"].contains(&function)) {
             return unsupported(format!("`call` with a live result or exception assertion: {function}"));
         }
         let result = match (function, args) {
@@ -2221,6 +2237,106 @@ impl Run<'_> {
                     Err(_) => json!({"$undefined": true}),
                 }
             }
+            // `simulatePublicHealing(packet, option, expected, definitions, secondOption?)`
+            ("public-action-sandbox.simulatePublicHealing", [packet, option, expected, definitions, second @ ..])
+                if definitions.get("$catalogValues") == Some(&Value::Bool(true)) && second.len() <= 1 =>
+            {
+                let packet = self.argument(packet)?;
+                let option = as_text(&self.argument(option)?);
+                let expected = self.argument(expected)?;
+                let second = second.first().map(|second| self.argument(second)).transpose()?
+                    .and_then(|second| second.as_str().map(str::to_owned));
+                let throws = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?;
+                let mut engine = self.engine()?;
+                // TypeScript's `new Engine("public-simulation", packet.manifest, packet.factions, 1)`.
+                let seats = packet.get("factions").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+                let manifest = packet.get("manifest").cloned().unwrap_or(Value::Null);
+                let outcome = Engine::fresh_match_state("public-simulation", &manifest, seats, 1.0).and_then(|state| {
+                    engine.state = Box::new(state);
+                    engine.simulate_public_healing(&packet, &option, &expected, second.as_deref())
+                });
+                match (outcome, throws) {
+                    (Ok(value), None) => value,
+                    (Ok(_), Some(pattern)) => {
+                        self.expectations.push((index, Some(format!("expected {function} to throw /{}/, it returned", as_text(&pattern)))));
+                        return Ok(());
+                    }
+                    (Err(EngineError::Rejected(message)), Some(pattern)) => {
+                        let ok = pattern == Value::Bool(true) || text_matches(&as_text(&pattern), &message, "i")?;
+                        self.expectations.push((index, (!ok).then(|| format!("expected /{}/, threw {message}", as_text(&pattern)))));
+                        return Ok(());
+                    }
+                    (Err(error), _) => return engine_failure(function, error),
+                }
+            }
+            ("copied-definition.effectiveCardDefinition", [state, card, catalog])
+                if is_state(state) && is_catalog(catalog) && is_live_card(card) =>
+            {
+                let card = self.argument(card)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card])?
+            }
+            ("action-lifetime.ignoresNormalDamage", [state, card]) if is_state(state) && is_live_card(card) => {
+                let card = self.argument(card)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card])?
+            }
+            ("contextual-marks.contextualMarkTotal", [state, card, mark, active])
+                if is_state(state) && is_live_card(card)
+                    && active == &json!({"$fn": {"$not": {"$invoke": {"method": "hostTextBlanked", "args": ["${card}"]}}}, "param": "card"}) =>
+            {
+                let args = [self.argument(card)?, self.argument(mark)?];
+                Self::read_helper_probe(&self.engine()?, function, &args)?
+            }
+            ("contextual-marks.purgeContextualMarks", [state, card, mark, amount, active])
+                if is_state(state) && is_live_card(card) && active == &json!({"$fn": true}) =>
+            {
+                let args = [self.argument(card)?, self.argument(mark)?, self.argument(amount)?];
+                match probe::call(&self.engine()?, function, &args) {
+                    Ok(probe::ProbeValue::Mutated { result, state }) => {
+                        self.slot_mut()?.state = serde_json::from_str(state.get())?;
+                        result
+                    }
+                    Ok(probe::ProbeValue::Plain(_)) => return failed(format!("{function} did not return fixture state")),
+                    Err(error) if error.is_unsupported() => return unsupported(error.to_string()),
+                    Err(error) => return failed(format!("{function}: {error}")),
+                }
+            }
+            ("faction-enhancement-targets.factionEnhancementSeats", [state, card, context])
+                if is_state(state) && is_live_card(card)
+                    && context == &json!({
+                        "textActive": {"$fn": {"$not": "${card.suppressed}"}, "param": "card"},
+                        "identity": {"$fn": {"$path": "catalog.${card.definitionId}.identityKey"}, "param": "card"},
+                    }) =>
+            {
+                let card = self.argument(card)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card])?
+            }
+            // Without state or catalog only the card itself counts: no ruler, attachment or Psi Corps seat.
+            ("effectiveRace" | "stats.effectiveRace", [card, definition]) if is_live_card(card) => {
+                let card = self.argument(card)?;
+                let definition = self.definition_argument(definition)?;
+                let mut engine = self.engine()?;
+                let id = as_text(&card);
+                let alone = engine.state.instances.get(&id).cloned()
+                    .ok_or_else(|| Stop::Failed(format!("effectiveRace: no instance {id}")))?;
+                engine.state.instances = Default::default();
+                engine.state.instances.insert(id, alone)?;
+                engine.state.factions.clear();
+                engine.state.abandoned_sources = None;
+                Self::read_helper_probe(&engine, "stats.effectiveRace", &[card, definition])?
+            }
+            // `powerOf(seat, state, catalog, false, rows)`, where `rows` is an out-parameter.
+            ("stats.powerOf", [seat, state, catalog, Value::Bool(false), out])
+                if is_state(state) && is_catalog(catalog) && out.get("$out").is_some_and(Value::is_string) =>
+            {
+                let Some(path) = seat.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
+                    return unsupported("powerOf: faction outside the current state");
+                };
+                let seat = self.value(path)?.get("seatId").map(as_text)
+                    .ok_or_else(|| Stop::Failed(format!("powerOf: no faction at {path}")))?;
+                let (power, rows) = probe::power_rows(&self.engine()?, &seat).or_else(|error| engine_failure(function, error))?;
+                self.bind_value(out.get("$out").map(as_text).unwrap_or_default(), Value::Array(rows));
+                serde_json::to_value(b5_kernel::model::JsNumber(power))?
+            }
             _ => return unsupported(format!("`call` of the TypeScript helper {function}")),
         };
         if let Some(name) = step.get("as").and_then(Value::as_str) {
@@ -2410,22 +2526,22 @@ impl Run<'_> {
                 }
                 return Ok(partial);
             }
-            if method == "calculateAttackTargets" && index == 1
+            if ["calculateAttackTargets", "aftermathTargets"].contains(&method.as_str()) && index == 1
                 && arg.get("commitments").is_some()
             {
                 let mut request = self.substitute(arg)?;
                 let fields = request.as_object_mut().ok_or_else(|| {
-                    Stop::Unsupported("calculateAttackTargets: expected a conflict object".to_owned())
+                    Stop::Unsupported("partial conflict: expected a conflict object".to_owned())
                 })?;
                 if let Some(initiator) = fields.get_mut("initiatorSeat") {
                     *initiator = self.argument(initiator)?;
                 }
                 let Some(entries) = fields.get_mut("commitments").and_then(Value::as_array_mut) else {
-                    return unsupported("calculateAttackTargets: expected commitment records");
+                    return unsupported("partial conflict: expected commitment records");
                 };
                 for entry in entries {
                     let Some(entry) = entry.as_object_mut() else {
-                        return unsupported("calculateAttackTargets: expected a commitment record");
+                        return unsupported("partial conflict: expected a commitment record");
                     };
                     for key in ["seatId", "sideSeat", "entryGeneration"] {
                         if let Some(value) = entry.get_mut(key) {
@@ -2679,7 +2795,7 @@ impl Run<'_> {
             }
             // Records the probe reads whole: a `$ref` to a named binding (possibly outside the state) passes
             // the record itself, as TypeScript does, not its ID.
-            if [("participationTextAllows", 1), ("participationTextAllowsUncached", 1), ("attackPacketAmount", 0)]
+            if [("participationTextAllows", 1), ("participationTextAllowsUncached", 1), ("attackPacketAmount", 0), ("damageProtectionOptions", 0)]
                 .contains(&(method.as_str(), index))
                 && let Some(path) = arg.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with('$'))
             {

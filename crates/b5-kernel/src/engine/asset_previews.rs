@@ -536,7 +536,7 @@ impl Engine {
 
 impl Engine {
     // ts: Engine.playShadowInfluence(actor, card, true)
-    fn preview_shadow_influence(&self, actor: &str, card: &CardInstance) -> EngineResult<f64> {
+    pub(super) fn preview_shadow_influence(&self, actor: &str, card: &CardInstance) -> EngineResult<f64> {
         if let Some(selected) = self.selected_legacy_influence(actor, card, MarkName::Shadow)? {
             return Ok(selected);
         }

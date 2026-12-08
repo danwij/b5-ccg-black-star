@@ -108,7 +108,7 @@ impl Engine {
     }
 
     // ts: Engine.forceAgendaDiscard
-    fn force_agenda_discard(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn force_agenda_discard(&mut self, id: &str) -> EngineResult<()> {
         let card = self.instance(id)?;
         if card.zone != ZoneName::Agenda || self.agenda_discard_protected(card)? {
             return Ok(());

@@ -188,7 +188,12 @@ impl Engine {
                 .map(|card| card.id.clone())
                 .collect();
             for card in hand {
-                self.kulan_entry_guard(&seat_id, &card, &conflict)?;
+                if self.response_kulan_aftermath(&seat_id, &card, &conflict)? {
+                    options.push(json!({
+                        "id": format!("kulan-aftermath:{card}"),
+                        "label": "Put Kulan into play after winning a Crusade conflict",
+                    }));
+                }
                 if self.fleet_aftermath_entry_legal(&seat_id, &card, &conflict)? {
                     let definition = self.def(self.aftermath_card(&card)?)?;
                     let name = &definition.name;
@@ -230,20 +235,6 @@ impl Engine {
             .instances
             .get(id)
             .ok_or(EngineError::Invariant("an aftermath card is missing"))
-    }
-
-    // ts: Engine.responseKulanAftermath; a card it could admit is not translated.
-    fn kulan_entry_guard(&self, actor: &str, card: &str, conflict: &str) -> EngineResult<()> {
-        let source = self.aftermath_card(card)?;
-        let conflict = self.conflict(conflict)?;
-        guard(
-            source.zone == ZoneName::Hand
-                && self.zone_seat(source) == actor
-                && self.response_kind(Some(source))? == Some(ResponseCardPolicy::Kulan)
-                && conflict.won == Some(true)
-                && conflict.initiator_seat == actor,
-            "responseKulanAftermath",
-        )
     }
 
     // ts: Engine.fleetAftermathEntryLegal
@@ -1654,6 +1645,9 @@ impl Engine {
         let Some(conflict) = conflict else {
             return self.advance_aftermath_round();
         };
+        if let Some(card_id) = option.strip_prefix("kulan-aftermath:") {
+            return self.finish_kulan_aftermath(actor, card_id, &conflict);
+        }
         if let Some(card_id) = option.strip_prefix("fleet-aftermath:") {
             if !self.state.instances.contains_key(card_id)
                 || !self.fleet_aftermath_entry_legal(actor, card_id, &conflict)?
@@ -1664,10 +1658,6 @@ impl Engine {
             }
             return self.finish_fleet_aftermath_entry(actor, card_id);
         }
-        guard(
-            option.starts_with("kulan-aftermath:"),
-            "resolveAftermath: a card entering after the conflict",
-        )?;
         // TypeScript takes the rest of any other option as the card.
         let card = option.get("aftermath:".len()..).unwrap_or("").to_owned();
         self.play_aftermath(actor, &card, &conflict)

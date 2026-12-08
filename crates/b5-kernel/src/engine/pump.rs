@@ -1782,13 +1782,9 @@ impl Engine {
         self.reconcile_enhancement_upkeep()?;
         self.late_conflict_reconcile_tyranny()?;
         self.reconcile_response_recalled()?;
+        self.reconcile_response_characters()?;
         self.reconcile_ongoing_characters()?;
         // ts: Engine.reconcileConditionalEnhancements, its sub-reconciles
-        for card in self.state.instances.values() {
-            if card.response_kulan_lease.is_some() {
-                return unsupported("reconcileResponseCharacters");
-            }
-        }
         // ts: Engine.pressureSources("capturedHomeworldIncome")
         let mut lost = Vec::new();
         for source in self.state.instances.values() {

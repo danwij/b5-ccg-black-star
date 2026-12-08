@@ -45,7 +45,7 @@ impl Engine {
             let mut legal = Vec::new();
             for mark in &marks {
                 let count = chosen.iter().find(|(chosen, _)| chosen == mark).map_or(0, |(_, count)| *count);
-                if self.simple_purgeable_total(target, *mark)? >= self.required_purge((count + 1) as f64)? {
+                if self.simple_purgeable_total(target, *mark)? >= self.required_purge(actor, (count + 1) as f64)? {
                     legal.push(*mark);
                 }
             }
@@ -54,7 +54,7 @@ impl Engine {
                 let name = json!(mark);
                 let name = name.as_str().unwrap_or_default();
                 options.push(json!({"id": name, "label": format!("Purge {} {name} mark(s)",
-                    js::number_to_string(self.required_purge(1.0)?))}));
+                    js::number_to_string(self.required_purge(actor, 1.0)?))}));
             }
             let picked: Vec<Value> = chosen.iter().map(|(mark, count)| json!([mark, count])).collect();
             let parts = vec![json!(source_generation), json!(target_id), json!(target_generation), json!(self.state.turn),
@@ -621,7 +621,7 @@ impl Engine {
     }
 
     // ts: Engine.supportSideLabel
-    fn support_side_label(&self, conflict: &crate::model::ConflictState, actor: &str, side: &str) -> EngineResult<String> {
+    pub(super) fn support_side_label(&self, conflict: &crate::model::ConflictState, actor: &str, side: &str) -> EngineResult<String> {
         let standing = self.side_standing_phrase(conflict, if conflict.multi_side { side } else { &conflict.initiator_seat })?;
         let name = self.name(side);
         // /^the\s/i
@@ -944,7 +944,7 @@ impl Engine {
     }
 
     // ts: Engine.queueChaos
-    fn queue_chaos(&mut self, actor: &str) -> EngineResult<()> {
+    pub(super) fn queue_chaos(&mut self, actor: &str) -> EngineResult<()> {
         if !faction(&self.state, actor)?.drakh {
             return Ok(());
         }
@@ -1366,7 +1366,13 @@ impl Engine {
         if self.offer_not_dead_yet_recycle()? {
             return Ok(());
         }
-        guard(waiting(&self.state.enhancement_draw_queue), "continueDrawAwards")?;
+        if let Some(queue) = self.state.enhancement_draw_queue.take_if(|queue| !queue.is_empty()) {
+            self.state.draw_awards = Some(crate::model::DrawAwards {
+                queue, return_seat: actor.to_owned(), after: crate::model::DrawAwardsAfter::Action,
+                conflict_id: None, discard_count: None,
+            });
+            return self.continue_draw_awards();
+        }
         self.state.ongoing_consents = None;
         self.state.media_permissions = None;
         self.state.vorlon_dream_payment = None;

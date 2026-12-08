@@ -9,16 +9,8 @@ use super::{
     helpers::{controlled, literal},
 };
 use super::sponsor_sources::RotationPurpose;
-use crate::model::{CardInstance, CardType, PhaseName, ZoneName};
+use crate::model::{CardInstance, CardType, ZoneName};
 use serde_json::json;
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
 
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
@@ -33,17 +25,10 @@ impl Engine {
         instance_id: &str,
     ) -> EngineResult<&CardInstance> {
         if let Some(card) = self.state.instances.get(instance_id)
-            && self.discard_event_permission_legal(actor, card)?
+            && (self.discard_event_permission_legal(actor, card)? || self.unexpected_hand_permission(actor, card)?)
         {
             return Ok(card);
         }
-        guard(
-            self.state
-                .unexpected_declaration
-                .as_ref()
-                .is_some_and(|permission| permission.card_id == instance_id),
-            "unexpectedHandPermission",
-        )?;
         match self.state.instances.get(instance_id) {
             Some(card) if self.zone_seat(card) == actor && card.zone == ZoneName::Hand => Ok(card),
             _ => rejected("That card is not in your hand."),
@@ -51,17 +36,13 @@ impl Engine {
     }
 
     // ts: Engine.payInfluence
-    /// The translated payment of the current round. Returns TypeScript's error message.
+    /// Returns TypeScript's error message.
     pub(crate) fn pay_influence(
         &mut self,
         actor: &str,
         amount: f64,
     ) -> EngineResult<Option<String>> {
-        if self.state.phase == PhaseName::Action {
-            self.pay_activation_influence(actor, amount)
-        } else {
-            self.pay_influence_outside_actions(actor, amount)
-        }
+        self.pay_activation_influence(actor, amount)
     }
 
     // ts: Engine.rotateCard, for a cost

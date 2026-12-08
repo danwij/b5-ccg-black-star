@@ -1210,7 +1210,7 @@ impl Engine {
         }
         let mut sum = 0.0;
         for mark in &marks {
-            sum += (self.simple_purgeable_total(target, *mark)? / self.required_purge(1.0)?).floor();
+            sum += (self.simple_purgeable_total(target, *mark)? / self.required_purge(actor, 1.0)?).floor();
         }
         if sum < base as f64 {
             return Ok(None);
@@ -2824,7 +2824,7 @@ impl Engine {
                 let behavior = self.behavior(replacement)?;
                 let character = behavior.as_ref().and_then(|b| b.character.as_ref());
                 if target.controller_seat != actor
-                    && !character.is_some_and(|c| c.replace_foreign_named.is_some())
+                    && !character.is_some_and(|c| c.replace_foreign_named == Some(true))
                 {
                     continue;
                 }
@@ -2833,7 +2833,7 @@ impl Engine {
                     continue;
                 }
                 let name = definition.name.to_lowercase();
-                let free = target
+                let free = target.controller_seat == actor && target
                     .free_replace_with_name
                     .as_ref()
                     .is_some_and(|wanted| wanted.to_lowercase() == name);
@@ -2860,20 +2860,15 @@ impl Engine {
                 if !free && !named && !by_target {
                     continue;
                 }
-                if free {
-                    guard(!self.honored_position_replacement(target, replacement, true),
-                        "canFreeReplace: an action option")?;
-                    if self.can_free_replace(target, replacement)? {
-                        let id = format!("replace-free:{}:{}", target.id, replacement.id);
-                        let label = format!("Replace {} with {} for free.", self.def(target)?.name, definition.name);
-                        match self.menu_replacement_preview(actor, target, replacement, true)? {
-                            Some(preview) => collected.options.push(json!({ "id": id, "replacement": preview, "label": label })),
-                            None => collected.push(id, label),
-                        }
+                if free && self.can_free_replace(target, replacement)? {
+                    let id = format!("replace-free:{}:{}", target.id, replacement.id);
+                    let label = format!("Replace {} with {} for free.", self.def(target)?.name, definition.name);
+                    match self.menu_replacement_preview(actor, target, replacement, true)? {
+                        Some(preview) => collected.options.push(json!({ "id": id, "replacement": preview, "label": label })),
+                        None => collected.push(id, label),
                     }
                     continue;
                 }
-                guard(replacement.owner_seat != actor, "canNamedReplace: another hand owner")?;
                 if !self.can_named_replace(target, replacement)? {
                     continue;
                 }

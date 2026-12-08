@@ -758,10 +758,12 @@ impl Engine {
                 {
                     return Ok(false);
                 }
-                guard(
-                    support && truthy(fleet.cannot_support_or_attack_influence_loss),
-                    "conflictCanLoseInfluence",
-                )?;
+                if support
+                    && truthy(fleet.cannot_support_or_attack_influence_loss)
+                    && self.conflict_can_lose_influence(conflict, &self.turn_order())?
+                {
+                    return Ok(false);
+                }
             }
             if support
                 && conflict.initiator_seat == card.controller_seat

@@ -36,7 +36,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaVictorySources
-    fn agenda_victory_sources(
+    pub(super) fn agenda_victory_sources(
         &self,
         kind: ContinuityCardPolicy,
         actor: Option<&str>,
@@ -57,7 +57,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaVictoryPeopleTargets
-    fn agenda_victory_people_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn agenda_victory_people_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
         let race = &faction(&self.state, actor)?.race;
         let mut targets = Vec::new();
         for card in self.state.instances.values() {

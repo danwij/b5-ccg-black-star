@@ -28,7 +28,7 @@ fn op(value: Value) -> EngineResult<EffectOp> {
 
 impl Engine {
     // ts: Engine.addCampaignAllowance
-    fn add_campaign_allowance(&mut self, id: &str, actor: &str, amount: i64) -> EngineResult<()> {
+    pub(super) fn add_campaign_allowance(&mut self, id: &str, actor: &str, amount: i64) -> EngineResult<()> {
         let grant_id = format!("campaign-{}", self.state.next_serial);
         self.state.next_serial += 1;
         let grant = literal(json!({

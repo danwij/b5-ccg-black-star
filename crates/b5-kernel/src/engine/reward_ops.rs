@@ -1360,7 +1360,7 @@ impl Engine {
 impl Engine {
     // ts: Engine.loyaltyCandidates
     /// Each pair as the copy's and the target's ID and generation, in TypeScript's order.
-    fn loyalty_candidates(&self, actor: &str) -> EngineResult<Vec<[(String, i64); 2]>> {
+    pub(super) fn loyalty_candidates(&self, actor: &str) -> EngineResult<Vec<[(String, i64); 2]>> {
         let seat = faction(&self.state, actor)?;
         let mut pairs = Vec::new();
         for copy in self.hand(actor)? {
@@ -1510,7 +1510,7 @@ impl Engine {
 impl Engine {
     // ts: Engine.combatSearchFirstOneOptions
     /// Each option as its ID, generation, kind and label.
-    fn combat_search_first_one_options(
+    pub(super) fn combat_search_first_one_options(
         &self,
         actor: &str,
         source_id: &str,
@@ -1799,7 +1799,7 @@ impl Engine {
 
 impl Engine {
     // ts: Engine.retaliationTargets
-    fn retaliation_targets(&self, entry: &crate::model::EntryRetaliations) -> EngineResult<Vec<&crate::model::CardInstance>> {
+    pub(super) fn retaliation_targets(&self, entry: &crate::model::EntryRetaliations) -> EngineResult<Vec<&crate::model::CardInstance>> {
         let mut out = Vec::new();
         for card in self.state.instances.values() {
             if card.zone == ZoneName::InnerCircle

@@ -254,7 +254,7 @@ impl Engine {
         for holder in candidates {
             if self.in_play(holder)
                 && holder.controller_seat == card.controller_seat
-                && self.simple_purgeable_total(holder, MarkName::Conspiracy)? >= self.required_purge(1.0)?
+                && self.simple_purgeable_total(holder, MarkName::Conspiracy)? >= self.required_purge(&holder.controller_seat, 1.0)?
             {
                 holders.push(holder);
             }

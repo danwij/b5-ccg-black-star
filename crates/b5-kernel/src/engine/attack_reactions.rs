@@ -494,7 +494,7 @@ impl Engine {
     }
 
     // ts: Engine.tacticsThreeMembers
-    fn tactics_three_members(&self, grant: &TacticsThree) -> Vec<&CardInstance> {
+    pub(super) fn tactics_three_members(&self, grant: &TacticsThree) -> Vec<&CardInstance> {
         if grant.canceled == Some(true) || grant.turn != self.state.turn {
             return Vec::new();
         }

@@ -1297,16 +1297,8 @@ impl Engine {
         let ordinary_applied = seat.applied_influence - applied_before;
         let temporary_applied = temporary_before - seat.temporary_influence;
         if let Some(payment) = self.instance(instance_id)?.upgrade_mark_payment.clone() {
-            // ts: Engine.payPurgeCost, of one mark from the chosen holder
             let holders = self.mark_cost_sources(actor, MarkName::Shadow)?;
-            if holders.is_empty() {
-                return rejected("Not enough shadow marks for this payment.");
-            }
-            if !holders.contains(&payment.id) {
-                return rejected("Choose a current legal mark payment.");
-            }
-            let op = json!({"op": "purgeMark", "mark": "shadow", "amount": 1, "exactQuantity": true});
-            self.purge_mark(instance_id, &op, &[payment.id])?;
+            self.pay_purge_cost(actor, instance_id, MarkName::Shadow, &holders, Some(&payment.id))?;
             self.instance_mut(instance_id)?.upgrade_mark_payment = None;
         }
         let uses = if free_entry { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };

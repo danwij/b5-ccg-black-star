@@ -2523,6 +2523,9 @@ impl Engine {
             }
             return self.continue_mass_carnage(source_id, 0);
         }
+        if kind == Some("mindwipe") {
+            return self.continuity_mindwipe(actor);
+        }
         if kind == Some("compensation") {
             return self.call_compensation_vote(source_id);
         }
@@ -2729,6 +2732,9 @@ impl Engine {
         if matches!(kind, "zathras" | "zathras-target") {
             return self.finish_zathras(actor, kind, option, pending);
         }
+        if matches!(kind, "search-meddle-target" | "search-meddle-draw") {
+            return self.finish_search_meddle(actor, kind, option, pending);
+        }
         if matches!(kind, "search-rock-pile" | "search-rock-card" | "search-rock-initiate") {
             return self.finish_magic_rock(actor, kind, option, pending);
         }
@@ -2743,6 +2749,9 @@ impl Engine {
         }
         if matches!(kind, "supreme-target" | "supreme-amount" | "supreme-chaos") {
             return self.finish_power_supreme(actor, kind, option, pending);
+        }
+        if matches!(kind, "lorien-promotion" | "kulan-fleet") {
+            return self.finish_response_character(actor, kind, option, pending);
         }
         if !matches!(kind, "legend-remove" | "why-search") {
             return unsupported("resolveOptionNative: a card effect answer");

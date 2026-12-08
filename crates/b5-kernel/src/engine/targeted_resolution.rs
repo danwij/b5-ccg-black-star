@@ -78,7 +78,7 @@ impl Engine {
                 let seat = conflict.target_faction_seat.as_deref().unwrap_or_default();
                 for card in controlled(&self.state.instances, seat) {
                     if self.in_play(card) && self.def(card)?.primary_type == CardType::Character
-                        && self.simple_purgeable_total(card, MarkName::Shadow)? >= self.required_purge(1.0)?
+                        && self.simple_purgeable_total(card, MarkName::Shadow)? >= self.required_purge(&card.controller_seat, 1.0)?
                     {
                         cards.push(card.id.clone());
                     }
