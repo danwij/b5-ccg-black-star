@@ -542,10 +542,23 @@ impl Engine {
         let Some(effect) = effect else {
             return Ok(true);
         };
-        guard(
-            effect.recovery_constraint.is_some(),
-            "aftermathTargets: a recovery constraint",
-        )?;
+        if effect.recovery_constraint == Some(crate::model::AftermathBehaviorRecoveryConstraint::Incantation) {
+            let Some(host) = host else {
+                return Ok(false);
+            };
+            if self.def(host)?.printed_cost.is_none()
+                || !self.state.operations.iter().any(|op| {
+                    text(&op.kind).is_ok_and(|kind| kind == "gainInfluence")
+                        && op.amount > 0
+                        && !op.reversed
+                        && op.conflict_id.as_deref() == Some(conflict.id.as_str())
+                        && op.aftermath_play_id.as_deref().is_none_or(str::is_empty)
+                        && op.seat_id == host.controller_seat
+                })
+            {
+                return Ok(false);
+            }
+        }
         if let Some(mark) = effect.require_target_mark {
             let Some(host) = host else {
                 return Ok(false);
