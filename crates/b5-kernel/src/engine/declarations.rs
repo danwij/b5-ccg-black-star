@@ -2656,6 +2656,11 @@ impl Engine {
             return self.finish_fleet_resolution_support(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("continuity-card")
+            && pending.resume.get("kind").and_then(Value::as_str) == Some("culture-blank")
+        {
+            return self.answer_culture_blank(actor, option_ids, pending);
+        }
+        if flow == Some("continuity-card")
             && pending.resume.get("kind").and_then(Value::as_str) == Some("mistaken-target")
         {
             return self.finish_mistaken_identity(actor, option_ids.first().map_or("", String::as_str), pending);

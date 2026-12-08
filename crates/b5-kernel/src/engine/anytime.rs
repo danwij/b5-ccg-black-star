@@ -4,11 +4,12 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction},
+    helpers::{controlled, faction, literal},
 };
 use crate::model::js::number_to_string;
-use crate::model::{CardInstance, CardType, ContinuityCardPolicy, Status, ZoneName};
-use serde_json::Value;
+use crate::model::{CardInstance, CardType, ContinuityCardPolicy, Pending, PendingChoice, Status, ZoneName};
+use serde_json::{Map, Value, json};
+use std::collections::BTreeSet;
 
 impl Engine {
     /// The continuations that make both lists empty.
@@ -32,7 +33,7 @@ impl Engine {
         }
         let source = self.instance(id)?;
         if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Culture) {
-            return Err(EngineError::Unsupported("discardPowerRestriction: Death of Culture"));
+            return self.prompt_culture_blank(actor, id);
         }
         let enhancement = self.behavior(source)?.and_then(|b| b.enhancement.clone())
             .ok_or(EngineError::Invariant("discardPowerRestriction: a listed source without enhancement"))?;
@@ -50,8 +51,68 @@ impl Engine {
         let summary = format!("{} applies {} influence to discard {name}.", self.name(actor), number_to_string(cost));
         self.log("public", &summary, None)?;
         if self.pending_flow() == Some("find-focus-agenda") {
-            return Err(EngineError::Unsupported("discardPowerRestriction: promptFindFocusSelection"));
+            let pending = self.state.pending.take()
+                .ok_or(EngineError::Invariant("discardPowerRestriction: the agenda search"))?;
+            return self.prompt_find_focus_selection(&pending.chooser_seat, pending.question_source_id.as_deref());
         }
+        Ok(())
+    }
+
+    fn prompt_culture_blank(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let (mut options, mut entries) = (Vec::new(), Map::new());
+        for card in self.hand(actor)? {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        self.state.continuity_anytime_resume = Some(Pending { pending: self.state.pending.clone() });
+        let data = literal(json!({"entries": entries}))?;
+        self.continuity_prompt_with(actor, id, "culture-blank", options, data, true)?;
+        if let Some(pending) = self.state.pending.as_mut() {
+            pending.min = 15;
+            pending.max = 15;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.finishContinuityCard, culture-blank
+    pub(super) fn answer_culture_blank(
+        &mut self,
+        actor: &str,
+        ids: &[String],
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default();
+        let Some(source) = self.state.instances.get(source_id).filter(|source| {
+            resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+                && resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
+        }) else {
+            return Err(EngineError::Rejected("That effect entry expired.".to_owned()));
+        };
+        let entries = resume.get("entries");
+        if source.enhanced_faction_seat.as_deref() != Some(actor)
+            || !self.in_play(source)
+            || self.host_text_blanked(source)?
+            || ids.iter().collect::<BTreeSet<_>>().len() != 15
+            || ids.iter().any(|id| {
+                self.state.instances.get(id).is_none_or(|card| {
+                    self.zone_seat(card) != actor
+                        || card.zone != ZoneName::Hand
+                        || entries.and_then(|entries| entries.get(id)).and_then(Value::as_i64)
+                            != Some(card.entry_generation)
+                })
+            })
+        {
+            return Err(EngineError::Rejected("Discard fifteen current hand cards.".to_owned()));
+        }
+        self.with_discard_batch(|engine| {
+            for id in ids {
+                engine.remove_instance(id, ZoneName::Discard)?;
+            }
+            Ok(())
+        })?;
+        self.instance_mut(source_id)?.suppressed = true;
+        self.state.pending = self.state.continuity_anytime_resume.take().and_then(|resume| resume.pending);
         Ok(())
     }
 

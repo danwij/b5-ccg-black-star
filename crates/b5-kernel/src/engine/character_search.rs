@@ -203,7 +203,7 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.openFindFocus, with Engine.promptFindFocusSelection
+    // ts: Engine.openFindFocus
     pub(super) fn open_find_focus(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
         if !self.find_focus_legal(actor)? {
             return rejected("Find Focus prerequisites changed.");
@@ -214,6 +214,11 @@ impl Engine {
             .id
             .clone();
         self.rotate_for_cost(&ambassador, actor)?;
+        self.prompt_find_focus_selection(actor, Some(source_id))
+    }
+
+    // ts: Engine.promptFindFocusSelection
+    pub(super) fn prompt_find_focus_selection(&mut self, actor: &str, source_id: Option<&str>) -> EngineResult<()> {
         let (mut options, mut entries) = (Vec::new(), Vec::new());
         for id in self.deck(actor) {
             let card = self.instance(&id)?;

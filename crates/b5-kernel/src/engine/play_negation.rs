@@ -673,7 +673,10 @@ impl Engine {
         let source = offer.source_id.as_str();
         match offer.kind {
             "premonition" => self.negate_with_premonition(actor, source),
-            "observers" => Err(EngineError::Unsupported("continuityObserverPay")),
+            "observers" => {
+                let order = self.turn_order();
+                self.continuity_observer_pay(source, &order, 0)
+            }
             "rumors" => {
                 self.reveal_negation_source(actor, source)?;
                 let name = self.def(self.instance(source)?)?.name.clone();
@@ -843,6 +846,78 @@ impl Engine {
             self.settle_negated_play()
         } else {
             self.prompt_card_play_negation()
+        }
+    }
+
+    /// What the declaring player still owes for the play, which an Observers payment may not touch.
+    fn observer_reserve(&self, frame: &CardPlayWindow, seat: &str) -> EngineResult<f64> {
+        if frame.actor != seat || frame.costs_paid == Some(true) {
+            return Ok(0.0);
+        }
+        Ok(frame.influence as f64 + self.declared_rotation_cost(frame)?)
+    }
+
+    // ts: Engine.continuityObserverPay
+    fn continuity_observer_pay(&mut self, source_id: &str, order: &[String], index: usize) -> EngineResult<()> {
+        let Some(frame) = self.state.card_play_window.clone() else {
+            return rejected("That aftermath window ended.");
+        };
+        for (n, seat) in order.iter().enumerate().skip(index) {
+            let reserve = self.observer_reserve(&frame, seat)?;
+            if self.payment_spendable(faction(&self.state, seat)?)? < 5.0 + reserve {
+                continue;
+            }
+            let options = vec![
+                json!({"id": "decline", "label": "Do not override Observers"}),
+                json!({"id": "pay", "label": "Apply 5 influence to ignore Observers for this aftermath"}),
+            ];
+            let data = literal(json!({"order": order, "index": n}))?;
+            return self.continuity_prompt_with(seat, source_id, "observer-pay", options, data, false);
+        }
+        self.commit_declared_costs()?;
+        self.settle_negated_play()
+    }
+
+    // ts: Engine.finishContinuityCard, observer-pay
+    pub(super) fn answer_observer_pay(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default();
+        let generation = self.state.instances.get(source_id).map(|source| source.entry_generation);
+        if generation.is_none()
+            || resume.get("generation").and_then(Value::as_i64) != generation
+            || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return rejected("That effect entry expired.");
+        }
+        let order: Vec<String> = literal(resume.get("order").cloned().unwrap_or_default())?;
+        let index = resume.get("index").and_then(Value::as_u64).and_then(|index| usize::try_from(index).ok())
+            .ok_or(EngineError::Invariant("observer-pay: an index"))?;
+        let Some(frame) = self.state.card_play_window.clone()
+            .filter(|_| order.get(index).is_some_and(|seat| seat == actor))
+        else {
+            return rejected("That aftermath payment changed.");
+        };
+        match option {
+            "pay" => {
+                let amount = 5.0 + self.observer_reserve(&frame, actor)?;
+                if self.payment_spendable(faction(&self.state, actor)?)? < amount {
+                    return rejected("The aftermath and override costs are unaffordable.");
+                }
+                if let Some(error) = self.pay_influence(actor, 5.0)? {
+                    return Err(EngineError::Rejected(error));
+                }
+                if let (Some(frame), Some(generation)) = (self.state.card_play_window.as_mut(), generation) {
+                    frame.used_names.push(format!("observers|{source_id}|{generation}"));
+                }
+                self.prompt_card_play_negation()
+            }
+            "decline" => self.continuity_observer_pay(source_id, &order, index + 1),
+            _ => rejected("Choose payment or decline."),
         }
     }
 
