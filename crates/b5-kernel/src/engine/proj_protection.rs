@@ -14,10 +14,11 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-/// The `attackResistanceSources` candidate kind the readout reads. The fleet and character kinds
-/// have no reader here yet, so they are not represented.
+/// The `attackResistanceSources` candidate kind. The readout reads the conditional one; the
+/// character kind has no reader here yet, so it is not represented.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ResistanceSourceKind {
+    Fleet,
     Conditional,
 }
 
@@ -118,6 +119,10 @@ impl Engine {
             )?;
             let aura = effect.as_deref().and_then(|behavior| controlled_aura(behavior));
             let matched = match kind {
+                ResistanceSourceKind::Fleet => effect
+                    .as_ref()
+                    .and_then(|e| e.fleet.as_ref())
+                    .is_some_and(|f| f.co_participant_fleet_resistance.is_some()),
                 ResistanceSourceKind::Conditional => {
                     effect
                         .as_ref()

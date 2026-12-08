@@ -2563,6 +2563,8 @@ impl Run<'_> {
                 let definition = self.definition_argument(definition)?;
                 Self::read_helper_probe(&self.engine()?, function, &[card, ability, definition])?
             }
+            ("stats.attackResistanceSources", [state, catalog, kind]) if is_state(state) && is_catalog(catalog) =>
+                Self::read_helper_probe(&self.engine()?, "stats.attackResistanceSources", std::slice::from_ref(kind))?,
             ("stats.shadowWarThreshold", [state, catalog]) if is_state(state) && is_catalog(catalog) =>
                 Self::read_helper_probe(&self.engine()?, "stats.shadowWarThreshold", &[])?,
             ("stats.factionMarkCount", [state, faction, mark, catalog]) if is_state(state) && is_catalog(catalog) =>

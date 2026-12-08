@@ -1351,9 +1351,7 @@ fn rotation_legal(
         Some("effect") => RotationPurpose::Effect,
         Some("attack") => return engine.can_rotate_to_attack(card, conflict.map(|conflict| conflict.id.as_str()), actor),
         Some(role) => {
-            let conflict = conflict.ok_or_else(|| {
-                EngineError::Unrepresentable("canRotateCard: a participation without a conflict".to_owned())
-            })?;
+            let conflict = conflict.ok_or(EngineError::Unsupported("canRotateCard: a participation without a conflict"))?;
             let role = super::helpers::literal(Value::from(role))?;
             return engine.can_rotate_to_join(card, conflict, role, actor);
         }
@@ -3850,7 +3848,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, move |copy| {
                 let card = copy.instance(&id)?;
                 if observed.as_ref().is_some_and(|seen| seen.entry_generation != card.entry_generation) {
-                    return Err(EngineError::Unrepresentable("rotateCard: a stale card reference".to_owned()));
+                    return Err(EngineError::Unsupported("rotateCard: a stale card reference"));
                 }
                 let actor = actor.unwrap_or(&card.controller_seat).to_owned();
                 let allowed = |engine: &Engine, card: &CardInstance| rotation_legal(engine, card, &actor, purpose, conflict.as_deref());
@@ -3950,6 +3948,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.set_deck_order(seat, order))
         }
         "stats.shadowWarThreshold" => json(engine.reader().shadow_war_threshold()?),
+        // The list of a read scope; TypeScript scans every instance outside one.
+        "stats.attackResistanceSources" => {
+            use super::proj_protection::ResistanceSourceKind;
+            let kind = match arguments.text(0)? {
+                "fleet" => ResistanceSourceKind::Fleet,
+                "conditional" => ResistanceSourceKind::Conditional,
+                _ => return Err(arguments.error(0, "expected fleet or conditional")),
+            };
+            json(engine.attack_resistance_sources(kind)?)
+        }
         "stats.implantsPsiProtected" => {
             if args.len() != 1 {
                 return Err(arguments.error(args.len(), "expected a fleet card"));
@@ -7070,7 +7078,7 @@ impl Engine {
             sources.push(source);
         }
         if sources.iter().any(|source| crate::model::js::locale_compare(&source.id, &source.id).is_none()) {
-            return Err(EngineError::Unrepresentable("the sort order of a non-ASCII instance ID".to_owned()));
+            return Err(EngineError::Unsupported("incomeVetoSources: non-ASCII source ordering"));
         }
         sources.sort_by(|left, right| {
             let left_order = turn_order

@@ -804,7 +804,7 @@ impl Engine {
                 && !conflict.resolution_opposition_offers.iter().flatten().any(|offer| offer == &key)
             {
                 if crate::model::js::locale_compare(&source.id, &source.id).is_none() {
-                    return Err(EngineError::Unrepresentable(format!("the sort order of instance {}", source.id)));
+                    return Err(EngineError::Unsupported("promptResolutionCharacterOpposition: non-ASCII source ordering"));
                 }
                 sources.push((source, key));
             }
