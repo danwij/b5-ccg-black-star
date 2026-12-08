@@ -26,7 +26,10 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 82] = [
+const SUPPORTED_KEYS: [&str; 85] = [
+    "minTargetIntrigue",
+    "maxTargetHighestAbility",
+    "payTargetPrintedCost",
     "cancelWarOrCardConflict",
     "readyCharacterSelection",
     "supportStrengthAbility",
@@ -114,7 +117,9 @@ const SUPPORTED_KEYS: [&str; 82] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 66] = [
+const SUPPORTED_OPS: [&str; 68] = [
+    "clearSevereDamage",
+    "sponsorTargetFromDiscardToSupport",
     "returnTopFleetToHand",
     "clearSuppressionUntilEot",
     "grantSpecialAttack",

@@ -6313,6 +6313,7 @@ impl Engine {
             "offerDiscardedConflict" => self.offer_discarded_conflict(source_id),
             "returnTopFleetToHand" => self.return_top_fleet_to_hand(actor, op),
             "clearSuppressionUntilEot" => self.clear_suppression_until_eot(actor, source_id, targets),
+            "sponsorTargetFromDiscardToSupport" => self.sponsor_target_from_discard_to_support(actor, targets),
             other => {
                 if self.apply_simple_reward_op(actor, source_id, other, op, targets)?
                     || self.apply_combat_reward_op(actor, source_id, op, targets)?

@@ -35,7 +35,11 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 74] = [
+const COMMAND_KEYS: [&str; 78] = [
+    "minTargetIntrigue",
+    "maxTargetHighestAbility",
+    "requireOtherControllerRaceRestrictedGroup",
+    "payTargetPrintedCost",
     "cancelWarOrCardConflict",
     "readyCharacterSelection",
     "supportStrengthAbility",
@@ -113,7 +117,10 @@ const COMMAND_KEYS: [&str; 74] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 64] = [
+const COMMAND_OPS: [&str; 67] = [
+    "takeControl",
+    "clearSevereDamage",
+    "sponsorTargetFromDiscardToSupport",
     "returnTopFleetToHand",
     "clearSuppressionUntilEot",
     "grantSpecialAttack",
@@ -1470,6 +1477,12 @@ fields
                     {
                         continue;
                     }
+                    // Agent may target neutralized characters: printed plus delta intrigue
+                    if let Some(minimum) = ability.min_target_intrigue
+                        && self.reader().base_ability(target, &*self.def(target)?, AbilityName::Intrigue)? < minimum.0
+                    {
+                        continue;
+                    }
                     if flag(ability.require_teep)
                         && self.def(target)?.printed_abilities.psi.unwrap_or(0) <= 0
                     {
@@ -1478,6 +1491,11 @@ fields
                     if let Some(race) = ability.target_printed_race.as_deref()
                         && !race.is_empty()
                         && !self.loyal_to(target, Some(race))?
+                    {
+                        continue;
+                    }
+                    if let Some(maximum) = ability.max_target_highest_ability
+                        && self.greatest_pre_damage_over(&self.state, target)? > maximum.0
                     {
                         continue;
                     }
@@ -1492,7 +1510,18 @@ fields
                 }
             }
             ActivatedBehaviorTarget::Group => {
-                candidates = self.targets_for(actor, "group")?;
+                let actor_race = faction(&self.state, actor)?.race.clone();
+                for target in self.targets_for(actor, "group")? {
+                    if flag(ability.require_other_controller_race_restricted_group) {
+                        let definition = self.def(target)?;
+                        if target.controller_seat == actor || !definition.race_restricted
+                            || definition.printed_race.as_deref() != Some(actor_race.as_str())
+                        {
+                            continue;
+                        }
+                    }
+                    candidates.push(target);
+                }
             }
             ActivatedBehaviorTarget::Conflict => {
                 for conflict in &self.state.conflicts {
@@ -3453,14 +3482,21 @@ fields
                 return Err(EngineError::Rejected(error));
             }
         }
-        // ts: Engine.finishActivate, payTargetPrintedCost without the banked discount
-        if super::activation_options::government_opposition(activated)
-            || super::activation_options::forced_evolution_neutralize(activated)
+        // ts: Engine.finishActivate, payTargetPrintedCost
+        if flag(activated.pay_target_printed_cost)
+            && let Some(target) = target_id
         {
-            let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
-            let printed = self.def(self.instance(target)?)?.printed_cost
-                .ok_or_else(|| EngineError::Rejected("That target has no printed cost.".to_owned()))?;
-            if let Some(error) = self.pay_influence(actor, printed.max(0) as f64)? {
+            let printed = match self.state.instances.get(target) {
+                Some(card) => self.def(card)?.printed_cost,
+                None => None,
+            }
+            .ok_or_else(|| EngineError::Rejected("That target has no printed cost.".to_owned()))?;
+            let discount = if flag(activated.pay_target_printed_cost_without_discount) {
+                0
+            } else {
+                faction(&self.state, actor)?.banked_sponsorship_discount.unwrap_or(0)
+            };
+            if let Some(error) = self.pay_influence(actor, (printed - discount).max(0) as f64)? {
                 return rejected(&error);
             }
         }

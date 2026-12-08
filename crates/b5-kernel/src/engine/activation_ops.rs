@@ -75,6 +75,27 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.applyOps, the sponsorTargetFromDiscardToSupport op
+    pub(crate) fn sponsor_target_from_discard_to_support(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
+        let location = targets.first().and_then(|id| self.state.instances.get(id))
+            .filter(|card| card.zone == ZoneName::Discard
+                && self.def(card).is_ok_and(|definition| definition.primary_type == CardType::Location))
+            .map(|card| card.id.clone())
+            .ok_or_else(|| EngineError::Rejected("Choose a location in a discard pile.".to_owned()))?;
+        if !self.identity_allows(&*self.def(self.instance(&location)?)?, None)? {
+            return Err(EngineError::Rejected("That location identity cannot enter play.".to_owned()));
+        }
+        self.enter_play_sponsored(&location, ZoneName::Support, actor, actor, None)?;
+        let card = self.instance_mut(&location)?;
+        card.suppressed = false;
+        card.captured_from_seat = None;
+        card.capture_method = None;
+        card.suppression_cleared_until_eot = false;
+        let name = self.def(self.instance(&location)?)?.name.clone();
+        let summary = format!("{} sponsors {} from discard.", self.name(actor), name);
+        self.log("public", &summary, None)
+    }
+
     // ts: Engine.applyOps, the clearSuppressionUntilEot op
     pub(crate) fn clear_suppression_until_eot(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let location = targets.first().and_then(|id| self.state.instances.get(id))
