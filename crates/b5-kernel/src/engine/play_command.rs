@@ -310,6 +310,67 @@ impl Engine {
         Ok(())
     }
 
+    /// The fleets an event's `selectOwnFleetsUpTo` may choose.
+    fn null_field_fleet_legal(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(card)
+            && self.def(card)?.primary_type == CardType::Fleet
+            && !self.event_host_protected(actor, Some(&card.id), Some("fleet"), None)?)
+    }
+
+    // ts: Engine.finishPlay, the selectOwnFleetsUpTo prompt
+    fn prompt_null_field_fleets(&mut self, actor: &str, card_id: &str, up_to: i64) -> EngineResult<()> {
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.null_field_fleet_legal(actor, card)? {
+                options.push(json!({ "id": card.id, "label": self.def(card)?.name }));
+                entries.insert(card.id.clone(), json!(card.entry_generation));
+            }
+        }
+        let generation = self.instance(card_id)?.entry_generation;
+        let max = up_to.min(i64::try_from(options.len()).map_err(|_| EngineError::Invariant("a fleet count"))?);
+        let choice = self.choice(literal(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose up to four fleets to protect.",
+            "publicPrompt": format!("{} is choosing protected fleets.", self.name(actor)),
+            "options": options, "min": 0, "max": max,
+        }))?, literal(json!({
+            "flow": "null-field-fleets", "sourceId": card_id, "generation": generation, "entries": entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the null-field-fleets flow
+    pub(super) fn answer_null_field_fleets(
+        &mut self, actor: &str, pending: &crate::model::PendingChoice, choices: &[String],
+    ) -> EngineResult<()> {
+        let source = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let entries = pending.resume.get("entries");
+        let current = self.state.instances.get(&source)
+            .is_some_and(|card| pending.resume.get("generation").and_then(Value::as_i64) == Some(card.entry_generation));
+        let mut selected = Vec::new();
+        let mut legal = current && choices.len() <= 4;
+        for id in choices {
+            let quoted = entries.and_then(|entries| entries.get(id)).and_then(Value::as_i64);
+            let fits = match (self.state.instances.get(id), quoted) {
+                (Some(card), Some(generation)) => card.entry_generation == generation
+                    && card.controller_seat == actor
+                    && self.null_field_fleet_legal(actor, card)?,
+                _ => false,
+            };
+            legal = legal && fits;
+            if let Some(generation) = quoted {
+                selected.push(IdGeneration { id: id.clone(), generation });
+            }
+        }
+        if !legal {
+            return rejected("Choose current controlled fleets.");
+        }
+        self.instance_mut(&source)?.event_treatment_targets = Some(selected);
+        self.finish_play(actor, &source, None)
+    }
+
     pub(super) fn answer_schism(&mut self, actor: &str, pending: &crate::model::PendingChoice, choices: &[String]) -> EngineResult<()> {
         let source = pending.resume.get("sourceId").and_then(Value::as_str)
             .ok_or(EngineError::Invariant("Schism choice: source"))?;
@@ -1211,8 +1272,23 @@ impl Engine {
                 return rejected("Choose a legal conflict for this event.");
             }
         }
-        guard(set(event.require_war_or_shadow_military), "finishPlay: a war or shadow conflict effect")?;
-        guard(event.select_own_fleets_up_to.is_some(), "finishPlay: fleet selection")?;
+        if set(event.require_war_or_shadow_military) {
+            let mut legal = false;
+            for conflict in &self.state.conflicts {
+                if Some(conflict.id.as_str()) == target_id && super::events::eyes_conflict_legal(conflict)? {
+                    legal = true;
+                }
+            }
+            if !legal {
+                return rejected("Choose a war or Shadow-required Military conflict.");
+            }
+        }
+        if let Some(up_to) = event.select_own_fleets_up_to
+            && self.instance(card_id)?.event_treatment_targets.is_none()
+        {
+            self.prompt_null_field_fleets(actor, card_id, whole(up_to.0, "selectOwnFleetsUpTo")?)?;
+            return Ok(None);
+        }
         guard(set(event.after_attack_participation), "afterAttackChoices")?;
         if let Some(kind) = event.combat_history
             && self.prompt_combat_history(actor, card_id, kind, target_id)?

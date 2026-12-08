@@ -2413,6 +2413,9 @@ impl Engine {
         if flow == Some("conflict-declaration-tension") {
             return self.finish_verdict_tension(actor, option_ids.first().map_or("", String::as_str), pending);
         }
+        if flow == Some("null-field-fleets") {
+            return self.answer_null_field_fleets(actor, pending, option_ids);
+        }
         if flow == Some("condition-choice") && pending.resume.get("kind").and_then(Value::as_str) == Some("schism") {
             return self.answer_schism(actor, pending, option_ids);
         }
