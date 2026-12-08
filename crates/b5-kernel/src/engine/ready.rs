@@ -1162,7 +1162,7 @@ impl Engine {
     }
 
     // ts: Engine.reactionMindwalkerTarget
-    fn reaction_mindwalker_target(&self, teep: &CardInstance, target: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn reaction_mindwalker_target(&self, teep: &CardInstance, target: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(target)?;
         let Some(cost) = definition.printed_cost else {
             return Ok(false);

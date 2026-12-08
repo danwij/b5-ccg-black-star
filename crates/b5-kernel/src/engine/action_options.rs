@@ -1072,6 +1072,35 @@ impl Engine {
     }
 
     // ts: Engine.reactionRotators
+    // ts: Engine.reactionMindwalkerActions
+    pub(crate) fn reaction_mindwalker_actions(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        let rotators = self.reaction_rotators(actor, None)?;
+        for provider in self.continuity_sources(ContinuityCardPolicy::Mindwalkers, false)? {
+            for id in &rotators {
+                let teep = self.instance(id)?;
+                if !self.is_teep(teep)? || self.action_banned(teep, "mindwalkers")?
+                    || !self.effect_source_applies(provider, teep, Some(actor), &[])?
+                {
+                    continue;
+                }
+                let mut any = false;
+                for card in self.state.instances.values() {
+                    if self.reaction_mindwalker_target(teep, card)? {
+                        any = true;
+                        break;
+                    }
+                }
+                if any {
+                    self.character_action_offer(collected, teep, json!({
+                        "id": format!("reaction-action:mindwalkers:{}:{}:{}:{}", provider.id, provider.entry_generation, teep.id, teep.entry_generation),
+                        "label": format!("Rotate {} to use Mindwalkers", self.def(teep)?.name),
+                    }), NativeCharacterActionKind::Effect, None)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn reaction_rotators(&self, actor: &str, mark: Option<&str>) -> EngineResult<Vec<String>> {
         let mut out = Vec::new();
         for card in self.character_action_sources(actor, None)? {
@@ -1103,6 +1132,7 @@ impl Engine {
         if mercenary {
             return Ok(());
         }
+        self.reaction_mindwalker_actions(actor, collected)?;
         let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
         for card in self.state.instances.values() {
             if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Unity)
@@ -1241,7 +1271,6 @@ impl Engine {
         // martialLawActions, shadowwatchActions and the reactionActions continuity sources
         for (kind, name) in [
             (ContinuityCardPolicy::Misdirection, "misdirection"),
-            (ContinuityCardPolicy::Mindwalkers, "mindwalkers"),
         ] {
             if self.any_continuity_source(&[kind])? {
                 return Err(EngineError::unsupported_named("continuity actions", name));

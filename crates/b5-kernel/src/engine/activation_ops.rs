@@ -1504,6 +1504,77 @@ impl Engine {
         self.log("public", &format!("{} is at war with {} (forced).", self.name(from), self.name(to)), None)
     }
 
+    // ts: Engine.beginMindwalkers
+    fn begin_mindwalkers(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let mut probe = super::action_options::Collected::default();
+        self.reaction_mindwalker_actions(actor, &mut probe)?;
+        if !probe.options.iter().any(|o| o.get("id").and_then(Value::as_str) == Some(option)) {
+            return rejected("That Mindwalkers action changed.");
+        }
+        let parts: Vec<&str> = option.split(':').collect();
+        let (Some(provider_id), Some(teep_id)) = (parts.get(2), parts.get(4)) else {
+            return rejected("That Mindwalkers action changed.");
+        };
+        let teep = self.instance(teep_id)?;
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in self.state.instances.values() {
+            if self.reaction_mindwalker_target(teep, card)? {
+                options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+                entries.insert(card.id.clone(), json!(card.entry_generation));
+            }
+        }
+        let mut data = Map::new();
+        data.insert("teepId".to_owned(), json!(teep.id));
+        data.insert("teepGeneration".to_owned(), json!(teep.entry_generation));
+        data.insert("entries".to_owned(), Value::Object(entries));
+        let provider_id = (*provider_id).to_owned();
+        self.continuity_prompt_with(actor, &provider_id, "react-mindwalkers", options, data)
+    }
+
+    // ts: Engine.reactionChoice, react-mindwalkers
+    fn answer_mindwalkers(&mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        let source_id = self.continuity_answer_source(pending)?;
+        let resume = &pending.resume;
+        let changed = || EngineError::Rejected("That Mindwalkers target changed.".to_owned());
+        let teep_id = resume.get("teepId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let teep = self.state.instances.get(&teep_id)
+            .filter(|teep| resume.get("teepGeneration").and_then(Value::as_i64) == Some(teep.entry_generation))
+            .ok_or_else(changed)?;
+        let target = self.state.instances.get(option)
+            .filter(|target| resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64)
+                == Some(target.entry_generation))
+            .ok_or_else(changed)?;
+        let source = self.instance(&source_id)?;
+        if !self.reaction_rotators(actor, None)?.contains(&teep_id) || !self.is_teep(teep)?
+            || self.action_banned(teep, "mindwalkers")? || !self.reaction_mindwalker_target(teep, target)?
+            || !self.in_play(source) || self.host_text_blanked(source)?
+            || !self.effect_source_applies(source, teep, Some(actor), &[])?
+        {
+            return Err(changed());
+        }
+        let (target_id, target_generation) = (target.id.clone(), target.entry_generation);
+        let source_generation = source.entry_generation;
+        self.rotate_for_cost(&teep_id, actor)?;
+        let action_id = self.begin_card_action(&teep_id, "mindwalkers")?;
+        let boost_id = format!("mindwalkers-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let generation = self.instance(&teep_id)?.entry_generation;
+        let boost: crate::model::CardActionRecordBoost = literal(json!({
+            "id": boost_id, "generation": generation,
+            "spec": {"kind": "ability", "ability": "psi", "amount": 0, "whileRotated": true, "blankText": true,
+                "mindwalkers": true, "permissionSourceId": source_id, "permissionSourceGeneration": source_generation},
+            "targets": [{"id": target_id, "generation": target_generation}],
+        }))?;
+        self.instance_mut(&teep_id)?.sustained_ability = Some(Box::new(boost.clone()));
+        if let Some(record) = self.state.source_actions.iter_mut().flatten().find(|record| record.id == action_id) {
+            record.boost = Some(boost);
+        }
+        self.state.pending = None;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     // ts: Engine.reactionPresidentTargets
     fn reaction_president_targets(&self, president: &CardInstance) -> EngineResult<Vec<String>> {
         let identity = &self.def(president)?.identity_key;
@@ -1909,7 +1980,7 @@ impl Engine {
             return self.open_discard_retrieve_responses();
         }
         if option.starts_with("reaction-action:mindwalkers:") {
-            return unsupported("beginReactionAction: mindwalkers");
+            return self.begin_mindwalkers(actor, option);
         }
         let mut probe = super::action_options::Collected::default();
         self.reaction_actions(actor, false, &mut probe)?;
@@ -2395,6 +2466,9 @@ impl Engine {
         }
         if kind == "react-prediction" {
             return self.answer_prediction(actor, option, pending);
+        }
+        if kind == "react-mindwalkers" {
+            return self.answer_mindwalkers(actor, option, pending);
         }
         if kind == "react-president" {
             return self.answer_react_president(actor, option, pending);
