@@ -609,6 +609,9 @@ impl Engine {
             collected.options.extend(self.delenn_entry_promotion_options(actor)?);
         }
         if !mercenary {
+            collected.options.extend(self.loyalty_bid_options(actor)?);
+        }
+        if !mercenary {
             collected.options.extend(self.weakness_actions(actor)?);
             collected.options.extend(self.late_conflict_machine_actions(actor)?);
         }
@@ -1000,16 +1003,49 @@ impl Engine {
             }),
             "unstuckReplacementActions",
         )?;
-        // loyaltyBidOptions
-        guard(
-            self.state
-                .loyalty_contests
-                .iter()
-                .flatten()
-                .any(|contest| !contest.settled.unwrap_or(false) && contest.due_turn == turn),
-            "loyaltyBidOptions",
-        )?;
         Ok(())
+    }
+
+    // ts: Engine.loyaltyBidOptions
+    pub(crate) fn loyalty_bid_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let seat = faction(&self.state, actor)?;
+        let turn = self.state.turn;
+        let mut options = Vec::new();
+        for contest in self.state.loyalty_contests.iter().flatten() {
+            if contest.settled.unwrap_or(false) || contest.due_turn != turn || contest.bids.get(actor).is_some() {
+                continue;
+            }
+            for entry in contest.entries.iter().filter(|entry| entry.seat == actor) {
+                let Some(card) = self.state.instances.get(&entry.id) else { continue };
+                let definition = self.def(card)?;
+                if card.zone != ZoneName::Support
+                    || card.entry_generation != entry.generation
+                    || card.controller_seat != actor
+                    || card.rotated
+                    || card.neutralized
+                    || card.neutralized_at_turn == Some(turn)
+                    || definition.printed_cost.is_none()
+                    || definition.undefined_influence_cost == Some(true)
+                {
+                    continue;
+                }
+                let spendable = self.payment_development_spendable(seat, &self.final_payment_hooks(), None)?;
+                let mut affordable = false;
+                for sponsor in self.legal_sponsors(seat, Some("promote"))? {
+                    if self.promotion_cost(seat, card, Some(&sponsor.id))? <= spendable {
+                        affordable = true;
+                        break;
+                    }
+                }
+                if affordable {
+                    options.push(json!({
+                        "id": format!("loyalty-bid:{}:{}:{}", contest.id, card.id, card.entry_generation),
+                        "label": format!("Apply influence to promote {} for Conflicting Loyalties", definition.name),
+                    }));
+                }
+            }
+        }
+        Ok(options)
     }
 
     // ts: Engine.martialLawActions

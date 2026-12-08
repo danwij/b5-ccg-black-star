@@ -109,6 +109,25 @@ impl Engine {
         self.begin_sponsor(actor, &card_id, None)
     }
 
+    // ts: Engine.bidLoyalty
+    fn bid_loyalty(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if !self.loyalty_bid_options(actor)?.iter().any(|choice| choice.get("id").and_then(Value::as_str) == Some(option)) {
+            return Err(EngineError::Rejected("That Conflicting Loyalties promotion is unavailable.".to_owned()));
+        }
+        let mut parts = option.split(':').skip(1);
+        let contest_id = parts.next().unwrap_or_default().to_owned();
+        let card_id = parts.next().unwrap_or_default().to_owned();
+        let turn = self.state.turn;
+        let card = self.instance_mut(&card_id)?;
+        card.loyalty_pending_bid = Some(Box::new(crate::model::CardInstanceLoyaltyPendingBid {
+            contest_id,
+            generation: card.entry_generation,
+            actor: actor.to_owned(),
+            turn,
+        }));
+        self.begin_promote(actor, &card_id)
+    }
+
     // ts: Engine.resolveAction
     /// The performer records decide whose credit the action gets.
     pub(crate) fn resolve_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
@@ -156,6 +175,9 @@ impl Engine {
         actor: &str,
         option: &str,
     ) -> EngineResult<()> {
+        if self.state.substep != "mercenary" && option.starts_with("loyalty-bid:") {
+            return self.bid_loyalty(actor, option);
+        }
         if self.state.substep != "mercenary" && option.starts_with("weakness-aid:") {
             return self.use_weakness(actor, option);
         }

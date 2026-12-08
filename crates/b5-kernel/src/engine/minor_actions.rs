@@ -519,22 +519,39 @@ impl Engine {
             "consumeVorlonDreamPayment",
         )?;
         let cost = self.promotion_action_cost(actor, card, Some(sponsor_id))?;
-        guard(
-            self.has_loyalty_bid(card),
-            "finishPromote: a loyalty bid",
-        )?;
         self.pay_sponsor_action_event(actor, instance_id)?;
         let hooks = self.final_payment_hooks();
         let seat = faction(&self.state, actor)?;
         let applied_before = seat.applied_influence;
         let temporary_before = seat.temporary_influence;
-        if cost.fract() != 0.0
-            || cost < 0.0
-            || cost > self.payment_development_spendable(seat, &hooks, None)?
+        let spendable = self.payment_development_spendable(seat, &hooks, None)?;
+        let loyalty_bid = self.loyalty_bid_for(self.instance(instance_id)?).map(str::to_owned);
+        let payment = match &loyalty_bid {
+            Some(contest_id) => {
+                // Array.from({length}) clamps a negative length to none.
+                let count = (spendable - cost + 1.0).floor().max(0.0) as usize;
+                let options: Vec<Value> = (0..count).map(|index| {
+                    let amount = js::number_to_string(cost + index as f64);
+                    json!({"id": amount, "label": format!("Apply {amount} influence")})
+                }).collect();
+                let sponsor_generation = self.state.instances.get(sponsor_id).map(|sponsor| sponsor.entry_generation);
+                let cost_value = serde_json::to_value(crate::model::JsNumber(cost))
+                    .map_err(|error| EngineError::Unrepresentable(format!("loyalty bid cost: {error}")))?;
+                let parts = vec![json!(contest_id), json!(sponsor_id), json!(sponsor_generation), cost_value];
+                self.continuity_rule_decision(actor, instance_id, "loyalty-amount", parts, options, true)?
+                    .and_then(|answer| answer.parse::<f64>().ok())
+                    .unwrap_or(f64::NAN)
+            }
+            None => cost,
+        };
+        if payment.fract() != 0.0
+            || !payment.is_finite()
+            || payment < cost
+            || payment > spendable
         {
             return rejected("Apply at least the ordinary promotion amount.");
         }
-        if let Some(error) = self.pay_development_influence(actor, cost)? {
+        if let Some(error) = self.pay_development_influence(actor, payment)? {
             return rejected(error);
         }
         // ts: Engine.consumeNextSponsorDiscount
@@ -588,13 +605,31 @@ impl Engine {
             self.begin_card_action(sponsor_id, "promote")?;
         }
         let from_generation = self.instance(instance_id)?.entry_generation;
-        self.move_zone(instance_id, ZoneName::InnerCircle)?;
+        if let Some(contest_id) = &loyalty_bid {
+            let card = self.instance(instance_id)?;
+            if !self.actual_promotion_restriction(card, false)? || self.actual_promotion_permission(card)? {
+                self.move_zone(instance_id, ZoneName::InnerCircle)?;
+            }
+            let contest = self.state.loyalty_contests.iter_mut().flatten()
+                .find(|contest| contest.id == *contest_id)
+                .ok_or(EngineError::Invariant("a loyalty contest"))?;
+            contest.bids.insert(actor.to_owned(), safe_integer(payment, "a loyalty bid")?)?;
+            self.instance_mut(instance_id)?.loyalty_pending_bid = None;
+        } else {
+            self.move_zone(instance_id, ZoneName::InnerCircle)?;
+        }
         self.instance_mut(instance_id)?.alternate_price = None;
-        let summary = format!(
-            "{} promotes {}.",
-            self.name(actor),
-            self.def(self.instance(instance_id)?)?.name
-        );
+        let card = self.instance(instance_id)?;
+        let summary = if loyalty_bid.is_some() && card.zone != ZoneName::InnerCircle {
+            format!(
+                "{} applies {} influence for Conflicting Loyalties; {} remains a supporting character.",
+                self.name(actor),
+                js::number_to_string(payment),
+                self.def(card)?.name
+            )
+        } else {
+            format!("{} promotes {}.", self.name(actor), self.def(card)?.name)
+        };
         self.log("public", &summary, None)?;
         if mode.is_some() && self.instance(instance_id)?.sponsor_action_event_id.is_some() {
             let seat = faction(&self.state, actor)?;
