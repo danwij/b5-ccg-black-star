@@ -1569,16 +1569,11 @@ impl Engine {
                 }
                 if special.is_none() {
                     if policy.force_majeure == Some(true)
-                        && state.conflicts.iter().any(|conflict| {
-                            conflict.war
-                                && conflict.won == Some(true)
-                                && conflict.initiator_seat == id
-                                && conflict.initiated_turn == Some(state.turn)
-                        })
+                        && let Some(source) = source
+                        && self.force_majeure_victory(id, source)?
                     {
-                        return unsupported("forceMajeureVictory");
-                    }
-                    if policy.foment_discord == Some(true)
+                        special = Some("major-force-majeure");
+                    } else if policy.foment_discord == Some(true)
                         && seat.unrest == 1
                         && self.power_of(seat)? >= 15.0
                         && active
@@ -1890,5 +1885,43 @@ fn set_method(winners: &mut Vec<OngoingVictoryCheckpoint>, seat_id: &str, method
     match winners.iter_mut().find(|w| w.seat_id == seat_id) {
         Some(existing) => existing.method = method.to_owned(),
         None => winners.push(winner(seat_id, method)),
+    }
+}
+
+impl Engine {
+    // ts: Engine.forceMajeureVictory
+    /// Twice the other players' fleet military and 20 more, after a war won this turn that the
+    /// Force Majeure source recorded.
+    pub(crate) fn force_majeure_victory(&self, seat: &str, source: &CardInstance) -> EngineResult<bool> {
+        let total = |actor: &str| -> EngineResult<f64> {
+            let mut sum = 0.0;
+            for card in controlled(&self.state.instances, actor) {
+                if self.in_play(card) && self.def(card)?.primary_type == CardType::Fleet {
+                    sum += self.reader().current_ability(card, &*self.def(card)?, AbilityName::Military)?;
+                }
+            }
+            Ok(sum)
+        };
+        let own = total(seat)?;
+        let mut others = 0.0;
+        for faction in active_factions(&self.state) {
+            if faction.seat_id != seat {
+                others += total(&faction.seat_id)?;
+            }
+        }
+        Ok(own >= 2.0 * others
+            && own >= others + 20.0
+            && self.state.conflicts.iter().any(|conflict| {
+                conflict.war
+                    && conflict.won == Some(true)
+                    && conflict.initiator_seat == seat
+                    && conflict.initiated_turn == Some(self.state.turn)
+                    && source
+                        .effect_counters
+                        .as_ref()
+                        .and_then(|counters| counters.get(&format!("force:{}", conflict.id)))
+                        .copied()
+                        == Some(source.entry_generation)
+            }))
     }
 }
