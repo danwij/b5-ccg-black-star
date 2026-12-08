@@ -5,7 +5,7 @@ use super::{
     Engine,
     attack_choices::rejected,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, literal},
+    helpers::{controlled, faction, literal, safe_integer},
     response_window::AboutToAttack,
     stat_reads::led_fleet_ids,
 };
@@ -220,7 +220,10 @@ impl Engine {
                 if self.def(fleet)?.primary_type != CardType::Fleet {
                     return rejected("Choose a current fleet.");
                 }
-                let most = js::min(3.0, self.response_damage_available(fleet, false)?) as i64;
+                let most = safe_integer(
+                    js::min(3.0, self.response_damage_available(fleet, false)?).floor(),
+                    "Getaway damage",
+                )?;
                 let options = (0..=most)
                     .map(|n| json!({"id": n.to_string(), "label": format!("Remove {n} damage")}))
                     .collect();

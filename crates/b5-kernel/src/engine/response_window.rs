@@ -519,16 +519,18 @@ impl Engine {
                     && contingency.damage_response.is_none() && contingency.trigger == trigger),
             };
         }
-        match contingency.continuity_policy {
+        if matches!(
+            contingency.continuity_policy,
             Some(
                 ContinuityCardPolicy::MeddleUnknown
                 | ContinuityCardPolicy::UnderProtection
                 | ContinuityCardPolicy::Overwhelmed
                 | ContinuityCardPolicy::Mistaken
                 | ContinuityCardPolicy::NoReturn
-                | ContinuityCardPolicy::Shady,
-            ) => return Ok(false),
-            _ => {}
+                | ContinuityCardPolicy::Shady
+            )
+        ) {
+            return Ok(false);
         }
         if contingency.response_policy.is_some() {
             return self.response_contingency_eligible(card, false);
