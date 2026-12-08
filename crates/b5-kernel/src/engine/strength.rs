@@ -176,16 +176,35 @@ impl Engine {
             self.active_participant_policies().iter().any(|policy| policy.kind == ParticipationPolicyKind::FullAbility),
             "conflictStrength: a full-ability participant policy",
         )?;
-        for card in self.state.instances.values() {
-            if !self.in_play(card) {
-                continue;
-            }
-            guard(
-                self.ongoing_kind(card)? == Some(OngoingCardPolicy::Manifest),
-                "ongoingManifestSupport",
-            )?;
-        }
         Ok(())
+    }
+
+    // ts: Engine.ongoingManifestSupport
+    fn ongoing_manifest_support(&self, conflict: &ConflictState) -> EngineResult<f64> {
+        if self.state.phase != PhaseName::Resolution {
+            return Ok(0.0);
+        }
+        let location = conflict.target_location_id.as_deref().is_some_and(|id| !id.is_empty())
+            || match conflict
+                .target_card_id
+                .as_deref()
+                .filter(|id| !id.is_empty())
+                .and_then(|id| self.state.instances.get(id))
+            {
+                Some(card) => self.def(card)?.primary_type == CardType::Location,
+                None => false,
+            };
+        if !location {
+            return Ok(0.0);
+        }
+        let count = self
+            .ongoing_sources(OngoingCardPolicy::Manifest)?
+            .iter()
+            .filter(|source| {
+                source.controller_seat == conflict.initiator_seat && source.zone == ZoneName::Agenda
+            })
+            .count();
+        Ok(10.0 * count as f64)
     }
 
     /// The suppress-support and suppress-opposition effects that take a commitment's
@@ -665,6 +684,7 @@ impl Engine {
                 support += amount;
             }
         }
+        support += self.ongoing_manifest_support(conflict)?;
         if text_active && rule.is_some_and(|rule| rule.continuity_policy == Some(ContinuityCardPolicy::DestroyBabylon)) {
             opposition += 5.0 * self.effective_babylon_influence()?.0;
         }
@@ -1158,6 +1178,10 @@ impl Engine {
         let mut sides = Vec::new();
         if rule.is_some_and(|rule| rule.ranked_resolution.is_some()) {
             sides.extend(active_factions(&self.state).map(|seat| (seat.seat_id.clone(), 0.0)));
+        }
+        let manifest = self.ongoing_manifest_support(conflict)?;
+        if manifest != 0.0 {
+            add(&mut sides, &conflict.initiator_seat, manifest);
         }
         for (effect, amount) in self.active_strength_adjustments(conflict)? {
             if effect.role == SupportOrOppose::Support
