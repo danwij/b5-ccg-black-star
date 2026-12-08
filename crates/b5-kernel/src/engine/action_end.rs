@@ -199,12 +199,21 @@ impl Engine {
                 }
             }
         }
-        guard(
-            !self
-                .continuity_sources(ContinuityCardPolicy::Shadowwatch, false)?
-                .is_empty(),
-            "beginResolution: Shadow watch",
-        )?;
+        let shadowwatch_turn = self.state.turn as f64;
+        let sources: Vec<String> = self.continuity_sources(ContinuityCardPolicy::Shadowwatch, false)?
+            .into_iter().map(|source| source.id.clone()).collect();
+        // Each pass reads the state the earlier discards left, as TypeScript does.
+        for id in sources {
+            let supported = self.instance(&id)?.shadowwatch_support.iter().flatten().any(|grant| {
+                grant.turn.0 == shadowwatch_turn
+                    && self.state.instances.get(&grant.id)
+                        .is_some_and(|card| card.entry_generation as f64 == grant.generation.0)
+                    && super::helpers::action_active(&self.state, Some(&grant.action_id))
+            });
+            if !supported {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            }
+        }
         for card in self.state.instances.values() {
             guard(
                 self.in_play(card)
