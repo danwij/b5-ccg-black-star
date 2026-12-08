@@ -220,8 +220,7 @@ fn ability_value(ability: &ActivatedBehavior) -> EngineResult<Value> {
         .map_err(|error| EngineError::Unrepresentable(format!("an activated ability: {error}")))
 }
 
-/// The condition-card activations other than the quest; Kemmer's location prompt stops by name
-/// in applyConditionAction until it is ported.
+/// The condition-card activations other than the quest.
 pub(super) fn condition_activation(ability: &ActivatedBehavior) -> bool {
     super::sponsor_costs::js_name(&ability.condition_action).is_some_and(|kind| kind != "quest")
 }

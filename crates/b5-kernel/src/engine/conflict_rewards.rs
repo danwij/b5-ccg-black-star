@@ -5773,6 +5773,49 @@ impl Engine {
                 }
                 Ok(())
             }
+            "conditionConflict" if op.get("kind").and_then(Value::as_str) == Some("virus") => {
+                if self.current_resolving()?.is_none() {
+                    return Ok(());
+                }
+                let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+                self.with_discard_batch(|engine| {
+                    for id in &ids {
+                        let Some(card) = engine.state.instances.get(id) else {
+                            continue;
+                        };
+                        if engine.in_play(card)
+                            && engine.def(card)?.primary_type == CardType::Character
+                            && engine.is_teep(card)?
+                        {
+                            engine.mark_neutralized(id)?;
+                        }
+                    }
+                    Ok(())
+                })
+            }
+            "conditionConflict" if op.get("kind").and_then(Value::as_str) == Some("force-back") => {
+                let Some(conflict) = self.current_resolving()? else {
+                    return Ok(());
+                };
+                let Some(elder) = conflict.elder_target else {
+                    return Ok(());
+                };
+                let seats: std::collections::BTreeSet<&str> = self
+                    .resolution_participant_entries(conflict)
+                    .into_iter()
+                    .filter(|entry| entry.role == CommitmentRole::Support)
+                    .map(|entry| entry.seat_id.as_str())
+                    .collect();
+                let count = seats.len();
+                let kind = if elder == crate::model::ShadowOrVorlon::Shadow { "loseShadowInfluence" } else { "loseVorlonInfluence" };
+                let op = literal(json!({"op": kind, "amount": count}))?;
+                self.apply_ops(actor, source_id, &[op], &[])?;
+                if self.state.shadow_influence < 20 && self.state.vorlon_influence < 20 {
+                    self.state.shadow_war = false;
+                    self.state.force_back_dormant = Some(true);
+                }
+                Ok(())
+            }
             "conditionConflict" if op.get("kind").and_then(Value::as_str) == Some("out-sky") => {
                 let Some(conflict) = self.current_resolving()? else {
                     return Ok(());
@@ -8033,7 +8076,7 @@ impl Engine {
         self.lose_rating_from(seat, amount, floor, None)
     }
 
-    // ts: Engine.applyConditionAction, without Kemmer
+    // ts: Engine.applyConditionAction
     fn apply_condition_action(
         &mut self,
         actor: &str,
@@ -8097,8 +8140,90 @@ impl Engine {
                 let owner = self.instance(target)?.owner_seat.clone();
                 self.return_ranked_character(&owner, target, source_id)
             }
-            _ => Err(EngineError::Unsupported("applyConditionAction: another kind")),
+            "kemmer" => {
+                let mut options = Vec::new();
+                let mut entries = serde_json::Map::new();
+                for location in controlled(&self.state.instances, actor) {
+                    if self.in_play(location)
+                        && self.def(location)?.primary_type == CardType::Location
+                        && self.loyal_to(location, Some("Human"))?
+                        && !location.rotated
+                        && !location.neutralized
+                    {
+                        options.push(json!({"id": location.id, "label": self.def(location)?.name}));
+                        entries.insert(location.id.clone(), json!(location.entry_generation));
+                    }
+                }
+                let mut resume = json!({"flow": "kemmer-location"});
+                if let Some(conflict) = targets.first() {
+                    resume["conflictId"] = json!(conflict);
+                }
+                resume["sourceId"] = json!(source_id);
+                if let Some(action) = &self.context.current_source_action_id {
+                    resume["actionId"] = json!(action);
+                }
+                resume["entries"] = Value::Object(entries);
+                let choice = self.choice(
+                    json!({
+                        "questionSourceId": source_id, "chooserSeat": actor, "kind": "target",
+                        "optional": false, "visibility": "public",
+                        "prompt": "Choose a Human location that may oppose with Military.",
+                        "publicPrompt": format!("{} is designating a location.", self.name(actor)),
+                        "options": options, "min": 1, "max": 1,
+                    }),
+                    literal(resume)?,
+                )?;
+                self.prompt(choice);
+                Ok(())
+            }
+            // ts: any other kind (the quest) does nothing here.
+            _ => Ok(()),
         }
+    }
+
+    // ts: Engine.resolveOptionNative, the kemmer-location answer
+    pub(crate) fn answer_kemmer_location(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| match resume.get(key) {
+            Some(Value::String(text)) => text.clone(),
+            // ts: `String(r[key])`
+            Some(other) => other.to_string(),
+            None => "undefined".to_owned(),
+        };
+        let changed = || EngineError::Rejected("That location entry changed.".to_owned());
+        let target = self.state.instances.get(option).ok_or_else(changed)?;
+        let entry = resume.get("entries").and_then(|e| e.get(&target.id)).and_then(Value::as_i64);
+        let conflict = self
+            .state
+            .conflicts
+            .iter()
+            .find(|c| Some(c.id.as_str()) == resume.get("conflictId").and_then(Value::as_str));
+        let (Some(conflict), true) = (conflict, entry == Some(target.entry_generation)) else {
+            return Err(changed());
+        };
+        if !self.in_play(target)
+            || target.controller_seat != actor
+            || !self.loyal_to(target, Some("Human"))?
+            || self.def(target)?.primary_type != CardType::Location
+            || conflict.status != ConflictStateStatus::Initiated
+        {
+            return Err(changed());
+        }
+        let admission = crate::model::KemmerAdmissions {
+            source_id: text("sourceId"),
+            target_id: target.id.clone(),
+            generation: target.entry_generation,
+            conflict_id: conflict.id.clone(),
+            turn: self.state.turn,
+            action_id: text("actionId"),
+        };
+        self.state.kemmer_admissions.get_or_insert_default().push(admission);
+        Ok(())
     }
 
     // ts: Engine.ensureOutsideCard

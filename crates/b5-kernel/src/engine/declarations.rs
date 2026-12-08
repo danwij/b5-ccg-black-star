@@ -2180,6 +2180,7 @@ impl Engine {
                     | "mandatory-fleet-opposition"
                     | "influence-loss-response"
                     | "condition-choice"
+                    | "kemmer-location"
                     | "attachment-action"
                     | "united-fleet"
                     | "participation-ability"
@@ -2460,6 +2461,9 @@ impl Engine {
         }
         if flow == Some("conflict-declaration-tension") {
             return self.finish_verdict_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("kemmer-location") {
+            return self.answer_kemmer_location(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("null-field-fleets") {
             return self.answer_null_field_fleets(actor, pending, option_ids);
