@@ -4,7 +4,6 @@
 //! record and what follows. Event mechanisms that are not translated are refused by name; a guard
 //! may refuse more than TypeScript would act on, never less.
 
-use super::error::guard_named;
 use crate::model::EntryPolicyEventKind;
 use super::helpers::action_active;
 use super::{
@@ -2137,6 +2136,37 @@ impl Engine {
         result
     }
 
+    // ts: Engine.enhancementMoveHosts
+    pub(crate) fn enhancement_move_hosts(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<String>> {
+        if self.late_conflict_locked_president(source)? {
+            return Ok(Vec::new());
+        }
+        let Some(old) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(Vec::new());
+        };
+        if !self.in_play(source) || !self.in_play(old) || old.controller_seat != actor
+            || !self.is_effective_enhancement(source)?
+        {
+            return Ok(Vec::new());
+        }
+        let mut moved = source.clone();
+        moved.controller_seat = actor.to_owned();
+        let mut hosts = Vec::new();
+        for host in controlled(&self.state.instances, actor) {
+            if host.id == old.id || (host.zone == ZoneName::Agenda && host.face_down)
+                || self.behavior(host)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref().is_some_and(|enhancement| enhancement.global == Some(true))
+                })
+            {
+                continue;
+            }
+            if self.enhancement_attachment_legal(&moved, host)? {
+                hosts.push(host.id.clone());
+            }
+        }
+        Ok(hosts)
+    }
+
     /// The checks of `finishPlay` on a chosen influence amount.
     fn chosen_influence_checks(
         &self,
@@ -2148,27 +2178,6 @@ impl Engine {
         rotation_cost_id: Option<&str>,
     ) -> EngineResult<()> {
         let mode = wire(mode)?;
-        guard_named(
-(!matches!(
-                mode.as_str(),
-                "first-one"
-                    | "confusion"
-                    | "retributive"
-                    | "fireball"
-                    | "military-strength"
-                    | "next-turn-investment"
-                    | "aid-shadow"
-                    | "aid-vorlon"
-                    | "over-brink"
-                    | "hire-raiders"
-                    | "restore-services"
-                    | "draw-return"
-                    | "return-half"
-                    | "reveal-agendas"
-                    | "per-player-inspection"
-            )).then_some(mode.as_str()),
-"finishPlay: a chosen influence",
-        )?;
         if mode == "fireball" && amount > self.techno_mage_count(actor)? {
             return rejected("The payment exceeds your Techno-mage count.");
         }
@@ -3069,7 +3078,9 @@ impl Engine {
         if set(event.ambassador_attack_rebuke) && self.rebuke_attacks(actor, Some(&target.id))?.is_empty() {
             return Ok(false);
         }
-        guard(set(event.move_attached_enhancement), "enhancementMoveHosts")?;
+        if set(event.move_attached_enhancement) && self.enhancement_move_hosts(actor, target)?.is_empty() {
+            return Ok(false);
+        }
         if let Some(mark) = event.target_faction_mark
             && self.faction_mark_total(faction(&self.state, seat)?, mark)? < 1.0
         {
