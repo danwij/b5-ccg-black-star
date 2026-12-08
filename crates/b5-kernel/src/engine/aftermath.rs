@@ -1119,6 +1119,22 @@ impl Engine {
         Ok(races.into_iter().collect())
     }
 
+    // ts: Engine.politicsSideOptions (the ids; each label is its id)
+    pub(crate) fn politics_side_options(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let own = self.political_race(faction(&self.state, actor)?);
+        let mut options = Vec::new();
+        for endpoint in self.civic_endpoints() {
+            if endpoint != own
+                && self.politics_endpoint_tension(actor, &endpoint)? <= 2
+                && !self.politics_endpoint_war(actor, &endpoint)?
+                && active_factions(&self.state).any(|f| self.political_race(f) == endpoint && self.at_war(&f.seat_id))
+            {
+                options.push(endpoint);
+            }
+        }
+        Ok(options)
+    }
+
     /// The requirements `aftermathLegal` reads before it asks whether the card can be played.
     fn aftermath_conditions(
         &self,
@@ -1127,10 +1143,9 @@ impl Engine {
         conflict: &ConflictState,
     ) -> EngineResult<bool> {
         let policy = behavior.continuity_policy;
-        guard(
-            policy == Some(ContinuityCardPolicy::TakingSides),
-            "politicsSideOptions",
-        )?;
+        if policy == Some(ContinuityCardPolicy::TakingSides) && self.politics_side_options(seat_id)?.is_empty() {
+            return Ok(false);
+        }
         if policy == Some(ContinuityCardPolicy::Culture) && !self.continuity_culture_eligible(conflict)? {
             return Ok(false);
         }

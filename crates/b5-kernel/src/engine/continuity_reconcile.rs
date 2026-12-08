@@ -380,7 +380,7 @@ impl Engine {
     }
 
     // ts: Engine.politicsEndpointTension
-    fn politics_endpoint_tension(&self, seat_id: &str, endpoint: &str) -> EngineResult<i64> {
+    pub(super) fn politics_endpoint_tension(&self, seat_id: &str, endpoint: &str) -> EngineResult<i64> {
         let from = self.political_race(faction(&self.state, seat_id)?);
         let key = super::sponsor_costs::tension_key(&from, endpoint);
         Ok(self.state.tensions.get(&key).copied().unwrap_or(2))
