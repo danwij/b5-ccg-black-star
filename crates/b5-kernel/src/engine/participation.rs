@@ -257,11 +257,14 @@ impl Engine {
             let Some(behavior) = self.behavior(card)? else {
                 continue;
             };
+            // These continuity kinds act outside participation and strength.
             let enhancement = behavior.enhancement.as_ref().is_some_and(|e| {
                 e.host_participation.is_some()
-                    || e.half_psi_opposition_for_character_target.is_some()
-                    || e.continuity_policy
-                        .is_some_and(|p| p != ContinuityCardPolicy::IsaPresident)
+                    || e.continuity_policy.is_some_and(|p| !matches!(p, ContinuityCardPolicy::IsaPresident
+                        | ContinuityCardPolicy::Incarnate | ContinuityCardPolicy::MasterPlan
+                        | ContinuityCardPolicy::Government | ContinuityCardPolicy::Implants
+                        | ContinuityCardPolicy::FastTransport | ContinuityCardPolicy::Unsung
+                        | ContinuityCardPolicy::Pak))
             });
             guard_named(enhancement.then_some(behavior.id.as_str()), "participation: an enhancement mechanism")?;
             guard_named(
@@ -1914,6 +1917,12 @@ impl Engine {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        if self.bodyguard_half_psi(card, conflict, role == SupportOrOppose::Oppose)?
+            && available(AbilityName::Psi)?
+            && (requested == Some(AbilityName::Psi) || !available(fallback)?)
+        {
+            return Ok(Chosen { source: AbilityName::Psi, counts_as: fallback, half: true });
+        }
         let psi_opposition = !blanked
             && character.is_some_and(|c| truthy(c.opposing_military_with_psi));
         if role == SupportOrOppose::Oppose
@@ -2222,6 +2231,9 @@ impl Engine {
                 Vec::new()
             });
         }
+        if self.bodyguard_half_psi(card, conflict, role == SupportOrOppose::Oppose)? {
+            return self.bodyguard_options(card, conflict, role);
+        }
         if !truthy(conflict.declaration_blanked_at_reveal)
             && self
                 .conflict_behavior_for(conflict, card)?
@@ -2272,6 +2284,39 @@ impl Engine {
                     half: false,
                 });
             }
+        }
+        let mut allowed: Vec<Chosen> = Vec::new();
+        for option in options {
+            if self.ability_use_allowed(card, option.source, role, conflict, option.counts_as)?
+                && !allowed.contains(&option)
+            {
+                allowed.push(option);
+            }
+        }
+        Ok(allowed)
+    }
+
+    /// The Psi bodyguard branch of `ordinaryContextualParticipationOptions`: the conflict's own
+    /// abilities, its conversions, and half Psi counted as the conflict's type.
+    fn bodyguard_options(&self, card: &CardInstance, conflict: &ConflictState, role: SupportOrOppose) -> EngineResult<Vec<Chosen>> {
+        let fallback = ability_named(&conflict.r#type);
+        let mut sources: Vec<AbilityName> = fallback.into_iter().collect();
+        sources.extend(conflict.alternate_participation_abilities.iter().copied());
+        sources.extend(self.opposition_abilities(conflict)?);
+        let mut options = Vec::new();
+        for source in sources {
+            if self.participation_ability_value(card, conflict, role, source)? > 0.0 {
+                let half = conflict.half_alternate_opposition_abilities.iter().flatten().any(|a| *a == source);
+                options.push(Chosen { source, counts_as: source, half });
+            }
+        }
+        if let Some(fallback) = fallback {
+            for source in self.conversion_sources(card, fallback)? {
+                if self.participation_ability_value(card, conflict, role, source)? > 0.0 {
+                    options.push(Chosen { source, counts_as: fallback, half: false });
+                }
+            }
+            options.push(Chosen { source: AbilityName::Psi, counts_as: fallback, half: true });
         }
         let mut allowed: Vec<Chosen> = Vec::new();
         for option in options {
