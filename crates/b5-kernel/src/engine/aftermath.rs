@@ -1673,12 +1673,52 @@ impl Engine {
         self.play_aftermath(actor, &card, &conflict)
     }
 
+    // ts: Engine.combatSearchAdvanceAftermath
+    fn combat_search_advance_aftermath(&mut self) -> EngineResult<bool> {
+        let Some(search) = self.state.combat_search_valen.as_mut() else {
+            return Ok(false);
+        };
+        if search.stage == crate::model::WaitingOrPlaying::Playing {
+            self.state.combat_search_valen = None;
+            return Ok(false);
+        }
+        let (actor, card_id, generation) = (search.actor.clone(), search.card_id.clone(), search.generation);
+        let live = self.state.instances.get(&card_id).is_some_and(|card| {
+            card.entry_generation == generation && card.zone == ZoneName::Hand
+        });
+        if !live {
+            return Err(EngineError::Rejected("The searched Vorlon entry changed.".to_owned()));
+        }
+        search.stage = crate::model::WaitingOrPlaying::Playing;
+        let frame = crate::model::FreeCharacterEntries {
+            combat_search_valen: Some(true),
+            after_conflict_id: None,
+            card_id: card_id.clone(),
+            pending: None,
+            active_seat: self.state.active_seat.clone(),
+            response_queue: self.state.response_queue.clone(),
+            response_index: self.state.response_index,
+            revealed_this_trigger: self.state.revealed_this_trigger.clone(),
+            trigger_serial: self.state.trigger_serial,
+            acolyte_uses: self.state.acolyte_uses.clone(),
+        };
+        self.state.free_character_entries.get_or_insert_with(Vec::new).push(frame);
+        self.state.pending = None;
+        self.state.acolyte_uses = None;
+        self.state.resume_stack.push(crate::model::PremonitionReplaysResumeStack {
+            r#type: crate::model::PremonitionReplaysResumeStackType::AfterFreeEntry,
+            actor: actor.clone(),
+            substantive: false,
+        });
+        self.finish_sponsor(&actor, &card_id, "faction", &actor)?;
+        Ok(true)
+    }
+
     // ts: Engine.advanceAftermathRound
     pub(crate) fn advance_aftermath_round(&mut self) -> EngineResult<()> {
-        guard(
-            self.state.combat_search_valen.is_some(),
-            "combatSearchAdvanceAftermath",
-        )?;
+        if self.combat_search_advance_aftermath()? {
+            return Ok(());
+        }
         guard(
             self.state
                 .omen_inevitable

@@ -1859,6 +1859,10 @@ impl Engine {
                 self.play_loyalty_contest(actor, source_id)?;
                 continue;
             }
+            if let EffectOp::Object74(search) = op {
+                self.combat_search_apply(actor, source_id, search.kind)?;
+                continue;
+            }
             if op.op() == "foreignCharacterAction" {
                 self.begin_puppeteer_action(actor, source_id, targets.first())?;
                 continue;

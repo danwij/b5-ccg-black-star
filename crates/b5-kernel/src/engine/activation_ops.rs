@@ -1048,7 +1048,7 @@ impl Engine {
     }
 
     // ts: Engine.incomingEntryAffordable, with no ordinary reservation
-    fn incoming_entry_affordable(&self, actor: &str, card: &CardInstance, amount: f64) -> EngineResult<bool> {
+    pub(super) fn incoming_entry_affordable(&self, actor: &str, card: &CardInstance, amount: f64) -> EngineResult<bool> {
         let mut seat = faction(&self.state, actor)?.clone();
         seat.reaction_budget_quote = None;
         let ordinary = self.payment_spendable(&seat)?;

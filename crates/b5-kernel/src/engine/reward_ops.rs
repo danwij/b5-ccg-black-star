@@ -1483,3 +1483,172 @@ impl Engine {
         }))
     }
 }
+
+impl Engine {
+    // ts: Engine.combatSearchFirstOneOptions
+    /// Each option as its ID, generation, kind and label.
+    fn combat_search_first_one_options(
+        &self,
+        actor: &str,
+        source_id: &str,
+    ) -> EngineResult<Vec<(String, i64, crate::model::CardInstanceCombatSearchPlanAllocationsKind, String)>> {
+        use crate::model::CardInstanceCombatSearchPlanAllocationsKind as Kind;
+        let mut out = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated {
+                continue;
+            }
+            let Some(card) = conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id)) else {
+                continue;
+            };
+            let printed = self.content.definition(&card.definition_id);
+            let required = self.definition_played_mark(printed, MarkName::Shadow)?
+                || self.definition_played_mark(printed, MarkName::Vorlon)?;
+            let name = self.def(card)?.name.clone();
+            if matches!(name.as_str(), "Shadow Cloud" | "Vorlon Planet Killer") {
+                out.push((conflict.id.clone(), card.entry_generation, Kind::Conflict7, format!("7 opposition to {name}")));
+            }
+            if required {
+                out.push((conflict.id.clone(), card.entry_generation, Kind::Conflict3, format!("3 opposition to {name}")));
+            }
+        }
+        let source_name = self.def(self.instance(source_id)?)?.name.clone();
+        for fleet in self.state.instances.values() {
+            if !self.in_play(fleet) {
+                continue;
+            }
+            let definition = self.def(fleet)?;
+            if definition.primary_type != CardType::Fleet
+                || !self.reader().effective_loyalties(fleet, &definition)?.iter()
+                    .any(|race| matches!(race.as_deref(), Some("Shadow" | "Vorlon")))
+                || self.event_host_protected(actor, Some(&fleet.id), Some("fleet"), Some(&source_name))?
+            {
+                continue;
+            }
+            out.push((fleet.id.clone(), fleet.entry_generation, Kind::Fleet, format!("1 damage to {}", definition.name)));
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.combatSearchApply
+    pub(super) fn combat_search_apply(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: crate::model::CombatSearchPolicy,
+    ) -> EngineResult<()> {
+        use crate::model::CardInstanceCombatSearchPlanAllocationsKind as Kind;
+        if kind == crate::model::CombatSearchPolicy::FirstOne {
+            let source = self.instance(source_id)?;
+            let seat = faction(&self.state, actor)?;
+            // ts: Engine.combatSearchFirstOneReady
+            let ready = self.state.shadow_war
+                && self.faction_mark_total(seat, MarkName::Shadow)? == 0.0
+                && self.faction_mark_total(seat, MarkName::Vorlon)? == 0.0;
+            let plan = match source.combat_search_plan.as_deref() {
+                Some(plan) if plan.generation == source.entry_generation && ready => plan.clone(),
+                _ => return rejected("The allocation changed."),
+            };
+            let options = self.combat_search_first_one_options(actor, source_id)?;
+            for row in plan.allocations.unwrap_or_default() {
+                if !options.iter().any(|(id, generation, kind, _)| {
+                    *id == row.id && *kind == row.kind && *generation as f64 == row.generation.0
+                }) {
+                    return rejected("An allocation target changed.");
+                }
+                let op: EffectOp = if row.kind == Kind::Fleet {
+                    literal(json!({"op": "dealDamage", "amount": row.amount, "attack": false}))?
+                } else {
+                    let per = if row.kind == Kind::Conflict7 { 7.0 } else { 3.0 };
+                    literal(json!({"op": "conflictStrength", "role": "oppose", "amount": row.amount.0 * per}))?
+                };
+                self.apply_ops(actor, source_id, &[op], std::slice::from_ref(&row.id))?;
+            }
+            return Ok(());
+        }
+        if kind != crate::model::CombatSearchPolicy::Valen {
+            return rejected("That combat/search operation requires its native trigger.");
+        }
+        const NO_RANGER: &str = "Valen requires your non-ambassador Ranger One to have supported Babylon 4.";
+        let Some(conflict) = self.current_resolving()? else {
+            return rejected(NO_RANGER);
+        };
+        let ranger = self.combat_search_ranger(actor, conflict)?.map(|card| card.id.clone());
+        let (Some(ranger), true) = (ranger, self.conflict_is_babylon4(conflict)?) else {
+            return rejected(NO_RANGER);
+        };
+        let conflict_id = conflict.id.clone();
+        // ts: Engine.markConflictIrreversible
+        if self.context.aftermath_play_context_id.is_none()
+            && let Some(context) = self.context.conflict_reward_context_id.clone()
+        {
+            self.mark_conflict_irreversible(&context, "Valen removes Ranger One and searches a private deck.");
+        }
+        let loss = (self.state.shadow_influence as f64 / 3.0).ceil();
+        let ops: [EffectOp; 2] = [
+            literal(json!({"op": "loseShadowInfluence", "amount": loss}))?,
+            literal(json!({"op": "removeFromGame"}))?,
+        ];
+        self.apply_ops(actor, source_id, &ops, std::slice::from_ref(&ranger))?;
+        self.with_discard_batch(|engine| {
+            let ids: Vec<String> = engine.state.instances.keys().cloned().collect();
+            for id in ids {
+                let Some(fleet) = engine.state.instances.get(&id) else { continue };
+                if engine.in_play(fleet)
+                    && engine.def(fleet)?.primary_type == CardType::Fleet
+                    && engine.loyal_to(fleet, Some("Shadow"))?
+                {
+                    engine.remove_instance(&id, ZoneName::Discard)?;
+                }
+            }
+            Ok(())
+        })?;
+        for (from, to) in [("Human", "Minbari"), ("Minbari", "Human")] {
+            let key = super::sponsor_costs::tension_key(from, to);
+            let before = self.state.tensions.get(&key).copied()
+                .unwrap_or_else(|| super::fresh_state::initial_tension(from, to));
+            self.set_tension(&key, (before - 1) as f64, Some(actor))?;
+            let after = self.state.tensions.get(&key).copied().unwrap_or(before);
+            self.record_tension_change(&key, (after - before) as f64)?;
+        }
+        let seat = faction(&self.state, actor)?;
+        let fee = self.agenda_round_fee(actor)? + self.unrest_play_surcharge(actor)?;
+        let mut eligible = Vec::new();
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character || !self.loyal_to(card, Some("Vorlon"))? {
+                continue;
+            }
+            let mut in_hand = card.clone();
+            in_hand.zone = ZoneName::Hand;
+            if !self.can_sponsor(seat, &in_hand, false, true)? {
+                continue;
+            }
+            let amount = fee + self.shadow_card_surcharge(seat, &definition)? + self.sponsor_text_application(&definition)?;
+            if self.incoming_entry_affordable(actor, card, amount)? {
+                eligible.push((id.clone(), definition.name.clone()));
+            }
+        }
+        if eligible.is_empty() {
+            return self.finish_search(actor, &[]);
+        }
+        let options = eligible.iter().map(|(id, name)| json!({"id": id, "label": name})).collect();
+        let parts = vec![json!(conflict_id), json!(self.state.turn)];
+        let selected = self.continuity_rule_decision(actor, source_id, "combat-valen-search", parts, options, true)?;
+        let Some((card_id, _)) = eligible.into_iter().find(|(id, _)| selected.as_deref() == Some(id.as_str())) else {
+            return rejected("Choose a Vorlon character meeting all free-entry requirements.");
+        };
+        self.finish_search(actor, &[card_id.as_str()])?;
+        let generation = self.instance(&card_id)?.entry_generation;
+        self.state.combat_search_valen = Some(crate::model::CombatSearchValen {
+            actor: actor.to_owned(),
+            source_id: source_id.to_owned(),
+            conflict_id,
+            card_id,
+            generation,
+            stage: crate::model::WaitingOrPlaying::Waiting,
+        });
+        Ok(())
+    }
+}
