@@ -5783,6 +5783,21 @@ impl Engine {
                     "sourceInstanceId": source_id,
                 }))
             }
+            "immediateConflictDeclaration" => self.begin_immediate_declaration(actor, source_id, false, None),
+            "loseInfluenceExceptActor" => {
+                let amount = amount()?;
+                let seats: Vec<String> = active_factions(&self.state)
+                    .filter(|seat| seat.seat_id != actor)
+                    .map(|seat| seat.seat_id.clone())
+                    .collect();
+                for seat in seats {
+                    let actual = self.lose_rating(&seat, amount, 3.0)?;
+                    if actual > 0 {
+                        self.record_benefit(json!({"kind": "loseInfluence", "seatId": seat, "amount": actual}))?;
+                    }
+                }
+                Ok(())
+            }
             "adjustAllTensions" => {
                 let toward = op.get("towardRace").and_then(Value::as_str).filter(|race| !race.is_empty());
                 self.adjust_all_tensions(actor, toward, amount()?)

@@ -165,7 +165,7 @@ impl Engine {
     }
 
     // ts: Engine.beginImmediateDeclaration
-    fn begin_immediate_declaration(
+    pub(crate) fn begin_immediate_declaration(
         &mut self,
         actor: &str,
         event_id: &str,
