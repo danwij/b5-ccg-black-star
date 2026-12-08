@@ -1209,16 +1209,6 @@ impl Engine {
             if !self.modifier_target_legal(actor, kind, conflict)? {
                 return rejected("Choose a legal conflict for this event.");
             }
-            guard(
-                !matches!(kind, crate::model::ConflictModifierKind::Strange
-                    | crate::model::ConflictModifierKind::Accommodations
-                    | crate::model::ConflictModifierKind::Right
-                    | crate::model::ConflictModifierKind::Momentum
-                    | crate::model::ConflictModifierKind::Demons
-                    | crate::model::ConflictModifierKind::Duel
-                    | crate::model::ConflictModifierKind::Change),
-                "addConflictModifier",
-            )?;
         }
         guard(set(event.require_war_or_shadow_military), "finishPlay: a war or shadow conflict effect")?;
         guard(event.select_own_fleets_up_to.is_some(), "finishPlay: fleet selection")?;

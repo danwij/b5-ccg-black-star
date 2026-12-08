@@ -3955,7 +3955,9 @@ impl Engine {
                     Some("demons") => ConflictModifierKind::Demons,
                     Some("duel") => ConflictModifierKind::Duel,
                     Some("change") => ConflictModifierKind::Change,
-                    _ => return Err(EngineError::Unsupported("addConflictModifier")),
+                    Some("allow") => ConflictModifierKind::Allow,
+                    Some("cost") => ConflictModifierKind::Cost,
+                    _ => return Err(EngineError::Invariant("a conflict modifier of an unknown kind")),
                 };
                 let target = targets.first().map_or("", String::as_str);
                 self.add_native_conflict_modifier(actor, source_id, target, modifier)
