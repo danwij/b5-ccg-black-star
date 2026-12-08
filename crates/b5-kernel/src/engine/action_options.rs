@@ -690,6 +690,29 @@ impl Engine {
         Ok(sources)
     }
 
+    // ts: Engine.sortieLegal
+    pub(crate) fn sortie_legal(&self, actor: &str, policy: &crate::model::ConflictEntryPolicies) -> EngineResult<bool> {
+        let Some(card) = policy.target_id.as_deref().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(false);
+        };
+        if policy.canceled.unwrap_or(false)
+            || policy.turn != self.state.turn
+            || Some(card.entry_generation) != policy.target_generation
+            || card.controller_seat != actor
+            || self.action_banned(card, "sortie")?
+            || card.rotated
+            || card.neutralized
+            || card.neutralized_at_turn == Some(self.state.turn)
+        {
+            return Ok(false);
+        }
+        let Some(conflict_id) = policy.conflict_id.as_ref() else {
+            return Ok(false);
+        };
+        Ok(self.sortie_conflicts(card)?.contains(conflict_id)
+            && self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Cost)?)
+    }
+
     // ts: Engine.weaknessActions
     pub(crate) fn weakness_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
         if self.weakness_sources(actor)?.is_empty() {
@@ -1311,12 +1334,13 @@ impl Engine {
 
     /// The sortie, command and anti-Psi toggles, which are guarded, then the per-source toggles.
     fn zone_actions(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
-        guard(
-            !self
-                .entry_policies(ConflictEntryPoliciesKind::Sortie)
-                .is_empty(),
-            "sortieLegal",
-        )?;
+        for policy in self.entry_policies(ConflictEntryPoliciesKind::Sortie) {
+            if self.sortie_legal(actor, policy)? {
+                let target = self.instance(policy.target_id.as_deref().unwrap_or_default())?;
+                collected.push(format!("sortie:{}", policy.id),
+                    format!("Rotate {} to apply location opposition.", self.def(target)?.name));
+            }
+        }
         let turn = self.state.turn;
         // ts: Engine.racialCommandActive, which racialCommandOptions needs before directedJoinLegal
         if self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {

@@ -491,7 +491,8 @@ impl Engine {
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.
-        let answers: [(&str, bool, Answer); 18] = [
+        let answers: [(&str, bool, Answer); 19] = [
+            ("sortie:", false, Engine::use_sortie),
             ("global-draw:", false, Engine::begin_global_draw),
             ("bureaucratic-counter:", true, Engine::begin_ongoing_counter),
             ("assist:", true, Engine::assist),
@@ -537,6 +538,35 @@ impl Engine {
             "resolveActionNative: an action other than pass",
             option.split(':').next().unwrap_or(option),
         ))
+    }
+
+    // ts: Engine.useSortie
+    /// Rotate the targeted location to oppose the Military conflict with a fifth of its Military.
+    fn use_sortie(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let policy = self
+            .entry_policies(crate::model::ConflictEntryPoliciesKind::Sortie)
+            .into_iter()
+            .find(|policy| policy.id == id);
+        let legal = match policy {
+            Some(policy) => self.sortie_legal(actor, policy)?,
+            None => false,
+        };
+        let Some(policy) = policy.filter(|_| legal) else {
+            return Err(EngineError::Rejected("That Sortie action is unavailable.".to_owned()));
+        };
+        let target_id = policy.target_id.clone().unwrap_or_default();
+        let conflict_id = policy.conflict_id.clone().unwrap_or_default();
+        let card = self.instance(&target_id)?;
+        let amount = js::floor(self.reader().current_ability(card, &*self.def(card)?, crate::model::AbilityName::Military)? / 5.0);
+        self.rotate_for_cost(&target_id, actor)?;
+        let action = self.begin_card_action(&target_id, "sortie")?;
+        let previous = self.context.current_source_action_id.replace(action);
+        let op = literal(json!({"op": "conflictStrength", "role": "oppose", "amount": crate::model::JsNumber(amount)}));
+        let result = op.and_then(|op| self.apply_ops(actor, &target_id, &[op], &[conflict_id]));
+        self.context.current_source_action_id = previous;
+        result?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
     }
 
     // ts: Engine.useWeakness

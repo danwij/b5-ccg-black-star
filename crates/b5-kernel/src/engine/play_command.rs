@@ -2160,7 +2160,7 @@ impl Engine {
     }
 
     // ts: Engine.sortieConflicts, as ids
-    fn sortie_conflicts(&self, target: &CardInstance) -> EngineResult<Vec<String>> {
+    pub(crate) fn sortie_conflicts(&self, target: &CardInstance) -> EngineResult<Vec<String>> {
         let kind = match target.converted_card_type {
             Some(kind) => wire(kind)?,
             None => wire(self.def(target)?.primary_type)?,
