@@ -1404,10 +1404,7 @@ impl Engine {
 
     /// `omenZogResolution` and `reconcileEyesOpposition`.
     fn score_entry_guards(&mut self, id: &str) -> EngineResult<()> {
-        guard(
-            !self.conflict(id)?.multi_side && self.face_down_continuity(ContinuityCardPolicy::Zog)?,
-            "omenZogResolution",
-        )?;
+        self.omen_zog_resolution(id)?;
         self.reconcile_eyes_opposition(id)
     }
 
@@ -2230,16 +2227,8 @@ impl Engine {
 
     fn settle_pre_reward_obligations(&mut self, id: &str) -> EngineResult<()> {
         self.settle_council_conflict_penalties(id)?;
-        guard(
-            self.active_participant_policies().iter().any(|policy| {
-                matches!(
-                    policy.kind,
-                    crate::model::ParticipationPolicyKind::LeadershipRisk
-                        | crate::model::ParticipationPolicyKind::SacrificePlay
-                )
-            }),
-            "settleLeadershipRisk",
-        )?;
+        self.settle_leadership_risk(id)?;
+        self.settle_sacrifice_plays(id)?;
         self.bump_war_tension(id)?;
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
@@ -2627,15 +2616,13 @@ impl Engine {
 
     /// The prompts between scoring and `promptTimingResolution`.
     fn post_score_prompt_guards(&mut self, id: &str) -> EngineResult<bool> {
+        if self.prompt_favor_reward(id)? {
+            return Ok(true);
+        }
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
         let turn = self.state.turn;
-        guard(
-            won && !truthy(conflict.service_outcome_done)
-                && self.printed_conflict_is(id, |c| c.faction_service.is_some())?,
-            "promptFavorReward",
-        )?;
         guard(
             won && self.state.homunculus_gains.iter().flatten().any(|grant| {
                 grant.turn == turn && grant.conflict_id == id && !truthy(grant.return_done)
@@ -3628,26 +3615,8 @@ impl Engine {
         if self.continuity_resolution_opportunity(id)? {
             return Ok(());
         }
-        guard(
-            self.state
-                .holo_payment_queue
-                .as_ref()
-                .is_some_and(|queue| !queue.is_empty()),
-            "promptQueuedHolo",
-        )?;
-        let conflict = self.conflict(id)?;
-        if truthy(conflict.won) {
-            guard(
-                self.any_in_play(|card, behavior| {
-                    card.controller_seat != conflict.initiator_seat
-                        && !card.face_down
-                        && behavior
-                            .agenda
-                            .as_ref()
-                            .is_some_and(|a| truthy(a.homeworld_reward_when_more_support))
-                })?,
-                "promptAltruismReward",
-            )?;
+        if self.prompt_queued_holo(&json!({"kind": "aftermath"}))? || self.prompt_altruism_reward()? {
+            return Ok(());
         }
         if self.homeworld_bonus_offers(id)? {
             return Ok(());
@@ -3655,20 +3624,7 @@ impl Engine {
         if self.prompt_accommodation_reward(id)? {
             return Ok(());
         }
-        // `promptAllowTension` still defers to the modifier guard.
-        guard(
-            self.conflict(id)?
-                .modifiers
-                .iter()
-                .flatten()
-                .any(|modifier| !matches!(modifier.kind,
-                    ConflictModifierKind::Strange | ConflictModifierKind::Cost
-                    | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
-                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons | ConflictModifierKind::Duel
-                )),
-            "openAftermath: conflict modifiers",
-        )?;
-        if self.prompt_duel_return(id)? {
+        if self.prompt_allow_tension()? || self.prompt_duel_return(id)? {
             return Ok(());
         }
         self.begin_aftermath_round()
@@ -3676,16 +3632,25 @@ impl Engine {
 
     /// The end of `openAftermath`, once no reward prompt is open.
     fn begin_aftermath_round(&mut self) -> EngineResult<()> {
-        // ts: Engine.discardAftermathsFlaggedForNextRound; a flagged card is not translated.
+        // ts: Engine.discardAftermathsFlaggedForNextRound
         self.with_discard_batch(|engine| {
-            guard(
-                engine
-                    .state
-                    .instances
-                    .values()
-                    .any(|card| truthy(card.discard_at_next_aftermath_open)),
-                "discardAftermathsFlaggedForNextRound",
-            )
+            for id in engine.instance_ids() {
+                let card = engine.instance(&id)?;
+                if !truthy(card.discard_at_next_aftermath_open) {
+                    continue;
+                }
+                let in_play = matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle);
+                if in_play {
+                    engine.remove_instance(&id, ZoneName::Discard)?;
+                    engine.instance_mut(&id)?.face_down = false;
+                }
+                engine.instance_mut(&id)?.discard_at_next_aftermath_open = Some(false);
+                if in_play {
+                    let summary = format!("{} is discarded (next aftermath round).", engine.def(engine.instance(&id)?)?.name);
+                    engine.log("public", &summary, None)?;
+                }
+            }
+            Ok(())
         })?;
         "aftermath".clone_into(&mut self.state.substep);
         self.state.aftermath_marks = Vec::new();
@@ -4008,7 +3973,6 @@ impl Engine {
                     if amount <= 0.0 {
                         continue;
                     }
-                    guard(campaign, "promptHomeworldBonus: addCampaignAllowance")?;
                     let name = &self.def(card)?.name;
                     let partial = json!({
                         "chooserSeat": seat,
@@ -4096,14 +4060,15 @@ impl Engine {
             if amount <= 0.0 {
                 return Err(EngineError::Rejected("That homeworld cannot rotate.".to_owned()));
             }
-            guard(
-                self.printed_conflict_is(conflict_id, |c| {
-                    c.ranked_resolution == Some(ConflictBehaviorRankedResolution::Campaign)
-                })?,
-                "finishHomeworldBonus: addCampaignAllowance",
-            )?;
+            let campaign = self.printed_conflict_is(conflict_id, |c| {
+                c.ranked_resolution == Some(ConflictBehaviorRankedResolution::Campaign)
+            })?;
             self.rotate_for_cost(source_id, actor)?;
-            self.gain_from_source(source_id, actor, amount)?;
+            if campaign {
+                self.add_campaign_allowance(conflict_id, actor, amount as i64)?;
+            } else {
+                self.gain_from_source(source_id, actor, amount)?;
+            }
             let bonus = self
                 .state
                 .operations

@@ -6950,16 +6950,6 @@ impl Engine {
         Ok(if accepted == 0.0 { 0.0 } else { amount })
     }
 
-    /// A face-down card of this continuity kind is in play.
-    pub(crate) fn face_down_continuity(&self, kind: ContinuityCardPolicy) -> EngineResult<bool> {
-        for card in self.state.instances.values() {
-            if card.face_down && self.in_play(card) && self.continuity_kind(card)? == Some(kind) {
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
-
     // ts: gainInfluence (stats.ts)
     fn gain_influence(
         &mut self,

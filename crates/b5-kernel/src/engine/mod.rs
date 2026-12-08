@@ -218,6 +218,7 @@ mod repair;
 mod replacement;
 mod replacement_previews;
 mod resolution_offers;
+mod resolution_settlements;
 mod response_characters;
 mod response_draw;
 mod response_participation;

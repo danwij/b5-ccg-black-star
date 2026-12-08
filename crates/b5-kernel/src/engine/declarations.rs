@@ -2075,6 +2075,10 @@ impl Engine {
                     | "event-draw-exhaustion"
                     | "draw-award-exhaustion"
                     | "knowledge-discard"
+                    | "altruism-reward"
+                    | "allow-tension"
+                    | "favor-recipient"
+                    | "directed-host-role"
                     | "bottom-hand-card"
                     | "follow-discard"
                     | "follow-hand-player"
@@ -2628,7 +2632,7 @@ impl Engine {
         if flow == Some("settlement-reward") {
             return self.finish_settlement_reward(actor, option_ids.first().map_or("", String::as_str), pending);
         }
-        if flow == Some("directed-participation") {
+        if matches!(flow, Some("directed-participation" | "directed-host-role")) {
             return self.finish_directed_participation(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("contingency-action-target") {
@@ -2967,6 +2971,15 @@ impl Engine {
                 return self.finish_hobbs_payment(actor, &option, pending);
             }
             return self.finish_variable_influence(actor, &option, pending);
+        }
+        if flow == Some("altruism-reward") {
+            return self.finish_altruism_reward(actor, &option, pending);
+        }
+        if flow == Some("allow-tension") {
+            return self.finish_allow_tension(actor, &option, pending);
+        }
+        if flow == Some("favor-recipient") {
+            return self.finish_favor_reward(actor, &option, pending);
         }
         if flow == Some("duel-return") {
             return self.answer_duel_return(actor, &option, pending);

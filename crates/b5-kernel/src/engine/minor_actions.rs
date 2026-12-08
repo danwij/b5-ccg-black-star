@@ -770,7 +770,7 @@ impl Engine {
     }
 
     // ts: Engine.omenZogReady
-    fn omen_zog_ready(&self, seat: &crate::model::FactionState) -> EngineResult<bool> {
+    pub(super) fn omen_zog_ready(&self, seat: &crate::model::FactionState) -> EngineResult<bool> {
         Ok(self.faction_mark_total(seat, crate::model::MarkName::Destiny)? >= 2.0
             && self.faction_mark_total(seat, crate::model::MarkName::Shadow)? == 0.0
             && self.faction_mark_total(seat, crate::model::MarkName::Vorlon)? == 0.0)

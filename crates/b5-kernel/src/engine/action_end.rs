@@ -213,12 +213,7 @@ impl Engine {
                 "promptLobbyists",
             )?;
         }
-        guard(
-            self.state.favor_obligations.iter().flatten().any(|grant| {
-                !crate::model::js::truthy_str(grant.conflict_id.as_deref())
-            }),
-            "bindFavorObligations",
-        )?;
+        self.bind_favor_obligations()?;
         self.mobilization_start_resolution()?;
         self.settle_liquidation_gains()?;
         self.apply_intervention_policies()?;
