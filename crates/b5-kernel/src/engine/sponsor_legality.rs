@@ -633,11 +633,7 @@ impl Engine {
             {
                 continue;
             }
-            // `canRotateCard(location, actor)`: the translated form takes the controller as actor.
-            if location.controller_seat != actor {
-                return Err(EngineError::Unsupported("canRotateCard"));
-            }
-            if self.can_rotate_card_for_cost(location)?
+            if self.can_rotate_card(location, actor, super::sponsor_sources::RotationPurpose::Cost)?
                 && self.location_sponsor_saving(location)? > 0.0
             {
                 result.push(location);

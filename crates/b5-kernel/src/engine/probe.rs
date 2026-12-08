@@ -2291,13 +2291,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "canRotateCard" if args.len() == 2 => {
             let card = arguments.card_value(0)?;
-            if arguments.text(1)? != card.controller_seat {
-                return Err(EngineError::Unsupported(
-                    "canRotateCard: a non-controller cost rotation",
-                )
-                .into());
-            }
-            json(engine.can_rotate_card_for_cost(&card)?)
+            let actor = arguments.text(1)?;
+            json(engine.can_rotate_card(&card, actor, super::sponsor_sources::RotationPurpose::Cost)?)
         }
         "canSustainAbility" => {
             if args.len() != 1 {
