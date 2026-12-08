@@ -1643,7 +1643,7 @@ impl Engine {
         }
         // The value the ambassador would have once opposing.
         let mut preview = self.clone();
-        let commitment = super::helpers::literal(json!({
+        let commitment: Commitment = super::helpers::literal(json!({
             "instanceId": card.id,
             "entryGeneration": card.entry_generation,
             "role": "oppose",
@@ -1652,23 +1652,12 @@ impl Engine {
             "sourceAbility": ability_text(ability),
             "asAbility": ability_text(ability),
         }))?;
-        preview
-            .state
-            .conflicts
-            .iter_mut()
-            .find(|c| c.id == conflict.id)
-            .ok_or(EngineError::Unsupported("participation: a detached conflict"))?
-            .commitments
-            .push(commitment);
-        let previewed = preview
-            .state
-            .instances
-            .get(&card.id)
-            .ok_or(EngineError::Unsupported("participation: a missing card"))?;
-        let definition = preview.def(previewed)?;
-        preview
-            .reader()
-            .current_ability(previewed, &definition, ability)
+        // Only a listed conflict gains the commitment; the read is of `card` itself.
+        for listed in preview.state.conflicts.iter_mut().filter(|c| c.id == conflict.id) {
+            listed.commitments.push(commitment.clone());
+        }
+        let definition = self.def(card)?;
+        preview.reader().current_ability(card, &definition, ability)
     }
 
     /// A non-Minbari character in a declared Starfire Wheel conflict, which uses Intrigue.

@@ -25,35 +25,6 @@ fn ability_increase_op(value: &Value) -> bool {
 }
 
 impl Engine {
-    pub(super) fn natchok_var_source(&self, source: &crate::model::CardInstance) -> EngineResult<bool> {
-        Ok(self.behavior(source)?.is_some_and(|behavior| {
-            behavior.id == "character.natchok-var"
-                && behavior.character.as_ref().is_some_and(|effect| {
-                    effect.recovery_service == Some(crate::model::CharacterBehaviorRecoveryService::Natchok)
-                })
-        }))
-    }
-
-    // ts: Engine.recoveryReady, Natchok's own controlled recovery service.
-    pub(super) fn natchok_var_ready(
-        &self, actor: &str, source: &crate::model::CardInstance,
-    ) -> EngineResult<bool> {
-        if self.state.phase != crate::model::PhaseName::Action || !self.in_play(source)
-            || !self.character_action_authority(actor, source)?
-            || self.character_action_rotated(source)?
-            || (source.neutralized || source.neutralized_at_turn == Some(self.state.turn))
-                && !self.leaders_world_theo_allowed(source)?
-            || self.host_text_blanked(source)? || self.action_banned(source, "recovery-service")?
-        {
-            return Ok(false);
-        }
-        if source.controller_seat != actor {
-            return Err(EngineError::Unsupported("Natchok Var: foreign recovery service"));
-        }
-        Ok(self.can_rotate_card_for_cost(source)?
-            && self.payment_spendable(faction(&self.state, actor)?)? >= self.host_rotate_influence_cost(source)?)
-    }
-
     fn natchok_ability_event(&self, card: &crate::model::CardInstance) -> EngineResult<bool> {
         self.positive_ability_event(self.def(card)?.as_ref())
     }
@@ -85,26 +56,13 @@ impl Engine {
         Ok(ability_increase_op(&value))
     }
 
-    pub(super) fn natchok_var_recovery(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        let stale = || EngineError::Rejected("That recovery service is not available.".to_owned());
-        let Some(source) = self.character_action_sources(actor, None)?.into_iter().find(|source| {
-            option == format!("recovery-service:{}:{}", source.id, source.entry_generation)
-        }) else { return Err(stale()); };
-        if !self.natchok_var_source(source)? {
-            return Err(EngineError::Unsupported("recovery-service: another source"));
-        }
-        if !self.natchok_var_ready(actor, source)? {
-            return Err(stale());
-        }
-        let source_id = source.id.clone();
-        let source_generation = source.entry_generation;
+    // ts: Engine.beginServiceAction, the natchok kind (the offer is checked by the caller)
+    pub(super) fn natchok_var_recovery(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let source_id = source_id.to_owned();
+        let source_generation = self.instance(&source_id)?.entry_generation;
         let mut selected = None;
         for id in self.deck(actor) {
-            let card = self.instance(&id)?;
-            if self.natchok_ability_event(card)? {
-                if card.owner_seat != actor {
-                    return Err(EngineError::Unsupported("Natchok Var: non-owned deck custody"));
-                }
+            if self.natchok_ability_event(self.instance(&id)?)? {
                 selected = Some(id);
                 break;
             }

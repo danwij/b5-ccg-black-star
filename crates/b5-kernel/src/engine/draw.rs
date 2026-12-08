@@ -956,12 +956,8 @@ impl Engine {
                 .first_free_draw_declaration
                 .as_ref()
                 .filter(|guess| guess.r#type != "decline")
-                .map(|guess| {
-                    first_free_draw_type(&guess.r#type)
-                        .map(|card_type| (guess.r#type.clone(), card_type))
-                        .ok_or(EngineError::Unsupported("requiredDraw: an unknown card type"))
-                })
-                .transpose()?
+                // An unknown type is revealed for but never matches `primaryType`.
+                .map(|guess| (guess.r#type.clone(), first_free_draw_type(&guess.r#type)))
         } else {
             None
         };
@@ -1001,7 +997,7 @@ impl Engine {
                     ),
                     None,
                 )?;
-                if drawn_type == guess_type {
+                if Some(drawn_type) == guess_type {
                     bonus = 1.0;
                 }
             }
@@ -1733,7 +1729,8 @@ impl Engine {
             {
                 continue;
             }
-            let target = rule.target_seat.as_deref().ok_or(EngineError::Unsupported(
+            let target = rule.target_seat.as_deref().ok_or(EngineError::Invariant(
+                // The economy op always writes targetSeat.
                 "paidDrawCost: a catch-up without a target",
             ))?;
             if held < self.hand(target)?.len() {
@@ -1758,7 +1755,8 @@ impl Engine {
             {
                 continue;
             }
-            let target = rule.target_seat.as_deref().ok_or(EngineError::Unsupported(
+            let target = rule.target_seat.as_deref().ok_or(EngineError::Invariant(
+                // The economy op always writes targetSeat.
                 "offerBuy: a catch-up without a target",
             ))?;
             if held >= self.hand(target)?.len() {

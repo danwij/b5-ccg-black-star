@@ -243,7 +243,7 @@ impl Engine {
         let kind = self.recovery_kind(source)?.unwrap_or_default();
         match kind.as_str() {
             "blips" | "infiltrate" | "rabble" => return self.begin_faction_service(actor, id, &kind),
-            "natchok" => return self.natchok_var_recovery(actor, option),
+            "natchok" => return self.natchok_var_recovery(actor, id),
             _ => {}
         }
         let source = self.instance(id)?;
