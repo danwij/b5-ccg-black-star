@@ -396,7 +396,6 @@ impl Engine {
             }
             self.set_ready_counter(&source, "lorienReady", turn)?;
             let held: Vec<String> = controlled(&self.state.instances, &actor)
-                .into_iter()
                 .filter(|card| self.in_play(card))
                 .map(|card| card.id.clone())
                 .collect();
