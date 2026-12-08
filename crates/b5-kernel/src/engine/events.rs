@@ -2749,7 +2749,33 @@ impl Engine {
             {
                 return Ok(false);
             }
-            return unsupported("eventRotationCandidates");
+            let card_only = self
+                .state
+                .immediate_declaration
+                .as_ref()
+                .and_then(|frame| frame.card_only)
+                .unwrap_or(false);
+            let mut declarable = false;
+            for rotating in self.event_rotation_candidates(actor, behavior)? {
+                let reserve = self.event_influence_cost(actor, card, None)?
+                    + self.host_rotate_influence_cost(rotating)?;
+                if !self
+                    .immediate_declaration_entries_reserved(
+                        actor,
+                        reserve,
+                        Some(&rotating.id),
+                        card_only,
+                        None,
+                    )?
+                    .is_empty()
+                {
+                    declarable = true;
+                    break;
+                }
+            }
+            if !declarable {
+                return Ok(false);
+            }
         }
         if behavior.damage_event.is_some()
             && self.ordinary_event_targets(actor, card, behavior)?.is_empty()
@@ -2778,8 +2804,10 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if behavior.fleet_sponsor_by_race.unwrap_or(false) {
-            return unsupported("armsRaceOptions");
+        if behavior.fleet_sponsor_by_race.unwrap_or(false)
+            && self.arms_race_options(actor, card)?.is_empty()
+        {
+            return Ok(false);
         }
         if behavior.find_focus.unwrap_or(false) && !self.find_focus_legal(actor)? {
             return Ok(false);
@@ -3917,5 +3945,133 @@ impl Engine {
             }
         }
         Ok(targets)
+    }
+}
+
+/// One Arms Race choice: a target race (its political faction under civil war) and a fleet in hand.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct ArmsRaceOption {
+    pub(crate) id: String,
+    pub(crate) race: String,
+    pub(crate) political: String,
+    pub(crate) fleet_id: String,
+    pub(crate) generation: i64,
+    pub(crate) cost: f64,
+}
+
+impl Engine {
+    // ts: Engine.armsRaceOptions
+    pub(crate) fn arms_race_options(
+        &self,
+        actor: &str,
+        event: &CardInstance,
+    ) -> EngineResult<Vec<ArmsRaceOption>> {
+        let seat = faction(&self.state, actor)?;
+        let Some(ambassador) = self.ambassador_card(seat) else {
+            return Ok(Vec::new());
+        };
+        if !self.in_play(ambassador)
+            || ambassador.rotated
+            || ambassador.neutralized
+            || ambassador.neutralized_at_turn == Some(self.state.turn)
+            || self.action_banned(ambassador, "sponsor")?
+            || !self.can_rotate_card(
+                ambassador,
+                actor,
+                super::sponsor_sources::RotationPurpose::Cost,
+            )?
+        {
+            return Ok(Vec::new());
+        }
+        let mut targets: Vec<(String, String)> = Vec::new();
+        for race in self.effect_race_choices() {
+            if self.state.civil_war_races.contains(&race) {
+                for other in active_factions(&self.state) {
+                    if other.race == race && other.seat_id != actor {
+                        targets.push((race.clone(), other.faction_id.clone()));
+                    }
+                }
+            } else if race != seat.race {
+                targets.push((race.clone(), race));
+            }
+        }
+        let reserved = self.event_influence_cost(actor, event, None)?
+            + self.host_rotate_influence_cost(ambassador)?;
+        let civil_war = self.state.civil_war_races.contains(&seat.race);
+        let mut result = Vec::new();
+        for (race, political) in targets {
+            let tension = self
+                .state
+                .tensions
+                .get(&tension_key(&self.political_race(seat), &political))
+                .or_else(|| self.state.tensions.get(&tension_key(&seat.race, &race)))
+                .copied()
+                .unwrap_or(2);
+            if tension < 4 {
+                continue;
+            }
+            let mut discount = 0.0;
+            for card in self.state.instances.values() {
+                if self.in_play(card)
+                    && self.def(card)?.primary_type == CardType::Fleet
+                    && (self.loyal_to(card, Some(&race))?
+                        || civil_war
+                            && race != seat.race
+                            && card.controller_seat == actor
+                            && self.loyal_to(card, Some(&seat.race))?)
+                {
+                    discount += 1.0;
+                }
+            }
+            for fleet in self.hand(actor)? {
+                let definition = self.def(fleet)?;
+                if definition.primary_type != CardType::Fleet
+                    || !self.can_sponsor(seat, fleet, false, true)?
+                {
+                    continue;
+                }
+                let Some(base) = self
+                    .sponsor_instance_cost(seat, fleet, None, Some(&ambassador.id), 0.0)?
+                    .cost()
+                else {
+                    continue;
+                };
+                let aid = self.aid_entry_fee(actor, &definition, None)?;
+                let cost = self.sponsor_payable(seat, &definition, (base - aid - discount).max(0.0))?
+                    + aid;
+                if self.incoming_entry_affordable_reserved(actor, fleet, cost, reserved)? {
+                    result.push(ArmsRaceOption {
+                        id: format!("{political}:{}", fleet.id),
+                        race: race.clone(),
+                        political: political.clone(),
+                        fleet_id: fleet.id.clone(),
+                        generation: fleet.entry_generation,
+                        cost,
+                    });
+                }
+            }
+        }
+        Ok(result)
+    }
+
+    // ts: Engine.incomingEntryAffordable, with an ordinary reservation
+    fn incoming_entry_affordable_reserved(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        amount: f64,
+        ordinary_reserved: f64,
+    ) -> EngineResult<bool> {
+        let mut seat = faction(&self.state, actor)?.clone();
+        seat.reaction_budget_quote = None;
+        let ordinary = self.payment_spendable(&seat)?;
+        let budget = self.reaction_card_budget(actor, Some(card))?;
+        let limit = seat
+            .continuity_application
+            .as_ref()
+            .and_then(|applied| applied.limit.map(|limit| (limit - applied.applied).max(0) as f64))
+            .unwrap_or(f64::INFINITY);
+        Ok(ordinary_reserved <= ordinary
+            && amount + ordinary_reserved <= (ordinary + budget).min(limit))
     }
 }
