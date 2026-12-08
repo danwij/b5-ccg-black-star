@@ -969,6 +969,16 @@ impl Engine {
                 rule.conflict_policy.as_ref().and_then(super::sponsor_costs::js_name).as_deref()
                     == Some("open-aggression")
             });
+        let serum = rotated
+            && role == Some(CommitmentRole::Support)
+            && rule.as_ref().is_some_and(|rule| {
+                rule.multilateral_outcome == Some(crate::model::ConflictBehaviorMultilateralOutcome::Serum)
+            })
+            && conflict.first_military_support_seat.is_none()
+            && conflict.commitments.iter().any(|entry| {
+                entry.instance_id == id && entry.role == CommitmentRole::Support
+                    && entry.as_ability == AbilityName::Military
+            });
         let chaos = rotated
             && self.state.phase == crate::model::PhaseName::Action
             && declared
@@ -1113,6 +1123,18 @@ impl Engine {
                 self.apply_ops(&controller, id, &ops, &[id.to_owned()])?;
             }
         }
+        if serum {
+            // ts: Engine.applyParticipationEntry, the Immortality Serum's first military supporter
+            let conflict = self.conflict_at_mut(index)?;
+            conflict.first_military_support_seat = Some(controller.clone());
+            let source = conflict.card_instance_id.clone()
+                .ok_or(EngineError::Invariant("applyParticipationEntry: the serum source"))?;
+            self.with_conflict_benefit(&conflict_id, |engine| {
+                let op = record("a serum op", json!({"op": "loseBabylonInfluence", "amount": 2}))?;
+                engine.apply_ops(&controller, &source, &[op], &[])?;
+                engine.multilateral_incoming_tension(&controller, &source)
+            })?;
+        }
         if chaos {
             let sequence = self.instance(id)?.rotation_sequence.unwrap_or(0);
             self.conflict_at_mut(index)?
@@ -1237,6 +1259,23 @@ impl Engine {
                 self.add_damage_from(Some(id), &ambassador, amount)?;
             }
             self.check_neutralization(&ambassador)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.multilateralIncomingTension
+    pub(super) fn multilateral_incoming_tension(&mut self, target: &str, source_id: &str) -> EngineResult<()> {
+        let endpoint = self.political_race(faction(&self.state, target)?);
+        let mut seen: Vec<String> = Vec::new();
+        let seats: Vec<String> = super::helpers::active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect();
+        for seat in seats {
+            let from = self.political_race(faction(&self.state, &seat)?);
+            if from == endpoint || seen.contains(&from) {
+                continue;
+            }
+            seen.push(from);
+            let op = record("a tension op", json!({"op": "adjustTension", "amount": 1}))?;
+            self.apply_ops(&seat, source_id, &[op], &[format!("seat:{target}")])?;
         }
         Ok(())
     }

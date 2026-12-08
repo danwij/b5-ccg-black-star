@@ -245,8 +245,7 @@ impl Engine {
         if let Some(rule) = conflict_part(&behavior) {
             guard_named(
 // The other outcome kinds act after participation and are guarded there.
-(rule.multilateral_outcome == Some(crate::model::ConflictBehaviorMultilateralOutcome::Serum)
-                    || rule.highest_trait_participation.is_some()).then_some(conflict.behavior_id.as_str()),
+rule.highest_trait_participation.is_some().then_some(conflict.behavior_id.as_str()),
 "participation: special conflict",
             )?;
         }
