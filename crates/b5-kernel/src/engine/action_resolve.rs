@@ -491,8 +491,9 @@ impl Engine {
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.
-        let answers: [(&str, bool, Answer); 19] = [
+        let answers: [(&str, bool, Answer); 20] = [
             ("sortie:", false, Engine::use_sortie),
+            ("tension-support:", false, Engine::begin_tension_support),
             ("global-draw:", false, Engine::begin_global_draw),
             ("bureaucratic-counter:", true, Engine::begin_ongoing_counter),
             ("assist:", true, Engine::assist),
@@ -538,6 +539,85 @@ impl Engine {
             "resolveActionNative: an action other than pass",
             option.split(':').next().unwrap_or(option),
         ))
+    }
+
+    // ts: Engine.supportSideLabel
+    fn support_side_label(&self, conflict: &crate::model::ConflictState, actor: &str, side: &str) -> EngineResult<String> {
+        let standing = self.side_standing_phrase(conflict, if conflict.multi_side { side } else { &conflict.initiator_seat })?;
+        let name = self.name(side);
+        // /^the\s/i
+        let the = name.get(..3).is_some_and(|word| word.eq_ignore_ascii_case("the"))
+            && name.get(3..).and_then(|tail| tail.chars().next()).is_some_and(char::is_whitespace);
+        let faction = if the { name } else { format!("the {name}") };
+        Ok(format!("Support {faction} in {} — {standing}", self.conflict_title(conflict, actor)?))
+    }
+
+    // ts: Engine.resolveActionNative, tension-support
+    fn begin_tension_support(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some(source) = self.state.instances.get(source_id) else {
+            return Err(EngineError::Rejected("That fleet cannot support a tension-lowering conflict.".to_owned()));
+        };
+        let entries = self.lower_tension_support_options(actor, source)?;
+        if entries.is_empty() {
+            return Err(EngineError::Rejected("That fleet cannot support a tension-lowering conflict.".to_owned()));
+        }
+        let mut options = Vec::new();
+        for (id, index, side) in &entries {
+            let conflict = super::helpers::at(&self.state.conflicts, *index, "conflicts")?;
+            options.push(json!({"id": id, "conflictId": conflict.id, "label": self.support_side_label(conflict, actor, side)?}));
+        }
+        let name = self.def(source)?.name.clone();
+        let generation = source.entry_generation;
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": format!("Choose which conflict and side {name} supports."),
+            "publicPrompt": format!("{} is choosing which conflict and side {name} supports.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(json!({"flow": "tension-fleet-support", "sourceId": source_id, "generation": generation}))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the `tension-fleet-support` flow of Engine.resolveOption
+    pub(crate) fn finish_tension_fleet_support(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let chosen = match self.state.instances.get(&source_id) {
+            Some(source) if pending.resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation) => self
+                .lower_tension_support_options(actor, source)?
+                .into_iter()
+                .find(|(id, _, _)| id == option),
+            _ => None,
+        };
+        let Some((_, index, side)) = chosen else {
+            return Err(EngineError::Rejected("That fleet support source, side or conflict changed.".to_owned()));
+        };
+        self.rotate_for_cost(&source_id, actor)?;
+        self.begin_card_action(&source_id, "support")?;
+        let source = self.instance(&source_id)?;
+        let commitment = crate::model::Commitment {
+            monitored_cause: None,
+            unpaid_conflict_modifiers: None,
+            used_own_psi: None,
+            attacked_during_conflict: None,
+            participation_change_id: None,
+            contest_suppressed_by: None,
+            highest_trait_ability: None,
+            card_action_id: None,
+            leading_fleet_id: None,
+            entry_generation: Some(source.entry_generation),
+            instance_id: source.id.clone(),
+            seat_id: source.controller_seat.clone(),
+            side_seat: side,
+            role: crate::model::CommitmentRole::Support,
+            source_ability: crate::model::AbilityName::Military,
+            as_ability: crate::model::AbilityName::Military,
+            half_contribution: None,
+        };
+        super::helpers::at_mut(&mut self.state.conflicts, index, "conflicts")?.commitments.push(commitment);
+        self.apply_participation_entry(index, &source_id, true, Some(crate::model::CommitmentRole::Support))?;
+        self.join_fleet_leaders(index, &source_id)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
     }
 
     // ts: Engine.useSortie

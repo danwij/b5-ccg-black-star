@@ -690,6 +690,43 @@ impl Engine {
         Ok(sources)
     }
 
+    // ts: Engine.lowerTensionSupportOptions
+    /// Each `(id, conflict index, side)` a fleet that may support any player's tension-lowering conflict can join.
+    pub(crate) fn lower_tension_support_options(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<Vec<(String, usize, String)>> {
+        if !self.in_play(source)
+            || !self.behavior(source)?.is_some_and(|behavior| {
+                behavior.fleet.as_ref().and_then(|fleet| fleet.any_player_support_lower_tension) == Some(true)
+            })
+            || self.host_text_blanked(source)?
+        {
+            return Ok(Vec::new());
+        }
+        let mut options = Vec::new();
+        for (index, conflict) in self.state.conflicts.iter().enumerate() {
+            if !super::stat_reads::conflict_can_lower_tensions(conflict)?
+                || !self.can_participate(source, conflict, crate::model::SupportOrOppose::Support, actor)?
+                || !self.ability_use_allowed(
+                    source,
+                    crate::model::AbilityName::Military,
+                    crate::model::SupportOrOppose::Support,
+                    conflict,
+                    crate::model::AbilityName::Military,
+                )?
+            {
+                continue;
+            }
+            let sides = if conflict.multi_side { self.turn_order() } else { vec![conflict.initiator_seat.clone()] };
+            for side in sides {
+                options.push((format!("{}|{side}", conflict.id), index, side));
+            }
+        }
+        Ok(options)
+    }
+
     // ts: Engine.sortieLegal
     pub(crate) fn sortie_legal(&self, actor: &str, policy: &crate::model::ConflictEntryPolicies) -> EngineResult<bool> {
         let Some(card) = policy.target_id.as_deref().and_then(|id| self.state.instances.get(id)) else {
@@ -1364,16 +1401,6 @@ impl Engine {
             collected.push("anti-psi".to_owned(), "Rotate a character to apply +2 opposition without participating.".to_owned());
         }
         self.per_source_options(actor, collected)?;
-        guard(
-            self.has_initiated_conflict()
-                && self.any_live_behavior(|_, behavior| {
-                    behavior
-                        .fleet
-                        .as_ref()
-                        .is_some_and(|f| f.any_player_support_lower_tension.is_some())
-                })?,
-            "lowerTensionSupportOptions",
-        )?;
         for card in self.hand(actor)? {
             guard(
                 self.duplicate_drakh_search_legal(actor, card)?,
@@ -1384,7 +1411,6 @@ impl Engine {
     }
 
     // ts: Engine.collectActionOptions, from canUseVulnerable to canReturnHostEnhancement
-    /// `lowerTensionSupportOptions`, between the last two, is guarded by the caller.
     fn per_source_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
         let mut draws = Vec::new();
         let mut own = Vec::new();
@@ -1419,6 +1445,10 @@ impl Engine {
             if self.can_transfer_to_babylon(actor, source)? {
                 let label = format!("Transfer 1 influence to Babylon 5 ({}).", self.def(source)?.name);
                 own.push((format!("babylon-transfer:{}", source.id), label));
+            }
+            if !self.lower_tension_support_options(actor, source)?.is_empty() {
+                let label = format!("Rotate {} to support a tension-lowering conflict.", self.def(source)?.name);
+                own.push((format!("tension-support:{}", source.id), label));
             }
             if self.can_return_host_enhancement(actor, source)? {
                 let label = format!("Return {} to its owner's hand.", self.def(source)?.name);
