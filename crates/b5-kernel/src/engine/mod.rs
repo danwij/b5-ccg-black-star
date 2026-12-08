@@ -218,6 +218,7 @@ mod repair;
 mod replacement;
 mod replacement_previews;
 mod resolution_offers;
+mod response_draw;
 mod response_participation;
 mod response_reveals;
 mod response_window;

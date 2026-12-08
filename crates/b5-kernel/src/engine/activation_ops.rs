@@ -2731,6 +2731,9 @@ impl Engine {
         if matches!(kind, "zathras" | "zathras-target") {
             return self.finish_zathras(actor, kind, option, pending);
         }
+        if matches!(kind, "search-meddle-target" | "search-meddle-draw") {
+            return self.finish_search_meddle(actor, kind, option, pending);
+        }
         if matches!(kind, "search-rock-pile" | "search-rock-card" | "search-rock-initiate") {
             return self.finish_magic_rock(actor, kind, option, pending);
         }

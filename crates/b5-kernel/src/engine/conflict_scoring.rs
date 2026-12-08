@@ -3600,6 +3600,7 @@ impl Engine {
     pub(super) fn answer_lennier_return(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
         let field = |name: &str| pending.resume.get(name).and_then(Value::as_str).unwrap_or_default();
         let source_id = field("sourceId");
+        self.continuity_entry_current(pending)?;
         let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == field("conflictId"));
         if !self.state.instances.get(source_id).zip(conflict).is_some_and(|(source, conflict)| {
             source.controller_seat == actor
@@ -4325,12 +4326,7 @@ impl Engine {
     pub(super) fn answer_thomas_end(&mut self, actor: &str, ids: &[String], pending: &PendingChoice) -> EngineResult<()> {
         let resume = &pending.resume;
         let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default();
-        if !self.state.instances.get(source_id).is_some_and(|source| {
-            resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
-        }) || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
-        {
-            return Err(EngineError::Rejected("That effect entry expired.".to_owned()));
-        }
+        self.continuity_entry_current(pending)?;
         let unique: std::collections::HashSet<&String> = ids.iter().collect();
         if resume.get("count").and_then(Value::as_u64) != Some(ids.len() as u64) || unique.len() != ids.len() {
             return Err(EngineError::Rejected("Choose the required Inner Circle characters.".to_owned()));
