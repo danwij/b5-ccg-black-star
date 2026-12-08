@@ -108,7 +108,6 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "stealInitiatorNonInfluenceBenefits" => "applyOps: stealInitiatorNonInfluenceBenefits",
         "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",
         "initiatorPowerBonusRotatingMedia" => "applyOps: initiatorPowerBonusRotatingMedia",
-        "transferInfluence" => "applyOps: transferInfluence",
         _ => return EngineError::unsupported_named("applyOps: another reward op", op),
     })
 }
@@ -2289,6 +2288,7 @@ impl Engine {
                             || kind == "gainInfluenceIfRatingBelow"
                             || kind == "loseInfluence"
                             || kind == "transferInfluenceFromTarget"
+                            || kind == "transferInfluence"
                             || kind == "adjustUnrest"
                             || kind == "gainBabylonInfluence"
                             || kind == "loseBabylonInfluence"
@@ -2589,7 +2589,7 @@ impl Engine {
                 self.apply_condition_effect(actor, source_id, kind, targets)?;
                 continue;
             }
-            if op.op() == "transferInfluenceFromTarget"
+            if matches!(op.op(), "transferInfluenceFromTarget" | "transferInfluence")
                 && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
             {
                 continue;
@@ -5309,6 +5309,14 @@ impl Engine {
             "transferInfluenceFromTarget" => {
                 let donor = self.target_seat(&borrowed(targets), actor);
                 self.transfer_influence_from_target(actor, source_id, &donor, amount()?)
+            }
+            "transferInfluence" => {
+                let recipient = match targets.first().filter(|id| !id.is_empty()) {
+                    Some(id) => self.state.instances.get(id).map(|card| card.controller_seat.clone()),
+                    None => self.turn_order().into_iter().find(|id| id != actor),
+                }
+                .ok_or_else(|| EngineError::Rejected("Choose a faction that can receive influence.".to_owned()))?;
+                self.transfer_influence(actor, source_id, &recipient, amount()?)
             }
             "loseInfluencePerFactionDoomMarks" | "purgeAllFactionMarks" => {
                 let recipient = if who == Some("actor") {
@@ -8298,6 +8306,44 @@ impl Engine {
             }
         }
         self.recurring_thirdspace_guard()
+    }
+
+    // ts: Engine.applyApplicableOps, the transferInfluence op
+    fn transfer_influence(&mut self, actor: &str, source_id: &str, recipient: &str, amount: f64) -> EngineResult<()> {
+        let applied_before = faction(&self.state, actor)?.applied_influence;
+        let rating_before = faction(&self.state, recipient)?.influence_rating;
+        let operation_start = self.state.operations.len();
+        self.transfer_rating(actor, recipient, amount, Some(source_id))?;
+        if self.def(self.instance(source_id)?)?.primary_type != CardType::Event {
+            return Ok(());
+        }
+        let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+        let result: EngineResult<()> = (|| {
+            let applied_after = faction(&self.state, actor)?.applied_influence;
+            self.record_benefit(json!({
+                "kind": "loseInfluence", "seatId": actor, "amount": safe_integer(amount, "transferInfluence.amount")?,
+                "ordinaryApplied": applied_before - applied_after,
+            }))?;
+            let turn = self.state.turn;
+            let mut has_gain = false;
+            for gain in self.state.operations.iter_mut().skip(operation_start) {
+                if gain.seat_id == recipient && operation_kind(gain)? == "gainInfluence" {
+                    gain.source_instance_id = Some(source_id.to_owned());
+                    gain.effect_turn = Some(turn);
+                    has_gain = true;
+                }
+            }
+            let rating_after = faction(&self.state, recipient)?.influence_rating;
+            if !has_gain && rating_after > rating_before {
+                self.record_benefit(json!({
+                    "kind": "gainInfluence", "seatId": recipient, "amount": rating_after - rating_before,
+                    "sourceInstanceId": source_id, "effectTurn": turn,
+                }))?;
+            }
+            Ok(())
+        })();
+        self.context.recording_event_effects = previous;
+        result
     }
 
     // ts: Engine.applyApplicableOps and Engine.transferRating, for transferInfluenceFromTarget
