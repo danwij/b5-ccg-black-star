@@ -4465,7 +4465,7 @@ impl Engine {
                 self.apply_mistake_discard(actor, source_id, targets)
             }
             "suppressTextUntilEot" => self.suppress_text(source_id, op, targets),
-            "spotlightReplayAftermaths" => self.replay_crystal_aftermaths(actor, source_id),
+            "spotlightReplayAftermaths" => self.resolve_spotlight_replay_aftermaths(actor),
             "stealInitiatorNonInfluenceBenefits" => self.steal_initiator_non_influence_benefits(actor),
             "orderedDistinctTraitSearch" => self.fifty_credits_ordered_search(actor, source_id, op),
             "reverseEventPlay" => {

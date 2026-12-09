@@ -1867,7 +1867,7 @@ impl Engine {
     }
 
     // ts: Engine.resolveSpotlightReplayAftermaths
-    pub(super) fn replay_crystal_aftermaths(&mut self, actor: &str, _source: &str) -> EngineResult<()> {
+    pub(super) fn resolve_spotlight_replay_aftermaths(&mut self, actor: &str) -> EngineResult<()> {
         let conflict = self.current_resolving()?.or_else(|| {
             self.state.conflicts.iter().find(|conflict| conflict.status == ConflictStateStatus::Resolved)
         }).ok_or_else(|| EngineError::Rejected("There is no resolving conflict.".to_owned()))?;

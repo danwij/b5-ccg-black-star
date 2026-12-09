@@ -6941,6 +6941,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "ongoingCounterActions" => json(engine.ongoing_counter_actions(arguments.text(0)?)?),
         "brinkPaymentLegal" => json(engine.brink_payment_legal(arguments.parsed(0)?)?),
         "activeParticipationEffects" => json(engine.active_participation_effects().collect::<Vec<_>>()),
+        "resolveSpotlightReplayAftermaths" => {
+            let actor = arguments.text(0)?;
+            mutate(engine, |copy| copy.resolve_spotlight_replay_aftermaths(actor))
+        }
         "resolveBecomePsiCorps" => {
             let actor = arguments.text(0)?;
             mutate(engine, |copy| copy.resolve_become_psi_corps(actor))

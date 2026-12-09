@@ -9,14 +9,10 @@ use super::{
     helpers::{active_factions, faction, literal},
 };
 use crate::model::{
-    Behavior, CardInstance, ContinuityCardPolicy, DrawRoundStart, FreeDrawForfeits,
+    CardInstance, ContinuityCardPolicy, DrawRoundStart, FreeDrawForfeits,
     JsNumber, JsRecord, OngoingCardPolicy, PhaseName, TurnRuleKind, ZoneName,
 };
 use serde_json::json;
-
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
 
 /// `/^Mercenary[.]?$/i`
 fn mercenary_trait(name: &str) -> bool {
@@ -29,24 +25,6 @@ fn named(value: impl serde::Serialize, text: &str) -> bool {
 }
 
 impl Engine {
-    /// Refuse when an in-play card's behavior satisfies `test`.
-    pub(super) fn refuse_in_play(
-        &self,
-        path: &'static str,
-        test: impl Fn(&CardInstance, &Behavior) -> bool,
-    ) -> EngineResult<()> {
-        for card in self.state.instances.values() {
-            if self.in_play(card)
-                && self
-                    .behavior(card)?
-                    .is_some_and(|behavior| test(card, &behavior))
-            {
-                return unsupported(path);
-            }
-        }
-        Ok(())
-    }
-
     // ts: Engine.endAction
     pub(crate) fn end_action(&mut self) -> EngineResult<()> {
         self.settle_ongoing_duties()?;
@@ -735,12 +713,33 @@ impl Engine {
             && self.state.resolution_search_turn != Some(turn)
         {
             self.state.resolution_search_turn = Some(turn);
-            self.refuse_in_play("beginDraw: retained aftermath searches", |_, behavior| {
-                behavior
-                    .character
-                    .as_ref()
-                    .is_some_and(|c| c.search_retained_aftermath_copies == Some(true))
-            })?;
+            // ts: a search for each in-play retained-aftermath searcher whose controller played aftermaths this turn
+            let mut requests = Vec::new();
+            for source in self.state.instances.values() {
+                if !self.in_play(source) || self.host_text_blanked(source)?
+                    || !self.behavior(source)?.is_some_and(|behavior| {
+                        behavior.character.as_ref().is_some_and(|c| c.search_retained_aftermath_copies == Some(true))
+                    })
+                {
+                    continue;
+                }
+                let mut names: Vec<String> = Vec::new();
+                for entry in self.state.retained_aftermath_history.iter().flatten() {
+                    if entry.actor == source.controller_seat && entry.turn == turn && !names.contains(&entry.name) {
+                        names.push(entry.name.clone());
+                    }
+                }
+                if !names.is_empty() {
+                    requests.push(crate::model::CharacterSearchRequest {
+                        doomed_trace: None, from_crusade: None, actor: source.controller_seat.clone(),
+                        source_id: source.id.clone(), filter: crate::model::CharacterSearchRequestFilter::AftermathCopies,
+                        exclude_name: None, names: Some(names),
+                    });
+                }
+            }
+            if !requests.is_empty() {
+                self.state.character_searches.get_or_insert_with(Vec::new).extend(requests);
+            }
             if self.state.character_searches.as_ref().is_some_and(|searches| !searches.is_empty()) {
                 self.state.character_search_resume = Some(crate::model::CharacterSearchResume {
                     pending: None,
