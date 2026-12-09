@@ -8,7 +8,7 @@ use super::{
     helpers::faction,
 };
 use crate::model::{
-    CardInstance, CardType, CharacterBehaviorForeignAction, EnhancementBehaviorForeignAction,
+    CardInstance, CharacterBehaviorForeignAction, EnhancementBehaviorForeignAction,
     ForeignCharacterAction, ForeignCharacterActionKind, NativeCharacterActionKind, PendingChoice,
 };
 use serde_json::{Map, Value, json};
@@ -273,7 +273,7 @@ impl Engine {
             let racial = kind == ForeignCharacterActionKind::Racial;
             let mut reserved = 0.0;
             if racial {
-                if target.rotated || !self.can_rotate_foreign_character(target)? {
+                if target.rotated || !self.can_rotate_card(target, actor, super::sponsor_sources::RotationPurpose::Effect)? {
                     continue;
                 }
                 reserved = 5.0 + self.host_rotate_influence_cost(target)?;
@@ -310,15 +310,6 @@ impl Engine {
             options.push(json!({ "id": permission_id(&frame)?, "label": label }));
         }
         Ok(options)
-    }
-
-    // ts: Engine.canRotateCard, for an effect rotation by another seat
-    /// A character takes the same checks as its controller's cost rotation; the fleet rules differ.
-    fn can_rotate_foreign_character(&self, card: &CardInstance) -> EngineResult<bool> {
-        if self.def(card)?.primary_type != CardType::Character {
-            return Err(EngineError::Unsupported("canRotateCard: a foreign rotation"));
-        }
-        self.can_rotate_card_for_cost(card)
     }
 
     // ts: Engine.startForeignCharacterAction
@@ -412,7 +403,7 @@ impl Engine {
         if card.rotated {
             return Ok(());
         }
-        if !self.can_rotate_foreign_character(card)? {
+        if !self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Effect)? {
             return rejected("That card cannot rotate for this action.");
         }
         let cost = self.host_rotate_influence_cost(card)?;

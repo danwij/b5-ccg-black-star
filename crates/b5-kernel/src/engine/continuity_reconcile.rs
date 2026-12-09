@@ -177,8 +177,9 @@ impl Engine {
                 .collect::<EngineResult<Vec<_>>>()?;
             let limit = js::min_of(ratings);
             if !limit.is_finite() {
-                return Err(EngineError::Unsupported(
-                    "effectiveInfluenceRating: non-finite Balance limit",
+                // TypeScript stores Infinity (no active seat) in `limit`, which the i64 model cannot hold.
+                return Err(EngineError::Invariant(
+                    "effectiveInfluenceRating: a Balance limit without an active seat",
                 ));
             }
             Some(safe_integer(limit, "Balance continuity limit")?)
