@@ -31,20 +31,8 @@ use crate::model::{
 };
 use serde_json::{Value, json};
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
-}
-
-fn filled<T>(list: &Option<Vec<T>>) -> bool {
-    list.as_ref().is_some_and(|entries| !entries.is_empty())
 }
 
 // ts: ABILITIES (stats.ts)
@@ -189,16 +177,6 @@ impl Engine {
             && self.attack_ability_use_allowed(card,AbilityName::Military,AbilityName::Military)?)
     }
 
-    /// The participation path does not translate abandoned-source recipient reads yet.
-    pub(crate) fn participation_scope_guard(&self, _conflict: &ConflictState) -> EngineResult<()> {
-        let state = &self.state;
-        guard(
-            filled(&state.abandoned_sources),
-            "participation: abandoned sources",
-        )?;
-        Ok(())
-    }
-
     // ts: Engine.participationOptions, with labels
     /// The participation offers of one initiated conflict, each with its performing card.
     pub(crate) fn participation_options(
@@ -312,7 +290,9 @@ impl Engine {
             )? {
                 return Ok(false);
             }
-            engine.participation_offer_for_recipient(card, conflict, role, rotation_payer, override_ability)
+            engine.as_effect_recipient(card, || {
+                engine.participation_offer_for_recipient(card, conflict, role, rotation_payer, override_ability)
+            })
         })
     }
 
@@ -336,7 +316,6 @@ impl Engine {
         }) {
             return Ok(false);
         }
-        self.participation_scope_guard(conflict)?;
         if self.response_participation_blocked(card, conflict, role)? {
             return Ok(false);
         }
@@ -1200,7 +1179,6 @@ impl Engine {
         conflict: &ConflictState,
         joining_as_leader: bool,
     ) -> EngineResult<bool> {
-        self.participation_scope_guard(conflict)?;
         if !self.response_lorien_participation(card, conflict)? {
             return Ok(false);
         }
@@ -1811,10 +1789,27 @@ impl Engine {
     }
 
     // ts: Engine.activeParticipationEffects
-    /// Engine methods run with no effect recipient, so every source is in scope.
+    /// Under an effect recipient, only the effects whose source reaches it.
     pub(crate) fn active_participation_effects(&self) -> impl Iterator<Item = &crate::model::ParticipationEffect> {
         self.state.participation_effects.iter().flatten()
-            .filter(|effect| effect.turn == self.state.turn && action_active(&self.state, effect.action_id.as_deref()))
+            .filter(|effect| effect.turn == self.state.turn && action_active(&self.state, effect.action_id.as_deref())
+                && self.source_applies_to_recipient_scope(
+                    effect.source_id.as_deref().or_else(|| {
+                        self.state.source_actions.iter().flatten()
+                            .find(|action| Some(action.id.as_str()) == effect.action_id.as_deref())
+                            .map(|action| action.source_id.as_str())
+                    }),
+                    Some(effect.source_seat.as_str()),
+                ))
+    }
+
+    // ts: Engine.conflictModifiers
+    /// This turn's uncanceled modifiers whose source reaches the effect recipient.
+    pub(crate) fn conflict_modifiers<'c>(&self, conflict: &'c ConflictState) -> Vec<&'c crate::model::ConflictStateModifiers> {
+        conflict.modifiers.iter().flatten()
+            .filter(|modifier| modifier.canceled != Some(true) && modifier.turn == self.state.turn
+                && self.source_applies_to_recipient_scope(Some(modifier.source_id.as_str()), Some(modifier.actor.as_str())))
+            .collect()
     }
 
     // ts: Engine.participationAbilityBanned

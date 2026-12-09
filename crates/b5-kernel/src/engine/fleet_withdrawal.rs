@@ -254,7 +254,9 @@ impl Engine {
         conflict_id: &str,
     ) -> EngineResult<()> {
         let targets = [fleet_id.to_owned()];
-        self.card_targets_accept(actor, source_id, &[fleet_id], &targets)?;
+        if !self.card_targets_accept(actor, source_id, &[fleet_id], &targets)? {
+            return Ok(());
+        }
         let Some(fleet) = self.state.instances.get(fleet_id) else {
             return rejected("Choose an eligible card in play.");
         };

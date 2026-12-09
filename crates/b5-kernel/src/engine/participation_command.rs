@@ -25,7 +25,7 @@ use crate::model::{
     CommitmentRole, ConflictBehaviorInspectionReward, ConflictModifierKind, ConflictState, ConflictStateModifiers, HoloPaymentQueue,
     ConflictStateFirstRotatedSupporter,
     ContingencyBehaviorRecoveryService, IdGeneration,
-    MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PendingChoice, PhaseName,
+    MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PendingChoice,
     SupportOrOppose,
 };
 use serde_json::{Map, Value, json};
@@ -39,14 +39,6 @@ fn permission_key(permission: Chosen) -> String {
         if permission.half { "half" } else { "full" },
         if permission.highest { ":highest" } else { "" }
     )
-}
-
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
 }
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
@@ -800,13 +792,10 @@ impl Engine {
         let counts_as = parts.next().and_then(ability_named);
         let source = parts.next().and_then(ability_named);
         let half = parts.next() == Some("half");
-        let highest = match parts.next() {
-            None => false,
-            Some("highest") if parts.next().is_none() => true,
-            Some(_) => return Err(EngineError::Unsupported("participation-ability: another option")),
-        };
+        let highest = parts.next() == Some("highest");
+        // ts: the `as`/`source` split is cast, and a name that is not an ability matches no offered permission.
         let (Some(counts_as), Some(source)) = (counts_as, source) else {
-            return Err(EngineError::Unsupported("participation-ability: another option"));
+            return Err(EngineError::Invariant("participation-ability: an option the choice never offered"));
         };
         let action = field("action").to_owned();
         let selected = Chosen { highest,
@@ -943,16 +932,17 @@ impl Engine {
                 .find(|live| live.id == policy.id)
                 .ok_or(EngineError::Invariant("a Gravity Well policy disappeared"))?;
             live.seen.push(key.clone());
-            guard(!self.state.instances.contains_key(&policy.source.id), "Gravity Well: detached source")?;
             self.record_conflict_entry_policy_effects(&policy.id, |engine| {
-                engine.with_discard_batch(|engine| {
-                    let damage = literal(json!({"op":"dealDamage","amount":1,"attack":false}))?;
-                    for id in &fleets {
-                        if engine.state.instances.get(id).is_some_and(|card| engine.in_play(card)) {
-                            engine.apply_ops(&policy.actor, &policy.source.id, std::slice::from_ref(&damage), std::slice::from_ref(id))?;
+                engine.with_saved_source(&policy.source, |engine| {
+                    engine.with_discard_batch(|engine| {
+                        let damage = literal(json!({"op":"dealDamage","amount":1,"attack":false}))?;
+                        for id in &fleets {
+                            if engine.state.instances.get(id).is_some_and(|card| engine.in_play(card)) {
+                                engine.apply_ops(&policy.actor, &policy.source.id, std::slice::from_ref(&damage), std::slice::from_ref(id))?;
+                            }
                         }
-                    }
-                    Ok(())
+                        Ok(())
+                    })
                 })
             })?;
         }
@@ -1379,17 +1369,6 @@ impl Engine {
         if !self.in_play(target) || self.host_readying_blocked(target)? || !target.rotated {
             return Ok(false);
         }
-        // `hostReadyingBlocked`'s clause for a card that readies only in the Ready round.
-        guard(
-            self.state.phase != PhaseName::Ready
-                && !self.host_text_blanked(target)?
-                && self.behavior(target)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.ready_only_during_ready == Some(true))
-                }),
-            "hostReadyingBlocked: only during the Ready round",
-        )?;
         if self.def(target)?.primary_type != CardType::Character && target.neutralized {
             return Ok(false);
         }

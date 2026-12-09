@@ -324,6 +324,24 @@ pub fn contains_word_ignore_ascii_case(text: &str, word: &str) -> bool {
     })
 }
 
+/// `new RegExp("\b" + pattern + "\b", "i").test(text)` for an ASCII `pattern` without
+/// regular-expression metacharacters: each `\b` needs a word/non-word change against the pattern's end.
+pub fn contains_pattern_with_boundaries_ignore_ascii_case(text: &str, pattern: &str) -> bool {
+    let haystack = text.as_bytes();
+    let needle = pattern.as_bytes();
+    let (Some(first), Some(last)) = (needle.first(), needle.last()) else {
+        return haystack.iter().any(|byte| byte.is_ascii_alphanumeric() || *byte == b'_');
+    };
+    let is_word = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'_';
+    (0..=haystack.len().saturating_sub(needle.len())).any(|start| {
+        let end = start + needle.len();
+        haystack.get(start..end).is_some_and(|window| window.eq_ignore_ascii_case(needle))
+            && start.checked_sub(1).and_then(|before| haystack.get(before)).is_some_and(|byte| is_word(*byte))
+                != is_word(*first)
+            && haystack.get(end).is_some_and(|byte| is_word(*byte)) != is_word(*last)
+    })
+}
+
 /// `Math.floor`.
 pub fn floor(value: f64) -> f64 {
     value.floor()

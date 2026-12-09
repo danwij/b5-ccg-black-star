@@ -432,6 +432,11 @@ impl Engine {
                     active: true,
                 };
                 self.instance_mut(source_id)?.ongoing_promotion = Some(Box::new(grant));
+                if let Some(sources) = self.offers.ongoing_promotion_sources.as_mut()
+                    && !sources.iter().any(|id| id == source_id)
+                {
+                    sources.push(source_id.to_owned());
+                }
             }
             format!("{name} is promoted to the Inner Circle.")
         } else {
@@ -442,26 +447,18 @@ impl Engine {
 
     // ts: Engine.reconcileOngoingPromotions
     pub(crate) fn reconcile_ongoing_promotions(&mut self) -> EngineResult<()> {
-        let sources: Vec<_> = self.state.instances.values()
-            .filter(|card| card.ongoing_promotion.is_some())
-            .map(|card| card.id.clone())
-            .collect();
-        let mut claimed_hosts = std::collections::HashSet::new();
-        for id in &sources {
-            let source = self.instance(id)?;
-            let Some(grant) = &source.ongoing_promotion else {
+        if self.offers.ongoing_promotion_sources.is_none() {
+            let built = self.state.instances.values()
+                .filter(|card| card.ongoing_promotion.is_some())
+                .map(|card| card.id.clone())
+                .collect();
+            self.offers.ongoing_promotion_sources = Some(built);
+        }
+        let sources = self.offers.ongoing_promotion_sources.clone().unwrap_or_default();
+        for id in sources {
+            let Some(source) = self.state.instances.get(&id) else {
                 continue;
             };
-            // The TypeScript source set and instance table can order overlapping grants differently.
-            if self.state.instances.get(&grant.host_id).is_some_and(|host| {
-                self.in_play(host) && host.entry_generation == grant.host_generation
-            }) && !claimed_hosts.insert((&grant.host_id, grant.host_generation)) {
-                return Err(EngineError::Unsupported("reconcileOngoingPromotions: overlapping grants"));
-            }
-        }
-
-        for id in sources {
-            let source = self.instance(&id)?;
             let Some(grant) = source.ongoing_promotion.clone() else {
                 continue;
             };

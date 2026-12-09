@@ -4092,7 +4092,6 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 Some(_) => arguments.parsed(2)?,
             };
             let conflict = arguments.conflict(1)?;
-            engine.participation_scope_guard(conflict)?;
             let chosen = engine.participation_ability(arguments.card(0)?, conflict, role)?;
             if chosen.half {
                 json(serde_json::json!({ "source": chosen.source, "as": chosen.counts_as, "half": true }))
@@ -4623,7 +4622,6 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let card = arguments.card(0)?;
             let conflict = arguments.conflict_value(1)?;
             let conflict = conflict.as_ref();
-            engine.participation_scope_guard(conflict)?;
             let options = engine.contextual_participation_options(card, conflict, arguments.parsed(2)?)?;
             let values = options
                 .iter()

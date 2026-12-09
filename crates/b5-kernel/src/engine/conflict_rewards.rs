@@ -20,17 +20,9 @@ use crate::model::{
     ContinuityCardPolicy, DirectedChangeRecord, DrawRecordKind, EffectOp, EffectOpObject210, EffectOpObject210Op, GroupServiceTargets,
     CardInstanceReadySkips, IdGeneration, JsNumber, TrapAttacks,
     LeadersWorldConflictLosses, MarkName, OngoingCardPolicy, OperationRecord, PendingChoice, PhaseName,
-    ResponseCardPolicy, TurnRuleKind, ZoneName, js, js::contains_word_ignore_ascii_case,
+    ResponseCardPolicy, TurnRuleKind, ZoneName, js, js::{contains_pattern_with_boundaries_ignore_ascii_case, contains_word_ignore_ascii_case},
 };
 use serde_json::{Value, json};
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
 
 fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
@@ -294,9 +286,8 @@ impl Engine {
         let wanted = op.get("trait").and_then(Value::as_str).unwrap_or_default();
         let count = op.get("count").and_then(Value::as_f64).unwrap_or(f64::NAN);
         // `new RegExp("\b"+trait+"\b","i")` over the joined name and traits; a trait may span two of them.
-        let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
-        if !wanted.starts_with(word) || !wanted.ends_with(word) || !wanted.chars().all(|c| word(c) || c == ' ') {
-            return Err(EngineError::Unsupported("orderedDistinctTraitSearch: a trait pattern that is not plain words"));
+        if wanted.is_empty() || !wanted.is_ascii() || wanted.contains(['\\', '^', '$', '.', '|', '?', '*', '+', '(', ')', '[', ']', '{', '}']) {
+            return Err(EngineError::Unsupported("orderedDistinctTraitSearch: a trait pattern with regular-expression syntax"));
         }
         let source_generation = card.entry_generation;
         let trace = self.state.phase == PhaseName::Action && self.state.attack_context.is_none()
@@ -308,7 +299,7 @@ impl Engine {
             let definition = self.def(card)?;
             let kind = definition.primary_type;
             if kind == CardType::Event || types.contains(&kind)
-                || !contains_word_ignore_ascii_case(
+                || !contains_pattern_with_boundaries_ignore_ascii_case(
                     &std::iter::once(definition.name.as_str()).chain(definition.bold_traits.iter().map(String::as_str))
                         .collect::<Vec<_>>().join(" "),
                     wanted,
@@ -439,6 +430,21 @@ impl Engine {
 
     // ts: Engine.applyConflictCardRewards, the printed source (R2:p88:e6, p103:e5)
     fn settle_printed_source(&mut self, id: &str) -> EngineResult<()> {
+        let standin = self.conflict(id)?.printed_source.as_ref()
+            .filter(|printed| !self.state.instances.contains_key(&printed.id))
+            .and_then(|printed| printed.snapshot.clone());
+        let Some(snapshot) = standin else {
+            return self.settle_printed_source_from(id, false);
+        };
+        // `printed.snapshot ?? liveSource`: a departed source acts through its snapshot, held in the table only here.
+        let key = snapshot.id.clone();
+        self.state.instances.insert(key.clone(), *snapshot)?;
+        let result = self.settle_printed_source_from(id, true);
+        self.state.instances.remove(&key);
+        result
+    }
+
+    fn settle_printed_source_from(&mut self, id: &str, standin: bool) -> EngineResult<()> {
         use crate::model::ConflictStatePrintedSourceKind as Kind;
         let conflict = self.conflict(id)?;
         let Some(printed) = conflict.printed_source.clone() else {
@@ -459,14 +465,9 @@ impl Engine {
             printed.reward_applied = Some(true);
         }
         let live = self.state.instances.get(&printed.id);
-        let live_entry = live.is_some_and(|card| self.in_play(card) && card.entry_generation == printed.generation);
+        let live_entry = !standin && live.is_some_and(|card| self.in_play(card) && card.entry_generation == printed.generation);
         if live.is_none() {
-            // shortcut: a departed source acts through its snapshot, which apply_ops cannot read.
-            return if printed.snapshot.is_some() {
-                Err(EngineError::Unsupported("applyConflictCardRewards: a departed printed source"))
-            } else {
-                Ok(())
-            };
+            return Ok(());
         }
         let source = printed.id.clone();
         let op = |value: Value| -> EngineResult<EffectOp> { literal(value) };
@@ -2482,7 +2483,7 @@ impl Engine {
                 continue;
             }
             if op.op() == "playerVoteTakeOutsideIntoHand" {
-                self.open_secrets_of_success_vote(actor, source_id, targets)?;
+                self.open_secrets_of_success_vote(actor, targets)?;
                 return self.record_babylon_milestone();
             }
             if let EffectOp::Object94(inspection) = op
@@ -2872,6 +2873,21 @@ impl Engine {
             }
             if op.op() == "joinUsMark" {
                 self.join_us_mark()?;
+                continue;
+            }
+            if op.op() == "addWisdomTokens" {
+                // ts: Engine.applyOps, addWisdomTokens (Hyach Matriarch collection)
+                let mut amount = 0_i64;
+                for card in self.state.instances.values() {
+                    if self.in_play(card) && self.def(card)?.primary_type == CardType::Character
+                        && self.is_species_member(card, "Hyach")?
+                    {
+                        amount += 1;
+                    }
+                }
+                let counters = self.instance_mut(source_id)?.effect_counters.get_or_insert_default();
+                let total = counters.get("wisdom").copied().unwrap_or(0) + amount;
+                counters.insert("wisdom".to_owned(), total)?;
                 continue;
             }
             if reduces {
@@ -3594,15 +3610,29 @@ impl Engine {
         Ok(())
     }
 
-    /// `applyOps` drops the card targets an effect does not apply to; a refusal is not
-    /// translated.
+    /// `instances[id] ?? saved`: run `run` with the saved copy of a source that left the table in
+    /// its place, and take it out again.
+    pub(crate) fn with_saved_source<T>(
+        &mut self, saved: &CardInstance, run: impl FnOnce(&mut Self) -> EngineResult<T>,
+    ) -> EngineResult<T> {
+        if self.state.instances.contains_key(&saved.id) {
+            return run(self);
+        }
+        self.state.instances.insert(saved.id.clone(), saved.clone())?;
+        let result = run(self);
+        self.state.instances.remove(&saved.id);
+        result
+    }
+
+    /// `applyOps` drops the card targets an effect does not apply to; false when the single card
+    /// target is dropped, so the effect does nothing.
     pub(super) fn card_targets_accept(
         &self,
         actor: &str,
         source_id: &str,
         card_targets: &[&str],
         targets: &[String],
-    ) -> EngineResult<()> {
+    ) -> EngineResult<bool> {
         let source = self
             .state
             .instances
@@ -3618,12 +3648,11 @@ impl Engine {
                 .instances
                 .get(*target)
                 .ok_or(EngineError::Invariant("an effect target is missing"))?;
-            guard(
-                !self.effect_source_applies(source, card, Some(actor), &seats)?,
-                "applyOps: a protected target",
-            )?;
+            if !self.effect_source_applies(source, card, Some(actor), &seats)? {
+                return Ok(false);
+            }
         }
-        Ok(())
+        Ok(true)
     }
 
     // ts: Engine.applyConditionAftermath (trap)
@@ -6023,14 +6052,6 @@ impl Engine {
                     return Ok(());
                 };
                 let target_id = faction(&self.state, target_id)?.seat_id.clone();
-                guard(
-                    self.context.aftermath_play_context_id.is_some()
-                        && conflict
-                            .aftermath_outcome
-                            .as_ref()
-                            .is_some_and(|outcome| outcome.margin.is_some()),
-                    "conditionConflict: an aftermath-adjusted margin",
-                )?;
                 if conflict.support >= 60 {
                     let target = self.faction_mut(&target_id)?;
                     target.eliminated = true;
