@@ -4,7 +4,7 @@
 use super::monitored_contracts::fingerprint;
 use super::{Engine, content::get_behavior, error::EngineError, error::EngineResult};
 use crate::model::{MatchState, MonitoredContract};
-use serde::Serialize;
+use serde::{Serialize, Serializer, ser::SerializeStruct};
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
@@ -28,6 +28,136 @@ fn shapes() -> EngineResult<&'static Value> {
         .get_or_init(|| serde_json::from_str(SHAPES).ok())
         .as_ref()
         .ok_or(EngineError::Invariant("public-state-shapes.json does not parse"))
+}
+
+/// The `MatchState` keys `Redactor::record` drops without reading: fields with no public shape
+/// that the shapes omit or classify as boundary. The packet never reads them, so the world is
+/// serialized without them (cards, receipts, events and the like are most of the state).
+fn unread_world_keys() -> EngineResult<&'static HashSet<String>> {
+    static KEYS: OnceLock<Option<HashSet<String>>> = OnceLock::new();
+    KEYS.get_or_init(|| {
+        let schema = shapes().ok()?;
+        let shape = schema.pointer("/schemas/MatchState")?;
+        let classification = schema.pointer("/classification/MatchState");
+        if shape.get("map").is_some() {
+            return Some(HashSet::new());
+        }
+        let fields = shape.get("fields");
+        let omitted = shape.get("omitted").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str);
+        let boundary = classification
+            .and_then(Value::as_object)
+            .into_iter()
+            .flatten()
+            .filter(|(_, kind)| *kind == "boundary")
+            .map(|(key, _)| key.as_str());
+        Some(
+            omitted
+                .chain(boundary)
+                .filter(|key| fields.and_then(|fields| fields.get(*key)).is_none())
+                .map(str::to_owned)
+                .collect(),
+        )
+    })
+    .as_ref()
+    .ok_or(EngineError::Invariant("public-state-shapes.json has no MatchState schema"))
+}
+
+/// `serde_json::to_value` of a struct, leaving out the fields named in `skip`.
+struct Without<'k>(&'k HashSet<String>);
+
+struct WithoutFields<'k> {
+    fields: <serde_json::value::Serializer as Serializer>::SerializeStruct,
+    skip: &'k HashSet<String>,
+}
+
+impl SerializeStruct for WithoutFields<'_> {
+    type Ok = Value;
+    type Error = serde_json::Error;
+
+    fn serialize_field<T: Serialize + ?Sized>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error> {
+        if self.skip.contains(key) {
+            return Ok(());
+        }
+        self.fields.serialize_field(key, value)
+    }
+
+    fn end(self) -> Result<Value, Self::Error> {
+        self.fields.end()
+    }
+}
+
+/// Every shape but a struct serializes as `serde_json::to_value` does.
+macro_rules! forward {
+    ($($name:ident($($arg:ident: $type:ty),*) -> $result:ty;)*) => {
+        $(fn $name(self, $($arg: $type),*) -> Result<$result, Self::Error> {
+            serde_json::value::Serializer.$name($($arg),*)
+        })*
+    };
+}
+
+type Json = serde_json::value::Serializer;
+
+impl<'k> Serializer for Without<'k> {
+    type Ok = Value;
+    type Error = serde_json::Error;
+    type SerializeSeq = <Json as Serializer>::SerializeSeq;
+    type SerializeTuple = <Json as Serializer>::SerializeTuple;
+    type SerializeTupleStruct = <Json as Serializer>::SerializeTupleStruct;
+    type SerializeTupleVariant = <Json as Serializer>::SerializeTupleVariant;
+    type SerializeMap = <Json as Serializer>::SerializeMap;
+    type SerializeStruct = WithoutFields<'k>;
+    type SerializeStructVariant = <Json as Serializer>::SerializeStructVariant;
+
+    forward! {
+        serialize_bool(value: bool) -> Value;
+        serialize_i8(value: i8) -> Value;
+        serialize_i16(value: i16) -> Value;
+        serialize_i32(value: i32) -> Value;
+        serialize_i64(value: i64) -> Value;
+        serialize_i128(value: i128) -> Value;
+        serialize_u8(value: u8) -> Value;
+        serialize_u16(value: u16) -> Value;
+        serialize_u32(value: u32) -> Value;
+        serialize_u64(value: u64) -> Value;
+        serialize_u128(value: u128) -> Value;
+        serialize_f32(value: f32) -> Value;
+        serialize_f64(value: f64) -> Value;
+        serialize_char(value: char) -> Value;
+        serialize_str(value: &str) -> Value;
+        serialize_bytes(value: &[u8]) -> Value;
+        serialize_none() -> Value;
+        serialize_unit() -> Value;
+        serialize_unit_struct(name: &'static str) -> Value;
+        serialize_unit_variant(name: &'static str, index: u32, variant: &'static str) -> Value;
+        serialize_seq(len: Option<usize>) -> Self::SerializeSeq;
+        serialize_tuple(len: usize) -> Self::SerializeTuple;
+        serialize_tuple_struct(name: &'static str, len: usize) -> Self::SerializeTupleStruct;
+        serialize_tuple_variant(name: &'static str, index: u32, variant: &'static str, len: usize) -> Self::SerializeTupleVariant;
+        serialize_map(len: Option<usize>) -> Self::SerializeMap;
+        serialize_struct_variant(name: &'static str, index: u32, variant: &'static str, len: usize) -> Self::SerializeStructVariant;
+    }
+
+    fn serialize_some<T: Serialize + ?Sized>(self, value: &T) -> Result<Value, Self::Error> {
+        serde_json::value::Serializer.serialize_some(value)
+    }
+
+    fn serialize_newtype_struct<T: Serialize + ?Sized>(self, name: &'static str, value: &T) -> Result<Value, Self::Error> {
+        serde_json::value::Serializer.serialize_newtype_struct(name, value)
+    }
+
+    fn serialize_newtype_variant<T: Serialize + ?Sized>(
+        self,
+        name: &'static str,
+        index: u32,
+        variant: &'static str,
+        value: &T,
+    ) -> Result<Value, Self::Error> {
+        serde_json::value::Serializer.serialize_newtype_variant(name, index, variant, value)
+    }
+
+    fn serialize_struct(self, name: &'static str, len: usize) -> Result<Self::SerializeStruct, Self::Error> {
+        Ok(WithoutFields { fields: serde_json::value::Serializer.serialize_struct(name, len)?, skip: self.0 })
+    }
 }
 
 #[derive(Default)]
@@ -441,7 +571,9 @@ impl Engine {
             Ok(!shown.contains(id) && self.agenda_hidden(reference(id))?)
         };
         let behaviors: HashSet<&str> = shown.iter().filter_map(|id| reference(id).map(String::as_str)).collect();
-        let mut world = to_value(state)?;
+        let mut world = state
+            .serialize(Without(unread_world_keys()?))
+            .map_err(|error| EngineError::InvalidContent(error.to_string()))?;
         let mut history = Vec::new();
         for entry in items(&world, "/sponsoredCardHistory") {
             let mut entry = entry.clone();
@@ -722,6 +854,21 @@ mod tests {
             matches!(&copied, Err(EngineError::Rejected(message)) if message == "Unreviewed public field at CardInstance.unreviewed."),
             "{copied:?}"
         );
+    }
+
+    #[test]
+    fn the_world_keys_left_unserialized_never_reach_the_packet() -> EngineResult<()> {
+        let keys = unread_world_keys()?;
+        assert!(keys.contains("instances") && keys.contains("receipts") && keys.contains("events"));
+        let mut empty = Redactor { secrets: HashSet::from(["x".to_owned()]), ..Redactor::default() };
+        let without = empty.copy(&json!({}), "MatchState")?;
+        for key in keys {
+            let mut redact = Redactor { secrets: HashSet::from(["x".to_owned()]), ..Redactor::default() };
+            let with = redact.copy(&json!({ key.as_str(): "x" }), "MatchState")?;
+            assert_eq!(with, without, "{key}");
+            assert!(!redact.unknown, "{key}");
+        }
+        Ok(())
     }
 
     #[test]
