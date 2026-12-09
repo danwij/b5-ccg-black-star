@@ -394,7 +394,7 @@ impl Engine {
             ("turn", json!(self.state.turn)),
             ("kind", json!(kind)),
             ("option", json!(option)),
-            ("mercenary", json!(kind == "action" && self.state.substep == "mercenary")),
+            ("mercenary", json!(kind == "action" && self.context.mercenary_answer)),
         ] {
             resume.insert(key.to_owned(), value);
         }

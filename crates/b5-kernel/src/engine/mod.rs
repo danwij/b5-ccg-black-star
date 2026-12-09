@@ -450,6 +450,8 @@ pub(crate) struct CommandContext {
     pub(crate) committed_search_event: Option<(String, String, i64)>,
     /// ts: the `mercenary` argument of Engine.actionOptions.
     pub(crate) mercenary_options: bool,
+    /// ts: the `mercenary` argument of Engine.resolveAction / resolveActionNative.
+    pub(crate) mercenary_answer: bool,
     /// ts: Engine.unsungResponses: the Unsung Heroes whose own diversion is being applied.
     pub(crate) unsung_responses: Vec<String>,
     /// ts: Engine.lastNativeMarkRetained: what the last addMark op left on its host.

@@ -75,8 +75,10 @@ impl Engine {
             return Err(EngineError::Rejected("Lyta is missing.".to_owned()));
         }
         let delta = if sign == "lose" { -1.0 } else { 1.0 } * (amount / 2.0);
+        // Bids are even, so the half is whole; continuous amounts are integers (JSON numbers in TS).
+        let amount_value = crate::model::JsNumber(delta).to_safe_integer().map_or_else(|| json!(delta), |whole| json!(whole));
         let modifier = literal(json!({
-            "ability": "psi", "amount": delta, "until": "endOfTurn", "sourceId": lyta_id, "createsPsi": true,
+            "ability": "psi", "amount": amount_value, "until": "endOfTurn", "sourceId": lyta_id, "createsPsi": true,
         }))?;
         self.instance_mut(lyta_id)?.continuous.push(modifier);
         let name = self.def(self.instance(lyta_id)?)?.name.clone();

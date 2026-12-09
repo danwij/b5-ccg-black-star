@@ -232,6 +232,13 @@ impl Engine {
 
     /// `resolveAction(actor, option, mercenary)`: the mercenary form refreshes the mercenary menu.
     pub(crate) fn resolve_action_as(&mut self, actor: &str, option: &str, mercenary: bool) -> EngineResult<()> {
+        let previous = std::mem::replace(&mut self.context.mercenary_answer, mercenary);
+        let result = self.resolve_action_flagged(actor, option, mercenary);
+        self.context.mercenary_answer = previous;
+        result
+    }
+
+    fn resolve_action_flagged(&mut self, actor: &str, option: &str, mercenary: bool) -> EngineResult<()> {
         if option.starts_with("valarius-sponsor:") {
             return self.begin_valarius_sponsorship(actor, option);
         }
@@ -277,16 +284,16 @@ impl Engine {
         actor: &str,
         option: &str,
     ) -> EngineResult<()> {
-        if self.state.substep != "mercenary" && option.starts_with("loyalty-bid:") {
+        if !self.context.mercenary_answer && option.starts_with("loyalty-bid:") {
             return self.bid_loyalty(actor, option);
         }
-        if self.state.substep != "mercenary" && option.starts_with("weakness-aid:") {
+        if !self.context.mercenary_answer && option.starts_with("weakness-aid:") {
             return self.use_weakness(actor, option);
         }
         if !option.starts_with("loyalty-bid:") && !option.starts_with("weakness-aid:") {
             self.feint_option_allowed(actor, option)?;
         }
-        if self.state.substep != "mercenary" && !option.starts_with("loyalty-bid:") && !option.starts_with("weakness-aid:")
+        if !self.context.mercenary_answer && !option.starts_with("loyalty-bid:") && !option.starts_with("weakness-aid:")
             && let Some(conflict) = self.war_crimes_conflict(actor)
             && option != format!("war-crimes-vote:{}", conflict.id)
         {
@@ -301,12 +308,12 @@ impl Engine {
                 ));
             }
         }
-        if let Some(conflict) = option.strip_prefix("war-crimes-vote:").filter(|_| self.state.substep != "mercenary") {
+        if let Some(conflict) = option.strip_prefix("war-crimes-vote:").filter(|_| !self.context.mercenary_answer) {
             self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected("That canceled action cannot be repeated this turn.".to_owned()));
             }
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
             }
             return self.call_war_crimes_vote(actor, conflict);
@@ -317,18 +324,18 @@ impl Engine {
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected("That canceled action cannot be repeated this turn.".to_owned()));
             }
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
             }
             return self.begin_psi_influence_bid(actor, option);
         }
-        if self.state.substep != "mercenary" && option.starts_with("machine-sacrifice:") {
+        if !self.context.mercenary_answer && option.starts_with("machine-sacrifice:") {
             self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected("That canceled action cannot be repeated this turn.".to_owned()));
             }
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
             }
             return self.late_conflict_machine_action(actor, option);
@@ -345,7 +352,7 @@ impl Engine {
                     "That canceled action cannot be repeated this turn.".to_owned(),
                 ));
             }
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
@@ -363,7 +370,7 @@ impl Engine {
         if let Some(id) = option.strip_prefix("promote-lorien:") {
             self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
             }
             return self.prompt_lorien_promotion(actor, id);
@@ -379,7 +386,7 @@ impl Engine {
                     "That canceled action cannot be repeated this turn.".to_owned(),
                 ));
             }
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
@@ -395,7 +402,7 @@ impl Engine {
             if self.prepare_dark_legacy(actor, id, "action", option)? {
                 return Ok(());
             }
-            if self.state.substep == "mercenary"
+            if self.context.mercenary_answer
                 && let Some(card) = self.state.instances.get(id)
                 && self.behavior(card)?.and_then(|behavior| behavior.event.as_ref()
                     .and_then(|event| event.immediate_conflict_declaration)).unwrap_or(false)
@@ -408,14 +415,14 @@ impl Engine {
                     "That canceled action cannot be repeated this turn.".to_owned(),
                 ));
             }
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
             }
             return self.begin_play(actor, id);
         }
-        if self.state.phase == PhaseName::Action && self.state.substep != "mercenary"
+        if self.state.phase == PhaseName::Action && !self.context.mercenary_answer
             && option.starts_with("declare-inspection:")
         {
             self.next_action_duties_guard(actor)?;
@@ -425,7 +432,7 @@ impl Engine {
                     "That canceled action cannot be repeated this turn.".to_owned(),
                 ));
             }
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
@@ -440,7 +447,7 @@ impl Engine {
                     "That canceled action cannot be repeated this turn.".to_owned(),
                 ));
             }
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
@@ -462,7 +469,7 @@ impl Engine {
         if option.starts_with("host-boost:") {
             self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
@@ -472,7 +479,7 @@ impl Engine {
         if let Some(hosted) = option.strip_prefix("host-tool:") {
             self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
@@ -487,7 +494,7 @@ impl Engine {
                     "That canceled action cannot be repeated this turn.".to_owned(),
                 ));
             }
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
@@ -510,7 +517,7 @@ impl Engine {
                     "That canceled action cannot be repeated this turn.".to_owned(),
                 ));
             }
-            if self.state.substep != "mercenary" && self.bogged_down(actor) {
+            if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
@@ -645,7 +652,7 @@ impl Engine {
             return self.resolve_minor_action(actor, option);
         }
         self.next_action_duties_guard(actor)?;
-        let mercenary = self.state.substep == "mercenary";
+        let mercenary = self.context.mercenary_answer;
         if !mercenary {
             self.action_pass_duties_guard(actor)?;
         }

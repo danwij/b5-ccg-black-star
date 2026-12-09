@@ -118,8 +118,7 @@ impl Engine {
     }
 
     // ts: Engine.hand
-    /// ts: instancesOf (stats.ts) for the hand zone, in instance order. The planning guards
-    /// (`planningReadyBoundary`, `replacementPlanningActor`) are set only by untranslated planners.
+    /// ts: instancesOf (stats.ts) for the hand zone, in instance order, behind the planning guards.
     pub(crate) fn hand(&self, seat_id: &str) -> EngineResult<Vec<&CardInstance>> {
         if self.context.sandbox.as_ref().is_some_and(|sandbox| sandbox.viewer != seat_id) {
             return Ok(Vec::new());
@@ -129,6 +128,9 @@ impl Engine {
         }
         if self.context.planning_ready_boundary {
             return Err(EngineError::Rejected("Conditional Ready cannot inspect incoming or opposing hands.".to_owned()));
+        }
+        if self.context.planning_actor.as_deref().is_some_and(|planner| planner != seat_id) {
+            return Err(EngineError::Rejected("Replacement planning cannot inspect an unknown opposing hand.".to_owned()));
         }
         if self.state.private_zone_custody.is_some() {
             return Ok(self

@@ -1107,7 +1107,9 @@ impl Run<'_> {
             if let Some(terms) = value.get(op).and_then(Value::as_array).filter(|_| value.as_object().is_some_and(|fields| fields.len() == 1)) {
                 let mut numbers = Vec::with_capacity(terms.len());
                 for term in terms {
-                    let Some(number) = arithmetic_operand(&self.substitute(term)?) else { return failed(format!("{op} needs a numeric scalar")) };
+                    // TypeScript's Number() makes a non-numeric term NaN, and so the whole result
+                    // (a branch the case may never read, such as `"illegal" + 1`).
+                    let Some(number) = arithmetic_operand(&self.substitute(term)?) else { return Ok(json!({"$number": "NaN"})) };
                     numbers.push(number);
                 }
                 let total = match (op, numbers.as_slice()) {
@@ -1494,8 +1496,9 @@ impl Run<'_> {
                 None => None,
             };
             if let Some(path) = path {
-                for segment in path.split('.') {
-                    value = descend(&value, segment).cloned()
+                // As TypeScript's `segments`: `${name}` parts are filled in first.
+                for segment in self.segments(path)? {
+                    value = descend(&value, &segment).cloned()
                         .unwrap_or_else(|| json!({"$undefined": true}));
                 }
             }
