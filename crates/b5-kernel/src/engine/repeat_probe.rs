@@ -129,6 +129,8 @@ mod recorder {
         in_scope: u64,
         across_scopes: u64,
         mismatches: u64,
+        /// Mismatches of repeats inside the first call's read scope.
+        mismatches_in_scope: u64,
         total_ns: u128,
         own_ns: u128,
         wasted_ns: u128,
@@ -156,6 +158,8 @@ mod recorder {
         dropped_seen: u64,
         /// Kind, call site and enclosing instrumented function.
         lookups: HashMap<(&'static str, String, &'static str), Lookups>,
+        /// In-scope mismatches by function and enclosing instrumented caller.
+        scope_mismatches: HashMap<(&'static str, &'static str), u64>,
     }
 
     static PROBE: Mutex<Option<Probe>> = Mutex::new(None);
@@ -195,23 +199,23 @@ mod recorder {
         let started = Instant::now();
         let result = body();
         let elapsed = started.elapsed().as_nanos();
-        let (children_ns, children, descendants, root) = STACK
+        let (children_ns, children, descendants, root, caller) = STACK
             .try_with(|stack| {
                 let mut stack = stack.borrow_mut();
                 let (children_ns, children, descendants) =
                     stack.pop().map_or((0, 0, 0), |frame| (frame.children_ns, frame.children, frame.descendants));
-                let root = match stack.last_mut() {
+                let (root, caller) = match stack.last_mut() {
                     Some(parent) => {
                         parent.children_ns += elapsed;
                         parent.children += 1;
                         parent.descendants += 1 + descendants;
-                        false
+                        (false, parent.name)
                     }
-                    None => true,
+                    None => (true, "(none)"),
                 };
-                (children_ns, children, descendants, root)
+                (children_ns, children, descendants, root, caller)
             })
-            .unwrap_or((0, 0, 0, true));
+            .unwrap_or((0, 0, 0, true, "(none)"));
         let output = output(&result);
         with_probe(|probe| {
             let first = probe.seen.get(&(name, input, at.version)).copied();
@@ -233,8 +237,10 @@ mod recorder {
                 calls.root_ns += elapsed;
                 calls.root_descendants += descendants;
             }
+            let mut scope_mismatch = false;
             if let Some((first_output, first_scope)) = first {
-                if at.scope != 0 && first_scope == at.scope {
+                let in_scope = at.scope != 0 && first_scope == at.scope;
+                if in_scope {
                     calls.in_scope += 1;
                 } else {
                     calls.across_scopes += 1;
@@ -243,7 +249,14 @@ mod recorder {
                 calls.wasted_descendants += descendants;
                 if first_output != output {
                     calls.mismatches += 1;
+                    if in_scope {
+                        calls.mismatches_in_scope += 1;
+                        scope_mismatch = true;
+                    }
                 }
+            }
+            if scope_mismatch {
+                *probe.scope_mismatches.entry((name, caller)).or_default() += 1;
             }
         });
         result
@@ -297,7 +310,7 @@ mod recorder {
             for (name, calls) in &probe.calls {
                 let _ = writeln!(
                     out,
-                    "call\t{name}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                    "call\t{name}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
                     calls.calls,
                     calls.inputs.len(),
                     calls.in_scope,
@@ -311,7 +324,11 @@ mod recorder {
                     calls.wasted_descendants,
                     calls.root_ns,
                     calls.root_descendants,
+                    calls.mismatches_in_scope,
                 );
+            }
+            for ((name, caller), count) in &probe.scope_mismatches {
+                let _ = writeln!(out, "scope_mismatch\t{name}\t{caller}\t{count}");
             }
             for ((kind, site, function), lookups) in &probe.lookups {
                 let _ = writeln!(out, "lookup\t{kind}\t{site}\t{function}\t{}\t{}", lookups.lookups, lookups.repeats);
