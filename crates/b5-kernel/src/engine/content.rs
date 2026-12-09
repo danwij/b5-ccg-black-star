@@ -253,7 +253,12 @@ pub fn get_behavior(id: Option<&str>) -> EngineResult<Option<BehaviorCow>> {
     let Some(id) = id.filter(|id| !id.is_empty()) else {
         return Ok(None);
     };
-    if !id.starts_with("copied-text:") && !id.contains("@cost=") {
+    let copied = id.starts_with("copied-text:");
+    // Without `@` no price can apply, so `compute_behavior` would only look the ID up; this skips its substring searches.
+    if !copied && !id.contains('@') {
+        return Ok(registry()?.get(id).map(Cow::Borrowed));
+    }
+    if !copied && !id.contains("@cost=") {
         return compute_behavior(id);
     }
     // The pack is fixed for the process, so a built behavior never changes; the references come
