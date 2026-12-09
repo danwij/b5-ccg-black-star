@@ -68,11 +68,6 @@ impl EngineError {
     }
 }
 
-/// Refuse as untranslated when a guard found something, naming it.
-pub(crate) fn guard_named(found: Option<&str>, path: &str) -> EngineResult<()> {
-    found.map_or(Ok(()), |name| Err(EngineError::unsupported_named(path, name)))
-}
-
 impl fmt::Display for EngineError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
