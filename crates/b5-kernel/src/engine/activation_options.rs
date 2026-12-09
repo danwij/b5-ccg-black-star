@@ -8,7 +8,7 @@
 //! that TypeScript would give one is refused by name.
 
 use super::ability_payment::ability_payment;
-use super::error::guard_named;
+use super::activation_command::content_gate;
 use super::{
     CharacterPaymentContext, Engine,
     action_options::{Collected, activation_choices, activated_of, character_activated_choices},
@@ -1330,7 +1330,7 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
     let fields = value
         .as_object()
         .ok_or(EngineError::Invariant("an activated ability: an object"))?;
-    guard_named(
+    content_gate(
 fields.keys().find(|&key| {
             !(SUPPORTED_KEYS.contains(&key.as_str())
                 || key == "conditionAction" && quest_activation(ability)
@@ -1482,7 +1482,7 @@ fields.keys().find(|&key| {
             && ability.target == ActivatedBehaviorTarget::NoneValue
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
-        guard_named(
+        content_gate(
 ((!SUPPORTED_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !galen_storage && !psi_bottom && !ranger_reveal && !centauri_inspection && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op) && !(name == "conditionAction" && condition_activation(ability))
                 && !(name == "readyAction" && (sector_90_ready(ability).is_some()
                       || repeating_lasers_ready(ability).is_some() || katai_ready(ability).is_some()
@@ -1548,7 +1548,6 @@ fields.keys().find(|&key| {
 /// A `purgeFactionMarkCost` paid by the general prompt; Servants of Order has its own payment path.
 pub(super) fn generic_mark_cost(ability: &ActivatedBehavior) -> Option<&crate::model::MarkAmount> {
     ability.purge_faction_mark_cost.as_ref()
-        .filter(|_| !servants_mark_search(ability))
 }
 
 pub(super) fn has_op(ability: &ActivatedBehavior, name: &str) -> EngineResult<bool> {
@@ -1573,21 +1572,40 @@ fn only_keys(value: &serde_json::Map<String, Value>, allowed: &[&str]) -> bool {
 impl Engine {
     /// `paymentSpendable` inside `withCharacterActionQuote(actor, card, "effect", …)`.
     fn activation_spendable(&self, actor: &str, card: &CardInstance) -> EngineResult<f64> {
-        guard(
-            self.state
-                .character_payments
-                .iter()
-                .flatten()
-                .any(|row| row.card_id == card.id),
-            "activation options: a character credit row",
-        )?;
         let seat = faction(&self.state, actor)?;
-        let context = CharacterPaymentContext {
-            actor: actor.to_owned(),
-            card_id: card.id.clone(),
-            generation: card.entry_generation,
-            key: String::new(),
+        // ts: Engine.withCharacterActionQuote(actor, card, "effect") -> withCharacterPaymentActor(freshQuote):
+        // a foreign frame's key, else the enclosing native action's key, else a fresh key.
+        let generation = card.entry_generation;
+        let frame_key = self
+            .foreign_character_frames()
+            .iter()
+            .find(|frame| {
+                frame.target_id == card.id && frame.target_generation == generation && frame.action_faction == actor
+            })
+            .and_then(|frame| frame.payment_key.clone());
+        let outer_key = self
+            .context
+            .native_character_actor
+            .as_ref()
+            .filter(|native| native.id == card.id && native.generation == generation && native.actor == actor)
+            .and(self.context.character_payment_context.as_ref())
+            .filter(|context| context.card_id == card.id && context.generation == generation && context.actor == actor)
+            .map(|context| context.key.clone());
+        let key = match frame_key.or(outer_key) {
+            Some(key) => key,
+            None => serde_json::to_string(&(
+                self.state.turn,
+                actor,
+                self.action_chance_ordinal(actor),
+                &card.id,
+                generation,
+                card.rotation_sequence.unwrap_or(0),
+                self.latest_card_action(&card.id, generation).map(|action| action.id.clone()),
+                NativeCharacterActionKind::Effect,
+            ))
+            .map_err(|error| EngineError::Unrepresentable(format!("a payment key: {error}")))?,
         };
+        let context = CharacterPaymentContext { actor: actor.to_owned(), card_id: card.id.clone(), generation, key };
         let hooks = self.final_payment_hooks_quoting(actor);
         let capacity = self.payment_capacity(seat, &hooks, Some(&context), false)?;
         let capacity = self.copied_application_capacity(seat, capacity)?;
@@ -1660,14 +1678,10 @@ impl Engine {
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
-        guard(
-            self.state
-                .abandoned_sources
-                .as_ref()
-                .is_some_and(|sources| !sources.is_empty()),
-            "withEffectRecipient",
-        )?;
-        self.rotation_allowed(card, actor, super::sponsor_sources::RotationPurpose::Cost)
+        // ts: Engine.canRotateCard, withEffectRecipient while abandoned sources exist
+        self.as_effect_recipient(card, || {
+            self.rotation_allowed(card, actor, super::sponsor_sources::RotationPurpose::Cost)
+        })
     }
 
     // ts: Engine.agendaVictoryActionLegal
@@ -2323,8 +2337,6 @@ impl Engine {
             {
                 return Ok(false);
             }
-            guard(self.healing_influence_cost(target, 1.0)? != 0.0,
-                "Doctor Franklin: a paid healing target")?;
         }
         if stephen_healing(ability) {
             let Some(target) = target else { return Ok(false); };
@@ -2339,7 +2351,6 @@ impl Engine {
             {
                 return Ok(false);
             }
-            guard(self.healing_influence_cost(target, 1.0)? != 0.0, "Stephen Franklin: a paid healing target")?;
         }
         if med_lab_healing(ability) {
             let Some(target) = target else { return Ok(false); };
@@ -2351,7 +2362,6 @@ impl Engine {
             {
                 return Ok(false);
             }
-            guard(self.healing_influence_cost(target, 1.0)? > 0.0, "Med Lab: an additional healing fee")?;
         }
         if chambers_healing(ability) {
             let Some(target) = target else { return Ok(false); };
@@ -2362,7 +2372,6 @@ impl Engine {
             {
                 return Ok(false);
             }
-            guard(self.healing_influence_cost(target, 1.0)? != 0.0, "Sarah Chambers: a paid healing target")?;
         }
         if matheson_healing(ability) {
             let Some(target) = target else { return Ok(false); };
@@ -2924,7 +2933,6 @@ impl Engine {
             {
                 return Ok(false);
             }
-            guard(target.neutralized,"Master Manipulation: a neutralized target rotation")?;
         }
         if crystal_cities_paid_strength(ability)
             && !behavior.is_some_and(|behavior| behavior.id == "enhancement.crystal-cities")
@@ -3099,14 +3107,6 @@ impl Engine {
                     })
                 }));
         }
-        if servants_mark_search(ability) {
-            if !behavior.is_some_and(|behavior| behavior.id == "agenda.servants-of-order") {
-                return Ok(false);
-            }
-            return Ok(self.servants_mark_holders(actor)?.iter().any(|(card, _)| {
-                target_id.is_none_or(|id| id == card.id)
-            }));
-        }
         if nejokk_opposition(ability)
             && (!behavior.is_some_and(|behavior| behavior.id == "character.nejokk")
                 || self.nejokk_conflict_strength(target_id)?.is_none_or(|amount| amount < 3.0))
@@ -3178,7 +3178,6 @@ impl Engine {
             {
                 return Ok(false);
             }
-            guard(self.healing_influence_cost(target, 1.0)? > 0.0, "Lilian Hobbs: an additional healing fee")?;
         }
         if kullenbrak_event_gain(ability) {
             let Some(target_id) = target_id else { return Ok(false); };
@@ -3286,7 +3285,6 @@ impl Engine {
         }
         // ts: Engine.activatedTargetLegal, a free-trade state target
         if ability.target == ActivatedBehaviorTarget::State {
-            guard(!free_trade_negation(ability), "activatedTargetLegal: a state target")?;
             let Some(relation) = self.state.relations.iter()
                 .find(|relation| Some(relation.id.as_str()) == target_id && relation.kind == "free-trade")
             else {
@@ -3883,28 +3881,6 @@ impl Engine {
             }
         }
         Ok(false)
-    }
-
-    pub(super) fn servants_mark_holders(&self, actor: &str) -> EngineResult<Vec<(&CardInstance, i64)>> {
-        if self.purge_mark_blocked(MarkName::Vorlon)? {
-            return Ok(Vec::new());
-        }
-        // This flow pays one mark; Fate Awaits doubling it is not translated.
-        if self.required_purge(actor, 1.0)? > 1.0 {
-            return Err(EngineError::Unsupported("Servants of Order: a doubled mark cost"));
-        }
-        let mut holders = Vec::new();
-        for card in controlled(&self.state.instances, actor) {
-            if self.in_play(card) && matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {
-                let quantity = super::helpers::safe_integer(
-                    self.simple_purgeable_total(card, MarkName::Vorlon)?.floor(), "Vorlon mark payment",
-                )?;
-                if quantity > 0 {
-                    holders.push((card, quantity));
-                }
-            }
-        }
-        Ok(holders)
     }
 
     pub(super) fn servants_mark_quote(
