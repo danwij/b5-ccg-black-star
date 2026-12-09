@@ -21,7 +21,7 @@ describe("quiet reconstruction authorization summaries",()=>{
 
  it("keeps submitted-event ownership and committed visibility identical",()=>{
   const e=startAction(),q=quiet(e),card=injectCard(q,NARN,e["deps"].catalog.get("fixture.event.gain-one")!,"submitted");
-  for(const committed of [false,true]){q.state.discardEventPlay={eventId:card.id,committed} as NonNullable<typeof q.state.discardEventPlay>;for(const recipient of [HUMAN,NARN])expect(q.projectReconstructionVisibility(recipient)).toEqual(referenceVisibility(q,recipient));}
+  for(const committed of [false,true]){q.state.discardEventPlay={actor:NARN,eventId:card.id,eventGeneration:card.entryGeneration,sourceId:card.id,sourceGeneration:card.entryGeneration,discardOwner:NARN,committed};for(const recipient of [HUMAN,NARN])expect(q.projectReconstructionVisibility(recipient)).toEqual(referenceVisibility(q,recipient));}
  });
 
  it("reconstructs the exact old public round trip without computing presentation statistics",()=>{

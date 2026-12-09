@@ -87,7 +87,6 @@ describe("attachment query scope boundaries", () => {
     const first = injectCard(engine, seat.seatId, definition);
     const second = injectCard(engine, seat.seatId, definition);
     const omitted = injectCard(engine, seat.seatId, definition);
-    Reflect.deleteProperty(omitted, "attachedTo");
     const lookup = (key: string | null | undefined) => withProjectionStatCache(engine.state, engine["deps"].catalog, () => {
       const expected = Object.values(engine.state.instances).filter(card => card.attachedTo === key).map(card => card.id);
       // Runtime callers of the shared structural lookup can have an absent host.
@@ -104,8 +103,11 @@ describe("attachment query scope boundaries", () => {
     expect(lookup(host.id)).toEqual([]);
     expect(lookup(target.id)).toContain(first.id);
     expect(lookup(null)).toContain(second.id);
+    // A removed attachedTo is outside the typed state (the Rust case expects it refused); restored after.
+    Reflect.deleteProperty(omitted, "attachedTo");
     expect(lookup(undefined)).toContain(omitted.id);
     expect(lookup(undefined)).not.toContain(second.id);
+    omitted.attachedTo = null;
     const prior = engine.state;
     expect(engine.apply(seat.seatId, { matchId: prior.matchId, commandId: "attachment-stale", expectedVersion: prior.version - 1,
       kind: "submitChoice", args: {} })).toMatchObject({ ok: false, error: { code: "stale-version" } });

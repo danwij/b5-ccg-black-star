@@ -445,6 +445,7 @@
       "amount": 1,
       "discardedEnhancement": {
        "zone": "support",
+       "faceDown": false,
        "attachedTo": null,
        "uncontrolledGlobal": true,
        "isaEnhancementRelay": {

@@ -913,6 +913,14 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           visit(0);
           break;
         }
+        case "refused": {
+          // The nested steps write a state outside the typed model (VOCABULARY.md): TypeScript runs them
+          // all, so the original's own checks must refuse it; Rust expects its typed model to.
+          const inner = (step.steps ?? []) as Step[];
+          if (!inner.some(s => s.op === "expect" || s.throws !== undefined)) fail("refused: the nested steps need the original's check");
+          for (const s of inner) exec(s, index);
+          break;
+        }
         // The original's own `throw new Error(message)` inside a callback, so a `scope` with `throws` can end on it.
         case "raise": throw new Error(str(at("message"), "message"));
         default: fail(`unknown op ${step.op}`);
@@ -973,7 +981,7 @@ function mutateExpectation(step: Step): void {
 export function* flatSteps(steps: Step[]): Generator<Step> {
   for (const step of steps) {
     yield step;
-    if (step.op === "scope" || step.op === "for") yield* flatSteps((step.steps ?? []) as Step[]);
+    if (step.op === "scope" || step.op === "for" || step.op === "refused") yield* flatSteps((step.steps ?? []) as Step[]);
   }
 }
 

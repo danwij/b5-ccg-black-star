@@ -5597,12 +5597,45 @@
      "value": false
     },
     {
+     "op": "bind",
+     "path": "state.conflicts.length",
+     "as": "pressureOrder"
+    },
+    {
      "op": "push",
      "path": "state.conflicts",
      "value": {
       "id": "pressure-resolved",
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "fixture.conflict.diplomacy",
+      "faceDown": false,
       "status": "resolved",
-      "initiatorSeat": "seat-human"
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "commitments": [],
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": "${pressureOrder}",
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "revealedCardId": null
      }
     },
     {

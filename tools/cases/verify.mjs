@@ -8,9 +8,10 @@
 //       An original's capture is reused until its test file changes; after a capture.ts change, rerun
 //       only the files it affects with CASES_FRESH=1.
 //   npm run cases:bases                                  rewrite packages/rules-fixtures/cases/bases/*.json
+//   node tools/cases/verify.mjs --untyped-baseline       rewrite tools/cases/untyped-state-writes.json
 // Case files live at packages/rules-fixtures/cases/<test file name without .test.ts>.json.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,6 +32,26 @@ for (let at = 0; at < rest.length; at += 1) {
   else if (rest[at].startsWith("@")) inputs.push(...readFileSync(rest[at].slice(1), "utf8").split(/\r?\n/).filter(Boolean));
   else inputs.push(rest[at]);
 }
+
+// Untyped state writes: a statement of an original test that names the engine `state` and casts with
+// `as never` / `as any`. The Rust engine cannot hold such state, so the case would stop there; build the
+// object complete instead, or use `refused` for a deliberately malformed one (VOCABULARY.md). Counts
+// beyond tools/cases/untyped-state-writes.json are reported; `--untyped-baseline` rewrites that file.
+const baselineFile = join(root, "tools/cases/untyped-state-writes.json");
+const untypedWrites = text => text.split(/;|\r?\n/).filter(statement => /\bstate\b/.test(statement) && /\bas (never|any)\b/.test(statement)).map(statement => statement.trim());
+const testKey = input => relative(root, resolve(input)).replaceAll("\\", "/");
+if (mode === "--untyped-baseline") {
+  const dir = join(root, "packages/rules-fixtures/src");
+  const counts = {};
+  for (const file of readdirSync(dir).filter(name => name.endsWith(".test.ts")).sort()) {
+    const found = untypedWrites(readFileSync(join(dir, file), "utf8")).length;
+    if (found) counts[`packages/rules-fixtures/src/${file}`] = found;
+  }
+  writeFileSync(baselineFile, JSON.stringify(counts, null, 1) + "\n");
+  console.log(`${Object.keys(counts).length} files, ${Object.values(counts).reduce((n, c) => n + c, 0)} untyped state writes`);
+  process.exit(0);
+}
+const untypedBaseline = existsSync(baselineFile) ? JSON.parse(readFileSync(baselineFile, "utf8")) : {};
 
 if (mode === "--bases") {
   const run = vitest(["tools/cases/make-bases.test.ts"], { CASES_MAKE_BASES: "1" });
@@ -96,6 +117,12 @@ for (const input of inputs) {
       }
     }
     continue;
+  }
+  const untyped = untypedWrites(readFileSync(resolve(input), "utf8"));
+  if (untyped.length > (untypedBaseline[testKey(input)] ?? 0)) {
+    console.log(`${name}: FAIL, ${untyped.length} untyped state writes (baseline ${untypedBaseline[testKey(input)] ?? 0}); build them complete or use \`refused\`:`);
+    for (const statement of untyped) console.log(`      ${statement.slice(0, 200)}`);
+    failed = true;
   }
   const caseFile = join(root, "packages/rules-fixtures/cases", `${name}.json`);
   if (!existsSync(caseFile)) { console.log(`${name}: no case file at ${caseFile}`); failed = true; continue; }

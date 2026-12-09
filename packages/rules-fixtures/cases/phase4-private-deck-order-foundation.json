@@ -2727,9 +2727,27 @@
           "value": "${deck5}"
         },
         {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.ownerSeat",
+          "as": "subjectOwner"
+        },
+        {
           "op": "push",
           "path": "state.eventPlays",
           "value": {
+            "id": "play-${subject}",
+            "definitionId": "${subjectDefinition}",
+            "playerSeat": "${subjectOwner}",
+            "sequence": 0,
+            "influencePaid": 0,
+            "marksRequired": 0,
+            "operationIds": [],
+            "reversed": false,
             "sourceInstanceId": "${subject}"
           }
         },

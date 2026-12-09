@@ -55,6 +55,11 @@ export function must(result: CommandResult): void {
   if (!result.ok) throw new Error(result.error?.message ?? "command failed");
 }
 
+/** A complete event-play record for `card` with nothing paid or applied, for tests that only need a play the source can be found by. */
+export function eventPlayFor(card: CardInstance): MatchState["eventPlays"][number] {
+  return { id: `play-${card.id}`, definitionId: card.definitionId, playerSeat: card.ownerSeat, sequence: 0, influencePaid: 0, marksRequired: 0, operationIds: [], reversed: false, sourceInstanceId: card.id };
+}
+
 export function cards(state: MatchState, seat: string, definitionId: string, zone?: string): CardInstance[] {
   return Object.values(state.instances).filter((card) => card.ownerSeat === seat && card.definitionId === definitionId && (!zone || card.zone === zone));
 }

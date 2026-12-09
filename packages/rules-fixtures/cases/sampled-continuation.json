@@ -485,32 +485,37 @@
           "value": 1
         },
         {
-          "op": "set",
-          "path": "state.damageCommandContinuation",
-          "value": {
-            "privateSecret": "never-export-this"
-          }
-        },
-        {
-          "op": "call",
-          "function": "continuationBoundaryProblem",
-          "args": [
+          "op": "refused",
+          "steps": [
             {
-              "$engine": true
+              "op": "set",
+              "path": "state.damageCommandContinuation",
+              "value": {
+                "privateSecret": "never-export-this"
+              }
             },
-            "seat-human"
-          ],
-          "as": "reason"
-        },
-        {
-          "op": "expect",
-          "path": "$reason",
-          "contains": "damageCommandContinuation"
-        },
-        {
-          "op": "expect",
-          "path": "$reason",
-          "notContains": "never-export-this"
+            {
+              "op": "call",
+              "function": "continuationBoundaryProblem",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "seat-human"
+              ],
+              "as": "reason"
+            },
+            {
+              "op": "expect",
+              "path": "$reason",
+              "contains": "damageCommandContinuation"
+            },
+            {
+              "op": "expect",
+              "path": "$reason",
+              "notContains": "never-export-this"
+            }
+          ]
         }
       ]
     },

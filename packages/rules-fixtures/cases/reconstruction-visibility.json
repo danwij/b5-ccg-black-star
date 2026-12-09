@@ -304,23 +304,28 @@
           "as": "handList"
         },
         {
-          "op": "set",
-          "path": "$handList[0].unreviewed",
-          "value": "not-approved"
-        },
-        {
-          "op": "call",
-          "function": "public-state-reconstruction.replacementPlanningState",
-          "args": [
+          "op": "refused",
+          "steps": [
             {
-              "$engine": true
+              "op": "set",
+              "path": "$handList[0].unreviewed",
+              "value": "not-approved"
             },
-            "seat-human",
             {
-              "$catalog": true
+              "op": "call",
+              "function": "public-state-reconstruction.replacementPlanningState",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "throws": "Unreviewed public field"
             }
-          ],
-          "throws": "Unreviewed public field"
+          ]
         }
       ]
     },
@@ -1173,6 +1178,11 @@
           "as": "card"
         },
         {
+          "op": "bind",
+          "path": "state.instances.${card}.entryGeneration",
+          "as": "cardGeneration"
+        },
+        {
           "op": "for",
           "over": {
             "committed": [
@@ -1185,7 +1195,12 @@
               "op": "set",
               "path": "state.discardEventPlay",
               "value": {
+                "actor": "seat-narn",
                 "eventId": "${card}",
+                "eventGeneration": "${cardGeneration}",
+                "sourceId": "${card}",
+                "sourceGeneration": "${cardGeneration}",
+                "discardOwner": "seat-narn",
                 "committed": "${committed}"
               }
             },
