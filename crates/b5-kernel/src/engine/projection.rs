@@ -271,6 +271,7 @@ impl Engine {
 
     /// ts: projectView's `toPublic`.
     fn public_card(&self, access: &Access<'_>, card: &CardInstance, reveal: bool) -> EngineResult<Value> {
+        super::repeat_probe::probed!("public_card", self.probe_point(), (&card.id, super::repeat_probe::address(card), super::repeat_probe::address(access), reveal), super::repeat_probe::out_debug, {
         let rules = self.state.manifest.ruleset_id.as_str();
         let face = reveal || !card.face_down;
         let mut out = Map::new();
@@ -389,6 +390,7 @@ impl Engine {
             out.insert("errata".into(), json!(card.definition_id.starts_with("published.")));
         }
         Ok(Value::Object(out))
+        })
     }
 
     /// ts: projectView's question-source card (the chooser's `sourceCard`).
@@ -873,7 +875,9 @@ impl Engine {
 
     /// `projectView` without deck knowledge, decisions or legal actions: the planner attaches its own.
     pub(crate) fn project_planning(&self, recipient: &str) -> EngineResult<Value> {
+        super::repeat_probe::probed!("project_planning", self.probe_point(), (recipient), super::repeat_probe::out_debug, {
         self.project_view(recipient, &to_json(&self.state)?, ViewParts { replay: false, deck_knowledge: false, decisions: false })
+        })
     }
 
     // ts: Engine.projectReplay
@@ -889,6 +893,7 @@ impl Engine {
     }
 
     fn scoped_project_view(&self, recipient: &str, state: &Value, parts: ViewParts) -> EngineResult<Value> {
+        super::repeat_probe::probed!("project_view", self.probe_point(), (recipient, state.to_string(), parts.replay, parts.deck_knowledge, parts.decisions), super::repeat_probe::out_debug, {
         let access = self.projection_access(recipient, parts.replay);
         let you = access.you;
         let pending = self.state.pending.as_ref();
@@ -1127,5 +1132,6 @@ impl Engine {
         copy(&mut view, "winners", state);
         copy(&mut view, "status", state);
         Ok(Value::Object(view))
+        })
     }
 }

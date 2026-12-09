@@ -184,6 +184,7 @@ impl Engine {
         actor: &str,
         conflict: &ConflictState,
     ) -> EngineResult<Vec<(Value, String)>> {
+        super::repeat_probe::probed!("participation_options", self.probe_point(), (actor, &conflict.id, super::repeat_probe::address(conflict)), super::repeat_probe::out_debug, {
         let mut options = Vec::new();
         if conflict.status != ConflictStateStatus::Initiated {
             return Ok(options);
@@ -228,6 +229,7 @@ impl Engine {
             }
         }
         Ok(options)
+        })
     }
 
     // ts: Engine.futilityParticipationCost
@@ -541,6 +543,7 @@ impl Engine {
         rotation_payer: &str,
         override_ability: Option<(AbilityName, AbilityName)>,
     ) -> EngineResult<bool> {
+        super::repeat_probe::probed!("calculate_participation", self.probe_point(), (&card.id, super::repeat_probe::address(card), &conflict.id, super::repeat_probe::address(conflict), format!("{role:?}"), rotation_payer, format!("{override_ability:?}")), super::repeat_probe::out_debug, {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
         let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
@@ -847,6 +850,7 @@ impl Engine {
             return Ok(false);
         }
         Ok(self.participation_ability_value(card, conflict, role, chosen.source)? > 0.0)
+        })
     }
 
     /// Whether another committed card of `kind` (in `role`, when given) is already in the

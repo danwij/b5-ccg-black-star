@@ -13,10 +13,14 @@ impl Engine {
     // ts: Engine.def
     /// The definition the rules use for this card: its effective printing, with the behavior's
     /// personality group, unique-agenda identity, and a conversion's type and subtypes.
+    #[cfg_attr(feature = "repeat-probe", track_caller)]
     pub(crate) fn def<'a>(
         &'a self,
         card: &'a CardInstance,
     ) -> EngineResult<Cow<'a, CardDefinition>> {
+        #[cfg(feature = "repeat-probe")]
+        super::repeat_probe::lookup("def", &card.id, std::panic::Location::caller());
+        super::repeat_probe::probed!("def", self.probe_point(), (&card.id, super::repeat_probe::address(card)), |result: &EngineResult<Cow<'_, CardDefinition>>| super::repeat_probe::out_definition(result.as_ref().ok()), {
         let base = self
             .content
             .definition(&card.definition_id)
@@ -69,6 +73,7 @@ impl Engine {
             converted.subtypes = subtypes;
         }
         Ok(definition)
+        })
     }
 
     // ts: Engine.assumeSinclairReplacement

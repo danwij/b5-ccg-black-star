@@ -435,6 +435,12 @@ fn main() -> std::process::ExitCode {
             .and_then(|games| games.join().unwrap_or_else(|_| Err("the game thread panicked".to_owned()))),
         None => run().map_err(|error| error.to_string()),
     };
+    #[cfg(feature = "repeat-probe")]
+    if let Some(path) = std::env::var_os("B5_REPEAT_PROBE_OUT")
+        && let Err(error) = b5_kernel::engine::repeat_probe::write_report(Path::new(&path))
+    {
+        eprintln!("selfplay: repeat probe report: {error}");
+    }
     match outcome {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(error) => {

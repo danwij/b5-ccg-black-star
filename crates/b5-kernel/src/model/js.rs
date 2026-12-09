@@ -1092,6 +1092,20 @@ impl<V> JsRecord<V> {
         self.0.shift_remove(key)
     }
 
+    /// `record[key]`. Under `repeat-probe` a card lookup is counted by its call site.
+    #[inline]
+    #[cfg_attr(feature = "repeat-probe", track_caller)]
+    pub fn get<Q>(&self, key: &Q) -> Option<&V>
+    where
+        Q: ?Sized + std::hash::Hash + indexmap::Equivalent<String>,
+    {
+        #[cfg(feature = "repeat-probe")]
+        if std::any::type_name::<V>().ends_with("CardInstance") {
+            crate::engine::repeat_probe::lookup("instance", key, std::panic::Location::caller());
+        }
+        self.0.get(key)
+    }
+
     pub fn get_mut(&mut self, key: &str) -> Option<&mut V> {
         self.0.get_mut(key)
     }

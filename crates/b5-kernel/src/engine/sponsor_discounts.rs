@@ -1007,6 +1007,7 @@ impl Engine {
         sponsor_id: Option<&str>,
         additional_assistant_discount: f64,
     ) -> EngineResult<Price> {
+        super::repeat_probe::probed!("sponsor_cost_before_aid", self.probe_point(), (&seat.seat_id, super::repeat_probe::address(seat), &definition.id, super::repeat_probe::address(definition), host_id, sponsor_id, additional_assistant_discount.to_bits()), super::repeat_probe::out_debug, {
         let behavior = self.definition_behavior(definition)?;
         let b = behavior.as_deref();
         let shadow_tech = b
@@ -1051,6 +1052,7 @@ impl Engine {
                 Price::Cost(cost) => Price::Cost(cost * self.teep_sponsor_multiplier(definition)?),
             },
         )
+        })
     }
 
     // ts: Engine.sponsorCost

@@ -536,6 +536,7 @@ impl Engine {
     }
 
     fn scoped_capture(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
+        super::repeat_probe::probed!("capture_public_state", self.probe_point(), (recipient, view.to_string()), super::repeat_probe::out_debug, {
         let state = &self.state;
         if view.get("recipient").and_then(Value::as_str) != Some(recipient)
             || view.get("version").and_then(Value::as_i64) != Some(state.version)
@@ -697,6 +698,7 @@ impl Engine {
             fields.insert("monitored".into(), monitored);
         }
         Ok(packet)
+        })
     }
 
     /// ts: nativePublicState. `self.state` is the fresh state TypeScript builds for the packet's

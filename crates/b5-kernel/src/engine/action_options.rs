@@ -299,6 +299,7 @@ impl Engine {
 
     // ts: Engine.actionOptions
     pub(crate) fn action_options(&mut self, actor: &str) -> EngineResult<Vec<Value>> {
+        super::repeat_probe::probed!("action_options", self.probe_point(), (actor), super::repeat_probe::out_debug, {
         // Collected first: these options test other characters' actions, which records their
         // offers before this seat's own replace them.
         let mercenary = self.context.mercenary_options;
@@ -330,6 +331,7 @@ impl Engine {
             }
         }
         Ok(options)
+        })
     }
 
     /// The planner's participation-only menu: no draws, recruitment or foreign abilities.

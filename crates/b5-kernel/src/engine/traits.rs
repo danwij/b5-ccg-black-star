@@ -193,6 +193,7 @@ impl<'a> Reader<'a> {
         card: &'a CardInstance,
         definition: &CardDefinition,
     ) -> EngineResult<Vec<String>> {
+        super::repeat_probe::probed!("effective_traits", self.probe_point(), (&card.id, super::repeat_probe::address(card), &definition.id, super::repeat_probe::address(definition)), super::repeat_probe::out_debug, {
         let abandoned = self
             .state
             .abandoned_sources
@@ -203,6 +204,7 @@ impl<'a> Reader<'a> {
                 .recipient_stat_read(card, |reader| reader.effective_traits(card, definition));
         }
         self.kept_traits(card, definition, || self.uncached_effective_traits(card, definition))
+        })
     }
 
     fn uncached_effective_traits(

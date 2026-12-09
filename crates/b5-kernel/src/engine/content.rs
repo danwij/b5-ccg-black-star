@@ -272,6 +272,7 @@ fn safe_integer(digits: &str) -> Option<f64> {
 /// each distinct reference is built once and kept for the process, so later reads borrow it
 /// instead of copying a whole behavior. Plain references already borrow the pack.
 pub fn get_behavior(id: Option<&str>) -> EngineResult<Option<BehaviorCow>> {
+    super::repeat_probe::probed!("get_behavior", super::repeat_probe::Point { version: 0, scope: 0 }, (id), super::repeat_probe::out_behavior, {
     let Some(id) = id.filter(|id| !id.is_empty()) else {
         return Ok(None);
     };
@@ -300,6 +301,7 @@ pub fn get_behavior(id: Option<&str>) -> EngineResult<Option<BehaviorCow>> {
     };
     let mut built = built.lock().map_err(|_| poisoned())?;
     Ok(built.entry(id.to_owned()).or_insert(kept).map(Cow::Borrowed))
+    })
 }
 
 /// `getBehavior` for a non-empty reference, building copied-text and priced behaviors anew.

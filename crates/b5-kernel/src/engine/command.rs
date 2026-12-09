@@ -310,6 +310,10 @@ impl Engine {
     /// Admit, run and record one command. A duplicate returns its receipt; a stale or failed
     /// command restores the checkpoint and records a failure receipt.
     pub fn apply(&mut self, actor: &str, command: &MatchCommand) -> EngineResult<CommandResult> {
+        #[cfg(feature = "repeat-probe")]
+        {
+            self.probe.applies += 1;
+        }
         if let Some(prior) = self.state.receipts.get(&command.command_id) {
             return Ok(prior.clone());
         }

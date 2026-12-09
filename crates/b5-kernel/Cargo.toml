@@ -11,6 +11,8 @@ crate-type = ["rlib", "cdylib"]
 # use it, so case tests and self-play build without it.
 resident = []
 node = ["dep:neon", "resident"]
+# Counts repeated reads and their cost (`engine/repeat_probe.rs`); off in every normal build.
+repeat-probe = []
 
 [[bin]]
 name = "kernel-parity"

@@ -1131,7 +1131,9 @@ impl<'a> Reader<'a> {
 
 impl Engine {
     pub(crate) fn power_of(&self, seat: &FactionState) -> EngineResult<f64> {
+        super::repeat_probe::probed!("power_of", self.probe_point(), (&seat.seat_id, super::repeat_probe::address(seat)), super::repeat_probe::out_debug, {
         self.reader().power_of(seat, false)
+        })
     }
 
     /// `powerOf` for one seat together with its breakdown entries.

@@ -236,6 +236,7 @@ impl Engine {
         &'a self,
         card: &'a CardInstance,
     ) -> EngineResult<Option<BehaviorCow>> {
+        super::repeat_probe::probed!("calculate_card_behavior", self.probe_point(), (&card.id, super::repeat_probe::address(card)), super::repeat_probe::out_behavior, {
         if hive_dormant_attachment(&self.state, card) {
             return Ok(None);
         }
@@ -434,6 +435,7 @@ impl Engine {
             return Ok(Some(printed_aftermath_behavior(original, &name)));
         }
         Ok(Some(original))
+        })
     }
 }
 

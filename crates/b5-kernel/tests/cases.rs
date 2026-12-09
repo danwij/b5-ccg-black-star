@@ -4001,6 +4001,10 @@ fn run_all() -> Fallible<()> {
         (false, false, false) => "rust-cases.json",
     };
     std::fs::write(output_directory.join(report_name), serde_json::to_string_pretty(&out)?)?;
+    #[cfg(feature = "repeat-probe")]
+    if let Some(path) = std::env::var_os("B5_REPEAT_PROBE_OUT") {
+        b5_kernel::engine::repeat_probe::write_report(Path::new(&path))?;
+    }
     if failures.is_empty() {
         Ok(())
     } else {

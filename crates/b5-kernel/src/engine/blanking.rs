@@ -42,6 +42,8 @@ struct Reads {
     traits: HashMap<(usize, usize), Vec<String>>,
     /// By card identity, for the state's own cards.
     behaviors: HashMap<usize, Option<BehaviorCow>>,
+    #[cfg(feature = "repeat-probe")]
+    scope: u64,
 }
 
 impl Clone for ReadCache {
@@ -63,9 +65,19 @@ impl ReadCache {
         if self.0.borrow().is_some() {
             return read();
         }
-        *self.0.borrow_mut() = Some(Reads::default());
+        *self.0.borrow_mut() = Some(Reads {
+            #[cfg(feature = "repeat-probe")]
+            scope: super::repeat_probe::fresh_id(),
+            ..Reads::default()
+        });
         let _close = Close(self);
         read()
+    }
+
+    /// The open scope's identity, or 0.
+    #[cfg(feature = "repeat-probe")]
+    pub(crate) fn probe_scope(&self) -> u64 {
+        self.0.borrow().as_ref().map_or(0, |reads| reads.scope)
     }
 }
 
@@ -146,6 +158,9 @@ pub(crate) struct Reader<'a> {
     /// ts: continuityVictoryStates, which is keyed by the engine's own state.
     pub(crate) heavy_victory: bool,
     cache: Option<&'a ReadCache>,
+    /// The state version a repeat is judged by.
+    #[cfg(feature = "repeat-probe")]
+    probe_version: u64,
 }
 
 pub(crate) type TextActive<'r, 'a> = &'r dyn Fn(&'a CardInstance) -> EngineResult<bool>;
@@ -250,6 +265,8 @@ impl Engine {
             guards: SharedGuards::fresh(),
             heavy_victory: false,
             cache: None,
+            #[cfg(feature = "repeat-probe")]
+            probe_version: super::repeat_probe::fresh_id() << 24,
         }
     }
 
@@ -263,6 +280,8 @@ impl Engine {
             guards: SharedGuards::fresh(),
             heavy_victory: self.context.continuity_victory,
             cache: recipient.is_none().then_some(&self.read_cache),
+            #[cfg(feature = "repeat-probe")]
+            probe_version: self.probe.version(),
         }
     }
 
@@ -282,7 +301,13 @@ impl Engine {
 
     /// A reader of a changed copy of the state, which the shared cache knows nothing about.
     pub(crate) fn reader_of<'s>(&'s self, state: &'s MatchState) -> Reader<'s> {
-        Reader { state, cache: None, ..self.reader() }
+        Reader {
+            state,
+            cache: None,
+            #[cfg(feature = "repeat-probe")]
+            probe_version: super::repeat_probe::fresh_id() << 24,
+            ..self.reader()
+        }
     }
 
     // ts: Engine.hostTextBlanked
@@ -303,6 +328,14 @@ impl<'a> Reader<'a> {
         }
     }
 
+    #[cfg(feature = "repeat-probe")]
+    pub(crate) fn probe_point(&self) -> super::repeat_probe::Point {
+        super::repeat_probe::Point {
+            version: self.probe_version,
+            scope: self.cache.map_or(0, ReadCache::probe_scope),
+        }
+    }
+
     pub(crate) fn is_recipient(&self, card: &CardInstance) -> bool {
         self.recipient
             .is_some_and(|recipient| std::ptr::eq(recipient, card))
@@ -313,10 +346,12 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
     ) -> EngineResult<Option<Cow<'a, CardDefinition>>> {
+        super::repeat_probe::probed!("effective_catalog_definition", self.probe_point(), (&card.id, super::repeat_probe::address(card)), |result: &EngineResult<Option<Cow<'_, CardDefinition>>>| super::repeat_probe::out_definition(result.as_ref().ok().and_then(Option::as_ref)), {
         match self.content.definition(&card.definition_id) {
             Some(base) => self.effective_instance_definition(card, base).map(Some),
             None => Ok(None),
         }
+        })
     }
 
     // ts: effectiveInstanceDefinition (copied-definition.ts)
@@ -409,6 +444,7 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
     ) -> EngineResult<Option<BehaviorCow>> {
+        super::repeat_probe::probed!("card_behavior", self.probe_point(), (&card.id, super::repeat_probe::address(card)), super::repeat_probe::out_behavior, {
         let Some(cache) = self.cacheable() else {
             return self.uncached_card_behavior(card);
         };
@@ -430,6 +466,7 @@ impl<'a> Reader<'a> {
             reads.behaviors.insert(key, behavior.clone());
         }
         Ok(behavior)
+        })
     }
 
     fn uncached_card_behavior(&self, card: &'a CardInstance) -> EngineResult<Option<BehaviorCow>> {
@@ -447,6 +484,7 @@ impl<'a> Reader<'a> {
 
     // ts: cardTextBlanked (stats.ts)
     pub(crate) fn card_text_blanked(&self, card: &'a CardInstance) -> EngineResult<bool> {
+        super::repeat_probe::probed!("card_text_blanked", self.probe_point(), (&card.id, super::repeat_probe::address(card)), super::repeat_probe::out_debug, {
         if let Some(recipient) = self.recipient {
             let unblanked = self.with_recipient(None);
             let text_active = |source: &'a CardInstance| -> EngineResult<bool> {
@@ -477,6 +515,7 @@ impl<'a> Reader<'a> {
             reads.blanked.insert(key, blanked);
         }
         Ok(blanked)
+        })
     }
 
     /// The scope's cache, when this read may use it: the result then depends on the state alone.
@@ -526,6 +565,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn table_enhancements(
         &self,
     ) -> EngineResult<Vec<(&'a CardInstance, Cow<'static, EnhancementBehavior>)>> {
+        super::repeat_probe::probed!("table_enhancements", self.probe_point(), (), |result: &EngineResult<Vec<(&CardInstance, Cow<'static, EnhancementBehavior>)>>| super::repeat_probe::hash_of(&result.as_ref().ok().map(|found| found.iter().map(|(card, effect)| (card.id.clone(), format!("{effect:?}"))).collect::<Vec<_>>())), {
         let Some(cache) = self.cacheable() else {
             return self.uncached_table_enhancements();
         };
@@ -542,6 +582,7 @@ impl<'a> Reader<'a> {
                 Some(effects.iter().map(|(source, effect)| (source.id.clone(), effect.clone())).collect());
         }
         Ok(effects)
+        })
     }
 
     // ts: activeAgendaPolicies (stats.ts)
@@ -929,6 +970,8 @@ impl<'a> Reader<'a> {
             guards: SharedGuards::fresh(),
             heavy_victory: false,
             cache: None,
+            #[cfg(feature = "repeat-probe")]
+            probe_version: super::repeat_probe::fresh_id() << 24,
         }
     }
 

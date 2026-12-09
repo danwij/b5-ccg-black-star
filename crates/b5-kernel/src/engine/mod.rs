@@ -54,6 +54,7 @@ mod attack_damage;
 mod attack_effects;
 mod attack_reactions;
 mod behavior;
+pub mod repeat_probe;
 mod blanking;
 mod bookkeeping;
 mod card_payment;
@@ -284,6 +285,8 @@ pub struct Engine {
     pub(crate) read_cache: blanking::ReadCache,
     /// Self-play discovery only (`discovery.rs`); empty otherwise.
     pub(crate) discovery: discovery::Discovery,
+    #[cfg(feature = "repeat-probe")]
+    pub(crate) probe: repeat_probe::EngineProbe,
 }
 
 /// ts: the value of `Engine.nativeCharacterOfferStates` for the current state. TypeScript keys it
@@ -538,6 +541,13 @@ impl Engine {
             behavior_scope: behavior::BehaviorScope::default(),
             read_cache: blanking::ReadCache::default(),
             discovery: discovery::Discovery::default(),
+            #[cfg(feature = "repeat-probe")]
+            probe: repeat_probe::EngineProbe::default(),
         }
+    }
+
+    #[cfg(feature = "repeat-probe")]
+    pub(crate) fn probe_point(&self) -> repeat_probe::Point {
+        repeat_probe::Point { version: self.probe.version(), scope: self.read_cache.probe_scope() }
     }
 }

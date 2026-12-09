@@ -317,6 +317,7 @@ impl<'a> Reader<'a> {
         ability: impl Into<StatAbility>,
     ) -> EngineResult<f64> {
         let ability = ability.into();
+        super::repeat_probe::probed!("current_ability", self.probe_point(), (&card.id, super::repeat_probe::address(card), &definition.id, super::repeat_probe::address(definition), format!("{ability:?}")), super::repeat_probe::out_debug, {
         let state = self.state;
         let abandoned = state
             .abandoned_sources
@@ -449,6 +450,7 @@ impl<'a> Reader<'a> {
             }
         }
         Ok(total)
+        })
     }
 
     // ts: hostZeroHighestAbility (stats.ts)
@@ -503,6 +505,7 @@ impl<'a> Reader<'a> {
         checking: &[String],
     ) -> EngineResult<f64> {
         let ability = ability.into();
+        super::repeat_probe::probed!("pre_damage_ability", self.probe_point(), (&card.id, super::repeat_probe::address(card), &definition.id, super::repeat_probe::address(definition), format!("{ability:?}"), checking), super::repeat_probe::out_debug, {
         let abandoned = self
             .state
             .abandoned_sources
@@ -520,6 +523,7 @@ impl<'a> Reader<'a> {
         }
         let definition = self.effective_instance_definition(card, definition)?;
         self.uncached_pre_damage_ability(card, &definition, ability, checking)
+        })
     }
 
     /// `preDamageAbility({ ...state, instances }, instances[card.id], definition, ability, catalog)`
