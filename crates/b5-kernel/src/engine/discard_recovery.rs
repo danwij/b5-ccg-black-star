@@ -90,7 +90,7 @@ impl Engine {
             return self.begin_empire_builder_action(actor, id, action_id);
         }
         if !self_discard_recovery(&behavior.id, action) {
-            return Err(EngineError::Unsupported("recoveryActionLegal"));
+            return Err(EngineError::Invariant("recoveryActionLegal: no card data defines another discard-recovery action"));
         }
         if !self.self_discard_recovery_legal(actor, card)? {
             return Err(unavailable());
@@ -258,7 +258,7 @@ impl Engine {
         if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "agenda.empire-builder")
             || pending.resume.get("actionId").and_then(Value::as_str) != Some("war")
         {
-            return Err(EngineError::Unsupported("discard-recovery-payment: another action"));
+            return Err(EngineError::Invariant("discard-recovery-payment: no card data defines another action"));
         }
         let (ambassador, targets) = self.empire_builder_war(actor, source)?.ok_or_else(changed)?;
         if pending.resume.get("ambassadorId").and_then(Value::as_str) != Some(ambassador.id.as_str())
@@ -304,7 +304,7 @@ impl Engine {
             "agenda.as-it-was-meant-to-be" => (
                 vec![CardType::Character, CardType::Enhancement, CardType::Group, CardType::Fleet], false,
             ),
-            _ => return Err(EngineError::Unsupported("recoveryActionLegal: another mark source")),
+            _ => return Err(EngineError::Invariant("recoveryActionLegal: no card data defines another mark source")),
         };
         let mut target = None;
         for id in self.checked_discard_pile(actor, &[])? {
@@ -345,7 +345,7 @@ impl Engine {
                 }
                 (characters, &[MarkName::Destiny])
             }
-            _ => return Err(EngineError::Unsupported("recoveryActionLegal: another mark source")),
+            _ => return Err(EngineError::Invariant("recoveryActionLegal: no card data defines another mark source")),
         };
         for payer in &payers {
             for mark in marks {
@@ -411,7 +411,7 @@ impl Engine {
             .ok_or_else(changed)?;
         let behavior = self.behavior(source)?.ok_or_else(changed)?;
         if !behavior.discard_recovery_actions.iter().flatten().any(|action| mark_discard_recovery_action(&behavior.id, action)) {
-            return Err(EngineError::Unsupported("discard-recovery-payment: another recovery action"));
+            return Err(EngineError::Invariant("discard-recovery-payment: no card data defines another recovery action"));
         }
         let (plan, marks) = self.mark_discard_recovery_spec(actor, source, &behavior.id)?.ok_or_else(changed)?;
         if pending.resume.get("plan") != Some(&plan) {
@@ -543,7 +543,7 @@ impl Engine {
             .filter(|card| Some(card.entry_generation) == pending.resume.get("sourceGeneration").and_then(Value::as_i64))
             .ok_or_else(changed)?;
         if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "fleet.mother-ship-alpha") {
-            return Err(EngineError::Unsupported("discard-recovery-payment: another grow action"));
+            return Err(EngineError::Invariant("discard-recovery-payment: no card data defines another grow action"));
         }
         if !self.mother_ship_ready(actor, source, "recovery:grow")? || self.hand(actor)?.len() < 5 {
             return Err(changed());

@@ -19,10 +19,6 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
 }
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 fn first(targets: &[String]) -> &str {
     targets.first().map(String::as_str).unwrap_or_default()
 }
@@ -341,8 +337,9 @@ impl Engine {
         for relation in &self.state.relations {
             let expired = match (relation.kind.as_str(), relation.treaty.as_ref()) {
                 ("non-aggression", Some(treaty)) => {
+                    // ts: `const [left, right] = treaty.races`; a treaty always carries its two races.
                     let [left, right] = treaty.races.as_slice() else {
-                        return unsupported("expireDiplomaticStates: a treaty's races");
+                        return Err(EngineError::Invariant("expireDiplomaticStates: a treaty without two races"));
                     };
                     tense(left, right) || tense(right, left)
                 }

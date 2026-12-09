@@ -309,7 +309,8 @@ impl Engine {
                     id: id.to_owned(),
                     generation,
                 }),
-                None => Err(EngineError::Unsupported(
+                // ts: the option ids come from the prompt's own entries, so TS never reads an unlisted one.
+                None => Err(EngineError::Invariant(
                     "finishCasualtyAftermathChoice: an unlisted option",
                 )),
             }
@@ -332,8 +333,8 @@ impl Engine {
         }
         match stage.as_str() {
             "payer" => {
-                let id = ids.first().ok_or(EngineError::Unsupported(
-                    "finishCasualtyAftermathChoice: no payer",
+                let id = ids.first().ok_or(EngineError::Invariant(
+                    "finishCasualtyAftermathChoice: no payer (the prompt asks for exactly one)",
                 ))?;
                 choice.payer = Some(entry(id)?);
             }
@@ -418,7 +419,7 @@ impl Engine {
                 let payer = op
                     .get("payerId")
                     .and_then(Value::as_str)
-                    .ok_or(EngineError::Unsupported("casualtyAftermath: no payer"))?;
+                    .ok_or(EngineError::Invariant("casualtyAftermath: no payer (TS reads op.payerId!)"))?;
                 self.rotate_for_cost(payer, actor)?;
                 let Some(ambassador) = self
                     .ambassador_card(faction(&self.state, actor)?)
@@ -456,7 +457,7 @@ impl Engine {
                 let target = targets
                     .first()
                     .filter(|id| self.state.instances.contains_key(*id))
-                    .ok_or(EngineError::Unsupported("casualtyAftermath: no recipient"))?
+                    .ok_or(EngineError::Invariant("casualtyAftermath: no recipient (TS reads the first target)"))?
                     .clone();
                 let sum: i64 = neutralized
                     .iter()
@@ -672,7 +673,7 @@ impl Engine {
                     .printed_cost
                     .ok_or(EngineError::Invariant("a treated card without a cost"))?;
                 usize::try_from(cost)
-                    .map_err(|_| EngineError::Unsupported("prepareCasualty: a negative cost"))?
+                    .map_err(|_| EngineError::Invariant("prepareCasualty: a negative printed cost"))?
                     .div_ceil(2)
             }
             _ => 1,
@@ -899,21 +900,6 @@ impl Engine {
         self.record_benefit(record)
     }
 
-    /// The treatment's moves and records run under its effect scope, which passes over a
-    /// recipient its source does not reach; that skipping is not translated.
-    fn treatment_reaches(&self, actor: &str, source_id: &str, id: &str) -> EngineResult<()> {
-        if self.effect_source_applies(
-            self.instance(source_id)?,
-            self.instance(id)?,
-            Some(actor),
-            &[],
-        )? {
-            Ok(())
-        } else {
-            Err(EngineError::Unsupported("casualtyTreatment: a protected card"))
-        }
-    }
-
     // ts: Engine.applyCasualtyTreatment
     pub(crate) fn apply_casualty_treatment(
         &mut self,
@@ -927,20 +913,19 @@ impl Engine {
         let selected = || {
             selection
                 .as_deref()
-                .ok_or(EngineError::Unsupported("casualtyTreatment: no selection"))
+                .ok_or(EngineError::Invariant("casualtyTreatment: no selection (TS reads selection!)"))
         };
         let first = || {
             selected()?
                 .entries
                 .first()
                 .map(|e| e.id.clone())
-                .ok_or(EngineError::Unsupported("casualtyTreatment: no payment"))
+                .ok_or(EngineError::Invariant("casualtyTreatment: no payment (TS reads entries[0])"))
         };
         let target = targets.first().cloned().unwrap_or_default();
         match kind {
             CasualtyTreatmentKind::Subversion => {
                 let copy = first()?;
-                self.treatment_reaches(actor, source_id, &copy)?;
                 let identity = self.def(self.instance(&copy)?)?.identity_key.clone();
                 self.move_zone(&copy, ZoneName::Discard)?;
                 let record = json!({
@@ -973,9 +958,6 @@ impl Engine {
                         matching.push((card.id.clone(), card.zone));
                     }
                 }
-                for (id, _) in &matching {
-                    self.treatment_reaches(actor, source_id, id)?;
-                }
                 self.with_discard_batch(|engine| {
                     for (id, zone) in &matching {
                         if *zone == ZoneName::Support {
@@ -992,9 +974,6 @@ impl Engine {
             }
             CasualtyTreatmentKind::Suicide => {
                 let entries = &selected()?.entries;
-                for entry in entries {
-                    self.treatment_reaches(actor, source_id, &entry.id)?;
-                }
                 self.with_discard_batch(|engine| {
                     for entry in entries {
                         engine.discard_casualty(actor, &entry.id)?;
@@ -1002,15 +981,12 @@ impl Engine {
                     Ok(())
                 })?;
                 if self.in_play(self.instance(&target)?) {
-                    self.treatment_reaches(actor, source_id, &target)?;
                     self.discard_casualty(actor, &target)?;
                 }
             }
             CasualtyTreatmentKind::Expendable => {
                 if !truthy(selected()?.declined) {
                     let payer = first()?;
-                    self.treatment_reaches(actor, source_id, &payer)?;
-                    self.treatment_reaches(actor, source_id, &target)?;
                     self.set_direct_neutralization(actor, source_id, &payer, true)?;
                     self.discard_casualty(actor, &payer)?;
                     let removals: [EffectOp; 2] = [
@@ -1045,7 +1021,6 @@ impl Engine {
                 }
             }
             CasualtyTreatmentKind::NotForYou => {
-                self.treatment_reaches(actor, source_id, &target)?;
                 let marks = self.mark_total(self.instance(&target)?, MarkName::Shadow)?;
                 self.set_direct_neutralization(actor, source_id, &target, true)?;
                 let damage: EffectOp = literal(json!({

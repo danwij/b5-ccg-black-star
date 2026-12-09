@@ -16,14 +16,6 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 /// `Number(text)` for a chosen option id.
 fn js_number(text: &str) -> EngineResult<f64> {
     let text = text.trim();
@@ -1227,28 +1219,21 @@ impl Engine {
         development: Option<AbilityName>,
         picks: AftermathPicks,
     ) -> EngineResult<()> {
-        // ts: Engine.aftermathConflictContext; a recorded outcome change is not translated.
-        guard(
-            self.conflict(conflict_id)?
-                .aftermath_outcome
-                .as_ref()
-                .is_some_and(|outcome| outcome.margin.is_some()),
-            "aftermathConflictContext",
-        )?;
+        // ts: Engine.aftermathConflictContext; a recorded outcome margin makes the conflict won by that margin.
+        let context = super::aftermath::aftermath_conflict_context(self.conflict(conflict_id)?)?.into_owned();
         let card = self.instance(card_id)?;
         let behavior = self.behavior(card)?;
         let effect = behavior
             .as_ref()
             .and_then(|b| b.aftermath.as_ref())
-            .ok_or(EngineError::Unsupported(
-                "finishAftermathPlay: a card without an aftermath behavior",
-            ))?
+            // ts: every finishAftermathPlay caller starts from an aftermath card; TS then reads `aftermath?.` without a behavior.
+            .ok_or(EngineError::Invariant("finishAftermathPlay: a card without an aftermath behavior"))?
             .clone();
         let behavior_id = behavior.map(|b| b.id.clone()).unwrap_or_default();
         self.aftermath_protection(actor, conflict_id, targets, &effect)?;
         self.aftermath_target_recheck(actor, card_id, conflict_id, targets, &effect)?;
         if truthy(effect.cultural_connections) {
-            let races = self.cultural_connection_races(actor, self.conflict(conflict_id)?)?;
+            let races = self.cultural_connection_races(actor, &context)?;
             let Some(chosen) = choice.chosen.as_deref() else {
                 return self.prompt_cultural_connection(actor, card_id, conflict_id, targets, &races);
             };
@@ -1259,7 +1244,7 @@ impl Engine {
         let universal_ability = if effect.condition_aftermath.as_ref().map(text).transpose()?.as_deref()
             == Some("universal")
         {
-            let conflict = self.conflict(conflict_id)?;
+            let conflict = &context;
             let ability = targets.first()
                 .and_then(|id| self.state.instances.get(id))
                 .and_then(|host| self.universal_conflict_ability(host, conflict));
@@ -1276,10 +1261,6 @@ impl Engine {
         let recovery = if deck_recovery || matches!(effect.recovery, Some(
             AftermathBehaviorRecovery::Enhancements | AftermathBehaviorRecovery::ConflictCasualties))
         {
-            guard(!matches!(behavior_id.as_str(), "aftermath.ancient-data-crystal" | "aftermath.eva-salvaging"
-                | "aftermath.new-uniforms" | "aftermath.personal-growth")
-                || (behavior_id == "aftermath.personal-growth") == targets.is_empty(),
-                "finishAftermathPlay: another recovery")?;
             if let Some(entries) = recovery {
                 Some(entries)
             } else {
@@ -1301,9 +1282,8 @@ impl Engine {
             if !self.aftermath_legal(actor, card_id, conflict_id)? {
                 return rejected("That aftermath is no longer legal.");
             }
-            let conflict = self.conflict(conflict_id)?;
             let payers: Vec<(String, i64, String)> = self
-                .resolution_aftermath_payers(actor, conflict, kind)?
+                .resolution_aftermath_payers(actor, &context, kind)?
                 .into_iter()
                 .map(|card| Ok((card.id.clone(), card.entry_generation, self.def(card)?.name.clone())))
                 .collect::<EngineResult<_>>()?;
@@ -1324,7 +1304,7 @@ impl Engine {
             }
         }
         if truthy(effect.war_surrender) && choice.chosen.is_none() {
-            let pair = self.surrender_pair(self.conflict(conflict_id)?)
+            let pair = self.surrender_pair(&context)
                 .ok_or(EngineError::Invariant("a surrender without its pair"))?;
             let queue: Vec<String> = self.turn_order().into_iter().filter(|seat| pair.contains(seat)).collect();
             return self.prompt_surrender_negation(actor, card_id, conflict_id, &queue);
@@ -1637,9 +1617,8 @@ impl Engine {
                 .first()
                 .and_then(|id| self.state.instances.get(id))
                 .ok_or_else(|| EngineError::Rejected("Missing aftermath host.".to_owned()))?;
-            let conflict = self.conflict(conflict_id)?;
-            let won = conflict.won == Some(true);
-            let losing = self.led_participant_commitments(host, conflict).iter().any(|entry| {
+            let won = context.won == Some(true);
+            let losing = self.led_participant_commitments(host, &context).iter().any(|entry| {
                 (entry.role == crate::model::CommitmentRole::Support && !won) || (entry.role == crate::model::CommitmentRole::Oppose && won)
             });
             let development = crate::model::CardInstanceAftermathDevelopment {
@@ -1653,8 +1632,7 @@ impl Engine {
         let banned_seats = if !targets.is_empty() {
             self.declared_play_seats(targets)
         } else if resolution.as_deref() == Some("alone") {
-            let conflict = self.conflict(conflict_id)?;
-            self.alone_victims(conflict).iter().map(|card| card.controller_seat.clone()).collect()
+            self.alone_victims(&context).iter().map(|card| card.controller_seat.clone()).collect()
         } else {
             vec![actor.to_owned()]
         };
@@ -1888,66 +1866,94 @@ impl Engine {
         self.advance_aftermath_round()
     }
 
-    // ts: Engine.resolveSpotlightReplayAftermaths, for actual Crystal retrieval receipts.
-    pub(super) fn replay_crystal_aftermaths(&mut self, actor: &str, source: &str) -> EngineResult<()> {
-        use crate::model::OperationKind;
-        if !self.behavior(self.instance(source)?)?.is_some_and(|b| b.id == "aftermath.in-the-spotlight")
-            || self.state.aftermath_recovery_queue.is_some()
-        {
-            return Err(EngineError::Unsupported("spotlightReplayAftermaths: another recovery scope"));
-        }
+    // ts: Engine.resolveSpotlightReplayAftermaths
+    pub(super) fn replay_crystal_aftermaths(&mut self, actor: &str, _source: &str) -> EngineResult<()> {
         let conflict = self.current_resolving()?.or_else(|| {
             self.state.conflicts.iter().find(|conflict| conflict.status == ConflictStateStatus::Resolved)
         }).ok_or_else(|| EngineError::Rejected("There is no resolving conflict.".to_owned()))?;
         let initiator = conflict.initiator_seat.clone();
         let mut plays: Vec<_> = self.state.aftermath_plays.iter()
             .filter(|play| play.conflict_id == conflict.id && !play.reversed)
+            .map(|play| (play.sequence, play.id.clone()))
             .collect();
-        plays.sort_by_key(|play| play.sequence);
-        let mut replay = Vec::new();
-        for play in plays {
-            let affected: Vec<_> = play.operation_ids.iter()
+        plays.sort_by_key(|(sequence, _)| *sequence);
+        for (_, play_id) in plays {
+            let Some(play) = self.state.aftermath_plays.iter().find(|play| play.id == play_id).cloned() else {
+                continue;
+            };
+            let affected: Vec<String> = play.operation_ids.iter()
                 .filter_map(|id| self.state.operations.iter().find(|op| &op.id == id && !op.reversed))
                 .filter(|op| {
                     op.seat_id == initiator || op.target_instance_id.as_deref()
                         .and_then(|id| self.state.instances.get(id))
                         .is_some_and(|card| card.controller_seat == initiator)
-                }).collect();
+                }).map(|op| op.id.clone()).collect();
             if affected.is_empty() {
                 continue;
             }
-            guard(
-                play.definition_id != "owner:72" || !play.targets.is_empty()
-                    || affected.iter().any(|op| op.kind != OperationKind::DiscardRetrieval || op.entry_origin.is_some()),
-                "spotlightReplayAftermaths: another aftermath effect",
-            )?;
-            let ops: Vec<EffectOp> = serde_json::from_str(&play.ops_json)
-                .map_err(|error| EngineError::Unrepresentable(format!("Crystal replay ops: {error}")))?;
-            let [EffectOp::Object15(recovery)] = ops.as_slice() else {
-                return Err(EngineError::Unsupported("spotlightReplayAftermaths: another Crystal effect"));
-            };
-            guard(recovery.from != crate::model::DeckOrDiscard::Discard
-                || recovery.entries.iter().any(|entry| {
-                    self.state.instances.get(&entry.id).is_some_and(|card| {
-                        card.entry_generation == entry.generation && card.owner_seat == actor
-                    })
-                }), "spotlightReplayAftermaths: a live recovery by the replay actor")?;
-            replay.push((play.id.clone(), affected.into_iter().map(|op| op.id.clone()).collect::<Vec<_>>()));
-        }
-        let mut settled = self.clone();
-        for (play_id, operations) in replay {
-            for id in operations {
-                settled.reverse_benefit(&id, false)?;
+            for id in &affected {
+                self.reverse_benefit(id, false)?;
             }
-            let play = settled.state.aftermath_plays.iter_mut().find(|play| play.id == play_id)
-                .ok_or(EngineError::Invariant("Spotlight: Crystal play"))?;
-            play.reversed = true;
-            // Each saved recovery still belongs to the original owner. The replay has no eligible
-            // discard entries for the Spotlight actor, so its recovery queue would end immediately.
-            settled.log("public", &format!("{} replays aftermath effects onto their faction.", settled.name(actor)), None)?;
+            if let Some(record) = self.state.aftermath_plays.iter_mut().find(|record| record.id == play_id) {
+                record.reversed = true;
+            }
+            // The TypeScript `try { ... } catch { log }`: a thrown error leaves earlier changes in place.
+            match self.replay_aftermath_onto(actor, &initiator, &play) {
+                Ok(()) => {}
+                Err(EngineError::Rejected(_) | EngineError::Invariant(_)) => {
+                    self.log("public", &format!("{} cannot replay an aftermath onto their faction.", self.name(actor)), None)?;
+                }
+                Err(error) => return Err(error),
+            }
         }
-        *self = settled;
         Ok(())
+    }
+
+    fn replay_aftermath_onto(
+        &mut self, actor: &str, initiator: &str, play: &crate::model::AftermathPlayRecord,
+    ) -> EngineResult<()> {
+        let ops: Vec<EffectOp> = serde_json::from_str(&play.ops_json)
+            .map_err(|_| EngineError::Rejected("Unreadable replay operations.".to_owned()))?;
+        let raw: Vec<Value> = serde_json::from_str(&play.ops_json)
+            .map_err(|_| EngineError::Rejected("Unreadable replay operations.".to_owned()))?;
+        let attack_mark = raw.iter().any(|op| op.get("op").and_then(Value::as_str) == Some("contextualAttackMark"));
+        let mut retargeted = Vec::with_capacity(play.targets.len());
+        for target in &play.targets {
+            let Some(original) = self.state.instances.get(target).filter(|card| card.controller_seat == initiator) else {
+                retargeted.push(target.clone());
+                continue;
+            };
+            if self.def(original)?.primary_type == CardType::Character {
+                let ambassador = self.ambassador_card(faction(&self.state, actor)?).map(|card| card.id.clone());
+                retargeted.push(ambassador.unwrap_or_else(|| target.clone()));
+            } else {
+                retargeted.push(target.clone());
+            }
+        }
+        let mut source = None;
+        for card in self.state.instances.values() {
+            if card.definition_id == play.definition_id && (card.zone == ZoneName::Discard || (attack_mark && self.in_play(card))) {
+                source = Some(card.id.clone());
+                break;
+            }
+        }
+        let source = match source {
+            Some(id) => Some(id),
+            None => match self.ambassador_card(faction(&self.state, actor)?) {
+                Some(card) => Some(card.id.clone()),
+                None => self.state.instances.values().find(|card| card.controller_seat == actor).map(|card| card.id.clone()),
+            },
+        }.ok_or_else(|| EngineError::Rejected("No source for spotlight replay.".to_owned()))?;
+        let reference = self.content.definition(&play.definition_id)
+            .and_then(|definition| definition.behavior_refs_by_ruleset.get(&self.state.manifest.ruleset_id).cloned());
+        let replay_target = super::content::get_behavior(reference.as_deref())?
+            .and_then(|behavior| behavior.aftermath.as_ref().and_then(|effect| effect.target));
+        if replay_target == Some(crate::model::AftermathBehaviorTarget::InitiatorFaction) && actor != initiator {
+            self.log("public", "The aftermath requires the conflict initiator as its target and cannot be replayed on this faction.", None)?;
+            return Ok(());
+        }
+        self.apply_ops(actor, &source, &ops, &retargeted)?;
+        self.log("public", &format!("{} replays aftermath effects onto their faction.", self.name(actor)), None)
     }
 
     // ts: Engine.crystalParticipant
@@ -1989,11 +1995,11 @@ impl Engine {
     fn discard_recovery_spec<'a>(
         &'a self, actor: &str, source: &crate::model::CardInstance, conflict: &crate::model::ConflictState,
     ) -> EngineResult<(Vec<&'a crate::model::CardInstance>, usize, [usize; 2])> {
-        let kind = match self.behavior(source)?.as_ref().map(|b| b.id.as_str()) {
-            Some("aftermath.ancient-data-crystal") => AftermathBehaviorRecovery::Enhancements,
-            Some("aftermath.eva-salvaging") => AftermathBehaviorRecovery::ConflictCasualties,
-            _ => return Err(EngineError::Unsupported("aftermathRecoverySpec: another discard pool")),
-        };
+        let kind = self.aftermath_recovery_kind(source)?;
+        if !matches!(kind, AftermathBehaviorRecovery::Enhancements | AftermathBehaviorRecovery::ConflictCasualties) {
+            // ts: the discard pool is only asked for the two discard kinds.
+            return Err(EngineError::Invariant("aftermathRecoverySpec: a deck kind asked for a discard pool"));
+        }
         let [character_quota, fleet_quota] = Self::aftermath_recovery_quotas(actor, conflict);
         let mut cards = Vec::new();
         for card in self.state.instances.values().filter(|card| card.owner_seat == actor && card.zone == ZoneName::Discard) {
@@ -2008,6 +2014,13 @@ impl Engine {
         }
         let max = if kind == AftermathBehaviorRecovery::Enhancements { 2 } else { character_quota + fleet_quota };
         Ok((cards, max, [character_quota, fleet_quota]))
+    }
+
+    // ts: Engine.aftermathRecoverySpec (`behavior(source)!.aftermath!.recovery!`)
+    fn aftermath_recovery_kind(&self, source: &crate::model::CardInstance) -> EngineResult<AftermathBehaviorRecovery> {
+        self.behavior(source)?
+            .and_then(|behavior| behavior.aftermath.as_ref().and_then(|effect| effect.recovery))
+            .ok_or(EngineError::Invariant("aftermathRecoverySpec: a source without a recovery"))
     }
 
     fn aftermath_recovery_quotas(actor: &str, conflict: &crate::model::ConflictState) -> [usize; 2] {
@@ -2050,17 +2063,18 @@ impl Engine {
     }
 
     fn aftermath_deck_recovery_pool(&self, actor: &str, source: &str, targets: &[String]) -> EngineResult<Vec<IdGeneration>> {
-        let behavior = self.behavior(self.instance(source)?)?;
-        let source_kind = behavior.as_ref().map(|behavior| behavior.id.as_str());
-        let host = match source_kind {
-            Some("aftermath.new-uniforms") if targets.is_empty() => None,
-            Some("aftermath.personal-growth") => {
+        let host = match self.aftermath_recovery_kind(self.instance(source)?)? {
+            AftermathBehaviorRecovery::LoyalCharacter => None,
+            // A missing host leaves the pool empty, as in TypeScript.
+            AftermathBehaviorRecovery::ReplacementCharacter => {
                 let Some(host) = targets.first().and_then(|id| self.state.instances.get(id)) else {
-                    return rejected("That recovery source or target changed.");
+                    return Ok(Vec::new());
                 };
                 Some(host)
             }
-            _ => return Err(EngineError::Unsupported("aftermathRecoverySpec: another deck pool")),
+            AftermathBehaviorRecovery::Enhancements | AftermathBehaviorRecovery::ConflictCasualties => {
+                return Err(EngineError::Invariant("aftermathRecoverySpec: a discard kind asked for a deck pool"));
+            }
         };
         let race = &faction(&self.state, actor)?.race;
         let mut entries = Vec::new();
@@ -2162,9 +2176,11 @@ impl Engine {
         }) {
             return Err(changed());
         }
-        let deck_recovery = self.behavior(source)?.is_some_and(|behavior| {
-            matches!(behavior.id.as_str(), "aftermath.new-uniforms" | "aftermath.personal-growth")
-        });
+        let recovery_kind = self.aftermath_recovery_kind(source)?;
+        let deck_recovery = matches!(
+            recovery_kind,
+            AftermathBehaviorRecovery::LoyalCharacter | AftermathBehaviorRecovery::ReplacementCharacter
+        );
         let (pool, limit) = if deck_recovery {
             (self.aftermath_deck_recovery_pool(actor, &id, &targets)?, 1)
         } else {
@@ -2185,7 +2201,7 @@ impl Engine {
             };
             entries.push(entry);
         }
-        if self.behavior(source)?.is_some_and(|b| b.id == "aftermath.eva-salvaging") {
+        if recovery_kind == AftermathBehaviorRecovery::ConflictCasualties {
             let (_, _, [character_quota, fleet_quota]) =
                 self.discard_recovery_spec(actor, source, self.conflict(conflict)?)?;
             let (mut characters, mut fleets) = (0, 0);
@@ -2208,12 +2224,6 @@ impl Engine {
 
     pub(super) fn continue_aftermath_discard_recovery(&mut self) -> EngineResult<()> {
         let Some(mut queue) = self.state.aftermath_recovery_queue.take() else { return Ok(()); };
-        if !self.behavior(self.instance(&queue.source_id)?)?.is_some_and(|b| {
-            matches!(b.id.as_str(), "aftermath.ancient-data-crystal" | "aftermath.eva-salvaging")
-        }) {
-            self.state.aftermath_recovery_queue = Some(queue);
-            return Err(EngineError::Unsupported("continueAftermathRecovery"));
-        }
         while !queue.entries.is_empty() {
             let entry = queue.entries.remove(0);
             let Some(card) = self.state.instances.get(&entry.id).filter(|card| {
