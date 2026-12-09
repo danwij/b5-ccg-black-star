@@ -203,9 +203,8 @@ impl Engine {
             return rejected("That payment character changed entry.");
         }
         // `Number(option)`: the offered options are whole numbers.
-        let amount = option
-            .parse::<f64>()
-            .map_err(|_| EngineError::Unsupported("event-chosen-influence: not a number"))?;
+        let trimmed = option.trim();
+        let amount = if trimmed.is_empty() { 0.0 } else { trimmed.parse::<f64>().unwrap_or(f64::NAN) };
         let choices = PlayChoices {
             rotation_cost_id: rotation.map(str::to_owned),
             variable_amount: Some(amount),
@@ -670,11 +669,11 @@ impl Engine {
         let role = op
             .get("role")
             .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported("conflictStrength: no role"))?;
+            .ok_or(EngineError::Invariant("a conflictStrength op without its role"))?;
         let amount = op
             .get("amount")
             .and_then(Value::as_i64)
-            .ok_or(EngineError::Unsupported("conflictStrength: no amount"))?;
+            .ok_or(EngineError::Invariant("a conflictStrength op without an integer amount"))?;
         let conflict: &ConflictState = self
             .state
             .conflicts

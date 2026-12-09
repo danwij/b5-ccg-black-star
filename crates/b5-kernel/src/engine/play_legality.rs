@@ -299,7 +299,6 @@ impl Engine {
         let action_id = match self.latest_card_action(target_id, generation) {
             Some(action) => action.id.clone(),
             None => {
-                guard_sustained(&target)?;
                 let role = self
                     .state
                     .conflicts
@@ -322,6 +321,7 @@ impl Engine {
                     if action.id == id {
                         action.leading_fleet_id = fleet.clone();
                         action.leading_fleet_generation = fleet_generation;
+                        action.boost = target.sustained_ability.clone().map(|boost| *boost);
                     }
                 }
                 for conflict in &mut self.state.conflicts {
@@ -603,10 +603,3 @@ impl Engine {
     }
 }
 
-/// A sustained ability would travel with the new action record, which is not translated.
-fn guard_sustained(target: &CardInstance) -> EngineResult<()> {
-    if target.sustained_ability.is_some() {
-        return Err(EngineError::Unsupported("finishReadyAction: a sustained ability"));
-    }
-    Ok(())
-}

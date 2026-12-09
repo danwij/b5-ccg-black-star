@@ -16,14 +16,6 @@ use crate::model::{
 };
 use serde_json::{Value, json};
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
 }
@@ -938,7 +930,7 @@ impl Engine {
             }
             OperationKind::ConflictControl => {
                 let Some(receipt) = op.conflict_control_receipt.as_ref() else {
-                    return Err(EngineError::Unsupported("reverseBenefit: a conflict control without receipt"));
+                    return Ok(true);
                 };
                 let discard = receipt.mode == crate::model::CancelOrRetargetOrDiscardEmpty::DiscardEmpty;
                 let expected_status = if receipt.mode == crate::model::CancelOrRetargetOrDiscardEmpty::Retarget {
@@ -1117,12 +1109,25 @@ impl Engine {
                 self.state.draw_obligations = Some(kept);
             }
             OperationKind::TurnRule => {
-                guard(
-                    self.state.condition_rules.is_some()
-                        || self.state.world_gone_mad.is_some(),
-                    "reverseBenefit: a lasting rule",
-                )?;
                 let rule = op.rule_effect_id.as_deref();
+                let condition_id = self
+                    .state
+                    .condition_rules
+                    .iter()
+                    .flatten()
+                    .find(|effect| Some(effect.id.as_str()) == rule)
+                    .map(|effect| effect.id.clone());
+                if let Some(id) = condition_id
+                    && let Some(admissions) = self.state.ability_admissions.as_mut()
+                {
+                    admissions.retain(|admission| admission.rule_id.as_deref() != Some(id.as_str()));
+                }
+                if let Some(list) = self.state.world_gone_mad.as_mut() {
+                    list.retain(|effect| Some(effect.id.as_str()) != rule);
+                }
+                if let Some(list) = self.state.condition_rules.as_mut() {
+                    list.retain(|effect| Some(effect.id.as_str()) != rule);
+                }
                 let kept = self
                     .state
                     .turn_rules
@@ -1344,12 +1349,9 @@ impl Engine {
                     }
                 }
             }
+            // TypeScript marks the remaining kinds (buildInfluence, uniqueUse, other, monitoredPenalty...) reversed with no other change.
             _ => {
-                if !self.reverse_benefit_record(&op, grant)? {
-                    let kind = serde_json::to_value(op.kind).ok();
-                    let kind = kind.as_ref().and_then(Value::as_str).unwrap_or("unknown");
-                    return Err(EngineError::unsupported_named("reverseBenefit: another operation", kind));
-                }
+                self.reverse_benefit_record(&op, grant)?;
             }
         }
         Ok(true)
@@ -1495,6 +1497,12 @@ impl Engine {
             _ => return Ok(false),
         }
         Ok(true)
+    }
+
+    fn set_play_reversed(&mut self, id: &str, reversed: bool) {
+        if let Some(play) = self.state.event_plays.iter_mut().find(|play| play.id == id) {
+            play.reversed = reversed;
+        }
     }
 
     /// A transfer's reversal makes the operation it replaced reversible again.
@@ -2628,6 +2636,66 @@ impl Engine {
                     })?;
                 }
             }
+            // ts: Engine.reverseBenefit, agendaConspiracy
+            OperationKind::AgendaConspiracy => {
+                if let Some(card) = self.state.instances.get(target).filter(|card| {
+                    Some(card.entry_generation) == op.target_entry_generation && card.zone == ZoneName::Agenda
+                }) {
+                    let target_id = card.id.clone();
+                    let counters = self.instance_mut(&target_id)?.effect_counters.get_or_insert_default();
+                    let marks = (counters.get("comeJoinMarks").copied().unwrap_or(0) - op.amount).max(0);
+                    counters.insert("comeJoinMarks".to_owned(), marks)?;
+                }
+            }
+            OperationKind::ReactionRestriction => {
+                if let Some(card) = self.state.instances.get(target).filter(|card| same_entry(card)) {
+                    let target_id = card.id.clone();
+                    if let Some(list) = self.instance_mut(&target_id)?.reaction_oppose_only.as_mut() {
+                        list.retain(|grant| Some(grant.id.as_str()) != rule);
+                    }
+                }
+            }
+            OperationKind::RacePsiWard => {
+                if let Some(list) = self.state.race_psi_conflict_wards.as_mut() {
+                    list.retain(|grant| Some(grant.id.as_str()) != rule);
+                }
+            }
+            OperationKind::ReactionNuclearBlank => {
+                if let Some(card) = self.state.instances.get(target).filter(|card| same_entry(card)) {
+                    let target_id = card.id.clone();
+                    if let Some(list) = self.instance_mut(&target_id)?.reaction_nuclear_blanks.as_mut() {
+                        list.retain(|grant| Some(grant.id.as_str()) != rule);
+                    }
+                }
+            }
+            // ts: Engine.reverseBenefit, handReductionReversal
+            OperationKind::HandReductionReversal => {
+                let play = rule.and_then(|id| self.state.event_plays.iter().find(|play| play.id == id));
+                if let Some(play) = play
+                    && let Some(reduction_seat) = play.hand_reduction_seat.clone()
+                {
+                    let play_id = play.id.clone();
+                    let player = play.player_seat.clone();
+                    let source = play.source_instance_id.clone().ok_or(EngineError::Invariant(
+                        "a hand reduction play without its source",
+                    ))?;
+                    let operation_ids = play.operation_ids.clone();
+                    if op.amount > 0 {
+                        self.set_play_reversed(&play_id, false);
+                        self.begin_duplicate_event_inspection(&player, &source, &reduction_seat)?;
+                    } else {
+                        for id in operation_ids {
+                            let open = self.state.operations.iter()
+                                .any(|other| other.id == id && other.kind == OperationKind::HandDiscard && !other.reversed);
+                            if open {
+                                self.reverse_benefit(&id, false)?;
+                            }
+                        }
+                        self.set_play_reversed(&play_id, true);
+                    }
+                    self.record_benefit(json!({"kind": "handReductionReversal", "seatId": op.seat_id, "amount": -op.amount, "ruleEffectId": play_id}))?;
+                }
+            }
             OperationKind::ReactionPurse => self.refund_entry_purse(op)?,
             OperationKind::MonitoredSource => self.reverse_monitored_source(op)?,
             OperationKind::ReactionChange => return self.reverse_reaction_change(op, grant),
@@ -2635,7 +2703,7 @@ impl Engine {
                 let seat = self.faction_mut(&op.seat_id)?;
                 seat.applied_influence = seat.influence_rating.min(seat.applied_influence + op.amount);
             }
-            OperationKind::Chaos | OperationKind::Damage | OperationKind::MonitoredPenalty | OperationKind::AgendaConspiracy | OperationKind::ControlConversion | OperationKind::ControlAlienTransfer | OperationKind::ControlAmbassador | OperationKind::Feint | OperationKind::ConflictModifier | OperationKind::EventRotation | OperationKind::EventEntry | OperationKind::CardReturn | OperationKind::RestrictedRestoration | OperationKind::LocationHealing | OperationKind::CouncilSuccessPenalty | OperationKind::NeutralizationState | OperationKind::ReactionNuclearBlank | OperationKind::RacePsiWard | OperationKind::ReactionRestriction | OperationKind::ConflictCardTarget | OperationKind::ConflictControl | OperationKind::TraitGrant | OperationKind::ParticipationEffect | OperationKind::DirectedChange | OperationKind::ReadyAction | OperationKind::ForcedRotation | OperationKind::ScheduledInfluence | OperationKind::CouncilAbstention | OperationKind::DrawObligation | OperationKind::EventZoneChange | OperationKind::ConflictStrength | OperationKind::PairRule | OperationKind::RelationRemoval | OperationKind::CivilWarEnd | OperationKind::PoliticalSchedule | OperationKind::CouncilVoteControl | OperationKind::RelationCreation | OperationKind::ConflictPolicy | OperationKind::ReadySkip | OperationKind::TurnRule | OperationKind::HandDiscard | OperationKind::HandReductionReversal | OperationKind::EffectTextApplication | OperationKind::DamageRemoval | OperationKind::ConflictParticipationMark | OperationKind::ConflictDiscard | OperationKind::OppositionPermission | OperationKind::ForcedApplication | OperationKind::TextSuppression | OperationKind::GainInfluence | OperationKind::LoseInfluence | OperationKind::BuildInfluence | OperationKind::UniqueUse | OperationKind::Other | OperationKind::PowerBonus | OperationKind::MarkGrant | OperationKind::DiscardRetrieval | OperationKind::BabylonInfluence | OperationKind::EntryPolicy | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence | OperationKind::PrintedAbility | OperationKind::ContinuousAbility | OperationKind::SponsorAction => return Ok(false),
+            OperationKind::Chaos | OperationKind::Damage | OperationKind::MonitoredPenalty | OperationKind::ControlConversion | OperationKind::ControlAlienTransfer | OperationKind::ControlAmbassador | OperationKind::Feint | OperationKind::ConflictModifier | OperationKind::EventRotation | OperationKind::EventEntry | OperationKind::CardReturn | OperationKind::RestrictedRestoration | OperationKind::LocationHealing | OperationKind::CouncilSuccessPenalty | OperationKind::NeutralizationState | OperationKind::ConflictCardTarget | OperationKind::ConflictControl | OperationKind::TraitGrant | OperationKind::ParticipationEffect | OperationKind::DirectedChange | OperationKind::ReadyAction | OperationKind::ForcedRotation | OperationKind::ScheduledInfluence | OperationKind::CouncilAbstention | OperationKind::DrawObligation | OperationKind::EventZoneChange | OperationKind::ConflictStrength | OperationKind::PairRule | OperationKind::RelationRemoval | OperationKind::CivilWarEnd | OperationKind::PoliticalSchedule | OperationKind::CouncilVoteControl | OperationKind::RelationCreation | OperationKind::ConflictPolicy | OperationKind::ReadySkip | OperationKind::TurnRule | OperationKind::HandDiscard | OperationKind::EffectTextApplication | OperationKind::DamageRemoval | OperationKind::ConflictParticipationMark | OperationKind::ConflictDiscard | OperationKind::OppositionPermission | OperationKind::ForcedApplication | OperationKind::TextSuppression | OperationKind::GainInfluence | OperationKind::LoseInfluence | OperationKind::BuildInfluence | OperationKind::UniqueUse | OperationKind::Other | OperationKind::PowerBonus | OperationKind::MarkGrant | OperationKind::DiscardRetrieval | OperationKind::BabylonInfluence | OperationKind::EntryPolicy | OperationKind::ShadowInfluence | OperationKind::VorlonInfluence | OperationKind::PrintedAbility | OperationKind::ContinuousAbility | OperationKind::SponsorAction => return Ok(false),
         }
         Ok(true)
     }
@@ -3009,10 +3077,11 @@ impl Engine {
                 .flatten()
                 .find(|grant| grant.id == paid.id && grant.turn == turn)
             {
+                // TypeScript builds these amounts as integer differences of grant remainders.
                 let amount = paid
                     .amount
                     .to_safe_integer()
-                    .ok_or(EngineError::Unsupported("a restricted refund"))?;
+                    .ok_or(EngineError::Invariant("a restricted refund amount is not an integer"))?;
                 let restored = amount.min(seat.applied_influence);
                 seat.applied_influence -= restored;
                 grant.remaining += restored;
@@ -3034,10 +3103,18 @@ impl Engine {
             {
                 continue;
             }
-            if grant.allowance_spent.is_some() {
-                return Err(EngineError::Unsupported("refundTemporaryInfluence: an allowance"));
-            }
-            if grant.suspended != Some(true) {
+            if let Some(spent) = grant.allowance_spent {
+                let used = refund.min(spent);
+                let before = grant.remaining.unwrap_or(0);
+                let spent_after = spent - used;
+                grant.allowance_spent = Some(spent_after);
+                let remaining = (grant.amount - spent_after).max(0);
+                grant.remaining = Some(remaining);
+                if grant.suspended != Some(true) {
+                    seat.temporary_influence += remaining - before;
+                }
+                refund -= used;
+            } else if grant.suspended != Some(true) {
                 let remaining = grant.remaining.unwrap_or(grant.amount);
                 let restored = refund.min(grant.amount - remaining);
                 grant.remaining = Some(remaining + restored);

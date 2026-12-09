@@ -22,14 +22,6 @@ use crate::model::{
 use serde::Serialize;
 use serde_json::{Value, json};
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
 }
@@ -811,12 +803,8 @@ impl Engine {
                     _ => {}
                 }
                 if kind == "jadoc" {
-                    // ts: Engine.entryPromotionJaDocNegation
-                    let event = self.instance(&frame.source_id)?;
-                    guard(
-                        event.entry_promotion_choice.is_some(),
-                        "entryPromotionJaDocNegation",
-                    )?;
+                    let event_id = frame.source_id.clone();
+                    self.entry_promotion_ja_doc_negation(&event_id, source)?;
                 }
                 if kind == "senator" {
                     let blocked = self.purge_mark_blocked(MarkName::Shadow)?;
@@ -830,9 +818,8 @@ impl Engine {
                 }
                 self.settle_negated_play()
             }
-            _ => Err(EngineError::Unsupported(
-                "finishCardPlayNegation: another offer",
-            )),
+            // The offer comes from the generated list, which holds exactly the kinds above.
+            _ => Err(EngineError::Invariant("a card-play negation offer of an unknown kind")),
         }
     }
 
