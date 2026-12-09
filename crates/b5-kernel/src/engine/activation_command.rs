@@ -6,7 +6,6 @@
 //! write that would depend on it.
 
 use crate::model::PhaseName;
-use super::error::guard_named;
 use super::opportunity::{Selection, Stage};
 use super::{
     Engine, NativeOffer,
@@ -187,13 +186,13 @@ const COMMAND_OPS: [&str; 67] = [
     "reduceInfluencePerAttachedHostDestiny",
 ];
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
+/// ts: every activated ability of the shipped card set uses only the fields and effect ops the lists in
+/// this file and in `activation_options` accept (the round-13 matrix runs every enabled card through both
+/// checks). Content outside them has no card behind it, so it is refused as a broken invariant.
+pub(super) fn content_gate(found: Option<&str>, path: &'static str) -> EngineResult<()> {
+    found.map_or(Ok(()), |_| Err(EngineError::Invariant(path)))
 }
+
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
@@ -223,7 +222,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
             && ability.target == ActivatedBehaviorTarget::NoneValue
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
-        guard_named(
+        content_gate(
 ((!COMMAND_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !psi_bottom && !ranger_reveal && !centauri_inspection
                 && !super::activation_options::lennan_repair(ability)
                 && !super::activation_options::looking_ahead_inspection(ability)
@@ -736,7 +735,7 @@ impl Engine {
         let fields = value
             .as_object()
             .ok_or(EngineError::Invariant("an activated ability: an object"))?;
-        guard_named(
+        content_gate(
 fields
                 .keys()
                 .find(|&key| !(COMMAND_KEYS.contains(&key.as_str())
@@ -1231,9 +1230,6 @@ fields
             return rejected("No conflicts may be initiated this turn.");
         }
         if super::activation_options::lennan_repair(&activated) {
-            if !self.behavior(card)?.is_some_and(|behavior| behavior.id == "character.lennan") {
-                return Err(EngineError::Unsupported("activate-led-fleet: a different source"));
-            }
             let fleets = self.lennan_repair_targets(actor, card)?;
             match fleets.as_slice() {
                 [] => return rejected("No led fleet can be repaired."),
@@ -1395,8 +1391,7 @@ fields
         {
             return Err(changed());
         }
-        let behavior = self.behavior(leader)?.filter(|behavior| behavior.id == "character.lennan")
-            .ok_or(EngineError::Unsupported("activate-led-fleet: a different source"))?;
+        let behavior = self.behavior(leader)?.ok_or_else(changed)?;
         let ability = super::action_options::activated_of(&behavior)
             .filter(|ability| super::activation_options::lennan_repair(ability))
             .ok_or_else(changed)?.clone();
@@ -1639,7 +1634,8 @@ fields
             // TypeScript has no branch for a discarded fleet: no options.
             ActivatedBehaviorTarget::DiscardFleet => {}
             ActivatedBehaviorTarget::NoneValue => {
-                return Err(EngineError::Unsupported("activate: a target kind"));
+                // ts: beginActivateWithChoice finishes a target "none" ability before listing targets
+                return Err(EngineError::Invariant("activate: a target option list for a target-less ability"));
             }
         }
         // `rotateTarget` is not a command op, so only these filter again.
@@ -2647,11 +2643,6 @@ fields
         let behavior = behavior.as_deref().ok_or(EngineError::Invariant(
             "an activation: the source's behavior",
         ))?;
-        if super::activation_options::naparishu_self_chaos(activated) {
-            guard(behavior.id != "character.naparishu", "activate: another Chaos grant")?;
-            self.effect_application_allows(instance_id)?;
-            guard(card.chaos.checked_add(1).is_none(), "activate: a Chaos total outside native range")?;
-        }
         if behavior
             .fleet
             .as_ref()
@@ -2757,9 +2748,8 @@ fields
         // ts: Engine.beginHiddenCardAction, return-contingency
         if super::activation_options::refa_return_contingency(activated) {
             let target = target_id.ok_or_else(|| EngineError::Rejected("That hidden-card action is not legal.".to_owned()))?.to_owned();
-            guard(self.host_rotate_influence_cost(card)? > 0.0, "Emperor Refa: a rotation cost")?;
-            self.begin_card_action(instance_id, "activate:default")?;
-            self.rotate_for_activation(instance_id, actor)?;
+            let influence_cost = activated.influence_cost.map_or(0.0, |cost| cost.0);
+            self.commit_hidden_card_action(actor, instance_id, influence_cost)?;
             let seat = self.instance(&target)?.controller_seat.clone();
             self.top_deck_entry(&target, &seat)?;
             self.note_chance(actor, true)?;
@@ -2770,9 +2760,8 @@ fields
             };
         }
         if super::activation_options::lethke_retains_top(activated) {
-            guard(self.host_rotate_influence_cost(card)? > 0.0, "Lethke: a rotation cost")?;
-            self.begin_card_action(instance_id, "activate:default")?;
-            self.rotate_for_activation(instance_id, actor)?;
+            let influence_cost = activated.influence_cost.map_or(0.0, |cost| cost.0);
+            self.commit_hidden_card_action(actor, instance_id, influence_cost)?;
             self.begin_lethke_retention(actor, instance_id)?;
             self.note_chance(actor, true)?;
             return self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction);
@@ -2788,7 +2777,7 @@ fields
             || super::activation_options::trent_paid_strength(activated)
             || super::activation_options::assault_troops_paid_strength(activated);
         if let Some(spec) = activated.paid_conflict_strength.as_ref().filter(|_| paid_strength)
-            && !self.paid_conflict_strength(actor, instance_id, target_id, strength, spec, activated.rotate)?
+            && !self.paid_conflict_strength(actor, instance_id, target_id, strength, spec, activated.influence_cost.map_or(0.0, |cost| cost.0))?
         {
             return Ok(());
         }
@@ -2900,35 +2889,6 @@ fields
             self.prompt(pending);
             return Ok(());
         }
-        if super::activation_options::servants_mark_search(activated) && target_id.is_none() {
-            let generation = self.instance(instance_id)?.entry_generation;
-            let mut options = Vec::new();
-            let mut entries = Map::new();
-            for (holder, count) in self.servants_mark_holders(actor)? {
-                let name = self.def(holder)?.name.clone();
-                let quote = self.servants_mark_quote(actor, instance_id, Some(&holder.id))?;
-                for index in 0..count {
-                    let id = format!("{}|{index}", holder.id);
-                    let mut option = json!({"id":id,"label":format!("{name}: vorlon mark {}", index+1)});
-                    if let Some(quote) = quote.as_ref() && let Some(fields) = option.as_object_mut() {
-                        fields.insert("markSearch".to_owned(), quote.clone());
-                    }
-                    options.push(option);
-                    entries.insert(id, json!(holder.entry_generation));
-                }
-            }
-            let pending = self.choice(json!({
-                "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
-                "prompt":"Choose 1 vorlon marks to purge.",
-                "publicPrompt":format!("{} is choosing mark payment.", self.name(actor)),
-                "options":options,"min":1,"max":1,
-            }),super::helpers::literal(json!({
-                "flow":"activated-mark-payment","sourceId":instance_id,"generation":generation,
-                "targetId":null,"turn":self.state.turn,"entries":entries,
-            }))?)?;
-            self.prompt(pending);
-            return Ok(());
-        }
         if activated.supplied_participation == Some(true) || super::activation_options::cynthia_participation(activated) {
             let target_id = target_id.filter(|_| activated.supplied_participation == Some(true));
             return self.strength_participation(actor, instance_id, Vec::new(), false, target_id.map(str::to_owned));
@@ -2949,8 +2909,6 @@ fields
                 }
             } else if destinations.len() > 1 {
                 let source = self.instance(instance_id)?;
-                guard(!self.behavior(source)?.is_some_and(|rule| rule.id == "agenda.finish-the-war") || race != "Human",
-                    "activate: a civil-war tension destination")?;
                 let options: Vec<_> = destinations.iter().map(|destination| {
                     let label = self.state.factions.iter().find(|seat| self.political_race(seat) == *destination)
                         .map_or(destination.as_str(), |seat| seat.display_name.as_str());
@@ -2980,7 +2938,6 @@ fields
             .instances
             .get(instance_id)
             .ok_or(EngineError::Invariant("an activation: the source"))?;
-        let behavior = self.behavior(card)?;
         let hobbs_target = if super::activation_options::hobbs_variable_healing(activated) {
             let target = self.instance(target_id.ok_or_else(|| {
                 EngineError::Rejected("Choose a legal target.".to_owned())
@@ -3007,7 +2964,6 @@ fields
             if paid.fract() != 0.0 || paid < 0.0 || paid > maximum as f64 {
                 return rejected("That influence amount cannot be applied.");
             }
-            guard(self.host_rotate_influence_cost(card)? > 0.0, "Lilian Hobbs: a rotation cost")?;
             Some((target.id.clone(), target.entry_generation, paid))
         } else {
             None
@@ -3056,9 +3012,6 @@ fields
             None
         };
         let doctor_target = if super::activation_options::doctor_standard_healing(activated) {
-            if !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.doctor-franklin") {
-                return Err(EngineError::Unsupported("standard healing: a different source"));
-            }
             let id = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
             Some((id, self.instance(id)?.entry_generation))
         } else {
@@ -3125,15 +3078,14 @@ fields
             None
         };
         let matheson_target = if super::activation_options::matheson_healing(activated) {
-            if !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.john-matheson") {
-                return Err(EngineError::Unsupported("normal-heal-amount: a different source"));
-            }
             let target = self.instance(target_id.ok_or_else(|| EngineError::Rejected("Choose a character to heal.".to_owned()))?)?;
-            let maximum = super::helpers::safe_integer(
-                (target.normal_damage as f64 - self.normal_damage_floor(target)?).clamp(0.0, 3.0),
-                "Matheson normal healing amount",
-            )?;
-            guard(self.healing_influence_cost(target, 1.0)? != 0.0, "Matheson: a paid healing target")?;
+            // ts: Engine.finishActivate, chooseNormalHealing: capped by the influence budget too
+            let reserve = self.activation_cost(actor, card, super::activation_options::supported(activated)?)?
+                + if activated.rotate { self.host_rotate_influence_cost(card)? } else { 0.0 };
+            let limit = (target.normal_damage as f64 - self.normal_damage_floor(target)?)
+                .clamp(0.0, activated.choose_normal_healing.map_or(0.0, |amount| amount.0))
+                .min(self.healing_point_budget(target, actor, reserve)?);
+            let maximum = super::helpers::safe_integer(limit, "chosen normal healing amount")?;
             let Some(amount) = variable_amount else {
                 let options: Vec<_> = (0..=maximum).map(|amount| json!({
                     "id":amount.to_string(),"label":format!("Remove {amount} normal damage"),
@@ -3249,7 +3201,15 @@ fields
                     let title = self.def(holder)?.name.clone();
                     for index in 0..count {
                         let id = format!("{}|{index}", holder.id);
-                        options.push(json!({"id": id, "label": format!("{title}: {name} mark {}", index + 1)}));
+                        let mut option = json!({"id": id, "label": format!("{title}: {name} mark {}", index + 1)});
+                        // ts: Engine.markSearchPreview, only for Servants of Order
+                        if self.behavior(self.instance(instance_id)?)?.is_some_and(|rule| rule.id == "agenda.servants-of-order")
+                            && let Some(quote) = self.servants_mark_quote(actor, instance_id, Some(&holder.id))?
+                            && let Some(fields) = option.as_object_mut()
+                        {
+                            fields.insert("markSearch".to_owned(), quote);
+                        }
+                        options.push(option);
                         entries.insert(id, json!(holder.entry_generation));
                     }
                 }
@@ -3363,11 +3323,6 @@ fields
             counters.insert(cost.counter.clone(), held - amount)?;
         }
         if let Some(cost) = activated.current_ability_cost.as_ref() {
-            if !super::activation_options::abbut_conversion(activated)
-                || !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.abbut")
-            {
-                return Err(EngineError::Unsupported("activate: a different variable ability cost"));
-            }
             let card = self.instance(instance_id)?;
             let definition = self.def(card)?;
             let amount = self.reader().current_ability(card, &definition, cost.ability)?;
@@ -3491,13 +3446,6 @@ fields
             && super::activation_options::generic_mark_cost(activated).is_none()
         {
             self.rotate_for_cost(payer, actor)?;
-        }
-        if super::activation_options::servants_mark_search(activated) {
-            let payer = target_id.ok_or(EngineError::Invariant("Servants of Order: a mark payer"))?;
-            let op = super::helpers::literal(json!({
-                "op":"purgeMark","mark":"vorlon","amount":1,"exactQuantity":true,
-            }))?;
-            self.apply_ops(actor, instance_id, &[op], &[payer.to_owned()])?;
         }
         if activated.rotate {
             self.rotate_for_activation(instance_id, actor)?;
@@ -4386,13 +4334,13 @@ fields
         target: Option<&str>,
         choice: Option<&StrengthChoice>,
         spec: &crate::model::ActivatedBehaviorPaidConflictStrength,
-        rotate: bool,
+        influence_cost: f64,
     ) -> EngineResult<bool> {
         let conflict = self.state.conflicts.iter().find(|conflict| {
             Some(conflict.id.as_str()) == target && conflict.status == crate::model::ConflictStateStatus::Initiated
         }).ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
         let maximum = super::helpers::safe_integer(
-            self.payment_spendable(faction(&self.state, actor)?)?.floor().max(0.0), "paid conflict strength",
+            (self.payment_spendable(faction(&self.state, actor)?)? - influence_cost).floor().max(0.0), "paid conflict strength",
         )?;
         let roles: Vec<_> = if conflict.multi_side {
             super::helpers::active_factions(&self.state).map(|seat| ("support", Some(seat.seat_id.as_str()))).collect()
@@ -4410,7 +4358,6 @@ fields
             {
                 return rejected("That payment or side is no longer legal.");
             }
-            guard(rotate && self.host_rotate_influence_cost(card)? > 0.0, "paid conflict strength: a rotation cost")?;
             if let Some(error) = self.pay_influence(actor, choice.paid)? {
                 return rejected(&error);
             }
@@ -4901,8 +4848,9 @@ fields
                         AbilityName::Leadership => amounts.leadership,
                         AbilityName::Military => amounts.military,
                     });
+                // ts: `spec.amount!` is undefined here and the push would hold an undefined amount: malformed content
                 let value = listed.map(|value| value as f64).or(target_amount).ok_or(
-                    EngineError::Unsupported("startSustainedBoost: a boost without an amount"),
+                    EngineError::Invariant("startSustainedBoost: a boost without an amount"),
                 )?;
                 if value <= 0.0 || self.host_blocks_ability_increases(target)? {
                     continue;
@@ -4973,7 +4921,8 @@ fields
         if spec.actor_ambassador == Some(true) {
             let ambassador = self
                 .ambassador_card(faction(&self.state, actor)?)
-                .ok_or(EngineError::Unsupported(
+                // ts: `this.ambassadorCard(...)!` then `card.id`: TypeScript throws on a faction without an ambassador
+                .ok_or(EngineError::Invariant(
                     "startSustainedBoost: a missing ambassador",
                 ))?;
             return Ok(vec![reference(ambassador)]);
