@@ -3610,6 +3610,20 @@ impl Engine {
         Ok(())
     }
 
+    /// `instances[id] ?? saved`: run `run` with the saved copy of a source that left the table in
+    /// its place, and take it out again.
+    pub(crate) fn with_saved_source<T>(
+        &mut self, saved: &CardInstance, run: impl FnOnce(&mut Self) -> EngineResult<T>,
+    ) -> EngineResult<T> {
+        if self.state.instances.contains_key(&saved.id) {
+            return run(self);
+        }
+        self.state.instances.insert(saved.id.clone(), saved.clone())?;
+        let result = run(self);
+        self.state.instances.remove(&saved.id);
+        result
+    }
+
     /// `applyOps` drops the card targets an effect does not apply to; false when the single card
     /// target is dropped, so the effect does nothing.
     pub(super) fn card_targets_accept(

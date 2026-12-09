@@ -2981,11 +2981,6 @@ fields
             .get(instance_id)
             .ok_or(EngineError::Invariant("an activation: the source"))?;
         let behavior = self.behavior(card)?;
-        if super::activation_options::quest_activation(activated)
-            && let Some(target_id) = target_id
-        {
-            self.quest_trait_benefit_guard(self.instance(target_id)?)?;
-        }
         let hobbs_target = if super::activation_options::hobbs_variable_healing(activated) {
             let target = self.instance(target_id.ok_or_else(|| {
                 EngineError::Rejected("Choose a legal target.".to_owned())

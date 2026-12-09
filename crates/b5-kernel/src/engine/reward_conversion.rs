@@ -110,9 +110,8 @@ impl Engine {
         let text = |name: &str| {
             op.get(name)
                 .and_then(Value::as_str)
-                .ok_or(EngineError::Unsupported(
-                    "convertConflict: an incomplete op",
-                ))
+                // ts: EffectOp's convertConflict always carries cardType and target.
+                .ok_or(EngineError::Invariant("convertConflict: an op without cardType or target"))
         };
         let number = |name: &str| op.get(name).and_then(Value::as_f64);
         let support = conflict.support as f64;

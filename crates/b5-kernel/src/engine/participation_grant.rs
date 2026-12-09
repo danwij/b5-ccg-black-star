@@ -66,10 +66,6 @@ impl ParticipationGrant {
     }
 }
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { Err(EngineError::Unsupported(path)) } else { Ok(()) }
-}
-
 /// ts: Engine.participationChoicePending.
 pub(super) fn participation_choice_flow(flow: Option<&str>) -> bool {
     matches!(
@@ -290,7 +286,25 @@ impl Engine {
     // ts: Engine.finishDirectedParticipation
     pub(crate) fn finish_directed_participation(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
         let resume = &pending.resume;
-        guard(resume.get("flow").and_then(Value::as_str) == Some("racial-command"), "finishDirectedParticipation: racial-command")?;
+        if resume.get("flow").and_then(Value::as_str) == Some("racial-command") {
+            let parts: Vec<&str> = option.split(':').collect();
+            let card = self.state.instances.get(parts.get(1).copied().unwrap_or_default());
+            let conflict = self.state.conflicts.iter().find(|entry| Some(entry.id.as_str()) == parts.get(2).copied());
+            let role = parts.get(3).copied();
+            let legal = parts.first() == Some(&"command") && card.is_some() && conflict.is_some()
+                && matches!(role, Some("support" | "oppose"))
+                && self.racial_command_options(actor)?.iter().any(|(id, _)| id == option);
+            let (true, Some(card), Some(conflict), Some(role)) = (legal, card, conflict, role) else {
+                return Err(EngineError::Rejected("That commanded participation is no longer legal.".to_owned()));
+            };
+            let owner = card.controller_seat.clone();
+            let join = format!("{role}:{}:{}", card.id, conflict.id);
+            if let Some(payment) = self.pay_influence(actor, 5.0)? {
+                return Err(EngineError::Rejected(payment));
+            }
+            let grant = ParticipationGrant::new(actor, &owner, GrantCount::Director, false);
+            return self.with_participation_grant(Some(grant), |engine| engine.participate(actor, &join));
+        }
         if resume.get("flow").and_then(Value::as_str) == Some("directed-host-role") {
             let source_id = super::zones::js_string(resume.get("instanceId"))?;
             if self.state.instances.get(&source_id).is_none_or(|source| {

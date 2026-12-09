@@ -48,30 +48,6 @@ fn number(op: &Value, name: &str) -> EngineResult<f64> {
 }
 
 impl Engine {
-    // ts: Engine.applyApplicableOps grantTrait, for the Techno-mage grant.
-    pub(super) fn quest_trait_benefit_guard(&self, target: &crate::model::CardInstance) -> EngineResult<()> {
-        self.acquired_trait_benefit_guard(target, "Techno-mage")
-    }
-
-    fn acquired_trait_benefit_guard(
-        &self, target: &crate::model::CardInstance, acquired: &str,
-    ) -> EngineResult<()> {
-        if self.def(target)?.bold_traits.iter().any(|text| text.to_lowercase().contains(&acquired.to_lowercase())) {
-            return Ok(());
-        }
-        for group in controlled(&self.state.instances, &target.controller_seat) {
-            if self.in_play(group) && !self.host_text_blanked(group)?
-                && self.behavior(group)?.is_some_and(|behavior| {
-                    behavior.group.as_ref().and_then(|group| group.acquired_trait_benefit.as_deref())
-                        .is_some_and(|text| text.eq_ignore_ascii_case(acquired))
-                })
-            {
-                return Err(EngineError::Unsupported("applyOps: an acquired trait benefit"));
-            }
-        }
-        Ok(())
-    }
-
     fn grant_acquired_trait(
         &mut self, source_id: &str, targets: &[String], acquired: &str, allow_fleet: bool,
     ) -> EngineResult<()> {
@@ -1033,9 +1009,7 @@ impl Engine {
                     .is_some_and(|c| c.participation_require_bold_trait.is_some())
             })
         {
-            return Err(EngineError::Unsupported(
-                "drawPerOwnSupportingCharacters: a participation restriction",
-            ));
+            return self.log("public", "Participation was restricted; no Feast of Lights draw.", None);
         }
         let mut supporters = 0.0;
         for commitment in &conflict.commitments {
@@ -1918,15 +1892,12 @@ impl Engine {
             Some(Value::Null) | None => None,
             Some(prior) => Some(literal(prior.clone())?),
         };
-        // shortcut: TypeScript falls back to the stored source copy once the source left the
-        // instances; that case stays guarded until a test reaches it.
-        if !self.state.instances.contains_key(&policy.source.id) {
-            return Err(EngineError::Unsupported("entry-retaliation: a removed policy source"));
-        }
         let target = option.to_owned();
         let op: EffectOp = literal(json!({"op": "dealDamage", "amount": 2, "attack": false}))?;
         self.record_conflict_entry_policy_effects(&policy.id, |engine| {
-            engine.apply_ops(actor, &policy.source.id, &[op], std::slice::from_ref(&target))
+            engine.with_saved_source(&policy.source, |engine| {
+                engine.apply_ops(actor, &policy.source.id, &[op], std::slice::from_ref(&target))
+            })
         })?;
         self.pump()
     }
