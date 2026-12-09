@@ -345,9 +345,12 @@ fn blank_omitted_keys(base: &mut Value) {
         blank(operation.pointer_mut("/sponsorActionReceipt/discards"));
     }
     // A turn rule whose source this view hides has a `null` source; an empty ID finds no card either.
-    for rule in base.get_mut("turnRules").and_then(Value::as_array_mut).into_iter().flatten() {
-        if let Some(source) = rule.get_mut("sourceId").filter(|source| source.is_null()) {
-            *source = json!("");
+    // So does an end-turn event return whose card went back into a hidden deck.
+    for key in ["turnRules", "endTurnEventReturns"] {
+        for rule in base.get_mut(key).and_then(Value::as_array_mut).into_iter().flatten() {
+            if let Some(source) = rule.get_mut("sourceId").filter(|source| source.is_null()) {
+                *source = json!("");
+            }
         }
     }
 }
