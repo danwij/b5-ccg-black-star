@@ -39,10 +39,6 @@
      "as": "omitted"
     },
     {
-     "op": "delete",
-     "path": "state.instances.${omitted}.attachedTo"
-    },
-    {
      "op": "set",
      "path": "state.instances.${second}.attachedTo",
      "value": "${host}"
@@ -348,7 +344,8 @@
         "matrix-owner-932-266",
         "matrix-fixture.faction-stat-267-267",
         "matrix-owner-1094-269",
-        "matrix-owner-1094-271"
+        "matrix-owner-1094-271",
+        "${omitted}"
        ]
       },
       {
@@ -459,7 +456,8 @@
         "matrix-owner-932-266",
         "matrix-fixture.faction-stat-267-267",
         "matrix-owner-1094-269",
-        "matrix-owner-1094-271"
+        "matrix-owner-1094-271",
+        "${omitted}"
        ]
       }
      ]
@@ -470,122 +468,136 @@
      "contains": "${second}"
     },
     {
-     "op": "scope",
-     "function": "stats.withProjectionStatCache",
-     "args": [
-      {
-       "$ref": "state"
-      },
-      {
-       "$catalog": true
-      }
-     ],
+     "op": "refused",
      "steps": [
       {
-       "op": "call",
-       "function": "stats.attachedCards",
+       "op": "delete",
+       "path": "state.instances.${omitted}.attachedTo"
+      },
+      {
+       "op": "scope",
+       "function": "stats.withProjectionStatCache",
        "args": [
         {
          "$ref": "state"
         },
         {
-         "$path": "state.instances.${omitted}.attachedTo"
+         "$catalog": true
         }
        ],
-       "as": "ix1"
-      },
-      {
-       "op": "expect",
-       "path": "$ix1.$map:id",
-       "equals": [
-        "${omitted}"
+       "steps": [
+        {
+         "op": "call",
+         "function": "stats.attachedCards",
+         "args": [
+          {
+           "$ref": "state"
+          },
+          {
+           "$path": "state.instances.${omitted}.attachedTo"
+          }
+         ],
+         "as": "ix1"
+        },
+        {
+         "op": "expect",
+         "path": "$ix1.$map:id",
+         "equals": [
+          "${omitted}"
+         ]
+        },
+        {
+         "op": "call",
+         "function": "stats.attachedCards",
+         "args": [
+          {
+           "$ref": "state"
+          },
+          {
+           "$path": "state.instances.${omitted}.attachedTo"
+          }
+         ],
+         "as": "ix2"
+        },
+        {
+         "op": "expect",
+         "path": "$ix2.$map:id",
+         "equals": [
+          "${omitted}"
+         ]
+        }
        ]
-      },
-      {
-       "op": "call",
-       "function": "stats.attachedCards",
-       "args": [
-        {
-         "$ref": "state"
-        },
-        {
-         "$path": "state.instances.${omitted}.attachedTo"
-        }
-       ],
-       "as": "ix2"
       },
       {
        "op": "expect",
        "path": "$ix2.$map:id",
-       "equals": [
-        "${omitted}"
-       ]
-      }
-     ]
-    },
-    {
-     "op": "expect",
-     "path": "$ix2.$map:id",
-     "contains": "${omitted}"
-    },
-    {
-     "op": "scope",
-     "function": "stats.withProjectionStatCache",
-     "args": [
-      {
-       "$ref": "state"
+       "contains": "${omitted}"
       },
       {
-       "$catalog": true
-      }
-     ],
-     "steps": [
-      {
-       "op": "call",
-       "function": "stats.attachedCards",
+       "op": "scope",
+       "function": "stats.withProjectionStatCache",
        "args": [
         {
          "$ref": "state"
         },
         {
-         "$path": "state.instances.${omitted}.attachedTo"
+         "$catalog": true
         }
        ],
-       "as": "ix1"
-      },
-      {
-       "op": "expect",
-       "path": "$ix1.$map:id",
-       "equals": [
-        "${omitted}"
-       ]
-      },
-      {
-       "op": "call",
-       "function": "stats.attachedCards",
-       "args": [
+       "steps": [
         {
-         "$ref": "state"
+         "op": "call",
+         "function": "stats.attachedCards",
+         "args": [
+          {
+           "$ref": "state"
+          },
+          {
+           "$path": "state.instances.${omitted}.attachedTo"
+          }
+         ],
+         "as": "ix1"
         },
         {
-         "$path": "state.instances.${omitted}.attachedTo"
+         "op": "expect",
+         "path": "$ix1.$map:id",
+         "equals": [
+          "${omitted}"
+         ]
+        },
+        {
+         "op": "call",
+         "function": "stats.attachedCards",
+         "args": [
+          {
+           "$ref": "state"
+          },
+          {
+           "$path": "state.instances.${omitted}.attachedTo"
+          }
+         ],
+         "as": "ix2"
+        },
+        {
+         "op": "expect",
+         "path": "$ix2.$map:id",
+         "equals": [
+          "${omitted}"
+         ]
         }
-       ],
-       "as": "ix2"
+       ]
       },
       {
        "op": "expect",
        "path": "$ix2.$map:id",
-       "equals": [
-        "${omitted}"
-       ]
+       "notContains": "${second}"
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${omitted}.attachedTo",
+       "value": null
       }
      ]
-    },
-    {
-     "op": "expect",
-     "path": "$ix2.$map:id",
-     "notContains": "${second}"
     },
     {
      "op": "bind",

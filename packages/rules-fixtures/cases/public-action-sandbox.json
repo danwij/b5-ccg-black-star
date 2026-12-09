@@ -1293,32 +1293,37 @@
           "as": "provenance"
         },
         {
-          "op": "set",
-          "path": "state.conflicts[0].monitoredInitiator",
-          "value": {
-            "actor": "seat-human",
-            "origin": "voluntary",
-            "unknown": true
-          }
-        },
-        {
-          "op": "call",
-          "function": "public-action-sandbox.exportPublicHealing",
-          "args": [
+          "op": "refused",
+          "steps": [
             {
-              "$engine": true
+              "op": "set",
+              "path": "state.conflicts[0].monitoredInitiator",
+              "value": {
+                "actor": "seat-human",
+                "origin": "voluntary",
+                "unknown": true
+              }
             },
-            "seat-human",
             {
-              "$catalog": true
+              "op": "call",
+              "function": "public-action-sandbox.exportPublicHealing",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "e1"
+            },
+            {
+              "op": "expect",
+              "path": "$e1",
+              "absent": true
             }
-          ],
-          "as": "e1"
-        },
-        {
-          "op": "expect",
-          "path": "$e1",
-          "absent": true
+          ]
         },
         {
           "op": "set",
@@ -4870,50 +4875,55 @@
           "value": 1
         },
         {
-          "op": "set",
-          "path": "state.relations",
-          "value": [
+          "op": "refused",
+          "steps": [
             {
-              "id": "future-relation",
-              "kind": "war",
-              "parties": [
+              "op": "set",
+              "path": "state.relations",
+              "value": [
+                {
+                  "id": "future-relation",
+                  "kind": "war",
+                  "parties": [
+                    "seat-human",
+                    "seat-narn"
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.relations[0].unreviewedEffect",
+              "value": true
+            },
+            {
+              "op": "invoke",
+              "method": "promptAction",
+              "args": [
+                false
+              ]
+            },
+            {
+              "op": "call",
+              "function": "public-action-sandbox.inspectPublicReconstruction",
+              "args": [
+                {
+                  "$engine": true
+                },
                 "seat-human",
-                "seat-narn"
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r"
+            },
+            {
+              "op": "expect",
+              "path": "$r.issues",
+              "equals": [
+                "Unreconstructed public section: relations."
               ]
             }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.relations[0].unreviewedEffect",
-          "value": true
-        },
-        {
-          "op": "invoke",
-          "method": "promptAction",
-          "args": [
-            false
-          ]
-        },
-        {
-          "op": "call",
-          "function": "public-action-sandbox.inspectPublicReconstruction",
-          "args": [
-            {
-              "$engine": true
-            },
-            "seat-human",
-            {
-              "$catalog": true
-            }
-          ],
-          "as": "r"
-        },
-        {
-          "op": "expect",
-          "path": "$r.issues",
-          "equals": [
-            "Unreconstructed public section: relations."
           ]
         }
       ]
@@ -6371,34 +6381,39 @@
           "as": "histActor"
         },
         {
-          "op": "merge",
-          "path": "state.nativeCharacterActions[0]",
-          "value": {
-            "unreviewedPrivateChoice": "hidden-source"
-          }
-        },
-        {
-          "op": "call",
-          "function": "public-action-sandbox.inspectPublicReconstruction",
-          "args": [
+          "op": "refused",
+          "steps": [
             {
-              "$engine": true
+              "op": "merge",
+              "path": "state.nativeCharacterActions[0]",
+              "value": {
+                "unreviewedPrivateChoice": "hidden-source"
+              }
             },
-            "seat-human",
             {
-              "$catalog": true
+              "op": "call",
+              "function": "public-action-sandbox.inspectPublicReconstruction",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "i1"
+            },
+            {
+              "op": "expect",
+              "path": "$i1.issues",
+              "contains": "Unsupported native character action history."
+            },
+            {
+              "op": "delete",
+              "path": "state.nativeCharacterActions[0].unreviewedPrivateChoice"
             }
-          ],
-          "as": "i1"
-        },
-        {
-          "op": "expect",
-          "path": "$i1.issues",
-          "contains": "Unsupported native character action history."
-        },
-        {
-          "op": "delete",
-          "path": "state.nativeCharacterActions[0].unreviewedPrivateChoice"
+          ]
         },
         {
           "op": "set",
@@ -6464,34 +6479,39 @@
           "value": "${rotSeq}"
         },
         {
-          "op": "merge",
-          "path": "state.nativeCharacterRotations[0]",
-          "value": {
-            "unreviewedPrivateChoice": "hidden-source"
-          }
-        },
-        {
-          "op": "call",
-          "function": "public-action-sandbox.exportPublicHealing",
-          "args": [
+          "op": "refused",
+          "steps": [
             {
-              "$engine": true
+              "op": "merge",
+              "path": "state.nativeCharacterRotations[0]",
+              "value": {
+                "unreviewedPrivateChoice": "hidden-source"
+              }
             },
-            "seat-human",
             {
-              "$catalog": true
+              "op": "call",
+              "function": "public-action-sandbox.exportPublicHealing",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "e2"
+            },
+            {
+              "op": "expect",
+              "path": "$e2",
+              "absent": true
+            },
+            {
+              "op": "delete",
+              "path": "state.nativeCharacterRotations[0].unreviewedPrivateChoice"
             }
-          ],
-          "as": "e2"
-        },
-        {
-          "op": "expect",
-          "path": "$e2",
-          "absent": true
-        },
-        {
-          "op": "delete",
-          "path": "state.nativeCharacterRotations[0].unreviewedPrivateChoice"
+          ]
         },
         {
           "op": "call",

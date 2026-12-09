@@ -3471,12 +3471,18 @@
           "value": 50
         },
         {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "elderTurn"
+        },
+        {
           "op": "set",
           "path": "state.temporaryElderInfluence",
           "value": [
             {
               "elder": "shadow",
-              "amount": 2
+              "amount": 2,
+              "turn": "${elderTurn}"
             }
           ]
         },
@@ -9883,12 +9889,18 @@
           "value": 50
         },
         {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "elderTurn"
+        },
+        {
           "op": "set",
           "path": "state.temporaryElderInfluence",
           "value": [
             {
               "elder": "vorlon",
-              "amount": 2
+              "amount": 2,
+              "turn": "${elderTurn}"
             }
           ]
         },

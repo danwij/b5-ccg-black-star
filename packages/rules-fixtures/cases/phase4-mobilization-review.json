@@ -789,7 +789,8 @@
       "kind": "stakes-marks",
       "conflictId": "${c.id}",
       "startTurn": "${turn}",
-      "endTurn": "${turn}"
+      "endTurn": "${turn}",
+      "seatId": "seat-human"
      }
     },
     {

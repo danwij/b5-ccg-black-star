@@ -882,31 +882,36 @@
      "base": "action/human-narn"
     },
     {
-     "op": "push",
-     "path": "state.operations",
-     "value": {
-      "id": "op-1",
-      "kind": "powerBonus",
-      "seatId": "seat-human",
-      "amount": 1,
-      "reversible": true,
-      "reversed": false,
-      "privateNewField": "secret"
-     }
-    },
-    {
-     "op": "call",
-     "function": "public-state-reconstruction.capturePublicState",
-     "args": [
+     "op": "refused",
+     "steps": [
       {
-       "$engine": true
+       "op": "push",
+       "path": "state.operations",
+       "value": {
+        "id": "op-1",
+        "kind": "powerBonus",
+        "seatId": "seat-human",
+        "amount": 1,
+        "reversible": true,
+        "reversed": false,
+        "privateNewField": "secret"
+       }
       },
-      "seat-human",
       {
-       "$catalog": true
+       "op": "call",
+       "function": "public-state-reconstruction.capturePublicState",
+       "args": [
+        {
+         "$engine": true
+        },
+        "seat-human",
+        {
+         "$catalog": true
+        }
+       ],
+       "throws": "Unreviewed public field"
       }
-     ],
-     "throws": "Unreviewed public field"
+     ]
     }
    ]
   },

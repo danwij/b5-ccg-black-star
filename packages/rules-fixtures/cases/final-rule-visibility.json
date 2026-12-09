@@ -36,222 +36,227 @@
           "as": "recNarn"
         },
         {
-          "op": "set",
-          "path": "state.muddyExchange",
-          "value": {
-            "privateCanary": "opaque-muddyExchange"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.premonitionReplays",
-          "value": {
-            "privateCanary": "opaque-premonitionReplays"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.privateZoneCustody",
-          "value": {
-            "privateCanary": "opaque-privateZoneCustody"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.foreignCharacterAction",
-          "value": {
-            "privateCanary": "opaque-foreignCharacterAction"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.nativeCharacterActions",
-          "value": {
-            "privateCanary": "opaque-nativeCharacterActions"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.nativeCharacterRotations",
-          "value": {
-            "privateCanary": "opaque-nativeCharacterRotations"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.characterPayments",
-          "value": {
-            "privateCanary": "opaque-characterPayments"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.paymentReceipts",
-          "value": {
-            "privateCanary": "opaque-paymentReceipts"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${host}.eventDefinitionSnapshot",
-          "value": {
-            "privateCanary": "opaque-eventDefinitionSnapshot"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${host}.eventApplicationDraft",
-          "value": {
-            "privateCanary": "opaque-eventApplicationDraft"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${host}.eventApplicationStart",
-          "value": {
-            "privateCanary": "opaque-eventApplicationStart"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${host}.eventApplicationActual",
-          "value": {
-            "privateCanary": "opaque-eventApplicationActual"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${host}.copiedApplication",
-          "value": {
-            "privateCanary": "opaque-copiedApplication"
-          }
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${host}.premonitionStored",
-          "value": {
-            "privateCanary": "opaque-premonitionStored"
-          }
-        },
-        {
-          "op": "call",
-          "function": "public-state-reconstruction.capturePublicState",
-          "args": [
+          "op": "refused",
+          "steps": [
             {
-              "$engine": true
+              "op": "set",
+              "path": "state.muddyExchange",
+              "value": {
+                "privateCanary": "opaque-muddyExchange"
+              }
             },
-            "${recHuman}",
             {
-              "$catalog": true
+              "op": "set",
+              "path": "state.premonitionReplays",
+              "value": {
+                "privateCanary": "opaque-premonitionReplays"
+              }
             },
-            "${obsHuman}"
-          ],
-          "as": "packetHuman"
-        },
-        {
-          "op": "expect",
-          "path": "$packetHuman.$json",
-          "notContains": "opaque-"
-        },
-        {
-          "op": "expect",
-          "path": "$packetHuman.world.muddyExchange",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetHuman.world.premonitionReplays",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetHuman.world.privateZoneCustody",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetHuman.world.foreignCharacterAction",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetHuman.world.nativeCharacterActions",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetHuman.world.nativeCharacterRotations",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetHuman.world.characterPayments",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetHuman.world.paymentReceipts",
-          "absent": true
-        },
-        {
-          "op": "call",
-          "function": "public-state-reconstruction.capturePublicState",
-          "args": [
             {
-              "$engine": true
+              "op": "set",
+              "path": "state.privateZoneCustody",
+              "value": {
+                "privateCanary": "opaque-privateZoneCustody"
+              }
             },
-            "${recNarn}",
             {
-              "$catalog": true
+              "op": "set",
+              "path": "state.foreignCharacterAction",
+              "value": {
+                "privateCanary": "opaque-foreignCharacterAction"
+              }
             },
-            "${obsNarn}"
-          ],
-          "as": "packetNarn"
-        },
-        {
-          "op": "expect",
-          "path": "$packetNarn.$json",
-          "notContains": "opaque-"
-        },
-        {
-          "op": "expect",
-          "path": "$packetNarn.world.muddyExchange",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetNarn.world.premonitionReplays",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetNarn.world.privateZoneCustody",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetNarn.world.foreignCharacterAction",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetNarn.world.nativeCharacterActions",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetNarn.world.nativeCharacterRotations",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetNarn.world.characterPayments",
-          "absent": true
-        },
-        {
-          "op": "expect",
-          "path": "$packetNarn.world.paymentReceipts",
-          "absent": true
+            {
+              "op": "set",
+              "path": "state.nativeCharacterActions",
+              "value": {
+                "privateCanary": "opaque-nativeCharacterActions"
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.nativeCharacterRotations",
+              "value": {
+                "privateCanary": "opaque-nativeCharacterRotations"
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.characterPayments",
+              "value": {
+                "privateCanary": "opaque-characterPayments"
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.paymentReceipts",
+              "value": {
+                "privateCanary": "opaque-paymentReceipts"
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.eventDefinitionSnapshot",
+              "value": {
+                "privateCanary": "opaque-eventDefinitionSnapshot"
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.eventApplicationDraft",
+              "value": {
+                "privateCanary": "opaque-eventApplicationDraft"
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.eventApplicationStart",
+              "value": {
+                "privateCanary": "opaque-eventApplicationStart"
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.eventApplicationActual",
+              "value": {
+                "privateCanary": "opaque-eventApplicationActual"
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.copiedApplication",
+              "value": {
+                "privateCanary": "opaque-copiedApplication"
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.premonitionStored",
+              "value": {
+                "privateCanary": "opaque-premonitionStored"
+              }
+            },
+            {
+              "op": "call",
+              "function": "public-state-reconstruction.capturePublicState",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "${recHuman}",
+                {
+                  "$catalog": true
+                },
+                "${obsHuman}"
+              ],
+              "as": "packetHuman"
+            },
+            {
+              "op": "expect",
+              "path": "$packetHuman.$json",
+              "notContains": "opaque-"
+            },
+            {
+              "op": "expect",
+              "path": "$packetHuman.world.muddyExchange",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetHuman.world.premonitionReplays",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetHuman.world.privateZoneCustody",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetHuman.world.foreignCharacterAction",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetHuman.world.nativeCharacterActions",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetHuman.world.nativeCharacterRotations",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetHuman.world.characterPayments",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetHuman.world.paymentReceipts",
+              "absent": true
+            },
+            {
+              "op": "call",
+              "function": "public-state-reconstruction.capturePublicState",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "${recNarn}",
+                {
+                  "$catalog": true
+                },
+                "${obsNarn}"
+              ],
+              "as": "packetNarn"
+            },
+            {
+              "op": "expect",
+              "path": "$packetNarn.$json",
+              "notContains": "opaque-"
+            },
+            {
+              "op": "expect",
+              "path": "$packetNarn.world.muddyExchange",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetNarn.world.premonitionReplays",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetNarn.world.privateZoneCustody",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetNarn.world.foreignCharacterAction",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetNarn.world.nativeCharacterActions",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetNarn.world.nativeCharacterRotations",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetNarn.world.characterPayments",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$packetNarn.world.paymentReceipts",
+              "absent": true
+            }
+          ]
         }
       ],
       "notes": []

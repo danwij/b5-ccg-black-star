@@ -3,7 +3,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{faction, literal},
+    helpers::{faction, literal, safe_integer},
 };
 use crate::model::ZoneName;
 use serde_json::{Value, json};
@@ -76,7 +76,7 @@ impl Engine {
         }
         let delta = if sign == "lose" { -1.0 } else { 1.0 } * (amount / 2.0);
         let modifier = literal(json!({
-            "ability": "psi", "amount": delta, "until": "endOfTurn", "sourceId": lyta_id, "createsPsi": true,
+            "ability": "psi", "amount": safe_integer(delta, "Lyta's Psi modifier")?, "until": "endOfTurn", "sourceId": lyta_id, "createsPsi": true,
         }))?;
         self.instance_mut(lyta_id)?.continuous.push(modifier);
         let name = self.def(self.instance(lyta_id)?)?.name.clone();

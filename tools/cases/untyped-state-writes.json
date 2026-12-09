@@ -1,0 +1,13 @@
+{
+ "packages/rules-fixtures/src/heuristic-ambassador-offers.test.ts": 5,
+ "packages/rules-fixtures/src/heuristic-lennan-sheridan.test.ts": 1,
+ "packages/rules-fixtures/src/heuristic-mary-valo.test.ts": 2,
+ "packages/rules-fixtures/src/participation-events-lifecycle.test.ts": 3,
+ "packages/rules-fixtures/src/phase4-acquired-traits-foundation.test.ts": 1,
+ "packages/rules-fixtures/src/phase4-participation-events-five.test.ts": 3,
+ "packages/rules-fixtures/src/phase4-primitives.test.ts": 1,
+ "packages/rules-fixtures/src/public-action-sandbox.test.ts": 2,
+ "packages/rules-fixtures/src/public-state-reconstruction.test.ts": 1,
+ "packages/rules-fixtures/src/rollback-copy-isolation.test.ts": 5,
+ "packages/rules-fixtures/src/sampled-continuation.test.ts": 1
+}

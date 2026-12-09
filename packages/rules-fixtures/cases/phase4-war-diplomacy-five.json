@@ -15192,8 +15192,10 @@
           "args": [
             {
               "status": "initiated",
+              "origin": "card",
               "initiatorSeat": "seat-human",
               "type": "military",
+              "cardInstanceId": null,
               "behaviorId": {
                 "$invoke": {
                   "method": "behavior",
@@ -15205,6 +15207,12 @@
                   "path": "id"
                 }
               },
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
               "pairTargets": [
                 "seat-human",
                 "seat-narn"

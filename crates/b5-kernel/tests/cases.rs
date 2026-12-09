@@ -1948,6 +1948,20 @@ impl Run<'_> {
                     }
                 }
             }
+            // A state outside the typed model (VOCABULARY.md): run the leading writes, expect the typed
+            // model to refuse the result, then put the state back. The rest are TypeScript's own checks.
+            "refused" => {
+                let saved = self.slot()?.state.clone();
+                for inner in step.get("steps").and_then(Value::as_array).into_iter().flatten() {
+                    if !inner.get("op").and_then(Value::as_str).is_some_and(|op| ["set", "delete", "merge", "push"].contains(&op)) {
+                        break;
+                    }
+                    self.step(index, inner)?;
+                }
+                let accepted = typed_state(&self.slot()?.state).is_ok();
+                self.slot_mut()?.state = saved;
+                self.expectations.push((index, accepted.then(|| "expected the typed model to refuse the state, it was accepted".to_owned())));
+            }
             // Ends the `scope` around it, which expects this message.
             "raise" => return failed(text("message")?),
             "expect" => {

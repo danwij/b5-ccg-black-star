@@ -663,11 +663,25 @@
           "value": 50
         },
         {
+          "op": "bind",
+          "path": "state.instances.${subjectId}.entryGeneration",
+          "as": "restrictedGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "restrictedTurn"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].restrictedRestorations",
           "value": [
             {
-              "remaining": 10
+              "id": "balance-restricted",
+              "sourceId": "${subjectId}",
+              "sourceGeneration": "${restrictedGeneration}",
+              "remaining": 10,
+              "turn": "${restrictedTurn}"
             }
           ]
         },

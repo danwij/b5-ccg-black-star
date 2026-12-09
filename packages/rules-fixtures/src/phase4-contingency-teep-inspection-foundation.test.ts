@@ -1,6 +1,7 @@
 import {describe,it,expect} from "vitest";
 import {Engine} from "@b5/engine-kernel";
 import {powerSetup,HUMAN,NARN,injectCard,must,play,command,chooseAction} from "./power-basis-card-fixtures";
+import {eventPlayFor} from "./helpers";
 
 describe("Psi Spies pooled inspection foundation (owner:1154 remains blocked)",()=>{
  function setup(){
@@ -33,5 +34,5 @@ describe("Psi Spies pooled inspection foundation (owner:1154 remains blocked)",(
  it("rejects an unaffordable pool before costs or disclosure",()=>{const s=setup();tax(s,s.subject.id);tax(s,s.one.id);tax(s,s.two.id);s.seat.influenceRating=2;expect(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`).ok).toBe(false);expect(s.engine.state.instances[s.subject.id].rotated).toBe(false);});
  it("rechecks total rotation costs after a tax arrives during the choice",()=>{const s=setup();begin(s);tax(s,s.one.id);s.engine.state.factions.find(f=>f.seatId===HUMAN)!.influenceRating=0;const before=stable(s.engine);expect(pay(s).ok).toBe(false);expect(stable(s.engine)).toEqual(before);});
  it("keeps accepted private inspection available after the source departs",()=>{const s=setup();begin(s);must(pay(s));s.engine["removeInstance"](s.engine.state.instances[s.subject.id],"discard");expect(s.engine.project(HUMAN).cards.find(c=>c.viewRef===s.target.id)?.definitionId).toBe(s.target.definitionId);must(play(s.engine,HUMAN,"done"));expect(s.engine.state.instances[s.target.id].faceDown).toBe(true);});
- it("records private knowledge as irreversible (REV03)",()=>{const s=setup();begin(s);s.engine.state.eventPlays.push({sourceInstanceId:s.subject.id} as typeof s.engine.state.eventPlays[number]);must(pay(s));expect(s.engine.state.eventPlays.at(-1)?.irreversibleReason).toContain("REV03");});
+ it("records private knowledge as irreversible (REV03)",()=>{const s=setup();begin(s);s.engine.state.eventPlays.push(eventPlayFor(s.subject));must(pay(s));expect(s.engine.state.eventPlays.at(-1)?.irreversibleReason).toContain("REV03");});
 });
