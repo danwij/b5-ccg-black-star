@@ -428,9 +428,6 @@ impl Engine {
                 plan_fields(&mut plan)?.insert("amount".to_owned(), number(amount)?);
                 self.prompt_event_selection(actor, &instance_id, Some(plan))
             }
-            Some(stage) if stage != "targets" => {
-                Err(EngineError::unsupported_named("event-selection answer", stage))
-            }
             _ => {
                 plan_fields(&mut plan)?.insert("ids".to_owned(), json!(option_ids));
                 self.finish_play_with(&event_actor, &instance_id, None, &super::play_command::PlayChoices {

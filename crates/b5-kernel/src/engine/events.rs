@@ -725,32 +725,23 @@ impl Engine {
         words: &str,
         species: &str,
     ) -> EngineResult<bool> {
-        if !species.is_ascii() || !words.is_ascii() {
-            return Err(EngineError::Unsupported(
-                "speciesTextMatches: non-ASCII text",
-            ));
-        }
-        let needle = species.to_ascii_lowercase();
+        let needle = species.to_lowercase();
         if definition
             .species
             .iter()
-            .any(|value| value.to_ascii_lowercase() == needle)
+            .any(|value| value.to_lowercase() == needle)
         {
             return Ok(true);
         }
-        let bytes = words.as_bytes();
-        let letter = |index: Option<usize>| {
-            index
-                .and_then(|i| bytes.get(i))
-                .is_some_and(u8::is_ascii_lowercase)
-        };
         let mut from = 0;
         while let Some(found) = words.get(from..).and_then(|rest| rest.find(&needle)) {
             let index = from + found;
-            if !letter(index.checked_sub(1)) && !letter(Some(index + needle.len())) {
+            let before = words.get(..index).and_then(|head| head.chars().next_back());
+            let after = words.get(index + needle.len()..).and_then(|tail| tail.chars().next());
+            if !before.is_some_and(|c| c.is_ascii_lowercase()) && !after.is_some_and(|c| c.is_ascii_lowercase()) {
                 return Ok(true);
             }
-            from = index + 1;
+            from = index + words.get(index..).and_then(|rest| rest.chars().next()).map_or(1, char::len_utf8);
         }
         Ok(false)
     }
@@ -765,10 +756,7 @@ impl Engine {
             return Ok(false);
         }
         let words = format!("{}. {}", definition.name, definition.bold_traits.join(" "));
-        if !words.is_ascii() {
-            return Err(EngineError::Unsupported("plagueBans: non-ASCII text"));
-        }
-        let words = words.to_ascii_lowercase();
+        let words = words.to_lowercase();
         for species in self.state.plagued_species.iter().flatten() {
             if Self::species_text_matches(definition, &words, species)? {
                 return Ok(true);
@@ -881,14 +869,15 @@ impl Engine {
                     }
                 }
                 if op == Some("adjustUnrest") {
+                    // JavaScript `(amount ?? 0) > 0`: a string converts, a boolean is 0 or 1, other shapes are NaN.
                     let amount = match object.get("amount") {
-                        None | Some(Value::Null) => Some(0.0),
-                        Some(other) => other.as_f64(),
-                    };
-                    let Some(amount) = amount else {
-                        return Err(EngineError::Unsupported(
-                            "natchokBlocks: non-numeric amount",
-                        ));
+                        None | Some(Value::Null) => 0.0,
+                        Some(Value::Bool(flag)) => f64::from(u8::from(*flag)),
+                        Some(Value::String(text)) => {
+                            let trimmed = text.trim();
+                            if trimmed.is_empty() { 0.0 } else { trimmed.parse::<f64>().unwrap_or(f64::NAN) }
+                        }
+                        Some(other) => other.as_f64().unwrap_or(f64::NAN),
                     };
                     let op_race = text("race").filter(|race| !race.is_empty());
                     if amount > 0.0
@@ -1595,9 +1584,8 @@ impl Engine {
                     self.state
                         .instances
                         .get(id)
-                        .ok_or(EngineError::Unsupported(
-                            "eventPlayLegal: missing ambassador",
-                        ))?,
+                        // TypeScript passes the missing (undefined) ambassador on and then reads its fields.
+                        .ok_or(EngineError::Invariant("an event target ambassador is missing"))?,
                 );
             }
         }
@@ -2349,7 +2337,7 @@ impl Engine {
             Some("world") => return self.apply_world_gone_mad(actor, source_id, targets.first()),
             Some("isa") => {}
             Some("expendable") => return self.apply_expendable(actor, source_id),
-            _ => return Err(EngineError::Unsupported("applyRemainingTactics: another kind")),
+            _ => return Err(EngineError::Invariant("an applyRemainingTactics kind other than world, isa or expendable")),
         }
         if !self.remaining_tactics_event_allowed(actor, self.instance(source_id)?)? {
             return Err(EngineError::Rejected("The ISA already exists or this player cannot found it.".to_owned()));
@@ -3346,9 +3334,7 @@ impl Engine {
                     .state
                     .instances
                     .get(id)
-                    .ok_or(EngineError::Unsupported(
-                        "eventPlayLegal: missing conflict card",
-                    ))?;
+                    .ok_or(EngineError::Invariant("a conflict names a missing card"))?;
                 if self.in_play(card) {
                     found = true;
                     break;
@@ -4453,6 +4439,43 @@ impl Engine {
             }
         }
         Ok(out)
+    }
+
+    // ts: Engine.entryPromotionJaDocNegation
+    /// The other copy negating Change of Heart: the declared incoming character is lost.
+    pub(crate) fn entry_promotion_ja_doc_negation(&mut self, event_id: &str, negator_id: &str) -> EngineResult<()> {
+        let event = self.instance(event_id)?;
+        let negator = self.instance(negator_id)?;
+        let heart = self.behavior(event)?.and_then(|b| b.event.as_ref()?.entry_promotion_event)
+            == Some(crate::model::EventBehaviorEntryPromotionEvent::Heart);
+        let Some(choice) = event.entry_promotion_choice.clone().filter(|p| {
+            heart && p.target_id == negator.id && p.target_generation == negator.entry_generation
+        }) else {
+            return Ok(());
+        };
+        let controller = event.controller_seat.clone();
+        let chosen = self.entry_promotion_event_candidates(&controller, event, true)?.into_iter().find(|c| {
+            c.target == (choice.target_id.clone(), choice.target_generation)
+                && c.incoming == (choice.incoming_id.clone(), choice.incoming_generation)
+                && c.sponsor.as_ref().map(|s| &s.0) == choice.sponsor_id.as_ref()
+                && c.sponsor.as_ref().map(|s| s.1) == choice.sponsor_generation
+        });
+        let Some(c) = chosen else {
+            return Err(EngineError::Rejected("The declared Change of Heart sponsorship changed.".to_owned()));
+        };
+        if let Some(error) = self.reaction_card_payment(&controller, &c.incoming.0, c.cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        // TypeScript reads `c.sponsor!`: a Change of Heart candidate always has a sponsor.
+        let (sponsor_id, _) = c.sponsor.clone().ok_or(EngineError::Invariant("a Change of Heart candidate without its sponsor"))?;
+        self.rotate_for_cost(&sponsor_id, &controller)?;
+        self.begin_card_action(&sponsor_id, "sponsor")?;
+        self.move_zone(&c.incoming.0, ZoneName::Discard)?;
+        self.instance_mut(&c.incoming.0)?.face_down = false;
+        self.instance_mut(event_id)?.entry_promotion_choice = None;
+        let name = self.def(self.instance(&c.incoming.0)?)?.name.clone();
+        self.log("public", &format!("{name} is lost when the other copy negates Change of Heart (R2:p57:e4)."), None)?;
+        Ok(())
     }
 
     // ts: Engine.entryPromotionPrepareEvent

@@ -36,14 +36,6 @@ fn political_rule_event(kind: crate::model::DeferredPoliticalRulesKind) -> &'sta
     }
 }
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn event_removes_repair_damage(ops: &[EffectOp]) -> bool {
     ops.iter().any(|op| {
         op.op() == "removeNormalDamage"
@@ -166,7 +158,8 @@ fn refundable_payment_tail(
             let amount = grant
                 .amount
                 .to_safe_integer()
-                .ok_or(EngineError::Unsupported("a restricted payment amount"))?;
+                // TypeScript builds restricted payment amounts as integer differences of grant remainders.
+                .ok_or(EngineError::Invariant("a restricted payment amount is not an integer"))?;
             let value = due.min(amount);
             due -= value;
             if value != 0 {
@@ -278,10 +271,6 @@ impl Engine {
                 return Ok(false);
             }
             seat = Some(card.controller_seat.as_str());
-            guard(!self.attached_descendants(&entry.id)?.is_empty(),
-                "returnRankedCharacter: dormant attachments")?;
-            guard(self.state.grant_links.iter().any(|link| link.source_instance_id == entry.id),
-                "returnRankedCharacter: a linked grant")?;
         }
         Ok(match seat {
             Some(seat) => super::helpers::length_i64(entries.len(), "Schism targets")? <= self.schism_limit(seat)?,
@@ -1117,22 +1106,16 @@ impl Engine {
         {
             return Ok(None);
         }
-        let popular_war = full.as_ref().is_some_and(|behavior| behavior.id == "event.war-by-popular-decree")
-            && event.political_intervention == Some(crate::model::EventBehaviorPoliticalIntervention::PopularWar);
-        if popular_war || (event.political_intervention == Some(crate::model::EventBehaviorPoliticalIntervention::Truce)
-            && full.as_ref().is_some_and(|behavior| behavior.id == "event.truce"))
+        // ts: Engine.preparePoliticalEvent
+        if let Some(kind @ (crate::model::EventBehaviorPoliticalIntervention::Truce
+            | crate::model::EventBehaviorPoliticalIntervention::PopularWar)) = event.political_intervention
+            && self.prepare_political_pair(
+                actor,
+                card_id,
+                kind == crate::model::EventBehaviorPoliticalIntervention::PopularWar,
+            )?
         {
-            if self.prepare_political_pair(actor, card_id, popular_war)? {
-                return Ok(None);
-            }
-        } else {
-            guard(
-                event.political_intervention.is_some()
-                    && !full.as_ref().is_some_and(|behavior| {
-                        matches!(behavior.id.as_str(), "event.fray-at-the-edges" | "event.armistice")
-                    }),
-                "preparePoliticalEvent",
-            )?;
+            return Ok(None);
         }
         if let Some(kind) = event.assembly {
             let kind = serde_json::to_value(kind).map_err(|_| EngineError::Invariant("an assembly kind"))?;
@@ -1633,15 +1616,10 @@ impl Engine {
             }
             _ => {}
         }
-        if let Some(mark) = event.purge_mark_cost {
-            // The answer to another cost prompt does not carry the mark source.
-            guard(
-                event.conflict_strength.is_some() || event_rotates(event),
-                "finishPlay: a mark cost beside another choice",
-            )?;
-            if self.prompt_event_mark_cost(actor, card_id, event, mark, target_id, choices)? {
-                return Ok(None);
-            }
+        if let Some(mark) = event.purge_mark_cost
+            && self.prompt_event_mark_cost(actor, card_id, event, mark, target_id, choices)?
+        {
+            return Ok(None);
         }
         let target = target_id.and_then(|id| self.state.instances.get(id));
         let listed = |engine: &Self, kind: &str| -> EngineResult<bool> {
@@ -1726,7 +1704,8 @@ impl Engine {
             return rejected("Choose an active player.");
         }
         if event.target == EventBehaviorTarget::Faction {
-            let named = target_id.ok_or(EngineError::Unsupported("finishPlay: no faction"))?;
+            // No target reads as TypeScript's `targets[0] ?? ""`.
+            let named = target_id.unwrap_or("");
             if set(event.call_for_help)
                 && self.unique_fewest_inner_circle_seat()? != Some(self.target_seat(&[named], actor).as_str())
             {
@@ -1748,8 +1727,10 @@ impl Engine {
                 || event.ops.iter().any(|op| op.op() == "adjustUnrest");
             if !active_factions(&self.state).any(|entry| {
                 (allow_self || entry.seat_id != actor)
-                    && (entry.ambassador_instance_id.as_deref() == Some(named)
-                        || format!("seat:{}", entry.seat_id) == named)
+                    && target_id.is_some_and(|named| {
+                        entry.ambassador_instance_id.as_deref() == Some(named)
+                            || format!("seat:{}", entry.seat_id) == named
+                    })
             }) {
                 return rejected("Choose an active eligible player.");
             }
@@ -1933,9 +1914,6 @@ impl Engine {
         option: &str,
         pending: &crate::model::PendingChoice,
     ) -> EngineResult<()> {
-        if pending.resume.get("mode").and_then(Value::as_str) != Some("event") {
-            return Err(EngineError::Unsupported("variable-influence mode"));
-        }
         let entry = |id_field: &str, generation_field: &str| {
             let id = pending.resume.get(id_field).and_then(Value::as_str)?;
             let generation = pending.resume.get(generation_field).and_then(Value::as_i64)?;
@@ -2917,12 +2895,7 @@ impl Engine {
             {
                 return Ok(false);
             }
-            // canRotateCard(target, actor, "effect"): another seat's effect rotation of a
-            // character takes its controller's cost checks; only fleets and locations differ.
-            if !character {
-                return Err(EngineError::Unsupported("canRotateCard: a foreign rotation"));
-            }
-            if !self.can_rotate_card_for_cost(target)? {
+            if !self.can_rotate_card(target, actor, super::sponsor_sources::RotationPurpose::Effect)? {
                 return Ok(false);
             }
         }
@@ -3841,12 +3814,6 @@ impl Engine {
         if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation) {
             return rejected("That political event entry changed.");
         }
-        if !self.behavior(source)?.is_some_and(|behavior| {
-            behavior.id == "event.truce" || (behavior.id == "event.war-by-popular-decree"
-                && pending.flow() == Some("political-event-pair"))
-        }) {
-            return Err(EngineError::Unsupported("political reply: another event"));
-        }
         if pending.flow() == Some("political-event-pair") {
             let pair = pending.resume.get("pairs").and_then(|pairs| pairs.get(answer))
                 .cloned().ok_or_else(|| EngineError::Rejected("Choose an offered pair.".to_owned()))?;
@@ -3856,12 +3823,14 @@ impl Engine {
         } else {
             let maximum = pending.resume.get("maximum").and_then(Value::as_i64)
                 .ok_or(EngineError::Invariant("Truce: missing offered maximum"))?;
-            let amount = answer.strip_prefix("apply:").and_then(|amount| amount.parse::<i64>().ok())
-                .filter(|amount| (0..=maximum).contains(amount))
+            // `Number(option.replace(/^apply:/, ""))`: an empty string is 0.
+            let amount = Some(answer.strip_prefix("apply:").unwrap_or(answer).trim())
+                .and_then(|text| if text.is_empty() { Some(0.0) } else { text.parse::<f64>().ok() })
+                .filter(|amount| amount.fract() == 0.0 && *amount >= 0.0 && *amount <= maximum as f64)
                 .ok_or_else(|| EngineError::Rejected("Choose an offered influence amount.".to_owned()))?;
             let current = self.instance_mut(source_id)?.political_event_choice.as_mut()
                 .ok_or_else(|| EngineError::Rejected("Choose an offered influence amount.".to_owned()))?;
-            current.amount = Some(crate::model::JsNumber(amount as f64));
+            current.amount = Some(crate::model::JsNumber(amount));
         }
         self.finish_play(actor, source_id, None)
     }
@@ -5161,7 +5130,8 @@ impl Engine {
         if set(event.target_printed_military_payment) {
             let target = targets
                 .first()
-                .ok_or(EngineError::Unsupported("printedMilitaryPayment: no target"))?;
+                // TypeScript reads `instances[targetId!].printedDelta` and crashes without a target.
+                .ok_or(EngineError::Invariant("a printed Military payment without its target"))?;
             let target = self.instance(target)?;
             let printed = self.def(target)?.printed_abilities.military.unwrap_or(0)
                 + target.printed_delta.military.unwrap_or(0);
@@ -5609,11 +5579,11 @@ impl Engine {
         option: &str,
     ) -> EngineResult<()> {
         let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
-        // ts: `optionIds[0] as "support" | "oppose"`; any other answer reaches the effect unchecked.
+        // ts: `optionIds[0] as "support" | "oppose"`; answers are checked against the offered options first.
         let role = match option {
             "support" => SupportOrOppose::Support,
             "oppose" => SupportOrOppose::Oppose,
-            _ => return Err(EngineError::Unsupported("event-participant-role: another role")),
+            _ => return Err(EngineError::Invariant("an event participant role that was not offered")),
         };
         let (instance, target) = (text("instanceId"), text("targetId"));
         let choices = PlayChoices { participant_role: Some(role), ..PlayChoices::default() };
@@ -5656,7 +5626,7 @@ impl Engine {
     }
 
     // ts: Engine.applyDamageEvent
-    /// Junk Food on a Pak'ma'ra is not translated.
+    /// The `Invariant` errors are TypeScript's `payer!`, `amount!` and `ambassadorCard(..)!` reads of a missing value.
     fn apply_damage_event(
         &mut self,
         actor: &str,
@@ -5671,14 +5641,14 @@ impl Engine {
             .filter(|id| !id.is_empty());
         let target = targets
             .first()
-            .ok_or(EngineError::Unsupported("applyDamageEvent: no target"))?;
+            .ok_or(EngineError::Invariant("a damage event without its target"))?;
         let damage = match kind {
             EventBehaviorDamageEvent::Fireball => choices
                 .variable_amount
-                .ok_or(EngineError::Unsupported("applyDamageEvent: no payment"))?,
+                .ok_or(EngineError::Invariant("a Fireball without its payment"))?,
             EventBehaviorDamageEvent::KillThemAll => {
                 let payer = self.instance(
-                    payer.ok_or(EngineError::Unsupported("applyDamageEvent: no payer"))?,
+                    payer.ok_or(EngineError::Invariant("a damage event without its payer"))?,
                 )?;
                 2.0 * self.reader().current_ability(
                     payer,
@@ -5695,7 +5665,7 @@ impl Engine {
                 if self.is_species_member(self.instance(target)?, "Pak'ma'ra")? { 2.0 } else { 1.0 }
             }
             EventBehaviorDamageEvent::ChosenOnes => {
-                let payer = payer.ok_or(EngineError::Unsupported("applyDamageEvent: no payer"))?;
+                let payer = payer.ok_or(EngineError::Invariant("a damage event without its payer"))?;
                 self.set_direct_neutralization(actor, card_id, payer, true)?;
                 let removal = if self.loyal_to(self.instance(target)?, Some("Neutral"))? {
                     "removeFromGame"
@@ -5709,7 +5679,7 @@ impl Engine {
                 let seat = faction(&self.state, actor)?;
                 let ambassador = self
                     .ambassador_card(seat)
-                    .ok_or(EngineError::Unsupported("applyDamageEvent: no ambassador"))?;
+                    .ok_or(EngineError::Invariant("Tactical Nuke without an ambassador"))?;
                 self.reader().current_ability(
                     ambassador,
                     &*self.def(ambassador)?,
@@ -5728,7 +5698,7 @@ impl Engine {
         }
         // The sacrificed fleet goes with every leader it had.
         let fleet = payer
-            .ok_or(EngineError::Unsupported("applyDamageEvent: no payer"))?
+            .ok_or(EngineError::Invariant("a damage event without its payer"))?
             .to_owned();
         let leaders: Vec<String> = leaders_for_fleet(&self.state, &fleet)
             .iter()
@@ -6264,16 +6234,7 @@ impl Engine {
         }
         // `canRotateCard(target, controller, "effect")` skips the restricted-fleet clause that the
         // cost purpose applies.
-        let restricted_fleet = self.behavior(target)?.is_some_and(|b| {
-            b.fleet.as_ref().is_some_and(|fleet| {
-                fleet.rotation_only_attack_repair_or_marked_support == Some(true)
-                    || fleet.marked_support_priority == Some(true)
-            })
-        });
-        if restricted_fleet && !self.host_text_blanked(target)? {
-            return Err(EngineError::Unsupported("canRotateCard: an effect rotation of a restricted fleet"));
-        }
-        if !self.can_rotate_card_for_cost(target)? {
+        if !self.can_rotate_card_for_effect(target)? {
             return Ok(false);
         }
         let reader = self.reader();

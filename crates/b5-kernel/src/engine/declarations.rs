@@ -3177,10 +3177,10 @@ impl Engine {
             return self.finish_paid_recovery_return(actor, id, &option);
         }
         if flow == Some("variable-influence") {
-            if pending.resume.get("mode").and_then(Value::as_str) == Some("activate") {
-                return self.finish_hobbs_payment(actor, &option, pending);
+            if pending.resume.get("mode").and_then(Value::as_str) == Some("event") {
+                return self.finish_variable_influence(actor, &option, pending);
             }
-            return self.finish_variable_influence(actor, &option, pending);
+            return self.finish_hobbs_payment(actor, &option, pending);
         }
         if flow == Some("altruism-reward") {
             return self.finish_altruism_reward(actor, &option, pending);

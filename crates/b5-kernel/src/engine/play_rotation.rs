@@ -270,7 +270,8 @@ impl Engine {
                 .rotate_ambassador_and_trait
                 .as_deref()
                 .or(event.rotate_controlled_trait.as_deref())
-                .ok_or(EngineError::Unsupported("searchRotationCandidates: no trait"))?
+                // TypeScript reads `event.rotateAmbassadorAndTrait ?? event.rotateControlledTrait!`.
+                .ok_or(EngineError::Invariant("a search rotation event without its trait"))?
                 .to_lowercase();
             let excluded = event
                 .rotate_ambassador_and_trait
