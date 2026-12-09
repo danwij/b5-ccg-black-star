@@ -397,6 +397,8 @@ struct Reads {
     ranking: Option<Arc<Vec<Scored>>>,
     board: Option<String>,
     rules: Option<String>,
+    /// A finished victory forecast and the expansions it spent.
+    forecast: Option<(Option<bool>, u32)>,
 }
 
 /// A state this search has read. Branches that reach the same state share its reads.
@@ -1031,18 +1033,35 @@ impl Search<'_> {
     }
 
     /// Whether passing from here wins. `None` when an unknown transition leaves it open.
-    fn victory_forecast(&mut self, world: &World) -> Work<Option<bool>> {
+    fn victory_forecast(&mut self, world: &mut World) -> Work<Option<bool>> {
         if !self.budget.remaining() {
             return Ok(None);
+        }
+        if let Some((outcome, spent)) = self.reads(world)?.forecast {
+            // The same steps as the forecast this repeats, so the budget runs out where it would.
+            self.check()?;
+            for _ in 0..spent {
+                if !self.budget.remaining() {
+                    return Ok(None);
+                }
+                self.budget.expansions += 1;
+            }
+            return Ok(outcome);
         }
         let started = Instant::now();
         let mut future = self.fork(&world.engine, false)?.engine;
         future.state.pending = None;
         future.state.phase = PhaseName::Resolution;
+        let (expansions, unsupported) = (self.budget.expansions, self.unsupported.clone());
         let outcome = self.forecast_resolution(&mut future);
         self.phases.forecast_ms += millis(started);
         // A genuine unknown transition cannot certify a win.
-        Ok(outcome.ok().flatten())
+        let cut = matches!(outcome, Err(Stop::Deadline));
+        let outcome = outcome.ok().flatten();
+        if !cut && self.unsupported == unsupported {
+            self.reads(world)?.forecast = Some((outcome, self.budget.expansions - expansions));
+        }
+        Ok(outcome)
     }
 
     fn forecast_resolution(&mut self, future: &mut Engine) -> Work<Option<bool>> {
@@ -1057,7 +1076,8 @@ impl Search<'_> {
         let order = self.engine(ready)?;
         for id in order {
             if !self.budget.remaining() {
-                return Ok(None);
+                // Out of budget, not a forecast: `victory_forecast` keeps none.
+                return Err(Stop::Deadline);
             }
             self.budget.expansions += 1;
             future.state.resolving_conflict_id = Some(id.clone());
@@ -1172,7 +1192,7 @@ impl Search<'_> {
             value += score.max(0.0) * 0.25;
         }
         let winning = complete
-            && (secured_win || self.victory_forecast(&branch.world)? == Some(true));
+            && (secured_win || self.victory_forecast(&mut branch.world)? == Some(true));
         let mut supporters = Vec::new();
         let recipient = self.recipient.clone();
         let engine = &branch.world.engine;
@@ -1281,7 +1301,7 @@ impl Search<'_> {
         branch.world.invalidate();
         self.budget.seeking_support = false;
         // The prefix is saved first: a winning forecast is optional and may not erase it.
-        if self.victory_forecast(&branch.world)? == Some(true) {
+        if self.victory_forecast(&mut branch.world)? == Some(true) {
             checkpoint.winning = true;
             checkpoint.complete = true;
             self.consider(&checkpoint);
@@ -1336,7 +1356,7 @@ impl Search<'_> {
                 break;
             }
             // Take a winning outcome before spending readiness on anything else.
-            if branch.world.offers("pass") && self.victory_forecast(&branch.world)? == Some(true) {
+            if branch.world.offers("pass") && self.victory_forecast(&mut branch.world)? == Some(true) {
                 let before = (self.board(&mut branch.world)?, self.rules(&mut branch.world)?);
                 self.execute(branch, &["pass".to_owned()])?;
                 self.settle(branch)?;
