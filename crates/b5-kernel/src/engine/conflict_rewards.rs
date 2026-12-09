@@ -93,7 +93,7 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "councilOutcome" => "applyOps: councilOutcome",
         "warDiplomacy" => "applyOps: warDiplomacy",
         "dealDamageEqualToWinMargin" => "applyOps: dealDamageEqualToWinMargin",
-        "callVote" => "applyOps: callVote",
+        "callVote" => return EngineError::Invariant("applyOps: callVote is dispatched before the reward op fallback"),
         _ => return EngineError::unsupported_named("applyOps: another reward op", op),
     })
 }
@@ -287,7 +287,7 @@ impl Engine {
         let count = op.get("count").and_then(Value::as_f64).unwrap_or(f64::NAN);
         // `new RegExp("\b"+trait+"\b","i")` over the joined name and traits; a trait may span two of them.
         if wanted.is_empty() || !wanted.is_ascii() || wanted.contains(['\\', '^', '$', '.', '|', '?', '*', '+', '(', ')', '[', ']', '{', '}']) {
-            return Err(EngineError::Unsupported("orderedDistinctTraitSearch: a trait pattern with regular-expression syntax"));
+            return Err(EngineError::Invariant("orderedDistinctTraitSearch: card data only uses plain ASCII trait words"));
         }
         let source_generation = card.entry_generation;
         let trace = self.state.phase == PhaseName::Action && self.state.attack_context.is_none()
@@ -8043,15 +8043,10 @@ impl Engine {
         for id in self.deck(actor) {
             let card = self.instance(&id)?;
             if self.matches_deck_search(card, filter)? {
-                let owned = card.owner_seat == actor;
-                matches.push((id.clone(), card.entry_generation, self.def(card)?.name.clone(), owned));
+                matches.push((id.clone(), card.entry_generation, self.def(card)?.name.clone()));
             }
         }
         let first = op.get("selection").and_then(Value::as_str) == Some("first");
-        if !first && matches.iter().any(|(_, _, _, owned)| !owned) {
-            // finish_shadow_medallion_search (activation_ops.rs) still refuses a card it does not own.
-            return Err(EngineError::Unsupported("filteredDeckSearch: a chosen card in non-owned deck custody"));
-        }
         if first || matches.is_empty() {
             let count = op.get("count").and_then(Value::as_u64).and_then(|n| usize::try_from(n).ok())
                 .ok_or(EngineError::Invariant("a search count is missing"))?;
@@ -8078,7 +8073,7 @@ impl Engine {
             return Ok(());
         }
         let ids: Vec<&str> = matches.iter().map(|(id, ..)| id.as_str()).collect();
-        let options: Vec<Value> = matches.iter().map(|(id, _, name, _)| json!({"id": id, "label": name})).collect();
+        let options: Vec<Value> = matches.iter().map(|(id, _, name)| json!({"id": id, "label": name})).collect();
         let generations: serde_json::Map<String, Value> =
             matches.iter().map(|(id, generation, ..)| (id.clone(), json!(generation))).collect();
         let mut resume = json!({"flow": "filtered-deck-search", "filter": filter, "generations": generations, "ids": ids});

@@ -441,8 +441,8 @@ pub(crate) fn unique_strings<'v>(values: impl IntoIterator<Item = &'v str>) -> V
 /// regular-expression syntax); syntax or non-ASCII letters would need a regular-expression engine.
 pub(crate) fn word_in(text: &str, word: &str) -> EngineResult<bool> {
     if !word.is_ascii() || word.contains(['\\', '^', '$', '.', '|', '?', '*', '+', '(', ')', '[', ']', '{', '}']) {
-        return Err(EngineError::Unsupported(
-            "stats: a word pattern with regular-expression syntax",
+        return Err(EngineError::Invariant(
+            "stats: card data only uses plain ASCII words, never regular-expression syntax",
         ));
     }
     Ok(js::contains_pattern_with_boundaries_ignore_ascii_case(text, word))
