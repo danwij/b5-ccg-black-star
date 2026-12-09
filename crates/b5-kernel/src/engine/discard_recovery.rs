@@ -90,7 +90,7 @@ impl Engine {
             return self.begin_empire_builder_action(actor, id, action_id);
         }
         if !self_discard_recovery(&behavior.id, action) {
-            return Err(EngineError::Unsupported("recoveryActionLegal"));
+            return Err(EngineError::Invariant("recoveryActionLegal: a discard recovery action outside the four shipped families"));
         }
         if !self.self_discard_recovery_legal(actor, card)? {
             return Err(unavailable());

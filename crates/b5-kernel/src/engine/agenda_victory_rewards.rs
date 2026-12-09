@@ -45,7 +45,7 @@ impl Engine {
 
     /// `applyOps` with a source that may be a stand-in: the stand-in is in the table only while
     /// the effects apply to other cards.
-    fn apply_ops_from_copy(
+    pub(super) fn apply_ops_from_copy(
         &mut self, actor: &str, source: CardInstance, ops: &[EffectOp], target: String,
     ) -> EngineResult<()> {
         let id = source.id.clone();
