@@ -10,6 +10,26 @@ use super::{
 use crate::model::{CardInstance, CardType, ConflictStateStatus, ZoneName, js};
 
 impl Engine {
+    // ts: Engine.sourceAppliesToRecipientScope
+    /// Whether the effect of `source_id` reaches the card now read as the effect recipient (always,
+    /// with no recipient or no source card). A failed read counts as applying.
+    pub(crate) fn source_applies_to_recipient_scope(&self, source_id: Option<&str>, actor: Option<&str>) -> bool {
+        let Some(recipient) = self.context.effect_recipient.borrow().clone() else {
+            return true;
+        };
+        let (Some(source), Some(card)) = (
+            source_id.and_then(|id| self.state.instances.get(id)),
+            self.state.instances.get(&recipient),
+        ) else {
+            return true;
+        };
+        // `textActive` reads the source's text with no recipient.
+        let held = self.context.effect_recipient.replace(None);
+        let applies = self.effect_source_applies(source, card, actor, &[]).unwrap_or(true);
+        self.context.effect_recipient.replace(held);
+        applies
+    }
+
     // ts: Engine.effectSourceApplies
     /// `cardEffectApplies` with the acting seat, extra faction targets, and the engine's text test
     /// (`hostTextBlanked` read without an effect recipient).

@@ -19,14 +19,6 @@ use crate::model::{
     js::{self, number_to_string},
 };
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
 }
@@ -139,10 +131,6 @@ impl Engine {
                 && effect.kind == if commitment.role == CommitmentRole::Oppose { SuppressOpposition } else { SuppressSupport };
             opposition || support || immediate
         });
-        if suppressed {
-            guard(self.state.abandoned_sources.iter().flatten().next().is_some(),
-                "conflictStrength: a scoped participation effect")?;
-        }
         Ok(suppressed)
     }
 
@@ -153,9 +141,9 @@ impl Engine {
         }
         let duel = conflict.commitments.iter().any(|listed| std::ptr::eq(listed, entry))
             && entry.seat_id != conflict.initiator_seat
-            && self.has_current_duel(conflict)
+            && self.conflict_modifiers(conflict).iter().any(|modifier| modifier.kind == ConflictModifierKind::Duel)
             && !self.conflict_targets_controller(conflict, &entry.seat_id)?;
-        let demons = conflict.modifiers.iter().flatten().any(|modifier| {
+        let demons = self.conflict_modifiers(conflict).iter().any(|modifier| {
             modifier.kind == ConflictModifierKind::Demons && modifier.turn == self.state.turn
                 && modifier.canceled != Some(true)
                 && entry.unpaid_conflict_modifiers.iter().flatten().any(|id| id == &modifier.id)
@@ -255,7 +243,7 @@ impl Engine {
     }
 
     fn momentum_suppresses(&self, conflict: &ConflictState, commitment: &Commitment) -> bool {
-        conflict.modifiers.iter().flatten().any(|modifier| {
+        self.conflict_modifiers(conflict).iter().any(|modifier| {
             modifier.kind == ConflictModifierKind::Momentum
                 && modifier.canceled != Some(true) && modifier.turn == self.state.turn
                 && modifier.recipient.as_ref().is_some_and(|recipient| {
@@ -708,26 +696,17 @@ impl Engine {
         {
             return Ok(0.0);
         }
-        guard(
-            self.state.phase == PhaseName::Resolution
-                && self.state.abandoned_sources.iter().flatten().next().is_some()
-                && conflict.modifiers.iter().flatten().any(|modifier| {
-                    modifier.kind == ConflictModifierKind::Demons
-                }),
-            "conflictStrength: a scoped Holo-Demons modifier",
-        )?;
         if self.state.phase == PhaseName::Resolution
             && conflict.commitments.iter().any(|entry| std::ptr::eq(entry, commitment))
             && commitment.seat_id != conflict.initiator_seat
-            && self.has_current_duel(conflict)
+            && self.conflict_modifiers(conflict).iter().any(|modifier| modifier.kind == ConflictModifierKind::Duel)
             && !self.conflict_targets_controller(conflict, &commitment.seat_id)?
         {
-            guard(self.state.abandoned_sources.iter().flatten().next().is_some(), "conflictStrength: a scoped Duel")?;
             return Ok(0.0);
         }
         if self.state.phase == PhaseName::Resolution
             && (self.momentum_suppresses(conflict, commitment)
-                || conflict.modifiers.iter().flatten().any(|modifier| {
+                || self.conflict_modifiers(conflict).iter().any(|modifier| {
                     modifier.kind == ConflictModifierKind::Demons && modifier.turn == self.state.turn
                         && modifier.canceled != Some(true)
                         && commitment.unpaid_conflict_modifiers.iter().flatten().any(|id| id == &modifier.id)
@@ -766,9 +745,6 @@ impl Engine {
                     && effect.generation == Some(card.entry_generation)
                     && action_active(&self.state, effect.action_id.as_deref())
             });
-        if substitute_psi {
-            guard(self.state.abandoned_sources.iter().flatten().next().is_some(), "resolutionPsi: abandoned sources")?;
-        }
         let source = if substitute_psi { AbilityName::Psi } else { commitment.source_ability };
         let as_ability = if substitute_psi { AbilityName::Psi } else { commitment.as_ability };
         if self.participation_ability_banned(card, conflict, source, as_ability, false) {
@@ -856,7 +832,7 @@ impl Engine {
             && commitment.role == CommitmentRole::Support
             && commitment.seat_id == conflict.initiator_seat
         {
-            for modifier in conflict.modifiers.iter().flatten() {
+            for modifier in self.conflict_modifiers(conflict) {
                 let modifier_type = match modifier.new_type {
                     Some(ability) => ability_text(ability),
                     None => conflict.r#type.as_str(),
@@ -1033,7 +1009,7 @@ impl Engine {
         {
             value *= 2.0;
         }
-        for modifier in conflict.modifiers.iter().flatten() {
+        for modifier in self.conflict_modifiers(conflict) {
             if !subtle
                 && modifier.kind == ConflictModifierKind::Cost
                 && modifier.canceled != Some(true)
@@ -1042,10 +1018,6 @@ impl Engine {
                     recipient.id == card.id && recipient.generation == card.entry_generation
                 })
             {
-                guard(
-                    self.state.abandoned_sources.iter().flatten().next().is_some(),
-                    "conflictStrength: a scoped cost modifier",
-                )?;
                 value *= 2.0;
             }
         }
