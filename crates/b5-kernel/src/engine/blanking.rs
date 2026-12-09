@@ -71,6 +71,47 @@ struct Guards {
     virtual_host_reads: RefCell<Vec<String>>,
 }
 
+thread_local! {
+    /// Empty guards no reader holds any more, for the next fresh reader.
+    static SPARE_GUARDS: RefCell<Vec<Rc<Guards>>> = const { RefCell::new(Vec::new()) };
+}
+
+/// The guards shared by every reader of one query. A fresh reader takes recycled empty guards:
+/// `Engine::reader` runs on nearly every read, and a new allocation each time showed as heap time.
+#[derive(Debug, Clone)]
+struct SharedGuards(Rc<Guards>);
+
+impl SharedGuards {
+    fn fresh() -> Self {
+        let spare = SPARE_GUARDS.try_with(|spare| spare.borrow_mut().pop()).ok().flatten();
+        Self(spare.unwrap_or_default())
+    }
+}
+
+impl std::ops::Deref for SharedGuards {
+    type Target = Guards;
+    fn deref(&self) -> &Guards {
+        &self.0
+    }
+}
+
+impl Drop for SharedGuards {
+    fn drop(&mut self) {
+        // Only guards no other reader shares, left empty, can start another query.
+        if Rc::strong_count(&self.0) == 1
+            && self.0.resolving_copies.borrow().is_empty()
+            && self.0.virtual_host_reads.borrow().is_empty()
+        {
+            let _ = SPARE_GUARDS.try_with(|spare| {
+                let mut spare = spare.borrow_mut();
+                if spare.len() < 64 {
+                    spare.push(Rc::clone(&self.0));
+                }
+            });
+        }
+    }
+}
+
 /// A strict-equality key for `attachedTo === hostId`, where the host may be undefined, null or an ID.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum HostKey<'a> {
@@ -96,7 +137,7 @@ pub(crate) struct Reader<'a> {
     pub state: &'a MatchState,
     pub content: &'a Content,
     pub(crate) recipient: Option<&'a CardInstance>,
-    guards: Rc<Guards>,
+    guards: SharedGuards,
     /// ts: continuityVictoryStates, which is keyed by the engine's own state.
     pub(crate) heavy_victory: bool,
     cache: Option<&'a ReadCache>,
@@ -199,7 +240,7 @@ impl Engine {
             state,
             content: &self.content,
             recipient: None,
-            guards: Rc::default(),
+            guards: SharedGuards::fresh(),
             heavy_victory: false,
             cache: None,
         }
@@ -212,7 +253,7 @@ impl Engine {
             state: &self.state,
             content: &self.content,
             recipient,
-            guards: Rc::default(),
+            guards: SharedGuards::fresh(),
             heavy_victory: self.context.continuity_victory,
             cache: recipient.is_none().then_some(&self.read_cache),
         }
@@ -821,7 +862,7 @@ impl<'a> Reader<'a> {
             state,
             content,
             recipient: None,
-            guards: Rc::default(),
+            guards: SharedGuards::fresh(),
             heavy_victory: false,
             cache: None,
         }
@@ -1434,4 +1475,28 @@ pub(crate) type DefaultTarget<'r, 'a> =
 /// An array length compared with a JavaScript number.
 fn js_length(length: usize) -> i64 {
     i64::try_from(length).unwrap_or(i64::MAX)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_unshared_empty_guards_are_reused() {
+        let first = SharedGuards::fresh();
+        let address = Rc::as_ptr(&first.0);
+        drop(first);
+        let reused = SharedGuards::fresh();
+        assert!(std::ptr::eq(Rc::as_ptr(&reused.0), address), "empty guards are recycled");
+
+        let shared = reused.clone();
+        drop(reused);
+        assert!(!std::ptr::eq(Rc::as_ptr(&SharedGuards::fresh().0), address), "shared guards stay with their query");
+
+        shared.resolving_copies.borrow_mut().push("card".to_owned());
+        drop(shared);
+        let after = SharedGuards::fresh();
+        assert!(!std::ptr::eq(Rc::as_ptr(&after.0), address), "guards left mid-read are not reused");
+        assert!(after.resolving_copies.borrow().is_empty());
+    }
 }

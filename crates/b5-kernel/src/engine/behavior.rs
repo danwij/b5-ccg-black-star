@@ -235,12 +235,16 @@ impl Engine {
             .map(|behavior| Some(Cow::Owned(behavior)));
         }
 
-        let reference = self
-            .def(card)?
-            .behavior_refs_by_ruleset
-            .get(&self.state.manifest.ruleset_id)
-            .cloned();
-        let Some(mut original) = get_behavior(reference.as_deref())? else {
+        let original = {
+            let definition = self.def(card)?;
+            get_behavior(
+                definition
+                    .behavior_refs_by_ruleset
+                    .get(&self.state.manifest.ruleset_id)
+                    .map(String::as_str),
+            )?
+        };
+        let Some(mut original) = original else {
             // Every later step reads `original` only through `?.`; the declaration read below
             // still runs in TypeScript and has no effect on an absent behavior.
             self.reader().declaration_blanks(card)?;
