@@ -37,6 +37,9 @@ struct Reads {
     enhancements: Option<Vec<(String, Cow<'static, EnhancementBehavior>)>>,
     /// By seat.
     policies: HashMap<String, Vec<Cow<'static, AgendaBehavior>>>,
+    /// By card and definition identity, for the state's own cards read with their catalog or
+    /// copied definition.
+    traits: HashMap<(usize, usize), Vec<String>>,
 }
 
 impl Clone for ReadCache {
@@ -455,6 +458,39 @@ impl<'a> Reader<'a> {
                 && self.guards.resolving_copies.borrow().is_empty()
                 && self.guards.virtual_host_reads.borrow().is_empty()
         })
+    }
+
+    /// `read` of `effectiveTraits` (traits.ts), once per read scope when the result depends on
+    /// the state alone: the state's own card, read with a definition that lives as long as the
+    /// scope (its catalog or copied definition).
+    pub(crate) fn kept_traits(
+        &self,
+        card: &'a CardInstance,
+        definition: &CardDefinition,
+        read: impl FnOnce() -> EngineResult<Vec<String>>,
+    ) -> EngineResult<Vec<String>> {
+        let Some(cache) = self.cacheable() else {
+            return read();
+        };
+        let own = self.state.instances.get(&card.id).is_some_and(|own| std::ptr::eq(own, card));
+        let lasting = self
+            .content
+            .definition(&card.definition_id)
+            .is_some_and(|catalog| std::ptr::eq(catalog, definition))
+            || card.copied_card.as_ref().is_some_and(|copy| std::ptr::eq(&copy.definition, definition));
+        if !own || !lasting {
+            return read();
+        }
+        let key = (std::ptr::from_ref(card) as usize, std::ptr::from_ref(definition) as usize);
+        let kept = cache.0.borrow().as_ref().and_then(|reads| reads.traits.get(&key).cloned());
+        if let Some(kept) = kept {
+            return Ok(kept);
+        }
+        let traits = read()?;
+        if let Some(reads) = cache.0.borrow_mut().as_mut() {
+            reads.traits.insert(key, traits.clone());
+        }
+        Ok(traits)
     }
 
     // ts: tableEnhancements (stats.ts)

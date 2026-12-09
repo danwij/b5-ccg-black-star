@@ -202,6 +202,14 @@ impl<'a> Reader<'a> {
             return self
                 .recipient_stat_read(card, |reader| reader.effective_traits(card, definition));
         }
+        self.kept_traits(card, definition, || self.uncached_effective_traits(card, definition))
+    }
+
+    fn uncached_effective_traits(
+        &self,
+        card: &'a CardInstance,
+        definition: &CardDefinition,
+    ) -> EngineResult<Vec<String>> {
         let definition = self.effective_instance_definition(card, definition)?;
         if inactive_character_body(card) {
             return Ok(Vec::new());
