@@ -15,7 +15,7 @@ use super::{
     helpers::action_active,
 };
 use crate::model::{
-    ActionGrantKind, AgendaBehavior, EnhancementBehavior, CardDefinition, CardInstance,
+    ActionGrantKind, AgendaBehavior, BehaviorFinalPaymentKind, EnhancementBehavior, CardDefinition, CardInstance,
     CardInstanceCopiedCardScope, CardType, ConflictStateStatus,
     EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, MarkName, MatchState,
     NextCardCostOrRestoreTextOrInterceptInfluence, ZoneName, js,
@@ -42,6 +42,8 @@ struct Reads {
     traits: HashMap<(usize, usize), Vec<String>>,
     /// By card identity, for the state's own cards.
     behaviors: HashMap<usize, Option<BehaviorCow>>,
+    /// By card identity, for the state's own cards: the final-payment kind of its behavior.
+    payment_kinds: HashMap<usize, Option<BehaviorFinalPaymentKind>>,
     #[cfg(feature = "repeat-probe")]
     scope: u64,
 }
@@ -72,6 +74,28 @@ impl ReadCache {
         });
         let _close = Close(self);
         read()
+    }
+
+    /// `read` of a card's final-payment kind, once per open scope for the state's own cards.
+    pub(crate) fn payment_kind(
+        &self,
+        state: &MatchState,
+        card: &CardInstance,
+        read: impl FnOnce() -> EngineResult<Option<BehaviorFinalPaymentKind>>,
+    ) -> EngineResult<Option<BehaviorFinalPaymentKind>> {
+        if self.0.borrow().is_none() || !state.instances.holds(card) {
+            return read();
+        }
+        let key = std::ptr::from_ref(card) as usize;
+        let kept = self.0.borrow().as_ref().and_then(|reads| reads.payment_kinds.get(&key).copied());
+        if let Some(kept) = kept {
+            return Ok(kept);
+        }
+        let kind = read()?;
+        if let Some(reads) = self.0.borrow_mut().as_mut() {
+            reads.payment_kinds.insert(key, kind);
+        }
+        Ok(kind)
     }
 
     /// The open scope's identity, or 0.

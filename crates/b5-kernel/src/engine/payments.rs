@@ -257,7 +257,19 @@ impl Engine {
     }
 
     // ts: Engine.finalPaymentHooks, its `kind` closure
+    /// Kept for the open read scope: hook scans ask it of every card, many times per read.
     pub(crate) fn payment_hook_kind(
+        &self,
+        card: &CardInstance,
+    ) -> EngineResult<Option<BehaviorFinalPaymentKind>> {
+        // An effect recipient changes the reader `def` uses; such reads are not kept.
+        if self.context.effect_recipient.borrow().is_some() {
+            return self.uncached_payment_hook_kind(card);
+        }
+        self.read_cache.payment_kind(&self.state, card, || self.uncached_payment_hook_kind(card))
+    }
+
+    fn uncached_payment_hook_kind(
         &self,
         card: &CardInstance,
     ) -> EngineResult<Option<BehaviorFinalPaymentKind>> {
