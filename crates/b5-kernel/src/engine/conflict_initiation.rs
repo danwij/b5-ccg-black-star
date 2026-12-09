@@ -7,7 +7,7 @@
 
 use super::{
     Engine,
-    error::{EngineError, EngineResult, guard_named},
+    error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, literal, safe_integer},
 };
 use crate::model::{
@@ -190,8 +190,6 @@ impl Engine {
     }
 
     // ts: Engine.addConflict
-    /// A conflict added as initiated (recapture, generated and paired sources), a war's payment
-    /// and the Unexpected Activity bookkeeping are not translated.
     pub(crate) fn add_conflict(&mut self, partial: &Map<String, Value>) -> EngineResult<String> {
         self.add_conflict_from_declaration(partial, None)
     }
@@ -214,9 +212,10 @@ impl Engine {
         sibling_parent: Option<&ConflictState>,
         generated_by_effect: bool,
     ) -> EngineResult<String> {
-        // TypeScript keeps a fixture's undefined fields; the typed conflict cannot hold them.
-        let missing = std::iter::once("origin").chain(REQUIRED).find(|key| !partial.contains_key(*key));
-        guard_named(missing, "addConflict: a partial without")?;
+        // TypeScript's partial type requires these; only a cast could leave one out.
+        if std::iter::once("origin").chain(REQUIRED).any(|key| !partial.contains_key(key)) {
+            return Err(EngineError::Invariant("addConflict: a partial without a required field"));
+        }
         let initiator = text(partial, "initiatorSeat")
             .ok_or(EngineError::Invariant("a conflict without an initiator"))?
             .to_owned();
@@ -235,9 +234,8 @@ impl Engine {
             ));
         }
         let war = flag(partial, "war");
-        let mut war_payment = 0.0;
         if war {
-            war_payment = self.war_initiation_payment(
+            let war_payment = self.war_initiation_payment(
                 &initiator,
                 defender.as_deref(),
                 flag(partial, "warTargetsRace"),
@@ -378,11 +376,14 @@ impl Engine {
         } else if text(partial, "status") == Some("initiated") {
             conflict.insert("initiatedTurn".to_owned(), json!(self.state.turn));
         }
-        if !partial.contains_key("initiationInfluenceCost") {
-            conflict.insert(
-                "initiationInfluenceCost".to_owned(),
-                json!(safe_integer(war_payment, "initiationInfluenceCost")?),
-            );
+        if partial.get("initiationInfluenceCost").is_none_or(Value::is_null) {
+            // TypeScript prices the war again, after paying it.
+            let cost = if war {
+                self.war_initiation_payment(&initiator, defender.as_deref(), flag(partial, "warTargetsRace"))?
+            } else {
+                0.0
+            };
+            conflict.insert("initiationInfluenceCost".to_owned(), json!(safe_integer(cost, "initiationInfluenceCost")?));
         }
         if self
             .state
@@ -447,9 +448,7 @@ impl Engine {
             }
             self.state.unexpected_declaration = None;
         }
-        // ts: `if (conflict.status === "initiated")`: siblings and the initiated (generated) conflicts
-        // admitted above.
-        if sibling_parent.is_some() || status == "initiated" {
+        if status == "initiated" {
             self.finalize_isa_declaration(&id)?;
             self.determine_declaration_conflict(&id)?;
             self.apply_initiation_support(&id)?;

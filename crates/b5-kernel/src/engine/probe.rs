@@ -2865,14 +2865,22 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             )?))
         }
         "calculateSponsorCost" => {
+            let seat = arguments.seat_value(0)?;
             let definition = arguments.definition_value(1)?;
+            let discount = args
+                .get(4)
+                .filter(|value| !value.is_null())
+                .map(|_| arguments.parsed::<JsNumber>(4))
+                .transpose()?
+                .map_or(0.0, |discount| discount.0);
+            let half_cost = arguments.optional_parsed::<bool>(5)?.unwrap_or(false);
             json(engine.calculate_sponsor_cost(
-                arguments.seat(0)?,
+                &seat,
                 &definition,
                 arguments.optional_text(2)?,
                 arguments.optional_text(3)?,
-                0.0,
-                false,
+                discount,
+                half_cost,
             )?)
         }
         "canSponsor" => {

@@ -353,12 +353,12 @@ fn blank_omitted_keys(base: &mut Value) {
 }
 
 /// A reconstructed world, read with redacted `null`s missing from optional fields that cannot
-/// hold `null`; a `null` a required field or array cannot hold is a named stop.
+/// hold `null`; a `null` in a required field or array is a value the typed model cannot hold.
 fn read_reconstruction<T: serde::de::DeserializeOwned>(mut base: Value) -> EngineResult<T> {
     blank_omitted_keys(&mut base);
     crate::model::read_redacted(base).map_err(|error| {
         if error.to_string().starts_with("invalid type: null") {
-            EngineError::Unsupported("reconstruction: a redacted required reference")
+            EngineError::Unrepresentable(format!("reconstruction: a redacted required reference: {error}"))
         } else {
             EngineError::InvalidContent(error.to_string())
         }
@@ -729,12 +729,12 @@ mod tests {
     }
 
     #[test]
-    fn a_redacted_required_reference_stops() {
+    fn a_redacted_required_reference_is_unrepresentable() {
         let mut value = operation(json!("inst-3"));
         value["id"] = Value::Null;
         let read = read_reconstruction::<OperationRecord>(value);
         assert!(
-            matches!(read, Err(EngineError::Unsupported("reconstruction: a redacted required reference"))),
+            matches!(&read, Err(EngineError::Unrepresentable(message)) if message.starts_with("reconstruction: a redacted required reference")),
             "{read:?}"
         );
     }
