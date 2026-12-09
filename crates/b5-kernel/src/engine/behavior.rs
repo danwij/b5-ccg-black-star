@@ -40,10 +40,51 @@ pub(crate) fn printed_aftermath_behavior(
     mut original: BehaviorCow,
     name: &str,
 ) -> BehaviorCow {
+    if let Cow::Borrowed(behavior) = original
+        && behavior.aftermath.is_some()
+    {
+        return Cow::Borrowed(printed_rule_pack_aftermath(behavior, name));
+    }
     if let Some(aftermath) = original.to_mut().aftermath.as_mut() {
         aftermath.negation_printing_name = Some(name.to_owned());
     }
     original
+}
+
+/// Behavior identity to its printed variants by printing name.
+type PrintedAftermaths = HashMap<usize, Vec<(String, &'static Box<Behavior>)>>;
+
+thread_local! {
+    /// Printed aftermath variants of rule-pack behaviors, by behavior identity and printing name
+    /// (`printedAftermaths` in stats.ts, kept for the thread rather than one read scope).
+    static PRINTED_AFTERMATHS: RefCell<PrintedAftermaths> = RefCell::new(HashMap::new());
+}
+
+/// The rule-pack `behavior` with its aftermath naming `name`, built once per thread and pair.
+/// Each pair is leaked: a rule pack has a bounded number of aftermath behaviors and printings,
+/// and the copy is then shared like the rule pack instead of cloned on every read.
+#[expect(clippy::borrowed_box, reason = "a `BehaviorCow` borrows the rule pack's boxes")]
+fn printed_rule_pack_aftermath(behavior: &'static Box<Behavior>, name: &str) -> &'static Box<Behavior> {
+    let build = || -> &'static Box<Behavior> {
+        let mut printed = behavior.clone();
+        if let Some(aftermath) = printed.aftermath.as_mut() {
+            aftermath.negation_printing_name = Some(name.to_owned());
+        }
+        Box::leak(Box::new(printed))
+    };
+    let key = std::ptr::from_ref(behavior) as usize;
+    PRINTED_AFTERMATHS
+        .try_with(|kept| {
+            let mut kept = kept.borrow_mut();
+            let names = kept.entry(key).or_default();
+            if let Some((_, printed)) = names.iter().find(|(kept, _)| kept == name) {
+                return *printed;
+            }
+            let printed = build();
+            names.push((name.to_owned(), printed));
+            printed
+        })
+        .unwrap_or_else(|_| build())
 }
 
 /// Card behaviors already worked out in one `&self` engine read (`scopedCardBehavior` in
@@ -398,6 +439,27 @@ impl Engine {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_rule_pack_aftermath_is_printed_once_per_name() -> EngineResult<()> {
+        use super::super::error::EngineError;
+        use super::{Cow, get_behavior, printed_aftermath_behavior};
+        let Some(Cow::Borrowed(original)) = get_behavior(Some("aftermath.collar-gun"))? else {
+            return Err(EngineError::Rejected("aftermath.collar-gun is not a rule-pack behavior".to_owned()));
+        };
+        let first = printed_aftermath_behavior(Cow::Borrowed(original), "One");
+        let again = printed_aftermath_behavior(Cow::Borrowed(original), "One");
+        let other = printed_aftermath_behavior(Cow::Borrowed(original), "Two");
+        let mut owned = original.clone();
+        if let Some(aftermath) = owned.aftermath.as_mut() {
+            aftermath.negation_printing_name = Some("One".to_owned());
+        }
+        assert!(matches!((&first, &again), (Cow::Borrowed(a), Cow::Borrowed(b)) if std::ptr::eq(*a, *b)));
+        assert_eq!(**first, *owned, "same behavior as the per-read copy");
+        assert_eq!(other.aftermath.as_ref().and_then(|a| a.negation_printing_name.as_deref()), Some("Two"));
+        assert_eq!(original.aftermath.as_ref().and_then(|a| a.negation_printing_name.as_deref()), None, "rule pack unchanged");
+        Ok(())
+    }
+
     use super::*;
     use crate::engine::error::EngineError;
 
