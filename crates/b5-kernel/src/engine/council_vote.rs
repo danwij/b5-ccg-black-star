@@ -1512,7 +1512,7 @@ impl Engine {
         player: bool,
     ) -> EngineResult<()> {
         if (isa && league) || (player && (isa || league)) {
-            return Err(EngineError::Unsupported("finishVoteTally: ballot flags that no vote sets together"));
+            return Err(EngineError::Invariant("finishVoteTally: no vote sets these ballot flags together"));
         }
         if isa || player {
             let kind = if isa { VoteRoundKind::Isa } else { VoteRoundKind::Player };
@@ -1551,13 +1551,13 @@ impl Engine {
         }
         let round = self.state.vote_round.as_ref()
             .filter(|round| round.kind == kind)
-            .ok_or(EngineError::Unsupported("askVote: a ballot flag that differs from the round's kind"))?;
+            .ok_or(EngineError::Invariant("askVote: every caller sets the ballot flag matching the round's kind"))?;
         let id = round.id.clone();
         if kind == VoteRoundKind::Council {
             return self.ask_ordinary_council_ballot(&id, order, index, votes, league, responded, ordered);
         }
         if league || (isa && player) {
-            return Err(EngineError::Unsupported("askVote: a distinct seat ballot"));
+            return Err(EngineError::Invariant("askVote: no vote asks a seat ballot with these flags"));
         }
         self.ask_native_seat_ballot(kind, &id, order, index, votes, ordered)
     }

@@ -1246,8 +1246,8 @@ fn assess(
         .iter()
         .all(|(id, _)| js::locale_compare(id, id).is_some());
     if !collatable {
-        return Err(EngineError::Unsupported(
-            "assessMonitoredAction: a contract ID the port cannot collate",
+        return Err(EngineError::Invariant(
+            "assessMonitoredAction: contract IDs are ASCII, which always collates",
         ));
     }
     matches.sort_by(|(a, _), (b, _)| js::locale_compare(a, b).unwrap_or(std::cmp::Ordering::Equal));
