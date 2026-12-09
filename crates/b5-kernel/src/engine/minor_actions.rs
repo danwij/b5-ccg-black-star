@@ -17,14 +17,6 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
 }
@@ -1113,7 +1105,7 @@ impl Engine {
         let instance_id = resume
             .get("instanceId")
             .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported("attach-contingency: a resume field"))?
+            .unwrap_or("undefined") // String(undefined)
             .to_owned();
         if let Some(generation) = resume.get("sourceGeneration").and_then(Value::as_i64) {
             let source = self.state.instances.get(&instance_id);
@@ -1470,11 +1462,7 @@ impl Engine {
                                 .target_card_generation
                                 .is_none_or(|at| at == host.entry_generation))
             });
-        if kind == "location-fleet-damage" {
-            return Ok(threatened && !self.contingency_fleet_targets()?.is_empty());
-        }
-        guard(threatened, "contingencyFleetTargets")?;
-        Ok(false)
+        Ok(threatened && !self.contingency_fleet_targets()?.is_empty())
     }
 
     // ts: Engine.contingencyFleetTargets
@@ -1585,7 +1573,7 @@ impl Engine {
             self.prompt(choice);
             return Ok(());
         }
-        guard(kind.as_deref() != Some("return-self"), "revealActionContingency: a damaging reveal")?;
+        // actionReveal is "return-self" | "location-fleet-damage" only (card-behaviors/src/index.ts).
         self.settle_action_contingency(actor, &id, "return-self", None)
     }
 

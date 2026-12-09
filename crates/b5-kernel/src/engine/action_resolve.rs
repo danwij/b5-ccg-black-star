@@ -292,12 +292,10 @@ impl Engine {
             return Err(EngineError::Rejected("Your next action must call the War Crimes Trial vote.".to_owned()));
         }
         let duties = self.krantz_duties(actor)?;
-        if !duties.is_empty() {
-            if !duties.iter().any(|duty| duty == option) {
-                return Err(EngineError::Rejected(
-                    "Major Krantz must oppose a Babylon 4 conflict as your first action.".to_owned(),
-                ));
-            }
+        if !duties.is_empty() && !duties.iter().any(|duty| duty == option) {
+            return Err(EngineError::Rejected(
+                "Major Krantz must oppose a Babylon 4 conflict as your first action.".to_owned(),
+            ));
         }
         if let Some(conflict) = option.strip_prefix("war-crimes-vote:").filter(|_| !self.context.mercenary_answer) {
             self.activate_participation_bans(actor)?;
