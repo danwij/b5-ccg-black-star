@@ -160,6 +160,24 @@ impl<'k> Serializer for Without<'k> {
     }
 }
 
+/// Where a public copy is, spelled out only for an error message.
+#[derive(Clone, Copy)]
+enum Path<'p> {
+    Root(&'p str),
+    Field(&'p Path<'p>, &'p str),
+    Item(&'p Path<'p>, usize),
+}
+
+impl std::fmt::Display for Path<'_> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Root(root) => formatter.write_str(root),
+            Self::Field(parent, key) => write!(formatter, "{parent}.{key}"),
+            Self::Item(parent, index) => write!(formatter, "{parent}[{index}]"),
+        }
+    }
+}
+
 #[derive(Default)]
 struct Redactor {
     secrets: HashSet<String>,
@@ -171,20 +189,21 @@ struct Redactor {
 impl Redactor {
     /// `privateReferenceMatcher`: the secret itself, or the secret next to a colon.
     fn private(&mut self, value: &str) -> bool {
-        let found = self.secrets.contains(value)
-            || value.contains(':')
-                && self.secrets.iter().any(|secret| {
-                    value.match_indices(secret.as_str()).any(|(at, _)| {
-                        value.get(..at).is_some_and(|head| head.ends_with(':'))
-                            || value.get(at + secret.len()..).is_some_and(|tail| tail.starts_with(':'))
-                    })
-                });
+        // A secret next to a colon is a prefix of the text after one colon or a suffix of the text before it.
+        let secrets = &self.secrets;
+        let found = secrets.contains(value)
+            || value.match_indices(':').any(|(colon, _)| {
+                let before = value.get(..colon).unwrap_or_default();
+                let after = value.get(colon + 1..).unwrap_or_default();
+                (1..=after.len()).any(|end| after.get(..end).is_some_and(|head| secrets.contains(head)))
+                    || (0..before.len()).any(|start| before.get(start..).is_some_and(|tail| secrets.contains(tail)))
+            });
         self.unknown |= found;
         found
     }
 
     // ts: project (public-state-reconstruction.ts). `None` is JavaScript `undefined`.
-    fn project(&mut self, value: &Value, shape: &Value, path: &str) -> EngineResult<Option<Value>> {
+    fn project(&mut self, value: &Value, shape: &Value, path: &Path<'_>) -> EngineResult<Option<Value>> {
         if value.is_null() {
             return Ok(Some(Value::Null));
         }
@@ -226,7 +245,7 @@ impl Redactor {
     }
 
     // ts: projectRecord
-    fn record(&mut self, value: &Value, shape: &Value, path: &str, classification: Option<&Value>) -> EngineResult<Value> {
+    fn record(&mut self, value: &Value, shape: &Value, path: &Path<'_>, classification: Option<&Value>) -> EngineResult<Value> {
         if !shape.is_object() || shape.get("ref").is_some() || shape.get("union").is_some() {
             return Ok(self.project(value, shape, path)?.unwrap_or(Value::Null));
         }
@@ -238,7 +257,7 @@ impl Redactor {
                 .iter()
                 .enumerate()
                 .map(|(index, entry)| {
-                    Ok(self.project(entry, item, &format!("{path}[{index}]"))?.unwrap_or(Value::Null))
+                    Ok(self.project(entry, item, &Path::Item(path, index))?.unwrap_or(Value::Null))
                 })
                 .collect::<EngineResult<Vec<_>>>()?;
             return Ok(Value::Array(copied));
@@ -266,7 +285,7 @@ impl Redactor {
             if self.private(key) {
                 continue;
             }
-            if let Some(copied) = self.project(entry, child, &format!("{path}.{key}"))? {
+            if let Some(copied) = self.project(entry, child, &Path::Field(path, key))? {
                 result.insert(key.clone(), copied);
             }
         }
@@ -278,7 +297,7 @@ impl Redactor {
             .get("roots")
             .and_then(|roots| roots.get(root))
             .ok_or(EngineError::Invariant("an unknown public root shape"))?;
-        Ok(self.project(value, shape, root)?.unwrap_or(Value::Null))
+        Ok(self.project(value, shape, &Path::Root(root))?.unwrap_or(Value::Null))
     }
 }
 
@@ -622,7 +641,7 @@ impl Engine {
                 .map_err(|error| EngineError::InvalidContent(error.to_string()))?;
             let mut copied = Vec::new();
             for op in &ops {
-                copied.push(redact.project(op, effect, "aftermath-effect")?.unwrap_or(Value::Null));
+                copied.push(redact.project(op, effect, &Path::Root("aftermath-effect"))?.unwrap_or(Value::Null));
             }
             aftermath.insert(play.id.clone(), Value::Array(copied));
         }
@@ -712,7 +731,7 @@ impl Engine {
                 };
                 let mut ops = Vec::new();
                 for op in saved {
-                    ops.push(check.project(op, effect, "aftermath-effect")?.unwrap_or(Value::Null));
+                    ops.push(check.project(op, effect, &Path::Root("aftermath-effect"))?.unwrap_or(Value::Null));
                 }
                 if let Some(play) = play.as_object_mut() {
                     play.insert("opsJson".into(), json!(Value::Array(ops).to_string()));
@@ -875,6 +894,30 @@ mod tests {
             assert!(!redact.unknown, "{key}");
         }
         Ok(())
+    }
+
+    #[test]
+    fn a_secret_next_to_a_colon_is_found_as_by_substring_search() {
+        let secrets: HashSet<String> = ["inst-1", "inst-12", "k", "a:b", "é"].map(str::to_owned).into();
+        let substring = |value: &str| {
+            secrets.contains(value)
+                || value.contains(':')
+                    && secrets.iter().any(|secret| {
+                        value.match_indices(secret.as_str()).any(|(at, _)| {
+                            value.get(..at).is_some_and(|head| head.ends_with(':'))
+                                || value.get(at + secret.len()..).is_some_and(|tail| tail.starts_with(':'))
+                        })
+                    })
+        };
+        for value in [
+            "inst-1", "inst-1:x", "x:inst-1", "x:inst-12", "x:inst-123", "inst-12:", ":inst-1", "xinst-1:y", "x:yinst-1",
+            "a:b", "a:b:c", "za:b", "k", "x:k", "kk:", "é:", ":é", "xé:", "::", ":", "", "inst-2:inst-3", "x:inst-1z",
+        ] {
+            let mut redact = Redactor { secrets: secrets.clone(), ..Redactor::default() };
+            assert_eq!(redact.private(value), substring(value), "{value:?}");
+        }
+        let path = Path::Item(&Path::Field(&Path::Root("MatchState"), "conflicts"), 2);
+        assert_eq!(path.to_string(), "MatchState.conflicts[2]");
     }
 
     #[test]
