@@ -298,6 +298,10 @@ pub struct NativeOffers {
     pub non_character_offers: BTreeSet<String>,
     /// `nativeCharacterOfferActors`: the seats whose options were recorded.
     pub actors: BTreeSet<String>,
+    /// `ongoingPromotionSources`: the ids `reconcileOngoingPromotions` walks, in set order; built on its
+    /// first run for this state and appended to by each new grant.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ongoing_promotion_sources: Option<Vec<String>>,
 }
 
 /// ts: NativeCharacterActor, as `characterActionOffer` records it.
