@@ -568,7 +568,13 @@ impl Engine {
         // Sponsoring a hidden agenda records its true definition in authority history. Retain only
         // its public occurrence, never the unrevealed identity.
         let concealed = |id: &str| -> EngineResult<bool> {
-            Ok(!shown.contains(id) && self.agenda_hidden(reference(id))?)
+            if shown.contains(id) {
+                return Ok(false);
+            }
+            match self.content.hidden_agenda(ruleset, id) {
+                Some(hidden) => Ok(hidden),
+                None => self.agenda_hidden(reference(id)),
+            }
         };
         let behaviors: HashSet<&str> = shown.iter().filter_map(|id| reference(id).map(String::as_str)).collect();
         let mut world = state

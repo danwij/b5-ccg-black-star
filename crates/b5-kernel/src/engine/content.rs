@@ -7,7 +7,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 use std::{
     borrow::Cow,
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{Mutex, OnceLock},
 };
 
@@ -19,6 +19,10 @@ pub struct Content {
     /// `personalityKey` (`Engine.def`), for every definition whose behavior has one. Both inputs
     /// are fixed content, so `def` borrows these instead of copying the definition on each read.
     personalized: HashMap<String, HashMap<String, CardDefinition>>,
+    /// Ruleset, then the definitions whose behavior there is a hidden agenda (`agendaHidden`).
+    hidden_agendas: HashMap<String, HashSet<String>>,
+    /// Definitions with a reference `get_behavior` refuses, which readers still read to report it.
+    unreadable: HashSet<String>,
 }
 
 impl Content {
@@ -31,12 +35,21 @@ impl Content {
             typed.insert(id.clone(), definition);
         }
         let mut personalized: HashMap<String, HashMap<String, CardDefinition>> = HashMap::new();
+        let mut hidden_agendas: HashMap<String, HashSet<String>> = HashMap::new();
+        let mut unreadable = HashSet::new();
         for (id, definition) in &typed {
             for (ruleset, reference) in definition.behavior_refs_by_ruleset.iter() {
                 // A reference `get_behavior` refuses gets no entry, so `def` still reports it.
-                let Ok(Some(behavior)) = get_behavior(Some(reference)) else {
+                let Ok(behavior) = get_behavior(Some(reference)) else {
+                    unreadable.insert(id.clone());
                     continue;
                 };
+                let Some(behavior) = behavior else {
+                    continue;
+                };
+                if behavior.agenda.as_ref().is_some_and(|agenda| agenda.hidden) {
+                    hidden_agendas.entry(ruleset.clone()).or_default().insert(id.clone());
+                }
                 let Some(group) = behavior
                     .character
                     .as_ref()
@@ -56,6 +69,8 @@ impl Content {
         Ok(Self {
             catalog: typed,
             personalized,
+            hidden_agendas,
+            unreadable,
         })
     }
 
@@ -68,6 +83,13 @@ impl Content {
     /// behavior there has one.
     pub fn personalized(&self, ruleset: &str, id: &str) -> Option<&CardDefinition> {
         self.personalized.get(ruleset)?.get(id)
+    }
+
+    /// Whether definition `id`'s behavior under `ruleset` is a hidden agenda (an unknown ID's is
+    /// not); `None` when its reference does not read, so the caller reads it and reports why.
+    pub fn hidden_agenda(&self, ruleset: &str, id: &str) -> Option<bool> {
+        (!self.unreadable.contains(id))
+            .then(|| self.hidden_agendas.get(ruleset).is_some_and(|ids| ids.contains(id)))
     }
 
     /// Every definition in catalog order (`deps.catalog.values()`).
@@ -345,6 +367,29 @@ fn compute_behavior(id: &str) -> EngineResult<Option<BehaviorCow>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn hidden_agendas_are_read_once_per_ruleset() -> EngineResult<()> {
+        let definition = |id: &str, reference: &str| {
+            json!({"id": id, "printingIds": [], "name": id, "primaryType": "agenda", "subtypes": [], "printedRace": "Human",
+                "species": [], "personalityKey": null, "identityKey": id, "printedCost": 2, "printedAbilities": {},
+                "printedMarks": {}, "boldTraits": [], "identityClass": "multiple", "printedText": "",
+                "effectiveTextByRuleset": {}, "behaviorRefsByRuleset": {"published-original-v1": reference},
+                "clarificationIds": [], "imageRefs": [], "provenance": [], "coverageByRuleset": {}, "coverageNote": "",
+                "startingAmbassador": false, "raceRestricted": false, "damageResistance": false, "marksGranted": {},
+                "grantOngoing": false, "picturedMarksOnly": false})
+        };
+        let mut catalog = Map::new();
+        catalog.insert("hidden".into(), definition("hidden", "agenda.hidden-major"));
+        catalog.insert("plain".into(), definition("plain", "event.draw-2"));
+        let content = Content::from_catalog(&catalog)?;
+        assert_eq!(content.hidden_agenda("published-original-v1", "hidden"), Some(true));
+        assert_eq!(content.hidden_agenda("published-original-v1", "plain"), Some(false));
+        assert_eq!(content.hidden_agenda("other-ruleset", "hidden"), Some(false));
+        assert_eq!(content.hidden_agenda("published-original-v1", "unknown"), Some(false));
+        Ok(())
+    }
 
     #[test]
     fn generic_event_templates_match_the_typescript_pattern() {
