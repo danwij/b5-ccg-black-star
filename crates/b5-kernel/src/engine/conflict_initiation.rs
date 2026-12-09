@@ -7,7 +7,7 @@
 
 use super::{
     Engine,
-    error::{EngineError, EngineResult},
+    error::{EngineError, EngineResult, guard_named},
     helpers::{active_factions, controlled, faction, literal, safe_integer},
 };
 use crate::model::{
@@ -214,6 +214,9 @@ impl Engine {
         sibling_parent: Option<&ConflictState>,
         generated_by_effect: bool,
     ) -> EngineResult<String> {
+        // TypeScript keeps a fixture's undefined fields; the typed conflict cannot hold them.
+        let missing = std::iter::once("origin").chain(REQUIRED).find(|key| !partial.contains_key(*key));
+        guard_named(missing, "addConflict: a partial without")?;
         let initiator = text(partial, "initiatorSeat")
             .ok_or(EngineError::Invariant("a conflict without an initiator"))?
             .to_owned();

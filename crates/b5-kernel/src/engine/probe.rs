@@ -1426,7 +1426,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.continuity_promotion_targets(arguments.text(0)?, &*arguments.conflict_value(1)?)?)
         }
         "continuityShadyEligible" => json(engine.continuity_shady_eligible(arguments.card(0)?, &*arguments.conflict_value(1)?)?),
-        "continuityWonOnCards" => cards(engine, &engine.continuity_won_hosts(arguments.text(0)?)?),
+        "continuityWonOnCards" => cards(engine, &engine.continuity_won_on_cards(arguments.text(0)?)?),
         "corporateRaceProtection" => json(engine.corporate_race_protection(arguments.text(0)?)?),
         // The races by seat; TypeScript answers with a map of sets.
         "factionAttackWardRaces" => {

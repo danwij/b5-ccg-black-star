@@ -2300,7 +2300,9 @@ impl Run<'_> {
                 let shadowed = self.bindings.get(&param).cloned();
                 let mut found = json!({"$undefined": true});
                 for id in pile.as_array().into_iter().flatten() {
-                    let card = self.value(&format!("state.instances.{}", as_text(id)))?;
+                    // Fixture ids hold dots, so the card is read by key, not through a path.
+                    let card = self.slot()?.state.get("instances").and_then(|all| all.get(as_text(id)))
+                        .cloned().unwrap_or_else(|| json!({"$undefined": true}));
                     self.bindings.insert(param.clone(), card.clone());
                     if truthy(&self.argument(&predicate["$fn"])?) {
                         found = card;

@@ -747,7 +747,7 @@ impl Engine {
                         match current {
                             Some(source) if !self.host_text_blanked(source)? => {
                                 let actor = effect.actor_seat.as_deref().unwrap_or(&source.controller_seat);
-                                self.continuity_won_hosts(actor)?.len() as f64
+                                self.continuity_won_on_cards(actor)?.len() as f64
                             }
                             _ => 0.0,
                         }

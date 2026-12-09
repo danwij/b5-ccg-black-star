@@ -198,9 +198,9 @@ impl Engine {
         Ok(count(pairs.len()))
     }
 
-    // ts: Engine.continuityWonOnCards, the hosts of the controller's Won aftermaths
-    pub(super) fn continuity_won_hosts(&self, actor: &str) -> EngineResult<Vec<String>> {
-        let mut hosts = Vec::new();
+    // ts: Engine.continuityWonOnCards, the Won aftermaths on cards the controller controls
+    pub(super) fn continuity_won_on_cards(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let mut aftermaths = Vec::new();
         for card in self.state.instances.values() {
             if !self.in_play(card) {
                 continue;
@@ -223,15 +223,17 @@ impl Engine {
                 && self.in_play(host)
                 && host.controller_seat == actor
             {
-                hosts.push(host.id.clone());
+                aftermaths.push(card.id.clone());
             }
         }
-        Ok(hosts)
+        Ok(aftermaths)
     }
 
     // ts: Engine.continuityLegacyCharacters
     pub(super) fn continuity_legacy_characters(&self, actor: &str) -> EngineResult<Vec<String>> {
-        let hosts = self.continuity_won_hosts(actor)?;
+        let hosts: Vec<String> = self.continuity_won_on_cards(actor)?.iter()
+            .filter_map(|id| self.state.instances.get(id).and_then(|card| card.attached_to.clone()))
+            .collect();
         let mut characters = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if self.in_play(card) && self.def(card)?.primary_type == CardType::Character && hosts.contains(&card.id) {

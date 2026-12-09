@@ -113,10 +113,15 @@ impl Engine {
                         source.alien_transfer_stamp = Some(stamp.clone());
                         source.enhanced_faction_seat = Some(target.clone());
                         let generation = source.entry_generation;
+                        let mut targets = json!({"before": transfer.from, "after": target, "afterStamp": stamp});
+                        // An undefined beforeStamp is absent, not null.
+                        if let (Some(before), Some(fields)) = (before, targets.as_object_mut()) {
+                            fields.insert("beforeStamp".to_owned(), json!(before));
+                        }
                         engine.record_benefit(json!({
                             "kind": "controlAlienTransfer", "seatId": target, "amount": 1,
                             "targetInstanceId": source_id, "targetEntryGeneration": generation,
-                            "controlAlienTargets": {"before": transfer.from, "after": target, "beforeStamp": before, "afterStamp": stamp},
+                            "controlAlienTargets": targets,
                         }))?;
                     }
                 } else if margin >= 10 {

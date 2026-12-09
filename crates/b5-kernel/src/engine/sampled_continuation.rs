@@ -100,8 +100,8 @@ impl Engine {
         const RECONSTRUCTED: &[&str] = &[
             "manifest", "factions", "instances", "conflicts", "pending", "events", "randomState", "randomLog",
             "usedUnique", "everEnteredNames", "receipts", "acknowledged", "decksSubmitted", "openingsSelected",
-            "deckOrder", "nextSerial", "submittedDeckLists", "configFrozen", "matchId", "deckObservations",
-            "drawHistory", "drawRoundStart", "observedMarkedPlays",
+            "deckOrder", "nextSerial", "triggerSerial", "configFrozen", "currentArgs", "submittedDeckLists",
+            "deckObservations", "observedMarkedPlays", "drawHistory", "drawRoundStart",
         ];
         let shapes: Value = serde_json::from_str(SHAPES).map_err(invalid)?;
         let boundary = |record: &str| -> Vec<String> {
