@@ -23,14 +23,6 @@ fn value_string(value: &Value) -> String {
     value.as_str().map_or_else(|| value.to_string(), str::to_owned)
 }
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
 fn is_participation(option: &str) -> bool {
     option.starts_with("support:") || option.starts_with("oppose:")
 }
@@ -301,7 +293,6 @@ impl Engine {
         }
         let duties = self.krantz_duties(actor)?;
         if !duties.is_empty() {
-            self.next_action_duties_guard(actor)?;
             if !duties.iter().any(|duty| duty == option) {
                 return Err(EngineError::Rejected(
                     "Major Krantz must oppose a Babylon 4 conflict as your first action.".to_owned(),
@@ -319,7 +310,6 @@ impl Engine {
             return self.call_war_crimes_vote(actor, conflict);
         }
         if option.starts_with("psi-bid:") {
-            self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected("That canceled action cannot be repeated this turn.".to_owned()));
@@ -330,7 +320,6 @@ impl Engine {
             return self.begin_psi_influence_bid(actor, option);
         }
         if !self.context.mercenary_answer && option.starts_with("machine-sacrifice:") {
-            self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected("That canceled action cannot be repeated this turn.".to_owned()));
@@ -341,11 +330,9 @@ impl Engine {
             return self.late_conflict_machine_action(actor, option);
         }
         if option.starts_with("attack:") {
-            self.next_action_duties_guard(actor)?;
             return self.attack_option(actor, option);
         }
         if is_participation(option) || option.starts_with("lead:") || option.starts_with("alyt:") {
-            self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
@@ -368,7 +355,6 @@ impl Engine {
             return self.participate(actor, option);
         }
         if let Some(id) = option.strip_prefix("promote-lorien:") {
-            self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
@@ -376,7 +362,6 @@ impl Engine {
             return self.prompt_lorien_promotion(actor, id);
         }
         if let Some(id) = option.strip_prefix("sponsor:") {
-            self.next_action_duties_guard(actor)?;
             if self.prepare_dark_legacy(actor, id, "action", option)? {
                 return Ok(());
             }
@@ -398,7 +383,6 @@ impl Engine {
             return self.begin_ability_action(actor, id, payer);
         }
         if let Some(id) = option.strip_prefix("play:") {
-            self.next_action_duties_guard(actor)?;
             if self.prepare_dark_legacy(actor, id, "action", option)? {
                 return Ok(());
             }
@@ -425,7 +409,6 @@ impl Engine {
         if self.state.phase == PhaseName::Action && !self.context.mercenary_answer
             && option.starts_with("declare-inspection:")
         {
-            self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
@@ -440,7 +423,6 @@ impl Engine {
             return self.prompt_pci_declaration(actor, option);
         }
         if option.starts_with("foreign-character:") {
-            self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
@@ -467,7 +449,6 @@ impl Engine {
             return self.release_recovery_constraint(actor, option);
         }
         if option.starts_with("host-boost:") {
-            self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
@@ -477,7 +458,6 @@ impl Engine {
             return self.use_host_boost(actor, option);
         }
         if let Some(hosted) = option.strip_prefix("host-tool:") {
-            self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if !self.context.mercenary_answer && self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
@@ -487,7 +467,6 @@ impl Engine {
             return self.begin_host_tool(actor, hosted);
         }
         if let Some(id) = option.strip_prefix("activate:") {
-            self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
@@ -510,7 +489,6 @@ impl Engine {
             return self.begin_fleet_recovery(actor, option);
         }
         if option.starts_with("retrieve-card:") {
-            self.next_action_duties_guard(actor)?;
             self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
@@ -651,7 +629,6 @@ impl Engine {
         if option != "pass" {
             return self.resolve_minor_action(actor, option);
         }
-        self.next_action_duties_guard(actor)?;
         let mercenary = self.context.mercenary_answer;
         if !mercenary {
             self.action_pass_duties_guard(actor)?;
@@ -820,10 +797,7 @@ impl Engine {
                 return answer(self, actor, if whole { option } else { rest });
             }
         }
-        Err(EngineError::unsupported_named(
-            "resolveActionNative: an action other than pass",
-            option.split(':').next().unwrap_or(option),
-        ))
+        Err(EngineError::Rejected("That action is not implemented.".to_owned()))
     }
 
     // ts: Engine.resolveActionNative, "return-enhancement:"
@@ -1118,7 +1092,7 @@ impl Engine {
             .copied()
             .unwrap_or(0)
             .checked_add(1)
-            .ok_or(EngineError::Unsupported("bid: a bid outside native range"))?;
+            .ok_or(EngineError::Invariant("bid: a bid beyond the integer range (a JavaScript number never overflows here)"))?;
         seat.mercenary_bids.insert(id.to_owned(), bid)?;
         self.note_chance(actor, true)?;
         self.after_action(actor, true)
@@ -1339,28 +1313,6 @@ impl Engine {
                 effect.active = Some(true);
             }
         }
-        Ok(())
-    }
-
-    /// Other untranslated duties that bind a seat's next action.
-    pub(crate) fn next_action_duties_guard(&self, actor: &str) -> EngineResult<()> {
-        let acting = self.state.phase == PhaseName::Action;
-        let turn = self.state.turn;
-        guard(
-            acting
-                && self.state.substep != "mercenary"
-                && !self.bogged_down(actor)
-                && self.state.conflicts.iter().any(|conflict| {
-                    conflict.initiator_seat == actor
-                        && conflict.status == ConflictStateStatus::Initiated
-                        && conflict.declaration_blanked_at_reveal != Some(true)
-                        && conflict
-                            .agenda_victory_war_vote
-                            .as_ref()
-                            .is_some_and(|vote| vote.turn == turn && !vote.called)
-                }),
-            "agendaVictoryWarCrimesDue",
-        )?;
         Ok(())
     }
 
@@ -1632,7 +1584,6 @@ impl Engine {
             {
                 continue;
             }
-            guard(self.ongoing_kind(source)? != Some(OngoingCardPolicy::GalenShip), "promptOngoingMark")?;
             let mut options = Vec::new();
             for (id, mark) in [
                 ("destiny",MarkName::Destiny), ("doom",MarkName::Doom), ("conspiracy",MarkName::Conspiracy),
