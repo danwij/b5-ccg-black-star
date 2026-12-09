@@ -40,6 +40,8 @@ struct Reads {
     /// By card and definition identity, for the state's own cards read with their catalog or
     /// copied definition.
     traits: HashMap<(usize, usize), Vec<String>>,
+    /// By card identity, for the state's own cards.
+    behaviors: HashMap<usize, Option<BehaviorCow>>,
 }
 
 impl Clone for ReadCache {
@@ -405,6 +407,30 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
     ) -> EngineResult<Option<BehaviorCow>> {
+        let Some(cache) = self.cacheable() else {
+            return self.uncached_card_behavior(card);
+        };
+        let key = self
+            .state
+            .instances
+            .get(&card.id)
+            .filter(|own| std::ptr::eq(*own, card))
+            .map(|_| std::ptr::from_ref(card) as usize);
+        let Some(key) = key else {
+            return self.uncached_card_behavior(card);
+        };
+        let kept = cache.0.borrow().as_ref().and_then(|reads| reads.behaviors.get(&key).cloned());
+        if let Some(kept) = kept {
+            return Ok(kept);
+        }
+        let behavior = self.uncached_card_behavior(card)?;
+        if let Some(reads) = cache.0.borrow_mut().as_mut() {
+            reads.behaviors.insert(key, behavior.clone());
+        }
+        Ok(behavior)
+    }
+
+    fn uncached_card_behavior(&self, card: &'a CardInstance) -> EngineResult<Option<BehaviorCow>> {
         let definition = self.effective_catalog_definition(card)?;
         let reference = definition
             .as_ref()
