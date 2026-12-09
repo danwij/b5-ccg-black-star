@@ -18,14 +18,6 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
 }
@@ -765,11 +757,8 @@ impl Engine {
             }
             _ => return rejected("Your ambassador must be ready to rotate."),
         };
-        let (id, generation, controller) = (
-            ambassador.id.clone(),
-            ambassador.entry_generation,
-            ambassador.controller_seat.clone(),
-        );
+        let (id, generation) = (ambassador.id.clone(), ambassador.entry_generation);
+        let controller = self.character_action_seat(ambassador)?.to_owned();
         self.begin_card_action(&id, key)?;
         // ts: Engine.rotateForSponsorship
         let sequence = if self
@@ -779,10 +768,6 @@ impl Engine {
             )?
             .is_empty()
         {
-            guard(
-                !self.foreign_character_frames().is_empty(),
-                "rotateForSponsorship: a foreign action",
-            )?;
             self.rotate_for_cost(&id, &controller)?;
             let turn = self.state.turn;
             self.instance_mut(&id)?.rotation_purpose =
@@ -862,7 +847,7 @@ impl Engine {
         let instance_id = resume
             .get("instanceId")
             .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported("a sponsorship event: a resume field"))?;
+            .ok_or(EngineError::Invariant("a sponsorship event answer without an instanceId"))?;
         let event = self.must_control_hand(actor, instance_id)?;
         if resume.get("sourceGeneration").and_then(Value::as_i64) != Some(event.entry_generation) {
             return rejected("That event changed.");
@@ -933,7 +918,7 @@ impl Engine {
                 let remaining = resume
                     .get("remaining")
                     .and_then(Value::as_i64)
-                    .ok_or(EngineError::Unsupported("chaos-source: the remaining count"))?;
+                    .ok_or(EngineError::Invariant("a chaos-source answer without the remaining count"))?;
                 self.prompt_chaos_sources(actor, &event_id, remaining - 1, next)
             }
             _ => {

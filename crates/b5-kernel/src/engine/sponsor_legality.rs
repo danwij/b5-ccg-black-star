@@ -2460,7 +2460,7 @@ impl Engine {
     // ts: Engine.ancientSponsorshipAvailable
     pub(crate) fn ancient_sponsorship_available(
         &self,
-        _seat: &FactionState,
+        seat: &FactionState,
         card: &CardInstance,
     ) -> EngineResult<bool> {
         let behavior = self.behavior(card)?;
@@ -2486,23 +2486,43 @@ impl Engine {
                 .is_some_and(|c| js_name(c).as_deref() == Some("hand-groups-of-four"))
             || flag(rule.requires_conflict_win_to_check_victory)
             || rule.block_fleet_repair.is_some();
+        let mut hosts: Vec<String> = Vec::new();
         if rule.attach_to.is_some() {
             for host in self.state.instances.values() {
                 if self.enhancement_attachment_legal(card, host)? {
-                    return Err(EngineError::Unsupported(
-                        "ancientSponsorshipAvailable: an attachment host",
-                    ));
+                    hosts.push(host.id.clone());
                 }
             }
         }
-        if target
-            && !self
-                .legal_faction_enhancement_targets(card, false)?
-                .is_empty()
-        {
-            return Err(EngineError::Unsupported(
-                "ancientSponsorshipAvailable: a faction target",
-            ));
+        if target {
+            for seat_id in self.legal_faction_enhancement_targets(card, false)? {
+                hosts.push(format!("seat:{seat_id}"));
+            }
+        }
+        let definition = self.def(card)?;
+        for host_id in hosts {
+            let discount = self.ancient_target_discount(&definition, Some(&host_id))?;
+            if discount == 0.0 || discount.is_nan() {
+                continue;
+            }
+            let mut candidate = card.clone();
+            candidate.sponsorship_host_id = Some(host_id.clone());
+            if self.faction_may_sponsor(seat, &candidate)?
+                && let Price::Cost(price) =
+                    self.sponsor_instance_cost(seat, &candidate, Some(&host_id), Some("faction"), 0.0)?
+                && self.sponsor_payable(seat, &definition, price)? <= self.payment_spendable(seat)?
+            {
+                return Ok(true);
+            }
+            for sponsor in self.sponsorship_sponsors(seat, &candidate)? {
+                if self.enhancement_sponsor_legal(&candidate, sponsor)? {
+                    let quote =
+                        self.sponsor_instance_cost(seat, &candidate, Some(&host_id), Some(&sponsor.id), 0.0)?;
+                    if self.sponsor_affordable(seat, &candidate, sponsor, Some(quote))? {
+                        return Ok(true);
+                    }
+                }
+            }
         }
         Ok(false)
     }
