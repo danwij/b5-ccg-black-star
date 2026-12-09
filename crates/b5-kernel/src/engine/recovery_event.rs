@@ -415,40 +415,40 @@ impl Engine {
         let choice = source.recovery_event_choice.as_deref()
             .filter(|choice| choice.generation == source.entry_generation && choice.plan.kind == RecoveryEventKind::NotDead)
             .ok_or(EngineError::Invariant("Not Dead Yet: committed plan"))?;
-        if choice.plan.mode == "ready" {
-            return self.apply_not_dead_yet_ready(actor, source_id);
-        }
+        let ready = choice.plan.mode == "ready";
         let (target, marks, generation) = (choice.plan.target_id.clone(), choice.marks.clone().unwrap_or_default(), source.entry_generation);
         self.pay_recovery_marks(actor, source_id, &marks)?;
-        let discard = literal(json!({"op": "discardEnhancementReversibly"}))?;
-        self.apply_ops(actor, source_id, &[discard], &[target])?;
+        if ready {
+            self.enqueue_event_readies(actor, source_id, &[target])?;
+            if let Some(queue) = self.state.event_ready_queue.as_mut() {
+                queue.preserve = Some(false);
+            }
+        } else {
+            let discard = literal(json!({"op": "discardEnhancementReversibly"}))?;
+            self.apply_ops(actor, source_id, &[discard], &[target])?;
+        }
         self.state.recovery_recycle = Some(crate::model::RecoveryRecycle {
             actor: actor.to_owned(), source_id: source_id.to_owned(), generation, play_id: None,
         });
         Ok(())
     }
 
-    fn apply_not_dead_yet_ready(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
-        if self.state.event_ready_queue.is_some() || self.state.recovery_recycle.is_some() {
-            return Err(EngineError::Unsupported("Not Dead Yet: another active recovery"));
+    // ts: Engine.enqueueEventReadies
+    fn enqueue_event_readies(&mut self, actor: &str, source_id: &str, cards: &[String]) -> EngineResult<()> {
+        let generation = self.instance(source_id)?.entry_generation;
+        let mut entries = Vec::with_capacity(cards.len());
+        for id in cards {
+            entries.push(crate::model::IdGeneration { id: id.clone(), generation: self.instance(id)?.entry_generation });
         }
-        let source = self.instance(source_id)?;
-        let saved = source.recovery_event_choice.as_ref()
-            .filter(|choice| choice.generation == source.entry_generation
-                && choice.plan.kind == RecoveryEventKind::NotDead && choice.plan.marks == 0
-                && choice.plan.mode == "ready" && choice.return_paid.is_none()
-                && choice.marks.as_ref().is_some_and(Vec::is_empty))
-            .ok_or(EngineError::Invariant("Not Dead Yet: committed ready plan"))?;
-        let generation = source.entry_generation;
-        let queue = literal(json!({
-            "actor":actor, "sourceId":source_id, "sourceGeneration":generation,
-            "turn":self.state.turn, "preserve":false,
-            "entries":[{"id":saved.plan.target_id, "generation":saved.plan.target_generation}],
-        }))?;
-        self.state.event_ready_queue = Some(queue);
-        self.state.recovery_recycle = Some(crate::model::RecoveryRecycle {
-            actor: actor.to_owned(), source_id: source_id.to_owned(), generation, play_id: None,
-        });
+        if self.state.event_ready_queue.is_none() {
+            self.state.event_ready_queue = Some(literal(json!({
+                "actor": actor, "sourceId": source_id, "sourceGeneration": generation,
+                "turn": self.state.turn, "entries": [],
+            }))?);
+        }
+        if let Some(queue) = self.state.event_ready_queue.as_mut() {
+            queue.entries.extend(entries);
+        }
         Ok(())
     }
 
@@ -510,13 +510,9 @@ impl Engine {
     pub(super) fn offer_not_dead_yet_recycle(&mut self) -> EngineResult<bool> {
         use crate::model::{MarkName, ZoneName};
         let Some(recycle) = self.state.recovery_recycle.clone() else { return Ok(false); };
-        let Some(source) = self.state.instances.get(&recycle.source_id) else {
-            return Err(EngineError::Unsupported("offerRecoveryRecycle: a missing source"));
-        };
-        if !self.behavior(source)?.is_some_and(|b| b.id == "event.not-dead-yet") {
-            return Err(EngineError::Unsupported("offerRecoveryRecycle"));
-        }
-        if source.entry_generation != recycle.generation || source.zone != ZoneName::Discard {
+        let stale = self.state.instances.get(&recycle.source_id)
+            .is_none_or(|source| source.entry_generation != recycle.generation || source.zone != ZoneName::Discard);
+        if stale {
             self.state.recovery_recycle = None;
             return Ok(false);
         }
@@ -550,9 +546,6 @@ impl Engine {
             || Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
         {
             return rejected("That event entry changed.");
-        }
-        if !self.behavior(source)?.is_some_and(|b| b.id == "event.not-dead-yet") {
-            return Err(EngineError::Unsupported("recovery-recycle: another source"));
         }
         if option == "decline" {
             self.state.recovery_recycle = None;
@@ -690,7 +683,8 @@ impl Engine {
             RecoveryEventKind::Triple => self.triple_cross_plans(actor)?,
             RecoveryEventKind::Position => self.offer_a_position_plans(actor)?,
             RecoveryEventKind::Heroic | RecoveryEventKind::NotDead | RecoveryEventKind::Ideals => {
-                return Err(EngineError::Unsupported("prepareRecoveryEvent: paid recovery"));
+                // ts: the callers (play_command) route only Triple and Position here; the others have their own prepare.
+                return Err(EngineError::Invariant("prepareRecoveryEvent: a kind with its own prepare"));
             }
         };
         if plans.is_empty() {
@@ -806,11 +800,6 @@ impl Engine {
         };
         if source.owner_seat != actor || pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation) {
             return rejected("That event entry changed.");
-        }
-        if !self.behavior(source)?.is_some_and(|b| {
-            matches!(b.id.as_str(), "event.triple-cross" | "event.offer-a-position")
-        }) {
-            return Err(EngineError::Unsupported("paid recovery: another source"));
         }
         let source_id = source.id.clone();
         let choice = source.recovery_event_choice.as_ref().ok_or(EngineError::Invariant("paid recovery: pending choice"))?;
@@ -1039,7 +1028,8 @@ impl Engine {
                 return rejected("That recovery selection changed.");
             }
             if saved.return_paid.is_some() {
-                return Err(EngineError::Unsupported("Heroic Aid: return payment"));
+                // ts: only the Triple Cross / Offer a Position payment prompt sets returnPaid.
+                return Err(EngineError::Invariant("Heroic Aid: a saved return payment"));
             }
             let saved = self.instance_mut(source_id)?.recovery_event_choice.as_mut()
                 .ok_or(EngineError::Invariant("Heroic Aid: recovery plan"))?;
@@ -1086,14 +1076,6 @@ impl Engine {
         let Some(source) = source else {
             return rejected("That event entry changed.");
         };
-        let kind = match self.behavior(source)?.as_ref().map(|behavior| behavior.id.as_str()) {
-            Some("event.heroic-aid") => RecoveryEventKind::Heroic,
-            Some("event.not-dead-yet") => RecoveryEventKind::NotDead,
-            Some("event.triple-cross") => RecoveryEventKind::Triple,
-            Some("event.offer-a-position") => RecoveryEventKind::Position,
-            Some("event.return-to-ideals") => RecoveryEventKind::Ideals,
-            _ => return Err(EngineError::Unsupported("recovery-plan: another source")),
-        };
         let plan = option.parse::<usize>().ok()
             .and_then(|index| pending.resume.get("plans").and_then(Value::as_array)
                 .and_then(|plans| plans.get(index)));
@@ -1101,9 +1083,6 @@ impl Engine {
             return rejected("Choose an offered plan.");
         };
         let plan = literal::<RecoveryEventPlan>(plan.clone())?;
-        if plan.kind != kind {
-            return rejected("Choose an offered plan.");
-        }
         let source_id = source.id.clone();
         let generation = source.entry_generation;
         self.instance_mut(&source_id)?.recovery_event_choice = Some(Box::new(
