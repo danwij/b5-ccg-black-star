@@ -847,10 +847,15 @@ impl Engine {
         }
         let mut holders = Vec::new();
         for option in options {
-            if pending.resume.get("entries").and_then(|entries| entries.get(option)).is_none() {
+            let Some(generation) = pending.resume.get("entries").and_then(|entries| entries.get(option)) else {
                 return rejected("Choose offered marks.");
+            };
+            let holder = option.split('|').next().unwrap_or_default().to_owned();
+            // ts: finishActivate's `selectedEntries` generation check, before any search, purge or rotation
+            if !self.entry_is(&holder, Some(generation)) {
+                return rejected("That mark payment changed.");
             }
-            holders.push(option.split('|').next().unwrap_or_default().to_owned());
+            holders.push(holder);
         }
         self.finish_activate_with(actor, &source_id, target.as_deref(), &ability, None, None, Some(&holders.join(",")))
     }
