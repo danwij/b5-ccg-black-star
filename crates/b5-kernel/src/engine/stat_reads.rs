@@ -437,21 +437,15 @@ pub(crate) fn unique_strings<'v>(values: impl IntoIterator<Item = &'v str>) -> V
     seen
 }
 
-/// `/\b<word>\b/i.test(text)` for a word the helper can match exactly: ASCII word characters and
-/// inner spaces. Anything else would need a regular-expression engine and has no answer here.
+/// `new RegExp("\b" + word + "\b", "i").test(text)` for a literal ASCII word (any characters but
+/// regular-expression syntax); syntax or non-ASCII letters would need a regular-expression engine.
 pub(crate) fn word_in(text: &str, word: &str) -> EngineResult<bool> {
-    let plain = !word.is_empty()
-        && word
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b' ')
-        && word.as_bytes().first().is_some_and(|byte| *byte != b' ')
-        && word.as_bytes().last().is_some_and(|byte| *byte != b' ');
-    if !plain {
+    if !word.is_ascii() || word.contains(['\\', '^', '$', '.', '|', '?', '*', '+', '(', ')', '[', ']', '{', '}']) {
         return Err(EngineError::Unsupported(
-            "stats: a word pattern with special characters",
+            "stats: a word pattern with regular-expression syntax",
         ));
     }
-    Ok(js::contains_word_ignore_ascii_case(text, word))
+    Ok(js::contains_pattern_with_boundaries_ignore_ascii_case(text, word))
 }
 
 /// The slice of `AbilityWhileBonus` and `MilitaryWhileBonus` that `whileBonusApplies` reads.

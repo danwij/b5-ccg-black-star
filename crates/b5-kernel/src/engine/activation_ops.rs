@@ -722,10 +722,10 @@ impl Engine {
         }
         // The nested `applyOps` on the picked card.
         let targets = [id.clone()];
-        if self.def(self.instance(source_id)?)?.primary_type == CardType::Group {
-            if self.card_targets_accept(actor, source_id, &[id.as_str()], &targets)? {
-                self.note_group_service_targets(source_id, &targets)?;
-            }
+        if self.def(self.instance(source_id)?)?.primary_type == CardType::Group
+            && self.card_targets_accept(actor, source_id, &[id.as_str()], &targets)?
+        {
+            self.note_group_service_targets(source_id, &targets)?;
         }
         let summary = format!("{} reveals {card_name} from discard.", self.name(actor));
         self.log("public", &summary, None)?;

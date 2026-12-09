@@ -79,10 +79,8 @@ impl Engine {
             return self.schedule_mark_economy(source_id);
         }
         if kind != Some("strife-sponsors") {
-            return match rule_kind {
-                Some(_) => Ok(()),
-                None => Err(EngineError::Unsupported("applyOps: scheduleEconomy: another kind")),
-            };
+            // Any other kind schedules nothing.
+            return Ok(());
         }
         let mut ranked = Vec::new();
         for seat in active_factions(&self.state) {
@@ -290,10 +288,7 @@ impl Engine {
         if op.get("until").and_then(Value::as_str) != Some("endOfTurn") {
             return Ok(());
         }
-        let amount = op
-            .get("amount")
-            .and_then(Value::as_i64)
-            .ok_or(EngineError::Unsupported("applyOps: a resistance amount"))?;
+        let amount = integral_amount(op, "an attack-damage resistance amount")?;
         let turn = self.state.turn;
         let card = self.instance_mut(id)?;
         let total = card.attack_damage_resist_until_eot.unwrap_or(0) + amount;
@@ -824,10 +819,7 @@ impl Engine {
         if self.state.instances.get(id).is_none() || !self.effect_application_allows(id)? {
             return Ok(());
         }
-        let amount = op
-            .get("amount")
-            .and_then(Value::as_i64)
-            .ok_or(EngineError::Unsupported("grantChaos: a fractional amount"))?;
+        let amount = integral_amount(op, "a Chaos amount")?;
         self.instance_mut(id)?.chaos += amount;
         Ok(())
     }
@@ -1125,4 +1117,14 @@ impl Engine {
         }
         self.open_current_aftermath()
     }
+}
+
+/// The op's `amount` where the model stores a whole number: a fractional one has no field to live in.
+fn integral_amount(op: &Value, what: &str) -> EngineResult<i64> {
+    let amount = op.get("amount").and_then(Value::as_f64)
+        .ok_or(EngineError::Invariant("applyOps: an op without a numeric amount"))?;
+    if amount.fract() != 0.0 {
+        return Err(EngineError::Unrepresentable(format!("{what} that is not a whole number")));
+    }
+    super::helpers::safe_integer(amount, what)
 }
