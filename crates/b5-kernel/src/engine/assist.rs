@@ -283,7 +283,8 @@ impl Engine {
                 improvement,
             )?
             else {
-                return Err(EngineError::Unsupported("assist: an illegal quoted price"));
+                // TypeScript stores `Number("illegal")`, NaN, which the typed `cost: i64` cannot hold.
+                return Err(EngineError::Unrepresentable("assist: an illegal quoted price (NaN)".to_owned()));
             };
             recruitment.push(json!({
                 "cardRef": card.id,

@@ -77,7 +77,8 @@ fn opts_from_record(record: Option<&Value>) -> EngineResult<ReplaceOptions> {
         Some("defector") => Some(ReplacePermission::Defector),
         Some("expendable") => Some(ReplacePermission::Expendable),
         Some("mindwipe") => Some(ReplacePermission::Mindwipe),
-        Some(_) => return unsupported("finishReplacementDiscard: another permission"),
+        // `replaceOptionsRecord` writes only the three permissions.
+        Some(_) => return Err(EngineError::Invariant("finishReplacementDiscard: another permission")),
     };
     let expendable_source = record
         .and_then(|r| r.get("expendableSource"))
@@ -102,10 +103,6 @@ fn opts_from_record(record: Option<&Value>) -> EngineResult<ReplaceOptions> {
         selection,
         aftermaths,
     })
-}
-
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
 }
 
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
@@ -283,7 +280,7 @@ impl Engine {
         cost: f64,
     ) -> EngineResult<ChoiceOptionReplacement> {
         let Some(influence_cost) = JsNumber(cost).to_safe_integer() else {
-            return unsupported("replacementPreview: an unrepresentable influence cost");
+            return Err(EngineError::Unrepresentable(format!("replacementPreview: an influence cost of {cost}")));
         };
         // The menu already excluded all face-down cards in play, including attachments.
         let mut fully_modeled = target.controller_seat == actor

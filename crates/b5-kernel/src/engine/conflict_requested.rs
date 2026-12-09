@@ -219,10 +219,11 @@ impl Engine {
         })
     }
 
-    // ts: Engine.addRelation, for the kinds other than war
+    // ts: Engine.addRelation
     pub(super) fn add_relation(&mut self, kind: &str, parties: [&str; 2], source: Option<&str>) -> EngineResult<()> {
         if kind == "war" {
-            return Err(EngineError::Unsupported("addRelation: war"));
+            // A civil war's unrest reads the attribution context, which `add_native_war` takes as arguments.
+            return self.add_native_war(parties[0], parties[1], "", source.unwrap_or_default());
         }
         let mut civil: Vec<String> = Vec::new();
         for id in parties {

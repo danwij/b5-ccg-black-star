@@ -279,9 +279,9 @@ pub fn get_behavior(id: Option<&str>) -> EngineResult<Option<BehaviorCow>> {
 fn compute_behavior(id: &str) -> EngineResult<Option<BehaviorCow>> {
     let registry = registry()?;
     if let Some(spec) = id.strip_prefix("copied-text:") {
-        // A malformed reference makes TypeScript's JSON.parse throw with an engine-specific message.
+        // Only `copiedTextBehaviorRef` writes these, with `JSON.stringify`: a malformed one is a hand-written state.
         let spec: CopiedText = serde_json::from_str(spec).map_err(|_| {
-            EngineError::Unsupported("getBehavior: malformed copied-text reference")
+            EngineError::Invariant("getBehavior: malformed copied-text reference")
         })?;
         let donor = get_behavior(spec.donor.as_deref())?;
         let original = get_behavior(spec.original.as_deref())?;
@@ -373,9 +373,9 @@ mod tests {
         let registry = registry()?;
         assert!(registry.len() > 1000);
         let draw = get_behavior(Some("event.draw-2"))?
-            .ok_or(EngineError::Unsupported("test: event.draw-2"))?;
+            .ok_or(EngineError::Invariant("test: event.draw-2"))?;
         let priced = get_behavior(Some("event.draw-2@cost=4"))?
-            .ok_or(EngineError::Unsupported("test: priced"))?;
+            .ok_or(EngineError::Invariant("test: priced"))?;
         assert_eq!(
             priced.event.as_ref().map(|event| event.influence_cost),
             Some(JsNumber(4.0))

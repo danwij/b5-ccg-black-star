@@ -1333,7 +1333,7 @@ impl Search<'_> {
             };
             // TypeScript's comparator sum is not associative, so near-ties follow V8's comparisons.
             if !js::sort_by_js_comparator(&mut ranked, |a, b| b.score + weight(&b.id) - a.score - weight(&a.id)) {
-                return self.engine(Err(EngineError::Unsupported("turn search: 64 or more ranked offers")));
+                return self.engine(Err(EngineError::Invariant("turn search: the ranked-offer sort")));
             }
             // Take offered participation before an unrelated draw ends a support-first schedule.
             let declared = branch.declaration.as_deref().is_some_and(|d| d != "decline");

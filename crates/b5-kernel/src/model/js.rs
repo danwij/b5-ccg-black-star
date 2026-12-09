@@ -468,46 +468,537 @@ pub fn compare_utf16(a: &str, b: &str) -> Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
 }
 
-/// `Array.prototype.sort(compare)` as V8 runs it below 64 elements (TimSort's single run: the
-/// first ascending or strictly descending run, then binary insertion), so an inconsistent
-/// comparator gives V8's order. `false` (and no change) at 64 or more elements, where V8 merges runs.
+/// `Array.prototype.sort(compare)` as V8 runs it (TimSort, `third_party/v8/builtins/array-sort.tq`):
+/// runs, binary insertion up to the minimum run length, and galloping merges, so an inconsistent
+/// comparator gives V8's order. `false` only when an index the sort keeps itself fails (a port bug);
+/// the order is then unspecified.
 pub fn sort_by_js_comparator<T>(items: &mut [T], mut compare: impl FnMut(&T, &T) -> f64) -> bool {
     let n = items.len();
-    if n >= 64 {
-        return false;
-    }
-    // A NaN comparison counts as equal, as in V8.
-    let mut less = |items: &[T], a: usize, b: usize| match (items.get(a), items.get(b)) {
-        (Some(a), Some(b)) => compare(a, b) < 0.0,
-        _ => false,
-    };
     if n < 2 {
         return true;
     }
-    // An ascending run ends at `order < 0`, a descending one at `order >= 0`.
-    let descending = less(items, 1, 0);
-    let mut run = 2;
-    while run < n && less(items, run, run - 1) == descending {
-        run += 1;
-    }
-    if descending && let Some(prefix) = items.get_mut(..run) {
-        prefix.reverse();
-    }
-    for start in run..n {
-        let (mut left, mut right) = (0, start);
-        while left < right {
-            let mid = left + ((right - left) >> 1);
-            if less(items, start, mid) {
-                right = mid;
-            } else {
-                left = mid + 1;
+    let order = {
+        let items: &[T] = items;
+        // SortCompare: a NaN result counts as +0.
+        let compare = |a: usize, b: usize| match (items.get(a), items.get(b)) {
+            (Some(a), Some(b)) => {
+                let order = compare(a, b);
+                if order.is_nan() { 0.0 } else { order }
             }
+            _ => 0.0,
+        };
+        let mut sort = TimSort { work: (0..n).collect(), runs: Vec::new(), min_gallop: MIN_GALLOP, compare };
+        if sort.sort().is_none() {
+            return false;
         }
-        if let Some(window) = items.get_mut(left..=start) {
-            window.rotate_right(1);
+        sort.work
+    };
+    // Apply the permutation in place: position `i` takes the item first at `order[i]`.
+    for i in 0..n {
+        let mut j = order.get(i).copied().unwrap_or(i);
+        while j < i {
+            j = order.get(j).copied().unwrap_or(i);
         }
+        items.swap(i, j);
     }
     true
+}
+
+/// V8's `kMinGallopWins`, also the initial `minGallop`.
+const MIN_GALLOP: usize = 7;
+
+/// V8's sort state over item positions: the work array, the pending runs (base, length) and
+/// `minGallop`.
+struct TimSort<C> {
+    work: Vec<usize>,
+    runs: Vec<(usize, usize)>,
+    min_gallop: usize,
+    compare: C,
+}
+
+/// The end of a merge: V8's `Succeed` label, or `CopyB` / `CopyA`.
+enum MergeEnd {
+    Succeed,
+    Copy,
+}
+
+impl<C: FnMut(usize, usize) -> f64> TimSort<C> {
+    fn at(&self, index: usize) -> Option<usize> {
+        self.work.get(index).copied()
+    }
+
+    fn set(&mut self, index: usize, value: usize) -> Option<()> {
+        *self.work.get_mut(index)? = value;
+        Some(())
+    }
+
+    /// `Copy(workArray, from, workArray, to, count)`, overlapping ranges included.
+    fn shift(&mut self, from: usize, to: usize, count: usize) -> Option<()> {
+        self.work.get(from..from + count)?;
+        self.work.get(to..to + count)?;
+        self.work.copy_within(from..from + count, to);
+        Some(())
+    }
+
+    /// `Copy(tempArray, from, workArray, to, count)`.
+    fn put(&mut self, temp: &[usize], from: usize, to: usize, count: usize) -> Option<()> {
+        self.work.get_mut(to..to + count)?.copy_from_slice(temp.get(from..from + count)?);
+        Some(())
+    }
+
+    fn run_length(&self, run: usize) -> Option<usize> {
+        self.runs.get(run).map(|run| run.1)
+    }
+
+    // ArrayTimSortImpl
+    fn sort(&mut self) -> Option<()> {
+        let n = self.work.len();
+        let min_run = {
+            // ComputeMinRunLength
+            let (mut rest, mut bit) = (n, 0);
+            while rest >= 64 {
+                bit |= rest & 1;
+                rest >>= 1;
+            }
+            rest + bit
+        };
+        let (mut low, mut remaining) = (0, n);
+        while remaining != 0 {
+            let mut run = self.count_and_make_run(low, low + remaining)?;
+            if run < min_run {
+                let forced = min_run.min(remaining);
+                self.binary_insertion_sort(low, low + run, low + forced)?;
+                run = forced;
+            }
+            self.runs.push((low, run));
+            self.merge_collapse()?;
+            low += run;
+            remaining -= run;
+        }
+        // MergeForceCollapse
+        while self.runs.len() > 1 {
+            let mut at = self.runs.len() - 2;
+            if at > 0 && self.run_length(at - 1)? < self.run_length(at + 1)? {
+                at -= 1;
+            }
+            self.merge_at(at)?;
+        }
+        Some(())
+    }
+
+    // CountAndMakeRun: the ascending or strictly descending run at `low_arg`, reversed if descending.
+    fn count_and_make_run(&mut self, low_arg: usize, high: usize) -> Option<usize> {
+        let low = low_arg + 1;
+        if low == high {
+            return Some(1);
+        }
+        let mut run = 2;
+        let (first, before) = (self.at(low)?, self.at(low - 1)?);
+        let descending = (self.compare)(first, before) < 0.0;
+        let mut previous = self.at(low)?;
+        for index in low + 1..high {
+            let current = self.at(index)?;
+            let order = (self.compare)(current, previous);
+            if if descending { order >= 0.0 } else { order < 0.0 } {
+                break;
+            }
+            previous = current;
+            run += 1;
+        }
+        if descending {
+            self.work.get_mut(low_arg..low_arg + run)?.reverse();
+        }
+        Some(run)
+    }
+
+    // BinaryInsertionSort: `low..start` is sorted; insert the rest up to `high`.
+    fn binary_insertion_sort(&mut self, low: usize, start: usize, high: usize) -> Option<()> {
+        let mut start = if low == start { start + 1 } else { start };
+        while start < high {
+            let pivot = self.at(start)?;
+            let (mut left, mut right) = (low, start);
+            while left < right {
+                let mid = left + ((right - left) >> 1);
+                let middle = self.at(mid)?;
+                if (self.compare)(pivot, middle) < 0.0 {
+                    right = mid;
+                } else {
+                    left = mid + 1;
+                }
+            }
+            self.work.get_mut(left..=start)?.rotate_right(1);
+            start += 1;
+        }
+        Some(())
+    }
+
+    // RunInvariantEstablished
+    fn invariant(&self, run: usize) -> Option<bool> {
+        if run < 2 {
+            return Some(true);
+        }
+        Some(self.run_length(run - 2)? > self.run_length(run - 1)? + self.run_length(run)?)
+    }
+
+    // MergeCollapse
+    fn merge_collapse(&mut self) -> Option<()> {
+        while self.runs.len() > 1 {
+            let mut at = self.runs.len() - 2;
+            if !self.invariant(at + 1)? || !self.invariant(at)? {
+                if self.run_length(at.checked_sub(1)?)? < self.run_length(at + 1)? {
+                    at -= 1;
+                }
+                self.merge_at(at)?;
+            } else if self.run_length(at)? <= self.run_length(at + 1)? {
+                self.merge_at(at)?;
+            } else {
+                break;
+            }
+        }
+        Some(())
+    }
+
+    // MergeAt: merges runs `at` and `at + 1`.
+    fn merge_at(&mut self, at: usize) -> Option<()> {
+        let (base_a, length_a) = *self.runs.get(at)?;
+        let (base_b, length_b) = *self.runs.get(at + 1)?;
+        *self.runs.get_mut(at)? = (base_a, length_a + length_b);
+        self.runs.remove(at + 1);
+        let key = self.at(base_b)?;
+        let skipped = gallop_right(&mut self.compare, &self.work, key, base_a, length_a, 0)?;
+        let (base_a, length_a) = (base_a + skipped, length_a - skipped);
+        if length_a == 0 {
+            return Some(());
+        }
+        let key = self.at(base_a + length_a - 1)?;
+        let length_b = gallop_left(&mut self.compare, &self.work, key, base_b, length_b, length_b.checked_sub(1)?)?;
+        if length_b == 0 {
+            return Some(());
+        }
+        if length_a <= length_b {
+            self.merge_low(base_a, length_a, base_b, length_b)
+        } else {
+            self.merge_high(base_a, length_a, base_b, length_b)
+        }
+    }
+
+    // MergeLow: run A (copied out) is the shorter; merges from the left.
+    fn merge_low(&mut self, base_a: usize, mut length_a: usize, base_b: usize, mut length_b: usize) -> Option<()> {
+        let temp = self.work.get(base_a..base_a + length_a)?.to_vec();
+        let (mut dest, mut cursor_temp, mut cursor_b) = (base_a, 0, base_b);
+        self.set(dest, self.at(cursor_b)?)?;
+        dest += 1;
+        cursor_b += 1;
+        let end = 'merge: {
+            length_b -= 1;
+            if length_b == 0 {
+                break 'merge MergeEnd::Succeed;
+            }
+            if length_a == 1 {
+                break 'merge MergeEnd::Copy;
+            }
+            let mut min_gallop = self.min_gallop;
+            loop {
+                let (mut wins_a, mut wins_b) = (0, 0);
+                loop {
+                    let from_temp = *temp.get(cursor_temp)?;
+                    let from_b = self.at(cursor_b)?;
+                    if (self.compare)(from_b, from_temp) < 0.0 {
+                        self.set(dest, self.at(cursor_b)?)?;
+                        dest += 1;
+                        cursor_b += 1;
+                        wins_b += 1;
+                        length_b -= 1;
+                        wins_a = 0;
+                        if length_b == 0 {
+                            break 'merge MergeEnd::Succeed;
+                        }
+                        if wins_b >= min_gallop {
+                            break;
+                        }
+                    } else {
+                        self.set(dest, from_temp)?;
+                        dest += 1;
+                        cursor_temp += 1;
+                        wins_a += 1;
+                        length_a -= 1;
+                        wins_b = 0;
+                        if length_a == 1 {
+                            break 'merge MergeEnd::Copy;
+                        }
+                        if wins_a >= min_gallop {
+                            break;
+                        }
+                    }
+                }
+                min_gallop += 1;
+                let mut first = true;
+                while wins_a >= MIN_GALLOP || wins_b >= MIN_GALLOP || first {
+                    first = false;
+                    min_gallop = min_gallop.saturating_sub(1).max(1);
+                    self.min_gallop = min_gallop;
+                    let key = self.at(cursor_b)?;
+                    wins_a = gallop_right(&mut self.compare, &temp, key, cursor_temp, length_a, 0)?;
+                    if wins_a > 0 {
+                        self.put(&temp, cursor_temp, dest, wins_a)?;
+                        dest += wins_a;
+                        cursor_temp += wins_a;
+                        length_a -= wins_a;
+                        if length_a == 1 {
+                            break 'merge MergeEnd::Copy;
+                        }
+                        // Impossible with a consistent comparator, which V8 does not assume.
+                        if length_a == 0 {
+                            break 'merge MergeEnd::Succeed;
+                        }
+                    }
+                    self.set(dest, self.at(cursor_b)?)?;
+                    dest += 1;
+                    cursor_b += 1;
+                    length_b -= 1;
+                    if length_b == 0 {
+                        break 'merge MergeEnd::Succeed;
+                    }
+                    let key = *temp.get(cursor_temp)?;
+                    wins_b = gallop_left(&mut self.compare, &self.work, key, cursor_b, length_b, 0)?;
+                    if wins_b > 0 {
+                        self.shift(cursor_b, dest, wins_b)?;
+                        dest += wins_b;
+                        cursor_b += wins_b;
+                        length_b -= wins_b;
+                        if length_b == 0 {
+                            break 'merge MergeEnd::Succeed;
+                        }
+                    }
+                    self.set(dest, *temp.get(cursor_temp)?)?;
+                    dest += 1;
+                    cursor_temp += 1;
+                    length_a -= 1;
+                    if length_a == 1 {
+                        break 'merge MergeEnd::Copy;
+                    }
+                }
+                min_gallop += 1;
+                self.min_gallop = min_gallop;
+            }
+        };
+        match end {
+            MergeEnd::Succeed => {
+                if length_a > 0 {
+                    self.put(&temp, cursor_temp, dest, length_a)?;
+                }
+            }
+            // The last element of run A belongs at the end of the merge.
+            MergeEnd::Copy => {
+                self.shift(cursor_b, dest, length_b)?;
+                self.set(dest + length_b, *temp.get(cursor_temp)?)?;
+            }
+        }
+        Some(())
+    }
+
+    // MergeHigh: run B (copied out) is the shorter; merges from the right. Positions here are one
+    // past V8's `dest`, `cursorA` and `cursorTemp`, which can reach -1.
+    fn merge_high(&mut self, base_a: usize, mut length_a: usize, base_b: usize, mut length_b: usize) -> Option<()> {
+        let temp = self.work.get(base_b..base_b + length_b)?.to_vec();
+        let (mut dest, mut cursor_temp, mut cursor_a) = (base_b + length_b, length_b, base_a + length_a);
+        dest -= 1;
+        cursor_a -= 1;
+        self.set(dest, self.at(cursor_a)?)?;
+        let end = 'merge: {
+            length_a -= 1;
+            if length_a == 0 {
+                break 'merge MergeEnd::Succeed;
+            }
+            if length_b == 1 {
+                break 'merge MergeEnd::Copy;
+            }
+            let mut min_gallop = self.min_gallop;
+            loop {
+                let (mut wins_a, mut wins_b) = (0, 0);
+                loop {
+                    let from_temp = *temp.get(cursor_temp.checked_sub(1)?)?;
+                    let from_a = self.at(cursor_a.checked_sub(1)?)?;
+                    if (self.compare)(from_temp, from_a) < 0.0 {
+                        dest -= 1;
+                        cursor_a -= 1;
+                        self.set(dest, self.at(cursor_a)?)?;
+                        wins_a += 1;
+                        length_a -= 1;
+                        wins_b = 0;
+                        if length_a == 0 {
+                            break 'merge MergeEnd::Succeed;
+                        }
+                        if wins_a >= min_gallop {
+                            break;
+                        }
+                    } else {
+                        dest -= 1;
+                        cursor_temp -= 1;
+                        self.set(dest, from_temp)?;
+                        wins_b += 1;
+                        length_b -= 1;
+                        wins_a = 0;
+                        if length_b == 1 {
+                            break 'merge MergeEnd::Copy;
+                        }
+                        if wins_b >= min_gallop {
+                            break;
+                        }
+                    }
+                }
+                min_gallop += 1;
+                let mut first = true;
+                while wins_a >= MIN_GALLOP || wins_b >= MIN_GALLOP || first {
+                    first = false;
+                    min_gallop = min_gallop.saturating_sub(1).max(1);
+                    self.min_gallop = min_gallop;
+                    let key = *temp.get(cursor_temp.checked_sub(1)?)?;
+                    let k = gallop_right(&mut self.compare, &self.work, key, base_a, length_a, length_a - 1)?;
+                    wins_a = length_a - k;
+                    if wins_a > 0 {
+                        dest -= wins_a;
+                        cursor_a -= wins_a;
+                        self.shift(cursor_a, dest, wins_a)?;
+                        length_a -= wins_a;
+                        if length_a == 0 {
+                            break 'merge MergeEnd::Succeed;
+                        }
+                    }
+                    dest -= 1;
+                    cursor_temp -= 1;
+                    self.set(dest, *temp.get(cursor_temp)?)?;
+                    length_b -= 1;
+                    if length_b == 1 {
+                        break 'merge MergeEnd::Copy;
+                    }
+                    let key = self.at(cursor_a.checked_sub(1)?)?;
+                    let k = gallop_left(&mut self.compare, &temp, key, 0, length_b, length_b - 1)?;
+                    wins_b = length_b - k;
+                    if wins_b > 0 {
+                        dest -= wins_b;
+                        cursor_temp -= wins_b;
+                        self.put(&temp, cursor_temp, dest, wins_b)?;
+                        length_b -= wins_b;
+                        if length_b == 1 {
+                            break 'merge MergeEnd::Copy;
+                        }
+                        // Impossible with a consistent comparator, which V8 does not assume.
+                        if length_b == 0 {
+                            break 'merge MergeEnd::Succeed;
+                        }
+                    }
+                    dest -= 1;
+                    cursor_a -= 1;
+                    self.set(dest, self.at(cursor_a)?)?;
+                    length_a -= 1;
+                    if length_a == 0 {
+                        break 'merge MergeEnd::Succeed;
+                    }
+                }
+                min_gallop += 1;
+                self.min_gallop = min_gallop;
+            }
+        };
+        match end {
+            MergeEnd::Succeed => {
+                if length_b > 0 {
+                    self.put(&temp, 0, dest.checked_sub(length_b)?, length_b)?;
+                }
+            }
+            // The first element of run B belongs at the front of the merge.
+            MergeEnd::Copy => {
+                dest -= length_a;
+                cursor_a -= length_a;
+                self.shift(cursor_a, dest, length_a)?;
+                self.set(dest.checked_sub(1)?, *temp.get(cursor_temp.checked_sub(1)?)?)?;
+            }
+        }
+        Some(())
+    }
+}
+
+/// V8's `GallopLeft`: the position in `array[base..base + length]` (sorted) where `key` goes,
+/// before any equal elements, searching out from `hint`.
+fn gallop_left(
+    compare: &mut impl FnMut(usize, usize) -> f64, array: &[usize], key: usize, base: usize, length: usize, hint: usize,
+) -> Option<usize> {
+    let at = |index: usize| array.get(index).copied();
+    let (mut last, mut offset) = (0, 1);
+    if compare(at(base + hint)?, key) < 0.0 {
+        let max = length - hint;
+        while offset < max {
+            if compare(at(base + hint + offset)?, key) >= 0.0 {
+                break;
+            }
+            last = offset;
+            offset = (offset << 1) + 1;
+        }
+        offset = offset.min(max);
+        last += hint + 1;
+        offset += hint;
+    } else {
+        let max = hint + 1;
+        while offset < max {
+            if compare(at(base + hint - offset)?, key) < 0.0 {
+                break;
+            }
+            last = offset;
+            offset = (offset << 1) + 1;
+        }
+        offset = offset.min(max);
+        (last, offset) = (hint + 1 - offset, hint - last);
+    }
+    while last < offset {
+        let mid = last + ((offset - last) >> 1);
+        if compare(at(base + mid)?, key) < 0.0 {
+            last = mid + 1;
+        } else {
+            offset = mid;
+        }
+    }
+    Some(offset)
+}
+
+/// V8's `GallopRight`: as [`gallop_left`], after any equal elements.
+fn gallop_right(
+    compare: &mut impl FnMut(usize, usize) -> f64, array: &[usize], key: usize, base: usize, length: usize, hint: usize,
+) -> Option<usize> {
+    let at = |index: usize| array.get(index).copied();
+    let (mut last, mut offset) = (0, 1);
+    if compare(key, at(base + hint)?) < 0.0 {
+        let max = hint + 1;
+        while offset < max {
+            if compare(key, at(base + hint - offset)?) >= 0.0 {
+                break;
+            }
+            last = offset;
+            offset = (offset << 1) + 1;
+        }
+        offset = offset.min(max);
+        (last, offset) = (hint + 1 - offset, hint - last);
+    } else {
+        let max = length - hint;
+        while offset < max {
+            if compare(key, at(base + hint + offset)?) < 0.0 {
+                break;
+            }
+            last = offset;
+            offset = (offset << 1) + 1;
+        }
+        offset = offset.min(max);
+        last += hint + 1;
+        offset += hint;
+    }
+    while last < offset {
+        let mid = last + ((offset - last) >> 1);
+        if compare(key, at(base + mid)?) < 0.0 {
+            offset = mid;
+        } else {
+            last = mid + 1;
+        }
+    }
+    Some(offset)
 }
 
 /// Printable ASCII in ICU root collation order (Node's `localeCompare` with no locale), each

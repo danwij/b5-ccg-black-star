@@ -1351,7 +1351,6 @@ fn rotation_legal(
         Some("effect") => RotationPurpose::Effect,
         Some("attack") => return engine.can_rotate_to_attack(card, conflict.map(|conflict| conflict.id.as_str()), actor),
         Some(role) => {
-            let conflict = conflict.ok_or(EngineError::Unsupported("canRotateCard: a participation without a conflict"))?;
             let role = super::helpers::literal(Value::from(role))?;
             return engine.can_rotate_to_join(card, conflict, role, actor);
         }
@@ -2866,14 +2865,22 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             )?))
         }
         "calculateSponsorCost" => {
+            let seat = arguments.seat_value(0)?;
             let definition = arguments.definition_value(1)?;
+            let discount = args
+                .get(4)
+                .filter(|value| !value.is_null())
+                .map(|_| arguments.parsed::<JsNumber>(4))
+                .transpose()?
+                .map_or(0.0, |discount| discount.0);
+            let half_cost = arguments.optional_parsed::<bool>(5)?.unwrap_or(false);
             json(engine.calculate_sponsor_cost(
-                arguments.seat(0)?,
+                &seat,
                 &definition,
                 arguments.optional_text(2)?,
                 arguments.optional_text(3)?,
-                0.0,
-                false,
+                discount,
+                half_cost,
             )?)
         }
         "canSponsor" => {
@@ -3848,7 +3855,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, move |copy| {
                 let card = copy.instance(&id)?;
                 if observed.as_ref().is_some_and(|seen| seen.entry_generation != card.entry_generation) {
-                    return Err(EngineError::Unsupported("rotateCard: a stale card reference"));
+                    // TypeScript's callers pass the live instance; only a probe can hand it an older entry's copy.
+                    return Err(EngineError::Invariant("rotateCard: a stale card reference"));
                 }
                 let actor = actor.unwrap_or(&card.controller_seat).to_owned();
                 let allowed = |engine: &Engine, card: &CardInstance| rotation_legal(engine, card, &actor, purpose, conflict.as_deref());
@@ -6411,13 +6419,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "addRelation" => {
             let kind = arguments.text(0)?;
             let parties: [String; 2] = arguments.parsed(1)?;
-            mutate(engine, |copy| {
-                if kind == "war" {
-                    copy.add_native_war(&parties[0], &parties[1], "", "")
-                } else {
-                    copy.add_relation(kind, [&parties[0], &parties[1]], None)
-                }
-            })
+            mutate(engine, |copy| copy.add_relation(kind, [&parties[0], &parties[1]], None))
         }
         "nextConflictPreview" => optional(engine.next_conflict_preview(arguments.text(0)?, arguments.card(1)?)?),
         "walkaboutRestriction" => {
@@ -7076,7 +7078,8 @@ impl Engine {
             sources.push(source);
         }
         if sources.iter().any(|source| crate::model::js::locale_compare(&source.id, &source.id).is_none()) {
-            return Err(EngineError::Unsupported("incomeVetoSources: non-ASCII source ordering"));
+            // Instance IDs are the engine's own `inst-<serial>`; only a hand-written state has others.
+            return Err(EngineError::Invariant("incomeVetoSources: a non-ASCII instance ID"));
         }
         sources.sort_by(|left, right| {
             let left_order = turn_order

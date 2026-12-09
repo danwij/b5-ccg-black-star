@@ -117,8 +117,9 @@ impl Engine {
         let question_source_id = match fields.get("questionSourceId") {
             None | Some(Value::Null) => self.card_question_source_id(&resume),
             Some(Value::String(id)) => Some(id.clone()),
+            // Every caller passes an instance ID or nothing (`questionSourceId?: string`).
             Some(_) => {
-                return Err(EngineError::Unsupported(
+                return Err(EngineError::Invariant(
                     "choice: a non-string question source",
                 ));
             }

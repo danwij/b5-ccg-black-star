@@ -804,7 +804,8 @@ impl Engine {
                 && !conflict.resolution_opposition_offers.iter().flatten().any(|offer| offer == &key)
             {
                 if crate::model::js::locale_compare(&source.id, &source.id).is_none() {
-                    return Err(EngineError::Unsupported("promptResolutionCharacterOpposition: non-ASCII source ordering"));
+                    // Instance IDs are the engine's own `inst-<serial>`; only a hand-written state has others.
+                    return Err(EngineError::Invariant("promptResolutionCharacterOpposition: a non-ASCII instance ID"));
                 }
                 sources.push((source, key));
             }

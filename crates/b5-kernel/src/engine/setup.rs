@@ -220,8 +220,9 @@ impl Engine {
             })
         });
         if unsupported {
-            return Err(EngineError::Unsupported(
-                "localeCompare beyond printable ASCII",
+            // ICU collation beyond printable ASCII is not ported; every shipped catalog ID is printable ASCII.
+            return Err(EngineError::InvalidContent(
+                "a catalog ID outside printable ASCII cannot be sorted".to_owned(),
             ));
         }
         let list = DeckList {

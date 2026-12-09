@@ -900,7 +900,7 @@ impl Engine {
         conflict: &ConflictState,
     ) -> EngineResult<()> {
         self.rotate_into_conflict(id, actor, Some(conflict), |engine, card| {
-            engine.can_rotate_to_join(card, conflict, role, actor)
+            engine.can_rotate_to_join(card, Some(conflict), role, actor)
         })
     }
 
