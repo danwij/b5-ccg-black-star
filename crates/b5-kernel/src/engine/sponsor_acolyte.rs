@@ -21,7 +21,7 @@ fn text<'a>(resume: &'a Map<String, Value>, key: &str) -> EngineResult<&'a str> 
     resume
         .get(key)
         .and_then(Value::as_str)
-        .ok_or(EngineError::Unsupported("acolyte: a resume field"))
+        .ok_or(EngineError::Invariant("an acolyte answer without a string resume field (TypeScript reads String(undefined) only after its own entry checks)"))
 }
 
 fn uses_of(resume: &Map<String, Value>) -> EngineResult<Vec<AcolyteUses>> {
@@ -37,7 +37,8 @@ pub(crate) fn by_id(cards: &mut [&CardInstance]) -> EngineResult<()> {
         .iter()
         .any(|card| js::locale_compare(&card.id, &card.id).is_none())
     {
-        return Err(EngineError::Unsupported("acolyte: a non-ASCII card id"));
+        // Instance ids are minted by the engine as ASCII, so the ICU collation is never needed.
+        return Err(EngineError::Invariant("a non-ASCII card instance id"));
     }
     cards.sort_by(|a, b| js::locale_compare(&a.id, &b.id).unwrap_or(Ordering::Equal));
     Ok(())

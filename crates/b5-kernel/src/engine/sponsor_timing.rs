@@ -37,7 +37,8 @@ impl Engine {
             }
         }
         if targets.iter().any(|target| js::locale_compare(&target.id, &target.id).is_none()) {
-            return Err(EngineError::Unsupported("propagandaTargets: a non-ASCII id"));
+            // Ids are card races or `faction:<seat>`, all ASCII.
+            return Err(EngineError::Invariant("a non-ASCII propaganda target id"));
         }
         targets.sort_by(|a, b| js::locale_compare(&a.id, &b.id).unwrap_or(Ordering::Equal));
         Ok(targets)

@@ -24,14 +24,6 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
 }
@@ -45,7 +37,7 @@ fn text<'v>(resume: &'v Map<String, Value>, key: &str) -> EngineResult<&'v str> 
     resume
         .get(key)
         .and_then(Value::as_str)
-        .ok_or(EngineError::Unsupported("sponsorship: a resume field"))
+        .ok_or(EngineError::Invariant("a sponsorship answer without a string resume field"))
 }
 
 pub(super) fn cancel_alternate_option() -> Value {
@@ -240,7 +232,6 @@ impl Engine {
         }
         let seat = faction(&self.state, actor)?;
         let card = self.must_control_hand(actor, instance_id)?;
-        guard(talia && card.definition_id != "owner:1448", "beginSponsor: Talia")?;
         let burn = card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::LeadersBurn);
         if destination.is_none() && (burn || destination_mark.is_some() || talia) {
             let printed_race = self.def(card)?.printed_race.clone();
@@ -320,7 +311,7 @@ impl Engine {
         }
         for (sponsor, cost) in &sponsors {
             let Some(cost) = cost.cost() else {
-                return unsupported("beginSponsor: an illegal affordable price");
+                return Err(EngineError::Invariant("an affordable sponsor quote that is illegal (sponsorAffordable refuses an illegal price)"));
             };
             let free = js::truthy_number(self.named_sponsor_discount(sponsor, &definition)?);
             options.push(json!({
@@ -928,7 +919,6 @@ impl Engine {
         if sources.is_empty() {
             return Ok(false);
         }
-        guard(sources.iter().any(|source| source.definition_id != "owner:1559"), "offerLocationSponsorDiscount")?;
         let seat = faction(&self.state, actor)?;
         let definition = self.def(card)?;
         let Price::Cost(cost) = self.sponsor_instance_cost(
@@ -981,7 +971,6 @@ impl Engine {
         let source = self.state.instances.get(&use_record.id);
         let sponsor = self.state.instances.get(&use_record.sponsor_id);
         if let (Some(source), Some(sponsor)) = (source, sponsor)
-            && source.definition_id == "owner:1559"
             && use_record.generation.0 == source.entry_generation as f64
             && use_record.sponsor_generation.0 == sponsor.entry_generation as f64
             && sponsor_id == Some(sponsor.id.as_str())
@@ -1008,7 +997,7 @@ impl Engine {
         }
         let location = if option == "decline" { None } else {
             let selected = self.sponsor_discount_locations(actor, card, sponsor)?.into_iter().find(|source| {
-                source.id == option && source.definition_id == "owner:1559"
+                source.id == option
                     && resume.get("generations").and_then(|entries| entries.get(option)).and_then(Value::as_i64)
                         == Some(source.entry_generation)
             });
@@ -1140,7 +1129,6 @@ impl Engine {
             return rejected("All Inner Circle characters must rotate to sponsor Kevin Sprach.");
         }
         let talia = policy.as_deref() == Some("talia");
-        guard(talia && card.definition_id != "owner:1448", "finishSponsor: Talia")?;
         // TypeScript keeps the grant object, which enterPlay advances with the card.
         let shared_fleet = card.valarius_faction.as_deref().cloned();
         if let Some(shared) = shared_fleet.as_ref().filter(|shared| shared.generation == card.entry_generation)
@@ -1153,9 +1141,13 @@ impl Engine {
         }
         let something_in_air = enhancement.is_some_and(|e| e.something_in_air == Some(true));
         let mode = card.sponsor_action_mode;
-        guard(free_agenda_entry && (mode.is_some() || card.sponsorship_host_id.is_some()
-            || card.sponsorship_faction_destination.is_some()),
-            "finishSponsor: a prepared entry on a recovered agenda")?;
+        // A recovered agenda enters directly from its zone; the sponsor mode, host and faction
+        // destination are only set while a hand card is being prepared for sponsorship.
+        if free_agenda_entry && (mode.is_some() || card.sponsorship_host_id.is_some()
+            || card.sponsorship_faction_destination.is_some())
+        {
+            return Err(EngineError::Invariant("a prepared sponsorship entry on a recovered agenda"));
+        }
         let burn = mode == Some(CardInstanceSponsorActionMode::LeadersBurn);
         if burn
             && (!self.leaders_world_burn_location(actor, card)?
@@ -1178,7 +1170,7 @@ impl Engine {
             let entry = faction(&self.state, destination)?;
             if self.faction_mark_total(entry, need.mark)? <= 0.0 {
                 let mark = js_name(&need.mark)
-                    .ok_or(EngineError::Unsupported("finishSponsor: a mark name"))?;
+                    .ok_or(EngineError::Invariant("a faction mark without a name"))?;
                 return rejected(format!("That faction needs {mark} marks."));
             }
         }
@@ -1298,7 +1290,6 @@ impl Engine {
             self.sponsor_payable(seat, &definition, cost)?
         };
         let variable = enhancement.is_some_and(|e| e.variable_sponsor_application == Some(true));
-        guard(variable && card.definition_id != "owner:1603", "finishSponsor: a variable investment")?;
         if variable && card.quoted_investment.is_none() {
             let maximum = (self.payment_spendable(seat)? - payable).floor();
             if maximum < 0.0 {
@@ -1486,11 +1477,10 @@ impl Engine {
             .get_or_insert_default()
             .push(record);
         self.ongoing_galen_sponsorship(instance_id, actor)?;
-        guard(
-            js::truthy_number(definition.marks_granted.shadow.map_or(0.0, |n| n as f64))
-                || js::truthy_number(definition.marks_granted.vorlon.map_or(0.0, |n| n as f64)),
-            "giveMarks",
-        )?;
+        if definition.marks_granted.shadow.unwrap_or(0) != 0 || definition.marks_granted.vorlon.unwrap_or(0) != 0 {
+            let controller = faction(&self.state, destination)?.seat_id.clone();
+            self.give_marks(&controller, &definition.marks_granted, instance_id, true)?;
+        }
         let summary = if destination == actor {
             format!("{} sponsors {}.", self.name(actor), definition.name)
         } else {
@@ -1627,7 +1617,6 @@ impl Engine {
         }
         if let Some(enhancement) = behavior.as_ref().and_then(|b| b.enhancement.as_ref())
             && enhancement.name_non_shadow_event_on_sponsor == Some(true) {
-                guard(self.instance(instance_id)?.definition_id != "owner:1635", "finishSponsor: Vorlon Order")?;
                 return self.prompt_vorlon_order(actor, instance_id, generation);
             }
         if let Some(host) = host_id {
@@ -1672,7 +1661,10 @@ impl Engine {
     fn prompt_sponsor_investment(
         &mut self, actor: &str, id: &str, sponsor: &str, destination: &str, maximum: f64,
     ) -> EngineResult<()> {
-        guard(!maximum.is_finite() || maximum > f64::from(u32::MAX - 1), "sponsor-investment: amount range")?;
+        // TypeScript's Array.from({length: maximum + 1}) throws a RangeError past 2^32 - 1 entries.
+        if !maximum.is_finite() || maximum > f64::from(u32::MAX - 1) {
+            return Err(EngineError::Invariant("a sponsorship investment range TypeScript cannot allocate"));
+        }
         let card = self.instance(id)?;
         let host_id = card.sponsorship_host_id.as_deref().ok_or(EngineError::Invariant("sponsor-investment: a selected host"))?;
         let host_generation = card.sponsorship_host_generation.ok_or(EngineError::Invariant("sponsor-investment: a selected host generation"))?;
@@ -2089,13 +2081,7 @@ impl Engine {
         if !self.agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(&seat))?.is_empty() {
             return Ok(());
         }
-        let card = self.instance(id)?;
-        let controller = card.controller_seat.clone();
-        guard(
-            !self.foreign_character_frames().is_empty(),
-            "rotateForSponsorship: a foreign action",
-        )?;
-        self.rotate_for_cost(id, &controller)?;
+        self.rotate_for_cost(id, &seat)?;
         let turn = self.state.turn;
         self.instance_mut(id)?.rotation_purpose = Some(literal(json!({
             "turn": turn,

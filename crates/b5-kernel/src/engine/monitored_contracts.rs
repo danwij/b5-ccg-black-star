@@ -2089,7 +2089,7 @@ pub(crate) fn commit_entry(clause: &MonitoredClause) -> Option<&MonitoredEntryRe
 }
 
 /// `Number(text)`: trimmed, empty is 0, `0x`/`0o`/`0b` integers, `Infinity`, else a decimal or NaN.
-fn string_to_number(text: &str) -> f64 {
+pub(super) fn string_to_number(text: &str) -> f64 {
     let trimmed = text.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
     if trimmed.is_empty() {
         return 0.0;
