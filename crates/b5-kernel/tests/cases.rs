@@ -3913,7 +3913,7 @@ fn run_all() -> Fallible<()> {
     let progress_file = output_directory.join("rust-cases-progress.txt");
     let resume = std::env::var("B5_CASES_RESUME").is_ok_and(|value| value == "1");
     let finished: HashSet<String> = if resume {
-        std::fs::read_to_string(&progress_file).unwrap_or_default().lines().map(str::to_owned).collect()
+        std::fs::read_to_string(&progress_file).unwrap_or_default().lines().map(|line| line.split('\t').next().unwrap_or(line).to_owned()).collect()
     } else {
         std::fs::write(&progress_file, "")?;
         HashSet::new()
@@ -3953,14 +3953,15 @@ fn run_all() -> Fallible<()> {
                 loop {
                     let next = queue.lock().map_err(|_| "the case queue was poisoned".to_owned())?.pop_front();
                     let Some((position, (name, path, mut wanted))) = next else { break };
+                    let started = std::time::Instant::now();
                     let text = std::fs::read_to_string(&path).map_err(|error| format!("{name}: {error}"))?;
                     let parsed = serde_json::from_str(&text).map_err(|error| format!("{name}: {error}"))?;
                     let case = matrix_templates::expand(parsed, &name).map_err(|error| format!("{name}: {error}"))?;
                     let results = run_file(&mut shared, &name, &case, wanted.as_mut());
                     out.push((position, results, wanted.map_or(0, |names| names.len())));
                     let mut log = progress.lock().map_err(|_| "the progress file lock was poisoned".to_owned())?;
-                    std::io::Write::write_all(&mut *log, format!("{name}
-").as_bytes()).map_err(|error| format!("progress file: {error}"))?;
+                    std::io::Write::write_all(&mut *log, format!("{name}\t{}
+", started.elapsed().as_millis()).as_bytes()).map_err(|error| format!("progress file: {error}"))?;
                 }
                 Ok(out)
             })?;
