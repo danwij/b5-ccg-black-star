@@ -8,7 +8,7 @@
 use super::content::BehaviorCow;
 use super::{
     Engine,
-    blanking::hive_dormant_attachment,
+    blanking::{hive_dormant_attachment, own_instance},
     content::get_behavior,
     error::EngineResult,
     helpers::{controlled, literal},
@@ -108,7 +108,7 @@ impl BehaviorScope {
     /// The memo key of `card`, inside a scope and when it is one of `state`'s own cards.
     fn key(&self, state: &MatchState, card: &CardInstance) -> Option<usize> {
         let open = self.0.borrow().is_some();
-        (open && state.instances.get(&card.id).is_some_and(|own| std::ptr::eq(own, card)))
+        (open && own_instance(state, card))
             .then(|| std::ptr::from_ref(card) as usize)
     }
 

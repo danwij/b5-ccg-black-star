@@ -1106,6 +1106,25 @@ impl<V> JsRecord<V> {
         self.0.get(key)
     }
 
+    /// Whether `value` is one of this record's own values (by identity, not equality). The values
+    /// sit in one array, so the address gives the position: no key is hashed.
+    pub fn holds(&self, value: &V) -> bool {
+        let address = |entry: &V| std::ptr::from_ref(entry) as usize;
+        let Some((_, first)) = self.0.get_index(0) else {
+            return false;
+        };
+        let Some((_, second)) = self.0.get_index(1) else {
+            return std::ptr::eq(first, value);
+        };
+        let position = address(value).checked_sub(address(first)).and_then(|offset| {
+            let stride = address(second).checked_sub(address(first))?;
+            (offset.checked_rem(stride)? == 0).then(|| offset.checked_div(stride)).flatten()
+        });
+        position
+            .and_then(|position| self.0.get_index(position))
+            .is_some_and(|(_, own)| std::ptr::eq(own, value))
+    }
+
     pub fn get_mut(&mut self, key: &str) -> Option<&mut V> {
         self.0.get_mut(key)
     }
@@ -1287,6 +1306,26 @@ mod tests {
         Ok(entry
             .get(name)
             .ok_or_else(|| format!("vector lacks {name}: {entry}"))?)
+    }
+
+    #[test]
+    fn a_record_holds_its_own_values_only() -> Result<(), Box<dyn Error>> {
+        let mut record: JsRecord<String> = JsRecord::new();
+        assert!(!record.holds(&"a".to_owned()), "an empty record holds nothing");
+        record.insert("a".to_owned(), "one".to_owned())?;
+        let single = record.get("a").ok_or("a")?;
+        assert!(record.holds(single), "the only value");
+        for key in ["b", "c", "d"] {
+            record.insert(key.to_owned(), format!("value {key}"))?;
+        }
+        for (_, own) in record.iter() {
+            assert!(record.holds(own), "every own value");
+        }
+        let copy = record.get("c").ok_or("c")?.clone();
+        assert!(!record.holds(&copy), "an equal copy is not held");
+        let other: JsRecord<String> = record.clone();
+        assert!(!record.holds(other.get("b").ok_or("b")?), "another record's value is not held");
+        Ok(())
     }
 
     #[test]

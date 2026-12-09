@@ -199,6 +199,11 @@ pub(crate) fn inactive_character_body(card: &CardInstance) -> bool {
     rumor_enhancement(card) || hive_character_enhancement(card)
 }
 
+/// Whether `card` is one of `state`'s own instances, not a copy.
+pub(crate) fn own_instance(state: &MatchState, card: &CardInstance) -> bool {
+    state.instances.holds(card)
+}
+
 // ts: hiveDormantAttachment (stats.ts)
 pub(crate) fn hive_dormant_attachment(state: &MatchState, card: &CardInstance) -> bool {
     // An unattached card has no host to look up (no instance has an empty id).
@@ -448,12 +453,7 @@ impl<'a> Reader<'a> {
         let Some(cache) = self.cacheable() else {
             return self.uncached_card_behavior(card);
         };
-        let key = self
-            .state
-            .instances
-            .get(&card.id)
-            .filter(|own| std::ptr::eq(*own, card))
-            .map(|_| std::ptr::from_ref(card) as usize);
+        let key = own_instance(self.state, card).then(|| std::ptr::from_ref(card) as usize);
         let Some(key) = key else {
             return self.uncached_card_behavior(card);
         };
@@ -497,12 +497,7 @@ impl<'a> Reader<'a> {
         let Some(cache) = self.cacheable() else {
             return self.uncached_card_text_blanked(card);
         };
-        let key = self
-            .state
-            .instances
-            .get(&card.id)
-            .filter(|own| std::ptr::eq(*own, card))
-            .map(|_| std::ptr::from_ref(card) as usize);
+        let key = own_instance(self.state, card).then(|| std::ptr::from_ref(card) as usize);
         if let Some(key) = key
             && let Some(kept) = cache.0.borrow().as_ref().and_then(|reads| reads.blanked.get(&key).copied())
         {
@@ -539,7 +534,7 @@ impl<'a> Reader<'a> {
         let Some(cache) = self.cacheable() else {
             return read();
         };
-        let own = self.state.instances.get(&card.id).is_some_and(|own| std::ptr::eq(own, card));
+        let own = own_instance(self.state, card);
         let lasting = self
             .content
             .definition(&card.definition_id)
