@@ -214,9 +214,10 @@ pub(super) struct Supported<'a> {
     needs_galen_storage: bool,
 }
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+/// A state of TypeScript's code that no card of the card set reaches.
+fn no_card_reaches(condition: bool, path: &'static str) -> EngineResult<()> {
     if condition {
-        Err(EngineError::Unsupported(path))
+        Err(EngineError::Invariant(path))
     } else {
         Ok(())
     }
@@ -4216,18 +4217,22 @@ impl Engine {
             if op.get("op").and_then(Value::as_str) != Some("retrieveTopNamedDiscard") {
                 continue;
             }
-            // `orderedDiscard` fails on a legacy unordered tail.
-            guard(
-                self.state
-                    .discard_unknown
-                    .as_ref()
-                    .and_then(|unknown| unknown.get(actor))
-                    .is_some_and(|unknown| !unknown.is_empty()),
-                "orderedDiscard: an unordered tail",
-            )?;
+            // ts: `orderedDiscard` fails closed on a legacy unordered tail, after the pile's own checks
+            let pile = self.checked_discard_pile(actor, &[])?;
+            if self
+                .state
+                .discard_unknown
+                .as_ref()
+                .and_then(|unknown| unknown.get(actor))
+                .is_some_and(|unknown| !unknown.is_empty())
+            {
+                return Err(EngineError::Rejected(
+                    "Discard history is unavailable; do not infer order from instance enumeration.".to_owned(),
+                ));
+            }
             let name = op.get("name").and_then(Value::as_str);
             let mut found = false;
-            for id in self.checked_discard_pile(actor, &[])? {
+            for id in pile {
                 let Some(card) = self.state.instances.get(&id) else {
                     continue;
                 };
@@ -4512,7 +4517,6 @@ impl Engine {
             return Ok(false);
         }
         let fleets = led_fleet_ids(&self.state, target);
-        let mut untranslated = false;
         for conflict in &self.state.conflicts {
             if conflict.status != ConflictStateStatus::Initiated
                 || !conflict.commitments.iter().any(|entry| {
@@ -4524,21 +4528,19 @@ impl Engine {
             {
                 continue;
             }
-            if conflict.behavior_id != "conflict.diplomacy" {
-                untranslated |= conflict.declaration_blanked_at_reveal != Some(true);
-                continue;
-            }
-            if conflict.war && conflict.declaration_blanked_at_reveal != Some(true)
-                && conflict.target_location_id.as_deref().is_none_or(str::is_empty)
-                && let Some(loser) = conflict.target_faction_seat.as_deref()
-                && loser != conflict.initiator_seat
-                && active_factions(&self.state).any(|seat| seat.seat_id == loser)
-                && active_factions(&self.state).any(|seat| seat.seat_id == conflict.initiator_seat)
-            {
-                return Ok(true);
+            for gain in active_factions(&self.state) {
+                if !super::stat_reads::conflict_can_reward_faction(&self.state, conflict, &gain.seat_id)? {
+                    continue;
+                }
+                for loss in active_factions(&self.state) {
+                    if loss.seat_id != gain.seat_id
+                        && self.conflict_can_lose_influence(conflict, std::slice::from_ref(&loss.seat_id))?
+                    {
+                        return Ok(true);
+                    }
+                }
             }
         }
-        guard(untranslated, "activatedTargetLegal: another influence-transfer outcome")?;
         Ok(false)
     }
 
@@ -4618,7 +4620,9 @@ impl Engine {
         let safe = self.public_development_quote_safe();
         let id = behavior.id.as_str();
         // contextualControl (economyProtection and assetOpportunity are attached by the callers)
-        guard(
+        // ts: only an event plays contextualControlPreviews for pain or gestalt, and an event is never
+        // in an activation zone, so no activation option reaches it.
+        no_card_reaches(
             !planning
                 && safe
                 && matches!(
@@ -4628,13 +4632,10 @@ impl Engine {
                 ),
             "activation preview: a planned quote",
         )?;
-        guard(
-            behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection.is_some())
-                && !matches!(id, "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original"),
-            "activation preview: an additional Psi inspection",
-        )?;
         // recoveryChoices
-        guard(
+        // ts: doctorRecoveryChoices builds a quote for every healing ability of the shapes below; the
+        // five healing cards of the card set are translated, and no other card has a healing choice.
+        no_card_reaches(
             activation_choices(behavior)
                 .iter()
                 .any(|choice| choice.healing.is_some()
@@ -4646,7 +4647,9 @@ impl Engine {
             "doctorRecoveryChoices",
         )?;
         if let Some(activated) = activated_of(behavior) {
-            guard(
+            // ts: paidAbilityDevelopmentPreviews quotes a paid variable-influence ability of the host;
+            // no card of the card set has one besides the translated ability gain.
+            no_card_reaches(
                 activated.variable_influence.is_some() && !activated.rotate
                     && variable_ability_gain(activated).is_none(),
                 "paidAbilityDevelopmentPreviews",
@@ -5020,8 +5023,7 @@ impl Engine {
             fields.insert("characterOpportunity".to_owned(), preview.clone());
         }
         if !self.context.offers_only
-            && matches!(behavior.id.as_str(),
-                "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original")
+            && behavior.group.as_ref().is_some_and(|group| group.additional_psi_inspection.is_some())
             && let Some(ability) = activated_of(behavior)
         {
             let cost = self.activation_cost(actor, card, supported(ability)?)?
