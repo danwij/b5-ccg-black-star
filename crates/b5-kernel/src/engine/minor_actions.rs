@@ -317,12 +317,23 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.finishPromote
+    // ts: Engine.finishPromote, in its "ask" phase
     pub(crate) fn finish_promote(
         &mut self,
         actor: &str,
         instance_id: &str,
         sponsor_id: &str,
+    ) -> EngineResult<()> {
+        self.finish_promote_phased(actor, instance_id, sponsor_id, true)
+    }
+
+    // ts: Engine.finishPromote; `ask` is `acolytePhase === "ask"`
+    pub(crate) fn finish_promote_phased(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        sponsor_id: &str,
+        ask: bool,
     ) -> EngineResult<()> {
         let performer = self
             .state
@@ -338,13 +349,13 @@ impl Engine {
             });
         match performer {
             Some(performer) => self.with_native_character_actor(performer, None, |engine| {
-                engine.finish_promote_native(actor, instance_id, sponsor_id)
+                engine.finish_promote_native(actor, instance_id, sponsor_id, ask)
             }),
-            None => self.finish_promote_native(actor, instance_id, sponsor_id),
+            None => self.finish_promote_native(actor, instance_id, sponsor_id, ask),
         }
     }
 
-    fn prompt_promotion_fleet(&mut self, actor: &str, id: &str, sponsor: &str) -> EngineResult<()> {
+    fn prompt_promotion_fleet(&mut self, actor: &str, id: &str, sponsor: &str, ask: bool) -> EngineResult<()> {
         let seat = faction(&self.state,actor)?;
         let card = self.instance(id)?;
         let turn = self.state.turn;
@@ -376,7 +387,7 @@ impl Engine {
         if let Some(sponsor) = self.state.instances.get(sponsor) {
             resume.insert("sponsorGeneration".to_owned(),json!(sponsor.entry_generation));
         }
-        resume.insert("acolytePhase".to_owned(),json!("ask"));
+        resume.insert("acolytePhase".to_owned(),json!(if ask { "ask" } else { "apply" }));
         resume.insert("turn".to_owned(),json!(turn));
         resume.insert("entries".to_owned(),Value::Object(entries));
         let choice = self.choice(partial,resume)?;
@@ -397,8 +408,6 @@ impl Engine {
         {
             return Err(changed());
         }
-        guard(pending.resume.get("acolytePhase").and_then(Value::as_str) != Some("ask"),
-            "promotion-fleet-discount: Acolyte phase")?;
         let fleet = if option == "decline" {
             None
         } else {
@@ -414,7 +423,7 @@ impl Engine {
             id:fleet_id,generation,turn:crate::model::JsNumber(turn as f64),subject_generation:crate::model::JsNumber(card.entry_generation as f64),
         };
         self.instance_mut(id)?.promotion_fleet_choice = Some(Box::new(choice));
-        self.finish_promote(actor,id,sponsor)
+        self.finish_promote_phased(actor,id,sponsor,pending.resume.get("acolytePhase").and_then(Value::as_str) != Some("apply"))
     }
 
     // ts: Engine.finishPromoteNative
@@ -425,6 +434,7 @@ impl Engine {
         actor: &str,
         instance_id: &str,
         sponsor_id: &str,
+        ask: bool,
     ) -> EngineResult<()> {
         let seat = faction(&self.state, actor)?;
         let Some(card) = self.state.instances.get(instance_id) else {
@@ -432,10 +442,6 @@ impl Engine {
         };
         let sponsor = self.state.instances.get(sponsor_id);
         let mode = card.sponsor_action_mode;
-        guard(
-            mode == Some(CardInstanceSponsorActionMode::LeadersBurn),
-            "finishPromote: Let the Galaxy Burn",
-        )?;
         let seductive = mode == Some(CardInstanceSponsorActionMode::Seductive);
         let affirm = mode == Some(CardInstanceSponsorActionMode::AffirmAlliance);
         let faction_sponsor = affirm
@@ -472,7 +478,7 @@ impl Engine {
         }
         let candidates = self.promotion_fleet_candidates(actor, card)?;
         if card.promotion_fleet_choice.is_none() && !candidates.is_empty() {
-            return self.prompt_promotion_fleet(actor, instance_id, sponsor_id);
+            return self.prompt_promotion_fleet(actor, instance_id, sponsor_id, ask);
         }
         let fleet_id = if let Some(selected) = card.promotion_fleet_choice.as_ref().and_then(|choice| choice.id.as_deref()) {
             let choice = card.promotion_fleet_choice.as_ref()
@@ -487,31 +493,8 @@ impl Engine {
         } else {
             None
         };
-        // `offerAcolyte`: with a saving to take it asks.
-        guard(
-            self.state
-                .acolyte_uses
-                .as_ref()
-                .is_some_and(|uses| !uses.is_empty()),
-            "applyAcolyteUses",
-        )?;
-        // An Affirm Alliance discount is part of the saving, but asks nothing.
-        let affirm_saving = if affirm {
-            self.ambassador_diplomacy_discount(seat)?
-        } else {
-            0.0
-        };
-        // The Vorlon Dreams part of the saving is offered below.
-        guard(
-            self.optional_sponsor_savings(seat, card, SponsorOrPromote::Promote)?
-                - self.vorlon_dream_potential(seat, card, SponsorOrPromote::Promote)? > affirm_saving,
-            "offerAcolyte",
-        )?;
-        let acolyte = !seductive && self.promotion_acolyte_eligible(actor, card)?;
-        let cost = self.promotion_action_cost(actor, card, Some(sponsor_id))?;
-        // With an eligible character but nothing to take, an unpayable quote is refused here.
-        if acolyte && self.payment_spendable(seat)? < cost {
-            return rejected("Not enough influence.");
+        if ask && self.offer_acolyte_sponsorship(actor, instance_id, sponsor_id, actor, SponsorOrPromote::Promote)? {
+            return Ok(());
         }
         if self.offer_vorlon_dream_payment(actor, instance_id, sponsor_id, actor, SponsorOrPromote::Promote)? {
             return Ok(());
@@ -567,7 +550,8 @@ impl Engine {
                 grant.consumed = Some(true);
             }
         }
-        self.state.acolyte_uses = None;
+        let uses = self.state.acolyte_uses.clone().unwrap_or_default();
+        let (acolyte_rotations, acolyte_discards) = self.apply_acolyte_uses(actor, &uses)?;
         if let Some(fleet) = fleet_id {
             self.rotate_for_cost(&fleet, actor)?;
             self.begin_card_action(&fleet, "promotion-discount")?;
@@ -583,11 +567,7 @@ impl Engine {
                 return rejected("That canceled promotion cannot repeat.");
             }
             // ts: Engine.rotateForSponsorship
-            let controller = sponsor.controller_seat.clone();
-            guard(
-                !self.foreign_character_frames().is_empty(),
-                "rotateForSponsorship: a foreign action",
-            )?;
+            let controller = self.character_action_seat(sponsor)?.to_owned();
             if self
                 .agenda_round_sources(
                     crate::model::AgendaBehaviorAgendaRoundPolicy::Mobilization,
@@ -630,7 +610,9 @@ impl Engine {
             format!("{} promotes {}.", self.name(actor), self.def(card)?.name)
         };
         self.log("public", &summary, None)?;
-        if mode.is_some() && self.instance(instance_id)?.sponsor_action_event_id.is_some() {
+        if mode.is_some_and(|mode| mode != CardInstanceSponsorActionMode::LeadersBurn)
+            && self.instance(instance_id)?.sponsor_action_event_id.is_some()
+        {
             let seat = faction(&self.state, actor)?;
             let receipt = super::sponsor_events::SponsorReceipt {
                 character_generation: from_generation,
@@ -638,8 +620,8 @@ impl Engine {
                 to_zone: "innerCircle",
                 ordinary_applied: seat.applied_influence - applied_before,
                 temporary_applied: temporary_before - seat.temporary_influence,
-                rotations,
-                discards: Vec::new(),
+                rotations: rotations.into_iter().chain(acolyte_rotations).collect(),
+                discards: acolyte_discards,
             };
             self.complete_sponsor_action_event(actor, instance_id, receipt)?;
         } else {
@@ -649,7 +631,7 @@ impl Engine {
     }
 
     // ts: Engine.offerAcolyte, its `eligible` for a promotion
-    fn promotion_acolyte_eligible(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn promotion_acolyte_eligible(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(card)?;
         let Some(race) = definition
             .printed_race
@@ -706,12 +688,13 @@ impl Engine {
         {
             return Ok(base);
         }
-        guard(
-            card.sponsorship_location_use.is_some(),
-            "characterActionCost: a joint location rotation",
-        )?;
+        let acolytes = self.state.acolyte_uses.as_ref().map_or(0, Vec::len) as f64;
         let granted = self.event_action_discount(seat, card, SponsorOrPromote::Promote)?;
-        Ok(js::max(self.agenda_round_fee(actor)?, base - granted))
+        let location = match self.selected_sponsor_location(card, sponsor_id)? {
+            Some(location) => self.location_sponsor_saving(location)?,
+            None => 0.0,
+        };
+        Ok(js::max(self.agenda_round_fee(actor)?, base - granted - acolytes * 2.0 - location))
     }
 
     // ts: Engine.actionDutySources, for one source

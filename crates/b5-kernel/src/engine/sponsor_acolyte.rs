@@ -8,7 +8,7 @@ use super::{
     sponsor_costs::{Price, js_name},
 };
 use crate::model::{
-    AcolyteUses, CardInstance, CardInstanceSponsorActionMode, CardType, ZoneName, js,
+    AcolyteUses, CardInstance, CardInstanceSponsorActionMode, CardType, SponsorOrPromote, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 use std::cmp::Ordering;
@@ -88,7 +88,7 @@ impl Engine {
         Ok(cards)
     }
 
-    // ts: Engine.offerAcolyte, its `ask` phase for a sponsorship
+    // ts: Engine.offerAcolyte, its `ask` phase
     /// Returns whether it prompted.
     pub(crate) fn offer_acolyte_sponsorship(
         &mut self,
@@ -96,11 +96,13 @@ impl Engine {
         instance_id: &str,
         sponsor_id: &str,
         destination: &str,
+        action: SponsorOrPromote,
     ) -> EngineResult<bool> {
-        let card = self.must_control_hand(actor, instance_id)?;
+        let promote = action == SponsorOrPromote::Promote;
+        let card = if promote { self.instance(instance_id)? } else { self.must_control_hand(actor, instance_id)? };
         if card.alternate_price.is_some()
             || card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::Seductive)
-            || !self.acolyte_eligible(actor, card)?
+            || !(if promote { self.promotion_acolyte_eligible(actor, card)? } else { self.acolyte_eligible(actor, card)? })
         {
             return Ok(false);
         }
@@ -120,11 +122,17 @@ impl Engine {
             }
         }
         let discards = self.acolyte_discards(actor, card)?;
-        let Price::Cost(quoted) = self.sponsor_action_cost(actor, card, Some(sponsor_id))? else {
+        let quote = if promote {
+            Price::Cost(self.promotion_action_cost(actor, card, Some(sponsor_id))?)
+        } else {
+            self.sponsor_action_cost(actor, card, Some(sponsor_id))?
+        };
+        let Price::Cost(quoted) = quote else {
             return rejected("That card's cost is undefined.");
         };
+        let payable = |amount: f64| if promote { Ok(amount) } else { self.sponsor_payable(seat, &definition, amount) };
         let spendable = self.payment_spendable(seat)?;
-        let can_decline = spendable >= self.sponsor_payable(seat, &definition, quoted)?;
+        let can_decline = spendable >= payable(quoted)?;
         if candidates.is_empty() || discards.is_empty() {
             if !can_decline {
                 return rejected("Not enough influence.");
@@ -132,7 +140,7 @@ impl Engine {
             return Ok(false);
         }
         let with_all = js::max(0.0, quoted - candidates.len() as f64 * 2.0);
-        if !can_decline && spendable < self.sponsor_payable(seat, &definition, with_all)? {
+        if !can_decline && spendable < payable(with_all)? {
             return rejected("Not enough influence.");
         }
         let mut options = Vec::new();
@@ -169,7 +177,7 @@ impl Engine {
         resume.insert("instanceId".to_owned(), json!(instance_id));
         resume.insert("sponsorId".to_owned(), json!(sponsor_id));
         resume.insert("destination".to_owned(), json!(destination));
-        resume.insert("action".to_owned(), json!("sponsor"));
+        resume.insert("action".to_owned(), json!(if promote { "promote" } else { "sponsor" }));
         resume.insert("sourceGeneration".to_owned(), json!(card.entry_generation));
         if let Some(event) = card.sponsor_action_event_id.as_deref() {
             resume.insert("eventId".to_owned(), json!(event));
@@ -188,9 +196,7 @@ impl Engine {
         resume: &Map<String, Value>,
         option: &str,
     ) -> EngineResult<()> {
-        if resume.get("action").and_then(Value::as_str) == Some("promote") {
-            return Err(EngineError::Unsupported("acolyte: a promotion discount"));
-        }
+        let promote = resume.get("action").and_then(Value::as_str) == Some("promote");
         let using = resume.get("flow").and_then(Value::as_str) == Some("acolyte-use");
         let mut uses = uses_of(resume)?;
         let subject_id = text(resume, "instanceId")?;
@@ -208,9 +214,17 @@ impl Engine {
             let Some(subject) = subject else {
                 return rejected("That character changed.");
             };
-            let sponsor_id = text(resume, "sponsorId")?;
+            let sponsor_id = if promote {
+                resume.get("sponsorId").and_then(Value::as_str).unwrap_or("faction")
+            } else {
+                text(resume, "sponsorId")?
+            };
+            let resume_sponsor_or_faction = sponsor_id;
             if option == "decline" {
                 self.state.acolyte_uses = Some(uses);
+                if promote {
+                    return self.finish_promote_phased(actor, subject_id, resume_sponsor_or_faction, false);
+                }
                 return self.finish_sponsor_phased(
                     actor,
                     subject_id,
@@ -251,7 +265,7 @@ impl Engine {
             next.insert("instanceId".to_owned(), json!(subject.id));
             next.insert("sponsorId".to_owned(), json!(sponsor_id));
             next.insert("destination".to_owned(), json!(destination));
-            next.insert("action".to_owned(), json!("sponsor"));
+            next.insert("action".to_owned(), json!(if promote { "promote" } else { "sponsor" }));
             next.insert("sourceGeneration".to_owned(), json!(subject.entry_generation));
             next.insert("discountId".to_owned(), json!(source.id));
             next.insert("discountGeneration".to_owned(), json!(source.entry_generation));
@@ -281,6 +295,10 @@ impl Engine {
             "discardKey": discarded.secret_key,
         }))?);
         self.state.acolyte_uses = Some(uses);
+        if promote {
+            let sponsor_id = resume.get("sponsorId").and_then(Value::as_str).unwrap_or("faction");
+            return self.finish_promote_phased(actor, subject_id, sponsor_id, true);
+        }
         let sponsor_id = text(resume, "sponsorId")?;
         self.finish_sponsor_phased(actor, subject_id, sponsor_id, destination, true)
     }
