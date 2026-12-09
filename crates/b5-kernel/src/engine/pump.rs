@@ -21,10 +21,6 @@ use crate::model::{
 
 use serde_json::{Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 /// Which ability-aura families exist anywhere on the board (`pumpAbilityPresence`).
 #[derive(Debug, Default, Clone, Copy)]
 pub(crate) struct AbilityPresence {
@@ -2471,7 +2467,9 @@ impl Engine {
             && self.state.phase == PhaseName::Action
             && self.state.response_queue.is_empty()
         {
-            return unsupported("promptAction");
+            self.state.lab_booted = Some(true);
+            self.prompt_action(false)?;
+            return Ok(false);
         }
         Ok(true)
     }

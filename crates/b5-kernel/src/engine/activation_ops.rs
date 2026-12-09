@@ -15,10 +15,6 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
 }
@@ -132,6 +128,30 @@ impl Engine {
         let summary = format!("{} may use {}'s effect text this turn.", self.name(actor), name);
         self.log("public", &summary, None)
     }
+    // ts: Engine.finishFilteredSearch, which takes the cards of the actor's deck custody whoever owns them
+    fn finish_filtered_search_entries(&mut self, actor: &str, entries: &[crate::model::IdGeneration]) -> EngineResult<()> {
+        for entry in entries {
+            self.move_zone(&entry.id, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(&entry.id)?;
+            card.face_down = true;
+            card.secret_key = format!("hand-{actor}-{serial}");
+        }
+        let remaining = self.deck(actor);
+        let order = random_shuffle(&mut self.state, remaining, &format!("filtered-search:{actor}"))?;
+        let order = self.set_deck_order(actor, order)?;
+        for (index, id) in order.into_iter().enumerate() {
+            self.move_zone(&id, ZoneName::Deck)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(&id)?;
+            card.face_down = true;
+            card.secret_key = format!("deck-{actor}-{serial}-{index}");
+        }
+        self.log("public", &format!("{} takes {} card(s) into hand and shuffles their deck.", self.name(actor), entries.len()), None)
+    }
+
     pub(super) fn finish_servants_deck_search(&mut self, actor: &str, source: &str) -> EngineResult<()> {
         let mut selected = Vec::new();
         let source_generation = self.instance(source)?.entry_generation;
@@ -141,14 +161,11 @@ impl Engine {
             let text = definition.effective_text_by_ruleset.get(&self.state.manifest.ruleset_id)
                 .unwrap_or(&definition.printed_text);
             if definition.printed_marks.vorlon.unwrap_or(0) > 0 || explicit_vorlon_requirement(text) {
-                if card.owner_seat != actor {
-                    return unsupported("Servants of Order: non-owned deck custody");
-                }
                 selected.push(crate::model::IdGeneration { id, generation:card.entry_generation });
                 break;
             }
         }
-        self.finish_recovery_deck_search(actor, &selected)?;
+        self.finish_filtered_search_entries(actor, &selected)?;
         if self.state.phase == crate::model::PhaseName::Action && let Some(entry) = selected.first() {
             let card = self.instance(&entry.id)?;
             let trace = literal(json!({
@@ -174,16 +191,13 @@ impl Engine {
         for id in self.deck(actor) {
             let card = self.instance(&id)?;
             if self.shadow_medallion_match(card)? {
-                if card.owner_seat != actor {
-                    return unsupported("filtered-deck-search: non-owned deck custody");
-                }
                 options.push(json!({"id":card.id,"label":self.def(card)?.name}));
                 generations.insert(card.id.clone(), json!(card.entry_generation));
                 ids.push(id);
             }
         }
         if ids.is_empty() {
-            return self.finish_recovery_deck_search(actor, &[]);
+            return self.finish_filtered_search_entries(actor, &[]);
         }
         let mut resume = Map::new();
         resume.insert("flow".to_owned(), json!("filtered-deck-search"));
@@ -223,10 +237,6 @@ impl Engine {
     pub(super) fn finish_shadow_medallion_search(
         &mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice,
     ) -> EngineResult<()> {
-        let source = pending.question_source_id.as_deref().and_then(|id| self.state.instances.get(id));
-        if source.is_none() {
-            return unsupported("filtered-deck-search: a different source or filter");
-        }
         let card = self.instance(option)?;
         if !pending.resume.get("ids").and_then(Value::as_array).is_some_and(|ids| {
             ids.iter().any(|id| id.as_str() == Some(option))
@@ -237,14 +247,14 @@ impl Engine {
         }
         let generation = pending.resume.get("generations").and_then(|entries| entries.get(option))
             .and_then(Value::as_i64);
-        if generation != Some(card.entry_generation) || card.owner_seat != actor {
+        if generation != Some(card.entry_generation) {
             return rejected("That search entry changed.");
         }
         let entry = crate::model::IdGeneration { id:option.to_owned(), generation:card.entry_generation };
         if pending.resume.get("reveal").and_then(Value::as_bool) == Some(true) {
             self.reveal_filtered_search(actor, &[option.to_owned()])?;
         }
-        self.finish_recovery_deck_search(actor, &[entry])?;
+        self.finish_filtered_search_entries(actor, &[entry])?;
         if let Some(Value::Object(trace)) = pending.resume.get("trace") {
             let mut row = trace.clone();
             let card = self.instance(option)?;
@@ -1322,7 +1332,7 @@ impl Engine {
                 self.response_prompt(actor, source_id, "supreme-target", options, data, false, false)
             }
             Some("toast") => self.apply_response_toast(source_id),
-            _ => unsupported("applyResponseCard: another kind"),
+            _ => Err(EngineError::Invariant("applyResponseCard: TypeScript throws `Unimplemented response card` for a kind it has no branch for")),
         }
     }
 
@@ -1600,14 +1610,24 @@ impl Engine {
             };
             let mut targets: Vec<(String, Option<i64>, String)> = Vec::new();
             let (key, current) = if let Some(current) = conflict.target_conflict_id.as_deref() {
-                if rule.continuity_policy == Some(crate::model::ContinuityCardPolicy::Defuse) {
-                    return unsupported("reactionRetargets: defuseTargets");
-                }
-                if rule.target_conflict_income == Some(true) {
-                    return unsupported("reactionRetargets: takingCreditTargets");
-                }
+                let defuse = rule.continuity_policy == Some(crate::model::ContinuityCardPolicy::Defuse);
+                let credit = !defuse && rule.target_conflict_income == Some(true);
                 for other in &self.state.conflicts {
-                    if other.id != conflict.id && other.status == ConflictStateStatus::Initiated && other.r#type == "military" {
+                    let listed = if defuse {
+                        // ts: Engine.defuseTargets
+                        other.status == ConflictStateStatus::Initiated && other.r#type == "military"
+                            && !other.multi_side && other.initiator_seat != conflict.initiator_seat
+                    } else if credit {
+                        // ts: Engine.takingCreditTargets
+                        other.status == ConflictStateStatus::Initiated
+                            && match other.card_instance_id.as_deref() {
+                                Some(id) => self.def(self.instance(id)?)?.name != "The Great Machine",
+                                None => true,
+                            }
+                    } else {
+                        other.id != conflict.id && other.status == ConflictStateStatus::Initiated && other.r#type == "military"
+                    };
+                    if listed {
                         targets.push((other.id.clone(), None, name(other.card_instance_id.as_deref(), &other.r#type)?));
                     }
                 }
@@ -2944,9 +2964,6 @@ impl Engine {
             return self.record_unrest_change(actor, after - before);
         }
         if kind == Some("carnage") {
-            if self.instance(source_id)?.definition_id != "owner:874" {
-                return unsupported("applyContinuityCard: another Mass Carnage source");
-            }
             return self.continue_mass_carnage(source_id, 0);
         }
         if kind == Some("mindwipe") {
@@ -2956,10 +2973,6 @@ impl Engine {
             return self.call_compensation_vote(source_id);
         }
         if kind == Some("heavy") {
-            let source = self.instance(source_id)?;
-            if source.definition_id != "owner:627" {
-                return unsupported("applyContinuityCard: another Heavy Resistance source");
-            }
             return self.open_named_council_vote(actor, source_id,
                 &json!({"pass":[{"kind":"activateHeavyResistance"}],"fail":[]}), &[]);
         }
@@ -2983,7 +2996,7 @@ impl Engine {
             return self.begin_not_one(actor, source_id);
         }
         if kind != Some("legend") {
-            return Err(EngineError::unsupported_named("applyContinuityCard: another kind", kind.unwrap_or("none")));
+            return Err(EngineError::Invariant("applyContinuityCard: TypeScript throws `Unimplemented continuity operation` for a kind it has no branch for"));
         }
         let mut cards = Vec::new();
         for card in self.state.instances.values() {
@@ -3067,8 +3080,7 @@ impl Engine {
         let expired = || EngineError::Rejected("That effect entry expired.".to_owned());
         let source = resume.get("sourceId").and_then(Value::as_str).ok_or_else(expired)?;
         let card = self.instance(source)?;
-        if card.definition_id != "owner:874"
-            || resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation)
+        if resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation)
             || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
         {
             return Err(expired());
@@ -3254,7 +3266,7 @@ impl Engine {
             return self.finish_response_character(actor, kind, option, pending);
         }
         if !matches!(kind, "legend-remove" | "why-search") {
-            return unsupported("resolveOptionNative: a card effect answer");
+            return Err(EngineError::Invariant("finishContinuityCard: TypeScript throws `Unimplemented continuity choice` for a kind it has no branch for"));
         }
         let legend = kind == "legend-remove";
         let expired = if legend {

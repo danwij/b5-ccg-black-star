@@ -15,10 +15,6 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
 impl Engine {
     // ts: Engine.muddySources
     fn muddy_sources(&self) -> EngineResult<Vec<&crate::model::CardInstance>> {
@@ -446,7 +442,9 @@ impl Engine {
         self.state.vorlon_dream_payment = None;
         let seats = self.turn_order();
         if seats.is_empty() {
-            return unsupported("finishMatchNoPlayers");
+            self.state.status = crate::model::Status::Finished;
+            self.state.phase = PhaseName::Finished;
+            return Ok(());
         }
         if !mercenary
             && self.state.immediate_action_burst.is_none()
@@ -506,11 +504,10 @@ impl Engine {
         {
             return Err(EngineError::Rejected("That declaration choice expired.".to_owned()));
         }
-        let military = match conflict.behavior_id.as_str() {
-            "conflict.test-their-mettle" => true,
-            "conflict.disinformation" => false,
-            _ => return unsupported("resolveOptionNative: declaration tension"),
-        };
+        let military = get_behavior(Some(conflict.behavior_id.as_str()))?
+            .as_ref()
+            .and_then(|behavior| behavior.conflict.as_ref())
+            .is_some_and(|rule| rule.target_chooses_military == Some(true));
         let expected = if military { "military" } else { "increase" };
         if choice != "decline" && choice != expected {
             let reason = if military {

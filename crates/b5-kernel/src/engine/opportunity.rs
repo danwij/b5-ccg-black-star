@@ -1721,7 +1721,6 @@ impl Engine {
                 "The Messiah Effect requires the target character's action type and conflict.",
             );
         }
-        self.next_action_duties_guard(actor)?;
         self.activate_participation_bans(actor)?;
         if self.action_option_banned(&option)? {
             return rejected("That canceled action cannot be repeated this turn.");

@@ -963,7 +963,7 @@ impl Engine {
         Ok(true)
     }
 
-    fn selected_sponsor_location(
+    pub(super) fn selected_sponsor_location(
         &self, card: &CardInstance, sponsor_id: Option<&str>,
     ) -> EngineResult<Option<&CardInstance>> {
         let Some(use_record) = card.sponsorship_location_use.as_ref()
@@ -1260,7 +1260,7 @@ impl Engine {
             if self.sponsor_discount_offers(actor, instance_id, sponsor_id, destination, ask)? {
                 return Ok(());
             }
-            if ask && self.offer_acolyte_sponsorship(actor, instance_id, sponsor_id, destination)? {
+            if ask && self.offer_acolyte_sponsorship(actor, instance_id, sponsor_id, destination, SponsorOrPromote::Sponsor)? {
                 return Ok(());
             }
         }

@@ -8,7 +8,6 @@
 //! answer. The command-scoped instance maps `nativeCharacterOffers` and `nativeNonCharacterOffers`
 //! are read only by gameplay commands, which are not translated yet.
 
-use super::error::guard_named;
 use super::{
     Engine, NativeOffer,
     error::{EngineError, EngineResult},
@@ -21,19 +20,10 @@ use crate::model::{BehaviorCopyEntryKind,
     ConflictStateStatus, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EventBehavior,
     EventBehaviorSelection, EventBehaviorTarget, FactionState, ForeignCharacterActionKind,
     JsNumber, NativeCharacterActionKind,
-    PhaseName, ResponseCardPolicy, Status, TurnRuleKind, ZoneName,
+    PhaseName, ResponseCardPolicy, TurnRuleKind, ZoneName,
     js::{self, number_to_string},
 };
 use serde_json::{Map, Value, json};
-
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
-}
-
-/// A necessary condition of an untranslated predicate holds.
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
 
 // ts: activatedOf (packages/card-behaviors/src/index.ts)
 pub(crate) fn activated_of(behavior: &Behavior) -> Option<&ActivatedBehavior> {
@@ -151,14 +141,6 @@ impl Engine {
             }
         }
         Ok(false)
-    }
-
-    /// Whether any card in play has a behavior satisfying `test`.
-    pub(crate) fn any_live_behavior(
-        &self,
-        test: impl Fn(&CardInstance, &Behavior) -> bool,
-    ) -> EngineResult<bool> {
-        self.any_behavior(|card, behavior| self.in_play(card) && test(card, behavior))
     }
 
     pub(super) fn behaves(&self, card: &CardInstance, test: impl Fn(&Behavior) -> bool) -> EngineResult<bool> {
@@ -591,7 +573,6 @@ impl Engine {
         if !mercenary && self.bogged_down(actor) {
             return self.filtered_options(collected, &[]);
         }
-        self.entry_and_special_actions_guard(actor)?;
         self.fast_transport_options(actor, &mut collected)?;
         if !mercenary {
             collected.options.extend(self.unstuck_replacement_actions(actor)?);
@@ -965,29 +946,6 @@ impl Engine {
             });
             self.character_action_offer(collected, card, option, NativeCharacterActionKind::Lead, None)?;
         }
-        Ok(())
-    }
-
-    /// The families after Fast Transport, up to the Leaders' World options.
-    fn entry_and_special_actions_guard(&self, actor: &str) -> EngineResult<()> {
-        let turn = self.state.turn;
-        guard(
-            self.state.phase == PhaseName::Action
-                && self.state.substep != "mercenary"
-                && self.any_live_behavior(|card, behavior| {
-                    card.controller_seat == actor
-                        && !card.rotated
-                        && !card.neutralized
-                        && card.neutralized_at_turn != Some(turn)
-                        && !matches!(behavior.id.as_str(),
-                            "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original")
-                        && behavior
-                            .group
-                            .as_ref()
-                            .is_some_and(|group| group.additional_psi_inspection == Some(true))
-                })?,
-            "Psi Corps Intelligence action conflict",
-        )?;
         Ok(())
     }
 
@@ -1851,26 +1809,9 @@ impl Engine {
         for plan in self.alternate_pricing_plans(actor)? {
             collected.options.push(json!({"id": plan.id, "label": plan.label}));
         }
-        // fleetRecoveryPlans, hostBoostPlans, hostToolPlans
-        let host_plan = std::cell::OnceCell::new();
-        self.any_live_behavior(|card, behavior| {
-            let hit = js::truthy_str(card.attached_to.as_deref())
-                        && (behavior.enhancement.as_ref().is_some_and(|e| {
-                            e.host_boost.is_some() && behavior.id != "enhancement.pulling-strings"
-                        }) || behavior
-                            .aftermath
-                            .as_ref()
-                            .is_some_and(|a| a.host_boost.is_some() && behavior.id != "aftermath.pushing-limits"));
-            if hit {
-                // The first match names the guard.
-                host_plan.get_or_init(|| behavior.id.clone());
-            }
-            hit
-        })?;
-        guard_named(host_plan.get().map(String::as_str), "host plans")?;
-        // recoveryActionLegal
-        guard(
-            self.any_behavior(|card, behavior| {
+        // recoveryActionLegal: the five behaviors with discardRecoveryActions are exactly the four families listed
+        // in discard_recovery.rs (a content gate, as in activation_command); a fifth would need the generic port.
+        if self.any_behavior(|card, behavior| {
                 behavior
                     .discard_recovery_actions
                     .iter()
@@ -1889,9 +1830,10 @@ impl Engine {
                             card.controller_seat == actor && self.in_play(card)
                         }
                     })
-            })?,
-            "recoveryActionLegal",
-        )
+            })? {
+            return Err(EngineError::Invariant("recoveryActionLegal: a discard recovery action outside the four shipped families"));
+        }
+        Ok(())
     }
 
     /// The options of each hand card: sponsorship, United Fleet, event play, contingency
@@ -2000,7 +1942,7 @@ impl Engine {
         for (source, price) in &quotes {
             if self.sponsor_affordable(seat, card, source, Some(*price))? {
                 let Some(price) = price.cost() else {
-                    return unsupported("sponsorshipQuotes: an illegal affordable price");
+                    return Err(EngineError::Invariant("sponsorshipQuotes: sponsorAffordable is false for an illegal price"));
                 };
                 sponsorship_quotes
                     .push(json!({ "sponsorRef": source.id, "cost": JsNumber::from(price) }));
@@ -2397,7 +2339,6 @@ impl Engine {
         let name = behavior.as_ref().and_then(|behavior| behavior.character.as_ref())
             .and_then(|character| character.free_promotion_by_location.as_deref());
         let Some(name) = name.filter(|name| !name.is_empty()) else { return Ok(Vec::new()); };
-        guard(card.definition_id != "owner:801", "freePromotionLocations")?;
         if self.host_text_blanked(card)? || card.controller_seat != actor || card.zone != ZoneName::Support
             || card.rotated || card.neutralized || card.neutralized_at_turn == Some(self.state.turn)
             || self.action_banned(card,"promote")?
@@ -3416,10 +3357,6 @@ impl Engine {
 
     // ts: Engine.promptAction, past the pass check: the action prompt itself
     pub(crate) fn offer_action(&mut self, seat_id: &str) -> EngineResult<()> {
-        guard(
-            self.state.status != Status::Playing,
-            "promptAction: not playing",
-        )?;
         let mut options = self.action_options(seat_id)?;
         options.extend(self.recovery_release_options(seat_id)?);
         let partial = json!({

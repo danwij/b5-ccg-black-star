@@ -5,12 +5,10 @@
 
 use super::{
     Engine,
-    blanking::unstuck_placeholder,
     error::{EngineError, EngineResult},
-    sponsor_sources::AftermathFlag,
 };
 use crate::model::{
-    CardInstance, CardType, ConflictStateStatus, MarkName, ShadowOrVorlon, TurnRuleKind, js,
+    CardInstance, ConflictStateStatus, MarkName, ShadowOrVorlon, TurnRuleKind, js,
 };
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;
@@ -120,7 +118,7 @@ impl Engine {
             else {
                 continue;
             };
-            let card = state.instances.get(card_id).ok_or_else(|| EngineError::unsupported_named("markedPlayRecords: a missing conflict card", &conflict.id))?;
+            let card = state.instances.get(card_id).ok_or(EngineError::Invariant("markedPlayRecords: a conflict card missing from instances (TypeScript reads its definitionId and crashes)"))?;
             records.push(record(
                 format!("conflict:{}", conflict.id),
                 &card.definition_id,
@@ -319,38 +317,6 @@ impl Engine {
         Ok(locations)
     }
 
-    // ts: Engine.canRotateCard, for a First One location rotated as an effect
-    fn can_rotate_elder_location(&self, card: &CardInstance, actor: &str) -> EngineResult<bool> {
-        if self.def(card)?.primary_type != CardType::Location {
-            return Err(EngineError::Unsupported(
-                "canRotateCard: a First One source that is not a location",
-            ));
-        }
-        if actor == card.controller_seat {
-            return self.can_rotate_card_for_cost(card);
-        }
-        // Another seat's location skips only the unrest restriction.
-        if !self.messiah_rotation_allowed(card)? {
-            return Ok(false);
-        }
-        self.as_effect_recipient(card, || {
-            let blocked = self
-                .state
-                .immediate_action_burst
-                .as_ref()
-                .is_some_and(|burst| {
-                    burst
-                        .blocked
-                        .iter()
-                        .any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
-                });
-            if unstuck_placeholder(Some(card)) || blocked {
-                return Ok(false);
-            }
-            Ok(!self.host_has_aftermath_flag(card, AftermathFlag::HostCannotAct)?)
-        })
-    }
-
     // ts: Engine.grantElderInfluence, with Engine.elderGain for one influence
     pub(crate) fn grant_elder_influence(&mut self, side: ShadowOrVorlon) -> EngineResult<()> {
         if self.state.shadow_vorlon_influence_locked {
@@ -459,7 +425,7 @@ impl Engine {
                     .instances
                     .get(id)
                     .ok_or(EngineError::Invariant("a First One location"))?;
-                if self.can_rotate_elder_location(card, player_seat)? {
+                if self.can_rotate_card(card, player_seat, super::sponsor_sources::RotationPurpose::Effect)? {
                     ready.push((id.clone(), side, card.entry_generation));
                 }
             }
@@ -516,7 +482,7 @@ impl Engine {
         let play_key = resume
             .get("playKey")
             .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported("elder rotation: a resume field"))?
+            .unwrap_or("undefined") // String(undefined)
             .to_owned();
         let mut seen: HashSet<String> = self
             .state
@@ -550,7 +516,7 @@ impl Engine {
                             .iter()
                             .any(|entry| entry.id == location.id)
                         && !location.rotated
-                        && self.can_rotate_elder_location(location, actor)?
+                        && self.can_rotate_card(location, actor, super::sponsor_sources::RotationPurpose::Effect)?
                 }
                 None => false,
             };

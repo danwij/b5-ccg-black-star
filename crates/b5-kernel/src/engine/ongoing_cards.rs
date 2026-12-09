@@ -78,10 +78,21 @@ impl Engine {
             Some("bureaucratic") => self.apply_bureaucratic(actor, source_id, targets),
             Some("taunts") => self.apply_taunts(actor, source_id, targets),
             Some("portrait") => self.apply_portrait_of_the_past(actor),
-            other => Err(EngineError::unsupported_named(
-                "applyOps: another reward op: ongoingCard",
-                other.unwrap_or("unnamed"),
-            )),
+            Some("galen") => self.prompt_galen_store(actor, source_id),
+            Some("mothership") => {
+                // ts: Engine.ongoingChaosCost, then Engine.promptMothershipCost
+                let target = targets.first().ok_or(EngineError::Invariant("mothership: TypeScript reads the target's definition"))?;
+                let source = self.instance(source_id)?;
+                let military = self.reader().current_ability(source, self.def(source)?.as_ref(), AbilityName::Military)?;
+                let printed = self.def(self.instance(target)?)?.printed_cost
+                    .ok_or(EngineError::Invariant("mothership: a target without a printed cost"))?;
+                let cost = safe_integer((printed as f64 - military).max(0.0), "Mothership Chaos cost")?;
+                let action = self.context.current_source_action_id.clone()
+                    .ok_or(EngineError::Invariant("Mothership: source action"))?;
+                self.prompt_mothership_payment(actor, source_id, target, cost, &action)
+            }
+            // The other policies are not ongoingCard ops in TypeScript either: it does nothing for them.
+            _ => Ok(()),
         }
     }
 

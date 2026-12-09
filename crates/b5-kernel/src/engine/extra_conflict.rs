@@ -501,7 +501,7 @@ fn commit(
     options.sort_by(|a, b| {
         b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal).then_with(|| {
             crate::model::js::locale_compare(&a.0, &b.0).unwrap_or_else(|| {
-                collation = Err(EngineError::Unsupported("extraConflictOpportunityPreview: a non-ASCII option ID"));
+                collation = Err(EngineError::Invariant("extraConflictOpportunityPreview: option IDs are built from generated instance IDs, which are ASCII"));
                 std::cmp::Ordering::Equal
             })
         })

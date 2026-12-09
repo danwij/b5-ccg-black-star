@@ -16,6 +16,14 @@ use serde_json::{Map, Value, json};
 
 use EnhancementBehaviorHostTool::{Doomsday, Organelle, PairedPurge, PastVictories, PlanetaryDefenses};
 
+struct HostBoostPlan<'a> {
+    id: String,
+    source: &'a CardInstance,
+    host: &'a CardInstance,
+    spec: crate::model::HostBoostSpec,
+    ability: AbilityName,
+}
+
 struct HostToolTarget<'a> {
     card: &'a CardInstance,
     option: String,
@@ -349,47 +357,53 @@ impl Engine {
         Ok(targets)
     }
 
-    #[expect(clippy::type_complexity, reason = "a local plan tuple")]
-    fn host_boost_plans(&self, actor: &str) -> EngineResult<Vec<(&CardInstance, &CardInstance, AbilityName, String, bool)>> {
+    // ts: Engine.hostBoostPlans
+    fn host_boost_plans(&self, actor: &str) -> EngineResult<Vec<HostBoostPlan<'_>>> {
         let mut plans = Vec::new();
         for source in self.state.instances.values() {
-            if !self.in_play(source) || source.face_down || self.host_text_blanked(source)? {
-                continue;
-            }
-            let Some(behavior) = self.behavior(source)? else {
-                continue;
-            };
-            let source_rotates = behavior.id == "enhancement.pulling-strings";
-            let spec = match behavior.id.as_str() {
-                "aftermath.pushing-limits" => behavior.aftermath.as_ref().and_then(|effect| effect.host_boost.as_ref()),
-                "enhancement.pulling-strings" => behavior.enhancement.as_ref().and_then(|effect| effect.host_boost.as_ref()),
-                _ => None,
-            };
-            let Some(spec) = spec else {
+            let behavior = self.behavior(source)?;
+            let behavior = behavior.as_deref();
+            let spec = behavior.and_then(|behavior| {
+                behavior.enhancement.as_ref().and_then(|effect| effect.host_boost.as_ref())
+                    .or_else(|| behavior.aftermath.as_ref().and_then(|effect| effect.host_boost.as_ref()))
+            }).cloned();
+            let host = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
+            let (Some(spec), Some(host)) = (spec, host) else {
                 continue;
             };
-            let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
-                continue;
-            };
-            if !self.in_play(host) || self.def(host)?.primary_type != CardType::Character
+            if !self.effect_source_applies(source, host, Some(actor), &[])?
+                || !self.in_play(source) || source.face_down || self.host_text_blanked(source)?
+                || !self.in_play(host) || self.def(host)?.primary_type != CardType::Character
                 || !self.character_action_authority(actor, host)?
-                || !self.effect_source_applies(source, host, Some(actor), &[])?
                 || self.host_blocks_ability_increases(host)?
             {
                 continue;
             }
+            if let Some(required) = behavior.and_then(|behavior| behavior.enhancement.as_ref()?.discard_unless_host_mark)
+                && self.mark_total(host, required)? < 1.0
+            {
+                continue;
+            }
             let key = format!("activate:host-boost-{}", source.id);
-            if source_rotates {
-                if self.mark_total(host, MarkName::Destiny)? < 1.0
-                    || source.rotated || source.neutralized || source.neutralized_at_turn == Some(self.state.turn)
-                    || self.action_banned(source, &key)? || !self.can_rotate_card_for_cost(source)?
-                    || self.actor_spendable(actor)? < 2.0 + self.host_rotate_influence_cost(source)?
-                {
-                    continue;
-                }
-            } else if host.neutralized || host.neutralized_at_turn == Some(self.state.turn)
-                || self.action_banned(host, &key)?
-                || self.state.host_boost_uses.iter().flatten().any(|entry| {
+            if spec.host_acts == Some(true)
+                && (host.neutralized || host.neutralized_at_turn == Some(self.state.turn) || self.action_banned(host, &key)?)
+            {
+                continue;
+            }
+            let rotate_source = spec.rotate_source == Some(true);
+            if rotate_source
+                && (source.rotated || source.neutralized || source.neutralized_at_turn == Some(self.state.turn)
+                    || self.action_banned(source, &key)?
+                    || !self.can_rotate_card(source, actor, RotationPurpose::Cost)?)
+            {
+                continue;
+            }
+            let rotate_cost = if rotate_source { self.host_rotate_influence_cost(source)? } else { 0.0 };
+            if self.actor_spendable(actor)? < spec.influence_cost.map_or(0.0, |cost| cost.0) + rotate_cost {
+                continue;
+            }
+            if spec.once_per_turn == Some(true)
+                && self.state.host_boost_uses.iter().flatten().any(|entry| {
                     entry.id == source.id && entry.generation == source.entry_generation && entry.turn == self.state.turn
                 })
             {
@@ -401,69 +415,77 @@ impl Engine {
                 }
                 let name = super::sponsor_costs::js_name(&ability)
                     .ok_or(EngineError::Invariant("host boost: an ability name"))?;
-                let option = format!("host-boost:{}:{}:{}:{}:{name}",
+                let id = format!("host-boost:{}:{}:{}:{}:{name}",
                     source.id, source.entry_generation, host.id, host.entry_generation);
-                plans.push((source, host, ability, option, source_rotates));
+                plans.push(HostBoostPlan { id, source, host, spec: spec.clone(), ability });
             }
         }
         Ok(plans)
     }
 
     pub(super) fn host_boost_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
-        for (source, host, ability, option, source_rotates) in self.host_boost_plans(actor)? {
-            let ability = super::sponsor_costs::js_name(&ability)
+        for plan in self.host_boost_plans(actor)? {
+            let spec = &plan.spec;
+            let name = super::sponsor_costs::js_name(&plan.ability)
                 .ok_or(EngineError::Invariant("host boost: an ability name"))?;
-            let cost = if source_rotates { "apply 2 influence, rotate enhancement" } else { "suffer 2 damage at turn end" };
-            let label = format!("{}: +2 {ability} this turn ({}, {cost}).",
-                self.def(host)?.name, self.def(source)?.name);
-            let performer = if source_rotates { source } else { host };
-            self.character_action_offer(collected, performer, json!({"id": option, "label": label}),
+            let mut costs = String::new();
+            if let Some(cost) = spec.influence_cost.filter(|cost| cost.0 != 0.0) {
+                costs.push_str(&format!(", apply {} influence", crate::model::js::number_to_string(cost.0)));
+            }
+            if spec.rotate_source == Some(true) {
+                costs.push_str(", rotate enhancement");
+            }
+            if let Some(damage) = spec.end_damage.filter(|damage| damage.0 != 0.0) {
+                costs.push_str(&format!(", suffer {} damage at turn end", crate::model::js::number_to_string(damage.0)));
+            }
+            let label = format!("{}: +{} {name} this turn ({}{costs}).",
+                self.def(plan.host)?.name, crate::model::js::number_to_string(spec.amount.0), self.def(plan.source)?.name);
+            let performer = if spec.host_acts == Some(true) { plan.host } else { plan.source };
+            self.character_action_offer(collected, performer, json!({"id": plan.id, "label": label}),
                 NativeCharacterActionKind::Effect, None)?;
         }
         Ok(())
     }
 
+    // ts: Engine.resolveActionNative, the host-boost option
     pub(super) fn use_host_boost(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        let Some((source, host, ability, _, source_rotates)) = self.host_boost_plans(actor)?
-            .into_iter().find(|(_, _, _, id, _)| id == option)
-        else {
+        let Some(plan) = self.host_boost_plans(actor)?.into_iter().find(|plan| plan.id == option) else {
             return Err(EngineError::Rejected("That hosted ability is unavailable.".to_owned()));
         };
-        let host_id = host.id.clone();
-        let host_generation = host.entry_generation;
-        let source_id = source.id.clone();
-        let generation = source.entry_generation;
+        let spec = &plan.spec;
+        let (ability, source_id, host_id) = (plan.ability, plan.source.id.clone(), plan.host.id.clone());
+        let (generation, host_generation) = (plan.source.entry_generation, plan.host.entry_generation);
+        let amount = spec.amount.0;
+        let (influence, once, end_damage) = (spec.influence_cost.map_or(0.0, |cost| cost.0),
+            spec.once_per_turn == Some(true), spec.end_damage.map(|damage| damage.0).filter(|damage| *damage != 0.0));
+        let (rotate_source, host_acts) = (spec.rotate_source == Some(true), spec.host_acts == Some(true));
         let turn = self.state.turn;
-        let action_source = if source_rotates {
-            let rotate_cost = self.host_rotate_influence_cost(self.instance(&source_id)?)?;
-            if let Some(error) = self.pay_influence(actor, 2.0)? {
-                return Err(EngineError::Rejected(error));
-            }
-            if rotate_cost > 0.0 && let Some(error) = self.pay_influence(actor, rotate_cost)? {
-                return Err(EngineError::Rejected(error));
-            }
-            self.mark_rotated_for_cost(&source_id)?;
-            &source_id
-        } else {
-            &host_id
-        };
+        if influence != 0.0 && let Some(error) = self.pay_influence(actor, influence)? {
+            return Err(EngineError::Rejected(error));
+        }
+        if rotate_source {
+            self.rotate_card(&source_id, actor, |engine, card| engine.can_rotate_card(card, actor, RotationPurpose::Cost))?;
+        }
+        let action_source = if host_acts { host_id.clone() } else { source_id.clone() };
         let op = literal(json!({
-            "op": "continuousAbility", "ability": ability, "amount": 2,
+            "op": "continuousAbility", "ability": ability, "amount": amount,
             "until": "endOfTurn", "requiresExistingPsi": ability == AbilityName::Psi,
         }))?;
-        let action = self.begin_card_action(action_source, &format!("activate:host-boost-{source_id}"))?;
+        let action = self.begin_card_action(&action_source, &format!("activate:host-boost-{source_id}"))?;
         let previous = self.context.current_source_action_id.replace(action);
-        let applied = self.apply_ops(actor, action_source, &[op], std::slice::from_ref(&host_id));
+        let applied = self.apply_ops(actor, &action_source, &[op], std::slice::from_ref(&host_id));
         self.context.current_source_action_id = previous;
         applied?;
-        if !source_rotates {
+        if once {
             self.state.host_boost_uses.get_or_insert_default().push(crate::model::IdGenerationTurn {
                 id: source_id, generation, turn,
             });
+        }
+        if let Some(damage) = end_damage {
             self.state.delayed_character_damage.get_or_insert_default().push(crate::model::DelayedCharacterDamage {
                 id: host_id.clone(), generation: crate::model::JsNumber(host_generation as f64),
-                turn: crate::model::JsNumber(turn as f64), amount: crate::model::JsNumber(2.0),
-                source_id: host_id,
+                turn: crate::model::JsNumber(turn as f64), amount: crate::model::JsNumber(damage),
+                source_id: action_source,
             });
         }
         self.note_chance(actor, true)?;

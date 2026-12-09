@@ -23,10 +23,6 @@ fn mercenary_trait(name: &str) -> bool {
     name.eq_ignore_ascii_case("Mercenary") || name.eq_ignore_ascii_case("Mercenary.")
 }
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition { unsupported(path) } else { Ok(()) }
-}
-
 /// Whether a model enum serializes to `text`.
 fn named(value: impl serde::Serialize, text: &str) -> bool {
     serde_json::to_value(value).is_ok_and(|value| value == text)
@@ -245,22 +241,49 @@ impl Engine {
     }
 
     // ts: Engine.collectiveHeal
-    /// The healing of ambassadors is guarded.
     pub(crate) fn collective_heal(&mut self) -> EngineResult<()> {
-        for seat in &self.state.factions {
-            let mut others = super::helpers::controlled(&self.state.instances, &seat.seat_id)
-                .filter(|card| {
-                    card.zone == ZoneName::InnerCircle
-                        && seat.ambassador_instance_id.as_deref() != Some(card.id.as_str())
-                })
-                .peekable();
-            guard(
-                others.peek().is_some()
-                    && others.all(|card| seat.heal_rotations.contains(&card.id)),
-                "collectiveHeal: an ambassador to heal",
+        self.collective_organelle_heal()?;
+        let seats: Vec<String> = self.state.factions.iter().map(|seat| seat.seat_id.clone()).collect();
+        for seat_id in seats {
+            let seat = faction(&self.state, &seat_id)?;
+            let all_healed = {
+                let mut others = super::helpers::controlled(&self.state.instances, &seat_id)
+                    .filter(|card| {
+                        card.zone == ZoneName::InnerCircle
+                            && seat.ambassador_instance_id.as_deref() != Some(card.id.as_str())
+                    })
+                    .peekable();
+                others.peek().is_some() && others.all(|card| seat.heal_rotations.contains(&card.id))
+            };
+            if !all_healed {
+                continue;
+            }
+            let Some(ambassador) = self.ambassador_card(seat) else { continue };
+            let id = ambassador.id.clone();
+            let amount = (ambassador.normal_damage as f64 - self.normal_damage_floor(ambassador)?).max(0.0)
+                + ambassador.severe_damage as f64;
+            let cost = self.healing_influence_cost(ambassador, amount)?;
+            if self.payment_spendable(seat)? < cost {
+                continue;
+            }
+            if cost != 0.0 {
+                let actor = self.character_action_seat(self.instance(&id)?)?.to_owned();
+                if let Some(error) = self.pay_influence(&actor, cost)? {
+                    return Err(EngineError::Rejected(error));
+                }
+            }
+            let floor = super::helpers::safe_integer(
+                self.normal_damage_floor(self.instance(&id)?)?, "a normal damage floor",
             )?;
+            let card = self.instance_mut(&id)?;
+            card.normal_damage = floor;
+            card.severe_damage = 0;
+            card.neutralized = false;
+            if card.medical_treatment.is_some() {
+                self.check_neutralization(&id)?;
+            }
         }
-        self.collective_organelle_heal()
+        Ok(())
     }
 
     // ts: Engine.collectiveHeal, the Organelle Transfer grant.
@@ -321,7 +344,7 @@ impl Engine {
                     .state
                     .instances
                     .get(id)
-                    .ok_or(EngineError::Unsupported("highestBid: a missing card"))?;
+                    .ok_or(EngineError::Invariant("highestBid: a bid card missing from instances (TS reads its definition and crashes)"))?;
                 let excluded = self.behavior(card)?.is_some_and(|behavior| {
                     behavior
                         .character
@@ -533,11 +556,10 @@ impl Engine {
             if seats.is_empty() {
                 continue;
             }
-            guard(!self.state.instances.contains_key(&policy.source.id), "applyInterventionPolicies: detached source")?;
             self.record_conflict_entry_policy_effects(&policy.id, |engine| {
                 let op = literal(json!({"op":"adjustUnrest","amount":1,"record":true}))?;
                 for seat in seats {
-                    engine.apply_ops(&policy.actor, &policy.source.id, std::slice::from_ref(&op), &[format!("seat:{seat}")])?;
+                    engine.apply_ops_from_copy(&policy.actor, policy.source.clone(), std::slice::from_ref(&op), format!("seat:{seat}"))?;
                 }
                 Ok(())
             })?;
