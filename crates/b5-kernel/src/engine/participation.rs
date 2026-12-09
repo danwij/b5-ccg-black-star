@@ -517,7 +517,7 @@ impl Engine {
             || conflict.status != ConflictStateStatus::Initiated
             || role == SupportOrOppose::Oppose && conflict.multi_side
             || self.action_banned(card, key)?
-            || !self.can_rotate_to_join(card, conflict, role, rotation_payer)?
+            || !self.can_rotate_to_join(card, Some(conflict), role, rotation_payer)?
             || self.payment_spendable(faction(&self.state, rotation_payer)?)? < self.host_rotate_influence_cost(card)?
         {
             return Ok(false);
@@ -645,7 +645,7 @@ impl Engine {
         }
         if override_ability.is_none() && self.action_banned(card, role_text(role))?
             || !self.participation_text_allows(card, conflict, false)?
-            || override_ability.is_none() && !self.can_rotate_to_join(card, conflict, role, rotation_payer)?
+            || override_ability.is_none() && !self.can_rotate_to_join(card, Some(conflict), role, rotation_payer)?
         {
             return Ok(false);
         }
@@ -932,7 +932,7 @@ impl Engine {
     pub(crate) fn can_rotate_to_join(
         &self,
         card: &CardInstance,
-        conflict: &ConflictState,
+        conflict: Option<&ConflictState>,
         role: SupportOrOppose,
         actor: &str,
     ) -> EngineResult<bool> {
@@ -940,7 +940,7 @@ impl Engine {
             return Ok(false);
         }
         let kind = self.rotation_kind(card, NativeCharacterActionKind::Participate);
-        if !self.messiah_action_allowed(card, kind, Some(&conflict.id))? {
+        if !self.messiah_action_allowed(card, kind, conflict.map(|conflict| conflict.id.as_str()))? {
             return Ok(false);
         }
         // ts: Engine.rotationAllowedForRecipient
@@ -970,7 +970,8 @@ impl Engine {
         let priority = fleet.is_some_and(|f| truthy(f.marked_support_priority));
         if (only || priority) && !self.host_text_blanked(card)? {
             if only
-                && !(role == SupportOrOppose::Support && self.marked_fleet_support(card, conflict)?)
+                && !(role == SupportOrOppose::Support
+                    && conflict.map(|conflict| self.marked_fleet_support(card, conflict)).transpose()? == Some(true))
             {
                 return Ok(false);
             }

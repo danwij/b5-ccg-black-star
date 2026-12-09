@@ -2371,10 +2371,11 @@ impl Engine {
                     | "resolution-character-opposition"
             )
         ) {
-            return Err(EngineError::unsupported_named(
-                "resolveOptionNative: an untranslated flow",
-                flow.unwrap_or("none"),
-            ));
+            // Every flow TypeScript answers is listed above; any other falls through to its last line.
+            return Err(EngineError::Rejected(format!(
+                "Unsupported decision {}.",
+                flow.unwrap_or(pending.kind.as_str())
+            )));
         }
         if flow == Some("hidden-title-guess") {
             return self.finish_hidden_title_guess(actor, pending, option_ids.first().map_or("", String::as_str));
@@ -2924,16 +2925,33 @@ impl Engine {
             return self.finish_free_draw_count(actor, &option);
         }
         if matches!(flow, Some("signed-delta" | "tension-destination")) {
-            if self.signed_tension_pending(pending)? {
+            if pending.resume.get("mode").and_then(Value::as_str) == Some("activate") {
+                let source = pending.resume.get("instanceId").and_then(Value::as_str)
+                    .and_then(|id| self.state.instances.get(id));
+                if flow == Some("signed-delta")
+                    && pending.resume.get("sourceGeneration").is_some_and(|generation| {
+                        source.is_none_or(|card| generation.as_i64() != Some(card.entry_generation))
+                    })
+                {
+                    return Err(EngineError::Rejected("That ability source changed.".to_owned()));
+                }
+                // ts: Engine.finishActivate, its first test
+                let available = match source {
+                    Some(card) => {
+                        self.behavior(card)?.as_deref().and_then(|behavior| super::action_options::activated_of(behavior)).is_some()
+                            && !self.host_text_blanked(card)?
+                    }
+                    None => false,
+                };
+                if !available {
+                    return Err(EngineError::Rejected("That ability is not available.".to_owned()));
+                }
                 return self.answer_signed_tension(actor, &option, pending);
             }
-            if flow == Some("signed-delta") && pending.resume.get("mode").and_then(Value::as_str) == Some("event") {
+            if flow == Some("signed-delta") {
                 return self.answer_event_signed_amount(actor, pending, &option);
             }
-            if flow == Some("tension-destination") {
-                return self.answer_event_tension_destination(actor, pending, &option);
-            }
-            return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", flow.unwrap_or("none")));
+            return self.answer_event_tension_destination(actor, pending, &option);
         }
         if flow == Some("initiate-conflict-extra") {
             let instance = match pending.resume.get("instanceId") {

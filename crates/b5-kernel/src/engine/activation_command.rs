@@ -3768,19 +3768,6 @@ fields
         result
     }
 
-    pub(super) fn signed_tension_pending(&self, pending: &PendingChoice) -> EngineResult<bool> {
-        if !matches!(pending.flow(), Some("signed-delta" | "tension-destination"))
-            || pending.resume.get("mode").and_then(Value::as_str) != Some("activate")
-        {
-            return Ok(false);
-        }
-        let Some(source) = pending.resume.get("instanceId").and_then(Value::as_str)
-            .and_then(|id| self.state.instances.get(id)) else { return Ok(false); };
-        Ok(self.behavior(source)?.as_deref()
-            .and_then(|behavior| super::action_options::activated_of(behavior))
-            .is_some_and(super::activation_options::signed_tension))
-    }
-
     fn prompt_nightwatch_tension_race(&mut self, actor: &str, source: &str) -> EngineResult<()> {
         let generation = self.instance(source)?.entry_generation;
         let options: Vec<_> = self.nightwatch_tension_races(actor)?.iter()

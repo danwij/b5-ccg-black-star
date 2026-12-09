@@ -1363,7 +1363,8 @@ impl<'a> Reader<'a> {
             Identity::Strict => self
                 .effective_catalog_definition(card)?
                 .map(|definition| definition.identity_key.clone())
-                .ok_or(super::error::EngineError::Unsupported(
+                // `effectiveCatalogDefinition(card)!.identityKey`: TypeScript throws a TypeError here.
+                .ok_or(super::error::EngineError::Invariant(
                     "factionEnhancementSeats: a card without a catalog definition",
                 )),
         }

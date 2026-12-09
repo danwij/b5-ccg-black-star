@@ -163,39 +163,36 @@ impl Engine {
                 message: "That decision is no longer current.".to_owned(),
             }));
         }
-        let option_ids: Vec<String> = match args.get("optionIds") {
-            None | Some(Value::Null) => Vec::new(),
-            Some(Value::Array(items)) => items
-                .iter()
-                .map(|item| {
-                    item.as_str()
-                        .map(str::to_owned)
-                        .ok_or(EngineError::Unsupported(
-                            "submitChoice: a non-string option ID",
-                        ))
-                })
-                .collect::<EngineResult<_>>()?,
-            Some(_) => {
-                return Err(EngineError::Unsupported(
-                    "submitChoice: optionIds not a list",
-                ));
-            }
+        // `(args.optionIds as string[] | undefined) ?? []`, unchecked: `None` when some ID is not a
+        // string, which no option ID equals.
+        let (length, option_ids): (usize, Option<Vec<String>>) = match args.get("optionIds") {
+            None | Some(Value::Null) => (0, Some(Vec::new())),
+            Some(Value::Array(items)) => (
+                items.len(),
+                items.iter().map(|item| item.as_str().map(str::to_owned)).collect(),
+            ),
+            // A string has a `.length`, then `.some` throws a TypeError.
+            Some(Value::String(text)) => (text.encode_utf16().count(), None),
+            // No `.length`: both count tests are false and `.some` throws a TypeError.
+            Some(_) => return Err(EngineError::Invariant("submitChoice: optionIds is not a list")),
         };
-        let count = super::helpers::length_i64(option_ids.len(), "submitChoice option count")?;
+        let count = super::helpers::length_i64(length, "submitChoice option count")?;
         if count < pending.min || count > pending.max {
             return Ok(Some(CommandError::illegal(
                 "Choose a legal number of options.",
             )));
         }
-        if option_ids
-            .iter()
-            .any(|id| !pending.options.iter().any(|option| &option.id == id))
-        {
+        if matches!(args.get("optionIds"), Some(Value::String(_))) {
+            return Err(EngineError::Invariant("submitChoice: optionIds is not a list"));
+        }
+        let Some(option_ids) = option_ids.filter(|ids| {
+            ids.iter().all(|id| pending.options.iter().any(|option| &option.id == id))
+        }) else {
             return Ok(Some(CommandError {
                 code: "hidden-reject".to_owned(),
                 message: "That is not a legal choice.".to_owned(),
             }));
-        }
+        };
         let pending = self
             .state
             .pending
@@ -828,12 +825,8 @@ fn semantic_option(
     kind: &str,
     args: &crate::model::JsRecord<Value>,
 ) -> EngineResult<Option<String>> {
-    // A template literal of an argument: only strings are translated.
-    let text = |name: &str| {
-        args.get(name)
-            .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported("semanticOption: a non-string argument"))
-    };
+    // A template literal of an argument is `String(value)`.
+    let text = |name: &str| super::zones::js_string(args.get(name));
     Ok(match kind {
         "pass" => Some("pass".to_owned()),
         "declineConflict" => Some("decline".to_owned()),

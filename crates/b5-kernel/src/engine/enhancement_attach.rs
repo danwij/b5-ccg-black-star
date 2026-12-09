@@ -403,7 +403,8 @@ impl Engine {
         let instance_id = resume
             .get("instanceId")
             .and_then(Value::as_str)
-            .ok_or(EngineError::Unsupported("attach-enhancement: a resume field"))?;
+            // The attach question always writes its own `instanceId`.
+            .ok_or(EngineError::Invariant("attach-enhancement: a resume field"))?;
         let changed = |saved: Option<&Value>, id: &str| {
             saved.and_then(Value::as_i64).is_some_and(|at| {
                 self.state

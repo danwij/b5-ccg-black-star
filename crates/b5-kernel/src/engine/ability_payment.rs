@@ -227,7 +227,8 @@ impl Engine {
         let behavior = self.behavior(card)?.ok_or(EngineError::Invariant("an ability payment: the behavior"))?;
         let activated = super::action_options::activated_of(&behavior)
             .ok_or(EngineError::Invariant("an ability payment: the ability"))?;
-        let spec = ability_payment(activated).ok_or(EngineError::Unsupported("rotateAbilityCost: another ability"))?;
+        // Only Rise of the Republic has `rotateAbilityCost`; `activate` checked its shape before the first question.
+        let spec = ability_payment(activated).ok_or(EngineError::Invariant("rotateAbilityCost: another ability"))?;
         if self.host_text_blanked(card)? {
             return rejected("That ability is not available.");
         }
