@@ -120,7 +120,8 @@ impl Engine {
         let behavior = self.behavior(self.instance(&id)?)?;
         let ability = behavior.as_deref().filter(|behavior| behavior.id == "conflict.watch-your-back")
             .and_then(|behavior| activated_of(behavior)).filter(|ability| super::activation_options::watch_your_back(ability))
-            .ok_or(EngineError::Unsupported("activated-restoration: another ability"))?;
+            // TypeScript reads any restoreCharacter ability here, but only Watch Your Back raises this prompt.
+            .ok_or(EngineError::Invariant("an activated-restoration answer for another ability"))?;
         self.finish_activate_with(actor,&id,Some(&target),ability,None,None,Some(selected))
     }
 
@@ -413,9 +414,7 @@ impl Engine {
             .attack_context
             .as_ref()
             .ok_or(EngineError::Invariant("a pre-attack answer without an attack"))?;
-        if context.force_half_on_target == Some(true) {
-            return Err(EngineError::Unsupported("continuePreAttack: forced half"));
-        }
+        // forceHalfOnTarget is read from the context by resolve_attack_damage.
         let attacker = context
             .actor
             .clone()
@@ -579,9 +578,9 @@ impl Engine {
             return rejected("That ability is not available while its text is blanked.");
         }
         let behavior = self.behavior(card)?;
-        let behavior = behavior.as_deref().ok_or(EngineError::Unsupported(
-            "activate-choice: a source without behavior",
-        ))?;
+        let Some(behavior) = behavior.as_deref() else {
+            return rejected("That ability is not available.");
+        };
         let choices = character_activated_choices(behavior);
         let Some(activated) = choice_for(&choices, option).or_else(|| activated_of(behavior))
         else {
@@ -619,11 +618,11 @@ impl Engine {
             .state
             .instances
             .get(&instance_id)
-            .ok_or(EngineError::Unsupported("activate-target: a missing source"))?;
+            .ok_or_else(|| EngineError::Rejected("That ability is not available.".to_owned()))?;
         let behavior = self.behavior(card)?;
-        let behavior = behavior.as_deref().ok_or(EngineError::Unsupported(
-            "activate-target: a source without behavior",
-        ))?;
+        let Some(behavior) = behavior.as_deref() else {
+            return rejected("That ability is not available.");
+        };
         let choices = character_activated_choices(behavior);
         let selected = choice_id
             .as_deref()
@@ -689,14 +688,16 @@ impl Engine {
         {
             return rejected("That healing entry changed.");
         }
+        if !self.instance(&target)?.neutralized {
+            return rejected("That healing entry changed.");
+        }
         let behavior = self.behavior(self.instance(&source)?)?;
-        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "character.stephen-franklin")
-            .and_then(|behavior| character_activated_choices(behavior).into_iter().find(|ability| {
-                ability.choice_id.as_deref() == pending.resume.get("choiceId").and_then(Value::as_str)
-                    && super::activation_options::stephen_healing(ability)
-            })).cloned()
+        let Some(ability) = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter()
+                .find(|ability| ability.choice_id.as_deref() == pending.resume.get("choiceId").and_then(Value::as_str))
+        }).cloned()
         else {
-            return Err(EngineError::Unsupported("activated-healing-amount: a different source"));
+            return rejected("That healing ability changed.");
         };
         let amount = option.parse::<i64>()
             .map_err(|_| EngineError::Rejected("That healing amount is no longer legal.".to_owned()))?;
@@ -724,10 +725,10 @@ impl Engine {
         {
             return self.finish_activate(actor, &source, None, &ability, Some(amount as f64));
         }
-        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "character.lilian-hobbs")
-            .and_then(|behavior| activated_of(behavior)).filter(|ability| super::activation_options::hobbs_variable_healing(ability)).cloned()
+        // The general TypeScript branch: finishActivate on the source's own activated ability.
+        let Some(ability) = behavior.as_deref().and_then(|behavior| activated_of(behavior)).cloned()
         else {
-            return Err(EngineError::Unsupported("variable-influence: a different activation"));
+            return rejected("That ability is not available.");
         };
         self.finish_activate(actor, &source, Some(&target), &ability, Some(amount as f64))
     }
@@ -744,12 +745,12 @@ impl Engine {
             return rejected("Those service recipients are no longer legal.");
         }
         let behavior = self.behavior(self.instance(&source)?)?;
-        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "group.resupply-network")
-            .and_then(|behavior| character_activated_choices(behavior).into_iter()
-                .find(|ability| super::activation_options::resupply_recovery(ability)))
-            .cloned()
+        let Some(ability) = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter()
+                .find(|ability| ability.choice_id.as_deref().unwrap_or("") == "recover-support")
+        }).cloned()
         else {
-            return Err(EngineError::Unsupported("activated-service-entries: a different service"));
+            return rejected("That service source changed.");
         };
         self.finish_activate(actor, &source, Some(option), &ability, None)
     }
@@ -768,11 +769,12 @@ impl Engine {
             return rejected("That mark payment target changed.");
         }
         let behavior = self.behavior(self.instance(&source)?)?;
-        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "agenda.servants-of-order")
-            .and_then(|behavior| activated_of(behavior))
-            .filter(|ability| super::activation_options::servants_mark_search(ability)).cloned()
+        let Some(ability) = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter()
+                .find(|ability| ability.choice_id.as_deref().unwrap_or("") == pending.resume.get("choiceId").and_then(Value::as_str).unwrap_or(""))
+        }).cloned()
         else {
-            return Err(EngineError::Unsupported("activated-mark-payment: a different source"));
+            return rejected("That mark payment target changed.");
         };
         self.finish_activate(actor, &source, Some(holder), &ability, None)
     }
@@ -982,9 +984,6 @@ impl Engine {
             if conflict.status == ConflictStateStatus::Initiated
                 && !self.brakiri_abilities(definition, conflict)?.is_empty()
             {
-                if conflict.multi_side {
-                    return Err(EngineError::Unsupported("Brakiri Priest: a multilateral side"));
-                }
                 conflicts.push(conflict);
             }
         }
@@ -1055,9 +1054,6 @@ impl Engine {
             let conflict_id = if flow == Some("brakiri-conflict") { option.to_owned() }
                 else { js_string(resume.get("conflictId"))? };
             let conflict = self.conflict(&conflict_id)?;
-            if conflict.multi_side {
-                return Err(EngineError::Unsupported("Brakiri Priest: a multilateral side"));
-            }
             let abilities = self.brakiri_abilities(&definition, conflict)?;
             if abilities.is_empty() {
                 return rejected("That Brakiri Priest choice changed.");
@@ -1081,10 +1077,19 @@ impl Engine {
                     .filter(|ability| abilities.contains(ability))
                     .ok_or_else(|| EngineError::Rejected("That ability could not have been used.".to_owned()))?;
                 if flow == Some("brakiri-role") {
-                    let (role, side) = match option {
-                        "support" => ("support", Some(conflict.initiator_seat.clone())),
-                        "oppose" => ("oppose", None),
-                        _ => return rejected("Choose support or opposition."),
+                    let (role, side) = if conflict.multi_side {
+                        match option.strip_prefix("support:") {
+                            Some(seat) if super::helpers::active_factions(&self.state).any(|entry| entry.seat_id == seat) => {
+                                ("support", Some(seat.to_owned()))
+                            }
+                            _ => return rejected("Choose support or opposition."),
+                        }
+                    } else {
+                        match option {
+                            "support" => ("support", Some(conflict.initiator_seat.clone())),
+                            "oppose" => ("oppose", None),
+                            _ => return rejected("Choose support or opposition."),
+                        }
                     };
                     let amount = definition.printed_abilities.get(ability).unwrap_or(0);
                     self.rotate_for_activation(&source, actor)?;
@@ -1117,7 +1122,7 @@ impl Engine {
                 }
                 next.insert("ability".to_owned(), json!(ability));
                 for (id, label) in self.event_strength_options(actor, conflict, false)? {
-                    options.push(json!({"id":if id.starts_with("support:") { "support" } else { &id },
+                    options.push(json!({"id":if id.starts_with("support:") && !conflict.multi_side { "support" } else { &id },
                         "label":label,"conflictId":conflict_id}));
                 }
                 ("brakiri-role","Choose support or opposition.","a side")
@@ -1148,22 +1153,19 @@ impl Engine {
         let Some(source) = self.state.instances.get(&instance_id) else {
             return rejected(CHANGED);
         };
-        // `role:amount`, or `support:seat:amount`.
-        let (role, rest) = option
-            .split_once(':')
-            .ok_or(EngineError::Unsupported("activated-conflict-strength: a role"))?;
-        let (side, paid) = rest.rsplit_once(':').unwrap_or(("", rest));
+        // `role:amount`, or `support:seat:amount`: shift the role, pop the amount, join the rest.
+        let mut parts: Vec<&str> = option.split(':').collect();
+        let role = parts.remove(0);
+        let paid = parts.pop().map_or(f64::NAN, super::monitored_contracts::string_to_number);
         let choice = StrengthChoice {
-            paid: paid
-                .parse::<f64>()
-                .map_err(|_| EngineError::Unsupported("activated-conflict-strength: an amount"))?,
+            paid,
             role: role.to_owned(),
-            side_seat: (role == "support").then(|| side.to_owned()),
+            side_seat: (role == "support").then(|| parts.join(":")),
         };
         let behavior = self.behavior(source)?;
-        let behavior = behavior.as_deref().ok_or(EngineError::Unsupported(
-            "activated-conflict-strength: a source without behavior",
-        ))?;
+        let Some(behavior) = behavior.as_deref() else {
+            return rejected("That ability is not available.");
+        };
         let wanted = pending.resume.get("choiceId").and_then(Value::as_str);
         let selected = character_activated_choices(behavior)
             .into_iter()
@@ -1238,9 +1240,7 @@ impl Engine {
         };
         let activated = activated.clone();
         // The listed options are the decimal amounts.
-        let amount = option
-            .parse::<f64>()
-            .map_err(|_| EngineError::Unsupported("location-damage-restore: an amount"))?;
+        let amount = super::monitored_contracts::string_to_number(option);
         self.finish_activate(actor, &source_id, None, &activated, Some(amount))
     }
 
@@ -1361,7 +1361,7 @@ impl Engine {
             .resume
             .get("drawn")
             .and_then(Value::as_array)
-            .ok_or(EngineError::Unsupported("location-draw-keep: no drawn list"))?
+            .ok_or(EngineError::Invariant("a location-draw-keep answer without a drawn list (TypeScript: resume.drawn is read as an array)"))?
             .iter()
             .map(|entry| {
                 Ok(DrawnRef {
