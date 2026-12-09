@@ -5223,7 +5223,7 @@ impl Engine {
             }
             "filteredDeckSearch" => self.open_filtered_search(actor, source_id, op),
             "recoverSelectedCards" => {
-                let entries: Vec<crate::model::IdGeneration> = serde_json::from_value(
+                let entries: Vec<IdGeneration> = serde_json::from_value(
                     op.get("entries").cloned().unwrap_or_else(|| Value::Array(Vec::new())),
                 ).map_err(|_| EngineError::Invariant("recoverSelectedCards: entries"))?;
                 // ts: deck entries still in the actor's deck at their saved generation; else queue the discard picks
