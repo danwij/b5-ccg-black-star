@@ -186,9 +186,11 @@ pub(crate) fn inactive_character_body(card: &CardInstance) -> bool {
 
 // ts: hiveDormantAttachment (stats.ts)
 pub(crate) fn hive_dormant_attachment(state: &MatchState, card: &CardInstance) -> bool {
-    let Some(host) = state
-        .instances
-        .get(card.attached_to.as_deref().unwrap_or(""))
+    // An unattached card has no host to look up (no instance has an empty id).
+    let Some(host) = card
+        .attached_to
+        .as_deref()
+        .and_then(|host| state.instances.get(host))
     else {
         return false;
     };
