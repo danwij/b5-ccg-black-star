@@ -2483,7 +2483,7 @@ impl Engine {
                 continue;
             }
             if op.op() == "playerVoteTakeOutsideIntoHand" {
-                self.open_secrets_of_success_vote(actor, source_id, targets)?;
+                self.open_secrets_of_success_vote(actor, targets)?;
                 return self.record_babylon_milestone();
             }
             if let EffectOp::Object94(inspection) = op

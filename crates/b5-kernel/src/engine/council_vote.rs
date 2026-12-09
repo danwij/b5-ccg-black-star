@@ -59,10 +59,7 @@ impl Engine {
         {
             return Ok(None);
         }
-        if card.controller_seat != actor {
-            return Err(EngineError::Unsupported("payoffAmbassador: foreign rotation"));
-        }
-        if !self.can_rotate_card_for_cost(card)?
+        if !self.can_rotate_card(card, actor, super::sponsor_sources::RotationPurpose::Cost)?
             || self.payment_spendable(seat)? < self.host_rotate_influence_cost(card)?
         {
             return Ok(None);
@@ -646,17 +643,8 @@ impl Engine {
     pub(super) fn open_secrets_of_success_vote(
         &mut self,
         actor: &str,
-        source: &str,
         targets: &[String],
     ) -> EngineResult<()> {
-        self.native_player_vote_guard()?;
-        if self.state.player_vote_effect.is_some() || self.state.vote_round.is_some()
-            || !self.behavior(self.instance(source)?)?.is_some_and(|behavior| {
-                behavior.id == "event.secrets-of-success"
-            })
-        {
-            return Err(EngineError::Unsupported("playerVoteTakeOutsideIntoHand: another effect or active vote"));
-        }
         let target = targets.first().and_then(|id| self.state.instances.get(id))
             .filter(|card| card.zone == ZoneName::Outside && card.owner_seat == actor)
             .ok_or_else(|| EngineError::Rejected("Choose an outside-game card to show.".to_owned()))?;
@@ -694,10 +682,6 @@ impl Engine {
 
     // TS openPlayerVote and its ordinary unit-weight ballot.
     pub(crate) fn open_native_player_vote(&mut self, actor: &str) -> EngineResult<()> {
-        self.native_player_vote_guard()?;
-        if self.state.vote_round.is_some() {
-            return Err(EngineError::Unsupported("openPlayerVote: a current vote"));
-        }
         let mut order: Vec<_> = active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect();
         if let Some(position) = order.iter().position(|seat| seat == actor) {
             let chair = order.remove(position);
@@ -749,17 +733,6 @@ impl Engine {
         Ok(1)
     }
 
-    fn native_player_vote_guard(&self) -> EngineResult<()> {
-        self.seat_vote_guard(VoteRoundKind::Player)
-    }
-
-    fn seat_vote_guard(&self, kind: VoteRoundKind) -> EngineResult<()> {
-        if kind == VoteRoundKind::Player && self.state.council_vote_effect.is_some() {
-            return Err(EngineError::Unsupported("player vote: a distinct settlement effect"));
-        }
-        Ok(())
-    }
-
     fn ask_native_seat_ballot(
         &mut self,
         kind: VoteRoundKind,
@@ -802,8 +775,8 @@ impl Engine {
         let round = self.state.vote_round.as_mut()
             .ok_or(EngineError::Invariant("Player ballot: missing round"))?;
         round.phase = VoteRoundPhase::Ballot;
-        let effect = self.state.council_vote_effect.as_ref().filter(|_| isa);
-        if let Some(effect) = effect && !ordered && index + 1 < order.len() {
+        let effect = self.state.council_vote_effect.as_ref();
+        if let Some(effect) = effect.filter(|_| isa) && !ordered && index + 1 < order.len() {
             let options: Vec<_> = order.iter().skip(index).map(|id| json!({"id": id, "label": self.name(id)})).collect();
             let choice = self.choice(json!({
                 "questionSourceId": effect.source_id, "chooserSeat": effect.chair, "kind": "list",
@@ -855,7 +828,6 @@ impl Engine {
             .ok_or(EngineError::Invariant("Player ballot: missing voter"))?;
         let kind = round.kind;
         let isa = kind == VoteRoundKind::Isa;
-        self.seat_vote_guard(kind)?;
         let chooser = if isa { self.isa_ballot_chooser(seat)? } else { seat.clone() };
         if kind == VoteRoundKind::Council || round.phase != VoteRoundPhase::Ballot
             || round.id != ballot.vote_round_id || ballot.player_vote == isa || ballot.isa != isa || ballot.league
@@ -1539,10 +1511,8 @@ impl Engine {
         league: bool,
         player: bool,
     ) -> EngineResult<()> {
-        if (player && self.state.council_vote_effect.is_some()) || self.state.player_vote_effect.is_some()
-            || (isa && league) || (player && (isa || league))
-        {
-            return Err(EngineError::Unsupported("finishVoteTally: a distinct ballot settlement"));
+        if (isa && league) || (player && (isa || league)) {
+            return Err(EngineError::Unsupported("finishVoteTally: ballot flags that no vote sets together"));
         }
         if isa || player {
             let kind = if isa { VoteRoundKind::Isa } else { VoteRoundKind::Player };
@@ -1566,10 +1536,22 @@ impl Engine {
         let kind = if player { VoteRoundKind::Player }
             else if isa { VoteRoundKind::Isa }
             else { VoteRoundKind::Council };
-        self.seat_vote_guard(kind)?;
+        if self.state.vote_round.is_none() {
+            // `this.state.voteRound ??= {...}`
+            let id = format!("vote-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let name = match kind {
+                VoteRoundKind::Player => "player",
+                VoteRoundKind::Isa => "isa",
+                VoteRoundKind::Council => "council",
+            };
+            self.state.vote_round = Some(literal(json!({
+                "id": id, "kind": name, "phase": "before", "yesAmbassadors": [],
+            }))?);
+        }
         let round = self.state.vote_round.as_ref()
-            .filter(|round| round.kind == kind && round.phase != VoteRoundPhase::Passed)
-            .ok_or(EngineError::Unsupported("askVote: a distinct ballot round"))?;
+            .filter(|round| round.kind == kind)
+            .ok_or(EngineError::Unsupported("askVote: a ballot flag that differs from the round's kind"))?;
         let id = round.id.clone();
         if kind == VoteRoundKind::Council {
             return self.ask_ordinary_council_ballot(&id, order, index, votes, league, responded, ordered);
@@ -1800,9 +1782,6 @@ impl Engine {
         }
         let saved: Order = literal(json!(&pending.resume))?;
         let kind = if saved.isa { VoteRoundKind::Isa } else { VoteRoundKind::Council };
-        if saved.isa {
-            self.seat_vote_guard(kind)?;
-        }
         let round_id = self.state.vote_round.as_ref()
             .filter(|round| round.kind == kind && round.phase == VoteRoundPhase::Ballot)
             .ok_or(NO_ROUND)?.id.clone();

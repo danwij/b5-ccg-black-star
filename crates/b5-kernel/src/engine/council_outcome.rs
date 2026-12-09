@@ -86,23 +86,25 @@ impl Engine {
         self.council_ops(seat, effect, &[literal(op)?], targets)
     }
 
-    /// `apply_ops` reads its source from the game, so a vote that outlived its source stops here.
+    /// `instances[sourceId] ?? sourceSnapshot`: a vote that outlived its source acts through the saved
+    /// copy, held in the table only while the ops apply.
     fn council_ops(&mut self, seat: &str, effect: &CouncilVoteEffect, ops: &[EffectOp], targets: &[String]) -> EngineResult<()> {
-        if !self.state.instances.contains_key(&effect.source_id) {
-            return Err(EngineError::Unsupported("resolveCouncilVote: an operation of a source that left the game"));
+        if self.state.instances.contains_key(&effect.source_id) {
+            return self.apply_ops(seat, &effect.source_id, ops, targets);
         }
-        self.apply_ops(seat, &effect.source_id, ops, targets)
+        let saved = effect.source_snapshot.clone()
+            .ok_or(EngineError::Invariant("The accepted vote source is missing."))?;
+        self.state.instances.insert(effect.source_id.clone(), saved)?;
+        let result = self.apply_ops(seat, &effect.source_id, ops, targets);
+        self.state.instances.remove(&effect.source_id);
+        result
     }
 
     /// The source is still the card that called the vote, and still in play.
     fn council_source_live(&self, effect: &CouncilVoteEffect) -> EngineResult<bool> {
         let Some(source) = self.state.instances.get(&effect.source_id) else {
-            // TypeScript reads and marks the saved copy; only one saved in play could matter.
-            return if effect.source_snapshot.as_ref().is_some_and(|saved| self.in_play(saved)) {
-                Err(EngineError::Unsupported("resolveCouncilVote: an in-play source that left the game"))
-            } else {
-                Ok(false)
-            };
+            // TypeScript reads and marks the saved copy (its generation always matches itself).
+            return Ok(effect.source_snapshot.as_ref().is_some_and(|saved| self.in_play(saved)));
         };
         Ok(self.in_play(source)
             && effect.source_snapshot.as_ref().is_some_and(|saved| saved.entry_generation == source.entry_generation))
@@ -110,7 +112,15 @@ impl Engine {
 
     fn mark_council_source(&mut self, effect: &CouncilVoteEffect, counter: &str) -> EngineResult<()> {
         if self.council_source_live(effect)? {
-            self.instance_mut(&effect.source_id)?.effect_counters.get_or_insert_default().insert(counter.to_owned(), 1)?;
+            let card = match self.state.instances.get_mut(&effect.source_id) {
+                Some(card) => card,
+                // The saved copy is marked in the vote effect itself.
+                None => match self.state.council_vote_effect.as_mut().and_then(|saved| saved.source_snapshot.as_mut()) {
+                    Some(saved) => saved,
+                    None => return Ok(()),
+                },
+            };
+            card.effect_counters.get_or_insert_default().insert(counter.to_owned(), 1)?;
         }
         Ok(())
     }

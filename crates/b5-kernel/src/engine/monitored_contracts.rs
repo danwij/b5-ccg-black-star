@@ -1535,11 +1535,8 @@ fn clause_errors(
                         None => None,
                         Some(Value::Null) => Some(0.0),
                         Some(Value::Bool(flag)) => Some(f64::from(u8::from(*flag))),
-                        Some(_) => {
-                            return Err(EngineError::Unsupported(
-                                "validateMonitoredTerms: a final turn that is a string, list or object",
-                            ));
-                        }
+                        // A string, list or object converts through its string form.
+                        Some(other) => Some(string_to_number(&js_string(Some(other))?)),
                     };
                     if turn.is_some_and(|turn| first + periods - 1.0 > turn) {
                         errors.push(format!("{path}: recurrence extends past its declared final turn."));
@@ -2089,4 +2086,33 @@ pub(crate) fn commit_entry(clause: &MonitoredClause) -> Option<&MonitoredEntryRe
         | MonitoredClause::Support(_)
         | MonitoredClause::Vote(_) => None,
     }
+}
+
+/// `Number(text)`: trimmed, empty is 0, `0x`/`0o`/`0b` integers, `Infinity`, else a decimal or NaN.
+fn string_to_number(text: &str) -> f64 {
+    let trimmed = text.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+    if trimmed.is_empty() {
+        return 0.0;
+    }
+    let radix = match trimmed.get(..2) {
+        Some("0x" | "0X") => Some(16),
+        Some("0o" | "0O") => Some(8),
+        Some("0b" | "0B") => Some(2),
+        _ => None,
+    };
+    if let Some(radix) = radix {
+        let digits = trimmed.get(2..).unwrap_or_default();
+        return u128::from_str_radix(digits, radix).map_or(f64::NAN, |value| value as f64);
+    }
+    let (sign, rest) = match trimmed.strip_prefix('-') {
+        Some(rest) => (-1.0, rest),
+        None => (1.0, trimmed.strip_prefix('+').unwrap_or(trimmed)),
+    };
+    if rest == "Infinity" {
+        return sign * f64::INFINITY;
+    }
+    if !rest.chars().all(|c| c.is_ascii_digit() || matches!(c, '.' | 'e' | 'E' | '+' | '-')) {
+        return f64::NAN;
+    }
+    rest.parse::<f64>().map_or(f64::NAN, |value| sign * value)
 }
