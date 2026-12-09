@@ -11,6 +11,10 @@
 //! `B5_CASES_OUT` sets the directory for the progress file and report, defaulting to `generated/`.
 #![forbid(unsafe_code)]
 
+// Owner-approved allocator trial (2026-12-09); the Node add-on keeps the default allocator.
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent};
 use b5_kernel::engine::content::Content;
 use b5_kernel::engine::error::EngineError;

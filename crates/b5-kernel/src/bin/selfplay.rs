@@ -11,6 +11,10 @@
 #![forbid(unsafe_code)]
 #![expect(clippy::print_stderr, reason = "a command-line tool reports on standard error")]
 
+// Owner-approved allocator trial (2026-12-09); the Node add-on keeps the default allocator.
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 use b5_kernel::agent::{AgentInput, DecisionAgent, heuristic::HeuristicAgent};
 use b5_kernel::engine::{
     Engine, content::Content, error::EngineError, planner::PlanRequest, planner_agent::TurnPlanningAgent,
