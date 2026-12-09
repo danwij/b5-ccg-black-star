@@ -5222,6 +5222,21 @@ impl Engine {
                 Ok(())
             }
             "filteredDeckSearch" => self.open_filtered_search(actor, source_id, op),
+            "recoverSelectedCards" => {
+                let entries: Vec<IdGeneration> = serde_json::from_value(
+                    op.get("entries").cloned().unwrap_or_else(|| Value::Array(Vec::new())),
+                ).map_err(|_| EngineError::Invariant("recoverSelectedCards: entries"))?;
+                // ts: deck entries still in the actor's deck at their saved generation; else queue the discard picks
+                if op.get("from").and_then(Value::as_str) == Some("deck") {
+                    self.finish_recovery_deck_search(actor, &entries)
+                } else {
+                    self.state.aftermath_recovery_queue = Some(crate::model::AftermathRecoveryQueue {
+                        actor: actor.to_owned(), source_id: source_id.to_owned(),
+                        play_id: self.context.aftermath_play_context_id.clone(), entries,
+                    });
+                    Ok(())
+                }
+            }
             "forceApplyInfluence" => {
                 let recipient = self.target_seat(&borrowed(targets), actor);
                 let event_payment = self.context.event_payment_source.take();
