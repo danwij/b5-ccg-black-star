@@ -12,14 +12,6 @@ use crate::model::{
     AbilityName, AftermathBehavior, CardInstance, CardType, CommitmentRole, ConflictState, MarkName, ZoneName,
 };
 
-fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
-    if condition {
-        Err(EngineError::Unsupported(path))
-    } else {
-        Ok(())
-    }
-}
-
 fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
 }
@@ -1690,21 +1682,10 @@ impl Engine {
         Ok(found)
     }
 
-    /// The `asAbility` of a commitment, unless a resolution policy makes it Psi.
-    fn used_ability(
-        &self,
-        commitment: &crate::model::Commitment,
-    ) -> EngineResult<AbilityName> {
-        // ts: Engine.resolutionPsiApplies; a recorded policy is not translated.
-        guard(
-            self.state
-                .participation_policies
-                .iter()
-                .flatten()
-                .any(|policy| text(&policy.kind).is_ok_and(|kind| kind == "resolution-psi")),
-            "resolutionPsiApplies",
-        )?;
-        Ok(commitment.as_ability)
+    // ts: Engine.resolutionPsiApplies ? "psi" : commitment.asAbility
+    /// The `asAbility` of a commitment, unless a resolution Psi effect applies.
+    fn used_ability(&self, commitment: &crate::model::Commitment, conflict: &ConflictState) -> AbilityName {
+        if self.resolution_psi_applies(commitment, conflict) { AbilityName::Psi } else { commitment.as_ability }
     }
 
     // ts: Engine.participatedUsingPsi
@@ -1778,10 +1759,10 @@ impl Engine {
     }
 
     // ts: Engine.usedHighestAbility
-    fn used_highest_ability(&self, card: &CardInstance, commitment: &crate::model::Commitment) -> EngineResult<bool> {
+    fn used_highest_ability(&self, card: &CardInstance, commitment: &crate::model::Commitment, conflict: &ConflictState) -> EngineResult<bool> {
         let definition = self.def(card)?;
         let reader = self.reader();
-        let value = reader.current_ability(card, &definition, self.used_ability(commitment)?)?;
+        let value = reader.current_ability(card, &definition, self.used_ability(commitment, conflict))?;
         let mut highest = f64::NEG_INFINITY;
         for ability in ABILITIES {
             highest = highest.max(reader.current_ability(card, &definition, ability)?);
@@ -1983,7 +1964,7 @@ impl Engine {
         if truthy(effect.require_target_printed_psi) && psi <= 0 {
             return Ok(false);
         }
-        if truthy(effect.require_ability_used_not_highest) && self.used_highest_ability(card, commitment)? {
+        if truthy(effect.require_ability_used_not_highest) && self.used_highest_ability(card, commitment, conflict)? {
             return Ok(false);
         }
         if truthy(effect.unauthorized_scan)
@@ -1992,7 +1973,7 @@ impl Engine {
             return Ok(false);
         }
         if let Some(wanted) = effect.require_ability_used
-            && self.used_ability(commitment)? != wanted
+            && self.used_ability(commitment, conflict) != wanted
         {
             return Ok(false);
         }
