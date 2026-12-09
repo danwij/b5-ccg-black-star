@@ -46,7 +46,8 @@ impl Engine {
                 let borrowed: Vec<&str> = targets.iter().map(String::as_str).collect();
                 (ConditionRulesKind::NightwatchPurge, self.target_seat(&borrowed, actor))
             }
-            _ => return Err(EngineError::Unsupported("applyConditionEffect: another kind")),
+            // ts: the conditionEffect kinds are allegiance, schism (applied before this call), sanctity and nightwatch-purge.
+            _ => return Err(EngineError::Invariant("applyConditionEffect: a kind outside the conditionEffect enum")),
         };
         let id = format!("condition-{}", self.state.next_serial);
         self.state.next_serial += 1;
