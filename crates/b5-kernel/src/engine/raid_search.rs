@@ -31,14 +31,11 @@ impl Engine {
 
     // ts: Engine.positiveAbilityEvent
     pub(super) fn positive_ability_event(&self, definition: &crate::model::CardDefinition) -> EngineResult<bool> {
-        use crate::card_rules::CardRulePack;
-        use std::sync::OnceLock;
-        static RULE_PACK: OnceLock<Result<CardRulePack, String>> = OnceLock::new();
         if definition.primary_type != CardType::Event {
             return Ok(false);
         }
-        let pack = RULE_PACK.get_or_init(|| CardRulePack::builtin().map_err(|error| error.to_string()))
-            .as_ref().map_err(|error| EngineError::Unrepresentable(error.clone()))?;
+        let pack = crate::card_rules::CardRulePack::shared()
+            .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
         let text = definition.effective_text_by_ruleset.get(&self.state.manifest.ruleset_id)
             .unwrap_or(&definition.printed_text);
         let normalized = text.split(super::traits::js_whitespace)

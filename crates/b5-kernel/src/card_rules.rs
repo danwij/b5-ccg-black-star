@@ -46,6 +46,12 @@ impl CardRulePack {
         ))
     }
 
+    /// The built-in pack, parsed once per process: every reader shares this copy.
+    pub fn shared() -> Result<&'static Self, &'static InvalidCardRules> {
+        static PACK: std::sync::OnceLock<Result<CardRulePack, InvalidCardRules>> = std::sync::OnceLock::new();
+        PACK.get_or_init(Self::builtin).as_ref()
+    }
+
     pub fn from_json(json: &str) -> Result<Self, InvalidCardRules> {
         let data: WirePack =
             serde_json::from_str(json).map_err(|error| InvalidCardRules(error.to_string()))?;

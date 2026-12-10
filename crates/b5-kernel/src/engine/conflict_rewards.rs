@@ -8000,11 +8000,8 @@ impl Engine {
         Ok(match filter {
             // ts: directMilitaryLeadershipEvent (card-behaviors ability-search)
             "military-leadership-event" => {
-                use crate::card_rules::CardRulePack;
-                use std::sync::OnceLock;
-                static RULE_PACK: OnceLock<Result<CardRulePack, String>> = OnceLock::new();
-                let pack = RULE_PACK.get_or_init(|| CardRulePack::builtin().map_err(|error| error.to_string()))
-                    .as_ref().map_err(|error| EngineError::Unrepresentable(error.clone()))?;
+                let pack = crate::card_rules::CardRulePack::shared()
+                    .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
                 let normalized = text.unwrap_or(&definition.printed_text).split(super::traits::js_whitespace)
                     .filter(|chunk| !chunk.is_empty()).collect::<Vec<_>>().join(" ");
                 primary(CardType::Event) && pack.search_lists().direct_military_leadership.contains(&normalized)

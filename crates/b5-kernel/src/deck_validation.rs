@@ -1,15 +1,10 @@
-use crate::card_rules::{CardRulePack, InvalidCardRules};
+use crate::card_rules::CardRulePack;
 use crate::{KernelError, MAX_SAFE_INTEGER, field};
 use serde_json::{Map, Value};
-use std::{collections::HashMap, sync::OnceLock};
-
-static RULES: OnceLock<Result<CardRulePack, InvalidCardRules>> = OnceLock::new();
+use std::collections::HashMap;
 
 pub(crate) fn builtin_rules() -> Result<&'static CardRulePack, KernelError> {
-    RULES
-        .get_or_init(CardRulePack::builtin)
-        .as_ref()
-        .map_err(|_| KernelError::InvalidSnapshot("card rules pack"))
+    CardRulePack::shared().map_err(|_| KernelError::InvalidSnapshot("card rules pack"))
 }
 
 pub(crate) struct DeckEntry<'a> {
