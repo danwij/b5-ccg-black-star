@@ -376,8 +376,11 @@ fn run() -> Result<(), Box<dyn Error>> {
             other => return Err(format!("unknown flag {other}").into()),
         }
     }
-    let catalog: Map<String, Value> = serde_json::from_slice(&fs::read(Path::new(dir).join("catalog.json"))?)?;
-    let content = Arc::new(Content::from_catalog(&catalog)?);
+    // The raw catalog is only read to build the typed one: drop it, not keep it for the whole run.
+    let content = {
+        let catalog: Map<String, Value> = serde_json::from_slice(&fs::read(Path::new(dir).join("catalog.json"))?)?;
+        Arc::new(Content::from_catalog(&catalog)?)
+    };
     let mut files: Vec<_> = fs::read_dir(Path::new(dir).join("setups"))?.collect::<Result<_, _>>()?;
     files.sort_by_key(fs::DirEntry::file_name);
     let mut out = fs::File::create(out)?;
