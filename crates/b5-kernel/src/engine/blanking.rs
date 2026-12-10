@@ -15,7 +15,7 @@ use super::{
     helpers::action_active,
 };
 use crate::model::{
-    ActionGrantKind, AgendaBehavior, BehaviorFinalPaymentKind, EnhancementBehavior, CardDefinition, CardInstance,
+    AbilityName, ActionGrantKind, AgendaBehavior, BehaviorFinalPaymentKind, EnhancementBehavior, CardDefinition, CardInstance,
     CardInstanceCopiedCardScope, CardType, ConflictStateStatus,
     EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, MarkName, MatchState,
     NextCardCostOrRestoreTextOrInterceptInfluence, ZoneName, js,
@@ -28,6 +28,9 @@ use std::{borrow::Cow, cell::RefCell, collections::HashMap, rc::Rc};
 /// recursion guard are kept. An engine copy starts with none.
 #[derive(Debug, Default)]
 pub(crate) struct ReadCache(RefCell<Option<Reads>>);
+
+/// An `abilityModifierSources` read: the ability (or none) and the provider kind.
+pub(crate) type ModifierKey = (Option<AbilityName>, super::abilities::SourceKind);
 
 #[derive(Debug, Default)]
 struct Reads {
@@ -44,6 +47,8 @@ struct Reads {
     behaviors: HashMap<usize, Option<BehaviorCow>>,
     /// By card identity, for the state's own cards: the final-payment kind of its behavior.
     payment_kinds: HashMap<usize, Option<BehaviorFinalPaymentKind>>,
+    /// By ability and provider kind: the positions in `instances` of `abilityModifierSources`.
+    modifier_sources: HashMap<ModifierKey, Vec<usize>>,
     #[cfg(feature = "repeat-probe")]
     scope: u64,
 }
@@ -96,6 +101,17 @@ impl ReadCache {
             reads.payment_kinds.insert(key, kind);
         }
         Ok(kind)
+    }
+
+    /// The kept positions of an `abilityModifierSources` read in the open scope.
+    pub(crate) fn modifier_sources(&self, key: ModifierKey) -> Option<Vec<usize>> {
+        self.0.borrow().as_ref()?.modifier_sources.get(&key).cloned()
+    }
+
+    pub(crate) fn keep_modifier_sources(&self, key: ModifierKey, positions: Vec<usize>) {
+        if let Some(reads) = self.0.borrow_mut().as_mut() {
+            reads.modifier_sources.insert(key, positions);
+        }
     }
 
     /// The open scope's identity, or 0.
@@ -528,7 +544,7 @@ impl<'a> Reader<'a> {
     }
 
     /// The scope's cache, when this read may use it: the result then depends on the state alone.
-    fn cacheable(&self) -> Option<&'a ReadCache> {
+    pub(super) fn cacheable(&self) -> Option<&'a ReadCache> {
         self.cache.filter(|_| {
             self.recipient.is_none()
                 && self.guards.resolving_copies.borrow().is_empty()

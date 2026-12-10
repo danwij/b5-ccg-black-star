@@ -222,8 +222,8 @@ fn grants_ambassador_destiny(ops: &[Value]) -> bool {
 }
 
 /// Which providers `abilityModifierSources` indexes.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum SourceKind {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum SourceKind {
     Ready,
     Inner,
     Shared,
@@ -251,7 +251,7 @@ impl<'a> Reader<'a> {
         self.faction_enhancement_seats_with(source, Some(&text_active), identity, None)
     }
 
-    /// A text-active check without the effect recipient (`withEffectRecipient(state, undefined, …)`).
+    /// A text-active check without the effect recipient (`withEffectRecipient(state, undefined, â€¦)`).
     fn unblanked_effect_applies(
         &self,
         source: &'a CardInstance,
@@ -287,7 +287,7 @@ impl<'a> Reader<'a> {
         Ok(false)
     }
 
-    /// `[...(state.sourceActions ?? [])].reverse().find(leading this fleet entry …)`.
+    /// `[...(state.sourceActions ?? [])].reverse().find(leading this fleet entry â€¦)`.
     fn last_lead_action(
         &self,
         leader: &CardInstance,
@@ -599,8 +599,36 @@ impl<'a> Reader<'a> {
     }
 
     // ts: abilityModifierSources (stats.ts)
-    /// Possible providers only; resolution still checks every live restriction.
+    /// Possible providers only; resolution still checks every live restriction. The scan reads
+    /// the state and the catalog alone, so it is kept for the read scope by ability and kind.
     fn ability_modifier_sources(
+        &self,
+        ability: StatAbility,
+        kind: SourceKind,
+    ) -> EngineResult<Vec<&'a CardInstance>> {
+        let Some(cache) = self.cacheable() else {
+            return self.uncached_ability_modifier_sources(ability, kind);
+        };
+        let instances = &self.state.instances;
+        let key = (ability.0, kind);
+        if let Some(kept) = cache.modifier_sources(key) {
+            return Ok(kept
+                .into_iter()
+                .filter_map(|position| instances.get_index(position).map(|(_, card)| card))
+                .collect());
+        }
+        let sources = self.uncached_ability_modifier_sources(ability, kind)?;
+        let positions = sources
+            .iter()
+            .map(|card| js::position_of(instances, card))
+            .collect::<Option<Vec<_>>>();
+        if let Some(positions) = positions {
+            cache.keep_modifier_sources(key, positions);
+        }
+        Ok(sources)
+    }
+
+    fn uncached_ability_modifier_sources(
         &self,
         ability: StatAbility,
         kind: SourceKind,
@@ -1403,7 +1431,7 @@ impl<'a> Reader<'a> {
         Ok(false)
     }
 
-    /// An ability survey of `card` (`keys.map(key => ({ key, value: preDamageAbility(…, check) }))`).
+    /// An ability survey of `card` (`keys.map(key => ({ key, value: preDamageAbility(â€¦, check) }))`).
     fn survey(
         &self,
         card: &'a CardInstance,
