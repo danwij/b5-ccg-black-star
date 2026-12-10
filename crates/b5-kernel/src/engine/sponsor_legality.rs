@@ -19,7 +19,6 @@ use crate::model::{
     EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, FactionState, MarkName, OngoingCardPolicy,
     ResponseCardPolicy, SponsorOrPromote, TurnRuleKind, ZoneName, js,
 };
-use std::borrow::Cow;
 
 /// One entry of `Engine.alternatePricingPlans`; the card is its instance ID.
 #[derive(Debug, Clone, serde::Serialize)]
@@ -1999,7 +1998,7 @@ impl Engine {
         {
             return Ok(false);
         }
-        let definition: Cow<'_, CardDefinition> = self.def(card)?;
+        let definition = self.def(card)?;
         if state.sponsorship_identity_bans.iter().flatten().any(|ban| {
             ban.seat_id == seat.seat_id
                 && ban.identity_key == definition.identity_key

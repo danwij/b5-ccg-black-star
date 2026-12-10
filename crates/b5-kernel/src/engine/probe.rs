@@ -1030,7 +1030,7 @@ impl<'a> Arguments<'a> {
         if self.values.get(index).is_some_and(Value::is_object) {
             return self.parsed(index).map(Cow::Owned);
         }
-        Ok(self.engine.def(self.card(index)?)?)
+        Ok(self.engine.def(self.card(index)?)?.into_cow())
     }
 
     fn card(&self, index: usize) -> Result<&'a CardInstance, ProbeError> {
@@ -2911,7 +2911,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let definition = if args.get(1).is_some_and(Value::is_object) {
                 Cow::Owned(arguments.parsed::<CardDefinition>(1)?)
             } else {
-                engine.def(arguments.card(1)?)?
+                engine.def(arguments.card(1)?)?.into_cow()
             };
             let seat = arguments.seat_value(0)?;
             let promotion = match args.get(2) {
@@ -2956,7 +2956,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let definition = if args.get(1).is_some_and(Value::is_object) {
                 Cow::Owned(arguments.parsed::<CardDefinition>(1)?)
             } else {
-                engine.def(arguments.card(1)?)?
+                engine.def(arguments.card(1)?)?.into_cow()
             };
             let host = arguments.optional_text(2)?;
             let sponsor = arguments.optional_text(3)?;
@@ -2984,7 +2984,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let definition = if args.get(1).is_some_and(Value::is_object) {
                 Cow::Owned(arguments.parsed::<CardDefinition>(1)?)
             } else {
-                engine.def(arguments.card(1)?)?
+                engine.def(arguments.card(1)?)?.into_cow()
             };
             let additional_discount = args
                 .get(4)
@@ -3022,7 +3022,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let definition = if args.get(1).is_some_and(Value::is_object) {
                 Cow::Owned(arguments.parsed::<CardDefinition>(1)?)
             } else {
-                engine.def(arguments.card(1)?)?
+                engine.def(arguments.card(1)?)?.into_cow()
             };
             json(engine.sponsorship_race(arguments.seat_value(0)?.as_ref(), &definition)?)
         }
@@ -5177,7 +5177,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let definition = if args.first().is_some_and(Value::is_object) {
                 Cow::Owned(arguments.parsed::<CardDefinition>(0)?)
             } else {
-                engine.def(arguments.card(0)?)?
+                engine.def(arguments.card(0)?)?.into_cow()
             };
             json(engine.identity_allows(&definition, seat)?)
         }
@@ -5854,7 +5854,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let definition = if args.first().is_some_and(Value::is_object) {
                 Cow::Owned(arguments.parsed::<CardDefinition>(0)?)
             } else {
-                engine.def(arguments.card(0)?)?
+                engine.def(arguments.card(0)?)?.into_cow()
             };
             json(engine.play_definition_allowed(&definition, seat.as_deref())?)
         }

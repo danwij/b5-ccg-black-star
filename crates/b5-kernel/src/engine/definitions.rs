@@ -6,7 +6,59 @@ use super::{
     error::{EngineError, EngineResult},
 };
 use crate::model::{CardDefinition, CardInstance, CardType, IdentityClass};
-use std::borrow::Cow;
+
+/// `def`'s result: the effective printing, or an owned copy once the engine changes it. Boxed,
+/// so the value moved through every return is three words instead of a 936-byte
+/// `Cow<CardDefinition>`.
+#[derive(Clone, Debug)]
+pub(crate) struct Def<'a> {
+    borrowed: &'a CardDefinition,
+    owned: Option<Box<CardDefinition>>,
+}
+
+impl<'a> Def<'a> {
+    /// `Cow::Borrowed`.
+    pub(crate) fn borrowed(definition: &'a CardDefinition) -> Self {
+        Def { borrowed: definition, owned: None }
+    }
+
+    /// The borrowed definition, if the engine has not changed it.
+    pub(crate) fn as_borrowed(&self) -> Option<&'a CardDefinition> {
+        self.owned.is_none().then_some(self.borrowed)
+    }
+
+    /// `Cow::into_owned`.
+    pub(crate) fn into_owned(self) -> CardDefinition {
+        self.owned.map_or_else(|| self.borrowed.clone(), |owned| *owned)
+    }
+
+    /// As a `Cow`, for the case probe's values.
+    pub(crate) fn into_cow(self) -> std::borrow::Cow<'a, CardDefinition> {
+        match self.owned {
+            Some(owned) => std::borrow::Cow::Owned(*owned),
+            None => std::borrow::Cow::Borrowed(self.borrowed),
+        }
+    }
+
+    /// `Cow::to_mut`: copies the borrowed definition once.
+    pub(crate) fn to_mut(&mut self) -> &mut CardDefinition {
+        let borrowed = self.borrowed;
+        self.owned.get_or_insert_with(|| Box::new(borrowed.clone()))
+    }
+}
+
+impl std::ops::Deref for Def<'_> {
+    type Target = CardDefinition;
+    fn deref(&self) -> &CardDefinition {
+        self.owned.as_deref().unwrap_or(self.borrowed)
+    }
+}
+
+impl AsRef<CardDefinition> for Def<'_> {
+    fn as_ref(&self) -> &CardDefinition {
+        self
+    }
+}
 
 impl Engine {
     // ts: Engine.def
@@ -16,27 +68,27 @@ impl Engine {
     pub(crate) fn def<'a>(
         &'a self,
         card: &'a CardInstance,
-    ) -> EngineResult<Cow<'a, CardDefinition>> {
+    ) -> EngineResult<Def<'a>> {
         #[cfg(feature = "repeat-probe")]
         super::repeat_probe::lookup("def", &card.id, std::panic::Location::caller());
-        super::repeat_probe::probed!("def", self.probe_point(), (&card.id, super::repeat_probe::address(card)), |result: &EngineResult<Cow<'_, CardDefinition>>| super::repeat_probe::out_definition(result.as_ref().ok()), {
+        super::repeat_probe::probed!("def", self.probe_point(), (&card.id, super::repeat_probe::address(card)), |result: &EngineResult<Def<'_>>| super::repeat_probe::out_def(result.as_ref().ok()), {
         let base = self
             .content
             .definition(&card.definition_id)
             .ok_or_else(|| {
                 EngineError::Rejected(format!("Missing definition {}.", card.definition_id))
             })?;
-        let mut definition = Cow::Borrowed(self.reader().effective_instance_definition(card, base)?);
+        let mut definition = Def::borrowed(self.reader().effective_instance_definition(card, base)?);
         // The catalog's own printing with a personality group: borrow the copy the content made
         // once (`Content::personalized`) instead of copying the definition on every read.
-        let personalized = matches!(&definition, Cow::Borrowed(read) if std::ptr::eq(*read, base))
+        let personalized = definition.as_borrowed().is_some_and(|read| std::ptr::eq(read, base))
             .then(|| {
                 self.content
                     .personalized(&self.state.manifest.ruleset_id, &card.definition_id)
             })
             .flatten();
         if let Some(personalized) = personalized {
-            definition = Cow::Borrowed(personalized);
+            definition = Def::borrowed(personalized);
         } else {
             let group = self
                 .content

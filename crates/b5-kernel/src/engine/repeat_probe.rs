@@ -107,12 +107,10 @@ mod recorder {
         }
     }
 
-    /// A catalog definition by identity; a changed copy by its text.
-    pub(crate) fn out_definition(
-        value: Option<&std::borrow::Cow<'_, crate::model::CardDefinition>>,
-    ) -> u64 {
-        match value {
-            Some(std::borrow::Cow::Borrowed(definition)) => address(*definition) as u64,
+    /// `def`'s result: a borrowed definition by identity; an owned copy by its text.
+    pub(crate) fn out_def(value: Option<&crate::engine::definitions::Def<'_>>) -> u64 {
+        match value.map(|definition| definition.as_borrowed().ok_or(definition)) {
+            Some(Ok(definition)) => address(definition) as u64,
             other => out_debug(&other),
         }
     }
