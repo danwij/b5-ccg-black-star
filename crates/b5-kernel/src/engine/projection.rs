@@ -874,7 +874,7 @@ impl Engine {
     }
 
     /// `projectView` without deck knowledge, decisions or legal actions: the planner attaches its own.
-    pub(crate) fn project_planning(&self, recipient: &str) -> EngineResult<Value> {
+    pub fn project_planning(&self, recipient: &str) -> EngineResult<Value> {
         super::repeat_probe::probed!("project_planning", self.probe_point(), (recipient), super::repeat_probe::out_debug, {
         self.project_view(recipient, &to_json(&self.state)?, ViewParts { replay: false, deck_knowledge: false, decisions: false })
         })

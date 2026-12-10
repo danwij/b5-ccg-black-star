@@ -684,6 +684,30 @@ fn text_matches(pattern: &str, text: &str, flags: &str) -> Step<bool> {
     }
 }
 
+/// The planner's rules view reuses the chooser's planning view with its `pending` field cleared
+/// (`Engine::quiet_planning_view`). Rust only: it must equal a real projection without the pending
+/// choice. Checked on every stored state with a pending choice other than the action menu, which is
+/// too common to project twice.
+fn quiet_planning_view_matches(engine: &Engine) -> Step<()> {
+    let Some(pending) = &engine.state.pending else { return Ok(()) };
+    if pending.resume.get("flow").and_then(Value::as_str) == Some("action") {
+        return Ok(());
+    }
+    let chooser = pending.chooser_seat.clone();
+    let Ok(projected) = engine.project_planning(&chooser) else { return Ok(()) };
+    let Some(derived) = engine.quiet_planning_view(&projected) else { return Ok(()) };
+    let mut quiet = engine.clone();
+    quiet.state.pending = None;
+    let real = match quiet.project_planning(&chooser) {
+        Ok(real) => real,
+        Err(error) => return failed(format!("quiet planning view: {error}")),
+    };
+    if derived != real {
+        return failed(format!("the derived planning view without the pending choice differs from a real projection (flow {:?})", pending.resume.get("flow")));
+    }
+    Ok(())
+}
+
 struct Slot {
     state: Value,
     catalog: Arc<Map<String, Value>>,
@@ -1383,6 +1407,7 @@ impl Run<'_> {
     }
 
     fn store(&mut self, engine: &Engine) -> Step<()> {
+        quiet_planning_view_matches(engine)?;
         let state = serde_json::to_value(&engine.state)?;
         let slot = self.slot_mut()?;
         slot.state = state;

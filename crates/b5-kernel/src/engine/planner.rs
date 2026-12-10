@@ -390,6 +390,26 @@ impl Budget {
     }
 }
 
+impl Engine {
+    /// The planning view of this state without its pending choice, derived from `projected` (this
+    /// state's planning view) when the choice shows only in its `pending` field. The choice also
+    /// reaches the view through a hand inspection (which cards are inspected) and `resume.cards` (the
+    /// order of inspected table cards): then `None`, and the caller projects again.
+    pub fn quiet_planning_view(&self, projected: &Value) -> Option<Value> {
+        if let Some(pending) = &self.state.pending
+            && (pending.resume.get("flow").and_then(Value::as_str) == Some("hand-inspection")
+                || pending.resume.get("cards").is_some_and(|cards| cards.as_array().is_none_or(|cards| !cards.is_empty())))
+        {
+            return None;
+        }
+        let mut quiet = projected.clone();
+        if let Some(fields) = quiet.as_object_mut() {
+            fields.insert("pending".into(), Value::Null);
+        }
+        Some(quiet)
+    }
+}
+
 /// The reads of one simulated state.
 #[derive(Default)]
 struct Reads {
@@ -397,6 +417,8 @@ struct Reads {
     ranking: Option<Arc<Vec<Scored>>>,
     board: Option<String>,
     rules: Option<String>,
+    /// The planning view without the pending choice, from `project`, for `rules`.
+    rules_view: Option<Value>,
     /// A finished victory forecast and the expansions it spent.
     forecast: Option<(Option<bool>, u32)>,
 }
@@ -542,6 +564,9 @@ impl Search<'_> {
         world.engine.context.planning_actor = planning;
         let mut projected = self.engine(projected)?;
         self.check()?;
+        if self.reads(world)?.rules.is_none() {
+            self.reads(world)?.rules_view = world.engine.quiet_planning_view(&projected);
+        }
         let fields = projected
             .as_object_mut()
             .ok_or_else(|| Stop::Failed("a projection is an object".to_owned()))?;
@@ -652,13 +677,17 @@ impl Search<'_> {
         }
         self.check()?;
         let started = Instant::now();
+        let quiet = self.reads(world)?.rules_view.take();
         let pending = world.engine.state.pending.take();
         let planning = world.engine.context.planning_actor.take();
         // The planning view: the full one stops on anytime actions the packet never reads.
-        let captured = world
-            .engine
-            .project_planning(&self.recipient)
-            .and_then(|view| world.engine.capture_public_state_from(&self.recipient, &view));
+        let captured = match quiet {
+            Some(view) => world.engine.capture_public_state_from(&self.recipient, &view),
+            None => world
+                .engine
+                .project_planning(&self.recipient)
+                .and_then(|view| world.engine.capture_public_state_from(&self.recipient, &view)),
+        };
         world.engine.state.pending = pending;
         world.engine.context.planning_actor = planning;
         self.phases.capture_ms += millis(started);
