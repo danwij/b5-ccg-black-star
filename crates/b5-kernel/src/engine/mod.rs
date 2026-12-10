@@ -372,7 +372,8 @@ pub(crate) struct CommandContext {
     /// ts: Engine.executingCommand: the command `apply` is running.
     pub(crate) executing_command: Option<ExecutingCommand>,
     /// ts: Engine.commandCheckpoint: the state before the command, for its rollback.
-    pub(crate) command_checkpoint: Option<Box<MatchState>>,
+    /// Shared with `apply`'s own backup, so a command copies the state once.
+    pub(crate) command_checkpoint: Option<std::rc::Rc<MatchState>>,
     /// A foreign sponsorship reached its native unrest policy within this command.
     pub(crate) foreign_sponsor_unrest_started: bool,
     /// ts: Engine.effectApplication: the effect whose recipients are being checked.

@@ -112,7 +112,7 @@ impl Engine {
                 match replay {
                     Some(frame) => (frame.checkpoint.clone(), frame.actor.clone(), frame.command.clone(),
                         frame.answers.clone(), frame.discard_answers.clone(), frame.guard_answers.clone()),
-                    None => (checkpoint.clone(), executing.actor.clone(), executing.command.clone(),
+                    None => (Box::new((**checkpoint).clone()), executing.actor.clone(), executing.command.clone(),
                         Vec::new(), None, None),
                 };
             self.state.guarded_discard_continuation = Some(Box::new(GuardedDiscardContinuation {
@@ -184,7 +184,7 @@ impl Engine {
             match replay {
                 Some(frame) => (frame.checkpoint.clone(), frame.actor.clone(), frame.command.clone(),
                     frame.answers.clone(), frame.discard_answers.clone(), frame.guard_answers.clone()),
-                None => (checkpoint.clone(), executing.actor.clone(), executing.command.clone(),
+                None => (Box::new((**checkpoint).clone()), executing.actor.clone(), executing.command.clone(),
                     Vec::new(), None, None),
             };
         self.state.continuity_rule_choice = Some(Box::new(ContinuityRuleChoice {
@@ -368,7 +368,7 @@ impl Engine {
                     batch_key: String::new(),
                     selected: Vec::new(),
                     pending_ids: None,
-                    checkpoint: checkpoint.clone(),
+                    checkpoint: Box::new((**checkpoint).clone()),
                     actor: executing.actor.clone(),
                     command: executing.command.clone(),
                     answers: Vec::new(),

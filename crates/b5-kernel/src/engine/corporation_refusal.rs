@@ -31,7 +31,7 @@ impl Engine {
             match (&context.replaying_command, &context.command_checkpoint, &context.executing_command) {
                 (Some(frame), _, _) => (frame.checkpoint.clone(), frame.actor.clone(), frame.command.clone()),
                 (None, Some(checkpoint), Some(command)) => {
-                    (checkpoint.clone(), command.actor.clone(), command.command.clone())
+                    (Box::new((**checkpoint).clone()), command.actor.clone(), command.command.clone())
                 }
                 _ => {
                     return Err(EngineError::Rejected(
@@ -106,7 +106,7 @@ impl Engine {
         if option == "retry" {
             let retry_actor: String = literal(part("retryActor")?)?;
             let retry_command: MatchCommand = literal(part("retryCommand")?)?;
-            let checkpoint = self.context.command_checkpoint.replace(self.state.clone());
+            let checkpoint = self.context.command_checkpoint.replace(std::rc::Rc::new((*self.state).clone()));
             let command = self.context.executing_command.replace(ExecutingCommand {
                 actor: retry_actor.clone(),
                 command: retry_command.clone(),

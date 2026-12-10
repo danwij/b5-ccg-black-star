@@ -174,7 +174,7 @@ impl Engine {
             },
             None => DamageCommandContinuation {
                 packet, packet_key, unsettled_discard_ids,
-                checkpoint: checkpoint.clone(), actor: executing.actor.clone(), command: executing.command.clone(),
+                checkpoint: Box::new((**checkpoint).clone()), actor: executing.actor.clone(), command: executing.command.clone(),
                 answers: Vec::new(), discard_answers: None, guard_answers: None,
             },
         };

@@ -317,7 +317,7 @@ impl Engine {
         if let Some(prior) = self.state.receipts.get(&command.command_id) {
             return Ok(prior.clone());
         }
-        let backup = (*self.state).clone();
+        let backup = std::rc::Rc::new((*self.state).clone());
         if self.state.version != command.expected_version {
             return self.fail(
                 backup,
@@ -326,7 +326,7 @@ impl Engine {
                 "The match has moved on. Refresh and try again.",
             );
         }
-        self.context.command_checkpoint = Some(Box::new(backup.clone()));
+        self.context.command_checkpoint = Some(std::rc::Rc::clone(&backup));
         self.context.executing_command = Some(ExecutingCommand {
             actor: actor.to_owned(),
             command: command.clone(),
@@ -369,7 +369,8 @@ impl Engine {
                 staged.and_then(|()| self.succeed(command))
             }
             Err(error) if foreign_sponsor_unrest_started => {
-                *self.state = backup;
+                self.context.command_checkpoint = None;
+                *self.state = std::rc::Rc::unwrap_or_clone(backup);
                 self.offers = super::NativeOffers::default();
                 Err(error)
             }
@@ -523,12 +524,14 @@ impl Engine {
     /// `apply`'s `fail()`: restore the checkpoint and record the failure receipt.
     fn fail(
         &mut self,
-        backup: crate::model::MatchState,
+        backup: std::rc::Rc<crate::model::MatchState>,
         command: &MatchCommand,
         code: &str,
         message: &str,
     ) -> EngineResult<CommandResult> {
-        *self.state = backup;
+        // `apply` clears the checkpoint right after; dropping it first frees the shared copy.
+        self.context.command_checkpoint = None;
+        *self.state = std::rc::Rc::unwrap_or_clone(backup);
         // A new state object has no performer records.
         self.offers = super::NativeOffers::default();
         let result = CommandResult {

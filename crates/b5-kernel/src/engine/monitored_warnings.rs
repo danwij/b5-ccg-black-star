@@ -381,7 +381,7 @@ impl Engine {
                 guard_answers: frame.guard_answers.clone(),
             },
             (None, Some(checkpoint), Some(command)) => CommandDecisionFrame {
-                checkpoint: checkpoint.clone(),
+                checkpoint: Box::new((**checkpoint).clone()),
                 actor: command.actor.clone(),
                 command: command.command.clone(),
                 answers: Vec::new(),
@@ -488,7 +488,7 @@ impl Engine {
         self.monitored_apply(confirmed)?;
         let root = *warning.root;
         let checkpoint = Box::new((*self.state).clone());
-        self.context.command_checkpoint = Some(checkpoint.clone());
+        self.context.command_checkpoint = Some(std::rc::Rc::new((*checkpoint).clone()));
         self.context.executing_command = Some(super::ExecutingCommand {
             actor: root.actor.clone(),
             command: root.command.clone(),
