@@ -60,7 +60,7 @@ impl Engine {
             AbilityName::Leadership,
         ] {
             threshold =
-                js::max(threshold, reader.pre_damage_ability(card, &definition, ability, &[])?);
+                js::max(threshold, reader.pre_damage_ability(card, definition, ability, &[])?);
         }
         for source in reader.attached_cards(&card.id) {
             if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {

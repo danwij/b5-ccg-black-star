@@ -26,7 +26,7 @@ impl Engine {
             .ok_or_else(|| {
                 EngineError::Rejected(format!("Missing definition {}.", card.definition_id))
             })?;
-        let mut definition = self.reader().effective_instance_definition(card, base)?;
+        let mut definition = Cow::Borrowed(self.reader().effective_instance_definition(card, base)?);
         // The catalog's own printing with a personality group: borrow the copy the content made
         // once (`Content::personalized`) instead of copying the definition on every read.
         let personalized = matches!(&definition, Cow::Borrowed(read) if std::ptr::eq(*read, base))

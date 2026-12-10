@@ -5001,7 +5001,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             ] {
                 greatest = crate::model::js::max(
                     greatest,
-                    reader.pre_damage_ability(&card, &definition, ability, &[])?,
+                    reader.pre_damage_ability(&card, definition, ability, &[])?,
                 );
             }
             json(JsNumber(greatest))

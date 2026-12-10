@@ -93,7 +93,7 @@ impl Engine {
                 .and_then(|id| self.state.instances.get(id))
                 && reader
                     .effective_catalog_definition(source)?
-                    .is_some_and(|definition| definition.as_ref().primary_type == CardType::Event)
+                    .is_some_and(|definition| definition.primary_type == CardType::Event)
             {
                 return Ok(true);
             }

@@ -720,7 +720,7 @@ impl<'a> Reader<'a> {
                             && in_play_zone(card)
                             && let Some(definition) = self.effective_catalog_definition(card)?
                             && definition.primary_type == CardType::Location
-                            && !self.card_loyal_to(card, &definition, Some(&entry.race))?
+                            && !self.card_loyal_to(card, definition, Some(&entry.race))?
                         {
                             power += 1.0;
                         }
@@ -768,10 +768,10 @@ impl<'a> Reader<'a> {
                         if card.zone == ZoneName::InnerCircle
                             && self.unconverted_of(card, CardType::Character)?
                             && let Some(definition) = self.effective_catalog_definition(card)?
-                            && self.card_loyal_to(card, &definition, Some("Non-Aligned"))?
+                            && self.card_loyal_to(card, definition, Some("Non-Aligned"))?
                             && self.has_character_trait(
                                 Some(card),
-                                &definition,
+                                definition,
                                 &numbers.ambassador_trait,
                             )?
                         {
@@ -903,7 +903,7 @@ impl<'a> Reader<'a> {
                             && !card.rotated
                             && !card.neutralized
                             && let Some(definition) = self.effective_catalog_definition(card)?
-                            && self.has_character_trait(Some(card), &definition, &ready.r#trait)?
+                            && self.has_character_trait(Some(card), definition, &ready.r#trait)?
                         {
                             members += 1.0;
                         }
@@ -924,7 +924,7 @@ impl<'a> Reader<'a> {
                             && let Some(definition) = self.effective_catalog_definition(card)?
                         {
                             amount +=
-                                self.current_ability(card, &definition, total_rule.ability)?;
+                                self.current_ability(card, definition, total_rule.ability)?;
                         }
                     }
                     power += (amount / total_rule.per.0).floor();
@@ -947,7 +947,7 @@ impl<'a> Reader<'a> {
                             && let Some(definition) = self.effective_catalog_definition(card)?
                         {
                             let race = self
-                                .effective_race(card, &definition)?
+                                .effective_race(card, definition)?
                                 .unwrap_or_else(|| "Neutral".to_owned());
                             if !races.contains(&race) {
                                 races.push(race);
@@ -990,7 +990,7 @@ impl<'a> Reader<'a> {
                             AbilityName::Psi,
                             AbilityName::Leadership,
                         ] {
-                            if self.current_ability(card, &definition, ability)? >= threshold.0 {
+                            if self.current_ability(card, definition, ability)? >= threshold.0 {
                                 power += 1.0;
                                 break;
                             }

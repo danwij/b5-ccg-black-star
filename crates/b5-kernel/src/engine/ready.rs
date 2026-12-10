@@ -1408,7 +1408,7 @@ impl Engine {
         let definition = reader.effective_instance_definition(card, &base)?;
         let mut greatest: f64 = 0.0;
         for ability in ABILITIES {
-            greatest = js::max(greatest, reader.pre_damage_ability(card, &definition, ability, &[])?);
+            greatest = js::max(greatest, reader.pre_damage_ability(card, definition, ability, &[])?);
         }
         Ok(greatest)
     }

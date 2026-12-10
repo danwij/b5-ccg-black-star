@@ -123,7 +123,7 @@ impl Engine {
         let reader = self.reader();
         let definition = reader.effective_instance_definition(card, &definition)?;
         Ok(reader
-            .effective_loyalties(card, &definition)?
+            .effective_loyalties(card, definition)?
             .into_iter()
             .next()
             .flatten())

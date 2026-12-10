@@ -349,10 +349,10 @@ impl<'a> Reader<'a> {
         {
             return Ok(0.0);
         }
-        if self.host_zero_highest_ability(card, &definition, ability)? {
+        if self.host_zero_highest_ability(card, definition, ability)? {
             return Ok(0.0);
         }
-        let behavior = self.definition_behavior(&definition)?;
+        let behavior = self.definition_behavior(definition)?;
         let character = behavior
             .as_ref()
             .and_then(|behavior| behavior.character.as_ref());
@@ -368,7 +368,7 @@ impl<'a> Reader<'a> {
         };
         let mut total = js::max(
             0.0,
-            self.pre_damage_ability(card, &definition, ability, &[])? - damage,
+            self.pre_damage_ability(card, definition, ability, &[])? - damage,
         );
         let doubled = character.and_then(|character| character.double_ability_while.as_ref());
         let fight_legends = |policy: &crate::model::ParticipationPolicies| {
@@ -436,7 +436,7 @@ impl<'a> Reader<'a> {
                 && let Some(other_definition) = self.effective_catalog_definition(other)?
                 && other_definition.primary_type == CardType::Fleet
                 && self
-                    .effective_loyalties(other, &other_definition)?
+                    .effective_loyalties(other, other_definition)?
                     .iter()
                     .any(|race| matches!(race.as_deref(), Some("Shadow" | "Vorlon")))
             {
@@ -471,7 +471,7 @@ impl<'a> Reader<'a> {
                 continue;
             };
             let zeroes = self
-                .definition_behavior_or_first(&other_definition)?
+                .definition_behavior_or_first(other_definition)?
                 .and_then(|behavior| behavior.aftermath.as_ref()?.host_zero_highest_ability)
                 .unwrap_or(false);
             if zeroes {
@@ -487,13 +487,13 @@ impl<'a> Reader<'a> {
         }
         let mut values = vec![0.0];
         for entry in ABILITIES {
-            values.push(self.pre_damage_ability(card, &definition, entry, &[])?);
+            values.push(self.pre_damage_ability(card, definition, entry, &[])?);
         }
         let highest = js::max_of(values);
         if highest <= 0.0 {
             return Ok(false);
         }
-        Ok(self.pre_damage_ability(card, &definition, ability, &[])? == highest)
+        Ok(self.pre_damage_ability(card, definition, ability, &[])? == highest)
     }
 
     // ts: preDamageAbility (stats.ts)
@@ -522,7 +522,7 @@ impl<'a> Reader<'a> {
             return Ok(0.0);
         }
         let definition = self.effective_instance_definition(card, definition)?;
-        self.uncached_pre_damage_ability(card, &definition, ability, checking)
+        self.uncached_pre_damage_ability(card, definition, ability, checking)
         })
     }
 
@@ -615,7 +615,7 @@ impl<'a> Reader<'a> {
             let Some(definition) = self.effective_catalog_definition(source)? else {
                 continue;
             };
-            let effect = self.definition_behavior_or_first(&definition)?;
+            let effect = self.definition_behavior_or_first(definition)?;
             let effect = effect.as_deref();
             let character = effect.and_then(|effect| effect.character.as_ref());
             let enhancement = effect.and_then(|effect| effect.enhancement.as_ref());
@@ -922,7 +922,7 @@ impl<'a> Reader<'a> {
         }
         let printed = js::max(
             0.0,
-            self.effective_printed_ability(card, &definition, ability)? + cyborg,
+            self.effective_printed_ability(card, definition, ability)? + cyborg,
         );
         let mut continuous = 0.0;
         for modifier in &card.continuous {
@@ -967,7 +967,7 @@ impl<'a> Reader<'a> {
         species: &str,
     ) -> EngineResult<bool> {
         let definition = self.effective_instance_definition(card, definition)?;
-        if !self.card_loyal_to(card, &definition, Some("Non-Aligned"))? {
+        if !self.card_loyal_to(card, definition, Some("Non-Aligned"))? {
             return Ok(false);
         }
         let wanted = species.to_lowercase();
@@ -1016,8 +1016,8 @@ impl<'a> Reader<'a> {
             return Ok(0.0);
         }
         let mut chosen = false;
-        if (current_type_is(card, &definition, CardType::Character)
-            || current_type_is(card, &definition, CardType::Location))
+        if (current_type_is(card, definition, CardType::Character)
+            || current_type_is(card, definition, CardType::Location))
             && active(card)
         {
             for source in state.instances.values() {
@@ -1043,7 +1043,7 @@ impl<'a> Reader<'a> {
                 else {
                     continue;
                 };
-                if self.agenda_round_species(card, &definition, species)? {
+                if self.agenda_round_species(card, definition, species)? {
                     chosen = true;
                     break;
                 }
@@ -1085,7 +1085,7 @@ impl<'a> Reader<'a> {
         if ability == AbilityName::Leadership
             && definition.primary_type == CardType::Character
             && active(card)
-            && self.has_character_trait(Some(card), &definition, "Ranger")?
+            && self.has_character_trait(Some(card), definition, "Ranger")?
         {
             for policy in self.active_agenda_policies(&card.controller_seat)? {
                 value = js::max(
@@ -1126,7 +1126,7 @@ impl<'a> Reader<'a> {
             return Ok(false);
         };
         if definition.primary_type != CardType::Fleet
-            || !self.card_loyal_to(fleet, &definition, Some("Shadow"))?
+            || !self.card_loyal_to(fleet, definition, Some("Shadow"))?
             || !active(fleet)
         {
             return Ok(false);
@@ -1136,7 +1136,7 @@ impl<'a> Reader<'a> {
                 continue;
             }
             let leader_definition = self.definition_of(leader)?;
-            if self.current_ability(leader, &leader_definition, AbilityName::Psi)? <= 0.0 {
+            if self.current_ability(leader, leader_definition, AbilityName::Psi)? <= 0.0 {
                 continue;
             }
             for source in self.effect_attachments(Some(&leader.id))? {
@@ -1200,7 +1200,7 @@ impl<'a> Reader<'a> {
             let mut teep = 0.0;
             if !warded {
                 let leader_definition = self.definition_of(leader)?;
-                if self.pre_damage_ability(leader, &leader_definition, AbilityName::Psi, &[])? > 0.0
+                if self.pre_damage_ability(leader, leader_definition, AbilityName::Psi, &[])? > 0.0
                 {
                     let mut half_psi = false;
                     for (source, effect) in self.table_enhancements()? {
@@ -1213,7 +1213,7 @@ impl<'a> Reader<'a> {
                     }
                     if half_psi {
                         teep = js::ceil(
-                            self.current_ability(leader, &leader_definition, AbilityName::Psi)?
+                            self.current_ability(leader, leader_definition, AbilityName::Psi)?
                                 / 2.0,
                         );
                     }
@@ -1261,7 +1261,7 @@ impl<'a> Reader<'a> {
             };
             if !active(source)
                 || self.card_text_blanked(source)?
-                || !self.card_loyal_to(card, &definition, Some(&effect.race))?
+                || !self.card_loyal_to(card, definition, Some(&effect.race))?
             {
                 continue;
             }
@@ -1441,7 +1441,7 @@ impl<'a> Reader<'a> {
     ) -> EngineResult<f64> {
         let state = self.state;
         let definition = self.effective_instance_definition(card, definition)?;
-        let definition: &CardDefinition = &definition;
+        let definition: &CardDefinition = definition;
         if inactive_character_body(card) {
             return Ok(0.0);
         }
@@ -1532,7 +1532,7 @@ impl<'a> Reader<'a> {
                     };
                     if !active(other)
                         || other_definition.primary_type != CardType::Character
-                        || !self.card_loyal_to(other, &other_definition, Some("Neutral"))?
+                        || !self.card_loyal_to(other, other_definition, Some("Neutral"))?
                     {
                         continue;
                     }
@@ -1541,7 +1541,7 @@ impl<'a> Reader<'a> {
                     other_copy.normal_damage = 0;
                     if reader.uncached_pre_damage_ability(
                         &other_copy,
-                        &other_definition,
+                        other_definition,
                         AbilityName::Psi.into(),
                         &guard,
                     )? > 0.0
@@ -1570,7 +1570,7 @@ impl<'a> Reader<'a> {
                 let leader_definition = self.definition_of(leader)?;
                 total += self.current_ability(
                     leader,
-                    &leader_definition,
+                    leader_definition,
                     lead.unwrap_or(AbilityName::Leadership),
                 )?;
             }
@@ -1889,7 +1889,7 @@ impl<'a> Reader<'a> {
                     None
                 };
                 if let Some(effect) = effect
-                    && self.card_loyal_to(target, &target_definition, Some(&effect.race))?
+                    && self.card_loyal_to(target, target_definition, Some(&effect.race))?
                 {
                     total += effect.amount.0;
                 }
@@ -1945,10 +1945,10 @@ impl<'a> Reader<'a> {
                 if target_definition.primary_type == CardType::Character
                     && active(target)
                     && same_entry(conflict.target_card_generation, target)
-                    && !self.has_character_trait(Some(target), &target_definition, "Psi Corps")?
+                    && !self.has_character_trait(Some(target), target_definition, "Psi Corps")?
                     && self.pre_damage_ability(
                         target,
-                        &target_definition,
+                        target_definition,
                         AbilityName::Psi,
                         &next,
                     )? > 0.0
@@ -2040,7 +2040,7 @@ impl<'a> Reader<'a> {
                     let ambassador_definition = self.definition_of(ambassador)?;
                     if self.has_character_trait(
                         Some(ambassador),
-                        &ambassador_definition,
+                        ambassador_definition,
                         &bonus.r#trait,
                     )? {
                         total += bonus.amount.0;
@@ -2067,10 +2067,10 @@ impl<'a> Reader<'a> {
                             && conflict.initiator_seat != card.controller_seat
                             && target_definition.primary_type == CardType::Character
                             && active(target)
-                            && self.card_loyal_to(target, &target_definition, Some("Centauri"))?
+                            && self.card_loyal_to(target, target_definition, Some("Centauri"))?
                             && self.has_character_trait(
                                 Some(target),
-                                &target_definition,
+                                target_definition,
                                 "Emperor",
                             )?
                         {
@@ -2102,19 +2102,19 @@ impl<'a> Reader<'a> {
                             .neutralized
                             .is_some_and(|neutralized| member.neutralized != neutralized)
                         || !active(member)
-                        || !current_type_is(member, &member_definition, CardType::Character)
+                        || !current_type_is(member, member_definition, CardType::Character)
                         || (spec.inner_circle.unwrap_or(false)
                             && member.zone != ZoneName::InnerCircle)
                     {
                         continue;
                     }
                     if let Some(race) = spec.race.as_deref().filter(|race| !race.is_empty())
-                        && !self.card_loyal_to(member, &member_definition, Some(race))?
+                        && !self.card_loyal_to(member, member_definition, Some(race))?
                     {
                         continue;
                     }
                     if let Some(race) = spec.not_race.as_deref().filter(|race| !race.is_empty())
-                        && self.card_loyal_to(member, &member_definition, Some(race))?
+                        && self.card_loyal_to(member, member_definition, Some(race))?
                     {
                         continue;
                     }
@@ -2122,7 +2122,7 @@ impl<'a> Reader<'a> {
                         .r#trait
                         .as_deref()
                         .filter(|r#trait| !r#trait.is_empty())
-                        && !self.has_character_trait(Some(member), &member_definition, r#trait)?
+                        && !self.has_character_trait(Some(member), member_definition, r#trait)?
                     {
                         continue;
                     }
@@ -2225,7 +2225,7 @@ impl<'a> Reader<'a> {
                         continue;
                     }
                     if let Some(race) = inner.race.as_deref().filter(|race| !race.is_empty())
-                        && !self.card_loyal_to(member, &member_definition, Some(race))?
+                        && !self.card_loyal_to(member, member_definition, Some(race))?
                     {
                         continue;
                     }
@@ -2233,7 +2233,7 @@ impl<'a> Reader<'a> {
                         .r#trait
                         .as_deref()
                         .filter(|r#trait| !r#trait.is_empty())
-                        && !self.has_character_trait(Some(member), &member_definition, r#trait)?
+                        && !self.has_character_trait(Some(member), member_definition, r#trait)?
                     {
                         continue;
                     }
@@ -2269,12 +2269,12 @@ impl<'a> Reader<'a> {
                         continue;
                     };
                     if let Some(race) = modifier.race.as_deref().filter(|race| !race.is_empty())
-                        && !self.card_loyal_to(member, &member_definition, Some(race))?
+                        && !self.card_loyal_to(member, member_definition, Some(race))?
                     {
                         continue;
                     }
                     if let Some(race) = modifier.not_race.as_deref().filter(|race| !race.is_empty())
-                        && self.card_loyal_to(member, &member_definition, Some(race))?
+                        && self.card_loyal_to(member, member_definition, Some(race))?
                     {
                         continue;
                     }
@@ -2282,7 +2282,7 @@ impl<'a> Reader<'a> {
                         .r#trait
                         .as_deref()
                         .filter(|r#trait| !r#trait.is_empty())
-                        && !self.has_character_trait(Some(member), &member_definition, r#trait)?
+                        && !self.has_character_trait(Some(member), member_definition, r#trait)?
                     {
                         continue;
                     }
@@ -2298,7 +2298,7 @@ impl<'a> Reader<'a> {
                 let mut babylon = false;
                 for id in led_fleet_ids(state, card) {
                     if let Some(fleet) = state.instances.get(id)
-                        && babylon5_fleet(&*self.definition_of(fleet)?)
+                        && babylon5_fleet(self.definition_of(fleet)?)
                     {
                         babylon = true;
                         break;
@@ -2345,7 +2345,7 @@ impl<'a> Reader<'a> {
                 continue;
             };
             let aura = self
-                .definition_behavior(&source_definition)?
+                .definition_behavior(source_definition)?
                 .and_then(|behavior| {
                     behavior
                         .character
@@ -2379,7 +2379,7 @@ impl<'a> Reader<'a> {
                     continue;
                 };
                 let aura = self
-                    .definition_behavior(&source_definition)?
+                    .definition_behavior(source_definition)?
                     .and_then(|behavior| {
                         behavior
                             .character
@@ -2404,7 +2404,7 @@ impl<'a> Reader<'a> {
             let Some(other_definition) = self.effective_catalog_definition(other)? else {
                 continue;
             };
-            let other_behavior = self.definition_behavior_or_first(&other_definition)?;
+            let other_behavior = self.definition_behavior_or_first(other_definition)?;
             let aftermath = other_behavior
                 .as_ref()
                 .and_then(|behavior| behavior.aftermath.as_ref());
@@ -2581,7 +2581,7 @@ impl<'a> Reader<'a> {
                                 && active(member)
                                 && is_current_zathras_character(
                                     member,
-                                    self.effective_catalog_definition(member)?.as_deref(),
+                                    self.effective_catalog_definition(member)?,
                                 )
                             {
                                 count += 1;
@@ -2639,7 +2639,7 @@ impl<'a> Reader<'a> {
                             let member_definition = self.definition_of(member)?;
                             if self.has_character_trait(
                                 Some(member),
-                                &member_definition,
+                                member_definition,
                                 &aura.count_trait,
                             )? {
                                 count += 1;
@@ -2747,7 +2747,7 @@ impl<'a> Reader<'a> {
             let behavior = if attached.face_down || self.card_text_blanked(attached)? {
                 None
             } else {
-                self.definition_behavior_or_first(&attached_definition)?
+                self.definition_behavior_or_first(attached_definition)?
             };
             let Some(enhancement) = behavior
                 .as_ref()
@@ -2967,7 +2967,7 @@ impl<'a> Reader<'a> {
                         continue;
                     }
                     let race = self.effective_race(card, definition)?;
-                    if !self.card_loyal_to(host, &host_definition, race.as_deref())? {
+                    if !self.card_loyal_to(host, host_definition, race.as_deref())? {
                         continue;
                     }
                     let mut named = false;
@@ -3103,7 +3103,7 @@ impl<'a> Reader<'a> {
                         let member_definition = self.definition_of(member)?;
                         if self.has_character_trait(
                             Some(member),
-                            &member_definition,
+                            member_definition,
                             "Nightwatch",
                         )? {
                             count += 1;
@@ -3374,7 +3374,7 @@ impl<'a> Reader<'a> {
                             continue;
                         }
                         let member_definition = self.definition_of(member)?;
-                        if let Some(race) = self.effective_race(member, &member_definition)?
+                        if let Some(race) = self.effective_race(member, member_definition)?
                             && !race.is_empty()
                             && race != "Neutral"
                             && race != "None"
@@ -3690,7 +3690,7 @@ impl<'a> Reader<'a> {
                 continue;
             }
             let definition = self.effective_catalog_definition(attached)?;
-            let enhancement_blank = match definition.as_deref() {
+            let enhancement_blank = match definition {
                 Some(definition) => self
                     .definition_behavior_or_first(definition)?
                     .and_then(|behavior| behavior.enhancement.as_ref()?.blank_host_while_attached)
@@ -3743,7 +3743,7 @@ impl<'a> Reader<'a> {
                     continue;
                 }
                 let member_definition = self.definition_of(member)?;
-                if self.has_character_trait(Some(member), &member_definition, counted_trait)? {
+                if self.has_character_trait(Some(member), member_definition, counted_trait)? {
                     count += 1;
                 }
             }
@@ -3760,7 +3760,7 @@ impl<'a> Reader<'a> {
                 continue;
             };
             let aura = self
-                .definition_behavior(&source_definition)?
+                .definition_behavior(source_definition)?
                 .and_then(|behavior| {
                     behavior
                         .location
@@ -3870,7 +3870,7 @@ impl<'a> Reader<'a> {
                 } else {
                     AbilityName::Leadership
                 });
-                let value = self.current_ability(leader, &leader_definition, lead)?;
+                let value = self.current_ability(leader, leader_definition, lead)?;
                 let half = state.source_actions.iter().flatten().any(|action| {
                     action.source_id == leader.id
                         && action.generation == leader.entry_generation
@@ -3997,7 +3997,7 @@ impl<'a> Reader<'a> {
             let Some(other_definition) = self.effective_catalog_definition(other)? else {
                 continue;
             };
-            let behavior = self.definition_behavior_or_first(&other_definition)?;
+            let behavior = self.definition_behavior_or_first(other_definition)?;
             let Some(grant) = behavior.as_ref().and_then(|behavior| {
                 behavior
                     .enhancement
@@ -4101,7 +4101,7 @@ impl<'a> Reader<'a> {
                     continue;
                 }
                 bonus += self
-                    .definition_behavior_or_first(&definition)?
+                    .definition_behavior_or_first(definition)?
                     .and_then(|behavior| {
                         behavior
                             .location

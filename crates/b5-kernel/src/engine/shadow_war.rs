@@ -16,7 +16,7 @@ impl<'a> Reader<'a> {
             let Some(definition) = self.effective_catalog_definition(source)? else {
                 continue;
             };
-            let effect = match self.content.behavior(&self.state.manifest.ruleset_id, &definition)? {
+            let effect = match self.content.behavior(&self.state.manifest.ruleset_id, definition)? {
                 Some(Cow::Borrowed(behavior)) => behavior.enhancement.as_ref().map(Cow::Borrowed),
                 Some(Cow::Owned(behavior)) => behavior.enhancement.map(Cow::Owned),
                 None => None,

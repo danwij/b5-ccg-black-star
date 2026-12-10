@@ -14,7 +14,6 @@ use crate::model::{
     CardDefinition, CardInstance, CardType, ContextualMarkGrant, ContextualMarkGrantAttacking,
     ContinuityCardPolicy, FactionState, MarkName, SustainedBoostSpecKind, ZoneName,
 };
-use std::borrow::Cow;
 
 /// `marks[mark] ?? 0` as a number.
 fn mark_of(marks: Option<&crate::model::PublicCardMarks>, mark: MarkName) -> f64 {
@@ -423,10 +422,10 @@ impl<'a> Reader<'a> {
                 };
                 if source.is_none_or(|source| source.controller_seat != recipient.controller_seat)
                     || definition.primary_type != CardType::Character
-                    || !self.card_loyal_to(recipient, &definition, Some("Neutral"))?
+                    || !self.card_loyal_to(recipient, definition, Some("Neutral"))?
                     || self.effective_printed_ability(
                         recipient,
-                        &definition,
+                        definition,
                         crate::model::AbilityName::Psi,
                     )? > 8.0
                 {
@@ -438,7 +437,7 @@ impl<'a> Reader<'a> {
                 let reader = self.shorten();
                 if reader.pre_damage_ability(
                     &copy,
-                    &definition,
+                    definition,
                     crate::model::AbilityName::Psi,
                     &[],
                 )? <= 0.0
@@ -594,7 +593,7 @@ impl<'a> Reader<'a> {
             return Ok(0.0);
         }
         let definition = self.definition_of(host)?;
-        let own_behavior = self.definition_behavior(&definition)?;
+        let own_behavior = self.definition_behavior(definition)?;
         let character = own_behavior
             .as_ref()
             .and_then(|behavior| behavior.character.as_ref());
@@ -602,7 +601,7 @@ impl<'a> Reader<'a> {
             Some(own)
                 if own.mark == mark
                     && !self.card_text_blanked(host)?
-                    && self.has_character_trait(Some(host), &definition, &own.r#trait)? =>
+                    && self.has_character_trait(Some(host), definition, &own.r#trait)? =>
             {
                 own.amount.0
             }
@@ -634,7 +633,7 @@ impl<'a> Reader<'a> {
                     && active(card)
                 {
                     let card_definition = self.definition_of(card)?;
-                    if self.has_character_trait(Some(card), &card_definition, &counted.r#trait)? {
+                    if self.has_character_trait(Some(card), card_definition, &counted.r#trait)? {
                         count += 1;
                     }
                 }
@@ -705,7 +704,7 @@ impl<'a> Reader<'a> {
                     })
                     .filter(|race| !race.is_empty());
                 if let Some(race) = race
-                    && self.card_loyal_to(host, &definition, Some(&race))?
+                    && self.card_loyal_to(host, definition, Some(&race))?
                     && !self.card_text_blanked(source)?
                 {
                     count += 1;
@@ -835,7 +834,7 @@ impl<'a> Reader<'a> {
             return Ok(false);
         }
         Ok(self
-            .effective_loyalties(target, &definition)?
+            .effective_loyalties(target, definition)?
             .iter()
             .any(|race| matches!(race.as_deref(), Some("Shadow" | "Vorlon"))))
     }
@@ -852,8 +851,7 @@ impl<'a> Reader<'a> {
         }) {
             return Ok(Vec::new());
         }
-        let definition: Option<Cow<'a, CardDefinition>> =
-            self.effective_catalog_definition(card)?;
+        let definition: Option<&'a CardDefinition> = self.effective_catalog_definition(card)?;
         let mut rules = Vec::new();
         for effect in self.active_agenda_policies(&card.controller_seat)? {
             let Some(rule) = effect
@@ -865,7 +863,6 @@ impl<'a> Reader<'a> {
             };
             // `def` is dereferenced only once a rule exists.
             let definition = definition
-                .as_deref()
                 .ok_or_else(super::stat_reads::missing_definition)?;
             let named = rule
                 .names

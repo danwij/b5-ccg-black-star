@@ -374,8 +374,8 @@ impl<'a> Reader<'a> {
     pub(crate) fn effective_catalog_definition(
         &self,
         card: &'a CardInstance,
-    ) -> EngineResult<Option<Cow<'a, CardDefinition>>> {
-        super::repeat_probe::probed!("effective_catalog_definition", self.probe_point(), (&card.id, super::repeat_probe::address(card)), |result: &EngineResult<Option<Cow<'_, CardDefinition>>>| super::repeat_probe::out_definition(result.as_ref().ok().and_then(Option::as_ref)), {
+    ) -> EngineResult<Option<&'a CardDefinition>> {
+        super::repeat_probe::probed!("effective_catalog_definition", self.probe_point(), (&card.id, super::repeat_probe::address(card)), |result: &EngineResult<Option<&CardDefinition>>| result.as_ref().ok().copied().flatten().map_or(0, |definition| super::repeat_probe::address(definition) as u64), {
         match self.content.definition(&card.definition_id) {
             Some(base) => self.effective_instance_definition(card, base).map(Some),
             None => Ok(None),
@@ -391,25 +391,25 @@ impl<'a> Reader<'a> {
         &self,
         card: &'a CardInstance,
         base: &'d CardDefinition,
-    ) -> EngineResult<Cow<'d, CardDefinition>>
+    ) -> EngineResult<&'d CardDefinition>
     where
         'a: 'd,
     {
         let Some(copy) = card.copied_card.as_ref() else {
-            return Ok(Cow::Borrowed(base));
+            return Ok(base);
         };
         if copy.generation != card.entry_generation {
-            return Ok(Cow::Borrowed(base));
+            return Ok(base);
         }
         if copy.scope != CardInstanceCopiedCardScope::Text {
-            return Ok(Cow::Borrowed(&copy.definition));
+            return Ok(&copy.definition);
         }
         // The engine always reads with its state and catalog; only the granting source can be missing.
         let Some(granting) = copy.granting_source.as_ref() else {
-            return Ok(Cow::Borrowed(base));
+            return Ok(base);
         };
         let Some(source) = self.state.instances.get(&granting.id) else {
-            return Ok(Cow::Borrowed(base));
+            return Ok(base);
         };
         let action_id = copy.action_id.as_deref();
         if source.entry_generation != granting.generation
@@ -422,7 +422,7 @@ impl<'a> Reader<'a> {
             || !action_active(self.state, action_id)
             || !action_active(self.state, copy.granting_action_id.as_deref())
         {
-            return Ok(Cow::Borrowed(base));
+            return Ok(base);
         }
         let actions = || self.state.source_actions.iter().flatten();
         if !actions().any(|action| {
@@ -430,7 +430,7 @@ impl<'a> Reader<'a> {
                 && action.source_id == card.id
                 && action.generation == card.entry_generation
         }) {
-            return Ok(Cow::Borrowed(base));
+            return Ok(base);
         }
         if let Some(granting_action) = copy
             .granting_action_id
@@ -446,11 +446,11 @@ impl<'a> Reader<'a> {
                         || action.rotation_sequence == source.rotation_sequence)
             });
             if !granted {
-                return Ok(Cow::Borrowed(base));
+                return Ok(base);
             }
         }
         if self.guards.resolving_copies.borrow().contains(&card.id) {
-            return Ok(Cow::Borrowed(base));
+            return Ok(base);
         }
         self.guards
             .resolving_copies
@@ -461,11 +461,7 @@ impl<'a> Reader<'a> {
             .resolving_copies
             .borrow_mut()
             .retain(|id| id != &card.id);
-        Ok(if blanked? {
-            Cow::Borrowed(base)
-        } else {
-            Cow::Borrowed(&copy.definition)
-        })
+        Ok(if blanked? { base } else { &copy.definition })
     }
 
     /// `getBehavior(effectiveCatalogDefinition(catalog, card, state)?.behaviorRefsByRuleset[rulesetId])`.
@@ -495,7 +491,7 @@ impl<'a> Reader<'a> {
 
     fn uncached_card_behavior(&self, card: &'a CardInstance) -> EngineResult<Option<BehaviorCow>> {
         match self.effective_catalog_definition(card)? {
-            Some(definition) => self.content.behavior(&self.state.manifest.ruleset_id, &definition),
+            Some(definition) => self.content.behavior(&self.state.manifest.ruleset_id, definition),
             None => Ok(None),
         }
     }
@@ -1046,7 +1042,7 @@ impl<'a> Reader<'a> {
             .virtual_host_reads
             .borrow_mut()
             .push(host.id.clone());
-        let shared = self.valarius_shared(host, &definition);
+        let shared = self.valarius_shared(host, definition);
         self.guards
             .virtual_host_reads
             .borrow_mut()
@@ -1103,7 +1099,7 @@ impl<'a> Reader<'a> {
     ) -> EngineResult<bool> {
         let definition = self.effective_instance_definition(card, definition)?;
         Ok(self
-            .effective_loyalties(card, &definition)?
+            .effective_loyalties(card, definition)?
             .iter()
             .any(|loyalty| loyalty.as_deref() == race))
     }

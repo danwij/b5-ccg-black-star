@@ -288,7 +288,7 @@ impl<'a> Reader<'a> {
 
         let mut drakh_assistant: Vec<&str> = Vec::new();
         if definition.primary_type == CardType::Character
-            && self.card_loyal_to(card, &definition, Some("Drakh"))?
+            && self.card_loyal_to(card, definition, Some("Drakh"))?
             && !state
                 .factions
                 .iter()
@@ -370,7 +370,7 @@ impl<'a> Reader<'a> {
         };
 
         let isa: Vec<&str> = if self.active_rangers()?
-            && (babylon5_fleet(&definition)
+            && (babylon5_fleet(definition)
                 || printed_and_gained()
                     .any(|text| crate::model::js::contains_word_ignore_ascii_case(text, "ranger")))
         {
@@ -403,7 +403,7 @@ impl<'a> Reader<'a> {
             }
         }
 
-        let president = self.presidential_clark(card, &definition)?;
+        let president = self.presidential_clark(card, definition)?;
         let role_traits: Vec<&str> = printed_and_gained()
             .chain(drakh_assistant.iter().copied())
             .collect();

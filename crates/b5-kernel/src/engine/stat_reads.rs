@@ -21,7 +21,6 @@ use crate::model::{
     ConflictStateStatus, MatchState, MilitaryWhileBonus, SupportOrOpposeOrAny, ZoneName, js,
 };
 use serde_json::Value;
-use std::borrow::Cow;
 
 /// `["support", "innerCircle"].includes(card.zone)`.
 pub(crate) fn active(card: &CardInstance) -> bool {
@@ -564,7 +563,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn definition_of(
         &self,
         card: &'a CardInstance,
-    ) -> EngineResult<Cow<'a, CardDefinition>> {
+    ) -> EngineResult<&'a CardDefinition> {
         self.effective_catalog_definition(card)?
             .ok_or_else(missing_definition)
     }
@@ -594,7 +593,7 @@ impl<'a> Reader<'a> {
         card: &'a CardInstance,
     ) -> EngineResult<Option<BehaviorCow>> {
         let definition = self.definition_of(card)?;
-        self.definition_behavior(&definition)
+        self.definition_behavior(definition)
     }
 
     // ts: hasCharacterTrait (stats.ts)
@@ -608,7 +607,7 @@ impl<'a> Reader<'a> {
     ) -> EngineResult<bool> {
         let definition = match card {
             Some(card) => self.effective_instance_definition(card, definition)?,
-            None => Cow::Borrowed(definition),
+            None => definition,
         };
         // `convertedCardType` is never "character", so a converted card is not a character.
         let character = match card.and_then(|card| card.converted_card_type) {
@@ -637,7 +636,7 @@ impl<'a> Reader<'a> {
             }
         }
         let traits = match card {
-            Some(card) => self.effective_traits(card, &definition)?,
+            Some(card) => self.effective_traits(card, definition)?,
             None => {
                 let bold: Vec<&str> = definition.bold_traits.iter().map(String::as_str).collect();
                 let mut all = definition.bold_traits.clone();
@@ -665,7 +664,7 @@ impl<'a> Reader<'a> {
     ) -> EngineResult<Option<String>> {
         let definition = self.effective_instance_definition(card, definition)?;
         Ok(self
-            .effective_loyalties(card, &definition)?
+            .effective_loyalties(card, definition)?
             .into_iter()
             .next()
             .flatten())
@@ -700,7 +699,7 @@ impl<'a> Reader<'a> {
             return Ok(false);
         }
         if let Some(race) = bonus.leading_fleet_race
-            && !self.card_loyal_to(fleet, &definition, Some(race))?
+            && !self.card_loyal_to(fleet, definition, Some(race))?
         {
             return Ok(false);
         }
@@ -992,7 +991,7 @@ impl<'a> Reader<'a> {
                 }
                 let definition = self.definition_of(peer)?;
                 if definition.primary_type == CardType::Fleet
-                    && self.card_loyal_to(peer, &definition, Some(&spec.race))?
+                    && self.card_loyal_to(peer, definition, Some(&spec.race))?
                     && side(entry) == own_side
                 {
                     // `Map.set` keeps the first insertion position of a key.
