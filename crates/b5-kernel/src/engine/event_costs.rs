@@ -8,7 +8,6 @@
 use super::content::BehaviorCow;
 use super::{
     Engine,
-    content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction},
 };
@@ -90,12 +89,7 @@ impl Engine {
         &self,
         definition: &CardDefinition,
     ) -> EngineResult<Option<BehaviorCow>> {
-        get_behavior(
-            definition
-                .behavior_refs_by_ruleset
-                .get(&self.state.manifest.ruleset_id)
-                .map(String::as_str),
-        )
+        self.content.behavior(&self.state.manifest.ruleset_id, definition)
     }
 
     // ts: Engine.isCurrentZathrasCharacter

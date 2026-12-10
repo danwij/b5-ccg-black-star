@@ -1052,6 +1052,23 @@ pub fn is_array_index(key: &str) -> bool {
 #[derive(Debug, Clone, PartialEq)]
 pub struct JsRecord<V>(IndexMap<String, V>);
 
+/// The position of `value` among `map`'s own values (by identity, not equality). The values sit
+/// in one array, so the address gives the position: no key is hashed.
+pub fn position_of<K, V, S>(map: &IndexMap<K, V, S>, value: &V) -> Option<usize> {
+    let address = |entry: &V| std::ptr::from_ref(entry) as usize;
+    let (_, first) = map.get_index(0)?;
+    let Some((_, second)) = map.get_index(1) else {
+        return std::ptr::eq(first, value).then_some(0);
+    };
+    let position = address(value).checked_sub(address(first)).and_then(|offset| {
+        let stride = address(second).checked_sub(address(first))?;
+        (offset.checked_rem(stride)? == 0).then(|| offset.checked_div(stride)).flatten()
+    })?;
+    map.get_index(position)
+        .is_some_and(|(_, own)| std::ptr::eq(own, value))
+        .then_some(position)
+}
+
 /// An array-index key, which JavaScript would move ahead of insertion order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArrayIndexKey(pub String);
@@ -1109,20 +1126,7 @@ impl<V> JsRecord<V> {
     /// Whether `value` is one of this record's own values (by identity, not equality). The values
     /// sit in one array, so the address gives the position: no key is hashed.
     pub fn holds(&self, value: &V) -> bool {
-        let address = |entry: &V| std::ptr::from_ref(entry) as usize;
-        let Some((_, first)) = self.0.get_index(0) else {
-            return false;
-        };
-        let Some((_, second)) = self.0.get_index(1) else {
-            return std::ptr::eq(first, value);
-        };
-        let position = address(value).checked_sub(address(first)).and_then(|offset| {
-            let stride = address(second).checked_sub(address(first))?;
-            (offset.checked_rem(stride)? == 0).then(|| offset.checked_div(stride)).flatten()
-        });
-        position
-            .and_then(|position| self.0.get_index(position))
-            .is_some_and(|(_, own)| std::ptr::eq(own, value))
+        position_of(&self.0, value).is_some()
     }
 
     pub fn get_mut(&mut self, key: &str) -> Option<&mut V> {

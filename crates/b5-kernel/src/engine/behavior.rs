@@ -9,7 +9,6 @@ use super::content::BehaviorCow;
 use super::{
     Engine,
     blanking::{hive_dormant_attachment, own_instance},
-    content::get_behavior,
     error::EngineResult,
     helpers::{controlled, literal},
 };
@@ -279,12 +278,7 @@ impl Engine {
 
         let original = {
             let definition = self.def(card)?;
-            get_behavior(
-                definition
-                    .behavior_refs_by_ruleset
-                    .get(&self.state.manifest.ruleset_id)
-                    .map(String::as_str),
-            )?
+            self.content.behavior(&self.state.manifest.ruleset_id, &definition)?
         };
         let Some(mut original) = original else {
             // Every later step reads `original` only through `?.`; the declaration read below
@@ -444,7 +438,8 @@ mod tests {
     #[test]
     fn a_rule_pack_aftermath_is_printed_once_per_name() -> EngineResult<()> {
         use super::super::error::EngineError;
-        use super::{Cow, get_behavior, printed_aftermath_behavior};
+        use super::{Cow, printed_aftermath_behavior};
+        use crate::engine::content::get_behavior;
         let Some(Cow::Borrowed(original)) = get_behavior(Some("aftermath.collar-gun"))? else {
             return Err(EngineError::Rejected("aftermath.collar-gun is not a rule-pack behavior".to_owned()));
         };
@@ -463,7 +458,7 @@ mod tests {
     }
 
     use super::*;
-    use crate::engine::error::EngineError;
+    use crate::engine::{content::get_behavior, error::EngineError};
 
     #[test]
     fn the_behavior_memo_keeps_borrowed_behaviors_inside_one_read() -> EngineResult<()> {

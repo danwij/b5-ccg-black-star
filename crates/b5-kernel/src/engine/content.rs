@@ -15,14 +15,38 @@ use std::{
 #[derive(Debug, Clone, Default)]
 pub struct Content {
     catalog: IndexMap<String, CardDefinition>,
-    /// Ruleset, then definition ID: the definition with its behavior's personality group as
-    /// `personalityKey` (`Engine.def`), for every definition whose behavior has one. Both inputs
-    /// are fixed content, so `def` borrows these instead of copying the definition on each read.
-    personalized: HashMap<String, HashMap<String, CardDefinition>>,
     /// Ruleset, then the definitions whose behavior there is a hidden agenda (`agendaHidden`).
     hidden_agendas: HashMap<String, HashSet<String>>,
     /// Definitions with a reference `get_behavior` refuses, which readers still read to report it.
     unreadable: HashSet<String>,
+    /// What each ruleset named by the catalog reads of it.
+    rulesets: Vec<RulesetContent>,
+}
+
+/// The catalog as one ruleset reads it.
+#[derive(Debug, Clone)]
+struct RulesetContent {
+    name: String,
+    /// By catalog position: the printing's behavior here, read once.
+    printed: Vec<Printed>,
+    /// Definition ID: the definition with its behavior's personality group as `personalityKey`
+    /// (`Engine.def`), for every definition whose behavior has one. Both inputs are fixed
+    /// content, so `def` borrows these instead of copying the definition on each read.
+    personalized: IndexMap<String, CardDefinition>,
+    /// By position in `personalized`: that copy's behavior, read once.
+    personalized_printed: Vec<Printed>,
+}
+
+/// `get_behavior` of a catalog printing's reference under one ruleset.
+#[derive(Debug, Clone, Copy)]
+enum Printed {
+    /// No reference, or one naming no behavior.
+    Absent,
+    /// The pack's (or the built set's) behavior, the same one `get_behavior` borrows.
+    #[expect(clippy::borrowed_box, reason = "a `BehaviorCow` borrows the pack's boxes")]
+    Behavior(&'static Box<Behavior>),
+    /// A reference `get_behavior` builds anew or refuses: read it each time.
+    Read,
 }
 
 impl Content {
@@ -34,7 +58,7 @@ impl Content {
                 .map_err(|error| EngineError::InvalidContent(format!("catalog {id}: {error}")))?;
             typed.insert(id.clone(), definition);
         }
-        let mut personalized: HashMap<String, HashMap<String, CardDefinition>> = HashMap::new();
+        let mut personalized: HashMap<String, IndexMap<String, CardDefinition>> = HashMap::new();
         let mut hidden_agendas: HashMap<String, HashSet<String>> = HashMap::new();
         let mut unreadable = HashSet::new();
         for (id, definition) in &typed {
@@ -66,12 +90,62 @@ impl Content {
                     .insert(id.clone(), copy);
             }
         }
+        let mut rulesets: Vec<&String> = typed
+            .values()
+            .flat_map(|definition| definition.behavior_refs_by_ruleset.keys())
+            .collect();
+        rulesets.sort();
+        rulesets.dedup();
+        let printed = |definition: &CardDefinition, ruleset: &str| {
+            let reference = definition.behavior_refs_by_ruleset.get(ruleset);
+            match get_behavior(reference.map(String::as_str)) {
+                Ok(None) => Printed::Absent,
+                Ok(Some(Cow::Borrowed(behavior))) => Printed::Behavior(behavior),
+                Ok(Some(Cow::Owned(_))) | Err(_) => Printed::Read,
+            }
+        };
+        let rulesets = rulesets
+            .into_iter()
+            .map(|name| {
+                let personalized = personalized.remove(name).unwrap_or_default();
+                RulesetContent {
+                    printed: typed.values().map(|definition| printed(definition, name)).collect(),
+                    personalized_printed: personalized
+                        .values()
+                        .map(|definition| printed(definition, name))
+                        .collect(),
+                    personalized,
+                    name: name.clone(),
+                }
+            })
+            .collect();
         Ok(Self {
             catalog: typed,
-            personalized,
             hidden_agendas,
             unreadable,
+            rulesets,
         })
+    }
+
+    // ts: getBehavior(definition.behaviorRefsByRuleset[ruleset])
+    /// A catalog printing's behavior is found by the printing's position, without hashing its
+    /// reference; any other definition (a copy, a personalized or converted one) reads it anew.
+    pub fn behavior(&self, ruleset: &str, definition: &CardDefinition) -> EngineResult<Option<BehaviorCow>> {
+        let slot = self.ruleset(ruleset).and_then(|read| {
+            match crate::model::js::position_of(&self.catalog, definition) {
+                Some(position) => read.printed.get(position),
+                None => crate::model::js::position_of(&read.personalized, definition)
+                    .and_then(|position| read.personalized_printed.get(position)),
+            }
+            .copied()
+        });
+        match slot {
+            Some(Printed::Absent) => Ok(None),
+            Some(Printed::Behavior(behavior)) => Ok(Some(Cow::Borrowed(behavior))),
+            Some(Printed::Read) | None => get_behavior(
+                definition.behavior_refs_by_ruleset.get(ruleset).map(String::as_str),
+            ),
+        }
     }
 
     /// `catalog.get(id)`.
@@ -82,7 +156,12 @@ impl Content {
     /// The catalog definition `id` with its personality group applied under `ruleset`, when its
     /// behavior there has one.
     pub fn personalized(&self, ruleset: &str, id: &str) -> Option<&CardDefinition> {
-        self.personalized.get(ruleset)?.get(id)
+        self.ruleset(ruleset)?.personalized.get(id)
+    }
+
+    /// The few rulesets are found by comparing names, without hashing.
+    fn ruleset(&self, name: &str) -> Option<&RulesetContent> {
+        self.rulesets.iter().find(|read| read.name == name)
     }
 
     /// Whether definition `id`'s behavior under `ruleset` is a hidden agenda (an unknown ID's is
@@ -390,6 +469,47 @@ mod tests {
         assert_eq!(content.hidden_agenda("published-original-v1", "plain"), Some(false));
         assert_eq!(content.hidden_agenda("other-ruleset", "hidden"), Some(false));
         assert_eq!(content.hidden_agenda("published-original-v1", "unknown"), Some(false));
+        Ok(())
+    }
+
+    #[test]
+    fn printed_behaviors_match_get_behavior() -> EngineResult<()> {
+        let ruleset = "published-original-v1";
+        let mut catalog = Map::new();
+        for (id, reference) in [
+            ("plain", "event.draw-2"),
+            ("priced", "event.draw-2@cost=4"),
+            ("character", "character.prime-minister-mollari"),
+            ("unknown", "no-such-behavior"),
+        ] {
+            catalog.insert(id.into(), json!({"id": id, "printingIds": [], "name": id, "primaryType": "event",
+                "subtypes": [], "printedRace": "Human", "species": [], "personalityKey": null, "identityKey": id,
+                "printedCost": 2, "printedAbilities": {}, "printedMarks": {}, "boldTraits": [],
+                "identityClass": "multiple", "printedText": "", "effectiveTextByRuleset": {},
+                "behaviorRefsByRuleset": {ruleset: reference}, "clarificationIds": [], "imageRefs": [],
+                "provenance": [], "coverageByRuleset": {}, "coverageNote": "", "startingAmbassador": false,
+                "raceRestricted": false, "damageResistance": false, "marksGranted": {}, "grantOngoing": false,
+                "picturedMarksOnly": false}));
+        }
+        let content = Content::from_catalog(&catalog)?;
+        let address = |behavior: Option<BehaviorCow>| behavior.map(|read| std::ptr::from_ref(&**read) as usize);
+        let personalized = content
+            .personalized(ruleset, "character")
+            .ok_or(EngineError::Invariant("test: personalized copy"))?;
+        let mut definitions: Vec<&CardDefinition> = content.definitions().collect();
+        definitions.push(personalized);
+        let copy = personalized.clone();
+        definitions.push(&copy);
+        for definition in definitions {
+            let reference = definition.behavior_refs_by_ruleset.get(ruleset).map(String::as_str);
+            let expected = get_behavior(reference)?;
+            let found = content.behavior(ruleset, definition)?;
+            assert_eq!(found.as_ref().map(|read| &read.id), expected.as_ref().map(|read| &read.id), "{}", definition.id);
+            if matches!(expected, Some(Cow::Borrowed(_))) {
+                assert_eq!(address(found), address(expected), "{}: the same behavior", definition.id);
+            }
+            assert!(content.behavior("other-ruleset", definition)?.is_none(), "{}", definition.id);
+        }
         Ok(())
     }
 

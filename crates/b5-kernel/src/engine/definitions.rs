@@ -3,7 +3,6 @@
 
 use super::{
     Engine,
-    content::get_behavior,
     error::{EngineError, EngineResult},
 };
 use crate::model::{CardDefinition, CardInstance, CardType, IdentityClass};
@@ -39,11 +38,9 @@ impl Engine {
         if let Some(personalized) = personalized {
             definition = Cow::Borrowed(personalized);
         } else {
-            let reference = definition
-                .behavior_refs_by_ruleset
-                .get(&self.state.manifest.ruleset_id)
-                .map(String::as_str);
-            let group = get_behavior(reference)?
+            let group = self
+                .content
+                .behavior(&self.state.manifest.ruleset_id, &definition)?
                 .and_then(|behavior| behavior.character.as_ref()?.personality_group.clone())
                 .filter(|group| !group.is_empty());
             if let Some(group) = group {

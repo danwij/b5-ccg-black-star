@@ -494,16 +494,10 @@ impl<'a> Reader<'a> {
     }
 
     fn uncached_card_behavior(&self, card: &'a CardInstance) -> EngineResult<Option<BehaviorCow>> {
-        let definition = self.effective_catalog_definition(card)?;
-        let reference = definition
-            .as_ref()
-            .and_then(|definition| {
-                definition
-                    .behavior_refs_by_ruleset
-                    .get(&self.state.manifest.ruleset_id)
-            })
-            .map(String::as_str);
-        get_behavior(reference)
+        match self.effective_catalog_definition(card)? {
+            Some(definition) => self.content.behavior(&self.state.manifest.ruleset_id, &definition),
+            None => Ok(None),
+        }
     }
 
     // ts: cardTextBlanked (stats.ts)

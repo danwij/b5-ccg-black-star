@@ -8,7 +8,6 @@
 
 use super::{
     CharacterPaymentContext, Engine,
-    content::get_behavior,
     error::{EngineError, EngineResult},
 };
 use crate::model::{
@@ -274,11 +273,10 @@ impl Engine {
         card: &CardInstance,
     ) -> EngineResult<Option<BehaviorFinalPaymentKind>> {
         let definition = self.def(card)?;
-        let reference = definition
-            .behavior_refs_by_ruleset
-            .get(&self.state.manifest.ruleset_id)
-            .map(String::as_str);
-        Ok(get_behavior(reference)?.and_then(|behavior| behavior.final_payment_kind))
+        Ok(self
+            .content
+            .behavior(&self.state.manifest.ruleset_id, &definition)?
+            .and_then(|behavior| behavior.final_payment_kind))
     }
 
     // ts: character (final-payments.ts)

@@ -574,12 +574,7 @@ impl<'a> Reader<'a> {
         &self,
         definition: &CardDefinition,
     ) -> EngineResult<Option<BehaviorCow>> {
-        get_behavior(
-            definition
-                .behavior_refs_by_ruleset
-                .get(&self.state.manifest.ruleset_id)
-                .map(String::as_str),
-        )
+        self.content.behavior(&self.state.manifest.ruleset_id, definition)
     }
 
     /// `getBehavior(definition.behaviorRefsByRuleset[rulesetId] ?? Object.values(definition.behaviorRefsByRuleset)[0])`.
@@ -587,11 +582,10 @@ impl<'a> Reader<'a> {
         &self,
         definition: &CardDefinition,
     ) -> EngineResult<Option<BehaviorCow>> {
-        let reference = definition
-            .behavior_refs_by_ruleset
-            .get(&self.state.manifest.ruleset_id)
-            .or_else(|| definition.behavior_refs_by_ruleset.values().next());
-        get_behavior(reference.map(String::as_str))
+        if definition.behavior_refs_by_ruleset.get(&self.state.manifest.ruleset_id).is_some() {
+            return self.definition_behavior(definition);
+        }
+        get_behavior(definition.behavior_refs_by_ruleset.values().next().map(String::as_str))
     }
 
     /// `getBehavior(effectiveCatalogDefinition(catalog, card, state)!.behaviorRefsByRuleset[rulesetId])`.
