@@ -355,7 +355,7 @@ impl<'a> Reader<'a> {
         let behavior = self.definition_behavior(definition)?;
         let character = behavior
             .as_ref()
-            .and_then(|behavior| behavior.character.as_ref());
+            .and_then(|behavior| behavior.character.as_deref());
         let ignores_damage = card.ignore_normal_damage_until_eot.unwrap_or(false)
             || self.action_grant_amount(card, ActionGrantKind::IgnoreDamage, None)? > 0
             || (character.is_some_and(|character| {
@@ -472,7 +472,7 @@ impl<'a> Reader<'a> {
             };
             let zeroes = self
                 .definition_behavior_or_first(other_definition)?
-                .and_then(|behavior| behavior.aftermath.as_ref()?.host_zero_highest_ability)
+                .and_then(|behavior| behavior.aftermath.as_deref()?.host_zero_highest_ability)
                 .unwrap_or(false);
             if zeroes {
                 if self.card_text_blanked(other)? {
@@ -736,7 +736,7 @@ impl<'a> Reader<'a> {
         }
         let doubles = self
             .card_behavior(card)?
-            .and_then(|behavior| behavior.character.as_ref()?.double_attached_psi_bonuses)
+            .and_then(|behavior| behavior.character.as_deref()?.double_attached_psi_bonuses)
             .unwrap_or(false);
         if !doubles {
             return Ok(amount);
@@ -1059,7 +1059,7 @@ impl<'a> Reader<'a> {
                 }
                 let policy = self
                     .card_behavior(source)?
-                    .and_then(|behavior| behavior.agenda.as_ref()?.agenda_round_policy);
+                    .and_then(|behavior| behavior.agenda.as_deref()?.agenda_round_policy);
                 if policy != Some(AgendaBehaviorAgendaRoundPolicy::Chosen) {
                     continue;
                 }
@@ -1173,7 +1173,7 @@ impl<'a> Reader<'a> {
                     && !self.card_text_blanked(source)?
                     && self
                         .card_behavior(source)?
-                        .and_then(|behavior| behavior.enhancement.as_ref()?.host_implants_psi_ward)
+                        .and_then(|behavior| behavior.enhancement.as_deref()?.host_implants_psi_ward)
                         .unwrap_or(false)
                 {
                     return Ok(true);
@@ -1254,7 +1254,7 @@ impl<'a> Reader<'a> {
                 && !self.card_text_blanked(fleet)?
                 && self
                     .definition_behavior(definition)?
-                    .and_then(|behavior| behavior.fleet.as_ref()?.sponsor_mode_choice)
+                    .and_then(|behavior| behavior.fleet.as_deref()?.sponsor_mode_choice)
                     .unwrap_or(false)
             {
                 sponsor = 2.0;
@@ -1357,7 +1357,7 @@ impl<'a> Reader<'a> {
         let behavior = get_behavior(Some(&conflict.behavior_id))?;
         let rule = behavior
             .as_ref()
-            .and_then(|behavior| behavior.conflict.as_ref());
+            .and_then(|behavior| behavior.conflict.as_deref());
         if rule.is_some_and(|rule| rule.settlement == Some(ConflictBehaviorSettlement::Destiny)) {
             return Ok(true);
         }
@@ -1406,7 +1406,7 @@ impl<'a> Reader<'a> {
                 && !self.card_text_blanked(source)?
                 && self
                     .card_behavior(source)?
-                    .and_then(|behavior| behavior.character.as_ref()?.destiny_on_babylon4_win)
+                    .and_then(|behavior| behavior.character.as_deref()?.destiny_on_babylon4_win)
                     .unwrap_or(false)
             {
                 destined = true;
@@ -1527,7 +1527,7 @@ impl<'a> Reader<'a> {
                     && !self.card_text_blanked(group)?
                     && self
                         .card_behavior(group)?
-                        .and_then(|behavior| behavior.group.as_ref()?.entry_promotion_rumors)
+                        .and_then(|behavior| behavior.group.as_deref()?.entry_promotion_rumors)
                         .unwrap_or(false)
                 {
                     total -= 1.0;
@@ -1584,7 +1584,7 @@ impl<'a> Reader<'a> {
             && is_location
             && self
                 .definition_behavior(definition)?
-                .and_then(|behavior| behavior.location.as_ref()?.continuity_policy)
+                .and_then(|behavior| behavior.location.as_deref()?.continuity_policy)
                 == Some(ContinuityCardPolicy::Syria)
         {
             for leader in leaders_for_fleet(state, &card.id) {
@@ -1645,7 +1645,7 @@ impl<'a> Reader<'a> {
                     && !self.card_text_blanked(source)?
                     && self
                         .card_behavior(source)?
-                        .and_then(|behavior| behavior.character.as_ref()?.character_policy)
+                        .and_then(|behavior| behavior.character.as_deref()?.character_policy)
                         == Some(CharacterBehaviorCharacterPolicy::Sprach)
                 {
                     count += 1;
@@ -1662,7 +1662,7 @@ impl<'a> Reader<'a> {
                     continue;
                 }
                 let arrogant = get_behavior(Some(&conflict.behavior_id))?
-                    .and_then(|behavior| behavior.conflict.as_ref()?.cosmic_outcome)
+                    .and_then(|behavior| behavior.conflict.as_deref()?.cosmic_outcome)
                     == Some(ConflictBehaviorCosmicOutcome::Arrogant);
                 if arrogant
                     && conflict.commitments.iter().any(|entry| {
@@ -1826,7 +1826,7 @@ impl<'a> Reader<'a> {
                 match source {
                     Some(source) if unrecorded => self
                         .card_behavior(source)?
-                        .and_then(|behavior| behavior.character.as_ref()?.assistant_diplomacy_bonus)
+                        .and_then(|behavior| behavior.character.as_deref()?.assistant_diplomacy_bonus)
                         .is_some_and(|bonus| js::truthy_number(bonus.0)),
                     _ => false,
                 }
@@ -1846,10 +1846,10 @@ impl<'a> Reader<'a> {
         let behavior = self.definition_behavior_or_first(definition)?;
         let character = behavior
             .as_ref()
-            .and_then(|behavior| behavior.character.as_ref());
+            .and_then(|behavior| behavior.character.as_deref());
         let fleet = behavior
             .as_ref()
-            .and_then(|behavior| behavior.fleet.as_ref());
+            .and_then(|behavior| behavior.fleet.as_deref());
         if !blocks && ability == AbilityName::Military && is_fleet {
             for (source, effect) in self.table_enhancements()? {
                 if !self.host_effect_applies(source, card)? {
@@ -1930,7 +1930,7 @@ impl<'a> Reader<'a> {
                 if !source.face_down && !source.neutralized && !self.card_text_blanked(source)? {
                     total += self
                         .card_behavior(source)?
-                        .and_then(|behavior| behavior.agenda.as_ref()?.controlled_fleet_military)
+                        .and_then(|behavior| behavior.agenda.as_deref()?.controlled_fleet_military)
                         .map_or(0.0, |amount| amount.0);
                 }
             }
@@ -2001,7 +2001,7 @@ impl<'a> Reader<'a> {
                         && !self.card_text_blanked(attached)?
                         && self
                             .card_behavior(attached)?
-                            .and_then(|behavior| behavior.enhancement.as_ref()?.squadron)
+                            .and_then(|behavior| behavior.enhancement.as_deref()?.squadron)
                             .unwrap_or(false)
                     {
                         squadron = true;
@@ -2435,16 +2435,16 @@ impl<'a> Reader<'a> {
             let other_behavior = self.definition_behavior_or_first(other_definition)?;
             let aftermath = other_behavior
                 .as_ref()
-                .and_then(|behavior| behavior.aftermath.as_ref());
+                .and_then(|behavior| behavior.aftermath.as_deref());
             let enhancement = other_behavior
                 .as_ref()
-                .and_then(|behavior| behavior.enhancement.as_ref());
+                .and_then(|behavior| behavior.enhancement.as_deref());
             let group = other_behavior
                 .as_ref()
-                .and_then(|behavior| behavior.group.as_ref());
+                .and_then(|behavior| behavior.group.as_deref());
             let agenda = other_behavior
                 .as_ref()
-                .and_then(|behavior| behavior.agenda.as_ref());
+                .and_then(|behavior| behavior.agenda.as_deref());
             let attached_here = other.attached_to.as_deref() == Some(card.id.as_str());
             if active(other)
                 && let Some(aftermath) = aftermath
@@ -2679,7 +2679,7 @@ impl<'a> Reader<'a> {
                                 definition,
                                 ability,
                                 |behavior| {
-                                    behavior.group.as_ref().is_some_and(|group| {
+                                    behavior.group.as_deref().is_some_and(|group| {
                                         group.counted_character_auras.is_some()
                                     })
                                 },
@@ -2779,7 +2779,7 @@ impl<'a> Reader<'a> {
             };
             let Some(enhancement) = behavior
                 .as_ref()
-                .and_then(|behavior| behavior.enhancement.as_ref())
+                .and_then(|behavior| behavior.enhancement.as_deref())
             else {
                 continue;
             };
@@ -2869,7 +2869,7 @@ impl<'a> Reader<'a> {
                         continue;
                     }
                     let marks = get_behavior(Some(&conflict.behavior_id))?.and_then(|behavior| {
-                        behavior.conflict.as_ref()?.require_faction_marks.clone()
+                        behavior.conflict.as_deref()?.require_faction_marks.clone()
                     });
                     if marks.is_some_and(|marks| marks.mark == MarkName::Shadow && marks.amount > 0)
                     {
@@ -3024,7 +3024,7 @@ impl<'a> Reader<'a> {
                     && !conflict.declaration_blanked_at_reveal.unwrap_or(false)
                     && conflict.status != ConflictStateStatus::Canceled
                     && get_behavior(Some(&conflict.behavior_id))?
-                        .and_then(|behavior| behavior.conflict.as_ref()?.resolution_package)
+                        .and_then(|behavior| behavior.conflict.as_deref()?.resolution_package)
                         == Some(ConflictBehaviorResolutionPackage::CompleteSupport)
                 {
                     found = Some(conflict);
@@ -3059,7 +3059,7 @@ impl<'a> Reader<'a> {
                     && conflict.status != ConflictStateStatus::Canceled
                     && !conflict.declaration_blanked_at_reveal.unwrap_or(false)
                     && get_behavior(Some(&conflict.behavior_id))?
-                        .and_then(|behavior| behavior.conflict.as_ref()?.civic_outcome)
+                        .and_then(|behavior| behavior.conflict.as_deref()?.civic_outcome)
                         == Some(ConflictBehaviorCivicOutcome::Euphrates)
                 {
                     found = Some(conflict);
@@ -3155,7 +3155,7 @@ impl<'a> Reader<'a> {
                 }
                 let aura = self
                     .card_behavior(source)?
-                    .and_then(|behavior| behavior.fleet.as_ref()?.ready_fleet_aura.clone());
+                    .and_then(|behavior| behavior.fleet.as_deref()?.ready_fleet_aura.clone());
                 if let Some(aura) = aura
                     && self.card_loyal_to(card, definition, Some(&aura.race))?
                 {
@@ -3451,7 +3451,7 @@ impl<'a> Reader<'a> {
                 && snapshot.host_generation == card.entry_generation
                 && self
                     .card_behavior(source)?
-                    .and_then(|behavior| behavior.conflict.as_ref()?.target_conversion)
+                    .and_then(|behavior| behavior.conflict.as_deref()?.target_conversion)
                     == Some(ConflictBehaviorTargetConversion::Hole)
                 && !self.card_text_blanked(source)?
             {
@@ -3500,7 +3500,7 @@ impl<'a> Reader<'a> {
                     continue;
                 }
                 let allies = get_behavior(Some(&conflict.behavior_id))?
-                    .and_then(|behavior| behavior.conflict.as_ref()?.council_policy)
+                    .and_then(|behavior| behavior.conflict.as_deref()?.council_policy)
                     == Some(EffectOpObject70Kind::Allies);
                 if allies
                     && conflict.commitments.iter().any(|entry| {
@@ -3588,7 +3588,7 @@ impl<'a> Reader<'a> {
                     && !self.card_text_blanked(source)?
                     && self
                         .card_behavior(source)?
-                        .and_then(|behavior| behavior.conflict.as_ref()?.late_conflict_kind)
+                        .and_then(|behavior| behavior.conflict.as_deref()?.late_conflict_kind)
                         == Some(ConflictBehaviorLateConflictKind::Tyranny)
                 {
                     total += 1.0;
@@ -3721,14 +3721,14 @@ impl<'a> Reader<'a> {
             let enhancement_blank = match definition {
                 Some(definition) => self
                     .definition_behavior_or_first(definition)?
-                    .and_then(|behavior| behavior.enhancement.as_ref()?.blank_host_while_attached)
+                    .and_then(|behavior| behavior.enhancement.as_deref()?.blank_host_while_attached)
                     .unwrap_or(false),
                 None => false,
             };
             let aftermath_blank = enhancement_blank
                 || self
                     .card_behavior(attached)?
-                    .and_then(|behavior| behavior.aftermath.as_ref()?.blank_host_while_attached)
+                    .and_then(|behavior| behavior.aftermath.as_deref()?.blank_host_while_attached)
                     .unwrap_or(false);
             if aftermath_blank {
                 return Ok(true);

@@ -164,7 +164,7 @@ fn requires_marks(text: &str, mark: &str, sentence_start: bool) -> bool {
 impl Engine {
     fn is_oblivion(&self, source: &CardInstance) -> EngineResult<bool> {
         Ok(self.behavior(source)?.is_some_and(|behavior| {
-            behavior.event.as_ref().is_some_and(|event| {
+            behavior.event.as_deref().is_some_and(|event| {
                 event.recovery_service == Some(crate::model::EventBehaviorRecoveryService::Oblivion)
             })
         }))
@@ -339,7 +339,7 @@ impl Engine {
         let printed = get_behavior(Some(&conflict.behavior_id))?;
         Ok(printed
             .as_ref()
-            .and_then(|b| b.conflict.as_ref())
+            .and_then(|b| b.conflict.as_deref())
             .is_some_and(test))
     }
 
@@ -553,7 +553,7 @@ impl Engine {
         let conflict = self.conflict(id)?;
         let Some(reward) = get_behavior(Some(&conflict.behavior_id))?
             .as_ref()
-            .and_then(|behavior| behavior.conflict.as_ref())
+            .and_then(|behavior| behavior.conflict.as_deref())
             .and_then(|rule| rule.elder_target_reward.clone())
         else {
             return Ok(());
@@ -929,7 +929,7 @@ impl Engine {
     fn apply_resolution_policy(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let printed = get_behavior(Some(&conflict.behavior_id))?;
-        let kind = printed.as_ref().and_then(|b| b.conflict.as_ref()).and_then(|rule| rule.resolution_policy);
+        let kind = printed.as_ref().and_then(|b| b.conflict.as_deref()).and_then(|rule| rule.resolution_policy);
         let Some(source_id) = conflict.card_instance_id.clone().filter(|source| self.state.instances.contains_key(source)) else {
             return Ok(());
         };
@@ -973,7 +973,7 @@ impl Engine {
     fn conflict_reward_guards(&self, id: &str) -> EngineResult<(Option<ConflictBehaviorInspectionReward>, Option<crate::model::ConflictBehaviorInspectionVerdict>)> {
         let conflict = self.conflict(id)?;
         let printed = get_behavior(Some(&conflict.behavior_id))?;
-        let rule = printed.as_ref().and_then(|b| b.conflict.as_ref());
+        let rule = printed.as_ref().and_then(|b| b.conflict.as_deref());
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
         let won = truthy(conflict.won);
         let mut inspection = None;
@@ -1058,7 +1058,7 @@ impl Engine {
             let source = self.instance(&source_id)?;
             let Some(amount) = self
                 .behavior(source)?
-                .and_then(|behavior| behavior.enhancement.as_ref()?.won_war_target_loss)
+                .and_then(|behavior| behavior.enhancement.as_deref()?.won_war_target_loss)
                 .map(|amount| amount.0)
                 .filter(|amount| js::truthy_number(*amount))
             else {
@@ -1097,7 +1097,7 @@ impl Engine {
             let Some(amount) = self
                 .behavior(source)?
                 .and_then(|behavior| {
-                    behavior.aftermath.as_ref()?.next_turn_character_penalty_on_loss
+                    behavior.aftermath.as_deref()?.next_turn_character_penalty_on_loss
                 })
                 .filter(|amount| js::truthy_number(amount.0))
             else {
@@ -1131,7 +1131,7 @@ impl Engine {
             if !self.in_play(card)
                 || self.host_text_blanked(card)?
                 || !self.behavior(card)?.is_some_and(|b| {
-                    b.character.as_ref().is_some_and(|c| c.conflict_outcome_reward.is_some())
+                    b.character.as_deref().is_some_and(|c| c.conflict_outcome_reward.is_some())
                 })
             {
                 continue;
@@ -1255,7 +1255,7 @@ impl Engine {
             .get(&self.state.manifest.ruleset_id)
             .map(String::as_str);
         let printed = get_behavior(reference)?;
-        let Some(rule) = printed.as_ref().and_then(|b| b.conflict.as_ref()) else {
+        let Some(rule) = printed.as_ref().and_then(|b| b.conflict.as_deref()) else {
             return Ok(());
         };
         let name = definition.name.clone();
@@ -1938,19 +1938,19 @@ impl Engine {
         let Some(b) = resolved else {
             return Ok(false);
         };
-        if b.event.as_ref().and_then(|e| e.marks_required).is_some_and(|n| n.0 != 0.0 && !n.0.is_nan())
+        if b.event.as_deref().and_then(|e| e.marks_required).is_some_and(|n| n.0 != 0.0 && !n.0.is_nan())
             && (text.contains("shadow") || text.contains("vorlon"))
         {
             return Ok(true);
         }
-        let gate = b.conflict.as_ref().and_then(|c| c.require_faction_marks.as_ref())
-            .or_else(|| b.character.as_ref().and_then(|c| c.sponsor_marks_required.as_ref()))
-            .or_else(|| b.fleet.as_ref().and_then(|f| f.sponsor_marks_required.as_ref()))
-            .or_else(|| b.group.as_ref().and_then(|g| g.sponsor_marks_required.as_ref()))
-            .or_else(|| b.enhancement.as_ref().and_then(|e| e.sponsor_marks_required.as_ref()))
-            .or_else(|| b.aftermath.as_ref().and_then(|a| a.require_faction_marks.as_ref()))
-            .or_else(|| b.location.as_ref().and_then(|l| l.sponsor_marks_required.as_ref()))
-            .or_else(|| b.location.as_ref().and_then(|l| l.sponsor_min_marks_in_play.as_ref()));
+        let gate = b.conflict.as_deref().and_then(|c| c.require_faction_marks.as_ref())
+            .or_else(|| b.character.as_deref().and_then(|c| c.sponsor_marks_required.as_ref()))
+            .or_else(|| b.fleet.as_deref().and_then(|f| f.sponsor_marks_required.as_ref()))
+            .or_else(|| b.group.as_deref().and_then(|g| g.sponsor_marks_required.as_ref()))
+            .or_else(|| b.enhancement.as_deref().and_then(|e| e.sponsor_marks_required.as_ref()))
+            .or_else(|| b.aftermath.as_deref().and_then(|a| a.require_faction_marks.as_ref()))
+            .or_else(|| b.location.as_deref().and_then(|l| l.sponsor_marks_required.as_ref()))
+            .or_else(|| b.location.as_deref().and_then(|l| l.sponsor_min_marks_in_play.as_ref()));
         Ok(gate.is_some_and(|gate| matches!(gate.mark, MarkName::Shadow | MarkName::Vorlon)))
     }
 
@@ -3433,7 +3433,7 @@ impl Engine {
                 target.zone == ZoneName::Outside
                     && self.in_play(host)
                     && self.behavior(host)?.is_some_and(|b| {
-                        b.group.as_ref().is_some_and(|g| g.consultants == Some(true))
+                        b.group.as_deref().is_some_and(|g| g.consultants == Some(true))
                     })
             }
             None => false,
@@ -3872,7 +3872,7 @@ impl Engine {
     /// `this.behavior(source)!.event!.conflictControl`, which every event with these ops has.
     fn source_conflict_control(&self, source: &str) -> EngineResult<crate::model::EventBehaviorConflictControl> {
         self.behavior(self.instance(source)?)?
-            .and_then(|behavior| behavior.event.as_ref().and_then(|event| event.conflict_control))
+            .and_then(|behavior| behavior.event.as_deref().and_then(|event| event.conflict_control))
             .ok_or(EngineError::Invariant("a conflict control event without conflictControl"))
     }
 
@@ -4175,7 +4175,7 @@ impl Engine {
         let ignores_damage = target.ignore_normal_damage_until_eot == Some(true)
             || reader.action_grant_amount(target, crate::model::ActionGrantKind::IgnoreDamage, None)? > 0
             || (!self.host_text_blanked(target)? && self.behavior(target)?.is_some_and(|behavior| {
-                behavior.character.as_ref().is_some_and(|character| character.ignores_damage_ability_reduction == Some(true))
+                behavior.character.as_deref().is_some_and(|character| character.ignores_damage_ability_reduction == Some(true))
             }));
         let damage = if ignores_damage { 0.0 } else { target.normal_damage as f64 };
         let delta = value + damage - reader.pre_damage_ability(target, &definition, ability, &[])?;
@@ -4724,7 +4724,7 @@ impl Engine {
             "attachSelfAsFactionEnhancement" => {
                 let source = self.instance(source_id)?;
                 if self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.enhancement.as_ref().is_some_and(|effect| effect.cannot_become_faction_enhancement == Some(true))
+                    behavior.enhancement.as_deref().is_some_and(|effect| effect.cannot_become_faction_enhancement == Some(true))
                 }) {
                     return Err(EngineError::Rejected("This enhancement cannot become a faction enhancement.".to_owned()));
                 }
@@ -4849,7 +4849,7 @@ impl Engine {
                         if self.in_play(card)
                             && self.def(card)?.primary_type == CardType::Character
                             && self.behavior(card)?.is_some_and(|behavior| {
-                                behavior.character.as_ref().is_some_and(|character| character.soul_hunter == Some(true))
+                                behavior.character.as_deref().is_some_and(|character| character.soul_hunter == Some(true))
                             })
                             && !self.state.factions.iter().any(|seat| seat.ambassador_instance_id.as_deref() == Some(id.as_str()))
                         {
@@ -5376,8 +5376,8 @@ impl Engine {
                     .ok_or_else(|| EngineError::Rejected("That conflict has no card target.".to_owned()))?;
                 let Some(host) = self.live_conflict_card_target(conflict) else { return Ok(()); };
                 if !self.host_text_blanked(host)? && self.behavior(host)?.is_some_and(|behavior| {
-                    behavior.fleet.as_ref().is_some_and(|fleet| fleet.cannot_be_enhanced == Some(true))
-                        || behavior.character.as_ref().is_some_and(|card| card.cannot_be_enhanced == Some(true))
+                    behavior.fleet.as_deref().is_some_and(|fleet| fleet.cannot_be_enhanced == Some(true))
+                        || behavior.character.as_deref().is_some_and(|card| card.cannot_be_enhanced == Some(true))
                 }) {
                     return Ok(());
                 }
@@ -7191,7 +7191,7 @@ impl Engine {
     fn omen_same_version(&self, a: &crate::model::CardDefinition, b: &crate::model::CardDefinition) -> EngineResult<bool> {
         let replaces = |definition: &crate::model::CardDefinition, name: &str| -> EngineResult<bool> {
             Ok(self.definition_behavior(definition)?.is_some_and(|behavior| {
-                behavior.character.as_ref()
+                behavior.character.as_deref()
                     .and_then(|character| character.must_replace_named.as_ref())
                     .is_some_and(|names| names.iter().any(|named| named == name))
             }))
@@ -7388,7 +7388,7 @@ impl Engine {
             if !printed_reward && !truthy(conflict.declaration_blanked_at_reveal)
                 && get_behavior(Some(&conflict.behavior_id))?
                     .as_ref()
-                    .and_then(|b| b.conflict.as_ref())
+                    .and_then(|b| b.conflict.as_deref())
                     .is_some_and(|c| truthy(c.printed_influence_only))
             {
                 return Ok(());
@@ -7551,7 +7551,7 @@ impl Engine {
                     let definition = self.def(card)?;
                     self.reader().effective_race(card, &definition)?.as_deref() == Some(race.as_str())
                         && self.definition_behavior(&definition)?.is_some_and(|b| {
-                            b.location.as_ref().is_some_and(|l| l.racial_homeworld.unwrap_or(false))
+                            b.location.as_deref().is_some_and(|l| l.racial_homeworld.unwrap_or(false))
                         })
                 }
             };
@@ -8014,7 +8014,7 @@ impl Engine {
                 matches!(card.definition_id.as_str(), "owner:36" | "owner:146" | "owner:489" | "owner:911" | "owner:1201")
                     || has_word(&traits, "ranger")
                     || self.behavior(card)?.is_some_and(|rule| {
-                        rule.character.as_ref().and_then(|c| c.inherent_traits.as_ref()).is_some_and(|names| {
+                        rule.character.as_deref().and_then(|c| c.inherent_traits.as_ref()).is_some_and(|names| {
                             names.iter().any(|name| has_word(&name.to_ascii_lowercase(), "ranger"))
                         })
                     })
@@ -8164,7 +8164,7 @@ impl Engine {
     pub(super) fn borrow_soul_legal(&self, actor: &str, target: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(target)?;
         let replacement_only = self.behavior(target)?.is_some_and(|rule| {
-            rule.character.as_ref().is_some_and(|c| c.must_replace_named.as_ref().is_some_and(|names| !names.is_empty()))
+            rule.character.as_deref().is_some_and(|c| c.must_replace_named.as_ref().is_some_and(|names| !names.is_empty()))
         });
         if target.zone != ZoneName::Discard
             || target.owner_seat == actor
@@ -8877,7 +8877,7 @@ impl Engine {
                 && host.uncontrolled_global != Some(true)
                 && !self.host_text_blanked(card)?
                 && self.behavior(card)?.is_some_and(|behavior| {
-                    behavior.contingency.as_ref().is_some_and(|contingency| {
+                    behavior.contingency.as_deref().is_some_and(|contingency| {
                         super::sponsor_costs::js_name(&contingency.trigger).as_deref() == Some("loseInfluenceNotYourAction")
                     })
                 })
@@ -8932,7 +8932,7 @@ impl Engine {
                 && !source.neutralized
                 && !self.host_text_blanked(source)?
                 && self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                    behavior.enhancement.as_deref().is_some_and(|enhancement| {
                         truthy(enhancement.conflict_loss_blocks_next_build)
                     })
                 })
@@ -9159,7 +9159,7 @@ impl Engine {
             for agenda in controlled(&self.state.instances, seat) {
                 if agenda.zone == ZoneName::Agenda && !agenda.face_down && !self.host_text_blanked(agenda)?
                     && self.behavior(agenda)?.is_some_and(|behavior| {
-                        behavior.agenda.as_ref().and_then(|agenda| agenda.faction_service)
+                        behavior.agenda.as_deref().and_then(|agenda| agenda.faction_service)
                             == Some(crate::model::AgendaBehaviorFactionService::Eye)
                     })
                 {
@@ -9172,7 +9172,7 @@ impl Engine {
             let mut sources = 0;
             for source in self.state.instances.values() {
                 if self.in_play(source) && self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.enhancement.as_ref().is_some_and(|rule| rule.insurrection == Some(true))
+                    behavior.enhancement.as_deref().is_some_and(|rule| rule.insurrection == Some(true))
                 }) && !self.host_text_blanked(source)? {
                     sources += 1;
                 }
@@ -9243,7 +9243,7 @@ impl Engine {
                     continue;
                 }
                 let threshold = engine.behavior(card)?.and_then(|behavior| {
-                    behavior.aftermath.as_ref()?.discard_when_host_faction_unrest_below
+                    behavior.aftermath.as_deref()?.discard_when_host_faction_unrest_below
                 });
                 let Some(threshold) = threshold else {
                     continue;

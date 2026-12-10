@@ -17,8 +17,8 @@ impl<'a> Reader<'a> {
                 continue;
             };
             let effect = match self.content.behavior(&self.state.manifest.ruleset_id, definition)? {
-                Some(Cow::Borrowed(behavior)) => behavior.enhancement.as_ref().map(Cow::Borrowed),
-                Some(Cow::Owned(behavior)) => behavior.enhancement.map(Cow::Owned),
+                Some(Cow::Borrowed(behavior)) => behavior.enhancement.as_deref().map(Cow::Borrowed),
+                Some(Cow::Owned(behavior)) => behavior.enhancement.map(|enhancement| Cow::Owned(*enhancement)),
                 None => None,
             };
             let Some(effect) = effect else {
@@ -59,7 +59,7 @@ impl<'a> Reader<'a> {
                 .get(&self.state.manifest.ruleset_id)
                 .map(String::as_str);
             let adjustment = get_behavior(reference)?
-                .and_then(|behavior| behavior.location.as_ref()?.shadow_war_threshold_adjustment);
+                .and_then(|behavior| behavior.location.as_deref()?.shadow_war_threshold_adjustment);
             let Some(adjustment) = adjustment else {
                 continue;
             };

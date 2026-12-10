@@ -43,7 +43,7 @@ struct TargetQuestion<'a> {
 
 fn target_conversion_hole(behavior_id: &str) -> EngineResult<bool> {
     Ok(crate::engine::content::get_behavior(Some(behavior_id))?
-        .and_then(|b| b.conflict.as_ref().and_then(|c| c.target_conversion))
+        .and_then(|b| b.conflict.as_deref().and_then(|c| c.target_conversion))
         == Some(crate::model::ConflictBehaviorTargetConversion::Hole))
 }
 
@@ -77,7 +77,7 @@ impl Engine {
         };
         let Some(name) = self
             .behavior(source)?
-            .and_then(|b| b.conflict.as_ref()?.rotate_character_to_initiate.clone())
+            .and_then(|b| b.conflict.as_deref()?.rotate_character_to_initiate.clone())
             .filter(|name| !name.is_empty())
         else {
             return Ok(false);
@@ -129,7 +129,7 @@ impl Engine {
         let target = self.state.instances.get(option).ok_or_else(changed)?;
         let name = self
             .behavior(source)?
-            .and_then(|b| b.conflict.as_ref()?.rotate_character_to_initiate.clone())
+            .and_then(|b| b.conflict.as_deref()?.rotate_character_to_initiate.clone())
             .ok_or_else(changed)?;
         if source.zone != ZoneName::Hand
             || Some(source.entry_generation) != resume("generation").and_then(Value::as_i64)
@@ -748,7 +748,7 @@ impl Engine {
         if let Some(id) = option.strip_prefix("declare:")
             && let Some(source) = self.state.instances.get(id)
             && self.behavior(source)?.is_some_and(|b| {
-                b.conflict.as_ref().is_some_and(|c| {
+                b.conflict.as_deref().is_some_and(|c| {
                     c.council_policy == Some(crate::model::EffectOpObject70Kind::Plague)
                 })
             })
@@ -760,7 +760,7 @@ impl Engine {
             && let Some(source) = self.state.instances.get(id)
         {
             let behavior = self.behavior(source)?;
-            let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+            let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
             self.monitored_declaration_preflight(actor, source)?;
             if !self.condition_conflict_admission(
                 spec.and_then(|s| s.condition_conflict),
@@ -949,7 +949,7 @@ impl Engine {
         let Some(behavior) = self.behavior(card)? else {
             return rejected("That card does not declare a conflict.");
         };
-        let Some(spec) = behavior.conflict.as_ref() else {
+        let Some(spec) = behavior.conflict.as_deref() else {
             return rejected("That card does not declare a conflict.");
         };
         if !self.conversion_declaration_allowed(actor, card)?
@@ -1645,7 +1645,7 @@ impl Engine {
             return Err(changed());
         }
         let behavior = crate::engine::content::get_behavior(partial.get("behaviorId").and_then(Value::as_str))?;
-        let rule = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let rule = behavior.as_ref().and_then(|b| b.conflict.as_deref());
         if rule.is_some_and(|rule| rule.choose_participation_abilities == Some(true)) {
             let named: Vec<crate::model::AbilityName> =
                 ids.iter().filter_map(|id| super::participation::ability_named(id)).collect();
@@ -1705,7 +1705,7 @@ impl Engine {
                     && definition.printed_race.as_deref() == Some("Drakh")
                 || gate.require_non_major == Some(true)
                     && self.behavior(card)?.is_some_and(|b| {
-                        b.agenda.as_ref().is_some_and(|a| a.major)
+                        b.agenda.as_deref().is_some_and(|a| a.major)
                     })
                 || gate.require_hidden == Some(true) && !card.face_down
             {
@@ -1760,7 +1760,7 @@ impl Engine {
         let conflict_id = self.add_conflict(&partial)?;
         let behavior_id = self.conflict(&conflict_id)?.behavior_id.clone();
         let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
-        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
         self.conflict_mut(&conflict_id)?.target_card_id = Some(agenda_id.to_owned());
         if behavior.as_ref().is_some_and(|b| {
             b.copy_entry_kind == Some(BehaviorCopyEntryKind::Agenda)
@@ -1860,7 +1860,7 @@ impl Engine {
         let number = |key: &str| pending.resume.get(key).and_then(Value::as_i64);
         let first = pending.resume.get("first").and_then(Value::as_str);
         let behavior = crate::engine::content::get_behavior(Some(partial_text(&partial, "behaviorId")))?;
-        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
         let hole = target_conversion_hole(partial_text(&partial, "behaviorId"))?;
         let source = self.state.instances.get(text("sourceId"));
         let target = self.state.instances.get(text("targetId"));
@@ -2106,7 +2106,7 @@ impl Engine {
             }
         };
         let behavior = super::content::get_behavior((!behavior_id.is_empty()).then_some(behavior_id))?;
-        let effect = behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref());
+        let effect = behavior.as_ref().and_then(|behavior| behavior.conflict.as_deref());
         let ids = if let Some(effect) = effect {
             self.any_in_play_targets(actor, behavior_id, effect)?
         } else {
@@ -2155,7 +2155,7 @@ impl Engine {
         let Some(behavior) = self.behavior(card)? else {
             return Ok(None);
         };
-        let Some(spec) = behavior.conflict.as_ref() else {
+        let Some(spec) = behavior.conflict.as_deref() else {
             return Ok(None);
         };
         if spec.target_any_in_play == Some(true) {
@@ -2844,7 +2844,7 @@ impl Engine {
         };
         let Some(spec) = behavior
             .as_ref()
-            .and_then(|b| b.conflict.as_ref())
+            .and_then(|b| b.conflict.as_deref())
             .filter(|c| c.validate_target_entries == Some(true))
         else {
             return Ok(());
@@ -2966,7 +2966,7 @@ impl Engine {
         let conflict_id = self.add_conflict(&partial)?;
         let behavior_id = self.conflict(&conflict_id)?.behavior_id.clone();
         let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
-        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
         let race = faction(&self.state, seat_id)?.race.clone();
         let political = self.political_race(faction(&self.state, seat_id)?);
         let conflict = self.conflict_mut(&conflict_id)?;
@@ -3018,7 +3018,7 @@ impl Engine {
         self.commit_targeted_location_opposition(&conflict_id)?;
         let behavior_id = self.conflict(&conflict_id)?.behavior_id.clone();
         let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
-        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
         if spec.is_some_and(|s| {
             s.search_outcome == Some(crate::model::ConflictBehaviorSearchOutcome::Unrest)
         }) {
@@ -3149,7 +3149,7 @@ impl Engine {
             Some(source) => self.behavior(source)?,
             None => None,
         };
-        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
         if let Some(marks) = spec.and_then(|s| s.automatic_opposition_from_target_faction_marks.as_ref()) {
             let total = self.faction_mark_total(faction(&self.state, &character.controller_seat)?, marks.mark)?;
             partial.insert("automaticOpposition".to_owned(), number(total * marks.multiplier.0));
@@ -3224,7 +3224,7 @@ impl Engine {
         let source = self.state.instances.get(partial_text(&partial, "cardInstanceId")).ok_or_else(stale)?;
         let ability = super::participation::ability_named(choice).ok_or_else(stale)?;
         let spec = super::content::get_behavior(Some(behavior_id))?;
-        let spec = spec.as_ref().and_then(|behavior| behavior.conflict.as_ref()).ok_or_else(stale)?;
+        let spec = spec.as_ref().and_then(|behavior| behavior.conflict.as_deref()).ok_or_else(stale)?;
         if pending.resume.get("generation").and_then(Value::as_i64) != Some(target.entry_generation)
             || target.controller_seat != actor
             || pending.resume.get("controller").and_then(Value::as_str) != Some(actor)
@@ -3287,7 +3287,7 @@ impl Engine {
         }
         let behavior_id = partial_text(&partial, "behaviorId").to_owned();
         let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
-        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
         let recorded = pending
             .resume
             .get("entries")

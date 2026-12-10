@@ -604,8 +604,9 @@ for (const def of live) {
 
 // Structs whose optional struct-typed parts are boxed. A card instance has dozens of optional parts,
 // most of them absent on most cards; inline they make every `CardInstance` about 12 KB, which every
-// state copy moves once per card. Boxed, an absent part is 8 bytes.
-const BOXED_OPTIONAL_PARTS = new Set(["CardInstance"]);
+// state copy moves once per card. Boxed, an absent part is 8 bytes. A pack `Behavior` (1,894 of them)
+// has one part of about a dozen, each up to 6 KB: inline, every behavior is about 27 KB.
+const BOXED_OPTIONAL_PARTS = new Set(["CardInstance", "Behavior"]);
 const kindOf = new Map(live.map(def => [def.id, def.kind]));
 const blocks = [];
 for (const def of live) {

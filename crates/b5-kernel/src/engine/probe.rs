@@ -1502,7 +1502,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let mut sources = Vec::new();
             for source in engine.state.instances.values() {
                 if engine.in_play(source)
-                    && engine.behavior(source)?.as_ref().and_then(|behavior| behavior.enhancement.as_ref()).is_some_and(|rule| {
+                    && engine.behavior(source)?.as_ref().and_then(|behavior| behavior.enhancement.as_deref()).is_some_and(|rule| {
                         let flag = match kind {
                             "informationOverload" => rule.information_overload,
                             "insurrection" => rule.insurrection,
@@ -2319,7 +2319,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let spec = engine
                 .behavior(card)?
                 .as_ref()
-                .and_then(|behavior| behavior.conflict.as_ref())
+                .and_then(|behavior| behavior.conflict.as_deref())
                 .cloned();
             json(engine.late_conflict_admission(actor, card, spec.as_ref())?)
         }
@@ -2729,7 +2729,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let target = arguments.card(1)?;
             let replacement = arguments.card(2)?;
             let multiple_homeworld = engine.behavior(replacement)?.is_some_and(|behavior| {
-                behavior.location.as_ref().is_some_and(|location| location.multiple_homeworld == Some(true))
+                behavior.location.as_deref().is_some_and(|location| location.multiple_homeworld == Some(true))
             });
             json(multiple_homeworld && engine.homeworld_replacement_legal(actor, target, replacement)?)
         }
@@ -4204,7 +4204,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let actor = arguments.seat(0)?;
             let card = arguments.card(1)?;
             let behavior = engine.behavior(card)?;
-            let event = behavior.as_ref().and_then(|behavior| behavior.event.as_ref())
+            let event = behavior.as_ref().and_then(|behavior| behavior.event.as_deref())
                 .ok_or_else(|| arguments.error(1, "expected a card with native event behavior"))?;
             json(engine.ordinary_event_targets(&actor.seat_id, card, event)?
                 .iter().map(|card| &card.id).collect::<Vec<_>>())
@@ -4589,7 +4589,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             };
             let reverse_effect = super::content::get_behavior(Some("conflict.reverse-engineering"))?
                 .and_then(|behavior| behavior.conflict.clone());
-            let behavior_id = if effect.is_some() && reverse_effect.as_ref() == effect.as_ref() {
+            let behavior_id = if effect.is_some() && reverse_effect.as_deref() == effect.as_ref() {
                 "conflict.reverse-engineering"
             } else {
                 ""
@@ -5313,7 +5313,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 let behavior = super::content::get_behavior(Some(behavior_id))?;
                 let spec = behavior
                     .as_ref()
-                    .and_then(|b| b.conflict.as_ref())
+                    .and_then(|b| b.conflict.as_deref())
                     .ok_or_else(|| arguments.error(1, "not a conflict behavior"))?;
                 json(engine.faction_pair_choices(actor, spec)?)
             }
@@ -5996,7 +5996,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     continue;
                 }
                 let behavior = super::content::get_behavior(Some(&use_.behavior_id))?;
-                if behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref()) == Some(&effect) {
+                if behavior.as_ref().and_then(|behavior| behavior.conflict.as_deref()) == Some(&effect) {
                     used_behavior_id.clone_from(&use_.behavior_id);
                     break;
                 }
@@ -6374,7 +6374,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 });
             }
             let behavior = engine.behavior(card)?;
-            let event = behavior.as_ref().and_then(|behavior| behavior.event.as_ref())
+            let event = behavior.as_ref().and_then(|behavior| behavior.event.as_deref())
                 .ok_or_else(|| arguments.error(1, "expected an event card"))?;
             if targets.len() > 1 {
                 return Err(arguments.error(5, "not accepted here: several event targets"));
@@ -7000,7 +7000,7 @@ impl Engine {
     // ts: Engine.elderRestrictedConflict
     pub(super) fn elder_restricted_conflict(&self, conflict: &ConflictState) -> Result<bool, EngineError> {
         let behavior = super::content::get_behavior(Some(&conflict.behavior_id))?;
-        if let Some(rule) = behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref())
+        if let Some(rule) = behavior.as_ref().and_then(|behavior| behavior.conflict.as_deref())
             && (rule.require_drakh_faction == Some(true)
                 || rule.require_faction_marks.as_ref().is_some_and(|need| {
                     matches!(need.mark, crate::model::MarkName::Shadow | crate::model::MarkName::Vorlon) && need.amount > 0
@@ -7055,7 +7055,7 @@ impl Engine {
                 continue;
             }
             if !self.behavior(source)?.is_some_and(|behavior| {
-                behavior.aftermath.as_ref().is_some_and(|aftermath| {
+                behavior.aftermath.as_deref().is_some_and(|aftermath| {
                     aftermath.conflict_income_veto == Some(true)
                 })
             }) {
@@ -7109,7 +7109,7 @@ impl Engine {
                 continue;
             }
             if !self.behavior(source)?.is_some_and(|behavior| {
-                behavior.character.as_ref().is_some_and(|character| {
+                behavior.character.as_deref().is_some_and(|character| {
                     character.must_oppose_tension_raising_conflict == Some(true)
                 })
             }) {
@@ -7143,7 +7143,7 @@ impl Engine {
             return Ok(true);
         }
         let behavior = super::content::get_behavior(Some(&conflict.behavior_id))?;
-        let Some(rule) = behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref()) else {
+        let Some(rule) = behavior.as_ref().and_then(|behavior| behavior.conflict.as_deref()) else {
             return Ok(false);
         };
         if matches!(

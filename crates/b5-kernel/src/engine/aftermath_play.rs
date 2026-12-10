@@ -166,7 +166,7 @@ impl Engine {
         }
         let card = self.instance(card_id)?;
         let behavior = self.behavior(card)?;
-        let effect = behavior.as_ref().and_then(|b| b.aftermath.as_ref());
+        let effect = behavior.as_ref().and_then(|b| b.aftermath.as_deref());
         let target = effect
             .and_then(|e| e.target.as_ref())
             .map(text)
@@ -343,7 +343,7 @@ impl Engine {
         }
         let spec = self
             .behavior(self.instance(card_id)?)?
-            .and_then(|b| b.aftermath.as_ref().and_then(|a| a.attack_mark));
+            .and_then(|b| b.aftermath.as_deref().and_then(|a| a.attack_mark));
         let choices = match spec {
             Some(spec) => self.attack_mark_choices(actor, conflict_id, spec)?,
             None => Vec::new(),
@@ -678,7 +678,7 @@ impl Engine {
         }
         let kind = self
             .behavior(self.instance(&source_id)?)?
-            .and_then(|b| b.aftermath.as_ref().and_then(|a| a.resolution_change))
+            .and_then(|b| b.aftermath.as_deref().and_then(|a| a.resolution_change))
             .ok_or(EngineError::Invariant("aftermath-resolution: a resolution change"))?;
         let kind = text(&kind)?;
         let entries = data.get("entries").and_then(Value::as_object);
@@ -1162,7 +1162,7 @@ impl Engine {
         for source in self.state.instances.values() {
             let Some(host) = source.attached_to.as_deref().filter(|host| !host.is_empty()) else { continue };
             if self.in_play(source)
-                && self.behavior(source)?.is_some_and(|b| b.aftermath.as_ref().is_some_and(|a| a.sanctuary == Some(true)))
+                && self.behavior(source)?.is_some_and(|b| b.aftermath.as_deref().is_some_and(|a| a.sanctuary == Some(true)))
                 && !self.host_text_blanked(source)?
                 && self.state.instances.get(host)
                     .and_then(|host| host.effect_counters.as_ref())
@@ -1225,7 +1225,7 @@ impl Engine {
         let behavior = self.behavior(card)?;
         let effect = behavior
             .as_ref()
-            .and_then(|b| b.aftermath.as_ref())
+            .and_then(|b| b.aftermath.as_deref())
             // ts: every finishAftermathPlay caller starts from an aftermath card; TS then reads `aftermath?.` without a behavior.
             .ok_or(EngineError::Invariant("finishAftermathPlay: a card without an aftermath behavior"))?
             .clone();
@@ -1947,7 +1947,7 @@ impl Engine {
         let reference = self.content.definition(&play.definition_id)
             .and_then(|definition| definition.behavior_refs_by_ruleset.get(&self.state.manifest.ruleset_id).cloned());
         let replay_target = super::content::get_behavior(reference.as_deref())?
-            .and_then(|behavior| behavior.aftermath.as_ref().and_then(|effect| effect.target));
+            .and_then(|behavior| behavior.aftermath.as_deref().and_then(|effect| effect.target));
         if replay_target == Some(crate::model::AftermathBehaviorTarget::InitiatorFaction) && actor != initiator {
             self.log("public", "The aftermath requires the conflict initiator as its target and cannot be replayed on this faction.", None)?;
             return Ok(());
@@ -2019,7 +2019,7 @@ impl Engine {
     // ts: Engine.aftermathRecoverySpec (`behavior(source)!.aftermath!.recovery!`)
     fn aftermath_recovery_kind(&self, source: &crate::model::CardInstance) -> EngineResult<AftermathBehaviorRecovery> {
         self.behavior(source)?
-            .and_then(|behavior| behavior.aftermath.as_ref().and_then(|effect| effect.recovery))
+            .and_then(|behavior| behavior.aftermath.as_deref().and_then(|effect| effect.recovery))
             .ok_or(EngineError::Invariant("aftermathRecoverySpec: a source without a recovery"))
     }
 
@@ -2778,7 +2778,7 @@ impl Engine {
             || self.host_blocks_ability_increases(host)?
             || self.host_text_blanked(host)?
             || !self.behavior(host)?.is_some_and(|behavior| {
-                behavior.character.as_ref().is_some_and(|character| {
+                behavior.character.as_deref().is_some_and(|character| {
                     truthy(character.aftermath_permanent_diplomacy_to_intrigue)
                 })
             })

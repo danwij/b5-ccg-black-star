@@ -324,8 +324,8 @@ impl Engine {
         }
         let first = self.definition_behavior(a)?;
         let second = self.definition_behavior(b)?;
-        let first = first.as_ref().and_then(|behavior| behavior.character.as_ref());
-        let second = second.as_ref().and_then(|behavior| behavior.character.as_ref());
+        let first = first.as_ref().and_then(|behavior| behavior.character.as_deref());
+        let second = second.as_ref().and_then(|behavior| behavior.character.as_deref());
         let group = first.and_then(|c| c.personality_group.as_deref());
         if group.is_some_and(|group| {
             !group.is_empty() && second.and_then(|c| c.personality_group.as_deref()) == Some(group)
@@ -578,7 +578,7 @@ impl Engine {
         let behavior = self.behavior(target)?;
         let protected = self.reader().card_irrevocable(target)?
             || behavior.as_ref().is_some_and(|b| {
-                b.enhancement.as_ref().is_some_and(|e| {
+                b.enhancement.as_deref().is_some_and(|e| {
                     e.presidential_coup == Some(true) || e.cannot_be_blanked == Some(true)
                 }) || b
                     .character
@@ -1601,7 +1601,7 @@ impl Engine {
                 continue;
             }
             let behavior = super::content::get_behavior(Some(&conflict.behavior_id))?;
-            let Some(rule) = behavior.as_deref().and_then(|behavior| behavior.conflict.as_ref()) else { continue };
+            let Some(rule) = behavior.as_deref().and_then(|behavior| behavior.conflict.as_deref()) else { continue };
             let name = |id: Option<&str>, kind: &str| -> EngineResult<String> {
                 Ok(match id {
                     Some(id) => self.def(self.instance(id)?)?.name.clone(),
@@ -2009,7 +2009,7 @@ impl Engine {
             return rejected("Inevitable Destiny needs the just-resolved conflict.");
         };
         let source = self.instance(source_id)?;
-        let immediate = self.behavior(source)?.as_deref().and_then(|behavior| behavior.aftermath.as_ref())
+        let immediate = self.behavior(source)?.as_deref().and_then(|behavior| behavior.aftermath.as_deref())
             .is_some_and(|aftermath| aftermath.immediate);
         let marker = format!("{}:{conflict_id}", source.definition_id);
         let mut selected = None;
@@ -2420,7 +2420,7 @@ impl Engine {
     // ts: Engine.applyOps, ignoreFateAwaits
     pub(crate) fn apply_ignore_fate_awaits(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
         let source = self.instance(source_id)?;
-        let fate = self.behavior(source)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.fate_awaits == Some(true)));
+        let fate = self.behavior(source)?.is_some_and(|b| b.enhancement.as_deref().is_some_and(|e| e.fate_awaits == Some(true)));
         if !fate || !self.in_play(source) || self.host_text_blanked(source)? {
             return rejected("Fate Awaits is no longer active.");
         }
@@ -2721,7 +2721,7 @@ impl Engine {
                 || !self.in_play(aftermath)
                 || self.host_text_blanked(aftermath)?
                 || !self.behavior(aftermath)?.is_some_and(|behavior| {
-                    behavior.aftermath.as_ref().is_some_and(|effect| effect.led_astray == Some(true))
+                    behavior.aftermath.as_deref().is_some_and(|effect| effect.led_astray == Some(true))
                 })
             {
                 continue;
@@ -2904,7 +2904,7 @@ impl Engine {
                 self.state.source_actions.iter().flatten().find(|record| &record.id == current).map(|record| record.key.clone())
             });
             let behavior = self.behavior(self.instance(source_id)?)?;
-            let ability_one = behavior.as_deref().and_then(|behavior| behavior.aftermath.as_ref())
+            let ability_one = behavior.as_deref().and_then(|behavior| behavior.aftermath.as_deref())
                 .and_then(|aftermath| aftermath.activated_choices.as_ref())
                 .and_then(|choices| choices.iter().find(|choice| {
                     key.as_deref() == Some(format!("activate:{}", choice.choice_id.as_deref().unwrap_or("undefined")).as_str())

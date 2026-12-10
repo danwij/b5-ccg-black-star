@@ -37,8 +37,8 @@ fn seat_id<S: serde::Serializer>(seat: &&FactionState, serializer: S) -> Result<
 /// `behavior?.agenda`, borrowing from a shared behavior and moving out of a computed one.
 fn agenda_of(behavior: BehaviorCow) -> Option<Cow<'static, AgendaBehavior>> {
     match behavior {
-        Cow::Borrowed(behavior) => behavior.agenda.as_ref().map(Cow::Borrowed),
-        Cow::Owned(behavior) => behavior.agenda.map(Cow::Owned),
+        Cow::Borrowed(behavior) => behavior.agenda.as_deref().map(Cow::Borrowed),
+        Cow::Owned(behavior) => behavior.agenda.map(|agenda| Cow::Owned(*agenda)),
     }
 }
 

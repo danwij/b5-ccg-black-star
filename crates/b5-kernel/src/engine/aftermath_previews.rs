@@ -103,7 +103,7 @@ impl Engine {
         {
             return Ok(None);
         }
-        let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_ref()) else {
+        let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_deref()) else {
             return Ok(None);
         };
         caught((|| {
@@ -217,7 +217,7 @@ impl Engine {
         let Some(definition) = self.content.definition(id) else { return Ok(false) };
         let reference = definition.behavior_refs_by_ruleset.get(&self.state.manifest.ruleset_id).map(String::as_str);
         let Some(behavior) = get_behavior(reference)? else { return Ok(false) };
-        let Some(rule) = behavior.conflict.as_ref() else { return Ok(false) };
+        let Some(rule) = behavior.conflict.as_deref() else { return Ok(false) };
         let on_win = rule.on_win.as_ref();
         Ok((rule.war || on_win.is_some_and(|ops| !ops.is_empty()))
             && on_win.is_none_or(|ops| ops.iter().all(|op| matches!(op.op(),
@@ -384,7 +384,7 @@ impl Engine {
         {
             return Ok(None);
         }
-        let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_ref()) else {
+        let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_deref()) else {
             return Ok(None);
         };
         caught((|| {
@@ -461,7 +461,7 @@ impl Engine {
         {
             return Ok(None);
         }
-        let effect = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_ref());
+        let effect = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_deref());
         let target_kind = match effect {
             Some(effect) => super::sponsor_costs::js_name(&effect.target).unwrap_or_else(|| "none".to_owned()),
             None => "none".to_owned(),
@@ -519,7 +519,7 @@ impl Engine {
         {
             return Ok(None);
         }
-        let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_ref()) else {
+        let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_deref()) else {
             return Ok(None);
         };
         let target_kind = super::sponsor_costs::js_name(&effect.target).unwrap_or_else(|| "none".to_owned());

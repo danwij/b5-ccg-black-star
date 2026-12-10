@@ -56,7 +56,7 @@ impl Engine {
                 .and_then(|id| self.state.instances.get(id));
             if host.is_some_and(|host| host.controller_seat == seat_id)
                 && self.behavior(card)?.is_some_and(|b| {
-                    b.aftermath.as_ref().is_some_and(|a| {
+                    b.aftermath.as_deref().is_some_and(|a| {
                         a.host_faction_lead_requires_highest_ready_leadership == Some(true)
                     })
                 })
@@ -107,7 +107,7 @@ impl Engine {
             {
                 continue;
             }
-            let Some(enhancement) = self.behavior(source)?.and_then(|b| b.enhancement.clone())
+            let Some(enhancement) = self.behavior(source)?.and_then(|b| b.enhancement.as_deref().cloned())
             else {
                 continue;
             };
@@ -255,7 +255,7 @@ impl Engine {
                 && !self.host_text_blanked(source)?
                 && self
                     .behavior(source)?
-                    .is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.alyt == Some(true)));
+                    .is_some_and(|b| b.enhancement.as_deref().is_some_and(|e| e.alyt == Some(true)));
         }
         if !alyt || !self.fleet_leader_allowed(character, fleet)? {
             return Ok(false);
@@ -521,7 +521,7 @@ impl Engine {
         }
         for source in self.state.instances.values() {
             let converted = self.behavior(source)?.is_some_and(|b| {
-                b.enhancement.as_ref().is_some_and(|e| {
+                b.enhancement.as_deref().is_some_and(|e| {
                     e.conflict_control == Some(EnhancementBehaviorConflictControl::Treaty)
                 })
             });

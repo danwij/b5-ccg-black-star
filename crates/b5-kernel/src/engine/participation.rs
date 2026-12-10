@@ -113,7 +113,7 @@ pub(crate) fn printed_conflict(
 pub(crate) fn conflict_part(
     behavior: &Option<BehaviorCow>,
 ) -> Option<&ConflictBehavior> {
-    behavior.as_ref().and_then(|b| b.conflict.as_ref())
+    behavior.as_ref().and_then(|b| b.conflict.as_deref())
 }
 
 impl Engine {
@@ -249,7 +249,7 @@ impl Engine {
                 continue;
             }
             if self.behavior(source)?.is_some_and(|behavior| {
-                behavior.aftermath.as_ref().is_some_and(|aftermath| {
+                behavior.aftermath.as_deref().is_some_and(|aftermath| {
                     aftermath.recovery_constraint
                         == Some(crate::model::AftermathBehaviorRecoveryConstraint::Futility)
                 })
@@ -323,7 +323,7 @@ impl Engine {
         }
         // N'Grath, a Mercenary, joins only through the mercenary substep's grant of its controller.
         if self.behavior(card)?.is_some_and(|b| {
-            b.character.as_ref().is_some_and(|c| {
+            b.character.as_deref().is_some_and(|c| {
                 c.recovery_service == Some(crate::model::CharacterBehaviorRecoveryService::NGrath)
             })
         }) && !self.host_text_blanked(card)?
@@ -352,7 +352,7 @@ impl Engine {
         if role == SupportOrOppose::Support
             && !truthy(conflict.declaration_blanked_at_reveal)
             && let Some(behavior) = self.conflict_behavior_for(conflict, card)?
-            && let Some(rule) = behavior.conflict.as_ref()
+            && let Some(rule) = behavior.conflict.as_deref()
             && let Some(needed) = rule.support_only_trait.as_deref().filter(|t| !t.is_empty())
         {
             let character_only = truthy(rule.support_only_characters)
@@ -426,7 +426,7 @@ impl Engine {
     ) -> EngineResult<Option<FleetBehaviorUnitedFleet>> {
         Ok(self
             .behavior(card)?
-            .and_then(|b| b.fleet.as_ref().and_then(|f| f.united_fleet)))
+            .and_then(|b| b.fleet.as_deref().and_then(|f| f.united_fleet)))
     }
 
     // ts: Engine.responseParticipationBlocked
@@ -551,8 +551,8 @@ impl Engine {
         let needed_mark = rule
             .and_then(|r| r.require_faction_marks.as_ref())
             .map(|marks| marks.mark);
-        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
-        let fleet = behavior.as_ref().and_then(|b| b.fleet.as_ref());
+        let character = behavior.as_ref().and_then(|b| b.character.as_deref());
+        let fleet = behavior.as_ref().and_then(|b| b.fleet.as_deref());
         if !blanked && let Some(marks) = character.and_then(|c| c.participation_marks.as_ref()) {
             let elder = match needed_mark {
                 Some(MarkName::Shadow) => Some(ShadowOrVorlon::Shadow),
@@ -614,7 +614,7 @@ impl Engine {
                     && source.controller_seat == conflict.initiator_seat
                     && let Some(margin) = self
                         .behavior(source)?
-                        .and_then(|b| b.enhancement.as_ref()?.host_cannot_oppose_controller_at_margin)
+                        .and_then(|b| b.enhancement.as_deref()?.host_cannot_oppose_controller_at_margin)
                     && (source.conversion_margin.unwrap_or(0) as f64) >= margin.0
                 {
                     return Ok(false);
@@ -892,7 +892,7 @@ impl Engine {
     ) -> EngineResult<bool> {
         let Some(mark) = self
             .behavior(card)?
-            .and_then(|b| b.fleet.as_ref()?.support_military_mark)
+            .and_then(|b| b.fleet.as_deref()?.support_military_mark)
         else {
             return Ok(false);
         };
@@ -969,7 +969,7 @@ impl Engine {
             return Ok(false);
         }
         let behavior = self.behavior(card)?;
-        let fleet = behavior.as_ref().and_then(|b| b.fleet.as_ref());
+        let fleet = behavior.as_ref().and_then(|b| b.fleet.as_deref());
         let only = fleet.is_some_and(|f| truthy(f.rotation_only_attack_repair_or_marked_support));
         let priority = fleet.is_some_and(|f| truthy(f.marked_support_priority));
         if (only || priority) && !self.host_text_blanked(card)? {
@@ -1202,7 +1202,7 @@ impl Engine {
             if self
                 .behavior(source)?
                 .is_some_and(|behavior| {
-                    behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                    behavior.enhancement.as_deref().is_some_and(|enhancement| {
                         enhancement.attachment_policy
                             == Some(EnhancementBehaviorAttachmentPolicy::Quarantine)
                     })
@@ -1266,7 +1266,7 @@ impl Engine {
             for member in &restricted {
                 if !self.host_text_blanked(member)?
                     && self.behavior(member)?.is_some_and(|b| {
-                        b.character.as_ref().is_some_and(|c| {
+                        b.character.as_deref().is_some_and(|c| {
                             c.participation_marks
                                 .as_ref()
                                 .is_some_and(|m| truthy(m.either))
@@ -1444,7 +1444,7 @@ impl Engine {
         } else {
             behavior
                 .as_ref()
-                .and_then(|b| b.character.as_ref())
+                .and_then(|b| b.character.as_deref())
                 .and_then(|c| c.ability_conversions.as_ref())
                 .into_iter()
                 .flatten()
@@ -1485,7 +1485,7 @@ impl Engine {
         }
         if !self.host_text_blanked(card)?
             && self.behavior(card)?.is_some_and(|b| {
-                b.fleet.as_ref().is_some_and(|f| {
+                b.fleet.as_deref().is_some_and(|f| {
                     f.participation_using_military
                         .iter()
                         .flatten()
@@ -1505,7 +1505,7 @@ impl Engine {
                 && !leader.neutralized
                 && !self.host_text_blanked(leader)?
                 && self.behavior(leader)?.is_some_and(|b| {
-                    b.character.as_ref().is_some_and(|c| {
+                    b.character.as_deref().is_some_and(|c| {
                         c.led_fleet_participation_using_military
                             .iter()
                             .flatten()
@@ -1565,7 +1565,7 @@ impl Engine {
                 || self.attached_participation_abilities(card, conflict)?.contains(&AbilityName::Military);
             let fighters = !self.host_text_blanked(card)?
                 && self.behavior(card)?.is_some_and(|behavior| {
-                    behavior.fleet.as_ref().is_some_and(|fleet| fleet.any_player_support_lower_tension == Some(true))
+                    behavior.fleet.as_deref().is_some_and(|fleet| fleet.any_player_support_lower_tension == Some(true))
                 })
                 && super::stat_reads::conflict_can_lower_tensions(conflict)?;
             let converted = if let Some(effective) = effective {
@@ -1664,7 +1664,7 @@ impl Engine {
             if self.in_play(source)
                 && !source.neutralized
                 && self.behavior(source)?.is_some_and(|b| {
-                    b.enhancement.as_ref().is_some_and(|e| truthy(e.forbid_opposed_elder_support))
+                    b.enhancement.as_deref().is_some_and(|e| truthy(e.forbid_opposed_elder_support))
                 })
                 && !self.host_text_blanked(source)?
             {
@@ -1719,7 +1719,7 @@ impl Engine {
         }
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
-        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let character = behavior.as_ref().and_then(|b| b.character.as_deref());
         let printed = printed_conflict(conflict)?;
         let rule = conflict_part(&printed);
         if (source == AbilityName::Diplomacy || effective == AbilityName::Diplomacy)
@@ -1848,7 +1848,7 @@ impl Engine {
                 continue;
             }
             let behavior = self.behavior(source)?;
-            let aftermath = behavior.as_ref().and_then(|b| b.aftermath.as_ref());
+            let aftermath = behavior.as_ref().and_then(|b| b.aftermath.as_deref());
             let permission = match source.aftermath_control.as_deref() {
                 Some(control)
                     if aftermath.is_some_and(|a| truthy(a.learned_participation))
@@ -1857,7 +1857,7 @@ impl Engine {
                     Some((control.conflict_type.clone(), control.ability))
                 }
                 _ => aftermath.and_then(|a| a.host_participation.as_ref())
-                    .or_else(|| behavior.as_ref().and_then(|b| b.enhancement.as_ref())
+                    .or_else(|| behavior.as_ref().and_then(|b| b.enhancement.as_deref())
                         .and_then(|e| e.host_participation.as_ref()))
                     .map(|p| (Some(p.conflict_type.clone()), Some(p.ability))),
             };
@@ -1902,7 +1902,7 @@ impl Engine {
         let unrequested = requested_text.is_none();
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
-        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let character = behavior.as_ref().and_then(|b| b.character.as_deref());
         if self.bodyguard_half_psi(card, conflict, role == SupportOrOppose::Oppose)?
             && available(AbilityName::Psi)?
             && (requested == Some(AbilityName::Psi) || !available(fallback)?)
@@ -2087,7 +2087,7 @@ impl Engine {
             }
             // `halfParticipationOptions` for Intrigue.
             if !self.host_text_blanked(card)?
-                && let Some(half) = self.behavior(card)?.and_then(|b| b.character.as_ref()?.use_half_ability_as.clone())
+                && let Some(half) = self.behavior(card)?.and_then(|b| b.character.as_deref()?.use_half_ability_as.clone())
                 && self.participation_ability_value(card, conflict, role, half.source)? > 0.0
                 && half.r#as.contains(&intrigue)
                 && self.ability_use_allowed(card, half.source, role, conflict, intrigue)?
@@ -2131,7 +2131,7 @@ impl Engine {
         let mut sources = vec![counts_as];
         sources.extend(self.conversion_sources(card, counts_as)?);
         if !self.host_text_blanked(card)?
-            && self.behavior(card)?.as_ref().and_then(|b| b.character.as_ref()).is_some_and(|c| {
+            && self.behavior(card)?.as_ref().and_then(|b| b.character.as_deref()).is_some_and(|c| {
                 c.snapshot_half_psi == Some(true)
                     && c.use_half_ability_as.as_ref().is_some_and(|half| half.r#as.contains(&counts_as))
             })
@@ -2162,7 +2162,7 @@ impl Engine {
             || !self
                 .conflict_behavior_for(conflict, card)?
                 .as_deref()
-                .and_then(|behavior| behavior.conflict.as_ref())
+                .and_then(|behavior| behavior.conflict.as_deref())
                 .is_some_and(|rule| {
                     rule.search_outcome == Some(ConflictBehaviorSearchOutcome::Raid)
                 })
@@ -2283,7 +2283,7 @@ impl Engine {
         if role == SupportOrOppose::Support
             && !blanked
             && behavior.as_ref().is_some_and(|b| {
-                b.fleet.as_ref().is_some_and(|f| truthy(f.any_player_support_lower_tension))
+                b.fleet.as_deref().is_some_and(|f| truthy(f.any_player_support_lower_tension))
             })
             && super::stat_reads::conflict_can_lower_tensions(conflict)?
         {
@@ -2301,7 +2301,7 @@ impl Engine {
             && self
                 .conflict_behavior_for(conflict, card)?
                 .as_deref()
-                .and_then(|behavior| behavior.conflict.as_ref())
+                .and_then(|behavior| behavior.conflict.as_deref())
                 .is_some_and(|rule| truthy(rule.choose_alternate_participation))
         {
             return self.alternate_participation_choices(card, conflict, role);
@@ -2438,7 +2438,7 @@ impl Engine {
         let behavior = self.behavior(card)?;
         let Some(half) = behavior
             .as_ref()
-            .and_then(|b| b.character.as_ref())
+            .and_then(|b| b.character.as_deref())
             .filter(|c| truthy(c.snapshot_half_psi))
             .and_then(|c| c.use_half_ability_as.as_ref())
         else {
@@ -2484,7 +2484,7 @@ impl Engine {
     ) -> EngineResult<Vec<Chosen>> {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
-        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let character = behavior.as_ref().and_then(|b| b.character.as_deref());
         // An untyped conflict has no ability of its own.
         let fallback = ability_named(&conflict.r#type);
         let opposition = if role == SupportOrOppose::Oppose {

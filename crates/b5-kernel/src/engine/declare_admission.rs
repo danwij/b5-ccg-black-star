@@ -140,7 +140,7 @@ impl Engine {
             return Ok(self.war_enemy_seats(actor).contains(&seat.as_str()));
         }
         let spec = crate::engine::content::get_behavior(Some(behavior_id))?;
-        let spec = spec.as_ref().and_then(|b| b.conflict.as_ref());
+        let spec = spec.as_ref().and_then(|b| b.conflict.as_deref());
         Ok(!strict
             && !self.war_enemy_seats(actor).is_empty()
             && spec.is_some_and(|spec| {
@@ -189,7 +189,7 @@ impl Engine {
                 && self.in_play(source)
                 && !self.host_text_blanked(source)?
                 && self.behavior(source)?.is_some_and(|b| {
-                    b.fleet.as_ref().is_some_and(|f| f.override_isa_military_declarations == Some(true))
+                    b.fleet.as_deref().is_some_and(|f| f.override_isa_military_declarations == Some(true))
                 })
             {
                 return Ok(Some((source.id.clone(), source.entry_generation)));
@@ -283,7 +283,7 @@ impl Engine {
             let behavior = self.behavior(source)?;
             let Some(increase) = behavior
                 .as_ref()
-                .and_then(|behavior| behavior.character.as_ref())
+                .and_then(|behavior| behavior.character.as_deref())
                 .and_then(|character| character.targeted_mark_requirement_increase.as_ref())
                 .filter(|increase| increase.mark == need.mark)
             else {
@@ -384,7 +384,7 @@ impl Engine {
             return Ok(false);
         }
         let behavior = crate::engine::content::get_behavior(Some(partial.behavior_id))?;
-        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
         if !self.ongoing_trade_pact_target(actor, spec, entry)? {
             return Ok(false);
         }
@@ -565,7 +565,7 @@ impl Engine {
                 && !card.face_down
                 && self
                     .behavior(card)?
-                    .is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.major))
+                    .is_some_and(|b| b.agenda.as_deref().is_some_and(|a| a.major))
             {
                 return Ok(true);
             }
@@ -828,7 +828,7 @@ impl Engine {
             && definition.primary_type == CardType::Agenda
             && self
                 .behavior(card)?
-                .is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.major))
+                .is_some_and(|b| b.agenda.as_deref().is_some_and(|a| a.major))
         {
             return Ok(false);
         }
@@ -1065,7 +1065,7 @@ impl Engine {
                 && target.zone == ZoneName::Agenda
                 && (gate.other_controller != Some(true) || target.controller_seat != actor)
                 && (gate.require_non_major != Some(true)
-                    || !behavior.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.major)))
+                    || !behavior.is_some_and(|b| b.agenda.as_deref().is_some_and(|a| a.major)))
                 && (gate.exclude_drakh != Some(true)
                     || self.def(target)?.printed_race.as_deref() != Some("Drakh"))
                 && (gate.require_hidden != Some(true) || target.face_down));
@@ -1126,7 +1126,7 @@ impl Engine {
                 && let Some(store) = card.stored_on_instance_id.as_deref().and_then(|id| self.state.instances.get(id))
                 && self.in_play(store)
                 && self.behavior(store)?.is_some_and(|b| {
-                    b.group.as_ref().is_some_and(|g| g.consultants == Some(true))
+                    b.group.as_deref().is_some_and(|g| g.consultants == Some(true))
                 })
             {
                 targets.push(card);
@@ -1328,7 +1328,7 @@ impl Engine {
             .map(String::as_str);
         let kind = crate::engine::content::get_behavior(reference)?
             .as_ref()
-            .and_then(|b| b.conflict.as_ref())
+            .and_then(|b| b.conflict.as_deref())
             .and_then(|c| c.late_conflict_kind);
         if self.late_conflict_sanctioned(actor)
             && spec.is_some_and(|s| {
@@ -1479,7 +1479,7 @@ impl Engine {
         card: &CardInstance,
     ) -> EngineResult<bool> {
         let behavior = self.behavior(card)?;
-        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
         if !self.control_conflict_admission(actor, card, spec)? {
             return Ok(false);
         }
@@ -1671,13 +1671,13 @@ impl Engine {
                 let behavior = crate::engine::content::get_behavior(Some(&conflict.behavior_id))?;
                 pending += behavior
                     .as_ref()
-                    .and_then(|b| b.conflict.as_ref())
+                    .and_then(|b| b.conflict.as_deref())
                     .and_then(|c| c.initiation_cost)
                     .map_or(0.0, |cost| cost.0);
             }
         }
         let behavior = self.behavior(card)?;
-        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
         let densha = spec
             .and_then(|s| s.require_reveal_hand_bold_trait.as_deref())
             .is_some_and(|t| !t.is_empty());
@@ -1754,7 +1754,7 @@ impl Engine {
         // Every check before the last only returns `false`, and the last requires a conflict.
         let Some((behavior_id, spec)) = behavior
             .as_ref()
-            .and_then(|b| b.conflict.as_ref().map(|c| (b.id.as_str(), c)))
+            .and_then(|b| b.conflict.as_deref().map(|c| (b.id.as_str(), c)))
         else {
             return Ok(false);
         };

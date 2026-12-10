@@ -394,7 +394,7 @@ impl Engine {
                     continue;
                 }
                 let redirects = self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                    behavior.enhancement.as_deref().is_some_and(|enhancement| {
                         truthy(enhancement.redirect_simple_ambassador_aftermath)
                     })
                 });
@@ -418,7 +418,7 @@ impl Engine {
             if quality_redirect
                 || (!self.host_text_blanked(card)?
                     && self.behavior(card)?.is_some_and(|behavior| {
-                        behavior.character.as_ref().is_some_and(|character| {
+                        behavior.character.as_deref().is_some_and(|character| {
                             truthy(character.redirect_own_ambassador_aftermath)
                         })
                     }))
@@ -632,7 +632,7 @@ impl Engine {
                 && !source.neutralized
                 && self
                     .behavior(source)?
-                    .and_then(|b| b.enhancement.as_ref()?.lost_aftermath_at_max_unrest)
+                    .and_then(|b| b.enhancement.as_deref()?.lost_aftermath_at_max_unrest)
                     .unwrap_or(false)
                 && !self.host_text_blanked(source)?
             {
@@ -823,7 +823,7 @@ impl Engine {
             .get(&self.state.manifest.ruleset_id)
             .map(String::as_str);
         Ok(super::content::get_behavior(reference)?
-            .is_some_and(|behavior| behavior.aftermath.as_ref() == Some(effect)))
+            .is_some_and(|behavior| behavior.aftermath.as_deref() == Some(effect)))
     }
 
     fn holds_same_aftermath(&self, host: &str, effect: &AftermathBehavior) -> EngineResult<bool> {
@@ -972,7 +972,7 @@ impl Engine {
                         .iter()
                         .any(|seat| seat == &entry.seat_id)
                     && self.behavior(card)?.is_some_and(|b| {
-                        b.aftermath.as_ref().is_some_and(|a| {
+                        b.aftermath.as_deref().is_some_and(|a| {
                             a.casualty_settlement == Some(crate::model::CasualtyAftermathKind::Hatred)
                         })
                     })
@@ -1149,7 +1149,7 @@ impl Engine {
                 Some("refusal") => {
                     let master = super::content::get_behavior(Some(&conflict.behavior_id))?
                         .as_ref()
-                        .and_then(|b| b.conflict.as_ref())
+                        .and_then(|b| b.conflict.as_deref())
                         .is_some_and(|c| c.ongoing_policy == Some(crate::model::OngoingCardPolicy::MasterAll));
                     let has_card = conflict.card_instance_id.as_deref().is_some_and(|id| !id.is_empty());
                     return Ok(if (has_card || master) && conflict.initiator_seat == actor {
@@ -1168,7 +1168,7 @@ impl Engine {
                     for card in self.state.instances.values() {
                         if self.in_play(card)
                             && self.behavior(card)?.is_some_and(|b| {
-                                b.aftermath.as_ref().is_some_and(|a| {
+                                b.aftermath.as_deref().is_some_and(|a| {
                                     a.recovery_service.as_ref().map(text).transpose().ok().flatten().as_deref()
                                         == Some("reparations")
                                 })
@@ -1369,7 +1369,7 @@ impl Engine {
             && !self.reader().card_irrevocable(card)?
             && !self
                 .behavior(card)?
-                .and_then(|b| b.agenda.as_ref()?.cannot_be_blanked)
+                .and_then(|b| b.agenda.as_deref()?.cannot_be_blanked)
                 .unwrap_or(false))
     }
 
@@ -1556,7 +1556,7 @@ impl Engine {
                 };
                 if self
                     .behavior(agenda)?
-                    .is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.major))
+                    .is_some_and(|b| b.agenda.as_deref().is_some_and(|a| a.major))
                     || Self::has_op(effect, "discardTargetAgenda") && self.agenda_discard_protected(agenda)?
                 {
                     continue;
@@ -1599,7 +1599,7 @@ impl Engine {
             }
             let elder = super::content::get_behavior(Some(&conflict.behavior_id))?
                 .as_ref()
-                .and_then(|b| b.conflict.as_ref())
+                .and_then(|b| b.conflict.as_deref())
                 .and_then(|c| c.require_faction_marks.as_ref())
                 .is_some_and(|marks| matches!(marks.mark, MarkName::Shadow | MarkName::Vorlon));
             if elder

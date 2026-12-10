@@ -196,7 +196,7 @@ impl Engine {
                 && !source.neutralized
                 && !self.host_text_blanked(source)?
                 && self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                    behavior.enhancement.as_deref().is_some_and(|enhancement| {
                         enhancement.attachment_policy
                             == Some(EnhancementBehaviorAttachmentPolicy::Preeminence)
                     })
@@ -334,7 +334,7 @@ impl Engine {
                 .find(|mode| Some(&mode.id) == card.event_mode.as_ref())
         });
         if let Some(event) = mode.map(|mode| mode.event.clone()) {
-            original.to_mut().event = Some(event);
+            original.to_mut().event = Some(Box::new(event));
         }
 
         let president = card

@@ -43,9 +43,9 @@ impl<'a> Reader<'a> {
                 .map(String::as_str);
             match get_behavior(reference)? {
                 Some(Cow::Borrowed(behavior)) => {
-                    policies.extend(behavior.agenda.as_ref().map(Cow::Borrowed));
+                    policies.extend(behavior.agenda.as_deref().map(Cow::Borrowed));
                 }
-                Some(Cow::Owned(behavior)) => policies.extend(behavior.agenda.map(Cow::Owned)),
+                Some(Cow::Owned(behavior)) => policies.extend(behavior.agenda.map(|agenda| Cow::Owned(*agenda))),
                 None => {}
             }
         }
@@ -385,10 +385,10 @@ impl Engine {
             let behavior = self.behavior(source)?;
             let enhancement = behavior
                 .as_ref()
-                .and_then(|behavior| behavior.enhancement.as_ref()?.recovery_service);
+                .and_then(|behavior| behavior.enhancement.as_deref()?.recovery_service);
             let aftermath = behavior
                 .as_ref()
-                .and_then(|behavior| behavior.aftermath.as_ref()?.recovery_service);
+                .and_then(|behavior| behavior.aftermath.as_deref()?.recovery_service);
             let Some(host) = self.state.instances.get(host_id) else {
                 continue;
             };
@@ -477,7 +477,7 @@ impl Engine {
                 let eye = if own
                     && behavior
                         .as_ref()
-                        .and_then(|behavior| behavior.agenda.as_ref()?.faction_service)
+                        .and_then(|behavior| behavior.agenda.as_deref()?.faction_service)
                         == Some(AgendaBehaviorFactionService::Eye)
                 {
                     active_factions(&self.state)
@@ -489,7 +489,7 @@ impl Engine {
                 // `(own && !uncontrolledGlobal && bonus) || eye`: a falsy bonus gives the Eye count.
                 let direct = behavior
                     .as_ref()
-                    .and_then(|behavior| behavior.character.as_ref()?.direct_influence_rating_bonus)
+                    .and_then(|behavior| behavior.character.as_deref()?.direct_influence_rating_bonus)
                     .map_or(0.0, |bonus| bonus.0);
                 let character =
                     if own && source.uncontrolled_global != Some(true) && js::truthy_number(direct)
@@ -500,7 +500,7 @@ impl Engine {
                     };
                 let host_influence = behavior
                     .as_ref()
-                    .and_then(|behavior| behavior.enhancement.as_ref()?.host_controller_influence)
+                    .and_then(|behavior| behavior.enhancement.as_deref()?.host_controller_influence)
                     .map_or(0.0, |amount| amount.0);
                 let host = source
                     .attached_to
@@ -513,13 +513,13 @@ impl Engine {
                         .is_some_and(|host| host.controller_seat == seat_id && self.in_play(host));
                 let rise = behavior
                     .as_ref()
-                    .and_then(|behavior| behavior.aftermath.as_ref()?.benefit_settlement)
+                    .and_then(|behavior| behavior.aftermath.as_deref()?.benefit_settlement)
                     == Some(OpportunityOrRise::Rise);
                 let sponsored = if own {
                     behavior
                         .as_ref()
                         .and_then(|behavior| {
-                            behavior.enhancement.as_ref()?.direct_sponsor_rating_bonus
+                            behavior.enhancement.as_deref()?.direct_sponsor_rating_bonus
                         })
                         .map_or(0.0, |bonus| bonus.0)
                 } else {

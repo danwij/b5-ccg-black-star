@@ -76,7 +76,7 @@ impl Engine {
         }
         let cost = self
             .behavior(self.instance(card_id)?)?
-            .and_then(|b| b.conflict.as_ref().and_then(|c| c.initiation_cost))
+            .and_then(|b| b.conflict.as_deref().and_then(|c| c.initiation_cost))
             .map_or(0.0, |cost| cost.0);
         Ok(self.payment_spendable(faction(&check.state, actor)?)? >= cost)
     }
@@ -391,7 +391,7 @@ impl Engine {
         let allowed = match source {
             Some(source) => {
                 let behavior = self.behavior(source)?;
-                let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+                let spec = behavior.as_ref().and_then(|b| b.conflict.as_deref());
                 self.conflict_shadow_war_allowed(actor, source, spec)?
             }
             None => false,

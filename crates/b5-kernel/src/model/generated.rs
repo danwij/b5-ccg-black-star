@@ -15065,7 +15065,7 @@ pub struct Behavior {
     #[serde(rename = "copyEntryKind", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub copy_entry_kind: Option<BehaviorCopyEntryKind>,
     #[serde(rename = "discardResponse", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub discard_response: Option<BehaviorDiscardResponse>,
+    pub discard_response: Option<Box<BehaviorDiscardResponse>>,
     #[serde(rename = "playedMarkRequirements", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub played_mark_requirements: Option<Vec<MarkName>>,
     #[serde(rename = "maxControlledCopies", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -15077,31 +15077,31 @@ pub struct Behavior {
     #[serde(rename = "discardRecoveryActions", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub discard_recovery_actions: Option<Vec<DiscardRecoveryAction>>,
     #[serde(rename = "constructionDiscount", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub construction_discount: Option<BehaviorConstructionDiscount>,
+    pub construction_discount: Option<Box<BehaviorConstructionDiscount>>,
     #[serde(rename = "id")]
     pub id: String,
     #[serde(rename = "event", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub event: Option<EventBehavior>,
+    pub event: Option<Box<EventBehavior>>,
     #[serde(rename = "conflict", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub conflict: Option<ConflictBehavior>,
+    pub conflict: Option<Box<ConflictBehavior>>,
     #[serde(rename = "aftermath", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub aftermath: Option<AftermathBehavior>,
+    pub aftermath: Option<Box<AftermathBehavior>>,
     #[serde(rename = "contingency", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub contingency: Option<ContingencyBehavior>,
+    pub contingency: Option<Box<ContingencyBehavior>>,
     #[serde(rename = "agenda", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub agenda: Option<AgendaBehavior>,
+    pub agenda: Option<Box<AgendaBehavior>>,
     #[serde(rename = "character", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub character: Option<CharacterBehavior>,
+    pub character: Option<Box<CharacterBehavior>>,
     #[serde(rename = "group", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub group: Option<GroupBehavior>,
+    pub group: Option<Box<GroupBehavior>>,
     #[serde(rename = "enhancement", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub enhancement: Option<EnhancementBehavior>,
+    pub enhancement: Option<Box<EnhancementBehavior>>,
     #[serde(rename = "location", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub location: Option<LocationBehavior>,
+    pub location: Option<Box<LocationBehavior>>,
     #[serde(rename = "fleet", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub fleet: Option<FleetBehavior>,
+    pub fleet: Option<Box<FleetBehavior>>,
     #[serde(rename = "crusade", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub crusade: Option<CrusadeBehavior>,
+    pub crusade: Option<Box<CrusadeBehavior>>,
 }
 
 /// `BehaviorFinalPaymentKind`
