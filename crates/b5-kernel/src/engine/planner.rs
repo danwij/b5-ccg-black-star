@@ -25,7 +25,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 /// What TypeScript's `fork` patches onto a simulated engine.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Sandbox {
     /// The planning seat. Other seats show no hand, and their menus offer only a pass.
     pub viewer: String,
@@ -35,7 +35,7 @@ pub(crate) struct Sandbox {
     pub sponsorships: Vec<Sponsorship>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Sponsorship {
     pub card_ref: String,
@@ -390,31 +390,38 @@ impl Budget {
     }
 }
 
-/// One simulated engine with the reads of its current state.
-struct World {
-    engine: Engine,
+/// The reads of one simulated state.
+#[derive(Default)]
+struct Reads {
     view: Option<Arc<Value>>,
     ranking: Option<Arc<Vec<Scored>>>,
     board: Option<String>,
     rules: Option<String>,
+    /// A finished victory forecast and the expansions it spent.
+    forecast: Option<(Option<bool>, u32)>,
+}
+
+/// A state this search has read. Branches that reach the same state share its reads.
+struct Known {
+    /// Without its receipts: they are keyed by command id, and only `apply` reads them.
+    state: Box<MatchState>,
+    sandbox: Option<Sandbox>,
+    reads: Reads,
+}
+
+/// One simulated engine; `known` indexes the reads of its current state.
+struct World {
+    engine: Engine,
+    known: Option<usize>,
 }
 
 impl World {
     fn new(engine: Engine) -> Self {
-        Self {
-            engine,
-            view: None,
-            ranking: None,
-            board: None,
-            rules: None,
-        }
+        Self { engine, known: None }
     }
 
     fn invalidate(&mut self) {
-        self.view = None;
-        self.ranking = None;
-        self.board = None;
-        self.rules = None;
+        self.known = None;
     }
 
     fn pending(&self) -> Option<&PendingChoice> {
@@ -449,9 +456,41 @@ struct Search<'a> {
     best: Option<TurnPlan>,
     unsupported: BTreeMap<String, u32>,
     phases: Phases,
+    known: Vec<Known>,
 }
 
 impl Search<'_> {
+    /// The reads of `world`'s current state, shared with every earlier world in the same state.
+    fn reads(&mut self, world: &mut World) -> Work<&mut Reads> {
+        let at = match world.known {
+            Some(at) => at,
+            None => {
+                let receipts = std::mem::take(&mut world.engine.state.receipts);
+                let (state, sandbox) = (&world.engine.state, &world.engine.context.sandbox);
+                let at = match self.known.iter().position(|known| {
+                    known.state.version == state.version && known.state == *state && known.sandbox == *sandbox
+                }) {
+                    Some(at) => at,
+                    None => {
+                        self.known.push(Known {
+                            state: state.clone(),
+                            sandbox: sandbox.clone(),
+                            reads: Reads::default(),
+                        });
+                        self.known.len() - 1
+                    }
+                };
+                world.engine.state.receipts = receipts;
+                world.known = Some(at);
+                at
+            }
+        };
+        self.known
+            .get_mut(at)
+            .map(|known| &mut known.reads)
+            .ok_or_else(|| Stop::Failed("a known planning state".to_owned()))
+    }
+
     fn check(&self) -> Work<()> {
         if self.budget.elapsed() >= self.budget.boundary() {
             return Err(Stop::Deadline);
@@ -493,7 +532,7 @@ impl Search<'_> {
     }
 
     fn project(&mut self, world: &mut World) -> Work<Arc<Value>> {
-        if let Some(view) = &world.view {
+        if let Some(view) = &self.reads(world)?.view {
             return Ok(view.clone());
         }
         self.check()?;
@@ -566,13 +605,13 @@ impl Search<'_> {
             };
         }
         let projected = Arc::new(projected);
-        world.view = Some(projected.clone());
+        self.reads(world)?.view = Some(projected.clone());
         self.phases.project_ms += millis(started);
         Ok(projected)
     }
 
     fn ranking(&mut self, world: &mut World) -> Work<Arc<Vec<Scored>>> {
-        if let Some(ranking) = &world.ranking {
+        if let Some(ranking) = &self.reads(world)?.ranking {
             return Ok(ranking.clone());
         }
         let mut input = AgentInput::new(Value::clone(&*self.project(world)?));
@@ -584,12 +623,12 @@ impl Search<'_> {
         self.phases.ranking_ms += millis(started);
         let ranked = Arc::new(self.agent(ranked)?);
         self.check()?;
-        world.ranking = Some(ranked.clone());
+        self.reads(world)?.ranking = Some(ranked.clone());
         Ok(ranked)
     }
 
     fn board(&mut self, world: &mut World) -> Work<String> {
-        if let Some(board) = &world.board {
+        if let Some(board) = &self.reads(world)?.board {
             return Ok(board.clone());
         }
         let view = self.project(world)?;
@@ -603,12 +642,12 @@ impl Search<'_> {
         let started = Instant::now();
         let board = board_key(&view, generations);
         self.phases.key_ms += millis(started);
-        world.board = Some(board.clone());
+        self.reads(world)?.board = Some(board.clone());
         Ok(board)
     }
 
     fn rules(&mut self, world: &mut World) -> Work<String> {
-        if let Some(rules) = &world.rules {
+        if let Some(rules) = &self.reads(world)?.rules {
             return Ok(rules.clone());
         }
         self.check()?;
@@ -628,7 +667,7 @@ impl Search<'_> {
         let rules = rule_key(&captured);
         self.phases.key_ms += millis(started);
         self.check()?;
-        world.rules = Some(rules.clone());
+        self.reads(world)?.rules = Some(rules.clone());
         Ok(rules)
     }
 
@@ -994,18 +1033,35 @@ impl Search<'_> {
     }
 
     /// Whether passing from here wins. `None` when an unknown transition leaves it open.
-    fn victory_forecast(&mut self, world: &World) -> Work<Option<bool>> {
+    fn victory_forecast(&mut self, world: &mut World) -> Work<Option<bool>> {
         if !self.budget.remaining() {
             return Ok(None);
+        }
+        if let Some((outcome, spent)) = self.reads(world)?.forecast {
+            // The same steps as the forecast this repeats, so the budget runs out where it would.
+            self.check()?;
+            for _ in 0..spent {
+                if !self.budget.remaining() {
+                    return Ok(None);
+                }
+                self.budget.expansions += 1;
+            }
+            return Ok(outcome);
         }
         let started = Instant::now();
         let mut future = self.fork(&world.engine, false)?.engine;
         future.state.pending = None;
         future.state.phase = PhaseName::Resolution;
+        let (expansions, unsupported) = (self.budget.expansions, self.unsupported.clone());
         let outcome = self.forecast_resolution(&mut future);
         self.phases.forecast_ms += millis(started);
         // A genuine unknown transition cannot certify a win.
-        Ok(outcome.ok().flatten())
+        let cut = matches!(outcome, Err(Stop::Deadline));
+        let outcome = outcome.ok().flatten();
+        if !cut && self.unsupported == unsupported {
+            self.reads(world)?.forecast = Some((outcome, self.budget.expansions - expansions));
+        }
+        Ok(outcome)
     }
 
     fn forecast_resolution(&mut self, future: &mut Engine) -> Work<Option<bool>> {
@@ -1020,7 +1076,8 @@ impl Search<'_> {
         let order = self.engine(ready)?;
         for id in order {
             if !self.budget.remaining() {
-                return Ok(None);
+                // Out of budget, not a forecast: `victory_forecast` keeps none.
+                return Err(Stop::Deadline);
             }
             self.budget.expansions += 1;
             future.state.resolving_conflict_id = Some(id.clone());
@@ -1135,7 +1192,7 @@ impl Search<'_> {
             value += score.max(0.0) * 0.25;
         }
         let winning = complete
-            && (secured_win || self.victory_forecast(&branch.world)? == Some(true));
+            && (secured_win || self.victory_forecast(&mut branch.world)? == Some(true));
         let mut supporters = Vec::new();
         let recipient = self.recipient.clone();
         let engine = &branch.world.engine;
@@ -1244,7 +1301,7 @@ impl Search<'_> {
         branch.world.invalidate();
         self.budget.seeking_support = false;
         // The prefix is saved first: a winning forecast is optional and may not erase it.
-        if self.victory_forecast(&branch.world)? == Some(true) {
+        if self.victory_forecast(&mut branch.world)? == Some(true) {
             checkpoint.winning = true;
             checkpoint.complete = true;
             self.consider(&checkpoint);
@@ -1299,7 +1356,7 @@ impl Search<'_> {
                 break;
             }
             // Take a winning outcome before spending readiness on anything else.
-            if branch.world.offers("pass") && self.victory_forecast(&branch.world)? == Some(true) {
+            if branch.world.offers("pass") && self.victory_forecast(&mut branch.world)? == Some(true) {
                 let before = (self.board(&mut branch.world)?, self.rules(&mut branch.world)?);
                 self.execute(branch, &["pass".to_owned()])?;
                 self.settle(branch)?;
@@ -1514,6 +1571,7 @@ pub fn plan_turn(
             reconstruct_ms,
             ..Phases::default()
         },
+        known: Vec::new(),
     };
     if request.elapsed(started) >= deadline {
         return stop("deadline");
