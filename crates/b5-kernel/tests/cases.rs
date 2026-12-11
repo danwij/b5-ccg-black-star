@@ -18,7 +18,7 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent};
 use b5_kernel::engine::content::Content;
 use b5_kernel::engine::error::EngineError;
-use b5_kernel::engine::{Engine, NativeOffers, probe};
+use b5_kernel::engine::{Engine, NativeOffers, planner, probe};
 use b5_kernel::model::{FactionState, MatchCommand, MatchState, ZoneName};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -704,6 +704,49 @@ fn quiet_planning_view_matches(engine: &Engine) -> Step<()> {
     };
     if derived != real {
         return failed(format!("the derived planning view without the pending choice differs from a real projection (flow {:?})", pending.resume.get("flow")));
+    }
+    kept_view_reads_match(&projected, &chooser)
+}
+
+/// When the planner drops a state's view it keeps the view's conflicts and the chooser's standing
+/// (faction entry and assets), for `record` and `score` (`planner::conflict_refs`,
+/// `planner::standing`). Rust only: both must equal what the view itself shows.
+fn kept_view_reads_match(view: &Value, seat: &str) -> Step<()> {
+    let list = |value: &Value, key: &str| value.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
+    let text = |value: &Value, key: &str| value.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+    let number = |value: &Value, key: &str| value.get(key).and_then(Value::as_f64).unwrap_or(0.0);
+    let conflicts: Vec<Value> = list(view, "conflicts")
+        .iter()
+        .map(|conflict| {
+            let mut entry = json!({"id": text(conflict, "id"), "initiator": text(conflict, "initiatorSeat"), "type": text(conflict, "type")});
+            if let (Some(source), Some(fields)) = (conflict.get("cardViewRef").and_then(Value::as_str), entry.as_object_mut()) {
+                fields.insert("sourceRef".to_owned(), json!(source));
+            }
+            entry
+        })
+        .collect();
+    if serde_json::to_value(planner::conflict_refs(view))? != Value::Array(conflicts) {
+        return failed("the planner's kept conflicts differ from the view's");
+    }
+    let faction = list(view, "factions").into_iter().find(|faction| text(faction, "seatId") == seat).unwrap_or(Value::Null);
+    let assets: f64 = list(view, "cards")
+        .iter()
+        .filter(|card| text(card, "controllerSeat") == seat && matches!(text(card, "zone").as_str(), "support" | "innerCircle" | "agenda"))
+        .map(|card| {
+            if text(card, "primaryType") == "conflict" {
+                return 0.0;
+            }
+            let abilities: f64 = card.get("abilities").and_then(Value::as_object).into_iter().flatten().filter_map(|(_, v)| v.as_f64()).sum();
+            let base = if matches!(text(card, "primaryType").as_str(), "character" | "fleet") { 25.0 } else { 20.0 };
+            base + abilities * 2.0 + if text(card, "zone") == "innerCircle" { 20.0 } else { 0.0 }
+                - number(card, "normalDamage") * 5.0
+                - number(card, "severeDamage") * 7.0
+                - if card.get("neutralized") == Some(&Value::Bool(true)) { 40.0 } else { 0.0 }
+        })
+        .sum();
+    let (kept, kept_assets) = planner::standing(view, seat);
+    if kept != faction || kept_assets.to_bits() != assets.to_bits() {
+        return failed(format!("the planner's kept standing for {seat} differs from the view's (assets {kept_assets} against {assets})"));
     }
     Ok(())
 }

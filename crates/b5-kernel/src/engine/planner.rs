@@ -436,7 +436,7 @@ impl Reads {
 }
 
 /// The conflicts a view shows, as a plan step records them.
-fn conflict_refs(view: &Value) -> Vec<ConflictRef> {
+pub fn conflict_refs(view: &Value) -> Vec<ConflictRef> {
     list(view, "conflicts")
         .iter()
         .map(|c| ConflictRef {
@@ -449,7 +449,7 @@ fn conflict_refs(view: &Value) -> Vec<ConflictRef> {
 }
 
 /// The recipient's faction entry and assets in a view, as `score` compares them.
-fn standing(view: &Value, recipient: &str) -> (Value, f64) {
+pub fn standing(view: &Value, recipient: &str) -> (Value, f64) {
     let faction = list(view, "factions")
         .iter()
         .find(|f| text(f, "seatId") == recipient)
