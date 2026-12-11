@@ -27,7 +27,7 @@ import { hashedClientAsset, precompressedVariant } from "./static-encoding";
 const root = process.cwd();
 const kernel = configureServerKernel();
 if (kernel.backend === "rust") console.log("Rust kernel enabled (command admission and influence payments).");
-if (kernel.backend === "rust-resident") console.log("Rust match authority enabled for supported normal matches.");
+if (kernel.backend === "rust-resident" || kernel.backend === "rust-process") console.log(`Rust match authority (${kernel.backend}) enabled for supported normal matches.`);
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
 const artworkAliases = new Map<string, string[]>();
 for (const definition of catalogMap().values()) for (const printing of definition.printingIds)

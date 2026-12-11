@@ -14,9 +14,13 @@ export type MatchAuthority = ((engine: Engine, actor: string, command: MatchComm
   /** Close the native match; the next command opens it again from the engine's state. */
   release: (engine: Engine) => void;
   isOpen: (engine: Engine) => boolean;
-  injectPanic: (engine: Engine) => void;
+  injectPanic: (engine: Engine) => void | Promise<void>;
   /** The current computer player's decision for this seat, searched in Rust. */
   decide: (engine: Engine, seat: string, budget: { maxSteps: number; deadlineMs: number; untimed?: boolean }) => Promise<RustDecision>;
+} & Partial<StatelessOperations>;
+
+/** Synchronous whole-state operations; an authority without them leaves them to the TypeScript engine. */
+export type StatelessOperations = {
   exportHealing: (state: MatchState, recipient: string) => PublicHealingExport | undefined;
   installLab: (state: MatchState, request: LabInstallRequest) => MatchState;
   /** The planning packet a computer seat reads. */
@@ -63,7 +67,7 @@ export function loadRustPlacement(path: string): NativePlacement {
 }
 
 /** A fresh state for these factions: match setup stays in TypeScript. */
-function freshState(id: string, manifest: MatchState["manifest"], factions: ReadonlyArray<Record<string, unknown>>,
+export function freshState(id: string, manifest: MatchState["manifest"], factions: ReadonlyArray<Record<string, unknown>>,
   definitions: ReadonlyMap<string, CardDefinition>): MatchState {
   return new Engine(id, manifest, factions.map(f => ({
     seatId: f.seatId as string, factionId: f.factionId as string, race: f.race as string,
@@ -109,6 +113,17 @@ export function loadRustReconstruction(path: string, definitions: ReadonlyMap<st
   };
 }
 
+export const refusal = (engine: Engine, command: MatchCommand, code: string, message: string): CommandResult => ({
+  ok: false, commandId: command.commandId, version: engine.state.version, error: { code, message }, events: [],
+});
+/** The checks the TypeScript engine makes before a command reaches the Rust match. */
+export const admit = (engine: Engine, command: MatchCommand): CommandResult | undefined => {
+  if (command.matchId !== engine.state.matchId) return refusal(engine, command, "match", "Match mismatch.");
+  if (!command.commandId.includes("-") || /[^a-z0-9-]/i.test(command.commandId)) {
+    return refusal(engine, command, "illegal", "Invalid command ID.");
+  }
+};
+
 type NativeBridge = {
   registerCatalog(key: string, catalog?: string): boolean;
   matchOpen(catalog: string, snapshot: string): number;
@@ -123,7 +138,7 @@ type Answer =
   | { ok: false; error: string; unsupported?: boolean; poisoned?: boolean };
 type Resident = { handle?: number; state?: MatchState; baseline?: string; views: Record<string, SeatObservation>; queue: Promise<unknown>; pending: number };
 
-export function loadRustMatchAuthority(path: string): MatchAuthority {
+export function loadRustMatchAuthority(path: string): MatchAuthority & StatelessOperations {
   if (!isAbsolute(path)) throw new Error("B5_RUST_KERNEL_ADDON must be an absolute path to the compiled .node file.");
   const native = createRequire(import.meta.url)(path) as NativeBridge & { abi?: number };
   if (native.abi !== 2 || typeof native.matchApply !== "function") {
@@ -156,15 +171,6 @@ export function loadRustMatchAuthority(path: string): MatchAuthority {
     match.state = engine.state;
     return match.handle;
   };
-  const refusal = (engine: Engine, command: MatchCommand, code: string, message: string): CommandResult => ({
-    ok: false, commandId: command.commandId, version: engine.state.version, error: { code, message }, events: [],
-  });
-  const admit = (engine: Engine, command: MatchCommand): CommandResult | undefined => {
-    if (command.matchId !== engine.state.matchId) return refusal(engine, command, "match", "Match mismatch.");
-    if (!command.commandId.includes("-") || /[^a-z0-9-]/i.test(command.commandId)) {
-      return refusal(engine, command, "illegal", "Invalid command ID.");
-    }
-  };
   const settle = (engine: Engine, match: Resident, command: MatchCommand, text: string): CommandResult => {
     const answer = JSON.parse(text) as Answer;
     if (!answer.ok) {
@@ -190,7 +196,7 @@ export function loadRustMatchAuthority(path: string): MatchAuthority {
     if (match.pending) throw new Error("A command is still running for this match.");
     return admit(engine, command)
       ?? settle(engine, match, command, native.matchApplySync(open(engine, match), actor, JSON.stringify(command)));
-  }) as MatchAuthority;
+  }) as MatchAuthority & StatelessOperations;
   /** Off the event loop, one command at a time per match, in call order. */
   authority.deferred = (engine, actor, command) => {
     const match = resident(engine);

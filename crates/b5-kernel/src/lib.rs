@@ -11,6 +11,7 @@ pub mod engine;
 #[cfg(feature = "resident")]
 mod event_finalization;
 pub mod influence_payment;
+pub mod match_host;
 #[cfg(feature = "resident")]
 mod match_random;
 pub mod model;

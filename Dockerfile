@@ -12,6 +12,15 @@ COPY tsconfig.json tsconfig.base.json vitest.config.ts ./
 RUN npm ci
 RUN npm run build -w @b5/client
 
+# The Rust match engine (B5_KERNEL_BACKEND=rust-process). Debian bookworm, as the runtime image, so
+# the binary links against the same glibc. The crate reads a few JSON files from packages/ at build time.
+FROM rust:1.97-slim-bookworm AS engine
+
+WORKDIR /app
+COPY crates/b5-kernel ./crates/b5-kernel
+COPY packages ./packages
+RUN cargo build --locked --release --manifest-path crates/b5-kernel/Cargo.toml --bin engine-service
+
 FROM node:24-bookworm-slim AS runtime
 
 WORKDIR /app
@@ -22,6 +31,8 @@ ENV REPLAY_DB_PATH=/data/replays.sqlite
 ENV DECK_DB_PATH=/data/decks.sqlite
 ENV AUTH_DB_PATH=/data/accounts.sqlite
 ENV CLIENT_DIST=/app/apps/client/dist
+# Used when B5_KERNEL_BACKEND=rust-process; the default backend stays typescript.
+ENV B5_RUST_ENGINE_SERVICE=/app/bin/engine-service
 
 # Coolify (and similar) HTTP probes expect curl/wget; slim Node images omit both.
 RUN apt-get update \
@@ -35,6 +46,7 @@ COPY tools ./tools
 COPY tsconfig.json tsconfig.base.json ./
 COPY --from=build /app/apps/client/dist ./apps/client/dist
 COPY --from=build /app/node_modules ./node_modules
+COPY --from=engine /app/crates/b5-kernel/target/release/engine-service ./bin/engine-service
 
 # Owner card collection (read-only at runtime). Optional bind-mount overrides.
 COPY data.sqlite ./data.sqlite

@@ -4,7 +4,7 @@ use crate::classify_command;
 use crate::influence_payment::plan_influence_payment;
 use neon::prelude::*;
 
-mod bridge;
+use crate::match_host as bridge;
 mod resident;
 
 fn check_arity(cx: &mut FunctionContext<'_>, count: usize, message: &str) -> NeonResult<()> {
@@ -117,7 +117,7 @@ fn match_close(mut cx: FunctionContext<'_>) -> JsResult<'_, JsBoolean> {
 fn match_apply_sync(mut cx: FunctionContext<'_>) -> JsResult<'_, JsString> {
     let handle = handle_argument(&mut cx)?;
     let (actor, command) = (string_argument(&mut cx, 1)?, string_argument(&mut cx, 2)?);
-    Ok(cx.string(bridge::apply(handle, &actor, &command)))
+    Ok(cx.string(bridge::apply(handle, &actor, &command, false).to_string()))
 }
 
 /// `matchApply`: the same on the libuv thread pool, resolving to the answer text.
@@ -125,7 +125,7 @@ fn match_apply(mut cx: FunctionContext<'_>) -> JsResult<'_, JsPromise> {
     let handle = handle_argument(&mut cx)?;
     let (actor, command) = (string_argument(&mut cx, 1)?, string_argument(&mut cx, 2)?);
     Ok(cx
-        .task(move || bridge::apply(handle, &actor, &command))
+        .task(move || bridge::apply(handle, &actor, &command, false).to_string())
         .promise(|mut cx, answer| Ok(cx.string(answer))))
 }
 
@@ -134,7 +134,7 @@ fn match_decide(mut cx: FunctionContext<'_>) -> JsResult<'_, JsPromise> {
     let handle = handle_argument(&mut cx)?;
     let (seat, request) = (string_argument(&mut cx, 1)?, string_argument(&mut cx, 2)?);
     Ok(cx
-        .task(move || bridge::decide(handle, &seat, &request))
+        .task(move || bridge::decide(handle, &seat, &request).to_string())
         .promise(|mut cx, answer| Ok(cx.string(answer))))
 }
 
@@ -144,7 +144,7 @@ fn match_inject_panic(mut cx: FunctionContext<'_>) -> JsResult<'_, JsString> {
     if std::env::var_os("B5_RUST_ALLOW_TEST_PANIC").is_none() {
         return cx.throw_error("Panic injection is disabled.");
     }
-    Ok(cx.string(bridge::injected_panic(handle)))
+    Ok(cx.string(bridge::injected_panic(handle).to_string()))
 }
 
 #[neon::main]

@@ -5,6 +5,7 @@ import {
   type CommandAdmissionBackend, type InfluencePaymentPlanner,
 } from "@b5/engine-kernel";
 import { loadRustMatchAuthority, loadRustPlacement, type MatchAuthority } from "./rust-match-authority";
+import { loadRustProcessAuthority } from "./rust-process-authority";
 import type { NativePlacement } from "./visual-placement";
 
 export function installRustKernel(path: string): void {
@@ -36,13 +37,18 @@ export function configureKernelBackend(
 export function configureServerKernel(
   backend = process.env.B5_KERNEL_BACKEND ?? "typescript",
   addon = process.env.B5_RUST_KERNEL_ADDON,
-): { backend: "typescript" | "rust" | "rust-resident"; authority?: MatchAuthority; placement?: NativePlacement } {
+  service = process.env.B5_RUST_ENGINE_SERVICE,
+): { backend: "typescript" | "rust" | "rust-resident" | "rust-process"; authority?: MatchAuthority; placement?: NativePlacement } {
+  if (backend === "rust-process") {
+    if (!service) throw new Error("Set B5_RUST_ENGINE_SERVICE to the compiled engine-service binary.");
+    return { backend, authority: loadRustProcessAuthority(service) };
+  }
   if (backend === "rust-resident") {
     if (!addon) throw new Error("Set B5_RUST_KERNEL_ADDON to the compiled native addon.");
     return { backend, authority: loadRustMatchAuthority(addon), placement: loadRustPlacement(addon) };
   }
   if (backend !== "typescript" && backend !== "rust") {
-    throw new Error("B5_KERNEL_BACKEND must be typescript, rust, or rust-resident.");
+    throw new Error("B5_KERNEL_BACKEND must be typescript, rust, rust-resident, or rust-process.");
   }
   return { backend: configureKernelBackend(backend, addon) };
 }

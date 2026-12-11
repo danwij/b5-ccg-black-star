@@ -112,9 +112,10 @@ export class GameGateway {
       const view = includeDeckKnowledge === false ? undefined : execute.view(engine, recipient);
       return view ? structuredClone(view) : project(recipient, includeDeckKnowledge);
     };
-    engine.exportPlanningState = recipient => execute.exportHealing(engine.state, recipient);
-    engine.observeWithPlanningState = recipient =>
-      ({ observation: engine.project(recipient), planningState: execute.capture(engine.state, recipient) });
+    const { exportHealing, capture } = execute;
+    if (exportHealing) engine.exportPlanningState = recipient => exportHealing(engine.state, recipient);
+    if (capture) engine.observeWithPlanningState = recipient =>
+      ({ observation: engine.project(recipient), planningState: capture(engine.state, recipient) });
   }
 
   /** A live command. With Rust authority it runs off the event loop; recording sees the same call. */
@@ -705,7 +706,7 @@ export class GameGateway {
     const matchId = randomUUID();
     const engine = new Engine(matchId, manifest, setups, 11, { catalog: catalogMap(), lab: true });
     const install = { extraInfluence: message.extraInfluence, note, placements: resolved };
-    if (this.matchAuthority) engine.restore(this.matchAuthority.installLab(engine.state, install));
+    if (this.matchAuthority?.installLab) engine.restore(this.matchAuthority.installLab(engine.state, install));
     else engine.installLab(install);
     this.selectMatchAuthority(engine);
     this.record?.(engine, seats);
@@ -933,7 +934,8 @@ export class GameGateway {
       const native=this.matchAuthority&&agent.agentType==="turn-planning"&&this.computerPlayers.get(seat.computerPlayerId??BASELINE_PLAYER_ID).definition.policy===DEFAULT_PLAYER_ID
         ?this.matchAuthority:undefined;
       const observationStarted=performance.now();
-      const observed=agent.agentType==="turn-planning"?engine.observeWithPlanningState(seat.seatId):undefined;
+      // A Rust search reads no planning packet; the TypeScript fallback builds one only when it runs.
+      const observed=agent.agentType==="turn-planning"&&!native?engine.observeWithPlanningState(seat.seatId):undefined;
       const observation=observed?.observation??engine.project(seat.seatId);
       const observationElapsedMs=performance.now()-observationStarted;
       const decisionStarted=performance.now();
@@ -943,7 +945,7 @@ export class GameGateway {
       });
       const decision = searched ?? await agent.decide(structuredClone({
         observation,
-        planningState: observed?.planningState,
+        planningState: (agent.agentType==="turn-planning"?observed??engine.observeWithPlanningState(seat.seatId):undefined)?.planningState,
         decision: observation.pending?.decision ?? null,
         rememberedEvents: observation.log,
         budget: { maxSteps: agent.agentType === "turn-planning" ? 192 : 10, deadlineMs: 1000 },

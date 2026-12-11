@@ -11,6 +11,8 @@ const addon = process.env.B5_RUST_KERNEL_ADDON;
 it("requires the resident addon only when selecting Rust match authority", () => {
   expect(configureServerKernel("typescript", undefined)).toEqual({ backend: "typescript" });
   expect(() => configureServerKernel("rust-resident", "")).toThrow("B5_RUST_KERNEL_ADDON");
+  expect(() => configureServerKernel("rust-process", undefined, "")).toThrow("B5_RUST_ENGINE_SERVICE");
+  expect(() => configureServerKernel("rust-process", undefined, "engine-service")).toThrow("absolute path");
 });
 
 it.skipIf(!addon)("draws privately from a mounted Crusade pile through the live Rust gateway", async () => {
