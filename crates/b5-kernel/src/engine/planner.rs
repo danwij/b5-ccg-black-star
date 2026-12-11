@@ -421,6 +421,41 @@ struct Reads {
     rules_view: Option<Value>,
     /// A finished victory forecast and the expansions it spent.
     forecast: Option<(Option<bool>, u32)>,
+    /// The view's conflicts, for `record`; kept when the view is dropped.
+    conflicts: Option<Vec<ConflictRef>>,
+    /// The recipient's faction entry and assets in the view, for `score`; kept when the view is dropped.
+    standing: Option<(Value, f64)>,
+}
+
+impl Reads {
+    /// Whether the reads built from the view are all cached.
+    fn settled(&self) -> bool {
+        self.ranking.is_some() && self.board.is_some() && self.rules.is_some()
+    }
+
+}
+
+/// The conflicts a view shows, as a plan step records them.
+fn conflict_refs(view: &Value) -> Vec<ConflictRef> {
+    list(view, "conflicts")
+        .iter()
+        .map(|c| ConflictRef {
+            id: text(c, "id").to_owned(),
+            source_ref: c.get("cardViewRef").and_then(Value::as_str).map(str::to_owned),
+            initiator: text(c, "initiatorSeat").to_owned(),
+            r#type: text(c, "type").to_owned(),
+        })
+        .collect()
+}
+
+/// The recipient's faction entry and assets in a view, as `score` compares them.
+fn standing(view: &Value, recipient: &str) -> (Value, f64) {
+    let faction = list(view, "factions")
+        .iter()
+        .find(|f| text(f, "seatId") == recipient)
+        .cloned()
+        .unwrap_or(Value::Null);
+    (faction, Search::assets(view, recipient))
 }
 
 /// A state this search has read. Branches that reach the same state share its reads.
@@ -630,9 +665,45 @@ impl Search<'_> {
             };
         }
         let projected = Arc::new(projected);
-        self.reads(world)?.view = Some(projected.clone());
+        let reads = self.reads(world)?;
+        if !reads.settled() {
+            reads.view = Some(projected.clone());
+        }
         self.phases.project_ms += millis(started);
         Ok(projected)
+    }
+
+    /// Once its reads are cached, a state's view is dropped: a search keeps every state it reaches,
+    /// and the views were about a third of that memory. What `record` and `score` read from it stays.
+    fn drop_settled_view(&mut self, world: &mut World) -> Work<()> {
+        let recipient = self.recipient.clone();
+        let reads = self.reads(world)?;
+        if !reads.settled() {
+            return Ok(());
+        }
+        if let Some(view) = reads.view.take() {
+            reads.conflicts.get_or_insert_with(|| conflict_refs(&view));
+            reads.standing.get_or_insert_with(|| standing(&view, &recipient));
+        }
+        Ok(())
+    }
+
+    fn conflicts(&mut self, world: &mut World) -> Work<Vec<ConflictRef>> {
+        if let Some(conflicts) = &self.reads(world)?.conflicts {
+            return Ok(conflicts.clone());
+        }
+        let conflicts = conflict_refs(&*self.project(world)?);
+        self.reads(world)?.conflicts = Some(conflicts.clone());
+        Ok(conflicts)
+    }
+
+    fn standing(&mut self, world: &mut World) -> Work<(Value, f64)> {
+        if let Some(standing) = &self.reads(world)?.standing {
+            return Ok(standing.clone());
+        }
+        let standing = standing(&*self.project(world)?, &self.recipient);
+        self.reads(world)?.standing = Some(standing.clone());
+        Ok(standing)
     }
 
     fn ranking(&mut self, world: &mut World) -> Work<Arc<Vec<Scored>>> {
@@ -649,6 +720,7 @@ impl Search<'_> {
         let ranked = Arc::new(self.agent(ranked)?);
         self.check()?;
         self.reads(world)?.ranking = Some(ranked.clone());
+        self.drop_settled_view(world)?;
         Ok(ranked)
     }
 
@@ -668,6 +740,7 @@ impl Search<'_> {
         let board = board_key(&view, generations);
         self.phases.key_ms += millis(started);
         self.reads(world)?.board = Some(board.clone());
+        self.drop_settled_view(world)?;
         Ok(board)
     }
 
@@ -697,6 +770,7 @@ impl Search<'_> {
         self.phases.key_ms += millis(started);
         self.check()?;
         self.reads(world)?.rules = Some(rules.clone());
+        self.drop_settled_view(world)?;
         Ok(rules)
     }
 
@@ -713,12 +787,10 @@ impl Search<'_> {
         let bound = branch.steps.is_empty()
             && branch.world.engine.state.version == self.initial_version
             && self.request.input.decision.get("kind").and_then(Value::as_str) == Some(&kind);
-        let projected;
-        let before: &Value = if bound {
-            self.view
+        let conflicts = if bound {
+            conflict_refs(self.view)
         } else {
-            projected = self.project(&mut branch.world)?;
-            &projected
+            self.conflicts(&mut branch.world)?
         };
         let expected_board = if bound {
             self.bound_board.clone()
@@ -733,15 +805,7 @@ impl Search<'_> {
         branch.steps.push(PlanStep {
             kind,
             option_ids: ids.to_vec(),
-            conflicts: list(before, "conflicts")
-                .iter()
-                .map(|c| ConflictRef {
-                    id: text(c, "id").to_owned(),
-                    source_ref: c.get("cardViewRef").and_then(Value::as_str).map(str::to_owned),
-                    initiator: text(c, "initiatorSeat").to_owned(),
-                    r#type: text(c, "type").to_owned(),
-                })
-                .collect(),
+            conflicts,
             expected_board,
             expected_rules,
         });
@@ -1168,19 +1232,10 @@ impl Search<'_> {
     }
 
     fn score(&mut self, world: &mut World, declared: bool) -> Work<f64> {
-        let after = self.project(world)?;
+        let (now, assets) = self.standing(world)?;
         let started = Instant::now();
-        let own = |view: &Value| {
-            list(view, "factions")
-                .iter()
-                .find(|f| text(f, "seatId") == self.recipient)
-                .cloned()
-                .unwrap_or(Value::Null)
-        };
-        let (now, before) = (own(&after), own(self.view));
+        let (before, held) = standing(self.view, &self.recipient);
         let delta = |key: &str| number(&now, key) - number(&before, key);
-        let assets = Self::assets(&after, &self.recipient);
-        let held = Self::assets(self.view, &self.recipient);
         let reward = self.reward_value(&world.engine)?;
         self.phases.score_ms += millis(started);
         Ok(delta("power") * 50.0
