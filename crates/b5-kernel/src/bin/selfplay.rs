@@ -19,7 +19,8 @@ use b5_kernel::agent::{AgentInput, DecisionAgent, heuristic::HeuristicAgent};
 use b5_kernel::engine::{
     Engine, content::Content, error::EngineError, planner::PlanRequest, planner_agent::TurnPlanningAgent,
 };
-use b5_kernel::model::{MatchCommand, MatchState};
+use b5_kernel::model::{CardDefinition, MatchCommand, MatchState};
+use indexmap::IndexMap;
 use serde_json::{Map, Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
@@ -376,11 +377,11 @@ fn run() -> Result<(), Box<dyn Error>> {
             other => return Err(format!("unknown flag {other}").into()),
         }
     }
-    // The raw catalog is only read to build the typed one: drop it, not keep it for the whole run.
-    let content = {
-        let catalog: Map<String, Value> = serde_json::from_slice(&fs::read(Path::new(dir).join("catalog.json"))?)?;
-        Arc::new(Content::from_catalog(&catalog)?)
-    };
+    // Typed straight from the file: a JSON tree of the catalog is about 30 MB at start-up.
+    let catalog: IndexMap<String, CardDefinition> = serde_json::from_slice(&fs::read(Path::new(dir).join("catalog.json"))?)?;
+    // A streamed parse leaves growth slack in its Vecs and Strings (about 4 MB, held all run); clones are sized exactly.
+    let catalog: IndexMap<String, CardDefinition> = catalog.into_iter().map(|(id, definition)| (id, definition.clone())).collect();
+    let content = Arc::new(Content::from_typed_catalog(catalog)?);
     let mut files: Vec<_> = fs::read_dir(Path::new(dir).join("setups"))?.collect::<Result<_, _>>()?;
     files.sort_by_key(fs::DirEntry::file_name);
     let mut out = fs::File::create(out)?;

@@ -58,6 +58,12 @@ impl Content {
                 .map_err(|error| EngineError::InvalidContent(format!("catalog {id}: {error}")))?;
             typed.insert(id.clone(), definition);
         }
+        Self::from_typed_catalog(typed)
+    }
+
+    /// Content from a catalog already typed (self-play deserializes `catalog.json` straight into it,
+    /// without a JSON tree). `from_catalog` ends here too, so both build the same content.
+    pub fn from_typed_catalog(typed: IndexMap<String, CardDefinition>) -> EngineResult<Self> {
         let mut personalized: HashMap<String, IndexMap<String, CardDefinition>> = HashMap::new();
         let mut hidden_agendas: HashMap<String, HashSet<String>> = HashMap::new();
         let mut unreadable = HashSet::new();
