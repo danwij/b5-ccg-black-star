@@ -5,8 +5,47 @@ import { isAbsolute } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { catalogMap } from "@b5/card-catalog";
 import { Engine, type MatchState } from "@b5/engine-kernel";
-import type { CommandResult, MatchCommand, SeatObservation } from "@b5/rules-api";
-import { admit, freshState, refusal, type MatchAuthority, type RustDecision } from "./rust-match-authority";
+import type { CardDefinition, CommandResult, MatchCommand, SeatObservation } from "@b5/rules-api";
+
+export type MatchAuthority = ((engine: Engine, actor: string, command: MatchCommand) => CommandResult) & {
+  deferred: (engine: Engine, actor: string, command: MatchCommand) => Promise<CommandResult>;
+  /** The seat's view as Rust returned it with the last command, when it did. */
+  view: (engine: Engine, recipient: string) => SeatObservation | undefined;
+  /** Close the native match; the next command opens it again from the engine's state. */
+  release: (engine: Engine) => void;
+  isOpen: (engine: Engine) => boolean;
+  injectPanic: (engine: Engine) => void | Promise<void>;
+  /** The current computer player's decision for this seat, searched in Rust. */
+  decide: (engine: Engine, seat: string, budget: { maxSteps: number; deadlineMs: number; untimed?: boolean }) => Promise<RustDecision>;
+};
+
+export type RustDecision = {
+  command: Pick<MatchCommand, "kind" | "args" | "expectedVersion" | "matchId" | "commandId">;
+  path: string;
+  plan: unknown;
+  diagnostics: unknown;
+};
+
+/** A fresh state for these factions: match setup stays in TypeScript. */
+function freshState(id: string, manifest: MatchState["manifest"], factions: ReadonlyArray<Record<string, unknown>>,
+  definitions: ReadonlyMap<string, CardDefinition>): MatchState {
+  return new Engine(id, manifest, factions.map(f => ({
+    seatId: f.seatId as string, factionId: f.factionId as string, race: f.race as string,
+    displayName: f.displayName as string, designations: [...f.designations as string[]],
+  })), 1, { catalog: new Map(definitions) }).state;
+}
+
+const refusal = (engine: Engine, command: MatchCommand, code: string, message: string): CommandResult => ({
+  ok: false, commandId: command.commandId, version: engine.state.version, error: { code, message }, events: [],
+});
+/** The checks the TypeScript engine makes before a command reaches the Rust match. */
+const admit = (engine: Engine, command: MatchCommand): CommandResult | undefined => {
+  if (command.matchId !== engine.state.matchId) return refusal(engine, command, "match", "Match mismatch.");
+  if (!command.commandId.includes("-") || /[^a-z0-9-]/i.test(command.commandId)) {
+    return refusal(engine, command, "illegal", "Invalid command ID.");
+  }
+};
+
 
 type Child = ChildProcessByStdio<Writable, Readable, null>;
 type Reply = { id: number; ok: boolean; error?: string; unsupported?: boolean; poisoned?: boolean } & Record<string, unknown>;
@@ -129,7 +168,9 @@ type Resident = {
  * If the child stops, the commands in flight fail, the next one starts a new child, and each match
  * reopens there from its mirror, which is the state last saved.
  */
-export function loadRustProcessAuthority(path: string): MatchAuthority & { stop(): void } {
+export type ProcessAuthority = MatchAuthority & { stop(): void };
+
+export function loadRustProcessAuthority(path: string): ProcessAuthority {
   if (!isAbsolute(path)) throw new Error("B5_RUST_ENGINE_SERVICE must be an absolute path to the engine-service binary.");
   const entries = JSON.stringify(Object.fromEntries(catalogMap()));
   const catalog = createHash("sha256").update(entries).digest("hex");
@@ -209,7 +250,7 @@ export function loadRustProcessAuthority(path: string): MatchAuthority & { stop(
     if (match.pending) throw new Error("A command is still running for this match.");
     close(match);
     return Engine.prototype.apply.call(engine, actor, command);
-  }) as MatchAuthority & { stop(): void };
+  }) as ProcessAuthority;
   authority.deferred = (engine, actor, command) => queued(engine, async match => {
     const refused = admit(engine, command);
     if (refused) return refused;

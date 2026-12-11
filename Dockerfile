@@ -22,19 +22,14 @@ COPY packages ./packages
 RUN cargo build --locked --release --manifest-path crates/b5-kernel/Cargo.toml --bin engine-service
 
 # Integration check, not part of the served image: games through the rust-process backend
-# (this engine-service) must match the rust-resident add-on, both built here for Linux.
+# (this engine-service, built here for Linux) must match the TypeScript engine.
 # Run from the repository root; the build fails if the check fails:
 #   docker build --target engine-parity --progress=plain .
-FROM engine AS engine-addon
-RUN cargo build --locked --release --manifest-path crates/b5-kernel/Cargo.toml --features node --lib \
-  && cp crates/b5-kernel/target/release/libb5_kernel.so crates/b5-kernel/target/release/b5_kernel.node
-
 FROM build AS engine-parity
 COPY --from=engine /app/crates/b5-kernel/target/release/engine-service /app/bin/engine-service
-COPY --from=engine-addon /app/crates/b5-kernel/target/release/b5_kernel.node /app/bin/b5_kernel.node
-# The test skips without both paths, so they are set here, and the run must report its three games.
+# The test skips without the path, so it is set here, and the run must report its three games.
 # NO_COLOR keeps the summary greppable; vitest's own exit code is kept, not lost in a pipe.
-RUN B5_RUST_ENGINE_SERVICE=/app/bin/engine-service B5_RUST_KERNEL_ADDON=/app/bin/b5_kernel.node NO_COLOR=1 \
+RUN B5_RUST_ENGINE_SERVICE=/app/bin/engine-service NO_COLOR=1 \
   npx vitest run apps/server/src/rust-process-parity.test.ts > /tmp/parity.log 2>&1; status=$?; \
   cat /tmp/parity.log; [ "$status" -eq 0 ] && grep -q "Tests  3 passed (3)" /tmp/parity.log
 
@@ -48,7 +43,7 @@ ENV REPLAY_DB_PATH=/data/replays.sqlite
 ENV DECK_DB_PATH=/data/decks.sqlite
 ENV AUTH_DB_PATH=/data/accounts.sqlite
 ENV CLIENT_DIST=/app/apps/client/dist
-# Used when B5_KERNEL_BACKEND=rust-process; the default backend stays typescript.
+# Matches run in this Rust engine-service child (the default backend, rust-process).
 ENV B5_RUST_ENGINE_SERVICE=/app/bin/engine-service
 
 # Coolify (and similar) HTTP probes expect curl/wget; slim Node images omit both.

@@ -6,7 +6,7 @@ export const enum PaymentRejection {
 
 export type InfluencePaymentPlan = PaymentRejection | [ordinary: number, temporary: number];
 
-export type InfluencePaymentPlanner = (
+export function planInfluencePayment(
   amount: number,
   availableOrdinary: number,
   availableTemporary: number,
@@ -14,11 +14,7 @@ export type InfluencePaymentPlanner = (
   ordinary: number,
   temporary: number,
   automatic: boolean,
-) => InfluencePaymentPlan;
-
-export const planInfluencePaymentInTypeScript: InfluencePaymentPlanner = (
-  amount, availableOrdinary, availableTemporary, spendableUnderLimit, ordinary, temporary, automatic,
-) => {
+): InfluencePaymentPlan {
   if (amount > spendableUnderLimit) return PaymentRejection.Balance;
   if (automatic) {
     ordinary = Math.min(availableOrdinary, amount);
@@ -27,17 +23,4 @@ export const planInfluencePaymentInTypeScript: InfluencePaymentPlanner = (
   if (ordinary + temporary !== amount) return PaymentRejection.IncorrectTotal;
   if (ordinary > availableOrdinary || temporary > availableTemporary) return PaymentRejection.InsufficientInfluence;
   return [ordinary, temporary];
-};
-
-let planner = planInfluencePaymentInTypeScript;
-
-export function installInfluencePaymentPlanner(candidate: InfluencePaymentPlanner): void {
-  if (planner !== planInfluencePaymentInTypeScript) throw new Error("Influence payment backend is already installed.");
-  planner = candidate;
-}
-
-export function planInfluencePayment(
-  ...args: Parameters<InfluencePaymentPlanner>
-): InfluencePaymentPlan {
-  return planner(...args);
 }

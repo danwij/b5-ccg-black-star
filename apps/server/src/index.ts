@@ -26,8 +26,7 @@ import { hashedClientAsset, precompressedVariant } from "./static-encoding";
 
 const root = process.cwd();
 const kernel = configureServerKernel();
-if (kernel.backend === "rust") console.log("Rust kernel enabled (command admission and influence payments).");
-if (kernel.backend === "rust-resident" || kernel.backend === "rust-process") console.log(`Rust match authority (${kernel.backend}) enabled for supported normal matches.`);
+console.log(kernel.backend === "rust-process" ? "Rust engine-service runs matches (rust-process)." : "TypeScript engine runs matches (B5_KERNEL_BACKEND=typescript).");
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
 const artworkAliases = new Map<string, string[]>();
 for (const definition of catalogMap().values()) for (const printing of definition.printingIds)
@@ -183,7 +182,7 @@ const server = createServer((request, response) => {
     request.on("end", () => {
       try {
         if (size > 32768) throw new Error("Visual table is too large.");
-        const result = visualPlacement(JSON.parse(Buffer.concat(chunks).toString()), kernel.placement);
+        const result = visualPlacement(JSON.parse(Buffer.concat(chunks).toString()));
         response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
         response.end(JSON.stringify(result));
       } catch {

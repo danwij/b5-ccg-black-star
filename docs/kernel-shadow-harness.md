@@ -1,5 +1,7 @@
 # Kernel shadow harness
 
+> **Retired (2026-12-11).** The harness ran the Rust kernel through the Node add-on, which was removed when the server switched to the `engine-service` child process (`B5_KERNEL_BACKEND=rust-process`). Its setup files and run tools are gone; `shadow-compare.ts`, `shadow-probes.ts`, `coverage-report.mjs` and `shadow.test.ts` remain because the case harness and that test still use them. This page is kept as a record.
+
 Phase 1, step 1 of [`RUST_PORT_COMPLETION_PLAN.md`](../RUST_PORT_COMPLETION_PLAN.md). The harness runs the fixture suite with the Rust kernel shadowing every command the TypeScript engine applies, and gives each command its own verdict.
 
 ## Running it

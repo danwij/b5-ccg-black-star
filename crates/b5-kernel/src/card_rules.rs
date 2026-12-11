@@ -176,18 +176,6 @@ impl CardRulePack {
     }
 }
 
-#[cfg(feature = "resident")]
-/// Borrow canonical sections and move sections out of dynamically resolved documents.
-pub(crate) fn take_rule_field<'a>(rule: Cow<'a, Value>, field: &str) -> Option<Cow<'a, Value>> {
-    match rule {
-        Cow::Borrowed(document) => document.get(field).map(Cow::Borrowed),
-        Cow::Owned(mut document) => document
-            .as_object_mut()?
-            .shift_remove(field)
-            .map(Cow::Owned),
-    }
-}
-
 fn decimal(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|byte| byte.is_ascii_digit())
 }

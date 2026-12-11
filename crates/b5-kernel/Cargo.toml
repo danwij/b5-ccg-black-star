@@ -4,24 +4,15 @@ version = "0.1.0"
 edition = "2024"
 
 [lib]
-crate-type = ["rlib", "cdylib"]
+crate-type = ["rlib"]
 
 [features]
-# The first Rust version (`resident_*`, about 85,000 lines). Only the server addon and `kernel-parity`
-# use it, so case tests and self-play build without it.
-resident = []
-node = ["dep:neon", "resident"]
 # Counts repeated reads and their cost (`engine/repeat_probe.rs`); off in every normal build.
 repeat-probe = []
 
-[[bin]]
-name = "kernel-parity"
-required-features = ["resident"]
-
 # Lint policy (2026-11-25). `npm run lint:kernel:rust` also denies every remaining warning.
 # `forbid` cannot be lifted; a `deny` can be lifted at one site with
-# `#[expect(lint, reason = "...")]`, never `#[allow]`. The board-gated `resident_*` modules,
-# retired in phase 2, carry one such `expect` each in `lib.rs`.
+# `#[expect(lint, reason = "...")]`, never `#[allow]`.
 [lints.rust]
 unsafe_code = "forbid"
 rust_2018_idioms = { level = "deny", priority = -1 }
@@ -58,13 +49,12 @@ print_stderr = "deny"
 hmac = "=0.12.1"
 # Owner-approved allocator trial (2026-12-09): set only in `selfplay` and the case harness.
 mimalloc = { version = "=0.1.52", default-features = false }
-neon = { version = "=1.1.1", default-features = false, features = ["napi-1"], optional = true }
 serde = { version = "=1.0.229", features = ["derive"] }
 indexmap = { version = "=2.14.2", features = ["serde"] }
 serde_json = { version = "=1.0.151", features = ["float_roundtrip", "preserve_order", "raw_value"] }
 sha2 = "=0.10.9"
 
-# Shadow-harness correctness runs (`npm run build:kernel:rust:probe`): quick incremental rebuilds.
+# Correctness runs (case harness, clippy): quick incremental rebuilds.
 # Timing comparisons and gates use the release profile.
 [profile.probe]
 inherits = "release"

@@ -10,10 +10,6 @@
     {
       "name": "keeps rejected and zero-cost payments atomic and preserves error order",
       "reason": "builds no engine and runs no commands: it calls the pure function applyInfluence on plain FactionState object literals and compares the objects with structuredClone and toEqual, so it tests the helper's return values and object mutation, not engine behaviour"
-    },
-    {
-      "name": "matches Rust and TypeScript payment plans for the same numeric inputs",
-      "reason": "builds no engine and runs no commands: it compares the planner planInfluencePayment from the Rust addon with planInfluencePaymentInTypeScript over numeric inputs, a parity check of two planner functions rather than game behaviour; it runs only when B5_RUST_KERNEL_ADDON is set"
     }
   ]
 }

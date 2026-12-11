@@ -1,9 +1,6 @@
-import assert from "node:assert/strict";
-import { createRequire } from "node:module";
 import { expect, it } from "vitest";
 import { applyInfluence } from "./stats";
 import type { FactionState } from "./model";
-import { planInfluencePaymentInTypeScript, type InfluencePaymentPlanner } from "./influence-payment";
 
 function seat(overrides: Partial<FactionState> = {}): FactionState {
   return {influenceRating: 8, appliedInfluence: 3, temporaryInfluence: 5, ...overrides} as FactionState;
@@ -43,20 +40,4 @@ it("keeps rejected and zero-cost payments atomic and preserves error order", () 
   expect(applyInfluence(reserveOnly, 2, {temporary:2})).toBe("Not enough influence.");
   expect(applyInfluence(reserveOnly, 1, {temporary:1})).toBeNull();
   expect(reserveOnly).toMatchObject({influenceRating:8,appliedInfluence:8,temporaryInfluence:0});
-});
-
-const addon = process.env.B5_RUST_KERNEL_ADDON;
-if (addon) it("matches Rust and TypeScript payment plans for the same numeric inputs", () => {
-  const rust: InfluencePaymentPlanner = createRequire(import.meta.url)(addon).planInfluencePayment;
-  const inputs = [-Infinity, -4, -0, 0, .25, 1, 2, 6, Number.MAX_SAFE_INTEGER, Infinity, NaN];
-  for (const amount of inputs) {
-    for (const available of inputs) {
-      for (const limit of inputs) {
-        const explicit = [amount, available, 3, limit, available, .25, false] as const;
-        const automatic = [amount, available, 3, limit, 0, 0, true] as const;
-        assert.deepStrictEqual(rust(...explicit), planInfluencePaymentInTypeScript(...explicit));
-        assert.deepStrictEqual(rust(...automatic), planInfluencePaymentInTypeScript(...automatic));
-      }
-    }
-  }
 });

@@ -22,7 +22,7 @@ import { ChatRoom, parseIceServers } from "./chat-room";
 import type { MatchStore, PersistedLobbySeat } from "./store";
 import { bundledDecks, loadDeck, practiceDeckSummaries, createPracticeEngine, savedOpening, type DeckSource } from "./practice-decks";
 import { advanceTutorial, applyTutorialCommand, createTutorialEngine, tutorialObservation, tutorialView } from "./tutorial";
-import type { MatchAuthority } from "./rust-match-authority";
+import type { MatchAuthority } from "./rust-process-authority";
 
 interface SeatRecord {
   humanDeckId?: string;
@@ -112,10 +112,6 @@ export class GameGateway {
       const view = includeDeckKnowledge === false ? undefined : execute.view(engine, recipient);
       return view ? structuredClone(view) : project(recipient, includeDeckKnowledge);
     };
-    const { exportHealing, capture } = execute;
-    if (exportHealing) engine.exportPlanningState = recipient => exportHealing(engine.state, recipient);
-    if (capture) engine.observeWithPlanningState = recipient =>
-      ({ observation: engine.project(recipient), planningState: capture(engine.state, recipient) });
   }
 
   /** A live command. With Rust authority it runs off the event loop; recording sees the same call. */
@@ -706,8 +702,7 @@ export class GameGateway {
     const matchId = randomUUID();
     const engine = new Engine(matchId, manifest, setups, 11, { catalog: catalogMap(), lab: true });
     const install = { extraInfluence: message.extraInfluence, note, placements: resolved };
-    if (this.matchAuthority?.installLab) engine.restore(this.matchAuthority.installLab(engine.state, install));
-    else engine.installLab(install);
+    engine.installLab(install);
     this.selectMatchAuthority(engine);
     this.record?.(engine, seats);
     const lobby: LobbyRecord = {

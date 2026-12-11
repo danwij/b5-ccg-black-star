@@ -50,7 +50,7 @@ beforeAll(async () => {
   const client = join(directory, "client"), sibling = join(directory, "client-private"); mkdirSync(join(client, "assets"), { recursive: true }); mkdirSync(sibling);
   writeFileSync(join(client, "index.html"), "<title>Public login shell</title>"); writeFileSync(join(client, "assets", "app.js"), "/* public application module */"); writeFileSync(join(sibling, "secret.js"), "PRIVATE-SIBLING-FILE");
   child = spawn(process.execPath, ["--import", "tsx", "apps/server/src/index.ts"], { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: {
-    ...process.env, PORT: "0", AUTH_DB_PATH: join(directory, "accounts.sqlite"), MATCH_DB_PATH: join(directory, "matches.sqlite"), REPLAY_DB_PATH: join(directory, "replays.sqlite"), CLIENT_DIST: client,
+    ...process.env, B5_KERNEL_BACKEND: process.env.B5_RUST_ENGINE_SERVICE ? "rust-process" : "typescript", PORT: "0", AUTH_DB_PATH: join(directory, "accounts.sqlite"), MATCH_DB_PATH: join(directory, "matches.sqlite"), REPLAY_DB_PATH: join(directory, "replays.sqlite"), CLIENT_DIST: client,
   } });
   let output = "";
   base = await new Promise<string>((resolve, reject) => {

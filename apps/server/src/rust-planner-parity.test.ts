@@ -1,11 +1,13 @@
 import { appendFileSync } from "node:fs";
 import { catalogMap } from "@b5/card-catalog";
 import { TurnPlanningAgent, type Engine } from "@b5/engine-kernel";
-import { expect, it, vi } from "vitest";
-import { loadRustMatchAuthority } from "./rust-match-authority";
+import { afterAll, expect, it, vi } from "vitest";
+import { loadRustProcessAuthority } from "./rust-process-authority";
 import { createPracticeEngine } from "./practice-decks";
 
-const addon = process.env.B5_RUST_KERNEL_ADDON;
+const service = process.env.B5_RUST_ENGINE_SERVICE;
+const authority = service ? loadRustProcessAuthority(service) : undefined;
+afterAll(() => authority?.stop());
 const DECISIONS = Number(process.env.B5_PLANNER_DECISIONS ?? 60);
 
 const ms = (since: bigint) => Number(process.hrtime.bigint() - since) / 1e6;
@@ -20,9 +22,8 @@ const comparable = (plan: any) => !plan ? null : {
 const others = ["narn-war", "centauri-shadows", "non-aligned-coalition", "psi-corps-control", "drakh-pawns", "human-home-politics", "centauri-home-intrigue", "narn-home-peace"];
 const games = others.flatMap(other => [11, 12, 13].map(seed => ["minbari-fleets", other, seed] as [string, string, number]));
 
-it.skipIf(!addon).each(games)(
+it.skipIf(!authority).each(games)(
   "decides like the TypeScript turn planner (%s v %s, seed %i)", async (a, b, seed) => {
-    const authority = loadRustMatchAuthority(addon!);
     const engine = createPracticeEngine(a, b, "A", seed).engine as Engine;
     const agents = new Map<string, TurnPlanningAgent>();
     const timings: Array<{ ts: number; rust: number; searched: boolean }> = [];
@@ -33,8 +34,7 @@ it.skipIf(!addon).each(games)(
       let agent = agents.get(seat);
       if (!agent) agents.set(seat, agent = new TurnPlanningAgent(catalogMap().values()));
       const observation = engine.project(seat);
-      let planningState: ReturnType<typeof authority.capture>;
-      try { planningState = authority.capture(engine.state, seat); } catch (error) { stopped = String(error); break; }
+      const { planningState } = engine.observeWithPlanningState(seat);
       const budget = { maxSteps: 192, deadlineMs: 1000 };
       const revisions = agent.inspectPlan().revisions;
       const clock = vi.spyOn(performance, "now").mockReturnValue(0);
@@ -44,7 +44,7 @@ it.skipIf(!addon).each(games)(
       const tsMs = ms(started);
       clock.mockRestore();
       started = process.hrtime.bigint();
-      const actual = await authority.decide(engine, seat, { ...budget, untimed: true });
+      const actual = await authority!.decide(engine, seat, { ...budget, untimed: true });
       const rustMs = ms(started);
       const inspected = agent.inspectPlan();
       const where = `decision ${decided} turn ${observation.turn} ${observation.pending?.decision?.kind} ${seat}`;
@@ -56,7 +56,7 @@ it.skipIf(!addon).each(games)(
       if (pruned) {
         excluded++;
         agents.clear();
-        authority.release(engine);
+        authority!.release(engine);
       } else {
         expect({ where, kind: actual.command.kind, args: actual.command.args, path: actual.path })
           .toEqual({ where, kind: expected.command.kind, args: expected.command.args, path: inspected.lastDecision!.path });
@@ -66,7 +66,7 @@ it.skipIf(!addon).each(games)(
       paths[actual.path] = (paths[actual.path] ?? 0) + 1;
       if (inspected.plan) plans++;
       timings.push({ ts: tsMs, rust: rustMs, searched: inspected.revisions > revisions });
-      const result = authority(engine, seat, { ...expected.command, commandId: `parity-${decided}`, matchId: engine.state.matchId });
+      const result = await authority!.deferred(engine, seat, { ...expected.command, commandId: `parity-${decided}`, matchId: engine.state.matchId });
       if (!result.ok) { stopped = result.error?.message ?? "rejected"; break; }
     }
     const summary = (rows: typeof timings) => {

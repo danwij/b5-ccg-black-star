@@ -1671,9 +1671,28 @@ impl Engine {
         }
         .cloned()
         .ok_or_else(|| EngineError::Rejected("Choose a ready Inner Circle character.".to_owned()))?;
+        let generation = self.instance(&sponsor)?.entry_generation;
+        // The plain `build` option names no builder: the chosen one performs it as its own action.
+        let performing = self.context.native_character_actor.as_ref().is_some_and(|performer| {
+            performer.id == sponsor
+                && performer.generation == generation
+                && performer.kind == NativeCharacterActionKind::Build
+        });
+        if !performing {
+            let performer = super::NativeOffer {
+                actor: actor.to_owned(),
+                id: sponsor.clone(),
+                generation,
+                kind: NativeCharacterActionKind::Build,
+                conflict_id: None,
+                payment_key: None,
+            };
+            return self.with_native_character_actor(performer, None, |engine| {
+                engine.build_native(actor, Some(&sponsor))
+            });
+        }
         let rating_before = faction(&self.state, actor)?.influence_rating;
         let card = self.instance(&sponsor)?;
-        let generation = card.entry_generation;
         let earns_bonus = !self.host_text_blanked(card)?
             && self.behavior(card)?
                 .and_then(|b| b.character.as_ref()?.build_influence_bonus_at_most)

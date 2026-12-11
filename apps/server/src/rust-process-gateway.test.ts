@@ -1,21 +1,22 @@
 import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { Engine } from "@b5/engine-kernel";
-import { expect, it, vi } from "vitest";
+import { afterAll, expect, it, vi } from "vitest";
 import { recordGame, ReplayStore } from "../../../tools/import/src/game-recording";
 import { GameGateway } from "./gateway";
 import { configureServerKernel } from "./kernel-backend";
 import { MemoryMatchStore } from "./store";
 
-const addon = process.env.B5_RUST_KERNEL_ADDON;
+const service = process.env.B5_RUST_ENGINE_SERVICE;
+const children: Array<{ stop(): void }> = [];
+afterAll(() => children.forEach(child => child.stop()));
+/** A rust-process kernel whose engine-service child stops after the file's tests. */
+function kernel() {
+  const configured = configureServerKernel("rust-process", service);
+  if (configured.authority) children.push(configured.authority);
+  return configured;
+}
 
-it("requires the resident addon only when selecting Rust match authority", () => {
-  expect(configureServerKernel("typescript", undefined)).toEqual({ backend: "typescript" });
-  expect(() => configureServerKernel("rust-resident", "")).toThrow("B5_RUST_KERNEL_ADDON");
-  expect(() => configureServerKernel("rust-process", undefined, "")).toThrow("B5_RUST_ENGINE_SERVICE");
-  expect(() => configureServerKernel("rust-process", undefined, "engine-service")).toThrow("absolute path");
-});
-
-it.skipIf(!addon)("draws privately from a mounted Crusade pile through the live Rust gateway", async () => {
+it.skipIf(!service)("draws privately from a mounted Crusade pile through the live Rust gateway", async () => {
   const catalog = catalogMap();
   const template = catalog.get("fixture.conflict.diplomacy")!;
   const supplies = Array.from({length:8}, (_, index) => {
@@ -32,7 +33,7 @@ it.skipIf(!addon)("draws privately from a mounted Crusade pile through the live 
     return typescriptApply.call(this,actor,command);
   });
   try {
-    const {authority} = configureServerKernel("rust-resident",addon);
+    const {authority} = kernel();
     const makeGateway = () => new GameGateway(store,undefined,undefined,undefined,authority);
     let gateway = makeGateway();
     const host = gateway.openSession("Human");
@@ -119,9 +120,9 @@ it.skipIf(!addon)("draws privately from a mounted Crusade pile through the live 
   }
 });
 
-it.skipIf(!addon).each(["none", "ordinary", "sheridan", "gkar", "clark", "volunteer", "fleet"] as const)("runs native setup through the gateway (%s)", async (scenario) => {
+it.skipIf(!service).each(["none", "ordinary", "sheridan", "gkar", "clark", "volunteer", "fleet"] as const)("runs native setup through the gateway (%s)", async (scenario) => {
   const replaceDeck = scenario === "ordinary" || scenario === "sheridan";
-  const { authority } = configureServerKernel("rust-resident", addon);
+  const { authority } = kernel();
   expect(authority).toBeTypeOf("function");
   const store = new MemoryMatchStore();
   const archive = new ReplayStore(":memory:");
