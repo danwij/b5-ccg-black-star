@@ -21,6 +21,9 @@ struct Match {
     live: Option<(MatchState, NativeOffers)>,
     /// Each computer seat's planner, which keeps its turn plan between decisions.
     planners: HashMap<String, TurnPlanningAgent>,
+    /// The seat views last sent as changes, as compact JSON: the next command's views are compared
+    /// with these rather than projected twice. Text, as a parsed tree would take several times the memory.
+    sent_views: Option<String>,
 }
 
 static CATALOGS: LazyLock<Mutex<HashMap<String, Arc<Content>>>> = LazyLock::new(Mutex::default);
@@ -65,7 +68,7 @@ pub fn open(catalog: &str, snapshot: &str) -> Result<u32, String> {
         .ok_or_else(|| "unknown resident catalog".to_owned())?;
     let state: MatchState = serde_json::from_str(snapshot).map_err(|error| error.to_string())?;
     let handle = NEXT.fetch_add(1, Ordering::Relaxed);
-    let entry = Match { content, live: Some((state, NativeOffers::default())), planners: HashMap::new() };
+    let entry = Match { content, live: Some((state, NativeOffers::default())), planners: HashMap::new(), sent_views: None };
     table(&MATCHES).insert(handle, Arc::new(Mutex::new(entry)));
     Ok(handle)
 }
@@ -75,7 +78,10 @@ pub fn close(handle: u32) -> bool {
 }
 
 /// Run `work` on the match's state. A panic leaves the match poisoned and answers `poisoned`.
-fn guarded(handle: u32, work: impl FnOnce(&Arc<Content>, &mut (MatchState, NativeOffers)) -> Value) -> Value {
+fn guarded(
+    handle: u32,
+    work: impl FnOnce(&Arc<Content>, &mut (MatchState, NativeOffers), &mut Option<String>) -> Value,
+) -> Value {
     let entry = match find(handle) {
         Ok(entry) => entry,
         Err(error) => return failed(&error),
@@ -89,8 +95,9 @@ fn guarded(handle: u32, work: impl FnOnce(&Arc<Content>, &mut (MatchState, Nativ
     let Some(mut live) = held.live.take() else {
         return poisoned();
     };
+    let sent_views = &mut held.sent_views;
     let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
-        let answer = work(&content, &mut live);
+        let answer = work(&content, &mut live, sent_views);
         (live, answer)
     }));
     match ran {
@@ -116,12 +123,16 @@ fn state_and_views(engine: &Engine) -> Result<(Value, Value), String> {
 }
 
 /// The open match's state and views, so a caller that keeps a copy starts from Rust's own form.
+/// Later `patched` commands answer with changes to these.
 pub fn snapshot(handle: u32) -> Value {
-    guarded(handle, |content, (state, offers)| {
+    guarded(handle, |content, (state, offers), sent_views| {
         let mut engine = Engine::new(state.clone(), content.clone());
         engine.offers = offers.clone();
         match state_and_views(&engine) {
-            Ok((state, views)) => json!({"ok": true, "state": state, "views": views}),
+            Ok((state, views)) => {
+                *sent_views = Some(views.to_string());
+                json!({"ok": true, "state": state, "views": views})
+            }
             Err(error) => failed(&error),
         }
     })
@@ -129,20 +140,26 @@ pub fn snapshot(handle: u32) -> Value {
 
 /// One command: the result, the state it leaves (for the caller's save) and each seat's view.
 /// With `patched`, state and views come as changes to the ones before the command (see `diff`),
-/// for a caller that keeps the previous ones.
+/// for a caller that keeps the previous ones (from `snapshot` and the earlier changes).
 pub fn apply(handle: u32, actor: &str, command: &str, patched: bool) -> Value {
-    guarded(handle, |content, (state, offers)| {
+    guarded(handle, |content, (state, offers), sent_views| {
         let command: MatchCommand = match serde_json::from_str(command) {
             Ok(command) => command,
             Err(error) => return failed(&error),
         };
         let mut engine = Engine::new(state.clone(), content.clone());
         engine.offers = offers.clone();
-        // Rebuilt rather than kept between commands, so an open match holds no second copy.
+        // The state is serialized again rather than kept: that is cheap, and an open match holds no
+        // second copy. The views are kept, since projecting every seat again is not cheap.
         let before = if patched {
-            match state_and_views(&engine) {
-                Ok(before) => Some(before),
-                Err(error) => return failed(&error),
+            let views = match sent_views.as_deref() {
+                Some(text) => serde_json::from_str(text).map_err(|error| error.to_string()),
+                None => state_and_views(&engine).map(|(_, views)| views),
+            };
+            match (serde_json::to_value(&engine.state), views) {
+                (Ok(state), Ok(views)) => Some((state, views)),
+                (Err(error), _) => return failed(&error),
+                (_, Err(error)) => return failed(&error),
             }
         } else {
             None
@@ -157,12 +174,15 @@ pub fn apply(handle: u32, actor: &str, command: &str, patched: bool) -> Value {
                 };
                 // Moved in by hand: `json!` would copy each value again.
                 let answer = match before {
-                    Some((old_state, old_views)) => [
-                        ("ok", Value::Bool(true)),
-                        ("result", result),
-                        ("state", diff(&old_state, &next).unwrap_or(Value::Null)),
-                        ("views", diff(&old_views, &views).unwrap_or(Value::Null)),
-                    ],
+                    Some((old_state, old_views)) => {
+                        *sent_views = Some(views.to_string());
+                        [
+                            ("ok", Value::Bool(true)),
+                            ("result", result),
+                            ("state", diff(&old_state, &next).unwrap_or(Value::Null)),
+                            ("views", diff(&old_views, &views).unwrap_or(Value::Null)),
+                        ]
+                    }
                     None => [
                         ("ok", Value::Bool(true)),
                         ("result", result),
@@ -297,7 +317,7 @@ pub fn decide(handle: u32, seat: &str, request: &str) -> Value {
 /// Panic inside a match, for the isolation test.
 #[expect(clippy::panic, reason = "the isolation test needs a real panic inside the guarded call")]
 pub fn injected_panic(handle: u32) -> Value {
-    guarded(handle, |_, _| panic!("injected resident panic"))
+    guarded(handle, |_, _, _| panic!("injected resident panic"))
 }
 
 #[cfg(test)]
