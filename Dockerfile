@@ -21,6 +21,22 @@ COPY crates/b5-kernel ./crates/b5-kernel
 COPY packages ./packages
 RUN cargo build --locked --release --manifest-path crates/b5-kernel/Cargo.toml --bin engine-service
 
+# Integration check, not part of the served image: games through the rust-process backend
+# (this engine-service) must match the rust-resident add-on, both built here for Linux.
+# Run from the repository root; the build fails if the check fails:
+#   docker build --target engine-parity --progress=plain .
+FROM engine AS engine-addon
+RUN cargo build --locked --release --manifest-path crates/b5-kernel/Cargo.toml --features node --lib \
+  && cp crates/b5-kernel/target/release/libb5_kernel.so crates/b5-kernel/target/release/b5_kernel.node
+
+FROM build AS engine-parity
+COPY --from=engine /app/crates/b5-kernel/target/release/engine-service /app/bin/engine-service
+COPY --from=engine-addon /app/crates/b5-kernel/target/release/b5_kernel.node /app/bin/b5_kernel.node
+# The test skips without both paths, so they are set here, and the run must report its three games.
+RUN B5_RUST_ENGINE_SERVICE=/app/bin/engine-service B5_RUST_KERNEL_ADDON=/app/bin/b5_kernel.node \
+  npx vitest run apps/server/src/rust-process-parity.test.ts 2>&1 | tee /tmp/parity.log \
+  && grep -q "Tests  3 passed (3)" /tmp/parity.log
+
 FROM node:24-bookworm-slim AS runtime
 
 WORKDIR /app
