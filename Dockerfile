@@ -33,9 +33,10 @@ FROM build AS engine-parity
 COPY --from=engine /app/crates/b5-kernel/target/release/engine-service /app/bin/engine-service
 COPY --from=engine-addon /app/crates/b5-kernel/target/release/b5_kernel.node /app/bin/b5_kernel.node
 # The test skips without both paths, so they are set here, and the run must report its three games.
-RUN B5_RUST_ENGINE_SERVICE=/app/bin/engine-service B5_RUST_KERNEL_ADDON=/app/bin/b5_kernel.node \
-  npx vitest run apps/server/src/rust-process-parity.test.ts 2>&1 | tee /tmp/parity.log \
-  && grep -q "Tests  3 passed (3)" /tmp/parity.log
+# NO_COLOR keeps the summary greppable; vitest's own exit code is kept, not lost in a pipe.
+RUN B5_RUST_ENGINE_SERVICE=/app/bin/engine-service B5_RUST_KERNEL_ADDON=/app/bin/b5_kernel.node NO_COLOR=1 \
+  npx vitest run apps/server/src/rust-process-parity.test.ts > /tmp/parity.log 2>&1; status=$?; \
+  cat /tmp/parity.log; [ "$status" -eq 0 ] && grep -q "Tests  3 passed (3)" /tmp/parity.log
 
 FROM node:24-bookworm-slim AS runtime
 
