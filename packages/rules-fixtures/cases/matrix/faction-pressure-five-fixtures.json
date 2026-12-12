@@ -125,6 +125,10 @@
           "option": "none"
         },
         {
+          "op": "choose",
+          "option": "none"
+        },
+        {
           "op": "expect",
           "path": "state.instances.${draw}.zone",
           "equals": "discard"
@@ -260,6 +264,10 @@
           "op": "expect",
           "path": "state.drawRoundStart.handSizes.seat-human",
           "greaterThan": "${narnHand}"
+        },
+        {
+          "op": "choose",
+          "option": "none"
         },
         {
           "op": "choose",
@@ -4010,6 +4018,11 @@
               "op": "choose",
               "option": "none",
               "commandId": "pressure-292-dec-11-291-11"
+            },
+            {
+              "op": "choose",
+              "option": "none",
+              "commandId": "pressure-292-dec-11-291-12"
             },
             {
               "op": "expect",

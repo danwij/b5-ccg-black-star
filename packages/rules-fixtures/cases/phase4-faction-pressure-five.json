@@ -410,6 +410,10 @@
      "option": "none"
     },
     {
+     "op": "choose",
+     "option": "none"
+    },
+    {
      "op": "expect",
      "path": "state.instances.${draw}.zone",
      "equals": "discard"
@@ -1415,6 +1419,11 @@
      "commandId": "replay-4"
     },
     {
+     "op": "choose",
+     "option": "none",
+     "commandId": "replay-5"
+    },
+    {
      "op": "expect",
      "path": "state.instances.${draw}.zone",
      "equals": "discard"
@@ -1851,6 +1860,11 @@
      "op": "choose",
      "option": "none",
      "commandId": "replay-4"
+    },
+    {
+     "op": "choose",
+     "option": "none",
+     "commandId": "replay-5"
     },
     {
      "op": "expect",
@@ -3991,6 +4005,10 @@
      "op": "expect",
      "path": "state.drawRoundStart.handSizes.seat-human",
      "greaterThan": "${narnHand}"
+    },
+    {
+     "op": "choose",
+     "option": "none"
     },
     {
      "op": "choose",

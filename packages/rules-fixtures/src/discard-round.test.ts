@@ -67,6 +67,7 @@ describe("R1 p14: voluntary discards precede the one free draw", () => {
     const retained = hand().map(card => card.id);
     const deckCount = engine.state.deckOrder[HUMAN].length;
     must(play(engine, HUMAN, "none"));
+    must(play(engine, NARN, "none"));
     expect(hand()).toHaveLength(13);
     for (let purchase = 1; purchase <= 3; purchase++) {
       must(play(engine, HUMAN, "buy"));

@@ -522,7 +522,7 @@
         },
         {
           "op": "choose",
-          "option": "decline"
+          "option": "none"
         },
         {
           "op": "expect",
@@ -531,7 +531,7 @@
         },
         {
           "op": "choose",
-          "option": "none"
+          "option": "decline"
         },
         {
           "op": "expect",
@@ -674,7 +674,7 @@
         },
         {
           "op": "choose",
-          "option": "decline"
+          "option": "none"
         },
         {
           "op": "expect",
@@ -683,7 +683,7 @@
         },
         {
           "op": "choose",
-          "option": "none"
+          "option": "decline"
         },
         {
           "op": "expect",
@@ -4204,6 +4204,15 @@
         },
         {
           "op": "choose",
+          "option": "none"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
           "option": "decline"
         },
         {
@@ -4213,15 +4222,6 @@
         },
         {
           "op": "restart"
-        },
-        {
-          "op": "choose",
-          "option": "none"
-        },
-        {
-          "op": "expect",
-          "path": "result.ok",
-          "equals": true
         },
         {
           "op": "restart"
@@ -4383,6 +4383,15 @@
         },
         {
           "op": "choose",
+          "option": "none"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
           "option": "decline"
         },
         {
@@ -4392,15 +4401,6 @@
         },
         {
           "op": "restart"
-        },
-        {
-          "op": "choose",
-          "option": "none"
-        },
-        {
-          "op": "expect",
-          "path": "result.ok",
-          "equals": true
         },
         {
           "op": "restart"

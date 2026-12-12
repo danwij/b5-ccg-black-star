@@ -914,6 +914,10 @@
           "option": "none"
         },
         {
+          "op": "choose",
+          "option": "none"
+        },
+        {
           "op": "bind",
           "as": "drawnId",
           "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId"
@@ -1020,6 +1024,10 @@
         {
           "op": "choose",
           "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "choose",
           "option": "none"
         },
         {
@@ -2305,6 +2313,10 @@
           "option": "none"
         },
         {
+          "op": "choose",
+          "option": "none"
+        },
+        {
           "op": "bind",
           "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId",
           "as": "drawServiceFreeDraw"
@@ -2609,6 +2621,10 @@
         {
           "op": "choose",
           "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "choose",
           "option": "none"
         },
         {

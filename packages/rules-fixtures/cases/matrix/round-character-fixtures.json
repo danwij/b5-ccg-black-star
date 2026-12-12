@@ -625,12 +625,12 @@
         },
         {
           "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${paidBeforeSecond}",
-              3
-            ]
+          "path": "state.drawHistory[-1]",
+          "partial": {
+            "kind": "purchase",
+            "seatId": "seat-human",
+            "instanceId": "${drawn.id}",
+            "influencePaid": 3
           }
         }
       ]
@@ -983,12 +983,12 @@
         },
         {
           "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${paidBeforeSecond}",
-              3
-            ]
+          "path": "state.drawHistory[-1]",
+          "partial": {
+            "kind": "purchase",
+            "seatId": "seat-human",
+            "instanceId": "${drawn.id}",
+            "influencePaid": 3
           }
         }
       ]

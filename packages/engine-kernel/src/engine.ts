@@ -10442,9 +10442,19 @@ export class Engine {
     }
     return false;
   }
+  /** The Draw Round runs each step for every player before the next step (R1 pp. 10, 14): discard
+   * (substep "cleanup"), then the free draw ("free-draw"), then purchases ("buy"). */
   private promptDiscard(): void {
     this.apocalypseDrawPurges();
     const seats = this.turnOrder();
+    if (this.state.cursor >= seats.length && this.state.substep !== "buy") {
+      this.state.substep = this.state.substep === "free-draw" ? "buy" : "free-draw";
+      this.state.cursor = 0;
+      this.promptDiscard();
+      return;
+    }
+    if (this.state.cursor < seats.length && this.state.substep === "free-draw") { this.requiredDraw(seats[this.state.cursor]); return; }
+    if (this.state.cursor < seats.length && this.state.substep === "buy") { this.offerBuy(seats[this.state.cursor]); return; }
     if (this.state.cursor >= seats.length) {
       if(this.promptDrawRotationOffer())return;
       if(this.promptEnhancementUpkeep())return;
@@ -10529,7 +10539,7 @@ export class Engine {
     });
     // R1 Draw Round steps 2-3: finish all voluntary discards before the free draw.
     if (option.startsWith("discard:")) this.promptDiscard();
-    else this.requiredDraw(actor);
+    else this.nextDrawSeat(actor);
   }
 
   /**
@@ -10620,16 +10630,18 @@ export class Engine {
   }
 
   private requiredDraw(actor: string, remaining?: number): void {
-    if(this.drawsForbidden(actor)){this.offerBuy(actor);return;}
+    // Every free draw belongs to the free-draw step (R1 p. 14), however it was reached.
+    this.state.substep = "free-draw";
+    if(this.drawsForbidden(actor)){this.nextDrawSeat(actor);return;}
     if(!this.discardBatch && this.forfeitsFreeDraw(actor)){this.withDiscardBatch(()=>this.requiredDraw(actor,remaining));return;}
-    if(this.activeTurnRules("no-free-draws").some(effect=>effect.targetSeat===actor)){this.offerBuy(actor);return;}
+    if(this.activeTurnRules("no-free-draws").some(effect=>effect.targetSeat===actor)){this.nextDrawSeat(actor);return;}
     const limits = this.freeDrawCounts(actor), minimum = limits.minimum;
     if (remaining === undefined && limits.maximum > minimum) {
       const maximum = limits.maximum;
       this.prompt(this.choice({ questionSourceId: controlled(this.state, actor).find(card => this.inPlay(card) && !this.hostTextBlanked(card) && card.attachedTo && this.inPlay(this.state.instances[card.attachedTo]) && this.state.instances[card.attachedTo].controllerSeat === actor && this.behavior(card)?.aftermath?.optionalFreeDrawCount === maximum)?.id,chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose the number of free cards to draw.",publicPrompt:`${this.name(actor)} is choosing free draws.`,options:[minimum,maximum].map(n=>({id:`free-draw:${n}`,label:`Draw ${n} free card${n===1?"":"s"}`})),min:1,max:1,resume:{flow:"free-draw-count",minimum,maximum}}));return;
     }
     const count = remaining ?? minimum;
-    if (count <= 0) { this.offerBuy(actor); return; }
+    if (count <= 0) { this.nextDrawSeat(actor); return; }
     const first=!this.state.drawHistory?.some(d=>d.seatId===actor && d.turn===this.state.turn && d.phase==="draw" && d.kind==="free");
     const guess=faction(this.state,actor).firstFreeDrawDeclaration;
     const source=first && guess?.turn!==this.state.turn?controlled(this.state,actor).find(c=>this.inPlay(c) && !this.hostTextBlanked(c) && this.behavior(c)?.group?.firstFreeDrawTypeGuess):undefined;
@@ -10660,7 +10672,7 @@ export class Engine {
       }));
       return;
     }
-    const drawn=this.drawOne(actor, deck, {kind:"free"});if(!drawn){this.offerBuy(actor);return;}
+    const drawn=this.drawOne(actor, deck, {kind:"free"});if(!drawn){this.nextDrawSeat(actor);return;}
     let bonus=0;if(first && guess?.turn===this.state.turn && guess.type!=="decline"&&this.agendaRoundInformationReveal(actor,drawn)){drawn.revealedHandKey=drawn.secretKey;this.log("public",`${this.name(actor)} reveals ${this.def(drawn).name} (${this.def(drawn).primaryType}) for ${guess.type}.`);if(this.def(drawn).primaryType===guess.type)bonus=1;}
     this.requiredDraw(actor, count - 1 + bonus);
   }
@@ -10691,6 +10703,8 @@ export class Engine {
   }
 
   private offerBuy(actor: string): void {
+    // Every purchase belongs to the buy step (R1 p. 14), however it was reached.
+    this.state.substep = "buy";
     for(const effect of this.activeTurnRules("catchup-draw"))if(effect.actorSeat===actor && this.hand(actor).length>=this.hand(effect.targetSeat!).length && !effect.passedSeats.includes(actor))effect.passedSeats.push(actor);
     const seat = faction(this.state, actor);
     const services=this.drawServiceOptions(actor),canBuy=!this.drawsForbidden(actor) && this.deck(actor).length>0 && this.paymentSpendable(seat)>=this.paidDrawCost(actor);

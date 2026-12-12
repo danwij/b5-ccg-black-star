@@ -26,7 +26,7 @@ export function nextObligationTurn(s:ObligationSetup){s.engine["expireEndOfTurn"
 export function recordOutcome(s:ObligationSetup,seatId:string,won:boolean){const previous=[...s.engine.state.conflicts];const conflict=conflictFor(s.engine,s.host.id,"diplomacy");s.engine.state.conflicts=[...previous,conflict];conflict.initiatorSeat=seatId;conflict.status="resolved";conflict.won=won;conflict.initiatedTurn=s.engine.state.turn;s.engine["recordConflictTurnObligations"](conflict);return conflict;}
 export function offerEnrage(s:ObligationSetup){s.engine.state.phase="action";s.engine.state.substep="actions";s.engine.state.cursor=s.engine.state.initiative.indexOf(HUMAN);s.engine["promptActionStartPayments"]();}
 export function offerDuty(s:ObligationSetup){s.engine.state.phase="action";s.engine.state.substep="actions";s.engine.state.cursor=s.engine.state.initiative.indexOf(HUMAN);s.engine["promptAction"](false);}
-export function drawFree(s:ObligationSetup){s.engine["beginDraw"]();must(play(s.engine,HUMAN,"none"));finishDiscardChoices(s.engine);}
+export function drawFree(s:ObligationSetup){s.engine["beginDraw"]();must(play(s.engine,HUMAN,"none"));must(play(s.engine,NARN,"none"));finishDiscardChoices(s.engine);}
 export function stat(s:ObligationSetup,ability:"diplomacy"|"intrigue"|"psi"="diplomacy",card=s.host){return currentAbility(s.engine.state,card,s.catalog.get(card.definitionId)!,ability,s.catalog);}
 export function probeObligation(definition:CardDefinition,peer?:CardDefinition){const s=obligationSetup(definition.id);let counterpart:ReturnType<typeof injectCard>|undefined,peerDiplomacy:number|undefined;
  if(peer){counterpart=injectCard(s.engine,HUMAN,peer,peer.primaryType==="agenda"?"agenda":"support");counterpart.suppressed=true;

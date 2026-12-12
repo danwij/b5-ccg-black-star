@@ -13,7 +13,7 @@
     {"op": "invoke", "method": "deck", "args": ["seat-human"], "as": "deckBefore"},
     {"op": "bind", "path": "$deckBefore[0].id", "as": "freeId"},
     {"op": "invoke", "method": "requiredDraw", "args": ["seat-human", 1]},
-    {"op": "expect", "path": "state.drawHistory[-1]", "partial": {"seatId": "seat-human", "instanceId": "${freeId}", "kind": "free", "phase": "draw", "pile": "deck"}},
+    {"op": "expect", "path": "state.drawHistory[*seatId=seat-human&kind=free][-1]", "partial": {"seatId": "seat-human", "instanceId": "${freeId}", "kind": "free", "phase": "draw", "pile": "deck"}},
     {"op": "expect", "path": "state.pending.resume.flow", "equals": "buy"},
     {"op": "invoke", "method": "deck", "args": ["seat-human"], "as": "deckAfterFree"},
     {"op": "bind", "path": "$deckAfterFree[0].id", "as": "paidId"},

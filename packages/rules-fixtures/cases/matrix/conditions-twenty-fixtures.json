@@ -2809,13 +2809,13 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "decline"
+          "actor": "seat-narn",
+          "option": "none"
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "none"
+          "actor": "seat-human",
+          "option": "decline"
         },
         {
           "op": "choose",
@@ -3067,13 +3067,13 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "decline"
+          "actor": "seat-narn",
+          "option": "none"
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "none"
+          "actor": "seat-human",
+          "option": "decline"
         },
         {
           "op": "choose",
@@ -3297,13 +3297,13 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "decline"
+          "actor": "seat-narn",
+          "option": "none"
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "none"
+          "actor": "seat-human",
+          "option": "decline"
         },
         {
           "op": "choose",
@@ -6373,13 +6373,13 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "decline"
+          "actor": "seat-narn",
+          "option": "none"
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "none"
+          "actor": "seat-human",
+          "option": "decline"
         },
         {
           "op": "choose",
@@ -6584,13 +6584,13 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "decline"
+          "actor": "seat-narn",
+          "option": "none"
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "none"
+          "actor": "seat-human",
+          "option": "decline"
         },
         {
           "op": "choose",
@@ -20106,15 +20106,15 @@
             },
             {
               "op": "choose",
-              "actor": "seat-human",
-              "option": "decline",
-              "commandId": "services-320-dec-12-319-11"
-            },
-            {
-              "op": "choose",
               "actor": "seat-narn",
               "option": "none",
               "commandId": "services-321-dec-12-320-12"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "services-320-dec-12-319-11"
             },
             {
               "op": "choose",
@@ -20727,15 +20727,15 @@
             },
             {
               "op": "choose",
-              "actor": "seat-human",
-              "option": "decline",
-              "commandId": "services-323-dec-15-322-12"
-            },
-            {
-              "op": "choose",
               "actor": "seat-narn",
               "option": "none",
               "commandId": "services-324-dec-15-323-13"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "services-323-dec-15-322-12"
             },
             {
               "op": "choose",
