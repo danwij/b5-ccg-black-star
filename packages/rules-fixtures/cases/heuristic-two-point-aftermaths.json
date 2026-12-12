@@ -2003,7 +2003,7 @@
       ]
     },
     {
-      "name": "owner:468 contextual two-point participant improvement > follows the printed conflict type, won or lost, and needs an own non-leader participant on the table (R1 p. 19)",
+      "name": "owner:468 contextual two-point participant improvement > follows the printed conflict type, won or lost, and needs an own participant on the table, a fleet leader included (R1 p. 19)",
       "steps": [
         {
           "op": "base",
@@ -2273,7 +2273,9 @@
         {
           "op": "expect",
           "path": "$q2",
-          "absent": true
+          "partial": {
+            "targetRef": "inst-1"
+          }
         },
         {
           "op": "set",
@@ -4996,7 +4998,7 @@
       ]
     },
     {
-      "name": "owner:709 contextual two-point participant improvement > follows the printed conflict type, won or lost, and needs an own non-leader participant on the table (R1 p. 19)",
+      "name": "owner:709 contextual two-point participant improvement > follows the printed conflict type, won or lost, and needs an own participant on the table, a fleet leader included (R1 p. 19)",
       "steps": [
         {
           "op": "base",
@@ -5266,7 +5268,9 @@
         {
           "op": "expect",
           "path": "$q2",
-          "absent": true
+          "partial": {
+            "targetRef": "inst-1"
+          }
         },
         {
           "op": "set",

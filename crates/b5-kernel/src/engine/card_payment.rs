@@ -151,7 +151,7 @@ impl Engine {
     fn mark_rotated_paid(&mut self, id: &str, payment: Option<(&str, f64, (i64, i64))>) -> EngineResult<()> {
         self.mark_rotated(id)?;
         let card = self.instance(id)?;
-        let (generation, controller) = (card.entry_generation, card.controller_seat.clone());
+        let generation = card.entry_generation;
         let fulfilled = self
             .state
             .monitored_fulfillment
@@ -184,14 +184,6 @@ impl Engine {
                 }
                 Ok(())
             })?;
-        }
-        let gain = self.behavior(self.instance(id)?)?
-            .and_then(|behavior| behavior.fleet.as_ref().and_then(|fleet| fleet.gain_influence_when_rotated))
-            .map_or(0.0, |gain| gain.0);
-        if gain > 0.0 {
-            self.gain_under_policies(&controller, gain, None, None)?;
-            let summary = format!("{} applies {gain} influence.", self.def(self.instance(id)?)?.name);
-            self.log("public", &summary, None)?;
         }
         self.apply_host_damage_when_rotated(id)
     }

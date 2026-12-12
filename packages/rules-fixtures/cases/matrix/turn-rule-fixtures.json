@@ -1653,6 +1653,85 @@
           ]
         },
         {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1462",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "hireling"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hireling}.entryGeneration",
+          "as": "hirelingGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "hirelingTurn"
+        },
+        {
+          "op": "serial",
+          "as": "hirelingConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${hirelingConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "mercenary"
+        },
+        {
+          "op": "set",
+          "path": "state.mercenaryServiceUses",
+          "value": [
+            {
+              "id": "${hireling}",
+              "generation": "${hirelingGeneration}",
+              "turn": "${hirelingTurn}"
+            }
+          ]
+        },
+        {
           "op": "invoke",
           "method": "mercenaryOptions",
           "args": [
@@ -1749,6 +1828,85 @@
           ]
         },
         {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1462",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "hireling"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hireling}.entryGeneration",
+          "as": "hirelingGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "hirelingTurn"
+        },
+        {
+          "op": "serial",
+          "as": "hirelingConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${hirelingConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "mercenary"
+        },
+        {
+          "op": "set",
+          "path": "state.mercenaryServiceUses",
+          "value": [
+            {
+              "id": "${hireling}",
+              "generation": "${hirelingGeneration}",
+              "turn": "${hirelingTurn}"
+            }
+          ]
+        },
+        {
           "op": "invoke",
           "method": "mercenaryOptions",
           "args": [
@@ -1842,6 +2000,85 @@
           "path": "$available.$map:id",
           "equals": [
             "pass"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1462",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "hireling"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hireling}.entryGeneration",
+          "as": "hirelingGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "hirelingTurn"
+        },
+        {
+          "op": "serial",
+          "as": "hirelingConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${hirelingConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "mercenary"
+        },
+        {
+          "op": "set",
+          "path": "state.mercenaryServiceUses",
+          "value": [
+            {
+              "id": "${hireling}",
+              "generation": "${hirelingGeneration}",
+              "turn": "${hirelingTurn}"
+            }
           ]
         },
         {

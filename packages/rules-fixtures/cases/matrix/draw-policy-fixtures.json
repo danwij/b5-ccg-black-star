@@ -787,6 +787,11 @@
         },
         {
           "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
           "actor": "seat-narn",
           "option": "buy"
         },
@@ -1639,6 +1644,11 @@
           "op": "expect",
           "path": "$hB.length",
           "equals": "${before}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
         },
         {
           "op": "choose",

@@ -7736,6 +7736,13 @@
      "args": []
     },
     {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "declare:${dp}"
+     }
+    },
+    {
      "op": "choose",
      "actor": "seat-human",
      "option": "declare:${dp}",
@@ -7748,8 +7755,10 @@
     },
     {
      "op": "expect",
-     "path": "result.error.message",
-     "contains": "Techno-mage"
+     "path": "state.pending.options",
+     "none": {
+      "id": "declare:${dp}"
+     }
     }
    ]
   }

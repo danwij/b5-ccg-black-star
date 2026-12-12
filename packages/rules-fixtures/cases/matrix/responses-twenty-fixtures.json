@@ -15952,8 +15952,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "decline",
+          "actor": "seat-narn",
+          "option": "none",
           "commandId": "services-${serviceSerial}-${serviceDecision}-${serviceReceipts}"
         },
         {
@@ -15973,8 +15973,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "none",
+          "actor": "seat-human",
+          "option": "decline",
           "commandId": "services-${serviceSerial}-${serviceDecision}-${serviceReceipts}"
         },
         {
@@ -16391,8 +16391,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "decline",
+          "actor": "seat-narn",
+          "option": "none",
           "commandId": "services-${serviceSerial}-${serviceDecision}-${serviceReceipts}"
         },
         {
@@ -16412,8 +16412,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "none",
+          "actor": "seat-human",
+          "option": "decline",
           "commandId": "services-${serviceSerial}-${serviceDecision}-${serviceReceipts}"
         },
         {
@@ -35545,8 +35545,8 @@
             },
             {
               "op": "choose",
-              "actor": "seat-human",
-              "option": "decline",
+              "actor": "seat-narn",
+              "option": "none",
               "commandId": "services-${serviceSerial}-${serviceDecision}-${serviceReceipts}"
             },
             {
@@ -35566,8 +35566,8 @@
             },
             {
               "op": "choose",
-              "actor": "seat-narn",
-              "option": "none",
+              "actor": "seat-human",
+              "option": "decline",
               "commandId": "services-${serviceSerial}-${serviceDecision}-${serviceReceipts}"
             },
             {

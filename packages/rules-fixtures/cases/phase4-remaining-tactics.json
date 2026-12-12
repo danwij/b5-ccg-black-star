@@ -5297,6 +5297,11 @@
           "value": {}
         },
         {
+          "op": "set",
+          "path": "$thirdSeat.diplomaticRatingBonus",
+          "value": 0
+        },
+        {
           "op": "push",
           "path": "state.factions",
           "value": "${thirdSeat}"
@@ -5762,6 +5767,11 @@
           "op": "set",
           "path": "$thirdSeat.mercenaryBids",
           "value": {}
+        },
+        {
+          "op": "set",
+          "path": "$thirdSeat.diplomaticRatingBonus",
+          "value": 0
         },
         {
           "op": "push",

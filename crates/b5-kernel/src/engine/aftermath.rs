@@ -1415,15 +1415,24 @@ impl Engine {
         {
             return Ok(false);
         }
-        if let Some(mark) = behavior.require_conflict_participant_has_mark
-            && !conflict.commitments.iter().any(|entry| {
-                self.state
-                    .instances
-                    .get(&entry.instance_id)
-                    .is_some_and(|card| card.marks.get(mark).unwrap_or(0) > 0)
-            })
-        {
-            return Ok(false);
+        if let Some(mark) = behavior.require_conflict_participant_has_mark {
+            // "Supported by a character with a ... Mark": printed marks count, opposers do not.
+            let mut found = false;
+            for entry in &conflict.commitments {
+                if entry.role != CommitmentRole::Support {
+                    continue;
+                }
+                if let Some(card) = self.state.instances.get(&entry.instance_id)
+                    && self.def(card)?.primary_type == CardType::Character
+                    && self.mark_total(card, mark)? > 0.0
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if !found {
+                return Ok(false);
+            }
         }
         let gained = |test: &dyn Fn(&str) -> bool| {
             self.state.operations.iter().any(|entry| {

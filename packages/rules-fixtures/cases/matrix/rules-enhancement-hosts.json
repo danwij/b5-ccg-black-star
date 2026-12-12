@@ -1,0 +1,449 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "docs/typescript-rules-bugs.md",
+ "authored": true,
+ "templates": [
+  {
+   "id": "enhancement-any-character-host",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug24-host",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug24-host",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "leadership": 5,
+       "psi": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.rules-bug24-host",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     },
+     "as": "foreign"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug24-host",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     },
+     "as": "own"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.instances.${foreign}"
+      }
+     ],
+     "as": "onForeign"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.instances.${own}"
+      }
+     ],
+     "as": "onOwn"
+    },
+    {
+     "op": "expect",
+     "path": "$onForeign",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "$onOwn",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "id": "enhancement-any-character-host-no-psi",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug24-host",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug24-host",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.rules-bug24-host",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     },
+     "as": "foreign"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug24-host",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     },
+     "as": "own"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.instances.${foreign}"
+      }
+     ],
+     "as": "onForeign"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.instances.${own}"
+      }
+     ],
+     "as": "onOwn"
+    },
+    {
+     "op": "expect",
+     "path": "$onForeign",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "$onOwn",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "id": "enhancement-any-fleet-host",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug24-host",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.rules-bug24-host",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 6
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.rules-bug24-host",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     },
+     "as": "foreign"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug24-host",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     },
+     "as": "own"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.instances.${foreign}"
+      }
+     ],
+     "as": "onForeign"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.instances.${own}"
+      }
+     ],
+     "as": "onOwn"
+    },
+    {
+     "op": "expect",
+     "path": "$onForeign",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "$onOwn",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "id": "enhancement-own-ranger-host",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug24-host",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug24-host",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "leadership": 5,
+       "psi": 5
+      },
+      "boldTraits": [
+       "Ranger"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.rules-bug24-host",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     },
+     "as": "foreign"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug24-host",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     },
+     "as": "own"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.instances.${foreign}"
+      }
+     ],
+     "as": "onForeign"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.instances.${own}"
+      }
+     ],
+     "as": "onOwn"
+    },
+    {
+     "op": "expect",
+     "path": "$onForeign",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "$onOwn",
+     "equals": true
+    }
+   ]
+  }
+ ],
+ "instances": [
+  {
+   "template": "enhancement-any-character-host",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > Body Armor (owner:156) on a Narn-controlled card and on your own card",
+   "args": {
+    "subject": "owner:156"
+   }
+  },
+  {
+   "template": "enhancement-any-character-host",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > Changeling Net (owner:226) on a Narn-controlled card and on your own card",
+   "args": {
+    "subject": "owner:226"
+   }
+  },
+  {
+   "template": "enhancement-any-character-host",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > Concealed Weapon (owner:258) on a Narn-controlled card and on your own card",
+   "args": {
+    "subject": "owner:258"
+   }
+  },
+  {
+   "template": "enhancement-any-character-host",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > Credit Chip (owner:295) on a Narn-controlled card and on your own card",
+   "args": {
+    "subject": "owner:295"
+   }
+  },
+  {
+   "template": "enhancement-any-fleet-host",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > Fast Transport (owner:498) on a Narn-controlled card and on your own card",
+   "args": {
+    "subject": "owner:498"
+   }
+  },
+  {
+   "template": "enhancement-any-character-host-no-psi",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > Latent Telepath (owner:778) on a Narn-controlled card and on your own card",
+   "args": {
+    "subject": "owner:778"
+   }
+  },
+  {
+   "template": "enhancement-any-character-host",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > Luxuries of Homeworld (owner:844) on a Narn-controlled card and on your own card",
+   "args": {
+    "subject": "owner:844"
+   }
+  },
+  {
+   "template": "enhancement-any-fleet-host",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > Modern Refit (owner:933) on a Narn-controlled card and on your own card",
+   "args": {
+    "subject": "owner:933"
+   }
+  },
+  {
+   "template": "enhancement-any-character-host",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > Telekinesis (owner:1456) on a Narn-controlled card and on your own card",
+   "args": {
+    "subject": "owner:1456"
+   }
+  },
+  {
+   "template": "enhancement-any-fleet-host",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > Veteran Fleet (owner:1620) on a Narn-controlled card and on your own card",
+   "args": {
+    "subject": "owner:1620"
+   }
+  },
+  {
+   "template": "enhancement-own-ranger-host",
+   "name": "Bug 24 / R1 p. 38 You or Your: an enhancement may go on another faction's card > control: Advanced Training (owner:36) says you control, so it stays on your own Ranger",
+   "args": {
+    "subject": "owner:36"
+   }
+  }
+ ]
+}

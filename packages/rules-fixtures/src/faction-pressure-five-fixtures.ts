@@ -39,7 +39,7 @@ export function runPressure(s:PressureSetup){
  if(id==="owner:697"){
   for(let i=0;i<12;i++)injectCard(s.engine,HUMAN,s.create(`pressure-spare-${i}`,"event"),"hand");
   s.engine["beginDraw"]();expect(s.engine.state.drawRoundStart!.handSizes[HUMAN]).toBeGreaterThan(s.engine.state.drawRoundStart!.handSizes[NARN]);
-  must(pressureSubmit(s,"none"));const source=s.peerCard??s.draw;expect(source.zone).toBe("discard");expect(s.engine.state.drawHistory!.some(d=>d.instanceId===source.id && d.kind==="free")).toBe(true);
+  must(pressureSubmit(s,"none"));must(pressureSubmit(s,"none"));const source=s.peerCard??s.draw;expect(source.zone).toBe("discard");expect(s.engine.state.drawHistory!.some(d=>d.instanceId===source.id && d.kind==="free")).toBe(true);
  }else if(id==="owner:699"){
   s.seat.unrest=5;const before=s.seat.influenceRating;unrestPressure(s);expect(s.seat.unrest).toBe(5);expect(s.seat.influenceRating).toBe(before-2);expect(s.event.zone).toBe("discard");
  }else if(id==="owner:721"){

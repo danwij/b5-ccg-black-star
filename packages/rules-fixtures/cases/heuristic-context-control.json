@@ -8717,9 +8717,26 @@
           }
         },
         {
+          "op": "set",
+          "path": "state.preferences.seat-human.autoDeclineOptional",
+          "value": false
+        },
+        {
           "op": "choose",
           "actor": "seat-human",
           "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${source}:${target}"
         },
         {
           "op": "expect",
@@ -11787,7 +11804,7 @@
         {
           "op": "for",
           "over": {
-            "opt": "view.seat-human.pending.decision.options.$slice:0,8.$map:id"
+            "opt": "view.seat-human.pending.decision.options[*id !in decline].$slice:0,8.$map:id"
           },
           "steps": [
             {

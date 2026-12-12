@@ -5463,6 +5463,27 @@
           "value": []
         },
         {
+          "op": "bind",
+          "path": "state.instances.${target}.entryGeneration",
+          "as": "targetGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "mercenaryTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.mercenaryServiceUses",
+          "value": [
+            {
+              "id": "${target}",
+              "generation": "${targetGeneration}",
+              "turn": "${mercenaryTurn}"
+            }
+          ]
+        },
+        {
           "op": "invoke",
           "method": "promptAction",
           "args": [
@@ -5688,6 +5709,27 @@
           "op": "set",
           "path": "state.resumeStack",
           "value": []
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.entryGeneration",
+          "as": "targetGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "mercenaryTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.mercenaryServiceUses",
+          "value": [
+            {
+              "id": "${target}",
+              "generation": "${targetGeneration}",
+              "turn": "${mercenaryTurn}"
+            }
+          ]
         },
         {
           "op": "invoke",

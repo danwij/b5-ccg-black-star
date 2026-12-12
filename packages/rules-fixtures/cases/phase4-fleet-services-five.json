@@ -1780,6 +1780,11 @@
      "option": "sponsor:${card}"
     },
     {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
      "op": "expect",
      "path": "state.instances.${card}.attachedTo",
      "equals": "${host}"
@@ -5092,6 +5097,11 @@
      "option": "sponsor:${card}"
     },
     {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
      "op": "expect",
      "path": "state.factions[seatId=seat-human].appliedInfluence",
      "equals": 5
@@ -5239,6 +5249,11 @@
      "op": "action",
      "actor": "seat-human",
      "option": "sponsor:${card}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
     },
     {
      "op": "expect",

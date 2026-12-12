@@ -1,0 +1,3239 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "docs/typescript-rules-bugs.md",
+ "authored": true,
+ "tests": [
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Paralyzing Injury (owner:1065) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1065",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      },
+      "neutralized": true
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Universal Enemy (owner:1596) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1596",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Cult of Personality (owner:299) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:299",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "innerCircle",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "destiny": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Exercises of the Mind (owner:468) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:468",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 4,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > When Duty Calls (owner:1684) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1684",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      },
+      "neutralized": true
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Into Their Own (owner:709) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:709",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      },
+      "boldTraits": [
+       "Ambassador's Assistant"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Personal Involvement (owner:1087) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1087",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "innerCircle",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      },
+      "neutralized": true
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Rapid Aging (owner:1203) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1203",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      },
+      "neutralized": true
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Journalistic Integrity (owner:738) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:738",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      },
+      "boldTraits": [
+       "Media"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Paying for Sins (owner:1072) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1072",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "innerCircle",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Head on a Pike (owner:623) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:623",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "shadow": 3
+      },
+      "neutralized": true
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > They're Just Mundanes (owner:1522) can target your fleet leader",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1522",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "innerCircle",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    }
+   ]
+  }
+ ],
+ "templates": [
+  {
+   "id": "own-leader-is-participant",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${supporter}"
+    }
+   ],
+   "notes": [
+    "R1 Aftermath targeting: a Participant Character supported, opposed or attacked, or led a fleet that participated."
+   ]
+  },
+  {
+   "id": "initiator-leader-for-other-player",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${leader}"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${supporter}"
+    }
+   ]
+  },
+  {
+   "id": "attacking-fleet-leader",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "attack",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "equals": [
+      "${leader}"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "supporting-text-skips-leader",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-leader-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-leader-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 0,
+       "leadership": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-leader-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "leader"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug30-supporter-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug30-supporter-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.rules-bug30-supporter-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true,
+      "marks": {
+       "doom": 1
+      }
+     },
+     "as": "supporter"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false,
+      "rotated": true
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${leader}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "leader",
+         "leadingFleetId": "${fleet}",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        },
+        {
+         "instanceId": "${supporter}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": false,
+       "support": 9,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "any-participant",
+      {
+       "$path": "state.noSuchValue"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${source}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "notContains": "${leader}"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${supporter}"
+    }
+   ],
+   "notes": [
+    "C18: a fleet leader participates but did not support."
+   ]
+  }
+ ],
+ "instances": [
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Destroy Them From Within (owner:356) can target your fleet leader",
+   "args": {
+    "subject": "owner:356"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Be Seeing You (owner:125) can target your fleet leader",
+   "args": {
+    "subject": "owner:125"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Older but Wiser (owner:1035) can target your fleet leader",
+   "args": {
+    "subject": "owner:1035"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Learning Experience (owner:785) can target your fleet leader",
+   "args": {
+    "subject": "owner:785"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Combat Experience (owner:247) can target your fleet leader",
+   "args": {
+    "subject": "owner:247"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Nightmares (owner:997) can target your fleet leader",
+   "args": {
+    "subject": "owner:997"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Wounded (owner:1705) can target your fleet leader",
+   "args": {
+    "subject": "owner:1705"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Retribution (owner:1244) can target your fleet leader",
+   "args": {
+    "subject": "owner:1244"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Stim Addiction (owner:1402) can target your fleet leader",
+   "args": {
+    "subject": "owner:1402"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Skeletons in the Closet (owner:1364) can target your fleet leader",
+   "args": {
+    "subject": "owner:1364"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Acclaim (owner:27) can target your fleet leader",
+   "args": {
+    "subject": "owner:27"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Nowhere But Down (owner:1023) can target your fleet leader",
+   "args": {
+    "subject": "owner:1023"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Hunted (owner:664) can target your fleet leader",
+   "args": {
+    "subject": "owner:664"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Master of Deception (owner:881) can target your fleet leader",
+   "args": {
+    "subject": "owner:881"
+   }
+  },
+  {
+   "template": "own-leader-is-participant",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Focus Your Efforts (owner:528) can target your fleet leader",
+   "args": {
+    "subject": "owner:528"
+   }
+  },
+  {
+   "template": "initiator-leader-for-other-player",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Permanent Losses (owner:1080) can target another player's fleet leader",
+   "args": {
+    "subject": "owner:1080"
+   }
+  },
+  {
+   "template": "attacking-fleet-leader",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > Guilt (owner:612) targets the character who led the attacking fleet",
+   "args": {
+    "subject": "owner:612"
+   }
+  },
+  {
+   "template": "supporting-text-skips-leader",
+   "name": "Bug 30 / R1 Aftermath targeting: a fleet leader is a participant character > control: Disgrace (owner:380) says supporting, so the leader is not a target",
+   "args": {
+    "subject": "owner:380"
+   }
+  }
+ ]
+}

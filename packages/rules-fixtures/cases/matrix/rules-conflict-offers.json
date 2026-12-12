@@ -1,0 +1,1277 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "docs/typescript-rules-bugs.md",
+ "authored": true,
+ "templates": [
+  {
+   "id": "conflict-menu-no-target",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Narn->Human": 5
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-human"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=support].$map:id",
+     "as": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=agenda].$map:id",
+     "as": "agendas"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$support"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$agendas"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=support]",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=agenda]",
+     "length": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "declare:${card}"
+    }
+   ],
+   "notes": [
+    "R1 p. 25 Legal Targets: with nothing to target, the declaration menu does not offer the conflict."
+   ]
+  },
+  {
+   "id": "conflict-menu-narn-character",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Narn->Human": 5
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-human"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=support].$map:id",
+     "as": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=agenda].$map:id",
+     "as": "agendas"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$support"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$agendas"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=support]",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=agenda]",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug25-character-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.rules-bug25-character-${n}",
+      "personalityKey": null,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 4
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.rules-bug25-character-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "declare:${card}"
+    }
+   ]
+  },
+  {
+   "id": "conflict-menu-narn-unrest-human-fleet",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Narn->Human": 5
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-human"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=support].$map:id",
+     "as": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=agenda].$map:id",
+     "as": "agendas"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$support"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$agendas"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=support]",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=agenda]",
+     "length": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 5
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug25-fleet-${n}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.rules-bug25-fleet-${n}",
+      "personalityKey": null,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 6
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.rules-bug25-fleet-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "declare:${card}"
+    }
+   ]
+  },
+  {
+   "id": "conflict-menu-narn-location",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Narn->Human": 5
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-human"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=support].$map:id",
+     "as": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=agenda].$map:id",
+     "as": "agendas"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$support"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$agendas"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=support]",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=agenda]",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug25-location-${n}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "identityKey": "fixture.rules-bug25-location-${n}",
+      "personalityKey": null,
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.rules-bug25-location-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "declare:${card}"
+    }
+   ]
+  },
+  {
+   "id": "conflict-menu-same-race-human-location",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Narn->Human": 5
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-human"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=support].$map:id",
+     "as": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=agenda].$map:id",
+     "as": "agendas"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$support"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$agendas"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=support]",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=agenda]",
+     "length": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].homeFaction",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 5
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.rules-bug25-location-${n}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "identityKey": "fixture.rules-bug25-location-${n}",
+      "personalityKey": null,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.rules-bug25-location-${n}",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "declare:${card}"
+    }
+   ]
+  },
+  {
+   "id": "conflict-menu-narn-agenda",
+   "params": [
+    "subject"
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Narn->Human": 5
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-human"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=support].$map:id",
+     "as": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=agenda].$map:id",
+     "as": "agendas"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$support"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$agendas"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=support]",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*zone=agenda]",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=The Hope of Peace].id",
+     "as": "hope"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${hope}",
+     "zone": "agenda",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${subject}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "declare:${card}"
+    }
+   ]
+  }
+ ],
+ "instances": [
+  {
+   "template": "conflict-menu-no-target",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Attacking Pawns (owner:110) is not offered without a target",
+   "args": {
+    "subject": "owner:110"
+   }
+  },
+  {
+   "template": "conflict-menu-narn-character",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Attacking Pawns (owner:110) is offered with one",
+   "args": {
+    "subject": "owner:110"
+   }
+  },
+  {
+   "template": "conflict-menu-no-target",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Hate Crime (owner:622) is not offered without a target",
+   "args": {
+    "subject": "owner:622"
+   }
+  },
+  {
+   "template": "conflict-menu-narn-character",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Hate Crime (owner:622) is offered with one",
+   "args": {
+    "subject": "owner:622"
+   }
+  },
+  {
+   "template": "conflict-menu-no-target",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Shadow Symbiont (owner:1337) is not offered without a target",
+   "args": {
+    "subject": "owner:1337"
+   }
+  },
+  {
+   "template": "conflict-menu-narn-character",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Shadow Symbiont (owner:1337) is offered with one",
+   "args": {
+    "subject": "owner:1337"
+   }
+  },
+  {
+   "template": "conflict-menu-no-target",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Mutiny (owner:952) is not offered without a target",
+   "args": {
+    "subject": "owner:952"
+   }
+  },
+  {
+   "template": "conflict-menu-narn-unrest-human-fleet",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Mutiny (owner:952) is offered with one",
+   "args": {
+    "subject": "owner:952"
+   }
+  },
+  {
+   "template": "conflict-menu-no-target",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Sponsor Rebels (owner:1386) is not offered without a target",
+   "args": {
+    "subject": "owner:1386"
+   }
+  },
+  {
+   "template": "conflict-menu-narn-location",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Sponsor Rebels (owner:1386) is offered with one",
+   "args": {
+    "subject": "owner:1386"
+   }
+  },
+  {
+   "template": "conflict-menu-no-target",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Terrorist Strike (owner:1472) is not offered without a target",
+   "args": {
+    "subject": "owner:1472"
+   }
+  },
+  {
+   "template": "conflict-menu-same-race-human-location",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Terrorist Strike (owner:1472) is offered with one",
+   "args": {
+    "subject": "owner:1472"
+   }
+  },
+  {
+   "template": "conflict-menu-no-target",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Forget Something? (owner:546) is not offered without a target",
+   "args": {
+    "subject": "owner:546"
+   }
+  },
+  {
+   "template": "conflict-menu-narn-agenda",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Forget Something? (owner:546) is offered with one",
+   "args": {
+    "subject": "owner:546"
+   }
+  },
+  {
+   "template": "conflict-menu-no-target",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Diplomatic Intrusion (owner:367) is not offered without a target",
+   "args": {
+    "subject": "owner:367"
+   }
+  },
+  {
+   "template": "conflict-menu-narn-agenda",
+   "name": "Bug 25 / R1 p. 25 Legal Targets: a conflict is offered only with a legal target > Diplomatic Intrusion (owner:367) is offered with one",
+   "args": {
+    "subject": "owner:367"
+   }
+  }
+ ]
+}

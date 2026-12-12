@@ -134,6 +134,7 @@
         {"op": "invoke", "method": "promptDiscard", "args": []},
         {"op": "bind", "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id", "as": "retained"},
         {"op": "choose", "actor": "seat-human", "option": "none"},
+        {"op": "choose", "actor": "seat-narn", "option": "none"},
         {"op": "expect", "path": "state.instances[*ownerSeat=seat-human&zone=hand]", "length": 13},
         {"op": "choose", "actor": "seat-human", "option": "buy"},
         {"op": "expect", "path": "state.instances[*ownerSeat=seat-human&zone=hand]", "length": 14},

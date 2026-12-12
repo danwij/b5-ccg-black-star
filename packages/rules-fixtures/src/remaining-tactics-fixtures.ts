@@ -19,7 +19,7 @@ export function remainingTacticsSetup(id:string){
 }
 export type RemainingTacticsSetup=ReturnType<typeof remainingTacticsSetup>;
 export function remainingThirdSeat(s:RemainingTacticsSetup){
-  const id="seat-centauri",seat:typeof s.other={...structuredClone(s.other),seatId:id,factionId:"centauri-third",displayName:"Centauri",race:"Centauri",originalRace:"Centauri",drakh:false,psiCorps:false,homeFaction:false,ambassadorInstanceId:null,conflictDeclared:false,influenceRating:12,appliedInfluence:0,designations:[],mercenaryBids:{}};
+  const id="seat-centauri",seat:typeof s.other={...structuredClone(s.other),diplomaticRatingBonus:0,seatId:id,factionId:"centauri-third",displayName:"Centauri",race:"Centauri",originalRace:"Centauri",drakh:false,psiCorps:false,homeFaction:false,ambassadorInstanceId:null,conflictDeclared:false,influenceRating:12,appliedInfluence:0,designations:[],mercenaryBids:{}};
   s.engine.state.factions.push(seat);s.engine.state.initiative.push(id);s.engine.state.deckOrder[id]=[];s.engine.state.preferences[id]={autoDeclineOptional:false};
   const d={...s.make("third-ambassador","character",{diplomacy:3,intrigue:3,psi:3}),printedRace:"Centauri",printedCost:null,startingAmbassador:true},amb=put(s,id,d,"innerCircle");seat.ambassadorInstanceId=amb.id;
   return {id,seat,amb};

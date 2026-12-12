@@ -1012,11 +1012,11 @@
         },
         {
           "op": "choose",
-          "option": "decline"
+          "option": "none"
         },
         {
           "op": "choose",
-          "option": "none"
+          "option": "decline"
         },
         {
           "op": "choose",
@@ -2340,14 +2340,14 @@
         },
         {
           "op": "choose",
+          "option": "none"
+        },
+        {
+          "op": "choose",
           "option": "decline"
         },
         {
           "op": "restart"
-        },
-        {
-          "op": "choose",
-          "option": "none"
         },
         {
           "op": "restart"

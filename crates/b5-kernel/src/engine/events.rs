@@ -2433,6 +2433,22 @@ impl Engine {
         {
             return Ok(false);
         }
+        // R1 p. 38 Requirements; R1 p. 8: losing your own influence must be payable without going below 3.
+        if let Some(event) = event {
+            let loss: f64 = event
+                .ops
+                .iter()
+                .filter_map(|op| {
+                    let crate::model::EffectOp::Object129(lose) = op else { return None };
+                    (lose.who == Some(crate::model::ActorOrTarget::Actor)
+                        || (lose.who.is_none() && event.target == EventBehaviorTarget::NoneValue))
+                        .then_some(lose.amount.0)
+                })
+                .sum();
+            if loss > 0.0 && (faction(&self.state, actor)?.influence_rating as f64) - loss < 3.0 {
+                return Ok(false);
+            }
+        }
         if event.is_some_and(|e| e.remaining_tactics.is_some())
             && !self.remaining_tactics_event_allowed(actor, card)?
         {

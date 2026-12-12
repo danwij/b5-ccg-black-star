@@ -344,7 +344,7 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |
 | Character-target conflicts / symbiont | `conflict.targetCharacter`; `automaticOppositionFromTargetFactionMarks`; `attachSelfAsEnhancementOnConflictTarget`; enhancement `openControlByPurgeMark` (Shadow Symbiont) |
-| Open fleet control bid | `fleet.sponsorAnyFaction` + `openControlBid` + `gainInfluenceWhenRotated` (Ipsha Battleglobe); `controlBidUsedTurn` |
+| Open fleet control bid | `fleet.sponsorAnyFaction` + `openControlBid` + `rotateInfluenceCost` (Ipsha Battleglobe; paid through the shared `hostRotateInfluenceCost` rotation cost); `controlBidUsedTurn` |
 | Open character control / blank-immune | `character.cannotBeBlanked`; `character.openControlBid` (pay or discard hand copy → EOT control); discard-named RFG (Dureena) |
 | Dual activated / discard-location sponsor | `character.activatedChoices`; `sponsorTargetFromDiscardToSupport`; `clearSuppressionUntilEot` (Doctor Sheridan) |
 | Discard-retrieve contingency | `contingency.trigger: "discardRetrieve"` + `removeRetrievingCardFromGame` (Lost Opportunities) |

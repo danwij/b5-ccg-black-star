@@ -296,6 +296,85 @@
           ]
         },
         {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1462",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "hireling"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hireling}.entryGeneration",
+          "as": "hirelingGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "hirelingTurn"
+        },
+        {
+          "op": "serial",
+          "as": "hirelingConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${hirelingConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "mercenary"
+        },
+        {
+          "op": "set",
+          "path": "state.mercenaryServiceUses",
+          "value": [
+            {
+              "id": "${hireling}",
+              "generation": "${hirelingGeneration}",
+              "turn": "${hirelingTurn}"
+            }
+          ]
+        },
+        {
           "op": "invoke",
           "method": "mercenaryOptions",
           "args": [
@@ -3409,9 +3488,99 @@
         {
           "op": "inject",
           "seat": "seat-human",
-          "definition": "owner:112",
-          "zone": "hand",
-          "as": "event"
+          "definition": "owner:1462",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "hireling"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hireling}.entryGeneration",
+          "as": "hirelingGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "hirelingTurn"
+        },
+        {
+          "op": "serial",
+          "as": "hirelingConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${hirelingConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "mercenary"
+        },
+        {
+          "op": "set",
+          "path": "state.mercenaryServiceUses",
+          "value": [
+            {
+              "id": "${hireling}",
+              "generation": "${hirelingGeneration}",
+              "turn": "${hirelingTurn}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "mercenaryOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "mo"
+        },
+        {
+          "op": "expect",
+          "path": "$mo[0].id",
+          "equals": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "$mo[1].id",
+          "as": "mercenaryOption"
         },
         {
           "op": "set",
@@ -3426,8 +3595,12 @@
             "publicPrompt": "Mercenary action",
             "options": [
               {
-                "id": "play:${event}",
-                "label": "Play"
+                "id": "pass",
+                "label": "Pass"
+              },
+              {
+                "id": "${mercenaryOption}",
+                "label": "Mercenary"
               }
             ],
             "min": 1,
@@ -3438,14 +3611,19 @@
           }
         },
         {
+          "op": "expect",
+          "path": "state.instances.${hireling}.rotated",
+          "equals": false
+        },
+        {
           "op": "choose",
           "actor": "seat-human",
-          "option": "play:${event}"
+          "option": "${mercenaryOption}"
         },
         {
           "op": "expect",
-          "path": "state.instances.${event}.zone",
-          "equals": "discard"
+          "path": "state.instances.${hireling}.rotated",
+          "equals": true
         }
       ],
       "notes": []

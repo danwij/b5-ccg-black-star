@@ -111,15 +111,28 @@ impl Engine {
     }
 
     // ts: Engine.promptDiscard
-    /// The discard prompt of the seat at the cursor.
+    /// The Draw Round runs each step for every player before the next step (R1 pp. 10, 14): discard
+    /// (substep "cleanup"), then the free draw ("free-draw"), then purchases ("buy"). This prompts the seat at
+    /// the cursor for the current step.
     pub(crate) fn prompt_discard(&mut self) -> EngineResult<()> {
         self.apocalypse_draw_purges()?;
         let seats = self.turn_order();
         let cursor = usize::try_from(self.state.cursor)
             .map_err(|_| EngineError::Invariant("cursor is negative"))?;
+        let step = self.state.substep.clone();
         let Some(seat_id) = seats.get(cursor).cloned() else {
-            return self.end_discard_round();
+            if step == "buy" {
+                return self.end_discard_round();
+            }
+            self.state.substep = if step == "free-draw" { "buy" } else { "free-draw" }.to_owned();
+            self.state.cursor = 0;
+            return self.prompt_discard();
         };
+        match step.as_str() {
+            "free-draw" => return self.required_draw(&seat_id, None),
+            "buy" => return self.offer_buy(&seat_id),
+            _ => {}
+        }
         let mut options = vec![json!({ "id": "none", "label": "Done discarding" })];
         for card in self.hand(&seat_id)? {
             options.push(json!({
@@ -698,7 +711,7 @@ impl Engine {
         if option.starts_with("discard:") {
             self.prompt_discard()
         } else {
-            self.required_draw(actor, None)
+            self.next_draw_seat(actor)
         }
     }
 
@@ -826,8 +839,10 @@ impl Engine {
         actor: &str,
         remaining: Option<f64>,
     ) -> EngineResult<()> {
+        // Every free draw belongs to the free-draw step (R1 p. 14), however it was reached.
+        "free-draw".clone_into(&mut self.state.substep);
         if self.draws_forbidden(actor)? {
-            return self.offer_buy(actor);
+            return self.next_draw_seat(actor);
         }
         if self.context.discard_batch.is_none() && self.forfeits_free_draw(actor)? {
             return self.with_discard_batch(|engine| engine.required_draw(actor, remaining));
@@ -837,7 +852,7 @@ impl Engine {
             .iter()
             .any(|rule| rule.target_seat.as_deref() == Some(actor))
         {
-            return self.offer_buy(actor);
+            return self.next_draw_seat(actor);
         }
         let (minimum, maximum) = self.free_draw_counts(actor)?;
         if remaining.is_none() && maximum > minimum {
@@ -898,7 +913,7 @@ impl Engine {
         }
         let count = remaining.unwrap_or(minimum);
         if count <= 0.0 {
-            return self.offer_buy(actor);
+            return self.next_draw_seat(actor);
         }
         let turn = self.state.turn;
         let first = !self.state.draw_history.iter().flatten().any(|draw| {
@@ -976,7 +991,7 @@ impl Engine {
             },
         )?;
         if !drawn {
-            return self.offer_buy(actor);
+            return self.next_draw_seat(actor);
         }
         let mut bonus = 0.0;
         if let Some((guess_name, guess_type)) = guess {
@@ -1773,6 +1788,8 @@ impl Engine {
 
     // ts: Engine.offerBuy
     pub(crate) fn offer_buy(&mut self, actor: &str) -> EngineResult<()> {
+        // Every purchase belongs to the buy step (R1 p. 14), however it was reached.
+        "buy".clone_into(&mut self.state.substep);
         self.close_catchup_draws(actor)?;
         let services = self.draw_service_options(actor)?;
         let forbidden = self.draws_forbidden(actor)?;

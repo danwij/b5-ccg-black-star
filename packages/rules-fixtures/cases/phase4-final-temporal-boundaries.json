@@ -781,8 +781,8 @@
     },
     {
      "op": "choose",
-     "actor": "seat-human",
-     "option": "decline"
+     "actor": "seat-narn",
+     "option": "none"
     },
     {
      "op": "expect",
@@ -791,8 +791,8 @@
     },
     {
      "op": "choose",
-     "actor": "seat-narn",
-     "option": "none"
+     "actor": "seat-human",
+     "option": "decline"
     },
     {
      "op": "expect",
@@ -881,8 +881,8 @@
     },
     {
      "op": "choose",
-     "actor": "seat-human",
-     "option": "decline"
+     "actor": "seat-narn",
+     "option": "none"
     },
     {
      "op": "expect",
@@ -891,8 +891,8 @@
     },
     {
      "op": "choose",
-     "actor": "seat-narn",
-     "option": "none"
+     "actor": "seat-human",
+     "option": "decline"
     },
     {
      "op": "expect",
@@ -1488,8 +1488,8 @@
     },
     {
      "op": "choose",
-     "actor": "seat-human",
-     "option": "decline"
+     "actor": "seat-narn",
+     "option": "none"
     },
     {
      "op": "expect",
@@ -1498,8 +1498,8 @@
     },
     {
      "op": "choose",
-     "actor": "seat-narn",
-     "option": "none"
+     "actor": "seat-human",
+     "option": "decline"
     },
     {
      "op": "expect",
@@ -2379,6 +2379,16 @@
     },
     {
      "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
      "actor": "seat-human",
      "option": "decline"
     },
@@ -2389,16 +2399,6 @@
     },
     {
      "op": "restart"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-narn",
-     "option": "none"
-    },
-    {
-     "op": "expect",
-     "path": "result.ok",
-     "equals": true
     },
     {
      "op": "restart"
@@ -2497,6 +2497,16 @@
     },
     {
      "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
      "actor": "seat-human",
      "option": "decline"
     },
@@ -2507,16 +2517,6 @@
     },
     {
      "op": "restart"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-narn",
-     "option": "none"
-    },
-    {
-     "op": "expect",
-     "path": "result.ok",
-     "equals": true
     },
     {
      "op": "restart"
@@ -3146,6 +3146,16 @@
     },
     {
      "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
      "actor": "seat-human",
      "option": "decline"
     },
@@ -3156,16 +3166,6 @@
     },
     {
      "op": "restart"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-narn",
-     "option": "none"
-    },
-    {
-     "op": "expect",
-     "path": "result.ok",
-     "equals": true
     },
     {
      "op": "restart"

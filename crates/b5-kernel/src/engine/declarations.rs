@@ -3478,7 +3478,15 @@ impl Engine {
             return self.resolve_action(actor, &option);
         }
         if flow == Some("mercenary-action") {
-            return self.resolve_action_as(actor, &option, true);
+            // The winning bidder dictates; the mercenary acts for the faction that controls it (R1 p. 22; R2:p72:e9).
+            if !self.mercenary_options(actor)?.iter().any(|entry| entry.get("id").and_then(Value::as_str) == Some(option.as_str())) {
+                return Err(EngineError::Rejected("Choose an action of the mercenary you won.".to_owned()));
+            }
+            let seat = match self.acting_mercenary()? {
+                Some(source) if option != "pass" => source.controller_seat.clone(),
+                _ => actor.to_owned(),
+            };
+            return self.resolve_action_as(&seat, &option, true);
         }
         if flow == Some("aftermath") {
             return self.resolve_aftermath(actor, &option);
@@ -3490,7 +3498,7 @@ impl Engine {
             return self.finish_drakh_pawn_target(actor, &option, pending);
         }
         if flow == Some("chaos") {
-            return self.finish_chaos(&option);
+            return self.finish_chaos(actor, &option);
         }
         if let Some(
             flow @ ("faction-conflict-target"

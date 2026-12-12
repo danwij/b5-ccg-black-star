@@ -1730,7 +1730,7 @@
    ]
   },
   {
-   "name": "R1 Debt targets the initiator's own participant in the supporting row, even when it opposed (R2:p122:e11)",
+   "name": "R1 Debt targets the initiator's own supporting participant, not one that opposed (R2:p122:e11; owner's printed card)",
    "steps": [
     {
      "op": "base",
@@ -1885,6 +1885,20 @@
      "op": "set",
      "path": "state.conflicts[id=${cid}].commitments[0].role",
      "value": "oppose"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options.$map:id",
+     "notContains": "aftermath:${source}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments[0].role",
+     "value": "support"
     },
     {
      "op": "invoke",

@@ -23,7 +23,8 @@ use serde_json::{Map, Value, json};
 
 /// The `addConflict` partial fields that are copied into the conflict when present, in the order
 /// of TypeScript's object literal.
-const COPIED: [&str; 30] = [
+const COPIED: [&str; 31] = [
+    "additionalDeclaration",
     "feintDutyId",
     "lateConflictRootId",
     "lateConflictSibling",

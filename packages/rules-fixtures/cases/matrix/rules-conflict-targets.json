@@ -1,0 +1,346 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "docs/typescript-rules-bugs.md",
+  "authored": true,
+  "templates": [
+    {
+      "id": "military-conflict-untargeted",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions",
+          "value": {
+            "Human->Narn": 5,
+            "Narn->Human": 5
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:79",
+          "zone": "hand"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:79",
+          "zone": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 9
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "partial": {
+            "kind": "declare",
+            "chooserSeat": "seat-human"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].targetLocationId",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].targetFactionSeat",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "none": {
+            "summary": {
+              "$matches": "declares war conflict against|targets Narn"
+            }
+          }
+        }
+      ],
+      "notes": [
+        "C49 and spec 5.2: a conflict without target text has no target, so no faction or location is recorded and nothing announces one."
+      ]
+    },
+    {
+      "id": "military-conflict-targeted",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions",
+          "value": {
+            "Human->Narn": 5,
+            "Narn->Human": 5
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:79",
+          "zone": "hand"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:79",
+          "zone": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 9
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "partial": {
+            "kind": "declare",
+            "chooserSeat": "seat-human"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].targetLocationId",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].targetFactionSeat",
+          "equals": "seat-narn"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "military-conflict-untargeted",
+      "name": "Bug 13 / C49; spec 5.2: a Military conflict without target text has no target > Crusade (owner:297) is declared with no target",
+      "args": {
+        "subject": "owner:297"
+      }
+    },
+    {
+      "template": "military-conflict-untargeted",
+      "name": "Bug 13 / C49; spec 5.2: a Military conflict without target text has no target > Destroy Babylon 5 (owner:355) is declared with no target",
+      "args": {
+        "subject": "owner:355"
+      }
+    },
+    {
+      "template": "military-conflict-untargeted",
+      "name": "Bug 13 / C49; spec 5.2: a Military conflict without target text has no target > Dogfight (owner:393) is declared with no target",
+      "args": {
+        "subject": "owner:393"
+      }
+    },
+    {
+      "template": "military-conflict-untargeted",
+      "name": "Bug 13 / C49; spec 5.2: a Military conflict without target text has no target > Reign of Terror (owner:1222) is declared with no target",
+      "args": {
+        "subject": "owner:1222"
+      }
+    },
+    {
+      "template": "military-conflict-untargeted",
+      "name": "Bug 13 / C49; spec 5.2: a Military conflict without target text has no target > Show the Colors (owner:1358) is declared with no target",
+      "args": {
+        "subject": "owner:1358"
+      }
+    },
+    {
+      "template": "military-conflict-untargeted",
+      "name": "Bug 13 / C49; spec 5.2: a Military conflict without target text has no target > With an Iron Fist (owner:1699) is declared with no target",
+      "args": {
+        "subject": "owner:1699"
+      }
+    },
+    {
+      "template": "military-conflict-targeted",
+      "name": "Bug 13 / C49; spec 5.2: a Military conflict without target text has no target > control: Border Raid (owner:161), which names a faction, keeps its target",
+      "args": {
+        "subject": "owner:161"
+      }
+    }
+  ]
+}

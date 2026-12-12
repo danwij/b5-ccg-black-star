@@ -12939,9 +12939,25 @@
           "option": "play:${event}"
         },
         {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r4"
+        },
+        {
           "op": "expect",
-          "path": "state.factions[seatId=seat-human].influenceRating",
-          "equals": 51
+          "path": "$r4",
+          "equals": 52
         }
       ]
     },

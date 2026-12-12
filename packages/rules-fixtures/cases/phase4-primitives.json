@@ -2315,7 +2315,7 @@
       ]
     },
     {
-      "name": "Engine primitives (outside-game / capture / reversal) > Ipsha Battleglobe accepts open control bids and gains influence when rotated",
+      "name": "Engine primitives (outside-game / capture / reversal) > Ipsha Battleglobe accepts open control bids and costs its rotating player 2 influence",
       "steps": [
         {
           "op": "base",
@@ -2416,6 +2416,11 @@
           "as": "before"
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "appliedBefore"
+        },
+        {
           "op": "invoke",
           "method": "rotateCard",
           "args": [
@@ -2427,9 +2432,14 @@
         {
           "op": "expect",
           "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
           "equals": {
             "$add": [
-              "${before}",
+              "${appliedBefore}",
               2
             ]
           }
@@ -17757,6 +17767,11 @@
           "op": "set",
           "path": "state.instances.${loc}.controllerSeat",
           "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].homeFaction",
+          "value": true
         },
         {
           "op": "set",

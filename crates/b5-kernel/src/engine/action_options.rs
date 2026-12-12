@@ -285,15 +285,23 @@ impl Engine {
     }
 
     // ts: Engine.mercenaryOptions
+    /// The winner directs only the mercenary: its controller's actions that use that card, or a pass.
     pub(crate) fn mercenary_options(&mut self, actor: &str) -> EngineResult<Vec<Value>> {
+        let _ = actor;
+        let pass = serde_json::json!({"id": "pass", "label": "Pass"});
+        let Some(source) = self.acting_mercenary()?.filter(|source| self.in_play(source)) else {
+            return Ok(vec![pass]);
+        };
+        let (id, controller) = (source.id.clone(), source.controller_seat.clone());
         let previous = std::mem::replace(&mut self.context.mercenary_options, true);
-        let options = self.action_options(actor);
+        let options = self.action_options(&controller);
         self.context.mercenary_options = previous;
         let mut options = options?;
         options.retain(|option| {
-            let id = option_id(option);
-            id != "bid" && !id.starts_with("bid:")
+            let option = option_id(option);
+            option != "bid" && !option.starts_with("bid:") && option.split([':', '|']).any(|part| part == id)
         });
+        options.insert(0, pass);
         Ok(options)
     }
 
@@ -3124,11 +3132,15 @@ impl Engine {
                     .unwrap_or(t)
                     .eq_ignore_ascii_case("mercenary")
             });
-            if mercenary && self.payment_spendable(seat)? >= 1.0 {
-                collected.push(
-                    format!("bid:{}", card.id),
-                    format!("Bid 1 influence on {}.", self.def(card)?.name),
-                );
+            if mercenary {
+                // A bid may be any amount (R1 p. 22): `bid:<id>` bids 1, `bid:<id>:<n>` bids n.
+                let available = self.payment_spendable(seat)?.floor();
+                let mut amount = 1.0;
+                while amount <= available {
+                    let id = if amount == 1.0 { format!("bid:{}", card.id) } else { format!("bid:{}:{amount}", card.id) };
+                    collected.push(id, format!("Bid {amount} influence on {}.", self.def(card)?.name));
+                    amount += 1.0;
+                }
             }
         }
         Ok(())

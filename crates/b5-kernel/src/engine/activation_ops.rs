@@ -1582,6 +1582,13 @@ impl Engine {
 
     // ts: Engine.declareWar with the cause "forced" and the semantic {actor, origin: "voluntary"}
     fn declare_semantic_war(&mut self, from: &str, to: &str, source_id: &str, actor: &str) -> EngineResult<()> {
+        for (a, b) in self.race_war_pairs(from, to)? {
+            self.declare_semantic_war_pair(&a, &b, source_id, actor)?;
+        }
+        self.declare_semantic_war_pair(from, to, source_id, actor)
+    }
+
+    fn declare_semantic_war_pair(&mut self, from: &str, to: &str, source_id: &str, actor: &str) -> EngineResult<()> {
         let ended: Vec<String> = self.state.relations.iter().filter(|relation| {
             relation.kind == "free-trade" && self.reader().diplomatic_state_active(relation)
                 && relation.parties.iter().any(|seat| seat == from) && relation.parties.iter().any(|seat| seat == to)

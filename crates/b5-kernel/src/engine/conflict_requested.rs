@@ -317,7 +317,8 @@ impl Engine {
 
     // ts: Engine.reconcileDiplomaticRatings
     pub(crate) fn reconcile_diplomatic_ratings(&mut self) -> EngineResult<()> {
-        if !self.state.relations.iter().any(|r| r.rating_bonus.is_some_and(|bonus| bonus != 0))
+        if !self.state.isa.exists
+            && !self.state.relations.iter().any(|r| r.rating_bonus.is_some_and(|bonus| bonus != 0) || r.kind == "free-trade")
             && !self.state.factions.iter().any(|f| f.diplomatic_rating_bonus.is_some_and(|bonus| bonus != 0))
         {
             return Ok(());

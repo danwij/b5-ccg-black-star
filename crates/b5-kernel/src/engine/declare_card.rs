@@ -1372,23 +1372,9 @@ impl Engine {
             .require_controlled_trait
             .as_deref()
             .filter(|t| !t.is_empty())
+            && !self.controls_bold_trait(actor, wanted)?
         {
-            let needle = wanted.to_lowercase();
-            let mut found = false;
-            for card in controlled(&self.state.instances, actor) {
-                if self.in_play(card)
-                    && self
-                        .effective_bold_traits(card)?
-                        .iter()
-                        .any(|t| t.to_lowercase().contains(&needle))
-                {
-                    found = true;
-                    break;
-                }
-            }
-            if !found {
-                return rejected(format!("Requires a controlled {wanted}."));
-            }
+            return rejected(format!("Requires a controlled {wanted}."));
         }
         if let Some(name) = spec
             .require_named_card_in_play
@@ -1684,8 +1670,36 @@ impl Engine {
         gate: &ConflictBehaviorTargetAgenda,
         copies: bool,
     ) -> EngineResult<()> {
-        let physical = partial.get("cardInstanceId").and_then(Value::as_str)
-            .and_then(|id| self.state.instances.get(id));
+        let physical = partial.get("cardInstanceId").and_then(Value::as_str);
+        let options = self.agenda_conflict_targets(actor, physical, spec, gate, copies)?;
+        if options.is_empty() {
+            return rejected("There is no legal agenda target for that conflict.");
+        }
+        let ids: Vec<String> = options.iter().map(|(id, _)| id.clone()).collect();
+        let resume = self.conflict_target_resume("agenda-conflict-target", &partial, &ids)?;
+        self.prompt_target(
+            actor,
+            &TargetQuestion {
+                kind: "agenda-conflict-target",
+                prompt: "Choose the target agenda.",
+                public_noun: "an agenda target",
+                source: None,
+            },
+            options,
+            resume,
+        )
+    }
+
+    // ts: Engine.agendaConflictTargets
+    pub(super) fn agenda_conflict_targets(
+        &self,
+        actor: &str,
+        physical: Option<&str>,
+        spec: &ConflictBehavior,
+        gate: &ConflictBehaviorTargetAgenda,
+        copies: bool,
+    ) -> EngineResult<Vec<(String, String)>> {
+        let physical = physical.and_then(|id| self.state.instances.get(id));
         let mut options = Vec::new();
         for card in self.state.instances.values() {
             let definition = self.def(card)?;
@@ -1718,22 +1732,7 @@ impl Engine {
             };
             options.push((format!("agenda-target:{}", card.id), label));
         }
-        if options.is_empty() {
-            return rejected("There is no legal agenda target for that conflict.");
-        }
-        let ids: Vec<String> = options.iter().map(|(id, _)| id.clone()).collect();
-        let resume = self.conflict_target_resume("agenda-conflict-target", &partial, &ids)?;
-        self.prompt_target(
-            actor,
-            &TargetQuestion {
-                kind: "agenda-conflict-target",
-                prompt: "Choose the target agenda.",
-                public_noun: "an agenda target",
-                source: None,
-            },
-            options,
-            resume,
-        )
+        Ok(options)
     }
 
     // ts: Engine.finishAgendaConflictTarget
@@ -3059,6 +3058,48 @@ impl Engine {
         partial: Map<String, Value>,
         gate: &crate::model::ConflictBehaviorTargetFleet,
     ) -> EngineResult<()> {
+        let targets = self.fleet_conflict_targets(actor, gate)?;
+        let options = self.card_options("fleet-target:", &targets)?;
+        if options.is_empty() {
+            return rejected("There is no legal fleet target for that conflict.");
+        }
+        let ids: Vec<String> = options.iter().map(|(id, _)| id.clone()).collect();
+        let resume = self.conflict_target_resume("fleet-conflict-target", &partial, &ids)?;
+        self.prompt_target(
+            actor,
+            &TargetQuestion {
+                kind: "fleet-conflict-target",
+                prompt: "Choose the target fleet.",
+                public_noun: "a fleet target",
+                source: None,
+            },
+            options,
+            resume,
+        )
+    }
+
+    // ts: Engine.controlsBoldTrait
+    pub(super) fn controls_bold_trait(&self, actor: &str, wanted: &str) -> EngineResult<bool> {
+        let needle = wanted.to_lowercase();
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card)
+                && self
+                    .effective_bold_traits(card)?
+                    .iter()
+                    .any(|t| t.to_lowercase().contains(&needle))
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.fleetConflictTargets
+    pub(super) fn fleet_conflict_targets(
+        &self,
+        actor: &str,
+        gate: &crate::model::ConflictBehaviorTargetFleet,
+    ) -> EngineResult<Vec<String>> {
         let actor_race = faction(&self.state, actor)?.race.clone();
         let mut targets = Vec::new();
         for card in self.state.instances.values() {
@@ -3079,23 +3120,7 @@ impl Engine {
             }
             targets.push(card.id.clone());
         }
-        let options = self.card_options("fleet-target:", &targets)?;
-        if options.is_empty() {
-            return rejected("There is no legal fleet target for that conflict.");
-        }
-        let ids: Vec<String> = options.iter().map(|(id, _)| id.clone()).collect();
-        let resume = self.conflict_target_resume("fleet-conflict-target", &partial, &ids)?;
-        self.prompt_target(
-            actor,
-            &TargetQuestion {
-                kind: "fleet-conflict-target",
-                prompt: "Choose the target fleet.",
-                public_noun: "a fleet target",
-                source: None,
-            },
-            options,
-            resume,
-        )
+        Ok(targets)
     }
 
     // ts: Engine.finishFleetConflictTargetBeforeAid

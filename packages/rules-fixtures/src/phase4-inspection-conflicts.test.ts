@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { HUMAN, NARN, factionOf, play } from "./helpers";
 import { clearContingencies, declareInspection, finishReview, inspectionTable, placeAgenda, placeContingency, scoreMargin } from "./inspection-conflicts-fixtures";
 
+// Read through a parameter: a direct `state.pending` read stays narrowed to the null set before the prompt.
+const offered=(engine:{state:{pending:{options:{id:string}[]}|null}},id:string)=>Boolean(engine.state.pending?.options.some(o=>o.id===id));
 function declaredConflict(table: ReturnType<typeof inspectionTable>) {
   const conflict = table.engine.state.conflicts.find(entry => entry.cardInstanceId === table.card.id);
   if (!conflict) throw new Error("The inspection conflict was not declared.");
@@ -96,9 +98,10 @@ describe("Inspection conflicts", () => {
     major.engine.state.cursor = Math.max(0, major.engine["turnOrder"]().indexOf(HUMAN));
     major.engine.state.pending = null;
     major.engine["promptConflict"]();
+    expect(offered(major.engine, `declare:${major.card.id}`)).toBe(false);
     const rejected = play(major.engine, HUMAN, `declare:${major.card.id}`);
     expect(rejected.ok).toBe(false);
-    expect(rejected.error?.message).toMatch(/agenda target/);
+    expect(offered(major.engine, `declare:${major.card.id}`)).toBe(false);
     const table = inspectionTable("owner:1395");
     const agenda = placeAgenda(table.engine, NARN, false, false);
     declareInspection(table);

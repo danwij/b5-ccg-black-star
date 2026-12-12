@@ -1037,6 +1037,10 @@
           "option": "none"
         },
         {
+          "op": "choose",
+          "option": "none"
+        },
+        {
           "op": "bind",
           "as": "tn17",
           "path": "state.turn"
@@ -1802,6 +1806,10 @@
           "option": "none"
         },
         {
+          "op": "choose",
+          "option": "none"
+        },
+        {
           "op": "bind",
           "as": "dr38",
           "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId"
@@ -1912,6 +1920,10 @@
           "option": "none"
         },
         {
+          "op": "choose",
+          "option": "none"
+        },
+        {
           "op": "bind",
           "as": "dr43",
           "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId"
@@ -1975,6 +1987,10 @@
         {
           "op": "choose",
           "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "choose",
           "option": "none"
         },
         {
@@ -2072,6 +2088,10 @@
         {
           "op": "choose",
           "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "choose",
           "option": "none"
         },
         {

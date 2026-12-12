@@ -2732,10 +2732,18 @@ impl Run<'_> {
                     (packet, _) => packet.or_else(|error| engine_failure(function, error))?,
                 }
             }
-            // `exportPublicHealing(engine, recipient, catalog)`: the packet, or undefined when refused.
+            // `exportPublicHealing(engine, recipient, catalog, issues?)`: the packet, or undefined when
+            // refused; a refusal's reason goes to the `{"$out": name}` list.
             ("public-action-sandbox.exportPublicHealing" | "public-action-sandbox.inspectPublicReconstruction",
-                [engine, recipient, catalog])
-                if engine.get("$engine") == Some(&Value::Bool(true)) && is_catalog(catalog) =>
+                [engine, recipient, catalog, out @ ..])
+                if engine.get("$engine") == Some(&Value::Bool(true)) && is_catalog(catalog)
+                    && match out {
+                        [] => true,
+                        [out] => function == "public-action-sandbox.exportPublicHealing"
+                            && out.as_object().is_some_and(|fields| fields.len() == 1)
+                            && out.get("$out").is_some_and(Value::is_string),
+                        _ => false,
+                    } =>
             {
                 let recipient = as_text(&self.argument(recipient)?);
                 let engine = self.engine()?;
@@ -2750,6 +2758,10 @@ impl Run<'_> {
                 let baseline = Engine::fresh_match_state(&engine.state.match_id, &manifest, &seats, 1.0)
                     .or_else(|error| engine_failure(function, error))?;
                 let exported = engine.export_public_healing(&recipient, &baseline).or_else(|error| engine_failure(function, error))?;
+                if let Some(name) = out.first().and_then(|out| out.get("$out")).and_then(Value::as_str) {
+                    let issues = exported.as_ref().err().map(|reason| json!(reason)).into_iter().collect();
+                    self.bind_value(name.to_owned(), Value::Array(issues));
+                }
                 let inspect = function == "public-action-sandbox.inspectPublicReconstruction";
                 match exported {
                     exported if inspect => json!({
@@ -3326,7 +3338,13 @@ impl Run<'_> {
             )
                 && index == 0
                 && !arg.get("$ref").and_then(Value::as_str).is_some_and(|path| {
-                    path.starts_with("state.conflicts[") && path.ends_with(']')
+                    (path.starts_with("state.conflicts[") && path.ends_with(']'))
+                        // A bound conflict whose ID the state still holds is that conflict.
+                        || (path.starts_with('$') && !path.contains(['.', '['])
+                            && self.value(path).ok().and_then(|value| value.get("id").cloned()).is_some_and(|id| {
+                                self.slot().is_ok_and(|slot| slot.state.get("conflicts").and_then(Value::as_array)
+                                    .is_some_and(|all| all.iter().any(|conflict| conflict.get("id") == Some(&id))))
+                            }))
                 })
             {
                 return unsupported(format!("{method}: conflict outside the current state"));
@@ -3392,11 +3410,18 @@ impl Run<'_> {
                 if !arg.as_object().is_some_and(|fields| fields.len() == 1) {
                     return unsupported("reverseBenefit: operation outside the current state");
                 }
+                // One selector, or a filter followed by a position such as `[-1]`.
+                let selector = |text: &str| text.starts_with('[') && text.ends_with(']');
                 if !matches!(
                     self.segments(path)?.as_slice(),
-                    [root, key, selector] if root == "state" && key == "operations"
-                        && selector.starts_with('[') && selector.ends_with(']')
-                ) && path != "state.operations[*kind=effectTextApplication][-1]" {
+                    [root, key, first] if root == "state" && key == "operations" && selector(first)
+                ) && !matches!(
+                    self.segments(path)?.as_slice(),
+                    [root, key, filter, index] if root == "state" && key == "operations"
+                        && filter.starts_with("[*") && selector(filter)
+                        && index.strip_prefix('[').and_then(|rest| rest.strip_suffix(']'))
+                            .is_some_and(|position| position.parse::<i64>().is_ok())
+                ) {
                     return unsupported("reverseBenefit: operation outside the current state");
                 }
             }

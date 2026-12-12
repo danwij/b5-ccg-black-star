@@ -554,6 +554,12 @@ impl Engine {
                 })
                 .map_or(0.0, |n| n.0);
         }
+        // "Apply 2 influence when you rotate" (Ipsha Battleglobe) is the card's own rotation cost.
+        if !self.host_text_blanked(card)? {
+            cost += self.behavior(card)?
+                .and_then(|behavior| behavior.fleet.as_ref().and_then(|fleet| fleet.rotate_influence_cost))
+                .map_or(0.0, |n| n.0);
+        }
         Ok(cost)
     }
 

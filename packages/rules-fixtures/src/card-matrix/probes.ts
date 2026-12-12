@@ -2074,12 +2074,13 @@ export function probeMechanism(plan: CardTestPlan): void {
       expect(fleet.controllerSeat).toBe(NARN);
       expect(engine.state.controlBidUsedTurn[fleet.id]).toBe(engine.state.turn);
     }
-    if (behavior.fleet.gainInfluenceWhenRotated) {
+    if (behavior.fleet.rotateInfluenceCost) {
       fleet.controllerSeat = HUMAN;
       fleet.rotated = false;
-      const before = factionOf(engine, HUMAN).influenceRating;
+      const before = { ...factionOf(engine, HUMAN) };
       engine["rotateCard"](fleet);
-      expect(factionOf(engine, HUMAN).influenceRating).toBe(before + behavior.fleet.gainInfluenceWhenRotated);
+      expect(factionOf(engine, HUMAN).influenceRating).toBe(before.influenceRating);
+      expect(factionOf(engine, HUMAN).appliedInfluence).toBe(before.appliedInfluence + behavior.fleet.rotateInfluenceCost);
     }
     expect(Boolean(behavior.fleet.sponsorAnyFaction || bid)).toBe(true);
     return;

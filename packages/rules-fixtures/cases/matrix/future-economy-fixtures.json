@@ -1813,6 +1813,15 @@
           "zone": "hand"
         },
         {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
           "op": "invoke",
           "method": "promptConflict",
           "args": []
