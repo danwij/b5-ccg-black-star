@@ -557,7 +557,7 @@ function checkCardFields(op: string, ...parts: unknown[]): void {
 
 /** Run one test. A failed expectation is reported and the run continues; a failed step stops it. */
 /** `stopAtFailure`: stop after the first top-level step with a failed expectation (gate 3 needs nothing after it). */
-export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine, discarded?: number) => void, stopAtFailure = false): RunResult {
+export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine, discarded?: number) => void, stopAtFailure = false, onStep?: (step: Step, engine: Engine, when: "before" | "after") => void): RunResult {
   const run = new Run();
   const expectations: Outcome[] = [];
   // Spies and watches still installed when the run ends (an error, or no `unspy`) are undone then, like `restoreMocks`.
@@ -565,6 +565,11 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
   const setEngine = (engine: Engine, name = "main", skip = 0, parent?: Engine, discarded = 0) => { run.engine = engine; run.engines.set(name, engine); onEngine?.(engine, skip, parent, discarded); };
   // One step; `scope` runs its nested steps through this too, inside the callback it passes.
   const exec = (step: Step, index: number): void => {
+      onStep?.(step, run.engine, "before");
+      execStep(step, index);
+      onStep?.(step, run.engine, "after");
+  };
+  const execStep = (step: Step, index: number): void => {
       const at = (key: string) => run.substitute(step[key] ?? null);
       // `each`: run the step once per element of that list (usually IDs), with the element bound as `item`.
       if (step.each !== undefined && (step.op === "expect" || step.throws !== undefined)) fail("`each` is for steps that change or read the board, not for expectations");

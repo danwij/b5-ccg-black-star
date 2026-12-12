@@ -69,6 +69,9 @@ Engine.prototype.installLab = function (this: Engine, ...args: Parameters<Engine
 /** The number the capture gives `engine` (numbering it now if it has none). */
 export function engineNumber(engine: Engine): number { return index(engine); }
 
+/** The last command captured so far (the bug-12 recorder reads the option a `choose` step submitted). */
+export function lastCapturedCommand(): CapturedCommand | undefined { return active?.commands.at(-1); }
+
 export function startCapture(): void { active = { engines: [], commands: [], meta: new Map() }; }
 
 /** The case harness registers each engine it creates, with the setup commands its base stands for. */
