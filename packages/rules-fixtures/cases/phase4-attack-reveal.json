@@ -3,6 +3,269 @@
  "source": "packages/rules-fixtures/src/phase4-attack-reveal.test.ts",
  "tests": [
   {
+   "name": "attack reveal contingencies > shows both seats the same attack cue through a response and its resolution",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:399",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "contingency.double-cross"
+      }
+     }
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.diplomat",
+     "seat": "seat-human",
+     "as": "dAtt"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dAtt}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dAtt}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dAtt}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dAtt}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dAtt}.neutralizedAtTurn",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dAtt}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.diplomat",
+     "seat": "seat-narn",
+     "as": "dTgt"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dTgt}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dTgt}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dTgt}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dTgt}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dTgt}.neutralizedAtTurn",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dTgt}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dAtt}.printedDelta.diplomacy",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${dTgt}.printedDelta.diplomacy",
+     "value": 6
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "attack-reveal-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${dAtt}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-narn",
+         "entryGeneration": 1,
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        },
+        {
+         "instanceId": "${dTgt}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "entryGeneration": 1,
+         "role": "support",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:399",
+     "zone": "hand",
+     "as": "dCon"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "place:${dCon}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "attach-contingency"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${dAtt}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${dAtt}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${dCon}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${dCon}.attachedTo",
+     "equals": "${dAtt}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${dAtt}:${dTgt}:${conflictId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "reveal:${dCon}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "attack-mark-choice"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.attacks",
+     "equals": {
+      "count": 1,
+      "active": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.attacks",
+     "equals": {
+      "count": 1,
+      "active": true
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.attacks",
+     "equals": {
+      "count": 1,
+      "active": false
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.attacks",
+     "equals": {
+      "count": 1,
+      "active": false
+     }
+    }
+   ]
+  },
+  {
    "name": "attack reveal contingencies > 'owner:657' completes its printed attack follow-up",
    "steps": [
     {

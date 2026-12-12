@@ -447,6 +447,38 @@ impl Engine {
         Ok(Some(Value::Object(card)))
     }
 
+    // ts: Engine.borderRaidTargets
+    /// The chooser's Border Raid effects for each authorized faction target.
+    fn border_raid_targets(&self, pending: &PendingChoice) -> EngineResult<Option<Value>> {
+        if js_string(pending.resume.get("flow")) != "faction-conflict-target" {
+            return Ok(None);
+        }
+        let partial = pending.resume.get("partial");
+        let field = |key: &str| partial.and_then(|partial| partial.get(key));
+        if super::zones::js_truthy(field("declarationBlankedAtReveal"))
+            || super::content::get_behavior(field("behaviorId").and_then(Value::as_str))?
+                .and_then(|behavior| behavior.conflict.as_ref().and_then(|rule| rule.racial_fleet_skirmish))
+                != Some(true)
+        {
+            return Ok(None);
+        }
+        let mut targets = Map::new();
+        for option in &pending.options {
+            let Some(seat) = super::helpers::active_factions(&self.state)
+                .find(|seat| option.id == format!("faction-target:{}", seat.seat_id))
+            else {
+                continue;
+            };
+            let target = self.border_raid_target(&pending.chooser_seat, &seat.seat_id)?;
+            targets.insert(option.id.clone(), json!({
+                "targetSeat": target.target_seat,
+                "defendingSeats": target.defending_seats,
+                "lossSeats": target.loss_seats,
+            }));
+        }
+        Ok(Some(Value::Object(targets)))
+    }
+
     /// ts: projectView's `decision`.
     fn project_decision(
         &self,
@@ -578,6 +610,9 @@ impl Engine {
         };
         if let Some(source_ref) = source_ref {
             d.insert("sourceRef".into(), json!(source_ref));
+        }
+        if chooser && flow == "faction-conflict-target" && let Some(targets) = self.border_raid_targets(pending)? {
+            d.insert("borderRaidTargets".into(), targets);
         }
         if flow == "character-conflict-target" {
             let source = text(resume.get("partial").and_then(|partial| partial.get("cardInstanceId")))
@@ -933,6 +968,11 @@ impl Engine {
         let mut view = Map::new();
         view.insert("recipient".into(), json!(recipient));
         copy(&mut view, "manifest", state);
+        if let Some(history) = self.state.attack_history.as_ref().filter(|history| !history.is_empty()) {
+            let active = self.state.attack_context.is_some()
+                || self.state.coordinated_attack.as_ref().is_some_and(|attack| !attack.contexts.is_empty());
+            view.insert("attacks".into(), json!({ "count": history.len(), "active": active }));
+        }
         if let Some(list) = you.and_then(|you| state.get("submittedDeckLists").and_then(|lists| lists.get(you))) {
             view.insert("ownDeckList".into(), list.clone());
         }

@@ -86,21 +86,21 @@ impl Engine {
             return Ok(Value::Object(briefing));
         }
         if conflict.multi_side {
-            let sides: Map<String, Value> = self
-                .live_multi_side_totals(conflict)?
-                .into_iter()
-                .map(|(seat, amount)| (seat, json!(amount)))
-                .collect();
-            briefing.insert("standing".to_owned(), json!({ "concealed": false, "sides": sides }));
+            let totals = self.live_multi_side_totals(conflict)?;
+            let contested = self.multi_side_contested(conflict, &totals)?;
+            let sides: Map<String, Value> = totals.into_iter().map(|(seat, amount)| (seat, json!(amount))).collect();
+            briefing.insert("standing".to_owned(), json!({ "concealed": false, "sides": sides, "contested": contested }));
             briefing.insert("participants".to_owned(), Value::Array(participants));
             return Ok(Value::Object(briefing));
         }
         let (support, opposition) = self.conflict_strength(conflict)?;
         let required_margin = self.public_required_margin(conflict)?;
+        let contested = self.conflict_is_contested(conflict, self.conflict_opposing_participants(conflict)?)?;
         briefing.insert(
             "standing".to_owned(),
             json!({
                 "concealed": false,
+                "contested": contested,
                 "support": support,
                 "opposition": opposition,
                 "requiredMargin": required_margin,

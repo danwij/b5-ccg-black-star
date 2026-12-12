@@ -1,0 +1,464 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/engine-kernel/src/engine.ts (master 45394657 Border Raid loss seats, 941bdbd0 conflict and attack views)",
+  "tests": [
+    {
+      "name": "Border Raid / R1 p29 joint military losses > another race's raid: every civic member of the target's race defends and loses influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "multiplayer/four-seat-war-2002"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-4].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-2].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-3].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-4].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-1].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "command",
+          "actor": "seat-1",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-1",
+          "definition": "owner:161",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:161.name",
+          "equals": "Border Raid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-1",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-1].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-1",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-1.pending.decision.borderRaidTargets[\"faction-target:seat-3\"]",
+          "equals": {
+            "targetSeat": "seat-3",
+            "defendingSeats": [
+              "seat-3",
+              "seat-4"
+            ],
+            "lossSeats": [
+              "seat-3",
+              "seat-4"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-1.pending.decision.borderRaidTargets[\"faction-target:seat-2\"]",
+          "equals": {
+            "targetSeat": "seat-2",
+            "defendingSeats": [
+              "seat-2"
+            ],
+            "lossSeats": [
+              "seat-2"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-3.pending.decision.borderRaidTargets",
+          "absent": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-1",
+          "option": "faction-target:seat-3"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "equals": "seat-3"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiatedTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "conflictCanLoseInfluence",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            [
+              "seat-4"
+            ]
+          ],
+          "as": "partner"
+        },
+        {
+          "op": "expect",
+          "path": "$partner",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conflictCanLoseInfluence",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            [
+              "seat-2"
+            ]
+          ],
+          "as": "bystander"
+        },
+        {
+          "op": "expect",
+          "path": "$bystander",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].contested",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-3].influenceRating",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-4].influenceRating",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-2].influenceRating",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Border Raid / R1 p29 joint military losses > in a civil war each side is its own political race: only the raided side loses influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "multiplayer/four-seat-war-2002"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-4].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.civilWarRaces",
+          "value": [
+            "Narn"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-2].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-3].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-4].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-1].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "command",
+          "actor": "seat-1",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-1",
+          "definition": "owner:161",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:161.name",
+          "equals": "Border Raid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-1",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-1].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-1",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-1.pending.decision.borderRaidTargets[\"faction-target:seat-4\"]",
+          "equals": {
+            "targetSeat": "seat-4",
+            "defendingSeats": [
+              "seat-4"
+            ],
+            "lossSeats": [
+              "seat-4"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-1.pending.decision.borderRaidTargets[\"faction-target:seat-3\"]",
+          "equals": {
+            "targetSeat": "seat-3",
+            "defendingSeats": [
+              "seat-3"
+            ],
+            "lossSeats": [
+              "seat-3"
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-1",
+          "option": "faction-target:seat-4"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "equals": "seat-4"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiatedTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "conflictCanLoseInfluence",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            [
+              "seat-3"
+            ]
+          ],
+          "as": "otherSide"
+        },
+        {
+          "op": "expect",
+          "path": "$otherSide",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-4].influenceRating",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-3].influenceRating",
+          "equals": 10
+        }
+      ]
+    }
+  ]
+}

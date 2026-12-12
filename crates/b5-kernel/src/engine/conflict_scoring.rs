@@ -68,6 +68,13 @@ fn conflict_op_influence_subject(op: &EffectOp) -> Option<ActorOrTarget> {
     }
 }
 
+
+/// ts: the value of Engine.borderRaidTarget.
+pub(super) struct BorderRaidTarget {
+    pub(super) target_seat: String,
+    pub(super) defending_seats: Vec<String>,
+    pub(super) loss_seats: Vec<String>,
+}
 impl Engine {
     // ts: Engine.universalPolicemanOpposition
     /// Current Military opposition from active Universal Policeman aftermaths.
@@ -144,12 +151,19 @@ impl Engine {
 
         if conflict.declaration_blanked_at_reveal != Some(true)
             && rule.is_some_and(|rule| {
-                (truthy(rule.racial_fleet_skirmish)
-                    || truthy(rule.limited_strike)
+                (truthy(rule.limited_strike)
                     || truthy(rule.gunboat_diplomacy)
                     || truthy(rule.knowledge_power_choice))
                     && target.is_some_and(contains)
             })
+        {
+            possible = true;
+        }
+
+        if conflict.declaration_blanked_at_reveal != Some(true)
+            && rule.is_some_and(|rule| truthy(rule.racial_fleet_skirmish))
+            && let Some(target) = target
+            && self.border_raid_target(actor, target)?.loss_seats.iter().any(|seat| contains(seat))
         {
             possible = true;
         }
@@ -1267,22 +1281,7 @@ impl Engine {
         };
         let won = support > 0.0 && support >= best && leader.as_ref() == Some(&initiator);
 
-        let adjustments = self.active_strength_adjustments(conflict)?;
-        let automatic = conflict.initiation_automatic_support.unwrap_or(0);
-        let mut contested_sides = 0;
-        for (seat, _) in &sides {
-            let mut active = false;
-            for entry in conflict.commitments.iter().filter(|entry| &entry.side_seat == seat) {
-                if self.commitment_contests(entry)? {
-                    active = true;
-                    break;
-                }
-            }
-            active = active
-                || adjustments.iter().any(|(effect, _)| effect.side_seat.as_ref() == Some(seat))
-                || (seat == &initiator && automatic != 0);
-            contested_sides += usize::from(active);
-        }
+        let contested = self.multi_side_contested(conflict, &sides)?;
         let extremes = extremes.map(|reward| {
             let high = sides.iter().map(|(_, amount)| *amount).fold(f64::NEG_INFINITY, f64::max);
             let low = sides.iter().map(|(_, amount)| *amount).fold(f64::INFINITY, f64::min);
@@ -1310,7 +1309,7 @@ impl Engine {
         conflict.support = support;
         conflict.opposition = opposition;
         conflict.won = Some(won);
-        conflict.contested = Some(contested_sides > 1);
+        conflict.contested = Some(contested);
         conflict.reward_threshold_met = Some(won);
 
         if micro_helper && let Some(recipient) = leader.as_ref() {
@@ -1660,6 +1659,29 @@ impl Engine {
             }))?);
         }
         Ok(marked)
+    }
+
+    // ts: Engine.multiSideContested
+    /// More than one side of a multi-side conflict has a contesting participant, a strength
+    /// adjustment, or (the initiator) automatic support.
+    pub(super) fn multi_side_contested(&self, conflict: &ConflictState, sides: &[(String, f64)]) -> EngineResult<bool> {
+        let adjustments = self.active_strength_adjustments(conflict)?;
+        let automatic = conflict.initiation_automatic_support.unwrap_or(0);
+        let mut contested_sides = 0;
+        for (seat, _) in sides {
+            let mut active = false;
+            for entry in conflict.commitments.iter().filter(|entry| &entry.side_seat == seat) {
+                if self.commitment_contests(entry)? {
+                    active = true;
+                    break;
+                }
+            }
+            active = active
+                || adjustments.iter().any(|(effect, _)| effect.side_seat.as_ref() == Some(seat))
+                || (seat == &conflict.initiator_seat && automatic != 0);
+            contested_sides += usize::from(active);
+        }
+        Ok(contested_sides > 1)
     }
 
     // ts: Engine.conflictIsContested
@@ -2274,6 +2296,21 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.borderRaidTarget
+    /// Who a Border Raid against `target` defends and who loses influence when it is not
+    /// contested: the target's political race's civic members (R1 p29 joint military losses), or
+    /// the target alone when the raider shares its race (R2 p14).
+    pub(super) fn border_raid_target(&self, actor: &str, target: &str) -> EngineResult<BorderRaidTarget> {
+        let target_faction = faction(&self.state, target)?;
+        let members = self.civic_members(&self.political_race(target_faction));
+        let same_race = faction(&self.state, actor)?.race == target_faction.race;
+        Ok(BorderRaidTarget {
+            target_seat: target_faction.seat_id.clone(),
+            loss_seats: if same_race { vec![target_faction.seat_id.clone()] } else { members.clone() },
+            defending_seats: members,
+        })
+    }
+
     fn resolve_fleet_skirmish_outcome(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         if truthy(conflict.declaration_blanked_at_reveal)
@@ -2287,6 +2324,7 @@ impl Engine {
         let source = conflict.card_instance_id.clone()
             .ok_or(EngineError::Invariant("A fleet skirmish has no conflict card."))?;
         let actor = conflict.initiator_seat.clone();
+        let loss_seats = self.border_raid_target(&actor, &target)?.loss_seats;
         let uncontested = !truthy(conflict.contested);
         let reward = conflict.won == Some(true)
             && conflict.support.saturating_sub(conflict.opposition) >= 5;
@@ -2299,8 +2337,10 @@ impl Engine {
         };
         self.with_conflict_benefit(id, |engine| {
             if uncontested {
-                let loss = literal(json!({"op":"loseInfluence","amount":1}))?;
-                engine.apply_ops(&actor, &source, &[loss], &[format!("seat:{target}")])?;
+                for seat in &loss_seats {
+                    let loss = literal(json!({"op":"loseInfluence","amount":1}))?;
+                    engine.apply_ops(&actor, &source, &[loss], &[format!("seat:{seat}")])?;
+                }
             }
             if reward {
                 let gain = literal(json!({"op":"gainInfluence","amount":1}))?;
