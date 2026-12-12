@@ -1330,16 +1330,16 @@ impl Engine {
                 "ruleEffectId": grant_id, "conflictId": id,
             }))?;
         }
-        if let Some(leader) = leader.clone() {
-            if let Some(reward) = leading_reward {
-                if leading_inspection {
-                    self.conflict_mut(id)?.leading_inspection_seat = Some(leader.clone());
-                }
-                self.gain_under_policies(&leader, reward.0, Some(id), None)?;
-                let name = self.name(&leader);
-                self.log("public", &format!("{name} gains {} influence (leading side).", reward.0), None)?;
-                self.conflict_mut(id)?.reward_threshold_met = Some(false);
+        if let Some(leader) = leader.clone()
+            && let Some(reward) = leading_reward
+        {
+            if leading_inspection {
+                self.conflict_mut(id)?.leading_inspection_seat = Some(leader.clone());
             }
+            self.gain_under_policies(&leader, reward.0, Some(id), None)?;
+            let name = self.name(&leader);
+            self.log("public", &format!("{name} gains {} influence (leading side).", reward.0), None)?;
+            self.conflict_mut(id)?.reward_threshold_met = Some(false);
         }
         // R2:p105:e5: with no single leader, everyone loses the influence.
         if let Some(penalty) = non_leader_penalty {

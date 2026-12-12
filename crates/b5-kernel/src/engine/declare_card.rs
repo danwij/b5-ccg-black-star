@@ -1372,10 +1372,9 @@ impl Engine {
             .require_controlled_trait
             .as_deref()
             .filter(|t| !t.is_empty())
+            && !self.controls_bold_trait(actor, wanted)?
         {
-            if !self.controls_bold_trait(actor, wanted)? {
-                return rejected(format!("Requires a controlled {wanted}."));
-            }
+            return rejected(format!("Requires a controlled {wanted}."));
         }
         if let Some(name) = spec
             .require_named_card_in_play

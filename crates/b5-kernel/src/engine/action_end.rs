@@ -113,7 +113,7 @@ impl Engine {
             return Ok(None);
         }
         let turn = self.state.turn;
-        let Some(entry) = self.state.mercenary_service_uses.iter().flatten().filter(|entry| entry.turn == turn).last() else {
+        let Some(entry) = self.state.mercenary_service_uses.iter().flatten().rfind(|entry| entry.turn == turn) else {
             return Ok(None);
         };
         let Some(source) = self.state.instances.get(&entry.id) else { return Ok(None) };

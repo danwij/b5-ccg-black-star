@@ -675,7 +675,7 @@ impl Engine {
         let responsible = next.monitored_responsible_actor(actor, None);
         let origin = next.effect_origin();
         for (a, b) in next.race_war_pairs(from, to)? {
-            next.declare_war_as(&a, &b, source, responsible.clone(), origin.clone())?;
+            next.declare_war_as(&a, &b, source, responsible.clone(), origin)?;
         }
         next.declare_war_as(from, to, source, responsible, origin)?;
         let seats: Vec<_> = active_factions(&next.state).map(|seat| {

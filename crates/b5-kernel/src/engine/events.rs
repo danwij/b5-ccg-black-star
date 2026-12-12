@@ -2438,14 +2438,11 @@ impl Engine {
             let loss: f64 = event
                 .ops
                 .iter()
-                .filter_map(|op| match op {
-                    crate::model::EffectOp::Object129(lose)
-                        if lose.who == Some(crate::model::ActorOrTarget::Actor)
-                            || (lose.who.is_none() && event.target == EventBehaviorTarget::NoneValue) =>
-                    {
-                        Some(lose.amount.0)
-                    }
-                    _ => None,
+                .filter_map(|op| {
+                    let crate::model::EffectOp::Object129(lose) = op else { return None };
+                    (lose.who == Some(crate::model::ActorOrTarget::Actor)
+                        || (lose.who.is_none() && event.target == EventBehaviorTarget::NoneValue))
+                        .then_some(lose.amount.0)
                 })
                 .sum();
             if loss > 0.0 && (faction(&self.state, actor)?.influence_rating as f64) - loss < 3.0 {
