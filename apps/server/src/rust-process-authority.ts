@@ -63,7 +63,7 @@ class EngineProcess {
   private buffered = 0;
   private catalog?: { generation: number; ready: Promise<unknown> };
 
-  constructor(private readonly path: string, private readonly catalogKey: string, private readonly catalogJson: () => string) {}
+  constructor(private readonly path: string, private readonly catalogKey: string, private readonly catalogJson: string) {}
 
   private start(): Child {
     const child = spawn(this.path, [], { stdio: ["pipe", "pipe", "inherit"], windowsHide: true });
@@ -124,7 +124,7 @@ class EngineProcess {
   ready(): Promise<unknown> {
     if (!this.child) this.start();
     if (this.catalog?.generation !== this.generation) {
-      const ready = this.send({ op: "catalog", key: this.catalogKey }, `"catalog":${this.catalogJson()}`).then(reply => {
+      const ready = this.send({ op: "catalog", key: this.catalogKey }, `"catalog":${this.catalogJson}`).then(reply => {
         if (!reply.ok) throw new Error(reply.error);
       });
       this.catalog = { generation: this.generation, ready };
@@ -172,12 +172,9 @@ export type ProcessAuthority = MatchAuthority & { stop(): void };
 
 export function loadRustProcessAuthority(path: string): ProcessAuthority {
   if (!isAbsolute(path)) throw new Error("B5_RUST_ENGINE_SERVICE must be an absolute path to the engine-service binary.");
-  const serialize = () => JSON.stringify(Object.fromEntries(catalogMap()));
-  const entries = serialize();
+  const entries = JSON.stringify(Object.fromEntries(catalogMap()));
   const catalog = createHash("sha256").update(entries).digest("hex");
-  // Memory toggle B5_CATALOG_SINGLE_COPY=1: the catalogue JSON (about 3 MB) is not kept; a child
-  // (re)start serializes the same catalogue again. By default the text is kept for restarts.
-  const service = new EngineProcess(path, catalog, process.env.B5_CATALOG_SINGLE_COPY === "1" ? serialize : () => entries);
+  const service = new EngineProcess(path, catalog, entries);
 
   const residents = new WeakMap<Engine, Resident>();
   const resident = (engine: Engine): Resident => {

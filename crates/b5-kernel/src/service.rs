@@ -109,8 +109,6 @@ fn write_frame(out: &Mutex<BufWriter<io::Stdout>>, answer: &Value) -> io::Result
 
 /// Serves requests from stdin until it closes. The `engine-service` binaries call only this.
 pub fn run() -> io::Result<()> {
-    // Memory toggle, read once: `B5_PLANNER_KNOWN=digest` keeps a digest per searched state.
-    crate::engine::planner::keep_known_digests(std::env::var("B5_PLANNER_KNOWN").is_ok_and(|mode| mode == "digest"));
     let workers = std::env::var("B5_ENGINE_WORKERS")
         .ok()
         .and_then(|value| value.parse::<usize>().ok())

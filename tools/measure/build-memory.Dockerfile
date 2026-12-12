@@ -10,7 +10,6 @@ COPY tools/measure/build-step.sh /build-step.sh
 ARG CODEGEN_UNITS=""
 ARG STRIP=""
 RUN sh /build-step.sh engine-service
-RUN sh /build-step.sh engine-service-mimalloc
 RUN sh /build-step.sh selfplay
 
 FROM scratch AS report

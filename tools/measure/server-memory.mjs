@@ -1,15 +1,15 @@
-// Memory-toggle matrix (docs/memory-toggles.md). Runs on the host with Docker; plays computer-only
+// Server memory under load (docs/server-memory.md). Runs on the host with Docker; plays computer-only
 // games through the real server in the image (POST /measure/game, enabled by B5_MEASURE_GAMES) and
-// records, per toggle set and workload, in a fresh container each time:
+// records, per workload, in a fresh container each time:
 //   - the container's cgroup memory.peak, and the VmHWM of the server and engine-service processes;
 //   - wall time for the workload;
 //   - a digest of every game's final state (identical decisions <=> identical digests);
 //   - Node CPU profiles (--cpu-prof), the server log, the configuration and the image id.
 // The Rust child is not CPU-profiled (no sampler in the image); results.json says so.
-// Configurations run one at a time: all off, each toggle alone, then all on.
+// Workloads run one at a time. Two runs decided alike when their games' digests match.
 //
-// usage: node tools/measure/memory-toggles.mjs --image b5-server:toggles --out .b5-experiments/memory-toggles-<date>
-//          [--only all-off,planner-digest] [--workloads two-1,ten-271-256] [--dry-run]
+// usage: node tools/measure/server-memory.mjs --image b5-server --out .b5-experiments/server-memory-<date>
+//          [--workloads two-1,ten-271-256] [--dry-run]
 // Takes .b5-experiments/rust-port-lanes/perf/timing.lock while it runs.
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -21,8 +21,8 @@ const argv = process.argv.slice(2);
 const option = (name, fallback) => { const at = argv.indexOf(`--${name}`); return at >= 0 ? argv[at + 1] : fallback; };
 // The main checkout (experiments and setups live there, also when this runs from a worktree).
 const main = resolve(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: import.meta.dirname, encoding: "utf8" }).trim(), "..");
-const image = option("image", "b5-server:toggles");
-const out = resolve(option("out", join(main, ".b5-experiments", `memory-toggles-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}`)));
+const image = option("image", "b5-server");
+const out = resolve(option("out", join(main, ".b5-experiments", `server-memory-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}`)));
 const dryRun = argv.includes("--dry-run");
 const lock = join(main, ".b5-experiments/rust-port-lanes/perf/timing.lock");
 
@@ -31,23 +31,17 @@ const twoSeat = join(main, ".claude/worktrees/stage-f-resident-17770e/.b5-experi
 const tenSeat = join(main, ".b5-experiments/rust-selfplay-ten-20261210/setups");
 const parity = ["centauri-home-intrigue__human-diplomacy__11", "centauri-shadows__non-aligned-coalition__12", "narn-war__non-aligned-coalition__12"];
 const more = ["human-diplomacy__minbari-fleets__11", "minbari-fleets__narn-war__12", "psi-corps-control__drakh-pawns__11", "narn-home-peace__centauri-shadows__12", "non-aligned-coalition__human-home-politics__11"];
-// The ten-seat game stops after the same 256 computer decisions in every configuration.
+// The ten-seat game stops after the same 256 computer decisions in every run.
 const workloads = {
   "two-1": parity.slice(0, 1).map(game => join(twoSeat, `${game}.json`)),
   "two-8": [...parity, ...more].map(game => join(twoSeat, `${game}.json`)),
   "ten-271-256": [join(tenSeat, "ten-seat__271.json")],
 };
 const decisionsFor = workload => workload.endsWith("-256") ? "256" : "1024";
-const toggles = {
-  "server-compiled": { B5_SERVER_RUN: "compiled" },
-  "mimalloc": { B5_ENGINE_ALLOCATOR: "mimalloc" },
-  "catalog-single": { B5_CATALOG_SINGLE_COPY: "1" },
-  "health-curl": { B5_HEALTHCHECK: "curl" },
-  "planner-digest": { B5_PLANNER_KNOWN: "digest" },
-};
-const configs = { "all-off": {}, ...toggles, "all-on": Object.assign({}, ...Object.values(toggles)) };
+// One configuration: the image as built. The env here is added to every container.
+const configs = { image: {} };
 const pick = (all, list) => list ? Object.fromEntries(list.split(",").map(name => { if (!all[name]) throw new Error(`unknown: ${name}`); return [name, all[name]]; })) : all;
-const runConfigs = pick(configs, option("only"));
+const runConfigs = configs;
 const runWorkloads = pick(workloads, option("workloads"));
 for (const files of Object.values(runWorkloads)) for (const file of files) if (!existsSync(file)) throw new Error(`missing setup ${file}`);
 
@@ -59,7 +53,7 @@ if (dryRun) {
 if (existsSync(out) && readdirSync(out).length) throw new Error(`${out} is not empty: use a fresh results directory.`);
 mkdirSync(out, { recursive: true });
 mkdirSync(lock);
-writeFileSync(join(lock, "owner.txt"), `memory-toggles ${out}\n`);
+writeFileSync(join(lock, "owner.txt"), `server-memory ${out}\n`);
 process.on("exit", () => rmSync(lock, { recursive: true, force: true }));
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(130));
 
@@ -128,15 +122,13 @@ for (const [config, env] of Object.entries(runConfigs)) {
   }
 }
 
-// Same decisions: every game's final-state digest must match the all-off run of the same workload.
+// Each game's final-state digest (first 12 hex digits): equal digests mean the same decisions.
 const rows = readFileSync(results, "utf8").trim().split("\n").map(line => JSON.parse(line));
 const summary = rows.map(row => {
-  const base = rows.find(other => other.config === "all-off" && other.workload === row.workload);
-  const same = base && row.games.length === base.games.length && row.games.every((game, at) => game.digest && game.digest === base.games[at].digest);
   return { run: row.run, wallMs: Math.round(row.wallMs ?? 0), cgroupPeakMB: row.peak?.cgroupPeakBytes ? +(row.peak.cgroupPeakBytes / 1048576).toFixed(1) : null,
     engineHwmMB: +((row.peak?.processHwmKb ?? []).filter(p => p.comm.startsWith("engine-service")).reduce((sum, p) => sum + p.kb, 0) / 1024).toFixed(1),
     nodeHwmMB: +((row.peak?.processHwmKb ?? []).filter(p => p.comm === "node" || p.comm === "MainThread").reduce((sum, p) => sum + p.kb, 0) / 1024).toFixed(1),
-    sameDecisionsAsAllOff: base ? Boolean(same) : "no all-off run", errors: [row.error, ...row.games.map(game => game.error)].filter(Boolean) };
+    digests: row.games.map(game => (game.digest ?? "none").slice(0, 12)).join(" "), errors: [row.error, ...row.games.map(game => game.error)].filter(Boolean) };
 });
 writeFileSync(join(out, "summary.json"), JSON.stringify(summary, null, 2));
 console.table(summary);

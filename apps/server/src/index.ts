@@ -44,11 +44,6 @@ const accounts = new AuthStore(authDbPath);
 const authApi = new AuthApi(accounts);
 const deckLibrary = new SqliteDeckLibrary(process.env.DECK_DB_PATH ?? join(root, ".b5-decks", "decks.sqlite"));
 const deckPrintings = new Set(ownerCards.map(card => card.printingId));
-// Memory toggle B5_CATALOG_SINGLE_COPY=1: the catalogue responses are serialized once and the card
-// objects behind them are released. The bytes sent are the same JSON.stringify of the same objects.
-const catalogBodies = process.env.B5_CATALOG_SINGLE_COPY === "1"
-  ? { player: JSON.stringify(ownerCards), admin: JSON.stringify(adminOwnerCards) } : undefined;
-if (catalogBodies) { ownerCards.length = 0; adminOwnerCards.length = 0; ownerCatalog.cards.length = 0; }
 const initialCode = accounts.bootstrap(process.env.AUTH_INITIAL_SIGNUP_CODE);
 if (initialCode) {
   mkdirSync(dirname(authDbPath), { recursive: true });
@@ -225,8 +220,7 @@ const server = createServer((request, response) => {
   }
   if (request.url === "/catalog") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-    response.end(catalogBodies ? (account!.role === "admin" ? catalogBodies.admin : catalogBodies.player)
-      : JSON.stringify(account!.role === "admin" ? adminOwnerCards : ownerCards));
+    response.end(JSON.stringify(account!.role === "admin" ? adminOwnerCards : ownerCards));
     return;
   }
   if (request.url === "/catalog/ranges") {

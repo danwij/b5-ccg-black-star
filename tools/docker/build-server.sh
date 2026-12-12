@@ -1,5 +1,5 @@
 #!/bin/sh
-# B5_SERVER_RUN=compiled: one ES module of the server, bundled by the esbuild that tsx installs.
+# One ES module of the server (the image runs it), bundled by the esbuild that tsx installs.
 # Three folders deep, as tools/import/src is, so paths found from the module's own location
 # (game-recording's source root) resolve to /app; read-owner-db.mjs is read next to it.
 set -eu

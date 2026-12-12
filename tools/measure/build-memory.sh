@@ -1,10 +1,10 @@
 #!/bin/bash
-# Rust build cost per release setting, one setting at a time (docs/memory-toggles.md). For each:
-# a no-cache Docker build of engine-service, its mimalloc twin and selfplay (build-step.sh records
+# Rust build cost per release setting, one setting at a time (docs/server-memory.md). For each:
+# a no-cache Docker build of engine-service and selfplay (build-step.sh records
 # wall time, peak memory and binary size per binary), then the engine's speed with that setting:
 # selfplay plays the 3 parity games and the two 10-seat games in a container, and every game's
 # decisions must match the default setting's. Results go to <out>/build-<setting>/.
-# usage: bash tools/measure/build-memory.sh <out dir, e.g. .b5-experiments/memory-toggles-<date>> [setting ...]
+# usage: bash tools/measure/build-memory.sh <out dir, e.g. .b5-experiments/build-memory-<date>> [setting ...]
 #   settings: default cgu64 cgu256 strip (default: all four)
 # Takes .b5-experiments/rust-port-lanes/perf/timing.lock. Docker runs in its VM: the host core
 # masks (0xF0000 / 0xFFFF) cannot be applied there, so other work should not run meanwhile.
