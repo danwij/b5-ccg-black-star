@@ -756,6 +756,7 @@
      "op": "push",
      "path": "state.racePsiConflictWards",
      "value": {
+      "id": "bug12-ward",
       "actor": "seat-human",
       "target": "seat-narn",
       "turn": "${turn}"
@@ -935,6 +936,7 @@
      "op": "push",
      "path": "state.racePsiConflictWards",
      "value": {
+      "id": "bug12-ward",
       "actor": "seat-human",
       "target": "seat-narn",
       "turn": "${turn}"

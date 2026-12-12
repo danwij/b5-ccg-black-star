@@ -1272,6 +1272,8 @@ export interface MatchState {
   repeatConflictSeat?:string;
   /** Bug 12: the conflict whose target is being named in step 2 (R1 p. 12); present only during that step. */
   initiatingConflictId?:string;
+  /** Bug 12 / D09: the declaring seat's influence and ready cards before its current declaration; cleared when the declaration is recorded. */
+  declarationBaseline?:{actor:string;turn:number;applied:number;temporary:number;ready:string[]};
   conflictOrderEffects?:import("./conflict-order").ConflictOrderEffect[];
   zathrasReplacementReturns?:Array<{actor:string;targetId:string;generation:number;owner:string;familyDiscard?:boolean}>;
   entryMarkPurges?:Array<{actor:string;sourceId:string;generation:number;mark:MarkName}>;

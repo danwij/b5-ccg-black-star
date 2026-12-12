@@ -121,6 +121,7 @@ mod faction_event;
 mod father_search;
 mod control_previews;
 mod immediate_declarations;
+mod initiation_targets;
 mod extra_conflict;
 mod neutralization;
 mod not_alone;

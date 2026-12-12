@@ -790,6 +790,41 @@ New cases fail on the current engine at their first check after the declaration,
   - Opportunism has no target.
   - The engine does not offer Knowledge is Power as a Secret Strike source: play is refused when it is the only source.
 
+### Engine work (step 5 of the order below)
+
+#### TypeScript (commit 60358b04 and its follow-up)
+
+- **Design:**
+  - Declaration creates the conflict without a target and records `targetPending` (the kind of target step) and `declarationPaid` (what D09 refunds).
+  - After every card is revealed, `initiateNextConflict` walks the declaration order and opens each pending target step.
+  - The resumed choice binds onto the declared conflict (`nameInitiatingConflictTarget`), not a new one.
+  - With no legal target, the conflict is discarded uninitiated and its declaration costs are returned (Q1, D09).
+  - Deferral applies only in the Conflict Round's declare step (`deferNow`). Action Round initiations, immediate declarations and replacement planning keep naming the target at once.
+- **Follow-up fixes (before the Rust mirror):**
+  - A deferred war recorded an `initiationInfluenceCost` of 0. It now records the cost paid when its target is named.
+  - The declaration baseline used for the D09 refund moved from an engine field into `MatchState.declarationBaseline`, so rollback and saved games keep it. It is cleared when the declaration is recorded, at each declare prompt and at reveal.
+- **Case corrections** (each one fixes the case, not the expectation):
+  - `bug12-sources.json` Raid Shipping: `targetRace` "equals null" became `absent: null-or-missing`, because the field is omitted rather than null.
+  - `bug12-sources.json` Unexpected Activity: added Hole In Your Mind's ability designation after the target. It follows the target, as in `phase4-target-conversion-five.json`.
+  - `bug12-initiation.json`: five view checks read `conflicts[*targetFactionSeat=…]`, a field projected conflicts lack, so they passed vacuously. They now read `briefing.targetLabel`.
+- **Recorder normalizer** (`tools/cases/bug12-record.test.ts`, D2 only):
+  - drops `currentArgs`, `receipts`, and the command actor of "X reveals a Y conflict." events;
+  - renames embedded id tokens with the same rename map;
+  - sorts object keys.
+  These differences came from command order, not from the rules.
+- **Results:** 30 of 31 bug-12 case tests pass. The migration check (new mode, D1/D2/D4) reports 0 problems.
+- **Open question:** D09's Full Mobilization case expects only the declaration fee back. The engine charges the fee again at reveal, and that second charge is not refunded. The question is whether the reveal fee also comes back (see the TS phase report).
+
+#### Rust
+
+- Mirrors the TypeScript helpers in `crates/b5-kernel/src/engine/initiation_targets.rs`; hooks are in `conflict_initiation.rs`, `declarations.rs`, `declaration_sources.rs`, `declare_card.rs` and `projection.rs`.
+
+#### Planners (section 2)
+
+- The TS sandbox already settled other seats' declarations by declining them, before and after this change, so plan values keep the same pairing.
+- The only difference is that the target step now comes after those declines. When the real board differs at that step, the agent drops the plan and its fallback ranks the target. That is the same heuristic ranking the sandbox uses.
+- The old flow already replanned at the first action after other seats declared, so the number of replans does not change.
+
 ### Order
 
 1. After the merge: cut the branch from master, then move the tools over.

@@ -1467,6 +1467,10 @@
           }
         },
         "repeatConflictSeat": "scalar",
+        "initiatingConflictId": "scalar",
+        "declarationBaseline": {
+          "ref": "Record807"
+        },
         "conflictOrderEffects": {
           "array": {
             "ref": "Record83"
@@ -4704,6 +4708,10 @@
         "recurringIndependent": "scalar",
         "recurringRewardDone": "scalar",
         "agendaRoundSeparateReveal": "scalar",
+        "targetPending": "scalar",
+        "declarationPaid": {
+          "ref": "Record808"
+        },
         "agendaRoundInitiationDone": "scalar",
         "politicsDouble": {
           "array": {
@@ -11071,6 +11079,26 @@
       "fields": {
         "op": "scalar"
       }
+    },
+    "Record807": {
+      "fields": {
+        "actor": "scalar",
+        "turn": "scalar",
+        "applied": "scalar",
+        "temporary": "scalar",
+        "ready": {
+          "array": "scalar"
+        }
+      }
+    },
+    "Record808": {
+      "fields": {
+        "influence": "scalar",
+        "temporary": "scalar",
+        "rotated": {
+          "array": "scalar"
+        }
+      }
     }
   },
   "classification": {
@@ -11216,6 +11244,8 @@
       "declarationSourceUses": "public",
       "pendingDeclarationSource": "boundary",
       "repeatConflictSeat": "public",
+      "initiatingConflictId": "public",
+      "declarationBaseline": "public",
       "conflictOrderEffects": "public",
       "zathrasReplacementReturns": "public",
       "entryMarkPurges": "public",
@@ -11712,6 +11742,8 @@
       "recurringIndependent": "public",
       "recurringRewardDone": "public",
       "agendaRoundSeparateReveal": "public",
+      "targetPending": "public",
+      "declarationPaid": "public",
       "agendaRoundInitiationDone": "public",
       "politicsDouble": "public",
       "politicsSubtleChosen": "public",

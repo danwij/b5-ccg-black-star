@@ -905,6 +905,11 @@ impl Engine {
         if any && let Some(fields) = view.as_object_mut() {
             fields.insert("monitoredDeals".into(), monitored);
         }
+        if let Some(round) = self.conflict_round_view((recipient != "spectator").then_some(recipient))?
+            && let Some(fields) = view.as_object_mut()
+        {
+            fields.insert("conflictRound".into(), round);
+        }
         Ok(view)
     }
 

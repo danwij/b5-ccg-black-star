@@ -361,6 +361,28 @@ impl Engine {
             self.begin_card_action(id, "agenda-victory-declare")?;
             self.faction_mut(actor)?.conflict_declared = true;
             self.agenda_victory_create(actor, id, "military", "conflict.onslaught", None)?;
+        } else if self.defer_now() {
+            // Bug 12: declared now, its loyal target named at initiation.
+            let behavior_id = format!("conflict.people-first-{kind}");
+            let mut any = false;
+            for target in self.agenda_victory_people_targets(actor)? {
+                let seat = Some(target.controller_seat.as_str());
+                if self.isa_declaration_allowed(actor, kind, &behavior_id, seat, Some(&target.id))? {
+                    any = true;
+                    break;
+                }
+            }
+            if !any {
+                return rejected("There is no loyal target.");
+            }
+            self.pay_standstill_initiate_cost(actor)?;
+            self.stamp_turn(id, "people-declared")?;
+            let conflict = self.agenda_victory_create(actor, id, kind, &behavior_id, None)?;
+            let record = self.conflict_mut(&conflict)?;
+            record.status = ConflictStateStatus::Declared;
+            record.initiated_turn = None;
+            record.target_pending = Some("people-first".to_owned());
+            self.record_declaration_paid(actor, &conflict)?;
         } else {
             let behavior_id = format!("conflict.people-first-{kind}");
             let mut candidates = Vec::new();
@@ -412,6 +434,17 @@ impl Engine {
             let conflict = self.conflict_mut(&id)?;
             conflict.target_card_id = Some(target.to_owned());
             conflict.target_card_generation = Some(generation);
+        }
+        if self.defer_now() && (behavior_id == "conflict.onslaught" || target.is_none()) {
+            if behavior_id != "conflict.onslaught" {
+                return Ok(id);
+            }
+            let conflict = self.conflict_mut(&id)?;
+            conflict.status = ConflictStateStatus::Declared;
+            conflict.initiated_turn = None;
+            conflict.target_pending = Some("agenda-victory".to_owned());
+            self.record_declaration_paid(actor, &id)?;
+            return Ok(id);
         }
         self.apply_initiation_support(&id)?;
         Ok(id)
@@ -484,7 +517,11 @@ impl Engine {
             "additionalDeclaration": true, "agendaRoundSeparateReveal": true,
         }))?;
         let conflict = self.add_conflict(&partial)?;
-        self.conflict_mut(&conflict)?.target_faction_seat = Some(plague.target.clone());
+        if self.defer_now() {
+            self.conflict_mut(&conflict)?.target_pending = Some("plague".to_owned());
+        } else {
+            self.conflict_mut(&conflict)?.target_faction_seat = Some(plague.target.clone());
+        }
         let card = self.instance_mut(id)?;
         plague.generation = card.entry_generation;
         plague.used_conflict_id = Some(conflict);

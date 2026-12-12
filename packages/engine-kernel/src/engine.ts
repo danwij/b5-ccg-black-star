@@ -5263,7 +5263,7 @@ export class Engine {
     for(const source of controlled(this.state,seatId))if(this.canDeclarePrintedConflict(seatId,source))options.push({id:`declare-printed:${source.id}:${source.entryGeneration}`,label:`Rotate ${this.def(source).name} to initiate its additional conflict`});
     options.push(...this.inspectionConflictOptions(seatId));
     if ((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open) && this.warConflictEnemySeats(seatId).length>0 && this.warTargetsAffordable(seatId) && !this.activeTurnRules("no-conflicts").length) options.push({ id: "declare-war", label: `Declare a Military war conflict${Math.min(...this.warTargetCosts(seatId))>0?` (at least ${Math.min(...this.warTargetCosts(seatId))} influence)`:""}` });
-    delete this.declarationBaseline;
+    delete this.state.declarationBaseline;
     this.prompt(this.choice({
       chooserSeat: seatId,
       kind: "declare",
@@ -5517,12 +5517,11 @@ export class Engine {
   private cardConflictHasTargetStep(c:NonNullable<Behavior["conflict"]>):boolean{
     return c.multilateralOutcome==="fight"||c.conflictControl==="heart"||c.conditionConflict==="force-back"||!!c.pairTarget||c.lateConflictKind==="mercy"||c.lateConflictKind==="raid"||!!c.timeJump||!!c.targetFleet||c.conference==="bluff"||!!c.targetLocation||!!c.targetCharacter||c.continuityPolicy==="defuse"||!!c.targetConflictIncome||!!c.chooseParticipationAbilities||!!c.targetAgenda||!!c.targetDiscardCharacter||!!c.targetAnyInPlay||!!c.targetFaction||["agitation","euphrates","genocide"].includes(c.civicOutcome??"")||!!c.targetAnyRace||!!c.war||c.conflictType==="military"&&!c.targetlessMilitary;
   }
-  /** What a seat has paid since its current declaration began (bug 12 / D09: refunded if the conflict is later discarded unnamed). */
-  private declarationBaseline?:{actor:string;turn:number;applied:number;temporary:number;ready:string[]};
+  /** What a seat has paid since its current declaration began (bug 12 / D09: refunded if the conflict is later discarded unnamed). In the state, so rollback and saved games keep it right. */
   private noteDeclarationBaseline(actor:string):void{
-    const b=this.declarationBaseline;if(b&&b.actor===actor&&b.turn===this.state.turn)return;
+    const b=this.state.declarationBaseline;if(b&&b.actor===actor&&b.turn===this.state.turn)return;
     const seat=faction(this.state,actor);
-    this.declarationBaseline={actor,turn:this.state.turn,applied:seat.appliedInfluence,temporary:seat.temporaryInfluence,ready:controlled(this.state,actor).filter(c=>!c.rotated).map(c=>c.id)};
+    this.state.declarationBaseline={actor,turn:this.state.turn,applied:seat.appliedInfluence,temporary:seat.temporaryInfluence,ready:controlled(this.state,actor).filter(c=>!c.rotated).map(c=>c.id)};
   }
   /** True while a Conflict Round declaration is being made (bug 12: targets wait for initiation). */
   private deferNow():boolean{return this.state.phase==="conflict"&&!this.state.immediateDeclaration&&this.state.initiatingConflictId===undefined&&!this.planningReadyBoundary;}
@@ -5542,13 +5541,13 @@ export class Engine {
     return true;
   }
   private recordDeclarationPaid(actor:string,conflict:ConflictState):void{
-    const b=this.declarationBaseline,seat=faction(this.state,actor);
+    const b=this.state.declarationBaseline,seat=faction(this.state,actor);
     if(b&&b.actor===actor&&b.turn===this.state.turn){
       const rotated=b.ready.filter(id=>this.state.instances[id]?.rotated);
       const influence=seat.appliedInfluence-b.applied,temporary=b.temporary-seat.temporaryInfluence;
       if(influence||temporary||rotated.length)conflict.declarationPaid={influence,temporary,rotated};
     }
-    delete this.declarationBaseline;
+    delete this.state.declarationBaseline;
   }
   /** Step 2: initiate the revealed conflicts one at a time in declaration order, naming each pending target. */
   private initiateNextConflict():void{
@@ -6679,6 +6678,7 @@ export class Engine {
   }
 
   private revealConflicts(): void {
+    delete this.state.declarationBaseline;
     const declared = this.state.conflicts.filter((conflict) => conflict.status === "declared").sort((a, b) => a.declarationOrder - b.declarationOrder);
     // R1 p12: reveal every declared card before any initiation effects run.
     for(const conflict of declared){if(conflict.cardInstanceId){const card=this.state.instances[conflict.cardInstanceId];if(conflict.agendaRoundSeparateReveal!==false)this.agendaRoundReveal(card,conflict.initiatorSeat);this.copyEntryShadowPay(conflict.initiatorSeat,card);card.faceDown=false;}conflict.faceDown=false;}
@@ -33180,7 +33180,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
   /** Bug 12: the target step's resume binds its choice onto the declared conflict instead of creating one. */
   private nameInitiatingConflictTarget(conflict:ConflictState,partial:Parameters<Engine["addConflict"]>[0]):ConflictState{
     if(partial.warDefenderSeat && partial.warTargetsRace && this.corporateProtection(partial.warDefenderSeat,true))throw new Error("Corporations Go On protects that target.");
-    if(partial.war){const cost=this.warInitiationPayment(partial.initiatorSeat,partial.warDefenderSeat,partial.warTargetsRace),error=this.payInfluence(faction(this.state,partial.initiatorSeat),cost);if(error)throw new Error(error);conflict.initiationInfluenceCost=partial.initiationInfluenceCost??cost;}
+    if(partial.war){const cost=this.warInitiationPayment(partial.initiatorSeat,partial.warDefenderSeat,partial.warTargetsRace),error=this.payInfluence(faction(this.state,partial.initiatorSeat),cost);if(error)throw new Error(error);conflict.initiationInfluenceCost??=cost;}
     const keep=new Set(["id","status","faceDown","declarationOrder","declaredTurn","initiatedTurn","initiatedPhase","commitments","initiationInfluenceCost"]);
     for(const [key,value] of Object.entries(partial))if(value!==undefined&&!keep.has(key)&&key!=="targetPending")(conflict as unknown as Record<string,unknown>)[key]=value;
     this.completeNamedTarget(conflict);
@@ -33269,7 +33269,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       inspectionSourceId: partial.inspectionSourceId,
       origin: partial.origin,
       targetPending:partial.targetPending,
-      initiationInfluenceCost:partial.initiationInfluenceCost??(partial.war&&!partial.targetPending?this.warInitiationPayment(partial.initiatorSeat,partial.warDefenderSeat,partial.warTargetsRace):0),
+      initiationInfluenceCost:partial.initiationInfluenceCost??(partial.war?partial.targetPending?undefined:this.warInitiationPayment(partial.initiatorSeat,partial.warDefenderSeat,partial.warTargetsRace):0),
       generatedByEvent:partial.generatedByEvent,
       initiationOperations:partial.initiationOperations,
       recaptureSource:partial.recaptureSource,

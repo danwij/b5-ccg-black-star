@@ -721,6 +721,9 @@ impl Engine {
         option: &str,
         species: Option<&str>,
     ) -> EngineResult<()> {
+        if option != "decline" {
+            self.note_declaration_baseline(actor)?;
+        }
         let turn = self.state.turn;
         if let Some(muddy) = self.state.muddy_exchange.as_ref()
             && f64::from(muddy.turn) == turn as f64
@@ -1094,17 +1097,41 @@ impl Engine {
         {
             partial.insert("alternateOppositionAbilities".to_owned(), json!(abilities));
         }
+        if self.defer_conflict_target(actor, &partial, "card", super::initiation_targets::card_conflict_has_target_step(spec))? {
+            return Ok(());
+        }
+        let Some(partial) = self.prompt_card_conflict_target(actor, partial, &behavior, &card_id)? else {
+            return Ok(());
+        };
+        self.add_conflict(&partial)?;
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
+
+    /// ts: Engine.promptCardConflictTarget. The card conflict's target step; bug 12 runs it at
+    /// declaration only outside the Conflict Round, otherwise at initiation. Gives the partial
+    /// back when the card has no target step.
+    pub(super) fn prompt_card_conflict_target(
+        &mut self,
+        actor: &str,
+        partial: Map<String, Value>,
+        behavior: &crate::model::Behavior,
+        card_id: &str,
+    ) -> EngineResult<Option<Map<String, Value>>> {
+        let Some(spec) = behavior.conflict.as_deref() else {
+            return Ok(Some(partial));
+        };
         if spec.multilateral_outcome == Some(ConflictBehaviorMultilateralOutcome::Fight) {
-            return self.prompt_multilateral_targets(actor, &partial);
+            { self.prompt_multilateral_targets(actor, &partial)?; return Ok(None); }
         }
         if spec.conflict_control == Some(ConflictBehaviorConflictControl::Heart) {
-            return self.declare_heart_target(actor, &card_id, partial);
+            { self.declare_heart_target(actor, card_id, partial)?; return Ok(None); }
         }
         if spec.condition_conflict == Some(ConflictBehaviorConditionConflict::ForceBack) {
-            return self.prompt_force_back(actor, &partial);
+            { self.prompt_force_back(actor, &partial)?; return Ok(None); }
         }
         if spec.pair_target.is_some() {
-            return self.prompt_faction_pair(actor, partial, spec);
+            { self.prompt_faction_pair(actor, partial, spec)?; return Ok(None); }
         }
         if matches!(
             spec.late_conflict_kind,
@@ -1113,57 +1140,62 @@ impl Engine {
                     | crate::model::ConflictBehaviorLateConflictKind::Raid
             )
         ) {
-            return self.late_conflict_race_prompt(actor, partial);
+            { self.late_conflict_race_prompt(actor, partial)?; return Ok(None); }
         }
         if spec.time_jump == Some(true) {
-            return self.time_jump_prompt(actor, partial);
+            { self.time_jump_prompt(actor, partial)?; return Ok(None); }
         }
         if let Some(gate) = &spec.target_fleet {
-            return self.prompt_fleet_conflict_target(actor, partial, gate);
+            { self.prompt_fleet_conflict_target(actor, partial, gate)?; return Ok(None); }
         }
         if spec.conference == Some(ConflictBehaviorConference::Bluff) {
-            return self.prompt_bluff_target(actor, partial);
+            { self.prompt_bluff_target(actor, partial)?; return Ok(None); }
         }
         if spec.target_location.is_some() {
-            return self.prompt_location_conflict_target(actor, partial, spec);
+            { self.prompt_location_conflict_target(actor, partial, spec)?; return Ok(None); }
         }
         if spec.target_character.is_some() {
-            return self.prompt_character_conflict_target(actor, partial, spec);
+            { self.prompt_character_conflict_target(actor, partial, spec)?; return Ok(None); }
         }
         if spec.continuity_policy == Some(crate::model::ContinuityCardPolicy::Defuse)
             || spec.target_conflict_income == Some(true)
             || spec.choose_participation_abilities == Some(true)
         {
-            return self.prompt_drakh_conflict_declaration(actor, partial, spec);
+            { self.prompt_drakh_conflict_declaration(actor, partial, spec)?; return Ok(None); }
         }
         if let Some(gate) = &spec.target_agenda {
             let copies = behavior.copy_entry_kind == Some(BehaviorCopyEntryKind::Agenda);
-            return self.prompt_agenda_conflict_target(actor, partial, spec, gate, copies);
+            { self.prompt_agenda_conflict_target(actor, partial, spec, gate, copies)?; return Ok(None); }
         }
         if let Some(gate) = &spec.target_discard_character {
-            return self.prompt_discard_character_conflict_target(actor, partial, gate.other_owner);
+            { self.prompt_discard_character_conflict_target(actor, partial, gate.other_owner)?; return Ok(None); }
         }
         if spec.target_any_in_play == Some(true) {
-            return self.prompt_any_in_play_conflict_target(actor, partial, spec);
+            { self.prompt_any_in_play_conflict_target(actor, partial, spec)?; return Ok(None); }
         }
         if let Some(gate) = &spec.target_faction {
-            return self.prompt_faction_conflict_target(actor, partial, gate);
+            { self.prompt_faction_conflict_target(actor, partial, gate)?; return Ok(None); }
         }
         use crate::model::ConflictBehaviorCivicOutcome::{Agitation, Euphrates, Genocide};
         match spec.civic_outcome {
-            Some(Agitation) => return self.prompt_agitation_targets(actor, partial),
-            Some(Euphrates | Genocide) => return self.prompt_single_civic_targets(actor, partial),
+            Some(Agitation) => {
+                self.prompt_agitation_targets(actor, partial)?;
+                return Ok(None);
+            }
+            Some(Euphrates | Genocide) => {
+                self.prompt_single_civic_targets(actor, partial)?;
+                return Ok(None);
+            }
             _ => {}
         }
         if spec.target_any_race == Some(true) {
-            return self.prompt_race_conflict_target(actor, partial);
+            self.prompt_race_conflict_target(actor, partial)?;
+            return Ok(None);
         }
         if spec.war || spec.conflict_type == "military" && spec.targetless_military != Some(true) {
-            return self.prompt_war_target(actor, partial);
+            { self.prompt_war_target(actor, partial)?; return Ok(None); }
         }
-        self.add_conflict(&partial)?;
-        self.state.cursor += 1;
-        self.prompt_conflict()
+        Ok(Some(partial))
     }
 
     // ts: Engine.civicTargetOptions, Agitation
@@ -1902,10 +1934,16 @@ impl Engine {
             partial.insert("alternateParticipationAbilities".to_owned(), json!(abilities));
             partial.insert("alternateOppositionAbilities".to_owned(), json!(abilities));
         }
+        let named = self.initiating_conflict(None).is_some();
         let conflict_id = self.add_conflict(&partial)?;
         let conflict = self.conflict_mut(&conflict_id)?;
-        conflict.target_card_id = Some(target_id);
+        conflict.target_card_id = Some(target_id.clone());
         conflict.target_card_generation = Some(target_generation);
+        if named {
+            let initiator = self.conflict(&conflict_id)?.initiator_seat.clone();
+            let message = format!("{} targets {}.", self.name(&initiator), self.def(self.instance(&target_id)?)?.name);
+            self.log("public", &message, None)?;
+        }
         self.next_declaration()
     }
 
@@ -2666,11 +2704,18 @@ impl Engine {
         }
         if options.is_empty() {
             let card_id = partial_text(&partial, "cardInstanceId").to_owned();
-            if !card_id.is_empty() && self.state.instances.contains_key(&card_id) {
+            if !card_id.is_empty()
+                && self.initiating_conflict(None).is_none()
+                && self.state.instances.contains_key(&card_id)
+            {
                 self.move_zone(&card_id, ZoneName::Hand)?;
                 self.instance_mut(&card_id)?.face_down = true;
             }
             return rejected("No legal Military target (non-aggression or no enemies).");
+        }
+        // R2:p135:e10: a war's source is named at declaration and its target at initiation.
+        if self.defer_conflict_target(actor, &partial, "war", true)? {
+            return Ok(());
         }
         let mut resume = Map::new();
         resume.insert("flow".to_owned(), json!("war-target"));

@@ -15,7 +15,7 @@ use crate::model::{
     MarkName,
     ConflictStateInitiationOperations, ConflictStateInitiationOperationsMark, SeatIdAmount,
     Amount, IdGeneration,
-    CardInstance, ConflictBehaviorAutomaticOppositionFrom, ConflictBehaviorConference,
+    CardInstance, ConflictBehaviorAutomaticOppositionFrom,
     ConflictBehaviorConflictControl, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
     PhaseName, TurnRuleKind, ZoneName,
 };
@@ -23,7 +23,8 @@ use serde_json::{Map, Value, json};
 
 /// The `addConflict` partial fields that are copied into the conflict when present, in the order
 /// of TypeScript's object literal.
-const COPIED: [&str; 31] = [
+const COPIED: [&str; 32] = [
+    "targetPending",
     "additionalDeclaration",
     "feintDutyId",
     "lateConflictRootId",
@@ -217,6 +218,12 @@ impl Engine {
         if std::iter::once("origin").chain(REQUIRED).any(|key| !partial.contains_key(key)) {
             return Err(EngineError::Invariant("addConflict: a partial without a required field"));
         }
+        // Bug 12: during initiation the target step's resume names the declared conflict's target.
+        if !flag(partial, "lateConflictSibling")
+            && let Some(id) = self.initiating_conflict(None)
+        {
+            return self.name_initiating_conflict_target(&id, partial);
+        }
         let initiator = text(partial, "initiatorSeat")
             .ok_or(EngineError::Invariant("a conflict without an initiator"))?
             .to_owned();
@@ -235,7 +242,8 @@ impl Engine {
             ));
         }
         let war = flag(partial, "war");
-        if war {
+        let target_pending = partial.get("targetPending").is_some_and(|value| !value.is_null());
+        if war && !target_pending {
             let war_payment = self.war_initiation_payment(
                 &initiator,
                 defender.as_deref(),
@@ -377,7 +385,7 @@ impl Engine {
         } else if text(partial, "status") == Some("initiated") {
             conflict.insert("initiatedTurn".to_owned(), json!(self.state.turn));
         }
-        if partial.get("initiationInfluenceCost").is_none_or(Value::is_null) {
+        if partial.get("initiationInfluenceCost").is_none_or(Value::is_null) && !(war && target_pending) {
             // TypeScript prices the war again, after paying it.
             let cost = if war {
                 self.war_initiation_payment(&initiator, defender.as_deref(), flag(partial, "warTargetsRace"))?
@@ -504,6 +512,7 @@ impl Engine {
 
     // ts: Engine.revealConflicts
     pub(crate) fn reveal_conflicts(&mut self) -> EngineResult<()> {
+        self.state.declaration_baseline = None;
         let mut declared: Vec<(String, f64)> = self
             .state
             .conflicts
@@ -530,51 +539,8 @@ impl Engine {
             }
             self.conflict_mut(id)?.face_down = false;
         }
-        for (id, _) in &declared {
-            let turn = self.state.turn;
-            let conflict = self.conflict_mut(id)?;
-            conflict.face_down = false;
-            conflict.status = ConflictStateStatus::Initiated;
-            conflict.initiated_turn = Some(turn);
-            self.determine_declaration_conflict(id)?;
-            self.apply_initiation_support(id)?;
-            let conflict = self.conflict(id)?;
-            let initiator = conflict.initiator_seat.clone();
-            let kind = conflict.r#type.clone();
-            if let Some(card_id) = conflict
-                .card_instance_id
-                .clone()
-                .filter(|card| !card.is_empty())
-            {
-                self.instance_mut(&card_id)?.face_down = false;
-            }
-            let message = format!("{} reveals a {kind} conflict.", self.name(&initiator));
-            self.log("public", &message, None)?;
-        }
-        for (id, _) in &declared {
-            let conflict = self.conflict(id)?;
-            let behavior = crate::engine::content::get_behavior(Some(&conflict.behavior_id))?;
-            if conflict.declaration_blanked_at_reveal != Some(true)
-                && behavior.as_ref().is_some_and(|b| {
-                    b.conflict
-                        .as_ref()
-                        .is_some_and(|c| c.conference == Some(ConflictBehaviorConference::Bluff))
-                })
-            {
-                let target_id = conflict.target_card_id.clone().unwrap_or_default();
-                let generation = conflict.target_card_generation;
-                let turn = self.state.turn;
-                if let Some(target) = self.state.instances.get_mut(&target_id)
-                    && Some(target.entry_generation) == generation
-                {
-                    target.bluff_reveal_ban = Some(literal(json!({
-                        "turn": turn,
-                        "generation": target.entry_generation,
-                    }))?);
-                }
-            }
-        }
-        self.complete_verdict_reveal()
+        // Step 2: initiate in declaration order; a pending target is named at its conflict's turn.
+        self.initiate_next_conflict()
     }
 
     // ts: Engine.agendaRoundReveal
