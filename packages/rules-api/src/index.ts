@@ -654,9 +654,31 @@ export interface PublicCard {
   errata?: boolean;
 }
 
+/** One declared conflict in the Conflict Round view. `name`/`type` are null while it is face down to this seat. */
+export interface ConflictRoundEntry {
+  conflictId: string;
+  initiatorSeat: string;
+  origin: string;
+  name: string | null;
+  type: string | null;
+  targetLabel: string | null;
+  status: "declared" | "revealed" | "choosing" | "named";
+}
+export interface ConflictRoundView {
+  step: "declare" | "initiate";
+  entries: ConflictRoundEntry[];
+  /** The entry whose target is being named, or null while seats are still declaring. */
+  currentIndex: number | null;
+  /** The seat to act now: the declarer, or the initiator naming a target. */
+  chooserSeat: string | null;
+  /** Initiators still to name a target, in initiation order. */
+  pendingSeats: string[];
+}
 export interface SeatObservation {
   /** Public attack declarations. Includes attacks that finish within one command. */
   attacks?: { count: number; active: boolean };
+  /** Bug 12 (R1 p. 12 steps 1-2): the Conflict Round from declaration through initiation, in declaration order; absent otherwise. */
+  conflictRound?: ConflictRoundView;
   /** Public accepted terms; contexts/drafts and authoring facts are recipient-scoped. */
   monitoredDeals?: import("./monitored-deal").MonitoredDealProjection;
   recipient: string;

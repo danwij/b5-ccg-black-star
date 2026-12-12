@@ -372,7 +372,7 @@
     },
     {
      "op": "expect",
-     "path": "$v4.conflicts[*targetFactionSeat=seat-1].$size",
+     "path": "$v4.conflicts[*briefing.targetLabel].$size",
      "equals": 0
     },
     {
@@ -1544,7 +1544,7 @@
     },
     {
      "op": "expect",
-     "path": "$d2.conflicts[*targetFactionSeat=seat-2].$size",
+     "path": "$d2.conflicts[*briefing.targetLabel].$size",
      "equals": 0
     },
     {
@@ -1588,7 +1588,7 @@
     },
     {
      "op": "expect",
-     "path": "$p0.conflicts[*targetFactionSeat=seat-2].$size",
+     "path": "$p0.conflicts[*briefing.targetLabel].$size",
      "equals": 0
     },
     {
@@ -1614,7 +1614,7 @@
     },
     {
      "op": "expect",
-     "path": "$p2.conflicts[*targetFactionSeat=seat-2].$size",
+     "path": "$p2.conflicts[*briefing.targetLabel=Minbari Federation — Heralds of Order].$size",
      "equals": 1
     },
     {
@@ -1637,8 +1637,8 @@
     },
     {
      "op": "expect",
-     "path": "$p3.conflicts[*targetFactionSeat=seat-1].$size",
-     "equals": 1
+     "path": "$p3.conflicts[*briefing.targetLabel].$size",
+     "equals": 2
     }
    ]
   }

@@ -45,23 +45,37 @@ const CONFLICT_KEYS = ["id", "status", "initiatorSeat", "cardInstanceId", "behav
 const conflictsOf = (engine?: Engine) => ((engine?.state as unknown as EngineState | undefined)?.conflicts ?? []).map(c => Object.fromEntries(CONFLICT_KEYS.filter(k => c[k] !== undefined).map(k => [k, c[k]])));
 
 /**
- * The oracle comparison ignores only ids and the target-announcement log text: event lines that
- * mention a target are dropped, event sequence numbers and the serial counter go, and every id-like
- * string (`prefix-<n>`) is renamed by order of first appearance per prefix.
+ * The oracle comparison ignores only ids, the target-announcement log text and command-order
+ * bookkeeping: event lines that mention a target are dropped, event sequence numbers and the serial
+ * counter go, and every id-like string (`prefix-<n>`, whole or inside another string or key) is
+ * renamed by order of first appearance per prefix. Moving target choices after the other declarations
+ * changes which command runs last and which command reveals a conflict, so the last command's
+ * arguments (`currentArgs`), the per-command receipts, and the acting seat recorded on the
+ * "reveals a … conflict" line are dropped too. Object keys are compared in sorted order.
  */
 export function normalize(final: string): string {
-  const state = JSON.parse(final) as Record<string, unknown> & { events?: Array<{ summary?: string; sequence?: number }> };
+  const state = JSON.parse(final) as Record<string, unknown> & { events?: Array<{ summary?: string; sequence?: number; data?: Record<string, unknown> }> };
   delete state.nextSerial;
-  if (Array.isArray(state.events)) state.events = state.events.filter(e => !/\btarget/i.test(e.summary ?? "")).map(({ sequence: _s, ...rest }) => rest);
+  delete state.currentArgs;
+  delete state.receipts;
+  if (Array.isArray(state.events)) state.events = state.events.filter(e => !/\btarget/i.test(e.summary ?? "")).map(({ sequence: _s, ...rest }) => {
+    if (/ reveals an? \w+ conflict\.$/.test(rest.summary ?? "") && rest.data) { const { commandActorSeatId: _a, ...data } = rest.data; return { ...rest, data }; }
+    return rest;
+  });
   const seen = new Map<string, Map<string, number>>();
-  return JSON.stringify(state, (_key, value) => {
+  const rename = (prefix: string, value: string) => {
+    const names = seen.get(prefix) ?? seen.set(prefix, new Map()).get(prefix)!;
+    if (!names.has(value)) names.set(value, names.size);
+    return `${prefix}#${names.get(value)}`;
+  };
+  // Keys sorted: a conflict now gets its target fields later, so its keys can be written in another order.
+  const whole = JSON.stringify(state, (_key, value) => {
+    if (value && typeof value === "object" && !Array.isArray(value)) return Object.fromEntries(Object.keys(value).sort().map(k => [k, (value as Record<string, unknown>)[k]]));
     if (typeof value !== "string") return value;
     const match = /^([a-z][a-z-]*?)-(\d+)$/.exec(value);
-    if (!match) return value;
-    const names = seen.get(match[1]) ?? seen.set(match[1], new Map()).get(match[1])!;
-    if (!names.has(value)) names.set(value, names.size);
-    return `${match[1]}#${names.get(value)}`;
+    return match ? rename(match[1], value) : value;
   });
+  return whole.replace(/(?<![\w-])([a-z][a-z-]*?)-(\d+)(?![\w-])/g, (token, prefix: string) => rename(prefix, token));
 }
 
 type ManifestTest = { test: string; skip?: string; unchanged?: boolean; firstFailure?: number | null; moves?: Array<{ newIndex: number; option?: unknown; prompt?: { kind?: string; flow?: string; chooser?: string } }> };
@@ -103,7 +117,7 @@ if (check) {
           const finals = stopCapture().finals.map(normalize), oracle = recorded?.get(want.test)?.finals.map(normalize);
           if (!oracle) problems.push("D2: no recorded oracle");
           else if (finals.length !== oracle.length) problems.push(`D2: ${finals.length} engines, oracle ${oracle.length}`);
-          else finals.forEach((f, k) => { if (f !== oracle[k]) problems.push(`D2: engine ${k} final state differs from the oracle`); });
+          else finals.forEach((f, k) => { if (f !== oracle[k]) { problems.push(`D2: engine ${k} final state differs from the oracle`); if (process.env.B12_CHECK_DIFF) { mkdirSync(process.env.B12_CHECK_DIFF, { recursive: true }); writeFileSync(join(process.env.B12_CHECK_DIFF, `${report.length}-${k}.json`), JSON.stringify({ test: want.test, got: JSON.parse(f), want: JSON.parse(oracle[k]) })); } } });
         }
         if (run?.error) problems.push(`D4: step ${run.error.step} ${run.error.message}`);
         for (const e of run?.expectations ?? []) if (!e.ok) problems.push(`D4: expectation at step ${e.step}: ${e.detail}`);

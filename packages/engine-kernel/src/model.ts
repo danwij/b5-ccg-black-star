@@ -537,6 +537,10 @@ export interface ConflictState {
 
   /** Actual separate Conflict-Round reveal, not the temporary face-down frame of face-up Action-Round initiation. */
   agendaRoundSeparateReveal?:boolean;
+  /** Bug 12: set while a Conflict Round declaration waits for initiation to name its target; the target step to run ("card", "war", ...). */
+  targetPending?:string;
+  /** Bug 12 / D09: what was paid at declaration (recorded deltas), returned if the conflict is discarded for lack of a legal target. */
+  declarationPaid?:{influence:number;temporary:number;rotated:string[]};
   agendaRoundInitiationDone?:boolean;
   politicsDouble?:Array<{id:string;generation:number}>;
   politicsSubtleChosen?:boolean;
@@ -1266,6 +1270,8 @@ export interface MatchState {
   declarationSourceUses?:Array<{actor:string;turn:number;key:string}>;
   pendingDeclarationSource?:{actor:string;key:string};
   repeatConflictSeat?:string;
+  /** Bug 12: the conflict whose target is being named in step 2 (R1 p. 12); present only during that step. */
+  initiatingConflictId?:string;
   conflictOrderEffects?:import("./conflict-order").ConflictOrderEffect[];
   zathrasReplacementReturns?:Array<{actor:string;targetId:string;generation:number;owner:string;familyDiscard?:boolean}>;
   entryMarkPurges?:Array<{actor:string;sourceId:string;generation:number;mark:MarkName}>;

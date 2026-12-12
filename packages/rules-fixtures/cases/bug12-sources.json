@@ -856,7 +856,7 @@
     {
      "op": "expect",
      "path": "state.conflicts[behaviorId=conflict.raid-shipping].targetRace",
-     "equals": null
+     "absent": "null-or-missing"
     },
     {
      "op": "bind",
@@ -3570,6 +3570,11 @@
      "op": "choose",
      "actor": "seat-narn",
      "option": "${pick}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "intrigue"
     },
     {
      "op": "expect",
