@@ -2494,6 +2494,7 @@
     {
       "id": "aftermath.paralyzing-injury",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "continuityPolicy": "injury",
         "needsWon": null,
         "needsParticipant": true,
@@ -2631,6 +2632,7 @@
     {
       "id": "aftermath.destroy-them-from-within",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "continuityPolicy": "within",
         "needsWon": true,
         "needsParticipant": true,
@@ -4047,6 +4049,7 @@
     {
       "id": "aftermath.universal-enemy",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "conditionAftermath": "universal",
         "needsWon": true,
         "needsParticipant": false,
@@ -4323,6 +4326,7 @@
     {
       "id": "aftermath.cult-of-personality",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "recoveryService": "cult",
         "needsWon": true,
         "needsParticipant": false,
@@ -11877,6 +11881,7 @@
     {
       "id": "aftermath.master-of-deception",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
@@ -23449,6 +23454,7 @@
       "id": "aftermath.be-seeing-you",
       "symbolicMarks": true,
       "aftermath": {
+        "allowParticipantLeaders": true,
         "ongoingHostMarks": {
           "conspiracy": 1
         },
@@ -27400,6 +27406,7 @@
     {
       "id": "aftermath.part-dip-1",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
@@ -27422,6 +27429,7 @@
     {
       "id": "aftermath.part-int-1",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
@@ -27445,6 +27453,7 @@
     {
       "id": "aftermath.part-lead-1",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
@@ -27468,6 +27477,7 @@
     {
       "id": "aftermath.part-doom",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
@@ -27534,6 +27544,7 @@
     {
       "id": "aftermath.part-psi-2",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
@@ -27561,6 +27572,7 @@
     {
       "id": "aftermath.part-destiny",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
@@ -27888,6 +27900,7 @@
     {
       "id": "aftermath.part-assistant-dip-2",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
@@ -30236,6 +30249,7 @@
     {
       "id": "aftermath.personal-involvement",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30257,6 +30271,7 @@
     {
       "id": "aftermath.wounded",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30360,6 +30375,7 @@
     {
       "id": "aftermath.retribution",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30397,6 +30413,7 @@
     {
       "id": "aftermath.rapid-aging",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30426,7 +30443,7 @@
         "target": "any-participant",
         "requireTargetOwnController": true,
         "requireTargetSupportingRow": true,
-        "allowParticipantLeaders": true,
+        "requireTargetSupporting": true,
         "validateTargetEntries": true,
         "uniquePerHost": true,
         "remainsInPlay": true,
@@ -30438,6 +30455,7 @@
     {
       "id": "aftermath.journalistic-integrity",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": true,
         "needsParticipant": true,
         "needsSupported": false,
@@ -30496,6 +30514,7 @@
     {
       "id": "aftermath.permanent-losses",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30540,6 +30559,7 @@
     {
       "id": "aftermath.stim-addiction",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30676,6 +30696,7 @@
     {
       "id": "aftermath.skeletons-in-the-closet",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30702,6 +30723,7 @@
     {
       "id": "aftermath.acclaim",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30755,6 +30777,7 @@
     {
       "id": "aftermath.nowhere-but-down",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30923,6 +30946,7 @@
     {
       "id": "aftermath.paying-for-sins",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30946,6 +30970,7 @@
     {
       "id": "aftermath.focus-your-efforts",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
@@ -30966,6 +30991,7 @@
     {
       "id": "aftermath.guilt",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": true,
         "needsParticipant": true,
         "needsSupported": false,
@@ -30984,6 +31010,7 @@
     {
       "id": "aftermath.hunted",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
@@ -31037,6 +31064,7 @@
     {
       "id": "aftermath.head-on-a-pike",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
@@ -31102,6 +31130,7 @@
     {
       "id": "aftermath.theyre-just-mundanes",
       "aftermath": {
+        "allowParticipantLeaders": true,
         "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,

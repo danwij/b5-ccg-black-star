@@ -9,7 +9,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, CardInstance, CardType, Commitment, ConflictState, ConflictStateStatus, ParticipationEffectKind,
-    PendingChoice,
+    PendingChoice, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -587,7 +587,20 @@ impl Engine {
                 let fleet = fleet.ok_or(EngineError::Invariant("finishMediaPermission: the led fleet"))?;
                 self.lead(performer, &leader, &fleet, action.starts_with("alyt:"), None)
             }
-            _ => self.participate(performer, action),
+            _ => match action.strip_prefix("play:") {
+                // A participant tactic (Marked Out, Predestination) asked: resume the event, as its other prompts do.
+                Some(event) => {
+                    let payer = self
+                        .state
+                        .instances
+                        .get(event)
+                        .filter(|card| card.zone == ZoneName::Hand)
+                        .map(|card| card.controller_seat.clone())
+                        .ok_or_else(|| EngineError::Rejected("That event entry changed.".to_owned()))?;
+                    self.finish_play(&payer, event, None)
+                }
+                None => self.participate(performer, action),
+            },
         }
     }
 }

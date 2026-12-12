@@ -1282,7 +1282,7 @@ impl Engine {
                     }
                     if let Some(card) = self.state.instances.get(&commitment.instance_id)
                         && self.def(card)?.primary_type == CardType::Character
-                        && card.marks.get(mark).unwrap_or(0) > 0
+                        && self.mark_total(card, mark)? > 0.0
                     {
                         found.push(card.id.clone());
                     }

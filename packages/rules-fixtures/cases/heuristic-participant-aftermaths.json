@@ -5266,7 +5266,7 @@
       ]
     },
     {
-      "name": "owner:247 contextual permanent participant ability > follows the printed conflict type, won or lost, and does not use an off-table or leader-only participant (R1 p. 19)",
+      "name": "owner:247 contextual permanent participant ability > follows the printed conflict type, won or lost, and uses a fleet-leader participant but not an off-table one (R1 p. 19)",
       "steps": [
         {
           "op": "base",
@@ -5563,7 +5563,9 @@
         {
           "op": "expect",
           "path": "$q",
-          "absent": true
+          "partial": {
+            "targetRef": "${host}"
+          }
         },
         {
           "op": "set",
@@ -11420,7 +11422,7 @@
       ]
     },
     {
-      "name": "owner:785 contextual permanent participant ability > follows the printed conflict type, won or lost, and does not use an off-table or leader-only participant (R1 p. 19)",
+      "name": "owner:785 contextual permanent participant ability > follows the printed conflict type, won or lost, and uses a fleet-leader participant but not an off-table one (R1 p. 19)",
       "steps": [
         {
           "op": "base",
@@ -11717,7 +11719,9 @@
         {
           "op": "expect",
           "path": "$q",
-          "absent": true
+          "partial": {
+            "targetRef": "${host}"
+          }
         },
         {
           "op": "set",
@@ -17473,7 +17477,7 @@
       ]
     },
     {
-      "name": "owner:1035 contextual permanent participant ability > follows the printed conflict type, won or lost, and does not use an off-table or leader-only participant (R1 p. 19)",
+      "name": "owner:1035 contextual permanent participant ability > follows the printed conflict type, won or lost, and uses a fleet-leader participant but not an off-table one (R1 p. 19)",
       "steps": [
         {
           "op": "base",
@@ -17770,7 +17774,9 @@
         {
           "op": "expect",
           "path": "$q",
-          "absent": true
+          "partial": {
+            "targetRef": "${host}"
+          }
         },
         {
           "op": "set",

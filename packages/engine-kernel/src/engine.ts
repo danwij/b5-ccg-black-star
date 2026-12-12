@@ -25484,7 +25484,8 @@ export class Engine {
       }
       const leagueAmbassadors=activeFactions(this.state).some(f=>f.race==="Non-Aligned")?Object.values(this.state.instances).filter(card=>this.inPlay(card)&&this.def(card).primaryType==="character"&&this.loyalTo(card,"Non-Aligned")&&this.speciesAmbassador(card)&&!faction(this.state,card.controllerSeat).eliminated):[];
       const leagueSeats=leagueAmbassadors.map(card=>({seatId:card.id}));
-      if(this.state.voteRound)this.state.voteRound.leagueBallotSeats=Object.fromEntries(leagueAmbassadors.map(c=>[c.id,c.controllerSeat]));
+      // Keep the round's ballot owners (Acknowledge Legitimacy hosts) unless a League ballot replaces them.
+      if(this.state.voteRound&&leagueAmbassadors.length)this.state.voteRound.leagueBallotSeats=Object.fromEntries(leagueAmbassadors.map(c=>[c.id,c.controllerSeat]));
       if (!this.state.councilVoteEffect && leagueSeats.length > 0) {
         this.askVote(leagueSeats.map((seat) => seat.seatId), 0, {}, false, true, false);
         return;
@@ -26712,6 +26713,12 @@ export class Engine {
     (this.state.mediaPermissions ??= []).push({ cardId:card.id,cardGeneration:card.entryGeneration,actionCardId:actionCard.id,actionCardGeneration:actionCard.entryGeneration,conflictId:conflict.id,actor:String(pending.resume.actor),action:String(pending.resume.action) });
     if (pending.resume.kind === "attack") this.attack(String(pending.resume.actor), String(pending.resume.action));
     else if (pending.resume.kind === "lead") this.lead(String(pending.resume.actor),actionCard.id,fleet!.id,String(pending.resume.action).startsWith("alyt:"));
+    else if (String(pending.resume.action).startsWith("play:")) {
+      // A participant tactic (Marked Out, Predestination) asked: resume the event, as its other prompts do.
+      const event = this.state.instances[String(pending.resume.action).slice("play:".length)];
+      if (!event || event.zone !== "hand") throw new Error("That event entry changed.");
+      this.finishPlay(event.controllerSeat, event.id, null);
+    }
     else this.participate(String(pending.resume.actor), String(pending.resume.action));
   }
   private vorlonMarkHolders(seatId: string): CardInstance[] {
@@ -28987,7 +28994,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
         .map((commitment) => this.state.instances[commitment.instanceId])
         .filter((card): card is CardInstance => Boolean(card))
         .filter((card) => this.def(card).primaryType === "character")
-        .filter((card) => (card.marks[mark] ?? 0) > 0)
+        .filter((card) => this.markTotal(card, mark) > 0)
         .map((card) => card.id);
     }
     if (target === "own-ambassador") {
@@ -29320,9 +29327,10 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     if (behavior.conflictTypes.length > 0 && !behavior.conflictTypes.includes(conflict.type)) return false;
     if (behavior.requireConflictParticipantHasMark) {
       const mark = behavior.requireConflictParticipantHasMark;
+      // "Supported by a character with a ... Mark": printed marks count, opposers do not.
       const found = conflict.commitments.some((commitment) => {
         const card = this.state.instances[commitment.instanceId];
-        return Boolean(card && (card.marks[mark] ?? 0) > 0);
+        return Boolean(card && commitment.role === "support" && this.def(card).primaryType === "character" && this.markTotal(card, mark) > 0);
       });
       if (!found) return false;
     }
@@ -33075,6 +33083,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       initiationTextCostPaid:partial.initiationTextCostPaid,
       agendaVictorySource:partial.agendaVictorySource,
       agendaRoundSeparateReveal:partial.agendaRoundSeparateReveal,agendaRoundInitiationDone:partial.agendaRoundInitiationDone,
+      additionalDeclaration:partial.additionalDeclaration,
       civicTargets:partial.civicTargets?[...partial.civicTargets]:undefined,
       pairTargets:partial.pairTargets,warDefenderSeat:partial.warDefenderSeat,warTargetsRace:partial.warTargetsRace,
       initiatingCardTraits: partial.initiatingCardTraits ?? (partial.cardInstanceId && this.state.instances[partial.cardInstanceId] ? [...this.effectiveBoldTraits(this.state.instances[partial.cardInstanceId])] : []),

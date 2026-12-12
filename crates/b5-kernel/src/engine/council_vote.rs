@@ -1295,8 +1295,10 @@ impl Engine {
                 effect.ballot_seats = Some(seats.clone());
             }
         }
-        // Without a League vote through the effect, the round's own ballots are the League's.
-        if (!has_effect || order.is_empty())
+        // Without a League vote through the effect, the round's own ballots are the League's;
+        // with no League ballot, keep the round's ballot owners (Acknowledge Legitimacy hosts).
+        if !has_effect
+            && !order.is_empty()
             && let Some(round) = self.state.vote_round.as_mut()
         {
             round.league_ballot_seats = Some(seats);
