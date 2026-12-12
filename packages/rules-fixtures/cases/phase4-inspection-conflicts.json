@@ -1599,6 +1599,13 @@
           "args": []
         },
         {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "declare:${majorCard}"
+          }
+        },
+        {
           "op": "choose",
           "actor": "seat-human",
           "option": "declare:${majorCard}",
@@ -1611,8 +1618,10 @@
         },
         {
           "op": "expect",
-          "path": "result.error.message",
-          "matches": "agenda target"
+          "path": "state.pending.options",
+          "none": {
+            "id": "declare:${majorCard}"
+          }
         },
         {
           "op": "base",

@@ -4340,6 +4340,8 @@ export class Engine {
         const targets=behavior.conflict.targetFaction ? activeFactions(this.state).map(seat=>seat.seatId) : Object.keys(this.state.instances);
         if (!targets.some(id=>this.reviewedConflictTargetLegal(seatId,behavior.conflict!,id))) return false;
       }
+      if(behavior?.conflict?.requireControlledTrait && !this.controlsBoldTrait(seatId,behavior.conflict.requireControlledTrait))return false;
+      if(behavior?.conflict && !this.conflictTargetPromptHasOptions(seatId,card,behavior.id,behavior.conflict))return false;
       if(behavior?.conflict?.multilateralOutcome==="fight"&&!this.multilateralCandidates(seatId).some((a,i,all)=>all.slice(i+1).some(z=>this.multilateralTargetSetLegal(seatId,[a,z]))))return false;
       if(behavior?.conflict?.pairTarget && !this.factionPairChoices(seatId,behavior.conflict).length)return false;
       if (behavior?.conflict?.requireFreeTradeBetweenIsaMembers && !this.isaTradeAdmission())return false;
@@ -4347,6 +4349,21 @@ export class Engine {
       if(behavior?.conflict && ((behavior.conflict.targetFaction && !activeFactions(this.state).some(f=>this.factionConflictTargetLegal(seatId,f,behavior.conflict!.targetFaction!,{type:behavior.conflict!.conflictType,behaviorId:behavior.id}))) || (behavior.conflict.targetAssetTypes && !Object.values(this.state.instances).some(c=>this.conflictAssetLegal(seatId,c,behavior.conflict)))))return false;
       if(behavior?.copyEntryKind==="agenda"&&!Object.values(this.state.instances).some(target=>target.zone==="agenda"&&!target.faceDown&&this.copyAgendaAllowed(seatId,this.def(target),card)))return false;
       return !!behavior?.conflict && this.identityAllows(this.def(card), seatId) && !this.activeTurnRules("no-conflicts").length;
+  }
+  private controlsBoldTrait(actor:string,wanted:string):boolean{
+    const trait=wanted.toLowerCase();
+    return controlled(this.state, actor).some((card) => this.inPlay(card) && this.effectiveBoldTraits(card).some((entry) => entry.toLowerCase().includes(trait)));
+  }
+  /** R1 p. 25 Legal Targets: the first target prompt declareConflict would open needs an option. */
+  private conflictTargetPromptHasOptions(actor:string,card:CardInstance,behaviorId:string,c:NonNullable<Behavior["conflict"]>):boolean{
+    if(c.requireRevealHandBoldTrait||c.multilateralOutcome==="fight"||c.conflictControl==="heart"||c.conditionConflict==="force-back"||c.pairTarget||c.lateConflictKind==="mercy"||c.lateConflictKind==="raid"||c.timeJump)return true;
+    if(c.targetFleet)return this.fleetConflictTargets(actor,c.targetFleet).length>0;
+    if(c.conference==="bluff")return true;
+    if(c.targetLocation)return this.locationConflictTargets(actor,{type:c.conflictType},c.targetLocation).length>0;
+    if(c.targetCharacter)return this.characterConflictTargets(actor,undefined,c).length>0;
+    if(c.continuityPolicy==="defuse"||c.targetConflictIncome||c.chooseParticipationAbilities)return true;
+    if(c.targetAgenda)return this.agendaConflictTargets(actor,{behaviorId,cardInstanceId:card.id},c.targetAgenda).length>0;
+    return true;
   }
   private lateConflictRaiseIncoming(actor:string,source:CardInstance,race:string):void {
     const start=this.state.changeLog.length;
@@ -5406,12 +5423,8 @@ export class Engine {
           throw new Error(`Cannot initiate while you have ${forbid.mark} marks.`);
         }
       }
-      if (behavior.conflict.requireControlledTrait) {
-        const trait = behavior.conflict.requireControlledTrait.toLowerCase();
-        const has = controlled(this.state, actor).some((card) =>
-          this.inPlay(card) && this.effectiveBoldTraits(card).some((entry) => entry.toLowerCase().includes(trait)),
-        );
-        if (!has) throw new Error(`Requires a controlled ${behavior.conflict.requireControlledTrait}.`);
+      if (behavior.conflict.requireControlledTrait && !this.controlsBoldTrait(actor, behavior.conflict.requireControlledTrait)) {
+        throw new Error(`Requires a controlled ${behavior.conflict.requireControlledTrait}.`);
       }
       if (behavior.conflict.requireNamedCardInPlay) {
         const need = behavior.conflict.requireNamedCardInPlay.toLowerCase();
@@ -5605,8 +5618,24 @@ export class Engine {
     partial: Parameters<Engine["addConflict"]>[0],
     gate: NonNullable<NonNullable<Behavior["conflict"]>["targetFleet"]>,
   ): void {
+    const options = this.fleetConflictTargets(actor, gate);
+    if (options.length === 0) throw new Error("There is no legal fleet target for that conflict.");
+    this.prompt(this.choice({
+      chooserSeat: actor,
+      kind: "fleet-conflict-target",
+      optional: false,
+      visibility: "public",
+      prompt: "Choose the target fleet.",
+      publicPrompt: `${this.name(actor)} is choosing a fleet target.`,
+      options,
+      min: 1,
+      max: 1,
+      resume: { flow: "fleet-conflict-target", partial, ...this.conflictTargetResume(partial,options) },
+    }));
+  }
+  private fleetConflictTargets(actor: string, gate: NonNullable<NonNullable<Behavior["conflict"]>["targetFleet"]>): ChoiceOption[] {
     const actorRace = faction(this.state, actor).race;
-    const options = Object.values(this.state.instances)
+    return Object.values(this.state.instances)
       .filter((card) => {
         if (this.def(card).primaryType !== "fleet") return false;
         if (card.zone !== "support" && card.zone !== "innerCircle") return false;
@@ -5623,19 +5652,6 @@ export class Engine {
         return true;
       })
       .map((card) => ({ id: `fleet-target:${card.id}`, label: this.def(card).name }));
-    if (options.length === 0) throw new Error("There is no legal fleet target for that conflict.");
-    this.prompt(this.choice({
-      chooserSeat: actor,
-      kind: "fleet-conflict-target",
-      optional: false,
-      visibility: "public",
-      prompt: "Choose the target fleet.",
-      publicPrompt: `${this.name(actor)} is choosing a fleet target.`,
-      options,
-      min: 1,
-      max: 1,
-      resume: { flow: "fleet-conflict-target", partial, ...this.conflictTargetResume(partial,options) },
-    }));
   }
 
   private finishFleetConflictTarget(...args:Parameters<Engine["finishFleetConflictTargetBeforeAid"]>):ReturnType<Engine["finishFleetConflictTargetBeforeAid"]>{const old=new Set(this.state.conflicts.map(c=>c.id));this.finishFleetConflictTargetBeforeAid(...args);for(const c of this.state.conflicts)if(!old.has(c.id)&&c.cardInstanceId){const card=this.state.instances[c.cardInstanceId];if(card)this.payAidEntryRemainder(args[0],card,c.targetCardId??c.targetLocationId??c.targetFactionSeat);}}
@@ -5796,19 +5812,7 @@ export class Engine {
     partial: Parameters<Engine["addConflict"]>[0],
     gate: NonNullable<NonNullable<Behavior["conflict"]>["targetAgenda"]>,
   ): void {
-    const options = Object.values(this.state.instances)
-      .filter((card) => {
-        if (this.def(card).primaryType !== "agenda") return false;
-        if (card.zone !== "agenda") return false;
-        if(getBehavior(partial.behaviorId)?.copyEntryKind==="agenda"&&(card.faceDown||!this.copyAgendaAllowed(actor,this.def(card),partial.cardInstanceId?this.state.instances[partial.cardInstanceId]:undefined)))return false;
-        if(getBehavior(partial.behaviorId)?.conflict?.continuityPolicy==="compensation"&&this.continuityAgendaPower(card)<=0)return false;
-        if (gate.otherController && card.controllerSeat === actor) return false;
-        if(gate.excludeDrakh && this.def(card).printedRace==="Drakh")return false;
-        if (gate.requireNonMajor && this.behavior(card)?.agenda?.major) return false;
-        if(gate.requireHidden && !card.faceDown)return false;
-        return true;
-      })
-      .map((card) => ({ id: `agenda-target:${card.id}`, label: card.faceDown?"Hidden agenda":this.def(card).name }));
+    const options = this.agendaConflictTargets(actor, partial, gate);
     if (options.length === 0) throw new Error("There is no legal agenda target for that conflict.");
     this.prompt(this.choice({
       chooserSeat: actor,
@@ -5822,6 +5826,21 @@ export class Engine {
       max: 1,
       resume: { flow: "agenda-conflict-target", partial, ...this.conflictTargetResume(partial,options) },
     }));
+  }
+  private agendaConflictTargets(actor: string, partial: Pick<ConflictState, "behaviorId" | "cardInstanceId">, gate: NonNullable<NonNullable<Behavior["conflict"]>["targetAgenda"]>): ChoiceOption[] {
+    return Object.values(this.state.instances)
+      .filter((card) => {
+        if (this.def(card).primaryType !== "agenda") return false;
+        if (card.zone !== "agenda") return false;
+        if(getBehavior(partial.behaviorId)?.copyEntryKind==="agenda"&&(card.faceDown||!this.copyAgendaAllowed(actor,this.def(card),partial.cardInstanceId?this.state.instances[partial.cardInstanceId]:undefined)))return false;
+        if(getBehavior(partial.behaviorId)?.conflict?.continuityPolicy==="compensation"&&this.continuityAgendaPower(card)<=0)return false;
+        if (gate.otherController && card.controllerSeat === actor) return false;
+        if(gate.excludeDrakh && this.def(card).printedRace==="Drakh")return false;
+        if (gate.requireNonMajor && this.behavior(card)?.agenda?.major) return false;
+        if(gate.requireHidden && !card.faceDown)return false;
+        return true;
+      })
+      .map((card) => ({ id: `agenda-target:${card.id}`, label: card.faceDown?"Hidden agenda":this.def(card).name }));
   }
 
   private finishAgendaConflictTarget(actor: string, option: string, pending: PendingChoice): void {
@@ -5951,7 +5970,7 @@ export class Engine {
     this.promptConflict();
   }
 
-  private characterConflictTargets(actor: string, partial: Parameters<Engine["addConflict"]>[0], conflictBehavior: NonNullable<Behavior["conflict"]>): ChoiceOption[] {
+  private characterConflictTargets(actor: string, partial: Parameters<Engine["addConflict"]>[0] | undefined, conflictBehavior: NonNullable<Behavior["conflict"]>): ChoiceOption[] {
     const gate = conflictBehavior.targetCharacter;
     if (!gate) throw new Error("Character conflict target missing.");
     return Object.values(this.state.instances)

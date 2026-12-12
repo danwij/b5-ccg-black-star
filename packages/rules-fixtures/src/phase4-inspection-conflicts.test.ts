@@ -96,9 +96,10 @@ describe("Inspection conflicts", () => {
     major.engine.state.cursor = Math.max(0, major.engine["turnOrder"]().indexOf(HUMAN));
     major.engine.state.pending = null;
     major.engine["promptConflict"]();
+    expect(major.engine.state.pending?.options.some(option => option.id === `declare:${major.card.id}`)).toBe(false);
     const rejected = play(major.engine, HUMAN, `declare:${major.card.id}`);
     expect(rejected.ok).toBe(false);
-    expect(rejected.error?.message).toMatch(/agenda target/);
+    expect(major.engine.state.pending?.options.some(option => option.id === `declare:${major.card.id}`)).toBe(false);
     const table = inspectionTable("owner:1395");
     const agenda = placeAgenda(table.engine, NARN, false, false);
     declareInspection(table);

@@ -1742,6 +1742,59 @@ impl Engine {
         Ok(seats)
     }
 
+    // ts: Engine.conflictTargetPromptHasOptions (R1 p. 25 Legal Targets)
+    fn conflict_target_prompt_has_options(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        spec: &ConflictBehavior,
+        copies: bool,
+    ) -> EngineResult<bool> {
+        use crate::model::{
+            ConflictBehaviorConditionConflict, ConflictBehaviorConference,
+            ConflictBehaviorConflictControl, ConflictBehaviorLateConflictKind,
+            ConflictBehaviorMultilateralOutcome, ContinuityCardPolicy,
+        };
+        // The branches declareConflict takes before a target prompt.
+        if spec.require_reveal_hand_bold_trait.as_deref().is_some_and(|wanted| !wanted.is_empty())
+            || spec.multilateral_outcome == Some(ConflictBehaviorMultilateralOutcome::Fight)
+            || spec.conflict_control == Some(ConflictBehaviorConflictControl::Heart)
+            || spec.condition_conflict == Some(ConflictBehaviorConditionConflict::ForceBack)
+            || spec.pair_target.is_some()
+            || matches!(
+                spec.late_conflict_kind,
+                Some(ConflictBehaviorLateConflictKind::Mercy | ConflictBehaviorLateConflictKind::Raid)
+            )
+            || spec.time_jump == Some(true)
+        {
+            return Ok(true);
+        }
+        if let Some(gate) = &spec.target_fleet {
+            return Ok(!self.fleet_conflict_targets(actor, gate)?.is_empty());
+        }
+        if spec.conference == Some(ConflictBehaviorConference::Bluff) {
+            return Ok(true);
+        }
+        if let Some(gate) = &spec.target_location {
+            return Ok(!self.location_conflict_targets(actor, &spec.conflict_type, gate)?.is_empty());
+        }
+        if spec.target_character.is_some() {
+            return Ok(!self.character_conflict_targets(actor, spec)?.is_empty());
+        }
+        if spec.continuity_policy == Some(ContinuityCardPolicy::Defuse)
+            || spec.target_conflict_income == Some(true)
+            || spec.choose_participation_abilities == Some(true)
+        {
+            return Ok(true);
+        }
+        if let Some(gate) = &spec.target_agenda {
+            return Ok(!self
+                .agenda_conflict_targets(actor, Some(&card.id), spec, gate, copies)?
+                .is_empty());
+        }
+        Ok(true)
+    }
+
     // ts: Engine.cardConflictOfferLegalWithBudgetQuote
     fn card_conflict_offer_legal_with_budget_quote(
         &self,
@@ -1832,6 +1885,17 @@ impl Engine {
             if !found {
                 return Ok(false);
             }
+        }
+        let copies = behavior.as_ref().is_some_and(|b| {
+            b.copy_entry_kind == Some(crate::model::BehaviorCopyEntryKind::Agenda)
+        });
+        if let Some(wanted) = spec.require_controlled_trait.as_deref().filter(|t| !t.is_empty())
+            && !self.controls_bold_trait(seat_id, wanted)?
+        {
+            return Ok(false);
+        }
+        if !self.conflict_target_prompt_has_options(seat_id, card, spec, copies)? {
+            return Ok(false);
         }
         if spec.multilateral_outcome
             == Some(crate::model::ConflictBehaviorMultilateralOutcome::Fight)

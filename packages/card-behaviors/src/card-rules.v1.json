@@ -1851,6 +1851,7 @@
         "war": false,
         "automaticOpposition": 0,
         "continuityPolicy": "destroy-babylon",
+        "targetlessMilitary": true,
         "conflictType": "military",
         "onWin": [
           {
@@ -9146,6 +9147,7 @@
     {
       "id": "conflict.reign-of-terror",
       "conflict": {
+        "targetlessMilitary": true,
         "conflictType": "military",
         "resolveFirst": false,
         "rewardMargin": null,
@@ -9214,6 +9216,7 @@
       "id": "conflict.dogfight",
       "conflict": {
         "unrestrictedParticipation": true,
+        "targetlessMilitary": true,
         "conflictType": "military",
         "resolveFirst": false,
         "rewardMargin": null,
@@ -9760,6 +9763,7 @@
     {
       "id": "conflict.show-the-colors",
       "conflict": {
+        "targetlessMilitary": true,
         "conflictType": "military",
         "resolveFirst": false,
         "rewardMargin": null,
@@ -30181,6 +30185,7 @@
       "id": "conflict.crusade",
       "conflict": {
         "unrestrictedParticipation": true,
+        "targetlessMilitary": true,
         "conflictType": "military",
         "resolveFirst": false,
         "rewardMargin": null,
@@ -31840,6 +31845,7 @@
     {
       "id": "conflict.with-an-iron-fist",
       "conflict": {
+        "targetlessMilitary": true,
         "conflictType": "military",
         "resolveFirst": false,
         "rewardMargin": null,
