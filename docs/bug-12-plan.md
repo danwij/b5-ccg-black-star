@@ -815,11 +815,36 @@ New cases fail on the current engine at their first check after the declaration,
 - **Results:** 30 of 31 bug-12 case tests pass. The migration check (new mode, D1/D2/D4) reports 0 problems.
 - **Open question:** D09's Full Mobilization case expects only the declaration fee back. The engine charges the fee again at reveal, and that second charge is not refunded. The question is whether the reveal fee also comes back (see the TS phase report).
 
-#### Rust
+#### Rust (commit d48d5032)
 
-- Mirrors the TypeScript helpers in `crates/b5-kernel/src/engine/initiation_targets.rs`; hooks are in `conflict_initiation.rs`, `declarations.rs`, `declaration_sources.rs`, `declare_card.rs` and `projection.rs`.
+- Mirrors the TypeScript helpers in `crates/b5-kernel/src/engine/initiation_targets.rs`. The hooks are in `conflict_initiation.rs`, `declarations.rs`, `declaration_sources.rs`, `declare_card.rs` and `projection.rs`.
+- The Rust harness needed a full base rebuild (commit 1fe8b1df). The rebuild also rewrote every named base, but only for the new decisions hash.
+- The D09 refund cases pushed a Psi ward without the `id` that the typed model requires. TS accepted the partial entry; Rust stopped with "state outside the typed model". The cases now give the ward an id.
+- **Result:** in both engines, 30 of 31 bug-12 tests pass. Both fail the same Full Mobilization refund check (the open question above).
+- **Capture packet (section 8 audit):** `public-state-shapes.json` now classifies `initiatingConflictId`, `declarationBaseline`, `targetPending` and `declarationPaid` as public. Both engines read that file. The generator cannot run in a worktree, so the entries were written by hand in its format.
 
-#### Planners (section 2)
+#### Test resolution in a worktree
+
+- Outside `tools/cases`, vitest in this worktree resolves `@b5/*` to the **main checkout**. Earlier non-case test runs (planner, reconstruction, client) therefore tested master's engine.
+- From commit c9f9f44d on, every non-case test runs with `.b5-experiments/bug-12/vitest.worktree.config.ts`. It is an ignored copy of the cases config's alias.
+
+#### View (commit 3f0358d6)
+
+- `apps/client/src/conflict-initiation-view.ts` builds the panel model from `conflictRound`, so it shows only what that seat may see.
+- The multiplayer HUD draws it under the match header in the Conflict Round:
+  - rows in initiation order;
+  - the current conflict highlighted, with who is choosing;
+  - "Still to name a target";
+  - Hide/Show, with a hidden native status line and button.
+- Outside the Conflict Round, a public conflict-target decision gets the panel in single mode ("Action Round — X initiates …").
+- Phones show four rows around the current one, so the board stays visible for the target choice.
+- Unit tests, plus one engine-driven test through Sebastian's initiation, cover the initiator, the other seat and a spectator.
+- **Browser check:** the real HUD code rendering real engine projections in an isolated Vite page (`.b5-experiments/bug-12/view-check/`), at desktop and phone sizes, with a 10-seat round as a stress test. This page stands in for the planned local 3–4 seat game.
+
+#### Planners (section 2, commit c9f9f44d)
+
+- The planner-sandbox hit was real: `turnRuleKey` hashed `initiatingConflictId`. That is a raw conflict id, and it differs between the sandbox's reconstructed world and the real one. The planned Drakh ability step therefore never matched, and the agent fell back to one ability.
+- It is now bookkeeping in both engines, like `cursor`. All 42 turn-planning tests pass.
 
 - The TS sandbox already settled other seats' declarations by declining them, before and after this change, so plan values keep the same pairing.
 - The only difference is that the target step now comes after those declines. When the real board differs at that step, the agent drops the plan and its fallback ranks the target. That is the same heuristic ranking the sandbox uses.
