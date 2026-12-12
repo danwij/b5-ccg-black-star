@@ -20,7 +20,7 @@ games=("$d2:centauri-home-intrigue__human-diplomacy__11" "$d2:centauri-shadows__
 for s in "${settings[@]}"; do [ ! -e "$out/build-$s" ] || { echo "$out/build-$s exists: use a fresh results directory" >&2; exit 2; }; done
 mkdir "$lock"; echo "build-memory $out" > "$lock/owner.txt"; trap 'rm -rf "$lock"' EXIT
 git -C "$repo" rev-parse HEAD > "$out/build-commit.txt"; git -C "$repo" diff > "$out/build-uncommitted.diff"
-docker image inspect --format '{{.Id}}' rust:1.97-slim-bookworm > "$out/build-rust-image.txt"
+docker build -q -f "$here/build-memory.Dockerfile" --target runner -t b5-build-memory-runner "$repo" > "$out/build-rust-image.txt"
 for s in "${settings[@]}"; do
   case $s in
     default) args=() ;;
@@ -36,7 +36,7 @@ for s in "${settings[@]}"; do
   # Engine speed with this setting: untimed games, as the self-play pairs, one at a time.
   for game in "${games[@]}"; do
     src=${game%%:*}; name=${game#*:}; start=$(date +%s%N)
-    MSYS_NO_PATHCONV=1 docker run --rm -v "$dir/bin:/b:ro" -v "$src:/s:ro" -v "$dir/games:/o" rust:1.97-slim-bookworm \
+    MSYS_NO_PATHCONV=1 docker run --rm -v "$dir/bin:/b:ro" -v "$src:/s:ro" -v "$dir/games:/o" b5-build-memory-runner \
       /b/selfplay /s "/o/$name.jsonl" --only "$name" --trace 100000 >> "$dir/games.log" 2>&1
     echo "game $name $(( ($(date +%s%N) - start) / 1000000 )) ms" | tee -a "$dir/total.txt"
   done

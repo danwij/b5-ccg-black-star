@@ -14,6 +14,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { request } from "node:http";
 import { join, resolve } from "node:path";
 
 const argv = process.argv.slice(2);
@@ -99,8 +100,15 @@ for (const [config, env] of Object.entries(runConfigs)) {
       record.games = await Promise.all(files.map(async file => {
         const body = JSON.stringify(JSON.parse(readFileSync(file, "utf8")).state);
         const begun = performance.now();
-        const reply = await fetch(`${base}/measure/game`, { method: "POST", body, headers: { "x-b5-measure": token, "content-type": "application/json" } });
-        return { setup: file.split(/[\\/]/).pop(), httpStatus: reply.status, wallMs: performance.now() - begun, ...await reply.json() };
+        // node:http, not fetch: fetch gives up after 300 s without response headers, and 8 games take longer.
+        const reply = await new Promise((done, fail) => {
+          const sent = request(`${base}/measure/game`, { method: "POST", headers: { "x-b5-measure": token, "content-type": "application/json" } }, response => {
+            let text = ""; response.setEncoding("utf8"); response.on("data", chunk => { text += chunk; });
+            response.on("end", () => done({ status: response.statusCode, text })); response.on("error", fail);
+          });
+          sent.on("error", fail); sent.end(body);
+        });
+        return { setup: file.split(/[\\/]/).pop(), httpStatus: reply.status, wallMs: performance.now() - begun, ...JSON.parse(reply.text) };
       }));
       record.wallMs = performance.now() - started;
       record.peak = peaks(name);
@@ -127,7 +135,7 @@ const summary = rows.map(row => {
   const same = base && row.games.length === base.games.length && row.games.every((game, at) => game.digest && game.digest === base.games[at].digest);
   return { run: row.run, wallMs: Math.round(row.wallMs ?? 0), cgroupPeakMB: row.peak?.cgroupPeakBytes ? +(row.peak.cgroupPeakBytes / 1048576).toFixed(1) : null,
     engineHwmMB: +((row.peak?.processHwmKb ?? []).filter(p => p.comm.startsWith("engine-service")).reduce((sum, p) => sum + p.kb, 0) / 1024).toFixed(1),
-    nodeHwmMB: +((row.peak?.processHwmKb ?? []).filter(p => p.comm === "node").reduce((sum, p) => sum + p.kb, 0) / 1024).toFixed(1),
+    nodeHwmMB: +((row.peak?.processHwmKb ?? []).filter(p => p.comm === "node" || p.comm === "MainThread").reduce((sum, p) => sum + p.kb, 0) / 1024).toFixed(1),
     sameDecisionsAsAllOff: base ? Boolean(same) : "no all-off run", errors: [row.error, ...row.games.map(game => game.error)].filter(Boolean) };
 });
 writeFileSync(join(out, "summary.json"), JSON.stringify(summary, null, 2));

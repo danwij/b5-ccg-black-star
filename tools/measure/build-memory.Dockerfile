@@ -15,3 +15,6 @@ RUN sh /build-step.sh selfplay
 
 FROM scratch AS report
 COPY --from=measure /report /
+
+# Runs the measured selfplay binaries: the same base image, taken from the build cache (no pull).
+FROM rust:1.97-slim-bookworm AS runner

@@ -888,7 +888,12 @@ export class GameGateway {
   /** Measurement only (served when B5_MEASURE_GAMES is set; tools/measure): plays a saved match with
    * every seat on the default computer player, through the same authority, recorder, persistence and
    * computer loop as a table. The digest of the final state shows whether two runs decided alike. */
-  async measureGame(state: Engine["state"]): Promise<{ matchId: string; version: number; status: string; digest: string; error?: string }> {
+  async measureGame(saved: Engine["state"]): Promise<{ matchId: string; version: number; status: string; digest: string; error?: string }> {
+    // The recorder needs a UUID; some setups (the ten-seat ones) carry a plain name. The id is only a label,
+    // so a fixed UUID made from it keeps every run of the same setup alike.
+    const hex = createHash("sha256").update(saved.matchId).digest("hex");
+    const state = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.matchId) ? saved
+      : { ...saved, matchId: `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}` };
     const player = this.computerPlayers.get(DEFAULT_PLAYER_ID);
     const seats: SeatRecord[] = state.factions.map(faction => ({ token: `computer-${randomUUID()}`, seatId: faction.seatId,
       displayName: faction.displayName, race: faction.race, designations: faction.designations, controller: "computer",
