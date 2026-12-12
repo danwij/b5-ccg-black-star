@@ -49,13 +49,14 @@ it.each(["owner:1151","owner:1152"])("Psi Corps Intelligence %s declares in the 
  s.seat.conflictDeclared=false;
  s.engine["promptConflict"]();
  must(play(s.engine,HUMAN,`declare-inspection:${group.id}:${group.entryGeneration}`));
- must(play(s.engine,HUMAN,NARN));
  expect(group.rotated).toBe(true);
  expect(s.seat.conflictDeclared).toBe(false);
  expect(s.engine.state.pending?.options.some(option=>option.id===`declare:${ordinary.id}`)).toBe(true);
  const c=s.engine.state.conflicts.find(entry=>entry.inspectionSourceId===group.id)!;
- expect(c.targetFactionSeat).toBe(NARN);
+ // Bug 12 (R1 p. 12 step 2): the target is named at initiation, after reveal.
  s.engine["revealConflicts"]();
+ must(play(s.engine,HUMAN,NARN));
+ expect(c.targetFactionSeat).toBe(NARN);
  const supporter=teep(s,HUMAN,6);
  s.engine.state.phase="action";
  must(chooseAction(s.engine,HUMAN,`support:${supporter.id}:${c.id}`));
