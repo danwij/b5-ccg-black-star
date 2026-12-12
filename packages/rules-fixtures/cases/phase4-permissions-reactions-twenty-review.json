@@ -3184,6 +3184,19 @@
     {
      "op": "action",
      "actor": "seat-human",
+     "option": "heal:${testTargetId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${testTargetId}.severeDamage",
+     "equals": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
      "option": "pass",
      "prefix": "modifier",
      "phase": "action",

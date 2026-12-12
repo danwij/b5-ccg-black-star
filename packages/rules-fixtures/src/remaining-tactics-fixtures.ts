@@ -227,11 +227,11 @@ export function runRemainingCaptain(s:RemainingTacticsSetup,restart=false,peer?:
   return s;
 }
 export function runRemainingHidden(s:RemainingTacticsSetup,restart=false,peer?:CardDefinition,reverseOrder=false,cycle=false){
-  const participant=put(s,NARN,peer??s.make("hidden-participant","character",{intrigue:5})),own=put(s,HUMAN,s.make("hidden-own","character",{intrigue:1}));
+  const participant=put(s,NARN,peer??s.make("hidden-participant","character",{intrigue:5})),own=put(s,HUMAN,s.make("hidden-own","character",{intrigue:50}));
   const opposing=put(s,NARN,s.catalog.get("owner:633")!);opposing.attachedTo=s.other.ambassadorInstanceId!;opposing.hiddenAgentTarget=HUMAN;
   const c=serviceConflict(s,"intrigue");c.type="intrigue";c.initiatorSeat=HUMAN;c.targetFactionSeat=NARN;
   action(s,`support:${own.id}:${c.id}`);remainingTacticsDrive(s,restart);action(s,`oppose:${participant.id}:${c.id}`,NARN);remainingTacticsDrive(s,restart);
-  serviceResolve(s,c);expect(s.engine.state.conflicts.find(x=>x.id===c.id)?.won).toBe(false);
+  serviceResolve(s,c);expect(s.engine.state.conflicts.find(x=>x.id===c.id)?.won).toBe(true);
   pick(s,`aftermath:${s.subjectId}`,restart);remainingTacticsDrive(s,restart,[s.hostId,NARN]);
   expect(s.subject.attachedTo).toBe(s.hostId);expect(s.subject.hiddenAgentTarget).toBe(NARN);expect(owned(s,opposing.id).zone).toBe("discard");
   const cf=(name:string)=>({...s.make(name,"conflict",{},[],"conflict.diplomacy"),printedCost:null,printedRace:null}),human=put(s,HUMAN,cf("hidden-human-card"),"hand"),narn=put(s,NARN,cf("hidden-narn-card"),"hand");

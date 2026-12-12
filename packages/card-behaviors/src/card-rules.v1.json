@@ -2874,10 +2874,12 @@
       "id": "aftermath.hidden-agent",
       "aftermath": {
         "hiddenAgent": true,
-        "needsWon": false,
+        "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "intrigue"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "own-ambassador",
@@ -27594,13 +27596,13 @@
     {
       "id": "aftermath.unrest-plus-1",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
         "immediate": true,
         "useSelectedFilter": false,
-        "target": "character",
+        "target": "initiator-faction",
         "ops": [
           {
             "op": "adjustUnrest",
@@ -31047,7 +31049,7 @@
       "id": "conflict.disruption",
       "conflict": {
         "conflictType": "intrigue",
-        "resolveFirst": true,
+        "resolveFirst": false,
         "rewardMargin": 5,
         "multiSide": false,
         "war": false,
@@ -31214,7 +31216,7 @@
       "id": "conflict.removed-from-power",
       "conflict": {
         "conflictType": "intrigue",
-        "resolveFirst": true,
+        "resolveFirst": false,
         "rewardMargin": null,
         "multiSide": false,
         "war": false,
@@ -31241,7 +31243,7 @@
       "conflict": {
         "chooseSupportedSide": true,
         "conflictType": "intrigue",
-        "resolveFirst": true,
+        "resolveFirst": false,
         "rewardMargin": null,
         "multiSide": true,
         "war": false,

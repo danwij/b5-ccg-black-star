@@ -280,6 +280,82 @@ export const DECISIONS: readonly RuleDecision[] = [
     blockedCoverage: ["engine-edition", "proposed-errata"],
     reviewedBy: "project-specification-16.3",
   }),
+  decision({
+    decisionId: "D10",
+    status: "resolved",
+    question: "Does the ambassador count as one of the Inner Circle for collective healing (R1 p. 22)?",
+    sources: [
+      {
+        title: "Owner ruling",
+        publicationDate: "2026-12-12",
+        locator: "docs/typescript-rules-bugs.md question A; R1 p. 22 Heal a Character",
+        url: null,
+        category: "rulings",
+        sourceHash: null,
+      },
+    ],
+    affectedCardIds: [],
+    interpretations: [
+      { id: "others-only", summary: "Rejected: only the other Inner Circle characters count, so a lone ambassador never qualifies." },
+      { id: "lone-ambassador-only", summary: "Rejected: keep the others-only rule and add a lone ambassador as a special case." },
+      { id: "ambassador-counts", summary: "Every Inner Circle character, the ambassador included, must rotate to heal that turn; a lone ambassador that rotates to heal is fully healed at the end of the Action Round." },
+    ],
+    selectedInterpretation: "ambassador-counts",
+    rationale: "R1 p. 22 heals the ambassador when all of a player's Inner Circle characters rotate to heal, and the ambassador belongs to the Inner Circle. The owner chose the literal reading: other characters rotating while the ambassador does not no longer heals it.",
+    testIds: ["rules-rulings-2026-12-12 Ruling A"],
+    blockedCoverage: [],
+    reviewedBy: "owner-ruling-2026-12-12",
+  }),
+  decision({
+    decisionId: "D11",
+    status: "resolved",
+    question: "Do Disruption, Removed from Power and Seeds of Anarchy resolve before other conflicts?",
+    sources: [
+      {
+        title: "Owner ruling",
+        publicationDate: "2026-12-12",
+        locator: "docs/typescript-rules-bugs.md question B",
+        url: null,
+        category: "rulings",
+        sourceHash: null,
+      },
+    ],
+    affectedCardIds: ["owner:384", "owner:1227", "owner:1312"],
+    interpretations: [
+      { id: "resolve-first", summary: "Rejected: the earlier bindings resolved them first without printed support." },
+      { id: "ordinary-order", summary: "They resolve in the ordinary conflict order." },
+    ],
+    selectedInterpretation: "ordinary-order",
+    rationale: "Their printed text does not say they resolve first; the resolve-first setting is removed.",
+    testIds: ["rules-rulings-2026-12-12 Ruling B"],
+    blockedCoverage: [],
+    reviewedBy: "owner-ruling-2026-12-12",
+  }),
+  decision({
+    decisionId: "D12",
+    status: "resolved",
+    question: "Does the winner of an uncontested war gain influence when the target faction is already at 3 (R1 p. 24)?",
+    sources: [
+      {
+        title: "Owner ruling",
+        publicationDate: "2026-12-12",
+        locator: "docs/typescript-rules-bugs.md question C; R1 p. 24 war rewards",
+        url: null,
+        category: "rulings",
+        sourceHash: null,
+      },
+    ],
+    affectedCardIds: [],
+    interpretations: [
+      { id: "transfer", summary: "Rejected: the gain is a transfer and needs a matching loss." },
+      { id: "separate", summary: "The loss and the gain are separate; the winner gains 1 even when no target faction can lose." },
+    ],
+    selectedInterpretation: "separate",
+    rationale: "R1 p. 24 lists the loss and the gain separately and does not call them a transfer.",
+    testIds: ["rules-rulings-2026-12-12 Ruling C"],
+    blockedCoverage: [],
+    reviewedBy: "owner-ruling-2026-12-12",
+  }),
 ];
 
 export function decisionsHashInput(): unknown {

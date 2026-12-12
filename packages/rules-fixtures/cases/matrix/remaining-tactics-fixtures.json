@@ -6626,7 +6626,7 @@
             "subtypes": [],
             "printedRace": "Human",
             "printedAbilities": {
-              "intrigue": 1
+              "intrigue": 50
             },
             "printedMarks": {},
             "boldTraits": [],
@@ -6852,7 +6852,7 @@
         {
           "op": "expect",
           "path": "state.conflicts[id=${hiddenConflict}].won",
-          "equals": false
+          "equals": true
         },
         {
           "op": "bind",
@@ -7164,7 +7164,7 @@
             "subtypes": [],
             "printedRace": "Human",
             "printedAbilities": {
-              "intrigue": 1
+              "intrigue": 50
             },
             "printedMarks": {},
             "boldTraits": [],
@@ -7390,7 +7390,7 @@
         {
           "op": "expect",
           "path": "state.conflicts[id=${hiddenConflict}].won",
-          "equals": false
+          "equals": true
         },
         {
           "op": "bind",
@@ -15338,7 +15338,7 @@
                 "subtypes": [],
                 "printedRace": "Human",
                 "printedAbilities": {
-                  "intrigue": 1
+                  "intrigue": 50
                 },
                 "printedMarks": {},
                 "boldTraits": [],
@@ -15564,7 +15564,7 @@
             {
               "op": "expect",
               "path": "state.conflicts[id=${hiddenConflict}].won",
-              "equals": false
+              "equals": true
             },
             {
               "op": "bind",

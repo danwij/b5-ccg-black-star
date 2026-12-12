@@ -115,9 +115,11 @@ describe("racial homeworlds / R1 pp16,23,24,34; R2 Homeworlds", () => {
     s.sponsor.printedDelta.military = 30; c.commitments = [{ instanceId: s.sponsor.id, seatId: HUMAN, sideSeat: HUMAN, role: "support", sourceAbility: "military", asAbility: "military" }];
     const before = factionOf(s.engine, HUMAN).influenceRating; resolveHomeworldConflict(s); expect(s.engine.state.pending?.chooserSeat).toBe(HUMAN); must(play(s.engine, HUMAN, s.subject.id)); expect(factionOf(s.engine, HUMAN).influenceRating).toBe(before + 2);
   });
-  it("a winning war with no influence available to transfer cannot trigger the homeworld", () => {
+  // D12 (owner 2026-12-12): the war gain does not depend on the loss, so a target already at 3 still gives the winner influence from the conflict.
+  it("a winning war against a faction at 3 still gains influence and can trigger the homeworld", () => {
     const s = homeworldSetup("owner:427"); const c = homeworldConflict(s); c.cardInstanceId = null; c.war = true; c.targetFactionSeat = NARN; factionOf(s.engine, NARN).influenceRating = 3;
-    const before = factionOf(s.engine, HUMAN).influenceRating; resolveHomeworldConflict(s); expect(s.engine.state.pending?.resume.flow).not.toBe("homeworld-bonus"); expect(factionOf(s.engine, HUMAN).influenceRating).toBe(before); expect(s.subject.rotated).toBe(false);
+    const before = factionOf(s.engine, HUMAN).influenceRating; resolveHomeworldConflict(s); expect(s.engine.state.pending?.resume.flow).toBe("homeworld-bonus"); expect(factionOf(s.engine, HUMAN).influenceRating).toBe(before + 1); expect(factionOf(s.engine, NARN).influenceRating).toBe(3);
+    must(play(s.engine, HUMAN, s.subject.id)); expect(factionOf(s.engine, HUMAN).influenceRating).toBe(before + 2); expect(s.subject.rotated).toBe(true);
   });
   it("two usable homeworlds may each rotate once without bonuses triggering each other", () => {
     const s = homeworldSetup("owner:427"); const foreign = injectCard(s.engine, HUMAN, homeworldCard("owner:906"), "support"); const before = factionOf(s.engine, HUMAN).influenceRating;

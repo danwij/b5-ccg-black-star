@@ -1,0 +1,1528 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "docs/typescript-rules-bugs.md",
+  "tests": [
+    {
+      "name": "Ruling A / R1 p. 22; owner 2026-12-12: the ambassador is one of the Inner Circle for collective healing > a lone neutralized ambassador that rotates to heal is fully healed at the end of the Action Round",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.inst-1",
+          "value": {
+            "neutralized": true,
+            "faceDown": true,
+            "severeDamage": 2,
+            "normalDamage": 0,
+            "rotated": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.turn",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Ruling A / R1 p. 22; owner 2026-12-12: the ambassador is one of the Inner Circle for collective healing > the ambassador and another Inner Circle character both rotate to heal, so the ambassador is fully healed",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "n"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-bug-${n}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-bug-${n}",
+            "personalityKey": null
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-bug-${n}",
+          "zone": "innerCircle",
+          "set": {
+            "faceDown": false
+          },
+          "as": "peer"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.inst-1",
+          "value": {
+            "neutralized": true,
+            "faceDown": true,
+            "severeDamage": 2,
+            "normalDamage": 0,
+            "rotated": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.turn",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Ruling A / R1 p. 22; owner 2026-12-12: the ambassador is one of the Inner Circle for collective healing > control: the other Inner Circle character rotates to heal but the ambassador does not, so it stays neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "n"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-bug-${n}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-bug-${n}",
+            "personalityKey": null
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-bug-${n}",
+          "zone": "innerCircle",
+          "set": {
+            "faceDown": false
+          },
+          "as": "peer"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.inst-1",
+          "value": {
+            "neutralized": true,
+            "faceDown": true,
+            "severeDamage": 2,
+            "normalDamage": 0,
+            "rotated": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.turn",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Ruling A / R1 p. 22; owner 2026-12-12: the ambassador is one of the Inner Circle for collective healing > control: the ambassador rotates to heal but another Inner Circle character does not, so it stays neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "n"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-bug-${n}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-bug-${n}",
+            "personalityKey": null
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-bug-${n}",
+          "zone": "innerCircle",
+          "set": {
+            "faceDown": false
+          },
+          "as": "peer"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.inst-1",
+          "value": {
+            "neutralized": true,
+            "faceDown": true,
+            "severeDamage": 2,
+            "normalDamage": 0,
+            "rotated": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.turn",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Ruling B / owner 2026-12-12: Disruption, Removed from Power and Seeds of Anarchy do not resolve first > owner:384 is declared without resolve-first",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-conflicts-five-fixtures#targetedSetup",
+          "args": [
+            "owner:384"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "option": "declare:${subject}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].resolveFirst",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Ruling B / owner 2026-12-12: Disruption, Removed from Power and Seeds of Anarchy do not resolve first > owner:1227 is declared without resolve-first",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-conflicts-five-fixtures#targetedSetup",
+          "args": [
+            "owner:1227"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "option": "declare:${subject}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].resolveFirst",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Ruling B / owner 2026-12-12: Disruption, Removed from Power and Seeds of Anarchy do not resolve first > owner:1312 is declared without resolve-first",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-conflicts-five-fixtures#targetedSetup",
+          "args": [
+            "owner:1312"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "option": "declare:${subject}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].resolveFirst",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Ruling B / owner 2026-12-12: Disruption, Removed from Power and Seeds of Anarchy do not resolve first > control: a resolve-first conflict card (fixture.conflict.first) still resolves first",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-conflicts-five-fixtures#targetedSetup",
+          "args": [
+            "owner:384"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"fixture.conflict.first\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "conflict.resolve-first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.first",
+          "zone": "hand",
+          "as": "first"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "option": "declare:${first}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${first}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].resolveFirst",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Ruling C / R1 p. 24; owner 2026-12-12: the war loss and gain are separate > an uncontested war against a faction at 3 still gains the winner 1",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "humanBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "n"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-bug-${n}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-bug-${n}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-bug-${n}",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "fleet"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "warTargetsRace": true,
+              "warDefenderSeat": "seat-narn",
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].contested",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${humanBefore}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ruling C / R1 p. 24; owner 2026-12-12: the war loss and gain are separate > control: a failed war against a faction at 3 gains nothing",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "humanBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "n"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-bug-${n}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-bug-${n}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-bug-${n}",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "fleet"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "warTargetsRace": true,
+              "warDefenderSeat": "seat-narn",
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${humanBefore}"
+        }
+      ]
+    },
+    {
+      "name": "Ruling C / R1 p. 24; owner 2026-12-12: the war loss and gain are separate > control: an uncontested war against a faction at 4 moves 1 from each side",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "humanBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "n"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-bug-${n}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-bug-${n}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-bug-${n}",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "fleet"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "warTargetsRace": true,
+              "warDefenderSeat": "seat-narn",
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${humanBefore}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ruling D / owner card check 2026-12-12: Hidden Agent is Won Intrigue, Public Outcry has no play condition > Hidden Agent may follow a won Intrigue conflict",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:633.name",
+          "equals": "Hidden Agent"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:633",
+          "zone": "hand",
+          "as": "agent"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": true,
+              "contested": false,
+              "support": 6,
+              "opposition": 2,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${agent}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Ruling D / owner card check 2026-12-12: Hidden Agent is Won Intrigue, Public Outcry has no play condition > control: Hidden Agent is refused after a lost Intrigue conflict",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:633.name",
+          "equals": "Hidden Agent"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:633",
+          "zone": "hand",
+          "as": "agent"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": false,
+              "contested": false,
+              "support": 2,
+              "opposition": 6,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${agent}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Ruling D / owner card check 2026-12-12: Hidden Agent is Won Intrigue, Public Outcry has no play condition > control: Hidden Agent is refused after a won Diplomacy conflict",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:633.name",
+          "equals": "Hidden Agent"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:633",
+          "zone": "hand",
+          "as": "agent"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": true,
+              "contested": false,
+              "support": 6,
+              "opposition": 2,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${agent}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Ruling D / owner card check 2026-12-12: Hidden Agent is Won Intrigue, Public Outcry has no play condition > Public Outcry may be played by another player after a lost conflict",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1165.name",
+          "equals": "Public Outcry"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1165",
+          "zone": "hand",
+          "as": "outcry"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": false,
+              "contested": false,
+              "support": 2,
+              "opposition": 6,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${outcry}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Ruling D / owner card check 2026-12-12: Hidden Agent is Won Intrigue, Public Outcry has no play condition > control: Public Outcry targets the initiating player and offers no character",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1165.name",
+          "equals": "Public Outcry"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1165",
+          "zone": "hand",
+          "as": "outcry"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": false,
+              "contested": false,
+              "support": 2,
+              "opposition": 6,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${outcry}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            {
+              "$path": "state.noSuchValue"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${outcry}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": [
+            "seat:seat-human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "notContains": "inst-1"
+        }
+      ]
+    }
+  ]
+}
