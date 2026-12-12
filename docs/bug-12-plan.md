@@ -841,6 +841,22 @@ New cases fail on the current engine at their first check after the declaration,
 - Unit tests, plus one engine-driven test through Sebastian's initiation, cover the initiator, the other seat and a spectator.
 - **Browser check:** the real HUD code rendering real engine projections in an isolated Vite page (`.b5-experiments/bug-12/view-check/`), at desktop and phone sizes, with a 10-seat round as a stress test. This page stands in for the planned local 3–4 seat game.
 
+#### Full-suite triage (2026-12-13)
+
+- The full vitest run on this branch had 97 failures that M1 did not have. M1's fixed list of target prompts missed inspection, requested-agenda, target-conversion and People First targets.
+- The detector (`tools/cases/bug12-detect.setup.ts`) now flags any Conflict Round choice that gives a still-declared conflict a target, whatever its prompt.
+- **Two engine bugs, fixed in both engines (commit 6a19481f):**
+  - Initiation took only conflicts declared this turn. M1 initiated every declared conflict at reveal.
+  - Targets named at initiation skipped the ISA Military check and the Alliance Superfleet override cost.
+  - Shared cases that fail without each fix: 8 in `phase4-isa-declaration-timing.json` and `phase4-isa-global-policies.json`; 2 in `phase4-babylon-outcome-cards.json`.
+- **63 legacy tests:** the target choice moved after reveal, with no expectation changed (commit c6cdb815).
+- **19 legacy tests asserted the old timing:** no conflict, or the source unrotated, after a refused target choice. The coordinator approved new values on 2026-12-13:
+  - the refusal is kept;
+  - the state is unchanged, the same seat is still asked, and the conflict waits for its target;
+  - Sebastian and PCI are rotated at declaration (D09).
+  - Old value, new value and source per test are in the notes folder's `bug-12-review-list.md`.
+- access-control's artwork test times out under load on master too. It is not part of bug 12.
+
 #### Planners (section 2, commit c9f9f44d)
 
 - The planner-sandbox hit was real: `turnRuleKey` hashed `initiatingConflictId`. That is a raw conflict id, and it differs between the sandbox's reconstructed world and the real one. The planned Drakh ability step therefore never matched, and the agent fell back to one ability.
