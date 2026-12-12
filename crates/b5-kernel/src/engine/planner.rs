@@ -277,7 +277,9 @@ pub(crate) fn packet_generations(packet: &Value) -> Vec<(String, f64)> {
 
 // ts: turnRuleKey
 pub(crate) fn rule_key(packet: &Value) -> String {
-    const BOOKKEEPING: [&str; 17] = [
+    // Bug 12: the conflict naming its target is turn progress, like the cursor; its id is not stable
+    // across a reconstructed world.
+    const BOOKKEEPING: [&str; 18] = [
         "matchId",
         "version",
         "status",
@@ -295,6 +297,7 @@ pub(crate) fn rule_key(packet: &Value) -> String {
         "changeLog",
         "resumeStack",
         "revealedThisTrigger",
+        "initiatingConflictId",
     ];
     let without = |value: &Value, keys: &[&str]| -> Value {
         Value::Object(

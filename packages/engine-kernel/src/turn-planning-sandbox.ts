@@ -69,7 +69,9 @@ export function packetGenerations(packet: PublicStateReconstruction): Array<[str
 
 /** Public rule dependencies that can change costs/permissions without moving a card. */
 export function turnRuleKey(packet: PublicStateReconstruction): string {
-  const bookkeeping = new Set(["matchId","version","status","phase","substep","initiative","sequence","readyRounds","activeSeat","passMarks","cursor","lastChanceSequence","actionOrdinal","actionChances","changeLog","resumeStack","revealedThisTrigger"]);
+  const bookkeeping = new Set(["matchId","version","status","phase","substep","initiative","sequence","readyRounds","activeSeat","passMarks","cursor","lastChanceSequence","actionOrdinal","actionChances","changeLog","resumeStack","revealedThisTrigger",
+    // Bug 12: the conflict naming its target is turn progress, like the cursor; its id is not stable across a reconstructed world.
+    "initiatingConflictId"]);
   const { world } = packet;
   return canonicalString({world:Object.fromEntries(Object.entries(world).filter(([key])=>!bookkeeping.has(key))),
     factions:packet.factions.map(f=>Object.fromEntries(Object.entries(f).filter(([key])=>!["lastPassSequence","lastSubstantiveSequence"].includes(key))))});
