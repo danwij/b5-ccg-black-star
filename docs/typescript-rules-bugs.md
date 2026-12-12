@@ -2,7 +2,7 @@
 
 Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expect each one there too. Mistakes that were only in Rust do not belong here.
 
-**Fixed: 1-9, 27 and 28**, on branch `rules-fixes`. **The review is paused** until the Rust port is done. Bugs 10-26 and 29-33 are being fixed on branch `rules-fixes-10-26`; every one of them has shared cases that fail on the engine before the fix (see below). A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
+**Fixed: 1-11, 13-33**, on branches `rules-fixes` and `rules-fixes-10-26`. **The review is paused** until the Rust port is done. **Bug 12 is open** and gets its own branch (its fix moves target choice to the reveal and reorders about 480 cases). Every bug fixed on `rules-fixes-10-26` has shared cases that fail on the engine before the fix (see below). A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
 
 | # | Fixed in | Rust |
 | --- | --- | --- |
@@ -17,12 +17,33 @@ Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expec
 | 9 | `718feff2` | Fixed |
 | 27 | `791220cb` | Fixed |
 | 28 | `5c619a06` | Fixed |
+| 10 | `f5b20353` | Fixed |
+| 11 | `4d799512` | Fixed |
+| 13 | `0d6c030a` | Fixed |
+| 14 | `58e79925` | Fixed |
+| 15 | `2bccdfd3` | Fixed |
+| 16 | `58e79925` | Fixed |
+| 17 | `58e79925` | Fixed |
+| 18 | `ffe0fe87` | Fixed |
+| 19 | `2bccdfd3` | Fixed |
+| 20 | `2bccdfd3` | Fixed |
+| 21 | `2bccdfd3` | Fixed |
+| 22 | `ffe0fe87` | Fixed |
+| 23 | `58e79925` | Fixed |
+| 24 | `ffe0fe87` | Fixed |
+| 25 | `0d6c030a` | Fixed |
+| 26 | `0d6c030a` | Fixed |
+| 29 | `7468b318` | Fixed |
+| 30 | `7468b318` | Fixed |
+| 31 | `7468b318` (Marked Out; Predestination cannot reach that path) | Fixed |
+| 32 | `7468b318` | Fixed |
+| 33 | `7468b318` | Fixed |
 
 **Tests for the open bugs** (2026-12-12, branch `rules-fixes-10-26`)
 
 - Cases: `rules-bugs.json` (test names start with the bug number) and the matrix tables `rules-conflict-targets.json` (13), `rules-enhancement-hosts.json` (24), `rules-conflict-offers.json` (25), `rules-aftermath-leaders.json` (30). Run on the engine before the fixes (`7768dc92`), each of bugs 10-26 and 29-33 has at least one failing case: 108 failures in all.
 - Possible bugs 29-33 all reproduced. Bug 31 only for Marked Out: Predestination cannot reach the Media permission path (see bug 31).
-- With the fixes made so far, both engines pass every new case except three that wait for phase 2: bug 12 (two cases; its fix moves target choice to the reveal) and the Debt of Gratitude fleet-leader case.
+- With the fixes, both engines pass every new case except the two bug 12 cases, which wait for its own branch. Debt of Gratitude is fixed in `7468b318`.
 - Older cases that encoded the bugs are corrected in the fix commits, citing the rule: bug 11 (draw steps run for every seat: Londo Mollari, Right Contacts), bug 14 (folded rating: Popular Tariffs, Interstellar Alliance), 17 (Home Faction Ambassador), 18 (optional Chaos move), 24 (host choice for Changeling Net, Credit Chip and Concealed Weapon), 25-26 (refused cards are no longer offered) and 30 (five computer-player aftermath cases that excluded fleet leaders; R1 p. 19 counts them).
 
 The sections below describe the engine before the fixes.
@@ -55,30 +76,30 @@ The sections below describe the engine before the fixes.
 | 7 | 16 lasting aftermaths are discarded and can stack | High | Reproduced for 3, rest from bindings |
 | 8 | 24 aftermaths can hit factions that did not initiate the conflict | High | Reproduced |
 | 9 | A hidden agenda can be revealed without meeting its requirements | High | Reproduced |
-| 10 | The winning mercenary bidder does not control the mercenary | High | Reproduced |
-| 11 | Draw Round steps run per player instead of per step | Medium | Reproduced |
-| 12 | Conflict targets are chosen and announced too early | Medium | Reproduced |
-| 13 | Six Military conflicts with no printed target are forced to target a faction | Medium | Reproduced |
-| 14 | Some Influence Rating bonuses count for power only | Medium | Reproduced |
-| 15 | War against a race played by two factions affects only one of them | Medium | Reproduced |
-| 16 | Ipsha Battleglobe pays its controller 2 influence instead of costing 2 | Medium | Reproduced |
-| 17 | Bread and Circuses influence piles up every turn | Medium | Reproduced |
-| 18 | Drakh players never get their Chaos Token move | Medium | Reproduced |
-| 19 | Seeds of Anarchy does nothing on a tie | Medium | Reproduced |
-| 20 | "Lose 1 influence" costs are free at rating 3 | Medium | Reproduced for 1 of 2 |
-| 21 | A war is not contested when only the initiator attacked | Low | Reproduced |
-| 22 | Non-Aligned cannot open with two ambassadors of the same species | Low | From code |
-| 23 | Pak'ma'ra Spacelanes works while its text is blanked | Low | Reproduced |
-| 24 | Ten enhancements can only be placed on your own cards | Low | From code |
-| 25 | Eight conflict cards are offered without a legal target, then refused | Medium | Reproduced |
-| 26 | Death of a Planet is offered without a Techno-mage, then refused | Low | Reproduced |
+| 10 | The winning mercenary bidder does not control the mercenary | High | Fixed |
+| 11 | Draw Round steps run per player instead of per step | Medium | Fixed |
+| 12 | Conflict targets are chosen and announced too early | Medium | Reproduced; open, own branch |
+| 13 | Six Military conflicts with no printed target are forced to target a faction | Medium | Fixed |
+| 14 | Some Influence Rating bonuses count for power only | Medium | Fixed |
+| 15 | War against a race played by two factions affects only one of them | Medium | Fixed |
+| 16 | Ipsha Battleglobe pays its controller 2 influence instead of costing 2 | Medium | Fixed |
+| 17 | Bread and Circuses influence piles up every turn | Medium | Fixed |
+| 18 | Drakh players never get their Chaos Token move | Medium | Fixed |
+| 19 | Seeds of Anarchy does nothing on a tie | Medium | Fixed |
+| 20 | "Lose 1 influence" costs are free at rating 3 | Medium | Fixed |
+| 21 | A war is not contested when only the initiator attacked | Low | Fixed |
+| 22 | Non-Aligned cannot open with two ambassadors of the same species | Low | Fixed |
+| 23 | Pak'ma'ra Spacelanes works while its text is blanked | Low | Fixed |
+| 24 | Ten enhancements can only be placed on your own cards | Low | Fixed |
+| 25 | Eight conflict cards are offered without a legal target, then refused | Medium | Fixed |
+| 26 | Death of a Planet is offered without a Techno-mage, then refused | Low | Fixed |
 | 27 | When Duty Calls accepts characters that are not neutralized | Medium | Reproduced |
 | 28 | 16 Won aftermaths can only be played by the initiator | Medium | Reproduced |
-| 29 | Possible: four aftermaths ignore printed Shadow and Vorlon Marks | Not rated | Reproduced |
-| 30 | Possible: a character who only led a fleet cannot be targeted as a participant | Not rated | Reproduced |
-| 31 | Possible: Marked Out and Predestination fail after Media permission is given | Not rated | Reproduced (Marked Out only) |
-| 32 | Possible: an extra Council ballot is credited to a card instead of a player on a tie | Not rated | Reproduced |
-| 33 | Possible: Taking Credit is not offered after an extra conflict | Not rated | Reproduced |
+| 29 | Possible: four aftermaths ignore printed Shadow and Vorlon Marks | Not rated | Fixed |
+| 30 | Possible: a character who only led a fleet cannot be targeted as a participant | Not rated | Fixed |
+| 31 | Possible: Marked Out and Predestination fail after Media permission is given | Not rated | Fixed |
+| 32 | Possible: an extra Council ballot is credited to a card instead of a player on a tie | Not rated | Fixed |
+| 33 | Possible: Taking Credit is not offered after an extra conflict | Not rated | Fixed |
 
 ## Turn structure and victory
 
