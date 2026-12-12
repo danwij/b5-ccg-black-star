@@ -11,7 +11,7 @@ import { decisionFocus } from "./decision-focus";
 import { conflictPlaques } from "../conflict-briefing";
 import { discardPileViews } from "../discard-pile";
 import { matchResult } from "../match-result";
-import { turnActionPrompt } from "../turn-action-prompt";
+import { ACTION_MENU, turnActionPrompt } from "../turn-action-prompt";
 import { conflictTokenCards } from "../conflict-tokens";
 
 export function liveMatchView(observation: SeatObservation, catalog: readonly OwnerCardFace[], status: string,
@@ -45,6 +45,8 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
     add(`opponent:${seat.seatId}`, `View opponent: ${seat.displayName}${seat.seatId === opponentSeat ? " (shown)" : ""}`);
   if (lab) for (const seat of lab.seats) add(`lab:${seat.seatId}`, `${seat.seatId === lab.activeSeatId ? "Viewing" : "View as"} ${seat.label}`);
   const commandPrompt = turnActionPrompt(observation);
+  for (const action of commandPrompt?.actions ?? []) if (action.id.startsWith(ACTION_MENU))
+    add(`legal:${action.id}`, [action.label, action.detail].filter(Boolean).join(". "));
   const summary = [lines[0], observation.pending?.youAreChooser && commandPrompt ? "" :
     observation.pending?.decision?.prompt ?? lines[1],
     ...conflicts.map(conflict => `${conflict.text.split("\n")[0]} · ${conflict.initiator}\n${conflict.tally}`)].filter(Boolean).join("\n\n");

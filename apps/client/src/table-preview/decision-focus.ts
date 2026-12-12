@@ -1,4 +1,5 @@
 import type { SeatObservation } from "@b5/rules-api";
+import { choiceIsSelected } from "../choice-selection";
 import { cardTargetOption } from "../card-actions";
 import { conflictPlaques } from "../conflict-briefing";
 
@@ -6,6 +7,10 @@ import { conflictPlaques } from "../conflict-briefing";
 export function decisionFocus(observation: SeatObservation): { prompt: string; refs: ReadonlySet<string> } | undefined {
   const decision = observation.pending?.decision;
   if (!decision || decision.chooserSeat !== observation.recipient) return undefined;
+  if (decision.borderRaidTargets) {
+    const selected = decision.options.find(option => choiceIsSelected(observation, option.id));
+    return {prompt:decision.prompt, refs:new Set(selected?.targetRefs ?? [])};
+  }
   if (decision.conflictId) {
     const plaque = conflictPlaques(observation).find(entry => entry.id === decision.conflictId);
     const refs = new Set(observation.factions.flatMap(faction => faction.ambassadorViewRef && cardTargetOption(observation, faction.ambassadorViewRef) ? [faction.ambassadorViewRef] : []));

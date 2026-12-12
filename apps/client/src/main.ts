@@ -4,7 +4,7 @@ import { requestLobbyFaction } from "./lobby-faction-picker";
 import { requireAccount, accountRequest } from "./account-ui";
 import { manageAdministration } from "./admin-ui";
 import { manageDecks } from "./admin-decks";
-import { turnActionPrompt } from "./turn-action-prompt";
+import { ACTION_MENU, turnActionPrompt, type ActionObservation } from "./turn-action-prompt";
 import { choiceIsSelected, choiceSubmission } from "./choice-selection";
 import { bindTouchTaps } from "./touch-tap";
 import { CONFLICT_DETAILS_PREFIX, conflictDetailsCard, conflictInspectionCard, conflictParticipationChoices } from "./conflict-briefing";
@@ -21,6 +21,7 @@ import { requestRoomCode } from "./room-code-dialog";
 import { gameMenu } from "./game-menu";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
+import { MatchMusic, MatchMusicCue, type MusicLevel } from "./match-music";
 import { MoveSubtitles } from "./move-subtitles";
 import { matchResult } from "./match-result";
 import { MatchResultOverlay } from "./match-result-overlay";
@@ -31,7 +32,8 @@ import { publicDiscardPile } from "./discard-pile";
 import type { ChoiceOption, SeatObservation } from "@b5/rules-api";
 import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
-import { MultiplayerHud } from "./multiplayer-hud";
+import { matchHeaderHeight, MultiplayerHud } from "./multiplayer-hud";
+import { usesChatSheet } from "./table-chat-layout";
 import { TableChat, type TableChatView } from "./table-chat";
 import { createLiveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
@@ -93,6 +95,42 @@ let bridgeField: HTMLTextAreaElement | null = null;
 let inspectFace: OwnerCardFace | null = null;
 
 const home = new HomeScreen();
+const matchMusic = new MatchMusic();
+let musicEnabled = account.musicEnabled;
+let musicSave = Promise.resolve();
+let musicRevision = 0;
+const musicSaveError = "Could not save match music to your account. Please try again.";
+let musicLevel: MusicLevel | null = null;
+function syncMusic(): void { matchMusic.setLevel(musicEnabled ? musicLevel : null); }
+const musicCue = new MatchMusicCue(level => { musicLevel = level; syncMusic(); });
+const unlockMusic = () => { if (musicEnabled) matchMusic.unlock(); };
+function toggleMatchMusic(): void {
+  const enabled = !musicEnabled, revision = ++musicRevision;
+  musicEnabled = enabled;
+  if (statusMessage === musicSaveError) statusMessage = "";
+  unlockMusic();
+  syncMusic();
+  // Apply immediately, but send rapid toggles in order so the last choice persists.
+  musicSave = musicSave.then(async () => {
+    try {
+      await accountRequest("preferences/music", { musicEnabled: enabled });
+      account.musicEnabled = enabled;
+    } catch {
+      if (revision !== musicRevision) return;
+      musicEnabled = account.musicEnabled;
+      syncMusic();
+      statusMessage = musicSaveError;
+      void refresh();
+    }
+  });
+}
+window.addEventListener("pointerup", unlockMusic, true);
+window.addEventListener("keydown", unlockMusic, true);
+const syncMusicFocus = () => matchMusic.setForeground(!document.hidden && document.hasFocus());
+window.addEventListener("blur", () => matchMusic.setForeground(false));
+window.addEventListener("focus", syncMusicFocus);
+document.addEventListener("visibilitychange", syncMusicFocus);
+syncMusicFocus();
 const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer, version) => void startSelectedPractice(player, computer, version), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); }, onInspect: face => void openInspector(face), onChoose: side => void choosePracticeDeck(side) });
 const lobby = new LobbyScreen();
 let joinCodePending = false;
@@ -119,7 +157,7 @@ let followActive = localStorage.getItem("b5.followActive") !== "off";
 let displayedActor: string | undefined;
 let opponentMatchId: string | null=null;
 function rememberOpponent(seat:string){opponentSeat=seat;const id=session?.lobby?.matchId;if(id)localStorage.setItem(`b5.opponent:${id}`,seat);}
-const multiplayerHud = new MultiplayerHud(catalog, seat => { rememberOpponent(seat);followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }, () => {followActive=!followActive;localStorage.setItem("b5.followActive",followActive?"on":"off");void refresh();}, inspectMatchCard);
+const multiplayerHud = new MultiplayerHud(catalog, seat => { rememberOpponent(seat);followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }, () => {followActive=!followActive;localStorage.setItem("b5.followActive",followActive?"on":"off");void refresh();}, inspectMatchCard, leaveMatch);
 const replayScreen = new ReplayScreen(catalog, previewCanvas, a11y, () => graphics, setPreviewVisible, paint,
   () => void setMode("home"), (card, cards) => inspectRecordedCard(card, cards ?? []));
 
@@ -165,9 +203,27 @@ function showLiveLoading(): void {
   paint();
 }
 
-let boardTargetChoice: { version: number; source: string; options: ChoiceOption[]; prompt: string } | null = null;
+let boardTargetChoice: { version: number; seat: string; decisionId?: string; source: string; options: ChoiceOption[]; prompt: string } | null = null;
 
+let actionMenu: { session: MatchSession | null; key: string; group: string } | undefined;
 function chooseMatchAction(id: string): void {
+  if (id.startsWith(ACTION_MENU)) {
+    const observation = tableObservation();
+    const prompt = observation && turnActionPrompt(observation);
+    if (prompt?.actionPhase && prompt.actions.some(action => action.id === id)) {
+      const group = id.slice(ACTION_MENU.length);
+      const previous = actionMenu?.group;
+      const trigger = document.activeElement instanceof HTMLElement ? document.activeElement.dataset : undefined;
+      const restoreFocus = trigger?.actionId === id || trigger?.liveAction === "legal:" + id;
+      actionMenu = {session, key:prompt.key, group};
+      void refresh().then(() => {
+        if (!restoreFocus || a11y.inert || inspectFace || actionMenu?.key !== prompt.key) return;
+        const next = CSS.escape(ACTION_MENU + (group ? "" : previous ?? ""));
+        a11y.querySelector<HTMLButtonElement>(`[data-action-id="${next}"],[data-live-action="legal:${next}"]`)?.focus({preventScroll:true});
+      });
+    }
+    return;
+  }
   if (id.startsWith(CONFLICT_DETAILS_PREFIX)) {
     const observation = tableObservation();
     if (!observation || !boardTargetChoice?.options.some(option => option.id === id)) return;
@@ -185,8 +241,11 @@ function chooseMatchAction(id: string): void {
   boardTargetChoice = null;
   void session?.chooseLegalAction(id);
 }
-function tableObservation() {
-  const observation = session?.choiceObservation();
+function tableObservation(): ActionObservation | undefined {
+  const projected = session?.choiceObservation() ?? undefined;
+  const key = projected && JSON.stringify([projected.recipient, projected.pending?.decisionId ?? projected.version]);
+  if (actionMenu && (session !== actionMenu.session || key !== actionMenu.key)) actionMenu = undefined;
+  const observation = projected && actionMenu?.group ? {...projected, actionMenuGroup:actionMenu.group} : projected;
   if (!observation || !boardTargetChoice || !observation.pending?.decision) return observation;
   if (boardTargetChoice.version !== observation.version) { boardTargetChoice = null; return observation; }
   const back = {id: "local:targets:back", label: "Back to actions", explanation: "Return without committing"};
@@ -220,11 +279,13 @@ function inspectMatchCard(viewRef: string): void {
     const current = session?.choiceObservation();
     if (current?.version !== observation.version) { closeInspector(); return; }
     const participation = conflictParticipationChoices(observation, viewRef, group.actions);
-    if (!participation.length && group.actions.length === 1) { invoke(group.actions[0]!); return; }
+    const teachingAttack = session?.tutorial?.waitingForAction && session.tutorial.cardRef === viewRef &&
+      group.actions[0]?.id.startsWith(`attack:${viewRef}:`);
+    if (!participation.length && !teachingAttack && group.actions.length === 1) { invoke(group.actions[0]!); return; }
     const options = participation.length ? participation : cardActionTargets(observation, viewRef, group.actions);
     if (options.length) {
       closeInspector(false);
-      boardTargetChoice = {version: observation.version, source: viewRef, options, prompt: `${group.label}: choose a target.`};
+      boardTargetChoice = {version: observation.version, seat: observation.recipient, decisionId: observation.pending?.decisionId, source: viewRef, options, prompt: `${group.label}: choose a target.`};
       void refresh(); return;
     }
     // Keep original labels here: attack variants and prices must remain distinguishable.
@@ -283,9 +344,12 @@ function syncLiveA11y(): void {
   const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.liveAction : undefined;
   a11y.replaceChildren();
   const status = document.createElement("div"); status.textContent = liveTable.getStatusText(); a11y.append(status);
+  const choice = tableObservation();
   for (const action of liveTable.getActions()) {
     const button = document.createElement("button");
     button.textContent = action.label; button.disabled = action.disabled; button.dataset.liveAction = action.id;
+    if (choice?.pending?.decision?.borderRaidTargets && action.id.startsWith("legal:local:selection:toggle:"))
+      button.setAttribute("aria-pressed", String(choiceIsSelected(choice, action.id.slice("legal:".length))));
     button.addEventListener("click", () => liveTable?.perform(action.id));
     button.addEventListener("focus", () => liveTable?.focusAction(action.id));
     a11y.append(button);
@@ -294,6 +358,7 @@ function syncLiveA11y(): void {
   tutorialPanel.syncAccessibility(a11y);
 }
 let socialPaintQueued = false;
+let pendingChatReturnLabel: string | undefined;
 
 const tableChat = new TableChat({
   send: (channel, text) => session?.sendChat(channel, text) ?? null,
@@ -302,6 +367,20 @@ const tableChat = new TableChat({
   toggleMic: () => { session?.toggleMicMute(); paintSocial(); },
   toggleSound: () => { session?.toggleSoundMute(); paintSocial(); },
   changed: () => paintSocial(),
+  returnToDecision: () => {
+    const first = a11y.querySelector<HTMLButtonElement>('[data-live-action="turn-prompt:show"], [data-action-id="turn-prompt:show"]')
+      ?? a11y.querySelector<HTMLButtonElement>('[data-live-action^="legal:"]:not(:disabled), [data-decision-option]:not(:disabled)');
+    if (!first) return;
+    // Give the decision context keyboard focus without previewing or choosing a card.
+    const heading = document.createElement("h2");
+    const observation = tableObservation();
+    const prompt = observation && turnActionPrompt(observation);
+    heading.textContent = prompt?.sponsorSheet ?? prompt?.label ?? "Your decision";
+    heading.tabIndex = -1;
+    first.before(heading);
+    heading.addEventListener("blur", () => heading.remove(), {once:true});
+    heading.focus({preventScroll:true});
+  },
 });
 
 /** Chat and call state for this seat, or null where there is nobody to talk to. */
@@ -310,6 +389,7 @@ function socialView(): TableChatView | null {
   if (mode !== "table" || !current || !lobby?.matchId || !observation || !current.socialEnabled()) return null;
   return {
     matchId: lobby.matchId, you: observation.recipient,
+    returnLabel: pendingChatReturnLabel,
     players: lobby.seats.map(seat => ({ seatId: seat.seatId, displayName: seat.displayName, human: seat.controller === "human" })),
     messages: current.chatMessages,
     call: {
@@ -322,7 +402,13 @@ function socialView(): TableChatView | null {
 /** Repaint the chat panel and the bar's chat and call buttons without rebuilding the table. */
 function paintSocial(redrawBar = true): void {
   const view = socialView();
-  tableChat.update(view, multiplayerHud.height || 44);
+  tableChat.update(view, matchHeaderHeight(window.innerWidth));
+  const sheet = Boolean(view && tableChat.isOpen && !inspectFace && usesChatSheet(window.visualViewport?.width ?? window.innerWidth));
+  const sideChat = Boolean(view && tableChat.isOpen && !inspectFace && !sheet);
+  const sheetChanged = canvas.inert !== sheet;
+  canvas.inert = sheet; previewCanvas.inert = sheet; a11y.inert = sheet;
+  liveTable?.setChatSheetOpen(sheet,sideChat); table?.setChatSheetOpen(sheet,sideChat);
+  if (sheetChanged && !sheet) syncLiveA11y();
   multiplayerHud.setSocial(view ? {
     chatOpen: tableChat.isOpen, unread: tableChat.unread, inCall: view.call.joined, micMuted: view.call.micMuted, micBlocked: view.call.micBlocked,
     callSeats: view.call.seats, speakingSeats: view.call.speaking, mutedSeats: view.call.muted, focus: tableChat.barFocus,
@@ -344,19 +430,40 @@ const labScreen = new MechanicLabScreen(app, a11y, catalog, {
 
 function paint(): void {
   syncTutorialHighlight();
-  tutorialPanel.show(mode === "table" ? session?.tutorial : undefined, session?.tutorialBusy, !inspectFace);
-  tutorialPanel.syncAccessibility(a11y);
+  syncTutorialPanel();
   app.render();
 }
 
+function currentTutorial() {
+  const lesson = mode === "table" ? session?.tutorial : undefined;
+  if (!lesson?.waitingForAction || !boardTargetChoice || boardTargetChoice.source !== lesson.cardRef) return lesson;
+  const attack = boardTargetChoice.options.find(option => option.id.startsWith("attack:"));
+  if (attack) return { ...lesson, area: "opponent" as const, cardRef: undefined, title: "Choose the attack target",
+    body: "Select Narn Aide on the opponent's side to confirm Sinclair's attack. You can also choose the attack in the decision prompt.",
+    instruction: "Select Narn Aide.", action: "Choose the target" };
+  return { ...lesson, area: "conflicts" as const, cardRef: undefined, title: "Choose the conflict",
+    body: "Your character is ready to commit. Select Affirmation of Power in the center of the table, or choose its support option in the decision prompt.",
+    instruction: "Select Affirmation of Power to confirm your support.", action: "Choose the conflict" };
+}
+
+function syncTutorialPanel(): void {
+  tutorialPanel.show(currentTutorial(), session?.tutorialBusy, !inspectFace);
+  tutorialPanel.syncAccessibility(a11y);
+}
+
 function syncTutorialHighlight(): void {
-  const area = mode === "table" && !inspectFace ? session?.tutorial?.area : undefined;
+  const lesson = !inspectFace ? currentTutorial() : undefined;
+  const area = lesson?.area, ref = lesson?.cardRef ?? (lesson && boardTargetChoice?.options.find(option => option.id.startsWith("attack:"))?.targetRefs?.[0]);
   liveTable?.prepareTutorialArea(area);
-  if (!area) { tutorialHighlight.show([]); return; }
+  if (!area && !ref) { tutorialHighlight.show([]); return; }
   const bounds = (liveTable ? previewCanvas : canvas).getBoundingClientRect();
   const scaleX = liveTable ? 1 : bounds.width / app.screen.width;
   const scaleY = liveTable ? 1 : bounds.height / app.screen.height;
-  const targets = liveTable?.getTutorialAreaRects(area) ?? table?.getTutorialAreaRects(area, app.screen.width) ?? [];
+  const cardRect = ref && (liveTable ? liveTable.getTutorialCardRect(ref) : table?.hits.find(hit => hit.id === `card:${ref}`));
+  const headerTarget = area && !cardRect && multiplayerHud.tutorialTarget(area, Boolean(liveTable));
+  if (headerTarget) { tutorialHighlight.show([headerTarget], true); return; }
+  const targets = cardRect ? [{ ...cardRect, label: boardTargetChoice ? "Attack target" : lesson?.waitingForAction ? "Use this card" : "Inspect this card" }]
+    : area ? liveTable?.getTutorialAreaRects(area) ?? table?.getTutorialAreaRects(area, app.screen.width) ?? [] : [];
   tutorialHighlight.show(targets.map(rect => ({...rect,x:bounds.left+rect.x*scaleX,y:bounds.top+rect.y*scaleY,w:rect.w*scaleX,h:rect.h*scaleY})));
 }
 
@@ -391,6 +498,7 @@ function closeInspector(refreshTable = true): void {
   subtitles.setObscured(false);
   resultOverlay.setObscured(false);
   tableChat.setObscured(false);
+  multiplayerHud.setNoticeObscured(false);
   clearInspectorBridge();
   overlay.removeChildren();
   if (mode === "table" && liveTable) { setPreviewVisible(true); syncLiveA11y(); }
@@ -408,6 +516,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
   subtitles.setObscured(true);
   resultOverlay.setObscured(true);
   tableChat.setObscured(true);
+  multiplayerHud.setNoticeObscured(true);
   inspectorActions = actions;
   const navigation = mode === "practice" ? practiceSetup.inspectorNavigation(card) : undefined;
   const token = ++inspectorToken;
@@ -457,6 +566,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
 }
 
 function disposeSession(): void {
+  musicCue.stop();
   gameMenuAbort?.abort();
   monitoredUI.update(undefined);
   resultOverlay.show(null);
@@ -486,9 +596,10 @@ function leaveMatch(): void {
     const current = session;
     const menu = new AbortController();
     gameMenuAbort = menu;
-    void gameMenu(a11y, current.canFinishGame(), menu.signal).then(choice => {
+    void gameMenu(a11y, current.canFinishGame(), menu.signal, musicEnabled).then(choice => {
       gameMenuAbort = null;
       if (session !== current) return;
+      if (choice === "music") toggleMatchMusic();
       if (choice === "concede") current.finishGame();
       else if (choice === "leave") leaveSavedMatch();
     });
@@ -510,6 +621,7 @@ function leaveSavedMatch(message?: string): void {
 function ensureTable(): TableScreen {
   if (table) return table;
   table = new TableScreen({
+    matchHeaderVisible: true,
     onViewChange: () => void refresh(),
     onLeave: () => leaveMatch(),
     onAction: (actionId) => {
@@ -661,13 +773,19 @@ async function refresh(): Promise<void> {
   if (mode === "home" || mode === "settings") {
     catalogScreen.deactivate();
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
-    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu);
+    const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.homeAction : undefined;
+    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled);
     stage.addChild(home.root);
     a11y.replaceChildren();
     for (const hit of home.hits) {
       const button = document.createElement("button"); button.textContent = hit.label ?? "";
+      button.dataset.homeAction = hit.id;
+      if (hit.id === "menu:music") button.setAttribute("aria-pressed", String(musicEnabled));
+      button.addEventListener("focus", () => { home.focus(hit.id); paint(); });
+      button.addEventListener("blur", () => { home.focus(); paint(); });
       button.addEventListener("click", () => performHome(hit.id.replace("menu:", "")));
       a11y.append(button);
+      if (focused === hit.id) button.focus({ preventScroll: true });
     }
     paint();
     return;
@@ -742,12 +860,17 @@ async function refresh(): Promise<void> {
       if(actor && actor!==choiceObservation.recipient && choiceObservation.factions.some(s=>s.seatId===actor)) opponentSeat=actor;
     }
     opponentSeat=choiceObservation.factions.find(s=>s.seatId===opponentSeat && s.seatId!==choiceObservation.recipient)?.seatId ?? choiceObservation.factions.find(s=>s.seatId!==choiceObservation.recipient)?.seatId;
+    const pending = choiceObservation.pending?.youAreChooser && choiceObservation.pending.decision;
+    pendingChatReturnLabel = pending && !choiceSubmission(choiceObservation)
+      ? pending.kind === "sponsor-pick" ? "Return to sponsor choice" : pending.kind === "action" ? "Return to your action" : "Return to decision"
+      : undefined;
     paintSocial(false);
     multiplayerHud.show(choiceObservation, opponentSeat, followActive, Boolean(inspectFace || boardTargetChoice || choiceObservation.pending?.youAreChooser));
     if (graphics !== "2d" && !graphicsFallback) {
       const view = liveMatchView(choiceObservation, catalog, statusMessage, graphics,
       session.lobby?.lab ? { note: session.lobby.labNote ?? "Mechanic lab", seats: session.lobby.seats.map(seat => ({ seatId: seat.seatId, label: seat.displayName })), activeSeatId: choiceObservation.recipient } : null,
       opponentSeat, performLiveAction, inspectMatchCard);
+      view.matchHeaderVisible = true;
       view.showCommandMenu = commandMenuAllowed(account.role, commandMenu);
       if (boardTargetChoice && app.screen.width < 900) view.actions.unshift({ id: "cancel-target", label: "Cancel target selection", disabled: false });
       const generation = liveGeneration;
@@ -768,6 +891,7 @@ async function refresh(): Promise<void> {
           }, view, graphics, signal);
           if (generation !== liveGeneration || mode !== "table") { screen.dispose(); return; }
           liveTable = screen; liveLoading = false;
+          screen.setChatSheetOpen(previewCanvas.inert, tableChat.isOpen && !previewCanvas.inert && !inspectFace);
           clearPreviewGate();
           table?.dispose(); table = null;
           setPreviewVisible(true); screen.activate();
@@ -788,16 +912,28 @@ async function refresh(): Promise<void> {
     }
     const focusedAction = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.actionId : undefined;
     const screen = ensureTable();
+    screen.setChatSheetOpen(canvas.inert, tableChat.isOpen && !canvas.inert && !inspectFace);
     stage.addChild(screen.root);
     await screen.show(width, height, choiceObservation, statusMessage, catalog, session.lobby?.lab ? {
       note: session.lobby.labNote || "Mechanic lab",
       seats: session.lobby.seats.map((seat) => ({ seatId: seat.seatId, label: seat.displayName })),
       activeSeatId: session.lobby.you ?? session.observation.recipient,
-    } : null, Boolean(session.tutorial?.waitingForAction && session.tutorial.cardRef), opponentSeat);
+    } : null, Boolean(!boardTargetChoice && session.tutorial?.waitingForAction && session.tutorial.cardRef), opponentSeat);
+    // Card art can finish loading after the player opens the inspector.
+    if (inspectFace || mode !== "table" || screen !== table) return;
     a11y.replaceChildren();
     const resources = document.createElement("p");resources.textContent=playerResources(session.observation).map(resourceDescription).join("\n");a11y.append(resources);
     if (screen.isTurnPromptVisible()) {
-      const source = turnActionPrompt(choiceObservation)?.source;
+      const prompt = turnActionPrompt(choiceObservation), source = prompt?.source;
+      for (const item of prompt?.actions.filter(action => action.id.startsWith(ACTION_MENU)) ?? []) {
+        const button = document.createElement("button"); button.dataset.actionId = item.id;
+        button.textContent = [item.label,item.detail].filter(Boolean).join(". ");
+        button.onclick = () => chooseMatchAction(item.id); a11y.append(button);
+        if (focusedAction === item.id) button.focus();
+      }
+      if ((prompt?.borderRaid || prompt?.actionPhase) && prompt.question) {
+        const summary = document.createElement("p"); summary.textContent = prompt.question; a11y.append(summary);
+      }
       if (source) {
         const inspect = document.createElement("button"); inspect.textContent = `Inspect ${source.name}`;
         inspect.dataset.actionId = "turn-prompt:inspect";
@@ -807,7 +943,9 @@ async function refresh(): Promise<void> {
       const hide = document.createElement("button"); hide.textContent = "Hide decision prompt";
       hide.addEventListener("click", () => screen.hideTurnPrompt()); a11y.append(hide);
     } else if (turnActionPrompt(choiceObservation)) {
-      const show = document.createElement("button"); show.textContent = turnActionPrompt(choiceObservation)?.label ?? "Decision pending";
+      const prompt = turnActionPrompt(choiceObservation);
+      const show = document.createElement("button"); show.textContent = prompt?.sponsorSheet ? `${prompt.sponsorSheet}. List eligible sponsors` : prompt?.label ?? "Decision pending";
+      show.dataset.actionId = "turn-prompt:show";
       show.addEventListener("click", () => screen.showTurnPrompt()); a11y.append(show);
     }
     const leave = document.createElement("button");
@@ -869,10 +1007,11 @@ async function refresh(): Promise<void> {
     }
     for (const action of choiceObservation.legalActions) {
       // Tutorial gameplay belongs on the highlighted card and its normal inspector.
-      if (session.tutorial?.waitingForAction && session.tutorial.cardRef &&
+      if (!boardTargetChoice && session.tutorial?.waitingForAction && session.tutorial.cardRef &&
         legalCardActions(choiceObservation, session.tutorial.cardRef).some(entry => entry.id === action.id)) continue;
       const button = document.createElement("button");
       button.dataset.actionId = action.id;
+      button.dataset.decisionOption = "";
       button.textContent = action.label;
       if (action.id.startsWith("local:selection:toggle:")) {
         const selected = String(choiceIsSelected(choiceObservation, action.id));
@@ -890,6 +1029,7 @@ async function refresh(): Promise<void> {
 }
 
 async function setMode(next: AppMode): Promise<void> {
+  if (mode === "table" && next !== "table") musicCue.stop();
   if (mode === "replay" && next !== "replay") replayScreen.deactivate();
   if (next === "table") practiceSetup.busy = false;
   if (mode === "practice" && next !== "practice") practiceSetup.clearHover();
@@ -931,6 +1071,7 @@ function paintChoiceSubmission(observation: SeatObservation, optionIds: readonly
   const receipt = a11y.querySelector("[data-choice-submission]") ?? document.createElement("span");
   receipt.setAttribute("data-choice-submission", "");receipt.setAttribute("role", "status");receipt.setAttribute("aria-live", "polite");
   receipt.textContent = submission.prompt;if (!receipt.parentElement) a11y.prepend(receipt);
+  if (session?.tutorial) syncTutorialPanel();
   return true;
 }
 
@@ -959,9 +1100,11 @@ function bindSessionListeners(): MatchSession {
       void refresh();
     },
     onObservation: (observation) => {
+      musicCue.update(observation);
       const choice = session?.choiceObservation(), submission = choice && choiceSubmission(choice);
       if (choice && submission && paintChoiceSubmission(choice, submission.optionIds)) return;
-      boardTargetChoice = null;
+      if (boardTargetChoice && (boardTargetChoice.version !== observation.version || boardTargetChoice.seat !== observation.recipient ||
+          boardTargetChoice.decisionId !== observation.pending?.decisionId)) boardTargetChoice = null;
       // Read-only inspection remains open while public updates arrive.
       resultOverlay.show(matchResult(observation));
       if (observation.status !== "setup") {
@@ -985,6 +1128,7 @@ function performHome(action: string): void {
   if (!home.hits.some(hit => hit.id === `menu:${action}`)) return;
   if (action === "settings") { home.page = 0; void setMode("settings"); return; }
   if (action === "back") { home.page = 0; void setMode("home"); return; }
+  if (action === "music" && mode === "settings") { toggleMatchMusic(); void refresh(); return; }
   if (action === "commands" && mode === "settings" && account.role === "admin") {
     commandMenu = !commandMenu; saveCommandMenu(commandMenu); void refresh(); return;
   }
@@ -1305,6 +1449,11 @@ canvas.addEventListener(
 
 window.addEventListener("keydown", (event) => {
   if(monitoredUI.modalOpen)return;
+  if (mode === "table" && !inspectFace && tableChat.isOpen &&
+      (canvas.inert || event.target instanceof HTMLElement && event.target.closest("[data-chat-key]"))) {
+    if (event.key === "Escape" && !event.isComposing) { event.preventDefault(); tableChat.toggle(false); }
+    return;
+  }
   if (mode === "practice" && inspectFace && !event.isComposing &&
     !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLElement && event.target.isContentEditable) &&
     (event.key === "ArrowLeft" || event.key === "ArrowRight")) {

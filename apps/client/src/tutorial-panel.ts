@@ -52,9 +52,14 @@ export class TutorialPanel {
     this.canvas.addEventListener("wheel", event => { event.preventDefault(); this.scroll = Math.min(this.maxScroll, Math.max(0, this.scroll + event.deltaY)); this.draw(); }, { passive: false });
   }
   show(view: TutorialView | undefined, busy = false, visible = true): void {
-    if (!view) { this.dismissed = false; this.previousRevision = -1; }
+    if (!view) { this.dismissed = false; this.collapsed = false; this.previousRevision = -1; }
     else if (view.revision < this.previousRevision) { this.dismissed = false; this.collapsed = false; }
-    if (view?.revision !== this.previousRevision) { this.scroll = 0; this.reading = false; this.topic = undefined; this.placementKey = ""; }
+    if (view?.revision !== this.previousRevision) {
+      // Keep consecutive explanations open on cramped screens. Return space to
+      // the table when it is time to act or when leaving the optional reference.
+      this.reading = this.reading && !this.topic && Boolean(view && this.view && view.revision > this.previousRevision && !view.waitingForAction && !view.complete);
+      this.scroll = 0; this.topic = undefined; this.placementKey = "";
+    }
     if (view?.revision !== this.previousRevision || !visible) this.touch.cancel();
     this.previousRevision = view?.revision ?? -1;
     this.view = view; this.busy = busy;
@@ -103,7 +108,7 @@ export class TutorialPanel {
     if (!placement) {
       this.canvas.style.display = "none";
       this.controls = [{ id: "advance", label: view.action, x: 0, y: 0, w: 0, h: 0, disabled: this.busy || waiting }];
-      if (view.cardRef) this.controls.push({ id: "inspect", label: "Open highlighted card", x: 0, y: 0, w: 0, h: 0 });
+      if (view.cardRef) this.controls.push({ id: "inspect", label: "Open highlighted card", x: 0, y: 0, w: 0, h: 0, disabled: this.busy });
       return;
     }
     width = placement.w;
@@ -136,7 +141,8 @@ export class TutorialPanel {
     ctx.fillStyle = "#102b32"; ctx.fillRect(0, 0, width, height);
     ctx.strokeStyle = "#cfb673"; ctx.lineWidth = 2; ctx.strokeRect(1, 1, width - 2, height - 2);
     ctx.fillStyle = "#d4c391"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(compact ? (placement.compact && !this.collapsed ? (touchLayout ? "READ GUIDE" : "TUTORIAL") : "TUTORIAL · SHOW GUIDE") : this.topic ? `TOPICS · ${this.topic.group + 1}/${tutorialTopics.length} · TIP ${this.topic.lesson + 1}/${tutorialTopics[this.topic.group].lessons.length}` : touchLayout ? `LEARN · TYPES ${view.explainedTypes.length}/10` : `LEARN TO PLAY · CARD TYPES ${view.explainedTypes.length}/10`, 16, 24);
+    const round = view.turn && view.phase ? `TURN ${view.turn} · ${view.phase.toUpperCase()}` : "LEARN TO PLAY";
+    ctx.fillText(compact ? "OPEN GUIDE" : this.topic ? `TOPICS · ${this.topic.group + 1}/${tutorialTopics.length} · TIP ${this.topic.lesson + 1}/${tutorialTopics[this.topic.group].lessons.length}` : round, 16, 24);
     this.controls = [{ id: "collapse", label: this.collapsed ? "Show tutorial guide" : "Minimize tutorial guide", x: width - 62, y: touchLayout ? 4 : 6, w: 54, h: touchLayout ? 44 : 34 }];
     if (!compact) {
       ctx.font = "bold 17px Georgia"; ctx.fillStyle = "#fff1c9";
@@ -155,7 +161,7 @@ export class TutorialPanel {
       const tools: Array<{ id: string; label: string; disabled?: boolean }> = this.topic
         ? [{ id: "topic-previous", label: "Previous topic", disabled: this.topic.group === 0 },
           { id: "topic-next", label: "Next topic", disabled: this.topic.group === tutorialTopics.length - 1 }]
-        : [{ id: "topics", label: "Topics" }, ...(view.cardRef ? [{ id: "inspect", label: waiting ? "Open card" : "Inspect card" }] : [])];
+        : [{ id: "topics", label: "Topics" }, ...(view.cardRef ? [{ id: "inspect", label: waiting ? "Open card" : "Inspect card", disabled: this.busy }] : [])];
       if (this.maxScroll) tools.push({ id: "scroll", label: this.scroll >= this.maxScroll ? "Read from top ↑" : "Read more ↓" });
       const toolWidth = (width - 32 - (tools.length - 1) * 8) / tools.length;
       tools.forEach((tool, i) => this.controls.push({ ...tool, x: 16 + i * (toolWidth + 8), y: height - 108, w: toolWidth, h: 44 }));
@@ -163,10 +169,9 @@ export class TutorialPanel {
       this.controls.push({ id: this.topic ? "back-to-lesson" : "exit", label: this.topic ? "Back" : "Exit", x: width - 86, y: height - 56, w: 70, h: 44 });
     } else {
       this.controls[0] = { id: "collapse", label: "Show tutorial guide", x: 0, y: 0, w: width, h: 48 };
-      if (placement.compact && !this.collapsed) {
+      if (placement.compact && !this.collapsed && waiting && view.cardRef) {
         this.controls[0].w = width - 108;
-        this.controls.push({ id: waiting ? (view.cardRef ? "inspect" : "collapse") : "advance",
-          label: waiting ? (view.cardRef ? "Open card" : "Show guide") : "Continue",
+        this.controls.push({ id: "inspect", label: "Open card",
           x: width - 104, y: touchLayout ? 2 : 4, w: 96, h: touchLayout ? 44 : 40, disabled: this.busy });
       }
     }
@@ -245,7 +250,8 @@ export class TutorialPanel {
     if (!this.view || this.dismissed || !this.visible) return;
     const group = document.createElement("section"); group.dataset.tutorial = "guide"; group.setAttribute("aria-label", "Tutorial guide");
     const view = this.displayedView()!;
-    const text = document.createElement("p"); text.textContent = `${view.title}. ${view.body} ${view.instruction ?? ""}`; group.append(text);
+    const round = !this.topic && view.turn && view.phase ? `Turn ${view.turn}, ${view.phase} round. ` : "";
+    const text = document.createElement("p"); text.textContent = `${round}${view.title}. ${view.body} ${view.instruction ?? ""}`; group.append(text);
     for (const control of this.controls) {
       const button = document.createElement("button"); button.textContent = control.label; button.disabled = Boolean(control.disabled);
       button.dataset.tutorialAction = control.id;

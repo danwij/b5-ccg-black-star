@@ -1,8 +1,8 @@
-import type { SeatObservation } from "@b5/rules-api";
+import type { LegalDecisionDescription, SeatObservation } from "@b5/rules-api";
 import { actionReferencesCard, cardTargetOption } from "./card-actions";
 import { sortDecisionCardChoices } from "./decision-card-choices";
 import { choiceIsSelected } from "./choice-selection";
-import { CONFLICT_DETAILS_PREFIX } from "./conflict-briefing";
+import { conflictPlaques, CONFLICT_DETAILS_PREFIX } from "./conflict-briefing";
 
 /** Preserve the authorized label and command; add a visual cue only to refusals. */
 export function decisionActionAppearance(action: { id: string; label: string }) {
@@ -17,6 +17,10 @@ export interface TurnActionPrompt {
   /** Changes when the displayed question or available answers change. */
   contentKey?: string;
   compact?: boolean;
+  actionPhase?: { player: string; portrait?: string; turn: number; influence?: number; group?: string };
+  sponsorSheet?: string;
+  conflict?: boolean;
+  borderRaid?: ReturnType<typeof borderRaidSummary>;
   sustain?: boolean;
   startCollapsed?: boolean;
   /** The local player has a routine action opportunity. */
@@ -25,8 +29,59 @@ export interface TurnActionPrompt {
   question?: string;
   source?: { viewRef: string; name: string };
   inspectionCards?: Array<{ viewRef: string; name: string }>;
-  actions: Array<{ id: string; label: string; viewRef?: string; showFace?: boolean; selected?: boolean }>;
+  actions: Array<{ id: string; label: string; viewRef?: string; showFace?: boolean; selected?: boolean; detail?: string; artRef?: string }>;
   commit?: { id: string; label: string; disabled: boolean };
+}
+
+export const ACTION_MENU = "local:action-menu:";
+const actionGroups = {
+  hand: "Play from hand",
+  influence: "Build influence",
+  conflict: "Act in a conflict",
+  cards: "Use cards in play",
+  other: "Faction actions",
+};
+type ActionGroup = keyof typeof actionGroups;
+export type ActionObservation = SeatObservation & { actionMenuGroup?: string };
+
+function actionPhasePrompt(o: ActionObservation, mercenary: boolean): TurnActionPrompt | null {
+  if (!o.legalActions.length) return null;
+  const cards = [...(o.hand ?? []), ...(o.cards ?? [])].filter(card => !card.hidden && card.zone !== "discard" && card.zone !== "deck");
+  const groups = new Map<ActionGroup, { options: TurnActionPrompt["actions"]; names: Set<string> }>();
+  const pass = o.legalActions.find(action => action.id === "pass");
+  for (const {id, label} of o.legalActions) {
+    if (id === "pass") continue;
+    const verb = id.split(":", 1)[0];
+    const source = cards.find(card => actionReferencesCard(id, card.viewRef));
+    const group: ActionGroup = verb === "build" ? "influence" :
+      ["support","oppose","attack","lead","racial-command","anti-psi"].includes(verb) ? "conflict" :
+      source?.zone === "hand" ? "hand" : source ? "cards" : "other";
+    let entries = groups.get(group);
+    if (!entries) { entries = { options: [], names: new Set() }; groups.set(group, entries); }
+    const parts = /^([^.]{1,38})\. (.{1,46})$/.exec(label);
+    entries.options.push({id, label:parts?.[1] ?? label, detail:parts?.[2], artRef:source?.viewRef});
+    entries.names.add(source?.name || label.split(". ")[0].replace(/\.$/, ""));
+  }
+  const selected = o.actionMenuGroup as ActionGroup | undefined;
+  const active = selected && groups.get(selected);
+  const actions: TurnActionPrompt["actions"] = active
+    ? [{id: ACTION_MENU, label: "‹  All actions"}, ...active.options]
+    : (Object.keys(actionGroups) as ActionGroup[]).flatMap(group => {
+      const entries = groups.get(group);
+      if (!entries) return [];
+      const names = [...entries.names];
+      const example = names.slice(0,2).join(" · ");
+      return [{id:ACTION_MENU + group, label:actionGroups[group], artRef:entries.options.find(a => a.artRef)?.artRef, detail:
+        group === "influence" && entries.options[0].detail ? entries.options[0].detail :
+        example.length > 46 ? example.slice(0,43) + "…" : example + (names.length > 2 ? "…" : "")}];
+    });
+  const seat = o.factions?.find(f => f.seatId === o.recipient);
+  const question = [`Turn ${o.turn}`, seat && `${seat.availableInfluence} influence available`].filter(Boolean).join("   ·   ");
+  return { key: JSON.stringify([o.recipient, o.pending?.decisionId ?? o.version]),
+    label: active && selected ? actionGroups[selected] : mercenary ? "Mercenary action" : "Action phase",
+    question, actions, actionPhase:{player:seat?.displayName ?? "Your turn", portrait:seat?.ambassadorViewRef ?? undefined, turn:o.turn, influence:seat?.availableInfluence, group:active && selected || undefined}, compact:true, startCollapsed:false, attention:true,
+    commit:pass && {id:pass.id,label:pass.label === "Pass" ? "Pass this action" : pass.label,disabled:false},
+    contentKey:JSON.stringify([question, actions, pass, selected, mercenary]) };
 }
 
 /** Only offer actions already authorized by the current recipient's projection. */
@@ -36,20 +91,20 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const decision = pending?.decision;
   const sustain = decision?.kind === "sustain";
   const routine = decision?.kind === "action" || decision?.kind === "mercenary-action";
+  if (routine) return actionPhasePrompt(observation, decision?.kind === "mercenary-action");
   const sourceRef = decision?.sourceCardRef ?? decision?.sourceRef;
   const sourceCard = sourceRef ? [...(observation.cards ?? []), ...(observation.hand ?? []), ...(decision?.sourceCard ? [decision.sourceCard] : [])]
     .find(card => card.viewRef === sourceRef && !card.hidden) : undefined;
   const sourceName = decision?.sourceCardName ?? sourceCard?.name;
   const source = sourceCard && sourceName ? { viewRef: sourceCard.viewRef, name: sourceName } : undefined;
   const text = decision?.prompt ?? pending?.publicPrompt;
-  const question = !source && sourceName && text ? `${sourceName}: ${text}` : text;
+  let question = !source && sourceName && text ? `${sourceName}: ${text}` : text;
   const selection = observation.legalActions.some(action => action.id.startsWith("local:selection:toggle:"));
   const confirm = observation.legalActions.find(action => action.id === "local:selection:confirm");
-  const commit = selection ? { id: "local:selection:confirm", label: sustain ? confirm?.label ?? "Confirm sustain" : "Commit", disabled: !confirm } : undefined;
+  const commit = selection ? { id: "local:selection:confirm", label: decision?.borderRaidTargets ? confirm?.label ?? "Choose target" : sustain ? confirm?.label ?? "Confirm sustain" : "Commit", disabled: !confirm } : undefined;
   const offered = observation.legalActions
+    .filter(action => !decision?.borderRaidTargets || action.id.startsWith("local:selection:toggle:"))
     .filter(action => !commit || action.id !== commit.id)
-    .filter(action => !routine || ![...(observation.cards ?? []), ...(observation.hand ?? [])].some(card =>
-      !card.hidden && card.zone !== "discard" && card.zone !== "deck" && actionReferencesCard(action.id, card.viewRef)))
     .filter(action => (decision?.kind !== "hand-discard" && decision?.kind !== "discard") || !observation.hand.some(card => action.id === card.viewRef || action.id === `discard:${card.viewRef}`))
     .map(({ id, label }) => ({ id, label, ...(id.startsWith("local:selection:toggle:") ? {selected:choiceIsSelected(observation,id)} : {}) }));
   const hasConflictDetails = offered.some(action => action.id.startsWith(CONFLICT_DETAILS_PREFIX));
@@ -69,14 +124,54 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   // Do not auto-answer even when only one legal option exists.
   const boardFirst = !hasConflictDetails && (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
     cards.some(card => !card.hidden && card.zone !== "deck" && card.zone !== "discard" && cardTargetOption(observation, card.viewRef));
-  const compact = !sustain && (routine || boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3));
-  const label = sustain ? "Sustain actions" : decision?.kind === "sponsor-pick" ? "Choose sponsor" :
-    decision?.kind === "action" || decision?.kind === "mercenary-action" ? "Your action" :
+  const compact = !sustain && (boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3));
+  const detailIds = offered.filter(a => a.id.startsWith(CONFLICT_DETAILS_PREFIX)).map(a => a.id.slice(CONFLICT_DETAILS_PREFIX.length));
+  const conflictId = decision?.conflictId ?? (detailIds.length === 1 ? detailIds[0] : undefined);
+  const conflict = conflictId && conflictPlaques(observation).find(p => p.id === conflictId);
+  if (conflict) question = [conflict.text.split("\n")[1], conflict.tally, question].filter(Boolean).join("\n");
+
+  let borderRaid: TurnActionPrompt["borderRaid"];
+  if (decision?.borderRaidTargets) {
+    const picked = actions.find(action => choiceIsSelected(observation, action.id));
+    const preview = picked && decision.borderRaidTargets[picked.id.slice("local:selection:toggle:".length)];
+    if (preview) {
+      borderRaid = borderRaidSummary(observation, preview);
+      question = [borderRaid.state, "If uncontested: " + borderRaid.loss, borderRaid.defence, borderRaid.reward].join("\n");
+    }
+  }
+
+  let sponsorSheet: string | undefined;
+  if (decision?.kind === "sponsor-pick" && source && boardFirst && !commit) {
+    const costs = decision.options.flatMap(option => typeof option.influenceCost === "number" ? [option.influenceCost] : []);
+    const seat = observation.factions?.find(f => f.seatId === observation.recipient);
+    const uniform = costs.length && costs.every(cost => cost === costs[0]);
+    const price = uniform ? `Cost ${costs[0]} influence` : costs.length ? `Cost ${Math.min(...costs)}–${Math.max(...costs)} influence` : "";
+    const ordinary = seat && !seat.temporaryInfluence && !seat.bankedSponsorshipDiscount && !seat.scheduledInfluence?.length;
+    const balance = uniform && ordinary && seat.availableInfluence >= costs[0] ? `Available ${seat.availableInfluence} → ${seat.availableInfluence - costs[0]}` : seat ? `Available influence ${seat.availableInfluence}` : "";
+    const rotates = costs.length === decision.options.length && decision.options.every(o => o.id !== "faction" && !/does not rotate|no character rotates/i.test(o.label));
+    sponsorSheet = [`Choose a sponsor for ${source.name}`, [price, balance].filter(Boolean).join(" · "), rotates ? "The chosen sponsor rotates." : ""].filter(Boolean).join("\n");
+  }
+  const label = decision?.borderRaidTargets ? "Border Raid · Choose target" : conflict ? conflict.text.split("\n")[0] : sustain ? "Sustain actions" : decision?.kind === "sponsor-pick" ? "Choose sponsor" :
     decision?.kind === "target" ? "Choose target" : "Decision pending";
   return { key: JSON.stringify([observation.recipient, pending?.decisionId ?? observation.version]),
-    contentKey: JSON.stringify([source, question, actions, commit, inspectionCards]), compact, ...(sustain ? { sustain } : {}),
-    startCollapsed: routine || boardFirst, attention: routine,
+    contentKey: JSON.stringify([source, question, actions, commit, inspectionCards, sponsorSheet]), sponsorSheet, borderRaid, conflict: Boolean(conflict), compact, ...(sustain ? { sustain } : {}),
+    startCollapsed: boardFirst,
     label, source, question, actions, ...(inspectionCards?.length ? { inspectionCards } : {}), ...(commit ? { commit } : {}) };
+}
+
+function borderRaidSummary(o: SeatObservation, target: NonNullable<LegalDecisionDescription["borderRaidTargets"]>[string]) {
+  const names = (ids: string[]) => new Intl.ListFormat("en", {type:"conjunction"}).format(ids.map(id => o.factions.find(f => f.seatId === id)?.displayName ?? id));
+  const seat = o.factions.find(f => f.seatId === target.targetSeat)!;
+  const actor = o.factions.find(f => f.seatId === o.recipient)!;
+  const civil = (race: string) => o.civilWarRaces?.includes(race);
+  const politicalName = (f: typeof seat) => actor.race === seat.race || civil(f.race) ? f.displayName : f.race;
+  const loss = target.lossSeats.length === 1 ? `${names(target.lossSeats)} loses` : `${names(target.lossSeats)} each lose`;
+  return {
+    state: civil(seat.race) ? `${seat.race} civil war is active` : `${seat.race} · No civil war`,
+    loss: `${loss} 1 influence (minimum rating 3).`,
+    defence: `${target.defendingSeats.map(id => names([id])).join(" or ")} can supply the single defending fleet.`,
+    reward: `On resolution: ${politicalName(actor)} ↔ ${politicalName(seat)} tension +1. Win by 5 or more: gain 1 influence.`,
+  };
 }
 
 /** A slow gold pulse keeps the collapsed action control discoverable. */
@@ -92,8 +187,15 @@ export const SUSTAIN_CHECKBOX_INSET = 46;
 export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requestedPage = 0) {
   const width = Math.min(360, Math.max(1, board.w - 24));
   const question = prompt.commit ? prompt.question?.replace(/\b\d+ selected\b/g, "000 selected") : prompt.question;
-  const noteHeight = question
-    ? Math.max(44, Math.ceil(question.length / Math.max(1, Math.floor((width - 24) / 8))) * 18 + 8) : 44;
+  const raid = prompt.borderRaid;
+  const sections = raid ? [
+    {text:"If the raid is uncontested", size:13, color:"#bad0df"},
+    {text:raid.loss, size:17, color:"#ffdf9f"},
+    {text:raid.defence, size:14, color:"#e1eaf0"},
+    {text:raid.reward, size:13, color:"#b7cbd9"},
+  ].map(row => ({...row, h: Math.ceil(row.text.length / Math.max(1,Math.floor((width-24)/(row.size*.55)))) * (row.size+4) + 7})) : [];
+  const noteHeight = raid ? 28 + sections.reduce((sum,row) => sum+row.h,0) : question
+    ? Math.max(44, question.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / Math.max(1, Math.floor((width - 24) / 8)))), 0) * 18 + 8) : 44;
   const sourceHeight = prompt.source ? Math.max(44, Math.ceil((prompt.source.name.length + 10) / Math.max(1, Math.floor((width - 48) / 9))) * 20 + 12) : 0;
   const noteTop = 44 + sourceHeight;
   const cardTop = noteTop + 4 + noteHeight;
@@ -104,7 +206,7 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
   // Long answers need the full panel width, with enough height for wrapped text.
   const faceWidth = prompt.actions.some(action => action.showFace) ? 56 : 0;
   const faceHeight = Math.round(faceWidth * 510 / 356);
-  const columns = prompt.sustain || faceWidth || prompt.actions.some(action => action.label.length > 48) ? 1 : Math.min(2, prompt.actions.length);
+  const columns = prompt.conflict || prompt.sustain || faceWidth || prompt.actions.some(action => action.label.length > 48) ? 1 : Math.min(2, prompt.actions.length);
   const buttonWidth = (width - 24 - (columns - 1) * 8) / columns;
   const lines = (label: string, face: boolean | undefined) => {
     const inset = prompt.sustain ? SUSTAIN_CHECKBOX_INSET : face ? faceWidth + 16 : 0;
@@ -118,18 +220,28 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
       return total + count;
     }, 0);
   };
-  const buttonHeight = Math.max(60, faceHeight + 16, ...prompt.actions.map(action => lines(decisionActionAppearance(action).label, action.showFace) * 20 + 16));
+  const buttonHeight = Math.max(raid ? 48 : 60, faceHeight + 16, ...prompt.actions.map(action => lines(decisionActionAppearance(action).label, action.showFace) * 20 + 16));
   const rowHeight = buttonHeight + 4;
   const commitHeight = prompt.commit ? 48 : 0;
   const rows = Math.max(1, Math.floor((board.h - 24 - top - 44 - commitHeight) / rowHeight));
   const size = rows * columns;
-  const pages = Math.ceil(prompt.actions.length / size);
+  const pages = Math.max(1, Math.ceil(prompt.actions.length / size));
   const page = Math.max(0, Math.min(requestedPage, pages - 1));
-  return { actions: prompt.actions.slice(page * size, (page + 1) * size), page, pages, noteHeight, noteTop, sourceHeight, cardTop, cardWidth, cardHeight, faceWidth, faceHeight, top, columns, buttonHeight, rowHeight,
-    commitHeight, height: top + Math.ceil(Math.min(size, prompt.actions.length) / columns) * rowHeight + (pages > 1 ? 44 : 8) + commitHeight };
+  const choiceHeight = Math.ceil(Math.min(size, prompt.actions.length) / columns) * rowHeight;
+  const actionsTop = raid ? noteTop + 28 : top;
+  let sectionY = actionsTop + choiceHeight + 4;
+  const raidSections = sections.map(section => {const y=sectionY;sectionY+=section.h;return {...section,y};});
+  return { actions: prompt.actions.slice(page * size, (page + 1) * size), page, pages, noteHeight, noteTop, sourceHeight, cardTop, cardWidth, cardHeight, faceWidth, faceHeight, top:actionsTop, raidSections, columns, buttonHeight, rowHeight,
+    commitHeight, height: top + choiceHeight + (pages > 1 ? 44 : 8) + commitHeight };
 }
 
 export interface PromptRect { x: number; y: number; w: number; h: number }
+
+/** A short phone can borrow space above the board while keeping the bottom navigation clear. */
+export function fitActionPhaseBoard(board: PromptRect, needed: number): PromptRect {
+  const extra = Math.min(board.y, Math.max(0, needed + 8 - board.h));
+  return {...board, y:board.y - extra, h:board.h + extra};
+}
 
 /** Keep a decision dock stable while cards move; reconsider on resize or a new decision. */
 export class DecisionDockPlacement {
@@ -157,11 +269,9 @@ export function layoutDecisionDock(board: PromptRect, obstacles: readonly Prompt
   return candidates.reduce((best, rect) => overlap(rect) < overlap(best) ? rect : best);
 }
 
-/** Center decisions in the usable board. Renderers reserve persistent chrome separately.
- * Cards may remain underneath; Hide decision gives access without answering it.
- */
-export function layoutTurnActionPrompt(board: PromptRect, count: number, _obstacles: readonly PromptRect[] = [], height?: number): PromptRect {
+/** Center on the table when possible, shifting just enough to clear the reserved side panel. */
+export function layoutTurnActionPrompt(board: PromptRect, count: number, height?: number, compact = board.w < 900, centerX = board.x + board.w / 2): PromptRect {
   const w = Math.min(360, Math.max(1, board.w - 24));
   const h = height ?? 100 + Math.ceil(count / 2) * 52;
-  return {x: board.x + (board.w - w) / 2, y: Math.max(board.y + 12, board.y + (board.h - h) / 2), w, h};
+  return {x: Math.min(board.x + board.w - w, Math.max(board.x, centerX - w / 2)), y: board.y + Math.max(0, compact ? board.h - h - 8 : (board.h - h) / 2), w, h};
 }

@@ -1,7 +1,7 @@
 import type { ChatChannel, ChatMessageView } from "@b5/protocol";
 import { callIconFill, drawCallIcon } from "./call-icons";
-import { chatLines, parseChatInput, privatePrefix, type ChatLine, type ChatPlayer } from "./chat-command";
-import { CHAT_HEADER, tableChatLayout, wrapChatText, type CallButtonId, type ChatRect, type TableChatLayout } from "./table-chat-layout";
+import { chatLines, parseChatInput, type ChatLine, type ChatPlayer } from "./chat-command";
+import { CHAT_HEADER, tableChatLayout, usesChatSheet, wrapChatText, type CallButtonId, type ChatRect, type TableChatLayout } from "./table-chat-layout";
 
 export type TableChatCall = {
   joined: boolean;
@@ -19,6 +19,7 @@ export type TableChatView = {
   you: string;
   players: readonly ChatPlayer[];
   messages: readonly ChatMessageView[];
+  returnLabel?: string;
   call: TableChatCall;
 };
 
@@ -31,6 +32,7 @@ export type TableChatHandlers = {
   toggleSound: () => void;
   /** Open state or keyboard focus changed, so the player bar must repaint. */
   changed: () => void;
+  returnToDecision?: () => void;
 };
 
 type Hit = { key: string; rect: ChatRect; run: () => void };
@@ -38,7 +40,7 @@ type Hit = { key: string; rect: ChatRect; run: () => void };
 const LINE = 18, MESSAGE_GAP = 6, FONT = "14px Arial", MAX_LENGTH = 280;
 const COLORS = {
   panel: "#101d27", border: "#3d5a70", title: "#f4e7c5", text: "#f4f1e8", muted: "#9db0bd",
-  own: "#9fc6e0", name: "#f4e7c5", privateName: "#f0b46a", privateBand: "#33281a",
+  own: "#9fc6e0", name: "#f4e7c5", privateName: "#b4daef", privateBand: "#1b3446",
   button: "#2d4557",
   field: "#0b151c", focus: "#f6db82", error: "#ffab99",
 };
@@ -75,11 +77,15 @@ export class TableChat {
   /** The messages in the next update are stored history, not news. */
   private historyPending = true;
   private matchId = "";
+  private recipient: string | null = null;
+  private drafts = new Map<string | null, string>();
+  private pickingRecipient = false;
+  private recipientPage = 0;
   /** Pixels scrolled up from the newest message. */
   private scroll = 0;
   private maxScroll = 0;
   private notice: { text: string; error: boolean } | null = null;
-  private pending: { id: string; raw: string } | null = null;
+  private pending: { id: string; raw: string; recipient: string | null } | null = null;
   private focusKey = "";
   private hits: Hit[] = [];
   private layout: TableChatLayout | null = null;
@@ -108,7 +114,7 @@ export class TableChat {
     this.bridge.append(this.controls, this.status, this.log);
     document.body.append(this.canvas, this.bridge, this.input);
 
-    this.input.addEventListener("input", () => { if (this.notice?.error) this.notice = null; this.draw(); });
+    this.input.addEventListener("input", () => { if (this.notice?.error) this.notice = null; this.syncBridge(); this.draw(); });
     this.input.addEventListener("keydown", event => {
       // Keys typed into chat never reach table shortcuts.
       event.stopPropagation();
@@ -153,14 +159,17 @@ export class TableChat {
   /** Show the current table's chat and call state. `null` hides everything. */
   update(view: TableChatView | null, top: number): void {
     if (!view) { this.hide(); return; }
-    if (view.matchId !== this.matchId) {
+    if (view.matchId !== this.matchId || view.you !== this.view?.you) {
+      this.drafts.clear(); this.recipient = null; this.pickingRecipient = false;
       this.matchId = view.matchId; this.opened = false; this.input.value = ""; this.notice = null; this.pending = null;
       this.scroll = 0; this.historyPending = true; this.logEntries.clear(); this.log.replaceChildren(); this.wrapCache.clear();
     }
     this.view = view; this.top = top;
+    this.input.setAttribute("aria-label", this.recipient ? `Private message to ${this.recipientName()}` : "Chat message. Use /name for a private message.");
     const ids = view.messages.map(message => message.messageId);
-    if (this.opened || this.historyPending) this.seen = new Set(ids);
-    else this.seen = new Set(ids.filter(id => this.seen.has(id)));
+    this.seen = new Set(ids.filter(id => this.seen.has(id)));
+    if (this.historyPending) this.seen = new Set(ids);
+    else if (this.opened && !this.obscured && !this.pickingRecipient) this.markVisibleRead();
     this.historyPending = false;
     this.unreadCount = view.messages.filter(message => !this.seen.has(message.messageId) && message.fromSeatId !== view.you).length;
     this.bridge.hidden = false;
@@ -171,7 +180,8 @@ export class TableChat {
   hide(): void {
     if (!this.view && this.canvas.style.display === "none") return;
     this.view = null; this.opened = false; this.unreadCount = 0; this.matchId = ""; this.seen.clear(); this.historyPending = true;
-    this.input.value = ""; this.notice = null; this.pending = null; this.focusKey = ""; this.hits = [];
+    this.input.value = ""; this.drafts.clear(); this.recipient = null; this.pickingRecipient = false;
+    this.notice = null; this.pending = null; this.focusKey = ""; this.hits = [];
     this.canvas.style.display = "none"; this.input.style.display = "none"; this.bridge.hidden = true;
     this.controls.replaceChildren(); this.controlsKey = ""; this.log.replaceChildren(); this.logEntries.clear(); this.status.textContent = "";
   }
@@ -180,8 +190,9 @@ export class TableChat {
     if (!this.view || open === this.opened) return;
     this.opened = open;
     if (open) {
-      this.seen = new Set(this.view.messages.map(message => message.messageId)); this.unreadCount = 0; this.scroll = 0;
+      this.markVisibleRead(); this.scroll = 0;
     } else {
+      this.pickingRecipient = false;
       const hadFocus = document.activeElement === this.input;
       this.input.blur();
       if (hadFocus) this.controls.querySelector<HTMLButtonElement>('[data-chat-key="chat"]')?.focus();
@@ -196,7 +207,10 @@ export class TableChat {
   /** The server refused a message. Put it back so nothing typed is lost. */
   rejected(message: string, clientMsgId?: string): void {
     if (!this.view) return;
-    if (clientMsgId && this.pending?.id === clientMsgId && !this.input.value) this.input.value = this.pending.raw;
+    if (clientMsgId && this.pending?.id === clientMsgId) {
+      if (this.pending.recipient === this.recipient && !this.input.value) this.input.value = this.pending.raw;
+      else if (this.pending.recipient !== this.recipient && !this.drafts.get(this.pending.recipient)) this.drafts.set(this.pending.recipient, this.pending.raw);
+    }
     this.pending = null;
     this.setNotice(message, true);
   }
@@ -217,21 +231,63 @@ export class TableChat {
   private submit(): void {
     const view = this.view;
     if (!view) return;
-    const raw = this.input.value, parsed = parseChatInput(raw, view.players, view.you);
+    const raw = this.input.value;
+    if (this.recipient && !view.players.some(p => p.seatId === this.recipient && p.human)) {
+      this.setNotice("This player is unavailable.", true); return;
+    }
+    const parsed = this.recipient && raw.trim()
+      ? {ok: true as const, channel: {dm: this.recipient}, text: raw.trim()}
+      : parseChatInput(raw, view.players, view.you);
     if (!parsed.ok) { this.setNotice(parsed.error, true); return; }
     const id = this.handlers.send(parsed.channel, parsed.text);
     if (!id) { this.setNotice("Chat isn't available right now.", true); return; }
-    this.pending = { id, raw }; this.input.value = ""; this.notice = null; this.status.textContent = ""; this.scroll = 0;
-    this.draw();
+    this.pending = { id, raw, recipient: this.recipient }; this.input.value = ""; this.notice = null; this.status.textContent = ""; this.scroll = 0;
+    this.syncBridge(); this.draw();
   }
 
-  private reply(displayName: string): void {
-    this.input.value = privatePrefix(displayName);
-    this.notice = null;
-    this.input.focus({ preventScroll: true });
-    const end = this.input.value.length;
-    this.input.setSelectionRange(end, end);
-    this.draw();
+  private visibleMessages(): readonly ChatMessageView[] {
+    const view = this.view;
+    if (!view) return [];
+    if (this.recipient === null) return view.messages;
+    return view.messages.filter(message => message.channel !== "all" &&
+      (message.fromSeatId === view.you ? message.channel.dm : message.fromSeatId) === this.recipient);
+  }
+
+  private markVisibleRead(): void {
+    for (const message of this.visibleMessages()) this.seen.add(message.messageId);
+    this.unreadCount = this.view?.messages.filter(message => message.fromSeatId !== this.view?.you && !this.seen.has(message.messageId)).length ?? 0;
+  }
+
+  private selectRecipient(seat: string | null): void {
+    this.drafts.set(this.recipient, this.input.value);
+    this.recipient = seat;
+    this.input.value = this.drafts.get(seat) ?? "";
+    this.input.setAttribute("aria-label", seat ? `Private message to ${this.recipientName()}` : "Chat message. Use /name for a private message.");
+    this.pickingRecipient = false; this.notice = null; this.scroll = 0;
+    this.markVisibleRead(); this.syncBridge(); this.draw(); this.handlers.changed();
+  }
+
+  private recipientName(): string {
+    return this.view?.players.find(player => player.seatId === this.recipient)?.displayName ?? "unavailable player";
+  }
+
+  private recipientLabel(): string {
+    if (this.recipient) return `Private to ${this.recipientName()}`;
+    if (!this.input.value.trimStart().startsWith("/")) return "To everyone";
+    const parsed = parseChatInput(this.input.value, this.view!.players, this.view!.you);
+    if (!parsed.ok || parsed.channel === "all") return "Private message · enter /name and text";
+    const seat = parsed.channel.dm;
+    return `Private to ${this.view!.players.find(player => player.seatId === seat)?.displayName ?? seat}`;
+  }
+
+  private toggleRecipients(): void {
+    this.pickingRecipient = !this.pickingRecipient; this.recipientPage = 0;
+    this.syncBridge(); this.draw();
+  }
+
+  private resumeDecision(): void {
+    this.toggle(false);
+    this.handlers.returnToDecision?.();
   }
 
   private callAction(id: CallButtonId): void {
@@ -313,7 +369,17 @@ export class TableChat {
     buttons.push({ key: "chat", label: this.opened ? "Close chat" : this.unreadCount ? `Open chat, ${this.unreadCount} unread` : "Open chat", run: () => this.toggle(), expanded: this.opened });
     for (const id of (call.joined ? ["mic", "sound", "leave"] : ["join"]) as CallButtonId[])
       buttons.push({ key: id, label: this.callLabel(id, true), run: () => this.callAction(id), disabled: id === "mic" && call.micBlocked });
-    if (this.opened) buttons.push({ key: "send", label: "Send message", run: () => this.submit() });
+    if (this.opened) {
+      if (view.returnLabel && usesChatSheet(window.visualViewport?.width ?? window.innerWidth))
+        buttons.push({key: "decision", label: view.returnLabel, run: () => this.resumeDecision()});
+      buttons.push({key: "recipient", label: `${this.recipientLabel()}. Choose recipient`, expanded: this.pickingRecipient, run: () => this.toggleRecipients()});
+      if (this.pickingRecipient) {
+        buttons.push({key: "all", label: "Everyone", run: () => this.selectRecipient(null)});
+        for (const player of view.players.filter(p => p.human && p.seatId !== view.you))
+          buttons.push({key: `dm:${player.seatId}`, label: `Private to ${player.displayName}`, run: () => this.selectRecipient(player.seatId)});
+      }
+      if (!this.pickingRecipient) buttons.push({ key: "send", label: "Send message", run: () => this.submit() });
+    }
     const roster = callRosterText(view);
     const key = JSON.stringify([buttons.map(button => [button.key, button.label, button.disabled, button.expanded]), roster]);
     if (key !== this.controlsKey) {
@@ -333,7 +399,7 @@ export class TableChat {
       const summary = document.createElement("p"); summary.textContent = roster; this.controls.append(summary);
     }
     // Append only new messages, and drop ones that scrolled out, so each is announced once.
-    const lines = chatLines(view.messages, view.players, view.you).slice(-30), current = new Set(lines.map(line => line.id));
+    const lines = chatLines(this.visibleMessages(), view.players, view.you).slice(-30), current = new Set(lines.map(line => line.id));
     for (const [id, elements] of this.logEntries) if (!current.has(id)) { for (const element of elements) element.remove(); this.logEntries.delete(id); }
     for (const line of lines) {
       if (this.logEntries.has(line.id)) continue;
@@ -342,7 +408,7 @@ export class TableChat {
       if (line.reply) {
         const reply = line.reply, element = document.createElement("button");
         element.textContent = `Reply privately to ${reply.displayName}`; element.dataset.chatKey = `reply:${line.id}`;
-        element.addEventListener("click", () => { if (!this.opened) this.toggle(true); this.reply(reply.displayName); });
+        element.addEventListener("click", () => { if (!this.opened) this.toggle(true); this.selectRecipient(reply.seatId); });
         element.addEventListener("focus", () => this.focusChanged(`reply:${line.id}`));
         element.addEventListener("blur", () => this.focusChanged(""));
         elements.push(element);
@@ -379,7 +445,7 @@ export class TableChat {
     }
     const viewport = window.visualViewport;
     const width = Math.round(viewport?.width ?? window.innerWidth), height = Math.round(viewport?.height ?? window.innerHeight);
-    const layout = tableChatLayout(width, height, this.top, view.call.joined), { panel } = layout, ratio = window.devicePixelRatio || 1;
+    const layout = tableChatLayout(width, height, this.top, view.call.joined, Boolean(view.returnLabel)), { panel } = layout, ratio = window.devicePixelRatio || 1;
     this.layout = layout;
     Object.assign(this.canvas.style, { display: "block", left: `${panel.x}px`, top: `${panel.y}px`, width: `${panel.w}px`, height: `${panel.h}px` });
     const pixelW = Math.round(panel.w * ratio), pixelH = Math.round(panel.h * ratio);
@@ -394,7 +460,7 @@ export class TableChat {
     c.beginPath(); c.roundRect(0.5, 0.5, panel.w - 1, panel.h - 1, 8); c.fill(); c.stroke();
     c.textBaseline = "middle";
     c.font = "bold 16px Georgia"; c.fillStyle = COLORS.title;
-    c.fillText("Table chat", 12, CHAT_HEADER / 2);
+    const title = this.recipient ? `Private with ${this.recipientName()}` : "Match chat";
     const focusRing = (key: string, rect: ChatRect) => {
       if (this.focusKey !== key) return;
       c.strokeStyle = COLORS.focus; c.lineWidth = 2; c.strokeRect(rect.x + 2, rect.y + 2, rect.w - 4, rect.h - 4); c.lineWidth = 1;
@@ -414,6 +480,8 @@ export class TableChat {
       this.hits.push({ key, rect, run });
     };
 
+    const titleEnd = layout.callButtons[0]?.rect.x ?? layout.close.x;
+    c.fillText(fit(title, titleEnd - 18), 12, CHAT_HEADER / 2);
     // Close: a drawn cross, so it does not depend on a font glyph.
     const close = layout.close, cx = close.x + close.w / 2, cy = close.y + close.h / 2;
     c.strokeStyle = COLORS.text; c.lineWidth = 2; c.beginPath();
@@ -438,8 +506,25 @@ export class TableChat {
       c.fillText(fit(hint + callRosterText(view), layout.roster.w), layout.roster.x, layout.roster.y + layout.roster.h / 2);
     }
 
+    if (layout.returnToDecision && view.returnLabel)
+      button("decision", "←  " + view.returnLabel, layout.returnToDecision, "#4b402c", () => this.resumeDecision());
+    button("recipient", this.recipientLabel() + "  ▾", layout.recipient, "#203e53", () => this.toggleRecipients());
+    if (this.pickingRecipient) {
+      this.input.style.display = "none";
+      const recipients = [{seatId: null, displayName: "Everyone"}, ...view.players.filter(p => p.human && p.seatId !== view.you)];
+      const top = layout.messages.y, bottom = layout.recipient.y - 4;
+      const rowHeight = Math.min(44, Math.max(24, (bottom - top) / 2));
+      const slots = Math.max(1, Math.floor((bottom - top) / rowHeight));
+      const perPage = recipients.length > slots ? Math.max(1, slots - 1) : slots;
+      const pages = Math.ceil(recipients.length / perPage);
+      this.recipientPage = Math.min(this.recipientPage, pages - 1);
+      recipients.slice(this.recipientPage * perPage, (this.recipientPage + 1) * perPage).forEach((p,i) =>
+        button(p.seatId ? "dm:"+p.seatId : "all", p.displayName, {x:10,y:top+i*rowHeight,w:panel.w-20,h:rowHeight-2}, COLORS.button, () => this.selectRecipient(p.seatId)));
+      if (pages > 1) button("more-recipients", `More players · ${this.recipientPage+1}/${pages}`, {x:10,y:top+perPage*rowHeight,w:panel.w-20,h:rowHeight-2}, COLORS.field, () => { this.recipientPage=(this.recipientPage+1)%pages; this.draw(); });
+      return;
+    }
     // Messages, newest at the bottom.
-    const area = layout.messages, lines = chatLines(view.messages, view.players, view.you);
+    const area = layout.messages, lines = chatLines(this.visibleMessages(), view.players, view.you);
     c.font = FONT;
     const rows = lines.map(line => {
       const text = this.wrapped(c, line, area.w - 8);
@@ -453,7 +538,7 @@ export class TableChat {
     c.save(); c.beginPath(); c.rect(area.x, area.y, area.w, area.h); c.clip();
     if (!rows.length) {
       c.fillStyle = COLORS.muted;
-      const empty = wrapChatText(text => c.measureText(text).width, "No messages yet. Type below to talk to the table. Start with /name to message one player privately.", area.w - 8);
+      const empty = wrapChatText(text => c.measureText(text).width, "No messages yet. Type below to start the conversation.", area.w - 8);
       empty.forEach((text, index) => c.fillText(text, area.x + 4, area.y + 12 + index * LINE));
     }
     let y = total > area.h ? area.y + area.h - total + this.scroll : area.y;
@@ -476,7 +561,7 @@ export class TableChat {
           this.drawReply(c, iconX, iconY, this.focusKey === `reply:${line.id}`);
           // A larger target than the icon, clipped to the visible message area.
           const top = Math.max(area.y, iconY - 6), rect = { x: iconX - 8, y: top, w: 40, h: Math.min(area.y + area.h, iconY + LINE + 6) - top };
-          if (rect.h > 8) this.hits.push({ key: `reply:${line.id}`, rect, run: () => this.reply(reply.displayName) });
+          if (rect.h > 8) this.hits.push({ key: `reply:${line.id}`, rect, run: () => this.selectRecipient(reply.seatId) });
         }
       }
       y = bottom;
@@ -490,7 +575,7 @@ export class TableChat {
 
     c.font = "12px Arial";
     if (this.notice) { c.fillStyle = this.notice.error ? COLORS.error : COLORS.muted; c.fillText(fit(this.notice.text, layout.notice.w), layout.notice.x, layout.notice.y + layout.notice.h / 2); }
-    else if (!this.input.value) { c.fillStyle = COLORS.muted; c.fillText(fit("/name message sends a private message", layout.notice.w), layout.notice.x, layout.notice.y + layout.notice.h / 2); }
+    else if (!this.recipient && !this.input.value) { c.fillStyle = COLORS.muted; c.fillText(fit("/name message sends a private message", layout.notice.w), layout.notice.x, layout.notice.y + layout.notice.h / 2); }
 
     // Message box: the native input sits invisibly on top; text, selection and caret are drawn here.
     const box = layout.compose, focused = document.activeElement === this.input, value = this.input.value;
@@ -498,7 +583,7 @@ export class TableChat {
     c.strokeStyle = focused ? COLORS.focus : COLORS.border; c.stroke();
     c.save(); c.beginPath(); c.rect(box.x + 6, box.y + 1, box.w - 12, box.h - 2); c.clip();
     c.font = "16px Arial";
-    if (!value) { c.fillStyle = COLORS.muted; c.fillText(focused ? "" : "Message the table", box.x + 10, box.y + box.h / 2); }
+    if (!value) { c.fillStyle = COLORS.muted; c.fillText(focused ? "" : this.recipient ? "Write a private message" : "Message the table", box.x + 10, box.y + box.h / 2); }
     const start = focused ? this.input.selectionStart ?? value.length : 0, end = focused ? this.input.selectionEnd ?? start : 0;
     const prefix = c.measureText(value.slice(0, start)).width, offset = focused ? Math.max(0, prefix - (box.w - 30)) : 0;
     if (focused && end > start) { c.fillStyle = "#4b5f6e"; c.fillRect(box.x + 10 + prefix - offset, box.y + 8, c.measureText(value.slice(start, end)).width, box.h - 16); }

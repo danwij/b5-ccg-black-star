@@ -1196,11 +1196,11 @@ export interface MatchState {
   /** Scripted teaching session; rules still execute through ordinary legal choices. */
   tutorial?: {
     revision: number;
-    stage: "intro" | "sponsor-agenda" | "sponsor-fleet" | "develop" | "recruit" | "promote" | "declare" | "support" | "resolve" | "victory" | "complete";
+    stage: "intro" | "sponsor-agenda" | "sponsor-fleet" | "develop" | "recruit" | "promote" | "declare" | "support" | "resolve" | "combat" | "victory" | "complete";
     intro: number;
     explainedDraws: number;
     /** Absent on saved tutorials using the original opening sequence. */
-    curriculum?: 2;
+    curriculum?: 2 | 3 | 4;
     readLessons?: string[];
     conflictId?: string;
     influenceBeforeConflict?: number;

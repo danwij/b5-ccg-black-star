@@ -47,6 +47,7 @@ export const tutorialTopics = [
     { title: "Fleet leaders", body: "An eligible character with Leadership can lead a fleet. Leading is distinct from ordinary character support. Check the fleet's restrictions and the conflict's role readout." },
   ] },
   { title: "Politics and multiplayer", lessons: [
+    { title: "Council votes", body: "When a card calls for a Council vote, choose Yes, No or Abstain for your ambassador. A measure normally needs more Yes votes than No votes. You can vote with a rotated ambassador." },
     { title: "Shared influence", body: "Babylon 5, Vorlon and Shadow influence are shared table values. They are separate from faction spending. The 3D table shows their tracks; phones also show shared values in the top display." },
     { title: "Directional tension", body: "Read the tension table from the row toward the column. One faction's tension toward another can differ from the reverse direction. In 3D on phones, open More to see politics." },
     { title: "Faction unrest", body: "Unrest belongs to each faction and appears on its player tile. A dash on the race grid's diagonal is not a shared unrest value. Expand faction politics for same-race tensions." },
@@ -58,6 +59,7 @@ export const tutorialTopics = [
   ] },
   { title: "Turns and game menu", lessons: [
     { title: "Turn order", body: "Each turn proceeds through Ready, Conflict, Action, Resolution and Draw. The turn and round display tells you where you are. Follow the current prompt for your next decision." },
+    { title: "Other paths to victory", body: "A revealed Major Agenda has its own victory requirements. During the Shadow War, standard victory is unavailable. Inspect your agenda and the shared influence tracks when planning your route to victory." },
     { title: "Buy extra cards", body: "After your mandatory free draw, extra cards normally cost 3 influence each. Buying is optional. The tutorial declines purchases to introduce one new type at a time." },
     { title: "An empty deck", body: "If you must draw from an empty deck, discard an Inner Circle character other than your ambassador instead. If none is eligible, you lose. Your discard pile does not automatically refill your deck." },
     { title: "Leave and resume", body: "In Game menu, choose Leave table · resume later to leave without conceding. Reopening the match restores saved progress, including the current tutorial lesson." },

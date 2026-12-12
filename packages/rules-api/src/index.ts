@@ -497,6 +497,8 @@ export interface VisualPlacementRequest {
 }
 
 export interface LegalDecisionDescription {
+  /** Chooser-only normal Border Raid effects, keyed by the authorized target option. */
+  borderRaidTargets?: Record<string, { targetSeat: string; defendingSeats: string[]; lossSeats: string[] }>;
   /** Chooser-only card-authorized proposal prompt, distinct from chat. */
   monitoredOpening?: boolean;
   handFilteringBottom?:{sourceRef:string;remaining:number;cards:FilteringCard[];protectedRefs:string[]};
@@ -560,6 +562,7 @@ export interface ConflictBriefing {
   /** Omitted once the conflict is no longer being fought. `concealed` withholds every number. */
   standing?: { concealed: true } | {
     concealed: false;
+    contested?: boolean;
     support?: number;
     opposition?: number;
     sides?: Record<string, number>;
@@ -652,6 +655,8 @@ export interface PublicCard {
 }
 
 export interface SeatObservation {
+  /** Public attack declarations. Includes attacks that finish within one command. */
+  attacks?: { count: number; active: boolean };
   /** Public accepted terms; contexts/drafts and authoring facts are recipient-scoped. */
   monitoredDeals?: import("./monitored-deal").MonitoredDealProjection;
   recipient: string;

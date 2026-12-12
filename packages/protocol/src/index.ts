@@ -100,6 +100,8 @@ export type TutorialArea = "hand" | "innerCircle" | "support" | "agenda" | "afte
 
 export interface TutorialView {
   revision: number;
+  turn?: number;
+  phase?: import("@b5/rules-api").PhaseName;
   title: string;
   body: string;
   action: string;

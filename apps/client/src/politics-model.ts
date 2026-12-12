@@ -14,7 +14,7 @@ const initial = (a:string,b:string) => {
   const pair=[a,b].sort().join('|');
   return a===b?2:pair==='Centauri|Human'?1:pair==='Human|Minbari'?3:pair==='Centauri|Narn'?4:2;
 };
-const liveFactions = (o:PoliticsObservation) => o.factions.filter(f=>!f.eliminated);
+const liveFactions = (o:PoliticsObservation) => o.factions.filter(f=>!f.eliminated && !f.forfeitCause);
 const direct = (o:PoliticsObservation,a:string,b:string) => o.tensions?.find(t=>t.from===a&&t.to===b)?.value;
 const raceOf = (o:PoliticsObservation,id:string) => o.factions.find(f=>f.factionId===id)?.race??id;
 const legacyValues = (o:PoliticsObservation,a:string,b:string) => (o.tensions??[])
@@ -48,6 +48,32 @@ export function factionPolitics(o:PoliticsObservation):PoliticsPair[] {
 }
 
 /** Race-wide external tensions; diagonal deliberately contains no unrest. */
+export function civilWarNotice(o: SeatObservation) {
+  if (o.status !== "playing") return;
+  const pairs = factionPolitics(o);
+  const directions = pairs.flatMap((p, index) => {
+    if (p.kind !== "internal" || o.civilWarRaces?.includes(p.left.race)) return [];
+    return [
+      {from:p.left, to:p.right, value:p.towardRight, reverse:p.towardLeft, index},
+      {from:p.right, to:p.left, value:p.towardLeft, reverse:p.towardRight, index},
+    ].filter(direction => direction.value === 5);
+  });
+  const warning = directions.find(d => d.from.seatId === o.recipient) ?? directions[0];
+  if (!warning) return;
+  const own = warning.from.seatId === o.recipient;
+  const face = own ? o.hand.find(card => !card.hidden && card.definitionId === "owner:323") : undefined;
+  const race = warning.from.race;
+  const title = own ? "Civil war is possible" : `${warning.from.name} → ${warning.to.name} · 5`;
+  const body = own ? [
+    `${warning.from.name} → ${warning.to.name} · 5`,
+    `${warning.to.name} → ${warning.from.name} · ${warning.reverse}`,
+    "If your tension is still 5 at turn end, you may play Declaration of War and rotate your ambassador.",
+    `Declaring war puts all ${race} factions at war with one another.`,
+  ] : [`Civil war is possible at turn end. ${race} factions are still united.`];
+  return {own, race, title, body, inspectRef:face?.viewRef, page:Math.floor(warning.index / 2),
+    key:JSON.stringify([o.recipient, warning.from.seatId, warning.to.seatId, o.turn])};
+}
+
 export function tensionTableView(o?:PoliticsObservation,previewRaces:readonly string[]=[]):TensionTableView {
   const present=new Set(o?liveFactions(o).map(f=>f.race):previewRaces);
   const races=[...tensionRaces.filter(r=>present.has(r)),...[...present].filter((r):r is string=>!!r&&!tensionRaces.includes(r as typeof tensionRaces[number])&&r!=='Drakh').sort()];

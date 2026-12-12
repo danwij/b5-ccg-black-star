@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { Checkbox, StackPanel, TextBlock } from "@babylonjs/gui";
 import type { SeatObservation } from "@b5/rules-api";
-import { decisionActionAppearance, DecisionDockPlacement, layoutDecisionDock, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
+import { ACTION_MENU, type ActionObservation, decisionActionAppearance, DecisionDockPlacement, layoutDecisionDock, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { createDemoState } from "./table-preview/demo-state";
+import { actionSheetLayout } from "./action-phase-sheet";
 import { ChoiceSelection } from "./choice-selection";
 
 function observation(version = 1): SeatObservation {
@@ -53,6 +54,11 @@ describe("nonmodal match command prompts", () => {
     expect(selection.choose(input, rowId)).toBeUndefined();
     sync();
     expect(box().isChecked).toBe(true);
+    f.view.setChatSheetOpen(true);
+    expect(row()).toBeUndefined();
+    f.view.setChatSheetOpen(false);
+    expect(box().isChecked).toBe(true);
+    expect(f.onAction).not.toHaveBeenCalled();
     expect(row().textBlock.text).toBe(options[0].label);
     if (count === 2) selection.choose(input, "local:selection:toggle:sustain:pilot");
     expect(selection.choose(input, "local:selection:confirm")).toEqual(options.map(option => option.id));
@@ -245,17 +251,39 @@ describe("nonmodal match command prompts", () => {
     expect(Reflect.get(f.view,"turnPromptButtons").has("legal:pay")).toBe(true);
     expect(f.onAction).not.toHaveBeenCalled();
   });
-  it("starts routine actions compact without removing any authorized answer", () => {
+  it("opens the action menu with available groups, keeps Pass separate, and retains each legal move", () => {
     const input = observation();
     input.pending = {decisionId:"action",youAreChooser:true,chooserSeat:"you",publicPrompt:"Your action",decision:{decisionId:"action",kind:"action",chooserSeat:"you",options:[],min:1,max:1,optional:false,prompt:"Take an action or pass."}};
     const f = setup(); f.live.turnPrompt = turnActionPrompt(input); f.sync();
-    expect(Reflect.get(f.view,"turnPromptButtons").has("turn-prompt:show")).toBe(true);
-    expect(f.live.turnPrompt!.actions.map(action=>action.id)).toEqual(input.legalActions.map(action=>action.id));
-    f.view.perform("turn-prompt:show");
+    expect(Reflect.get(f.view,"turnPromptButtons").has("turn-prompt:show")).toBe(false);
     expect(Reflect.get(f.view,"turnPromptButtons").has("legal:pass")).toBe(true);
-    input.cards=[{viewRef:"card",zone:"hand",hidden:false}] as SeatObservation["cards"];input.hand=[];
-    expect(turnActionPrompt(input)!.actions.map(action=>action.id)).toEqual(["pass","next"]);
-    expect(input.legalActions.map(action=>action.id)).toContain("sponsor:card");
+    input.hand=[{viewRef:"card",zone:"hand",name:"Vir Cotto",hidden:false}] as SeatObservation["hand"];
+    expect(turnActionPrompt(input)!.actions.map(action=>action.id)).toEqual([ACTION_MENU+"hand",ACTION_MENU+"other"]);
+    const hand: ActionObservation = {...input,actionMenuGroup:"hand"};
+    expect(turnActionPrompt(hand)!.actions.map(action=>action.id)).toEqual([ACTION_MENU,"sponsor:card"]);
+    expect(turnActionPrompt(hand)!.commit?.id).toBe("pass");
+    input.legalActions = input.legalActions.filter(a=>a.id !== "pass");
+    expect(turnActionPrompt(input)!.commit).toBeUndefined();
+  });
+  it.each([[1440,800,false], [390,550,true], [844,150,true]] as const)("fits illustrated action controls in the available viewport at %s × %s", (w,h,compact) => {
+    const input = observation();
+    input.hand = [{viewRef:"card", zone:"hand", name:"Vir Cotto", hidden:false}] as SeatObservation["hand"];
+    input.legalActions.push({id:"build",label:"Build influence. Apply 3, rating +1.",explanation:""});
+    input.pending = {youAreChooser:true,decision:{kind:"action"}} as SeatObservation["pending"];
+    const prompt = turnActionPrompt(input)!;
+    const board = {x:0,y:140,w,h};
+    const sheet = actionSheetLayout(prompt,board,compact,w/2,0);
+    expect(sheet.gallery).toBe(!compact);
+    expect(sheet.rect.x+sheet.rect.w/2).toBe(w/2);
+    expect(sheet.rect.y).toBeGreaterThanOrEqual(0);
+    expect(sheet.rect.y+sheet.rect.h).toBeLessThanOrEqual(board.y+h);
+    const hand = sheet.controls.find(c=>c.id==="legal:"+ACTION_MENU+"hand");
+    expect(hand?.entry?.artRef).toBe("card");
+    expect(sheet.controls.some(c=>c.id==="legal:pass")).toBe(true);
+    for(const box of sheet.controls) {
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y+box.h).toBeLessThanOrEqual(sheet.rect.h);
+    }
   });
   it("distinguishes decline without changing the authorized label or command", () => {
     expect(decisionActionAppearance({id: "decline", label: "Leave it"})).toEqual({decline: true, label: "× Leave it"});
@@ -352,7 +380,7 @@ describe("nonmodal match command prompts", () => {
 
   it("places the prompt away from a card when another corner is clear", () => {
     const card = { x: 900, y: 10, w: 100, h: 200 };
-    const rect = layoutTurnActionPrompt({ x: 292, y: 0, w: 988, h: 800 }, 1, [card]);
+    const rect = layoutTurnActionPrompt({ x: 292, y: 0, w: 988, h: 800 }, 1);
     expect(rect.x + rect.w <= card.x || rect.x >= card.x + card.w || rect.y >= card.y + card.h).toBe(true);
   });
 
@@ -439,7 +467,7 @@ describe("edge decision dock", () => {
 });
 
  describe("decision placement clear of public status", () => {
-  it("centers an expanded compact decision while keeping its collapsed control at an edge", () => {
+  it("left-aligns an expanded desktop decision while keeping its collapsed control at an edge", () => {
     const f=setup(1280,800);
     f.live.turnPrompt={key:"compact",compact:true,startCollapsed:true,label:"Your action",question:"Choose an action.",actions:[{id:"pass",label:"Pass"}]};
     f.sync();
@@ -447,14 +475,14 @@ describe("edge decision dock", () => {
     expect(dock.y).toBeGreaterThan(650);
     f.view.perform("turn-prompt:show");
     const expanded=Reflect.get(f.view,"turnPromptRect");
-    expect(expanded.x+expanded.w/2).toBe(640);
-    expect(expanded.y+expanded.h/2).toBe(400);
+    expect(expanded.x + expanded.w/2).toBe(640);
+    expect(expanded.y+expanded.h/2).toBe((800+Reflect.get(f.view,"resourceHud").call(f.view).height)/2);
     expect(expanded.y).toBeLessThan(dock.y);
   });
-  it("centers a decision in open board space", () => {
+  it("anchors a decision beside open board space", () => {
     const board = {x: 292, y: 100, w: 900, h: 650};
     const rect = layoutTurnActionPrompt(board, 4);
-    expect(rect.x + rect.w / 2).toBe(board.x + board.w / 2);
+    expect(rect.x + rect.w/2).toBe(board.x + board.w/2);
     expect(rect.y + rect.h / 2).toBe(board.y + board.h / 2);
   });
   it("reserves the desktop tension/influence column", () => {

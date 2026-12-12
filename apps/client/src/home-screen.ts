@@ -1,17 +1,18 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 
-export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "commands" | "back";
+export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "back";
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
  */
 export class HomeScreen {
   readonly root = new Container();
+  private readonly focusRing = new Graphics();
   hits: HitBox[] = [];
   page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true): void {
     this.root.removeChildren();
     const phone = width < 900;
     const panelW = phone ? width - 48 : 420;
@@ -30,7 +31,7 @@ export class HomeScreen {
     y += shortPhone ? 40 : 48;
 
     const blurb = new Text({
-      text: settings ? "Preferences are saved on this device." : role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
+      text: settings ? "Match music is saved to your account." : role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
       style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: shortPhone ? 14 : 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
@@ -56,6 +57,7 @@ export class HomeScreen {
     entries.push({ id: "menu:logout", label: "Log out" });
     if (settings) entries.splice(0, entries.length,
       { id: "menu:graphics", label: `Graphics: ${graphics}` },
+      { id: "menu:music", label: `Match music: ${musicEnabled ? "On" : "Off"}` },
       ...(role === "admin" ? [{ id: "menu:commands", label: `Match command menu: ${commands ? "On" : "Off"}` }] : []),
       { id: "menu:back", label: "Back to main menu" });
     if (canReconnect && !settings) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
@@ -102,11 +104,19 @@ export class HomeScreen {
       note.y = last.y + last.h + 16;
       this.root.addChild(note);
     }
+    this.root.addChild(this.focusRing.clear());
+  }
+
+  focus(id?: string): void {
+    this.focusRing.clear();
+    const hit = this.hits.find(entry => entry.id === id);
+    if (hit) this.focusRing.roundRect(hit.x + 2, hit.y + 2, hit.w - 4, hit.h - 4, 5).stroke({ color: 0xf4e7c5, width: 2 });
   }
 
   hit(x: number, y: number): HomeAction | null {
     const box = hitTest(this.hits, x, y);
     if (box?.id === "menu:settings") return "settings";
+    if (box?.id === "menu:music") return "music";
     if (box?.id === "menu:commands") return "commands";
     if (box?.id === "menu:back") return "back";
     if (box?.id === "menu:more") return "more";

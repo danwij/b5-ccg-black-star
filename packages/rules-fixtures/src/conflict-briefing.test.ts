@@ -48,6 +48,7 @@ describe("public conflict briefing", () => {
     const supporter = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     const opposer = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
     must(play(engine, HUMAN, `support:${supporter.id}:${conflict.id}`));
+    expect(engine.project(NARN).conflicts[0].briefing?.standing).toMatchObject({ contested: false });
     must(play(engine, NARN, `oppose:${opposer.id}:${conflict.id}`));
     const view = engine.project(HUMAN).conflicts[0];
     expect(view.name).toBe("Fixture Diplomacy Conflict");
@@ -55,6 +56,7 @@ describe("public conflict briefing", () => {
     expect(view.currentStrength!.opposition).toBeGreaterThan(0);
     expect(view.briefing?.standing).toMatchObject({
       concealed: false,
+      contested: true,
       support: view.currentStrength!.support,
       opposition: view.currentStrength!.opposition,
     });

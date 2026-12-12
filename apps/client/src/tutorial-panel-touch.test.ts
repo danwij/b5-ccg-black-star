@@ -39,6 +39,23 @@ it("preserves desktop tutorial controls and the automatic placement path",()=>{
   expect(Reflect.get(panel,"reading")).toBe(false);
 });
 
+it("opens compact lessons before advancing and keeps the next reading open until a table action", () => {
+  const panel = fixture(844,390);
+  const view = Reflect.get(panel,"view");
+  panel.show(view);
+  expect(Reflect.get(panel,"controls").map((control: {id: string}) => control.id)).toEqual(["collapse"]);
+  panel.perform("collapse");
+  panel.show({...view, revision: 2});
+  expect(Reflect.get(panel,"placement").compact).toBe(false);
+  panel.perform("advance");
+  expect(Reflect.get(panel,"handlers").advance).toHaveBeenCalledOnce();
+  panel.show({...view, revision: 3, waitingForAction: true});
+  expect(Reflect.get(panel,"placement").compact).toBe(true);
+  expect(Reflect.get(panel,"controls").map((control: {id: string}) => control.id)).toEqual(["collapse", "inspect"]);
+  panel.show({...view, revision: 3, waitingForAction: true}, true);
+  expect(Reflect.get(panel,"controls").find((control: {id: string}) => control.id === "inspect").disabled).toBe(true);
+});
+
 it.each([[320,568],[390,844],[844,390],[768,1024]])("keeps tutorial touch controls disjoint and at least 44 pixels tall at %sx%s", (width,height) => {
   const panel=fixture(width,height); Reflect.set(panel,"reading",true); Reflect.get(panel,"draw").call(panel);
   const controls=Reflect.get(panel,"controls") as Array<{x:number;y:number;w:number;h:number}>;

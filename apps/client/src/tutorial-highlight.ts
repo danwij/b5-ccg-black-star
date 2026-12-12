@@ -6,7 +6,7 @@ export const tutorialAreaLabels: Record<TutorialArea, string> = {
   hand: "Your hand", innerCircle: "Ambassador / Inner Circle", support: "Support area",
   agenda: "Agenda", aftermath: "Lasting aftermaths", deck: "Draw deck", discard: "Discard pile",
   conflicts: "Shared conflicts", sharedInfluence: "Shared influence", tensions: "Tension / unrest",
-  opponent: "Opponent · appears later", resources: "Faction resources", controls: "Table controls",
+  opponent: "Opponent's side", resources: "Faction resources", controls: "Table controls",
 };
 
 /** Keep outlines and labels inside the CSS viewport, including partly clipped 3D cards. */
@@ -30,7 +30,8 @@ export class TutorialHighlight {
     document.body.append(this.canvas);
   }
   getRects(): readonly PanelRect[] { return this.targets; }
-  show(targets: readonly TutorialTarget[]): void {
+  show(targets: readonly TutorialTarget[], overHeader = false): void {
+    this.canvas.style.zIndex = overHeader ? "8" : "3";
     const width = window.innerWidth, height = window.innerHeight, dpr = window.devicePixelRatio || 1;
     this.targets = visibleTutorialTargets(targets, width, height);
     this.canvas.style.display = this.targets.length ? "block" : "none";

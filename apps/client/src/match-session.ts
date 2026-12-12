@@ -68,7 +68,8 @@ export class MatchSession {
   lobby: LobbyView | null = null;
   observation: SeatObservation | null = null;
   tutorial: TutorialView | undefined;
-  tutorialBusy = false;
+  private advancingTutorial = false;
+  get tutorialBusy(): boolean { return this.advancingTutorial || Boolean(this.pendingChoice); }
   chatMessages: ChatMessageView[] = [];
   speakingSeats = new Set<string>();
   mutedSeats = new Map<string, boolean>();
@@ -108,7 +109,7 @@ export class MatchSession {
 
   advanceTutorial(): void {
     if (!this.tutorial || this.tutorial.waitingForAction || this.tutorialBusy || !this.lobby?.matchId) return;
-    this.tutorialBusy = true;
+    this.advancingTutorial = true;
     this.send({ type: "advanceTutorial", matchId: this.lobby.matchId, revision: this.tutorial.revision });
     this.listeners.onObservation?.(this.observation!);
   }
@@ -558,7 +559,7 @@ export class MatchSession {
     if (message.type === "error") {
       if(!message.code.startsWith("voice-"))this.pendingMonitoredCommands.clear();
       if(message.code==="voice-call-invite"&&(!this.voiceCall||this.voiceCall.status==="ended")){this.teardownVoice();void this.ensureVoice();this.listeners.onVoiceCall?.(null);}
-      this.tutorialBusy = false;
+      this.advancingTutorial = false;
       if (this.pendingChoice && message.code === "server") {
         this.requireReconnect("The server returned an error while confirming your selection.");
         return;
@@ -659,7 +660,7 @@ export class MatchSession {
         (message.observation.version < this.observation.version || message.tutorial.revision < this.tutorial.revision ||
           (message.observation.version === this.observation.version && message.tutorial.revision === this.tutorial.revision))) return;
       this.tutorial = message.tutorial;
-      this.tutorialBusy = false;
+      this.advancingTutorial = false;
       if (this.pendingChoice && (message.observation.recipient !== this.pendingChoice.recipient ||
           message.observation.version > this.pendingChoice.version)) this.clearPendingChoice();
       // Same-version snapshots cannot unlock a command still awaiting authority.
@@ -710,6 +711,7 @@ export class MatchSession {
       message.peers.map((peer) => peer.seatId),
       message.iceServers,
     );
+    // Leaving the call while the microphone prompt is open tears this audio down.
     if (!this.disposed && this.voice === voice && this.isCurrentMatch(message.matchId) && this.voiceScope === scope) {
       this.send({ type: "voiceMute", matchId: message.matchId, muted: voice.isMuted,...(scope?{callId:scope}:{}) });
     }

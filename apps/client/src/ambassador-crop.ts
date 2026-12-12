@@ -1,4 +1,4 @@
-/** Face framing in the supplied artwork, not in the surrounding card frame.
+/** Frame the original card artwork in the Action phase banner.
  * Coordinates are fractions of artwork width/height; size is a fraction of height.
  * Per-printing anchors avoid hands, distant bodies and background characters.
  */
@@ -23,13 +23,4 @@ export function ambassadorCrop(width:number,height:number,imageFile?:string|null
   const [cx,cy,scale]=faces[imageFile?.split(/[\\/]/).pop()?.toLowerCase()??'']??[.5,.4,.78];
   const size=Math.min(width,height,height*scale);
   return {x:Math.max(0,Math.min(width-size,width*cx-size/2)),y:Math.max(0,Math.min(height-size,height*cy-size/2)),size};
-}
-export function paintAmbassadorFace(context:CanvasRenderingContext2D,image:HTMLImageElement,imageFile:string|null|undefined,x:number,y:number,size:number){
-  const crop=ambassadorCrop(image.naturalWidth,image.naturalHeight,imageFile);
-  context.save();
-  context.beginPath();
-  context.roundRect(x,y,size,size,Math.min(6,size*.2));
-  context.clip();
-  context.drawImage(image,crop.x,crop.y,crop.size,crop.size,x,y,size,size);
-  context.restore();
 }
