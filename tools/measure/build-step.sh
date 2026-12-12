@@ -6,6 +6,8 @@ set -eu
 bin=$1
 [ -n "${CODEGEN_UNITS:-}" ] && export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="$CODEGEN_UNITS"
 [ -n "${STRIP:-}" ] && export CARGO_PROFILE_RELEASE_STRIP="$STRIP"
+[ -n "${OPT_LEVEL:-}" ] && export CARGO_PROFILE_RELEASE_OPT_LEVEL="$OPT_LEVEL"
+[ -n "${JOBS:-}" ] && export CARGO_BUILD_JOBS="$JOBS"
 mkdir -p /report/bin
 cg=/sys/fs/cgroup
 ( max=0; while :; do c=$(cat $cg/memory.current 2>/dev/null || echo 0); [ "$c" -gt "$max" ] && max=$c && echo $max > /tmp/sampled-max; sleep 0.2; done ) &
@@ -17,7 +19,7 @@ kill $sampler
 cp "crates/b5-kernel/target/release/$bin" /report/bin/
 {
   echo "bin $bin"
-  echo "codegen_units ${CODEGEN_UNITS:-default} strip ${STRIP:-default}"
+  echo "codegen_units ${CODEGEN_UNITS:-default} strip ${STRIP:-default} opt_level ${OPT_LEVEL:-default} jobs ${JOBS:-default}"
   echo "wall_ms $(( (end - start) / 1000000 ))"
   echo "cgroup_memory_peak_bytes $(cat $cg/memory.peak 2>/dev/null || echo unavailable)"
   echo "sampled_memory_current_max_bytes $(cat /tmp/sampled-max 2>/dev/null || echo 0)"

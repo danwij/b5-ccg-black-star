@@ -9,6 +9,8 @@ COPY tools/measure/build-step.sh /build-step.sh
 # Empty means cargo's default for the release profile.
 ARG CODEGEN_UNITS=""
 ARG STRIP=""
+ARG OPT_LEVEL=""
+ARG JOBS=""
 RUN sh /build-step.sh engine-service
 RUN sh /build-step.sh selfplay
 

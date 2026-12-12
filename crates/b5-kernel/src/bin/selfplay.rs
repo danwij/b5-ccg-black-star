@@ -413,10 +413,12 @@ fn run() -> Result<(), Box<dyn Error>> {
         sorted.sort_by(f64::total_cmp);
         let mean = if sorted.is_empty() { 0.0 } else { sorted.iter().sum::<f64>() / sorted.len() as f64 };
         let p50 = sorted.get(sorted.len().div_euclid(2)).copied().unwrap_or(0.0);
+        let p95 = sorted.get((sorted.len() * 95).div_euclid(100).min(sorted.len().saturating_sub(1))).copied().unwrap_or(0.0);
+        let max = sorted.last().copied().unwrap_or(0.0);
         let line = json!({
             "game": name, "seed": field(&setup, "seed"), "decks": field(&setup, "decks"), "decisions": played.decisions,
             "turns": played.turn, "endReason": played.reason, "detail": played.detail,
-            "wallMs": wall, "msPerDecisionMean": mean, "msPerDecisionP50": p50,
+            "wallMs": wall, "msPerDecisionMean": mean, "msPerDecisionP50": p50, "msPerDecisionP95": p95, "msPerDecisionMax": max,
             "phases": played.phases, "guards": played.guards, "searchGuards": played.search_guards,
             "firstDecisions": played.first, "winners": played.winners,
             "discovery": played.discovered.iter().map(|(guard, (kinds, hits, turn, decision))| (guard.clone(), json!({"kinds": kinds, "hits": hits, "firstTurn": turn, "firstDecision": decision}))).collect::<Map<String, Value>>(),

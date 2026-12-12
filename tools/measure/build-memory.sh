@@ -5,7 +5,7 @@
 # selfplay plays the 3 parity games and the two 10-seat games in a container, and every game's
 # decisions must match the default setting's. Results go to <out>/build-<setting>/.
 # usage: bash tools/measure/build-memory.sh <out dir, e.g. .b5-experiments/build-memory-<date>> [setting ...]
-#   settings: default cgu64 cgu256 strip (default: all four)
+#   settings: default cgu64 cgu256 strip o1cgu256 o1cgu256j2 (default: the first four)
 # Takes .b5-experiments/rust-port-lanes/perf/timing.lock. Docker runs in its VM: the host core
 # masks (0xF0000 / 0xFFFF) cannot be applied there, so other work should not run meanwhile.
 set -euo pipefail
@@ -27,6 +27,9 @@ for s in "${settings[@]}"; do
     cgu64) args=(--build-arg CODEGEN_UNITS=64) ;;
     cgu256) args=(--build-arg CODEGEN_UNITS=256) ;;
     strip) args=(--build-arg STRIP=symbols) ;;
+    # The probe profile's code settings without incremental (release never is), as a quick server build.
+    o1cgu256) args=(--build-arg OPT_LEVEL=1 --build-arg CODEGEN_UNITS=256) ;;
+    o1cgu256j2) args=(--build-arg OPT_LEVEL=1 --build-arg CODEGEN_UNITS=256 --build-arg JOBS=2) ;;
     *) echo "unknown setting $s" >&2; exit 2 ;;
   esac
   dir="$out/build-$s"; mkdir -p "$dir/games"
@@ -37,8 +40,8 @@ for s in "${settings[@]}"; do
   for game in "${games[@]}"; do
     src=${game%%:*}; name=${game#*:}; start=$(date +%s%N)
     MSYS_NO_PATHCONV=1 docker run --rm -v "$dir/bin:/b:ro" -v "$src:/s:ro" -v "$dir/games:/o" b5-build-memory-runner \
-      /b/selfplay /s "/o/$name.jsonl" --only "$name" --trace 100000 >> "$dir/games.log" 2>&1
-    echo "game $name $(( ($(date +%s%N) - start) / 1000000 )) ms" | tee -a "$dir/total.txt"
+      sh -c '/b/selfplay /s "/o/$0.jsonl" --only "$0" --trace 100000 && echo "runtime_memory_peak_bytes $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo unavailable)" > "/o/$0.peak"' "$name" >> "$dir/games.log" 2>&1
+    echo "game $name $(( ($(date +%s%N) - start) / 1000000 )) ms $(cat "$dir/games/$name.peak")" | tee -a "$dir/total.txt"
   done
   cat "$dir"/*.txt
 done
@@ -46,10 +49,10 @@ done
 python - "$out" "${settings[@]}" <<'PY'
 import json, os, sys
 out, settings = sys.argv[1], sys.argv[2:]
-timing = {"wallMs", "msPerDecisionMean", "msPerDecisionP50", "phases"}
+timing = {"wallMs", "msPerDecisionMean", "msPerDecisionP50", "msPerDecisionP95", "msPerDecisionMax", "phases"}
 def games(s):
     d = os.path.join(out, f"build-{s}", "games")
-    return {f: [{k: v for k, v in json.loads(l).items() if k not in timing} for l in open(os.path.join(d, f), encoding="utf-8")] for f in sorted(os.listdir(d))}
+    return {f: [{k: v for k, v in json.loads(l).items() if k not in timing} for l in open(os.path.join(d, f), encoding="utf-8")] for f in sorted(os.listdir(d)) if f.endswith(".jsonl")}
 base = games("default") if os.path.isdir(os.path.join(out, "build-default", "games")) else None
 for s in settings:
     print(s, "no default run to compare" if base is None else ("same decisions as default" if games(s) == base else "DIFFERENT decisions from default"))
