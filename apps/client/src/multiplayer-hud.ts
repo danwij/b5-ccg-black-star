@@ -9,6 +9,7 @@ import { wrapChatText } from "./table-chat-layout";
 import { playerResources, resourceDescription } from "./player-resources";
 import type { TutorialArea } from "@b5/protocol";
 import { civilWarNotice, factionPolitics, tensionTableView } from './politics-model';
+import { conflictRoundPanel, type ConflictRoundPanel } from './conflict-initiation-view';
 
 /** Chat and voice-call state shown in the player bar. Present only at a table with two or more human players. */
 export type HudSocial = {
@@ -79,6 +80,8 @@ export class MultiplayerHud {
   private orderPage=0;
   private notice?: ReturnType<typeof civilWarNotice>;
   private dismissedNotice = "";
+  /** The Conflict Round panel key the player shrank to its header line. */
+  private collapsedRound = "";
   private noticeObscured = false;
   setNoticeObscured(value: boolean) { if (value !== this.noticeObscured) { this.noticeObscured = value; this.draw(); } }
   private politicsOpen?: boolean;private politicsPage=0;
@@ -139,6 +142,8 @@ export class MultiplayerHud {
     if(!details){
       this.canvas.style.display='none'; this.hits = [];
       if(updateBridge){this.bridge.hidden=false;this.bridge.replaceChildren();this.addDetailsToggle(false,previousFocus==='hud-details');const summary=document.createElement('p');summary.textContent=this.initiativeDescription(o);this.bridge.append(summary);}
+      const round=conflictRoundPanel(o);
+      if(round && !this.noticeObscured && !this.social?.chatOpen){this.drawConflictRound(round, updateBridge, previousFocus);return;}
       if(this.notice && !this.noticeObscured && !this.social?.chatOpen && this.dismissedNotice !== this.notice.key &&
           (!o.pending?.youAreChooser || o.pending.decision?.kind === "action" || o.pending.decision?.kind === "mercenary-action"))
         this.drawNotice(this.notice, updateBridge, previousFocus);
@@ -312,6 +317,61 @@ export class MultiplayerHud {
     for (const hit of this.hits) if (this.focusKey===hit.label) { c.strokeStyle="#f1cf79";c.strokeRect(hit.x+2,hit.y+2,hit.w-4,hit.h-4); }
     if (!updateBridge) return;
     const summary=document.createElement("p"); summary.textContent=[notice.race,notice.title,...notice.body].join(". "); this.bridge.append(summary);
+    for (const hit of this.hits) {
+      const button=document.createElement("button"); button.textContent=hit.label; button.dataset.multiplayerKey=hit.label;
+      button.onclick=hit.run; button.onfocus=()=>{this.focusKey=hit.label;this.draw(false);}; this.bridge.append(button);
+      if(previousFocus===hit.label)button.focus();
+    }
+  }
+
+  /** Bug 12: the whole Conflict Round, in initiation order, shown automatically while it lasts. */
+  private drawConflictRound(round: ConflictRoundPanel, updateBridge: boolean, previousFocus?: string) {
+    const mobile = window.innerWidth < 900, margin = mobile ? 8 : 16, rowH = 42;
+    const width = Math.min(window.innerWidth - margin * 2, 440);
+    const collapsed = this.collapsedRound === round.key;
+    // A phone keeps the board visible for the target choice: a few rows around the current one.
+    const room = Math.max(1, Math.min(mobile ? 4 : Infinity, Math.floor((window.innerHeight - this.height - (mobile ? 200 : 260)) / rowH)));
+    const current = Math.max(0, round.rows.findIndex(row => row.highlighted));
+    const first = Math.max(0, Math.min(current - Math.floor(room / 2), round.rows.length - room));
+    const rows = collapsed ? [] : round.rows.slice(first, first + room);
+    const footer = !collapsed && (round.waiting || rows.length < round.rows.length) ? 22 : 0;
+    const ratio = window.devicePixelRatio || 1, c = this.canvas.getContext("2d")!;
+    c.font = "bold 15px Georgia";
+    const split = round.header.indexOf(" — ");
+    const header = c.measureText(round.header).width > width - 70 && split > 0
+      ? [round.header.slice(0, split), round.header.slice(split + 3)] : [round.header];
+    const top = 30 + header.length * 18;
+    const height = top + rows.length * rowH + footer;
+    Object.assign(this.canvas.style, {display:"block", left:`${margin}px`, top:`${this.height + 8}px`, width:`${width}px`, height:`${height}px`});
+    if (this.canvas.width !== Math.round(width * ratio)) this.canvas.width = Math.round(width * ratio);
+    if (this.canvas.height !== Math.round(height * ratio)) this.canvas.height = Math.round(height * ratio);
+    c.setTransform(ratio,0,0,ratio,0,0); c.clearRect(0,0,width,height);
+    c.fillStyle = "#142633"; c.strokeStyle = "#607b8a"; c.lineWidth = 1;
+    c.beginPath(); c.roundRect(1,1,width-2,height-2,9); c.fill(); c.stroke();
+    c.font = "bold 12px Arial"; c.fillStyle = "#bad6e7"; c.fillText("Conflict Round", 14, 18);
+    c.font = "bold 15px Georgia"; c.fillStyle = "#f4eddb";
+    header.forEach((line, i) => c.fillText(this.labels.fit(c, line, width - 70), 14, 38 + i * 18));
+    rows.forEach((row, i) => {
+      const y = top + i * rowH;
+      c.fillStyle = row.highlighted ? "#2f4a3d" : i % 2 ? "#18303f" : "#1b3443"; c.fillRect(8, y, width - 16, rowH - 4);
+      if (row.highlighted) { c.fillStyle = "#e3c06f"; c.fillRect(8, y, 4, rowH - 4); }
+      c.font = "bold 13px Arial"; c.fillStyle = "#f4f1e8";
+      c.fillText(this.labels.fit(c, `${row.order}. ${row.initiator} · ${row.source}`, width - 36), 20, y + 16);
+      c.font = "13px Arial"; c.fillStyle = row.state === "choosing" ? "#f5cf72" : row.state === "named" ? "#bfe3c4" : "#a9bdca";
+      c.fillText(this.labels.fit(c, row.target, width - 36), 20, y + 33);
+    });
+    if (footer) {
+      c.font = "12px Arial"; c.fillStyle = "#d9c496";
+      const more = rows.length < round.rows.length ? `Showing ${first + 1}–${first + rows.length} of ${round.rows.length}` : "";
+      c.fillText(this.labels.fit(c, [more, round.waiting].filter(Boolean).join(" · "), width - 28), 14, height - 9);
+    }
+    const label = collapsed ? "Show the Conflict Round" : "Hide the Conflict Round";
+    this.hits = [{x:width-56,y:0,w:56,h:44,label,run:()=>{this.collapsedRound=collapsed?"":round.key;this.draw();}}];
+    c.font = "bold 12px Arial"; c.fillStyle = "#e7f1f6"; c.textAlign = "center"; c.fillText(collapsed ? "Show" : "Hide", width - 28, 26); c.textAlign = "left";
+    for (const hit of this.hits) if (this.focusKey===hit.label) { c.strokeStyle="#f1cf79";c.strokeRect(hit.x+2,hit.y+2,hit.w-4,hit.h-4); }
+    if (!updateBridge) return;
+    const summary=document.createElement("p"); summary.setAttribute("role","status"); summary.setAttribute("aria-live","polite");
+    summary.textContent=round.description; this.bridge.append(summary);
     for (const hit of this.hits) {
       const button=document.createElement("button"); button.textContent=hit.label; button.dataset.multiplayerKey=hit.label;
       button.onclick=hit.run; button.onfocus=()=>{this.focusKey=hit.label;this.draw(false);}; this.bridge.append(button);
