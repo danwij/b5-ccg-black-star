@@ -752,7 +752,7 @@
    ]
   },
   {
-   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > Raid Shipping (owner:1191): declared with another seat still to declare; target named only after reveal (setup from phase4-late-conflict-six.json)",
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > Raid Shipping (owner:1191) and its sibling: declared with another seat still to declare; target named only after reveal (setup from phase4-late-conflict-six.json)",
    "steps": [
     {
      "op": "base",
@@ -859,6 +859,16 @@
      "equals": null
     },
     {
+     "op": "bind",
+     "path": "state.conflicts[behaviorId=conflict.raid-shipping].id",
+     "as": "raidRoot"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*lateConflictRootId=${raidRoot}].$size",
+     "equals": 0
+    },
+    {
      "op": "choose",
      "actor": "seat-narn",
      "option": "decline"
@@ -872,6 +882,21 @@
      "op": "expect",
      "path": "state.conflicts[behaviorId=conflict.raid-shipping].targetRace",
      "notEquals": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${raidRoot}].targetRace",
+     "as": "raidRace"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*lateConflictRootId=${raidRoot}].$size",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*lateConflictRootId=${raidRoot}&targetRace=${raidRace}].$size",
+     "equals": 2
     }
    ]
   },
@@ -2638,6 +2663,1644 @@
      "op": "expect",
      "path": "state.conflicts[id=${rid12}].targetLocationId",
      "equals": "${higher3}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > Meddling with Others (owner:889): type and target race are chosen at initiation, after Narn declares (setup from phase4-mobilization-twenty.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ongoing-twenty-fixtures#serviceSetup",
+     "args": [
+      "owner:889"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "to"
+    },
+    {
+     "op": "bind",
+     "path": "$to.$indexOf:seat-human",
+     "as": "cur"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cur}"
+    },
+    {
+     "op": "set",
+     "each": "state.factions",
+     "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "sg2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.initiative",
+     "value": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "b12t0"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts.$size",
+     "as": "b12n"
+    },
+    {
+     "op": "choose",
+     "option": "declare-table-agenda:${subjectId}:${sg2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${b12t0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "intrigue:Narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].status",
+     "notEquals": "declared"
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > Our Own People First (owner:1050): its rule choice and target wait for initiation (setup from phase4-agenda-victory-five.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "agenda-victory-five-fixtures#agendaVictorySetup",
+     "args": [
+      "owner:1050"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${amb}.rotated",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.hasCharacterTrait",
+     "args": [
+      {
+       "$ref": "state.instances.${amb}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "Nightwatch",
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "trait"
+    },
+    {
+     "op": "expect",
+     "path": "$trait",
+     "equals": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.agv-loyal-target",
+     "from": "fixture.human.officer",
+     "set": {
+      "id": "fixture.services.agv-loyal-target",
+      "name": "agv-loyal-target",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.agv-loyal-target",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.agv-loyal-target",
+     "zone": "support",
+     "as": "loyal",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.initiative",
+     "value": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "b12t0"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts.$size",
+     "as": "b12n"
+    },
+    {
+     "op": "choose",
+     "option": "declare-people-first:${subjectId}:${gen}:diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${b12t0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "${loyal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].status",
+     "notEquals": "declared"
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > Alien Takeover (owner:56): target named at initiation (setup from phase4-conflict-control-seven.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-control-seven-fixtures#controlSetup",
+     "args": [
+      "owner:56"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.alien-promotion-target",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "alien-promotion-target",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.alien-promotion-target",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.alien-promotion-target",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.initiative",
+     "value": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "b12t0"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts.$size",
+     "as": "b12n"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${b12t0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].status",
+     "notEquals": "declared"
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > Momentum (owner:935) second declaration: both targets stay unnamed until initiation (the single legal target is then bound automatically) (setup from phase4-conflict-policy-cards.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+     "args": [
+      "owner:935"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Narn->Human": 5
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "one"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "two"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "t0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${one}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-human"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${two}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*status=declared].$size",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${one}].targetFactionSeat",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${two}].targetFactionSeat",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${t0}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${one}].targetFactionSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${two}].targetFactionSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": {
+      "$add": [
+       "${t0}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*status=declared].$size",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > Unexpected Activity (owner:1589): the forced initiator names the target at initiation, after the card's player declares (card text + reviewed interpretation; setup from phase4-tactics-unexpected.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-unexpected-fixtures#unexpectedSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:645",
+     "zone": "hand",
+     "as": "witness"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts1"
+    },
+    {
+     "op": "expect",
+     "path": "$opts1",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.unexpectedActivities[-1]",
+     "partial": {
+      "actor": "seat-human",
+      "target": "seat-narn",
+      "turn": {
+       "$add": [
+        "${turn}",
+        1
+       ]
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-narn",
+     "as": "cursorN"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorN}"
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.initiative",
+     "value": [
+      "seat-narn",
+      "seat-human"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "t0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${witness}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-human"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${witness}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${witness}].initiatorSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${witness}].targetCardId",
+     "equals": null
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "character-conflict-target",
+      "chooserSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$size",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.options[0].id",
+     "as": "pick"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${pick}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${witness}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${witness}].targetCardId",
+     "notEquals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": {
+      "$add": [
+       "${t0}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 guard / spec 5.2; R2:p2:e1,p117:e10,p118:e2,p104:e6-e8: Action Round initiations bind at once > Taking Credit (owner:1445) as first action names its target conflict in the same act (setup from phase4-drakh-completion-five.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "drakh-completion-five-fixtures#setup",
+     "args": [
+      "owner:1445",
+      "hand"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "t_cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${t_cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.actionOrdinal.seat-human",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "t0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "drakh-first-conflict:${subject}:1"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].targetConflictId",
+     "equals": "wave-conflict-${t_cs}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 guard / spec 5.2; R2:p2:e1,p117:e10,p118:e2,p104:e6-e8: Action Round initiations bind at once > Secret Strike (owner:1295) with a targeted conflict card source initiates with its target bound inside the immediate frame (setup from phase4-secret-strike.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1295",
+      "hand"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1295",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.secret-strike"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.intrigue",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Narn->Human": 5
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "raid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid}].targetFactionSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 guard / spec 5.2; R2:p2:e1,p117:e10,p118:e2,p104:e6-e8: Action Round initiations bind at once > Defuse the Situation (owner:340, no target) is initiated in the same act as its first-action declaration (setup from phase4-mobilization-review.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ongoing-twenty-fixtures#serviceSetup",
+     "args": [
+      "owner:340"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "support",
+     "as": "cCard"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "c",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${cCard}",
+       "behaviorId": "fixture.conflict.diplomacy",
+       "type": "military",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.actionOrdinal.seat-human",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "sg"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "drakh-first-conflict:${subjectId}:${sg}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "drakh-first-conflict:${subjectId}:${sg}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subjectId}].additionalDeclaration",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subjectId}].status",
+     "equals": "initiated"
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 guard / spec 5.2: Prolonged Talks (owner:1138) reinitiates its conflict when the next Conflict Round opens, before declarations, keeping the target already named, with no target prompt (setup from phase4-final-temporal.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "finite-services-five-fixtures#serviceSetup",
+     "args": [
+      "owner:1138"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand",
+     "as": "physical",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${physical}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].faceDown",
+     "equals": false
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.temporal-supporter",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "temporal-supporter",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.temporal-supporter",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.temporal-supporter",
+     "zone": "support",
+     "as": "supporter",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.temporal-opponent",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "temporal-opponent",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.temporal-opponent",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.temporal-opponent",
+     "zone": "support",
+     "as": "opponent",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts1"
+    },
+    {
+     "op": "expect",
+     "path": "$opts1.$map:id",
+     "contains": "support:${supporter}:${conflict}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${supporter}:${conflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts2"
+    },
+    {
+     "op": "expect",
+     "path": "$opts2.$map:id",
+     "contains": "oppose:${opponent}:${conflict}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${opponent}:${conflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ],
+     "as": "totals"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts3"
+    },
+    {
+     "op": "expect",
+     "path": "$opts3.$map:id",
+     "contains": "play:${subjectId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "notEquals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].status",
+     "equals": "postponed"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].won",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${physical}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].support",
+     "equals": "${totals.support}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].opposition",
+     "equals": "${totals.opposition}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.psi",
+     "zone": "hand",
+     "as": "addA",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-human"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "freshId",
+     "path": "state.prolongedTalks[conflictId=${conflict}].reinitiatedConflictId"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].targetFactionSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "t0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "faction-conflict-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].targetFactionSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${t0}"
     }
    ]
   }

@@ -1420,6 +1420,227 @@
      "equals": true
     }
    ]
+  },
+  {
+   "name": "Bug 12 / spec 5.2; plan section 8 cache audit: the same seat's projection, read on one engine before and after a target is named (and twice at one state), never returns the pre-naming answer",
+   "steps": [
+    {
+     "op": "base",
+     "base": "multiplayer/four-seat-war-2002"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Human->Centauri": 5,
+      "Human->Minbari": 5,
+      "Narn->Human": 5,
+      "Narn->Centauri": 5,
+      "Narn->Minbari": 5,
+      "Centauri->Human": 5,
+      "Centauri->Narn": 5,
+      "Centauri->Minbari": 5,
+      "Minbari->Human": 5,
+      "Minbari->Narn": 5,
+      "Minbari->Centauri": 5
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-1",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "raid1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-4",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "raid4"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-1"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "t0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-1",
+     "option": "declare:${raid1}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-4"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-2"
+     ],
+     "as": "d2"
+    },
+    {
+     "op": "expect",
+     "path": "$d2.conflicts[*targetFactionSeat=seat-2].$size",
+     "equals": 0
+    },
+    {
+     "op": "choose",
+     "actor": "seat-4",
+     "option": "declare:${raid4}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-2",
+     "option": "decline"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-2"
+     ],
+     "as": "p0"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-2"
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": "${p0}"
+    },
+    {
+     "op": "expect",
+     "path": "$p0.conflictRound.entries[0]",
+     "partial": {
+      "status": "choosing",
+      "targetLabel": null
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$p0.conflicts[*targetFactionSeat=seat-2].$size",
+     "equals": 0
+    },
+    {
+     "op": "choose",
+     "actor": "seat-1",
+     "option": "faction-target:seat-2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-2"
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2.conflictRound.entries[0]",
+     "partial": {
+      "status": "named",
+      "targetLabel": "Minbari Federation — Heralds of Order"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$p2.conflicts[*targetFactionSeat=seat-2].$size",
+     "equals": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-4",
+     "option": "faction-target:seat-1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-2"
+     ],
+     "as": "p3"
+    },
+    {
+     "op": "expect",
+     "path": "$p3.conflictRound",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "$p3.conflicts[*targetFactionSeat=seat-1].$size",
+     "equals": 1
+    }
+   ]
   }
  ]
 }

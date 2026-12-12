@@ -768,6 +768,28 @@ The scripts and harness for 1, 2 and 4 belong to the setup session. Before runni
   - This replaces the 135-file codemod estimate.
 - Unrelated failures: `default-deck-priority-integration.test.ts` fails 3 tests on master's data. It is not touched by bug 12.
 
+#### Section 7 path cases (M1)
+
+New cases fail on the current engine at their first check after the declaration, except the guards, which pass on both engines by design.
+- **B (`bug12-sources.json`):**
+  - Meddling with Others and Our Own People First: their type/rule choice with the target waits for initiation.
+  - Alien Takeover: no target announcement before reveal.
+  - Momentum: two declarations by one seat with both targets unnamed; the single legal target binds at initiation.
+  - Raid Shipping: the sibling takes the root's target.
+  - Unexpected Activity: the forced initiator names the target at initiation. This is the reviewed interpretation, and the consult chain does not contradict it.
+- **A guards:** Taking Credit (target conflict bound in the same act), Secret Strike with a targeted card source, and Defuse the Situation (no target, initiated in the same act).
+- **C guard:** Prolonged Talks reinitiates before declarations, keeping its stored target with no prompt.
+- **Cache audit (`bug12-initiation.json`):** the same seat's projection is read twice at one state and again after naming on one engine.
+- **Cited instead of written:**
+  - Come Join Us and Subvert the Nexus are Action Round activations whose target is named at once. They are guarded by `phase4-remaining-tactics.json` (owner:249, step 48) and `phase4-reactions-twenty.json` (owner:1420, step 19).
+  - Hunting the Blips: `phase4-recovery-faction-services-five.json` owner:666 binds its victim at once.
+  - Secret Strike's war source: `phase4-secret-strike.json`, "can choose an ordinary war source", steps 9–12.
+  - Snapshot/restore mid-initiation: `bug12-initiation.json` test 3.
+- **No case needed:**
+  - Den'sha has no target; its reveal is a declaration requirement.
+  - Opportunism has no target.
+  - The engine does not offer Knowledge is Power as a Secret Strike source: play is refused when it is the only source.
+
 ### Order
 
 1. After the merge: cut the branch from master, then move the tools over.
