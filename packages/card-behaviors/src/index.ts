@@ -2078,7 +2078,8 @@ export interface FleetBehavior {
    * Ipsha Battleglobe.
    */
   openControlBid?: { cost: number };
-  /** Gain this much influence when this fleet rotates (Ipsha Battleglobe). */
+  /** Retired by bug 16: no binding sets it. Kept because the frozen 0.65 player's source still reads it. */
+  gainInfluenceWhenRotated?: number;
   /** Influence the rotating player applies each time this fleet rotates (Ipsha Battleglobe). */
   rotateInfluenceCost?: number;
   /** Sponsor only if controller has race tension ≥ this toward some other race (Reserve Fleet). */

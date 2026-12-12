@@ -9,6 +9,8 @@ describe("economy and actions", () => {
     const seat = factionOf(engine, HUMAN);
     seat.influenceRating = 5;
     seat.appliedInfluence = 4;
+    // Bug 20: the offer checks the rating floor, so rebuild it after raising the rating.
+    engine["promptAction"](false);
     const event = cards(engine.state, HUMAN, "fixture.event.lose-two", "hand")[0];
     must(play(engine, HUMAN, `play:${event.id}`));
     expect(seat.influenceRating).toBe(3);

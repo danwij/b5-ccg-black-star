@@ -25,6 +25,13 @@
           "value": 4
         },
         {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
           "op": "find",
           "definition": "fixture.event.lose-two",
           "seat": "seat-human",
