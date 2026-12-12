@@ -42,6 +42,8 @@ describe("Phase 3 war and capture", () => {
 
     answerUntil(engine, () => engine.state.phase === "conflict" && Boolean(engine.state.pending?.options.some((option) => option.id === "declare-war")));
     must(play(engine, engine.state.pending!.chooserSeat, "declare-war"));
+    // R1 p. 12 step 2; R2:p135:e10: the war's target is named at initiation, after the other declarations.
+    must(play(engine, NARN, "decline"));
     const loc = engine.state.pending?.options.find((option) => option.id === `war-loc:${outpost.id}`);
     expect(loc).toBeTruthy();
     must(play(engine, engine.state.pending!.chooserSeat, loc!.id));
