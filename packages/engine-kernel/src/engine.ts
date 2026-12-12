@@ -5236,7 +5236,8 @@ export class Engine {
     if(this.state.deckDeclaration){const frame=this.state.deckDeclaration;if(this.state.conflicts.some(c=>c.cardInstanceId===frame.cardId)){this.shuffleOwnedDeck(frame.actor,"alfred-bester");(this.state.deckDeclarationUses??=[]).push({actor:frame.actor,turn:this.state.turn});delete this.state.deckDeclaration;}}
 
     if(this.state.immediateDeclaration && !this.state.immediateDeclaration.choosing){this.completeImmediateDeclaration();return;}
-    for(const conflict of this.state.conflicts)if(conflict.declaredTurn===this.state.turn && !conflict.isaDeclarationChecked)this.finalizeIsaDeclaration(conflict);
+    // Bug 12: a conflict whose target is named at initiation is checked then (completeNamedTarget).
+    for(const conflict of this.state.conflicts)if(conflict.declaredTurn===this.state.turn && !conflict.isaDeclarationChecked && !conflict.targetPending)this.finalizeIsaDeclaration(conflict);
     if(this.muddyQuote&&this.state.muddyExchange&&this.state.conflicts.some(conflict=>!this.state.muddyExchange!.beforeIds.includes(conflict.id)))return;
     if(this.completeMuddyDeclaration())return;
     const seats = this.turnOrder();
@@ -5530,7 +5531,7 @@ export class Engine {
   /** The target is named: conflicts that the old flow created already initiated (printed sources, recapture, agenda victory) initiate here as they did then. */
   private completeNamedTarget(conflict:ConflictState):void{
     const kind=conflict.targetPending;delete conflict.targetPending;delete conflict.declarationPaid;
-    if(kind==="printed"||kind==="recapture"||kind==="agenda-victory"||kind==="people-first"){conflict.status="initiated";conflict.initiatedTurn=this.state.turn;if(kind==="agenda-victory"||kind==="people-first")this.applyInitiationSupport(conflict);if(kind==="people-first")this.finalizeIsaDeclaration(conflict);}
+    if(kind==="printed"||kind==="recapture"||kind==="agenda-victory"||kind==="people-first"){conflict.status="initiated";conflict.initiatedTurn=this.state.turn;if(kind==="agenda-victory"||kind==="people-first")this.applyInitiationSupport(conflict);this.finalizeIsaDeclaration(conflict);}
   }
   /** R1 p. 12: in the Conflict Round a declared conflict names its target at initiation (step 2), not at declaration. */
   private deferConflictTarget(actor:string,partial:Parameters<Engine["addConflict"]>[0],kind:string,needed=true):boolean{
@@ -5552,7 +5553,7 @@ export class Engine {
   /** Step 2: initiate the revealed conflicts one at a time in declaration order, naming each pending target. */
   private initiateNextConflict():void{
     for(;;){
-      const next=this.state.conflicts.filter(c=>c.status==="declared"&&c.declaredTurn===this.state.turn&&!c.faceDown).sort((a,b)=>a.declarationOrder-b.declarationOrder)[0];
+      const next=this.state.conflicts.filter(c=>c.status==="declared"&&!c.faceDown).sort((a,b)=>a.declarationOrder-b.declarationOrder)[0];
       if(!next){delete this.state.initiatingConflictId;this.afterConflictInitiations();return;}
       if(next.targetPending){
         this.state.initiatingConflictId=next.id;
@@ -5599,6 +5600,8 @@ export class Engine {
     this.log("public",`${this.name(conflict.initiatorSeat)}'s conflict has no legal target and is discarded.`);
   }
   private finishConflictInitiation(conflict:ConflictState):void{
+    // The ISA restriction and its Superfleet override depend on the target, so a target named at initiation is checked here.
+    this.finalizeIsaDeclaration(conflict);
     delete conflict.declarationPaid;
     conflict.faceDown = false;
     conflict.status = "initiated";
@@ -5612,7 +5615,7 @@ export class Engine {
     this.log("public", `${this.name(conflict.initiatorSeat)} reveals a ${conflict.type} conflict.`);
   }
   private afterConflictInitiations():void{
-    const done=this.state.conflicts.filter(c=>c.declaredTurn===this.state.turn&&c.initiatedTurn===this.state.turn&&c.status==="initiated");
+    const done=this.state.conflicts.filter(c=>c.initiatedTurn===this.state.turn&&c.status==="initiated");
     for(const c of done)if(!c.declarationBlankedAtReveal && getBehavior(c.behaviorId)?.conflict?.conference==="bluff"){const target=this.state.instances[c.targetCardId??""];if(target && target.entryGeneration===c.targetCardGeneration)target.bluffRevealBan={turn:this.state.turn,generation:target.entryGeneration};}
     this.completeVerdictReveal();
   }

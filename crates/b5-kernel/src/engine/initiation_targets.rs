@@ -110,9 +110,7 @@ impl Engine {
             if matches!(kind.as_deref(), Some("agenda-victory" | "people-first")) {
                 self.apply_initiation_support(id)?;
             }
-            if kind.as_deref() == Some("people-first") {
-                self.finalize_isa_declaration(id)?;
-            }
+            self.finalize_isa_declaration(id)?;
         }
         Ok(())
     }
@@ -167,13 +165,12 @@ impl Engine {
     // ts: Engine.initiateNextConflict
     /// Step 2: initiate the revealed conflicts one at a time in declaration order.
     pub(crate) fn initiate_next_conflict(&mut self) -> EngineResult<()> {
-        let turn = self.state.turn;
         loop {
             let next = self
                 .state
                 .conflicts
                 .iter()
-                .filter(|c| c.status == ConflictStateStatus::Declared && c.declared_turn == Some(turn) && !c.face_down)
+                .filter(|c| c.status == ConflictStateStatus::Declared && !c.face_down)
                 .min_by(|a, b| (a.declaration_order as f64).total_cmp(&(b.declaration_order as f64)))
                 .map(|c| (c.id.clone(), c.target_pending.is_some()));
             let Some((id, pending)) = next else {
@@ -443,6 +440,8 @@ impl Engine {
 
     // ts: Engine.finishConflictInitiation
     fn finish_conflict_initiation(&mut self, id: &str) -> EngineResult<()> {
+        // The ISA restriction and its Superfleet override depend on the target, so a target named at initiation is checked here.
+        self.finalize_isa_declaration(id)?;
         let turn = self.state.turn;
         let conflict = self.conflict_mut(id)?;
         conflict.declaration_paid = None;
@@ -469,9 +468,7 @@ impl Engine {
             .conflicts
             .iter()
             .filter(|c| {
-                c.declared_turn == Some(turn)
-                    && c.initiated_turn == Some(turn)
-                    && c.status == ConflictStateStatus::Initiated
+                c.initiated_turn == Some(turn) && c.status == ConflictStateStatus::Initiated
             })
             .map(|c| c.id.clone())
             .collect();

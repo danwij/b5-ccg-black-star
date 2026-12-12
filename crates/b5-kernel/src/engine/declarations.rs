@@ -1416,8 +1416,10 @@ impl Engine {
             .conflicts
             .iter()
             .filter(|conflict| {
+                // Bug 12: a conflict whose target is named at initiation is checked then (complete_named_target).
                 conflict.declared_turn == Some(turn)
                     && conflict.isa_declaration_checked != Some(true)
+                    && conflict.target_pending.is_none()
             })
             .map(|conflict| conflict.id.clone())
             .collect();
