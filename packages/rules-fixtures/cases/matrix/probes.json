@@ -10667,8 +10667,13 @@
         },
         {
           "op": "bind",
-          "path": "$mechanismBehavior.fleet.gainInfluenceWhenRotated",
-          "as": "mechanismRotationGain"
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "mechanismBeforeApplied"
+        },
+        {
+          "op": "bind",
+          "path": "$mechanismBehavior.fleet.rotateInfluenceCost",
+          "as": "mechanismRotationCost"
         },
         {
           "op": "invoke",
@@ -10682,10 +10687,15 @@
         {
           "op": "expect",
           "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${mechanismBeforeRating}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
           "equals": {
             "$add": [
-              "${mechanismBeforeRating}",
-              "${mechanismRotationGain}"
+              "${mechanismBeforeApplied}",
+              "${mechanismRotationCost}"
             ]
           }
         },

@@ -38,7 +38,7 @@ export class HeuristicAgent implements DecisionAgent {
   private influenceInvestment(rule:ReturnType<typeof getBehavior>):boolean {
     if(rule?.agenda?.sponsorCorpsIncomeBelow!==undefined)return false;
     const income=(ops:readonly EffectOp[]|undefined)=>!!ops?.length&&ops.every(op=>op.op==="gainInfluence"||op.op==="drawCards"||op.op==="gainBabylonInfluence")&&ops.some(op=>op.op==="gainInfluence"&&op.amount>0);
-    return !!((rule?.character?.directInfluenceRatingBonus??0)>0||(rule?.enhancement?.hostControllerInfluence??0)>0||(rule?.enhancement?.directSponsorRatingBonus??0)>0||(rule?.fleet?.gainInfluenceWhenRotated??0)>0||income(rule?.event?.ops)||income(rule?.conflict?.onWin)||income(activatedOf(rule)?.ops));
+    return !!((rule?.character?.directInfluenceRatingBonus??0)>0||(rule?.enhancement?.hostControllerInfluence??0)>0||(rule?.enhancement?.directSponsorRatingBonus??0)>0||income(rule?.event?.ops)||income(rule?.conflict?.onWin)||income(activatedOf(rule)?.ops));
   }
 
   private markedMajorPlan(card: PublicCard): boolean {

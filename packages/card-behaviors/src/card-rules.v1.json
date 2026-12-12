@@ -29574,7 +29574,7 @@
         "openControlBid": {
           "cost": 2
         },
-        "gainInfluenceWhenRotated": 2
+        "rotateInfluenceCost": 2
       }
     },
     {

@@ -29505,8 +29505,8 @@ pub struct FleetBehavior {
     pub sponsor_any_faction: Option<bool>,
     #[serde(rename = "openControlBid", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub open_control_bid: Option<EnhancementBehaviorGlobalPaidDrawAction>,
-    #[serde(rename = "gainInfluenceWhenRotated", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub gain_influence_when_rotated: Option<JsNumber>,
+    #[serde(rename = "rotateInfluenceCost", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
+    pub rotate_influence_cost: Option<JsNumber>,
     #[serde(rename = "sponsorRequireTensionTowardOtherRace", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub sponsor_require_tension_toward_other_race: Option<JsNumber>,
     #[serde(rename = "whileReadyBlocksOtherRacialFleets", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]

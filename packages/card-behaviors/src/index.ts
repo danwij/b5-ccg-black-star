@@ -2079,7 +2079,8 @@ export interface FleetBehavior {
    */
   openControlBid?: { cost: number };
   /** Gain this much influence when this fleet rotates (Ipsha Battleglobe). */
-  gainInfluenceWhenRotated?: number;
+  /** Influence the rotating player applies each time this fleet rotates (Ipsha Battleglobe). */
+  rotateInfluenceCost?: number;
   /** Sponsor only if controller has race tension ≥ this toward some other race (Reserve Fleet). */
   sponsorRequireTensionTowardOtherRace?: number;
   /**

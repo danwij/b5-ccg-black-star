@@ -4066,8 +4066,24 @@ impl<'a> Reader<'a> {
     }
 
     // ts: effectiveInfluenceRating (stats.ts)
-    /// Effective influence rating including continuous location Free Trade bonuses.
+    /// Effective influence rating: the stored rating plus bonuses the next reconciliation has not folded in yet.
     pub(crate) fn effective_influence_rating(&self, entry: &'a FactionState) -> EngineResult<f64> {
+        let nexus = self
+            .continuity_cards(ContinuityCardPolicy::Nexus)?
+            .into_iter()
+            .filter(|card| card.zone == ZoneName::Agenda && card.controller_seat == entry.seat_id)
+            .count();
+        let mut bonus = length(nexus)
+            * js::floor(self.faction_mark_count(entry, MarkName::Destiny)? / 3.0)
+            - entry.reaction_nexus_rating.map_or(0.0, |rating| rating.0);
+        bonus += self.diplomatic_rating_bonus_for(entry)?
+            - entry.diplomatic_rating_bonus.unwrap_or(0) as f64;
+        Ok(entry.influence_rating as f64 + bonus)
+    }
+
+    // ts: ongoingRatingBonusFor (stats.ts)
+    /// ISA membership and its Free Trade aftermaths, and locations paying their controller while in Free Trade.
+    fn ongoing_rating_bonus_for(&self, entry: &'a FactionState) -> EngineResult<f64> {
         let state = self.state;
         let isa_member = state.isa.exists && state.isa.members.contains(&entry.seat_id);
         let mut bonus = if isa_member {
@@ -4100,16 +4116,6 @@ impl<'a> Reader<'a> {
             );
             bonus += length(others.len());
         }
-        let nexus = self
-            .continuity_cards(ContinuityCardPolicy::Nexus)?
-            .into_iter()
-            .filter(|card| card.zone == ZoneName::Agenda && card.controller_seat == entry.seat_id)
-            .count();
-        bonus += length(nexus)
-            * js::floor(self.faction_mark_count(entry, MarkName::Destiny)? / 3.0)
-            - entry.reaction_nexus_rating.map_or(0.0, |rating| rating.0);
-        bonus += self.diplomatic_rating_bonus_for(entry)?
-            - entry.diplomatic_rating_bonus.unwrap_or(0) as f64;
         let mut free_trade = false;
         for relation in &state.relations {
             if self.active_free_trade(relation)? && relation.parties.contains(&entry.seat_id) {
@@ -4125,7 +4131,7 @@ impl<'a> Reader<'a> {
                 let Some(definition) = self.effective_catalog_definition(card)? else {
                     continue;
                 };
-                if definition.primary_type != CardType::Location {
+                if definition.primary_type != CardType::Location || self.card_text_blanked(card)? {
                     continue;
                 }
                 bonus += self
@@ -4139,7 +4145,7 @@ impl<'a> Reader<'a> {
                     .map_or(0.0, |amount| amount.0);
             }
         }
-        Ok(entry.influence_rating as f64 + bonus)
+        Ok(bonus)
     }
 
     // ts: diplomaticStateActive (stats.ts)
@@ -4248,16 +4254,20 @@ impl<'a> Reader<'a> {
 
     // ts: diplomaticRatingBonusFor (stats.ts)
     /// Distinct active diplomatic states, independent of the reconciled application ledger.
-    pub(crate) fn diplomatic_rating_bonus_for(&self, entry: &FactionState) -> EngineResult<f64> {
+    /// Also the ongoing bonuses of `ongoing_rating_bonus_for`: the engine folds all of them into the stored rating
+    /// (R1 p. 8), so spending, building and initiative see them (R1 pp. 11, 20).
+    pub(crate) fn diplomatic_rating_bonus_for(&self, entry: &'a FactionState) -> EngineResult<f64> {
         let state = self.state;
         let bonus_of =
             |relation: &crate::model::Relations| relation.rating_bonus.filter(|bonus| *bonus != 0);
-        if entry.eliminated
-            || !state.relations.iter().any(|relation| {
-                bonus_of(relation).is_some() && relation.parties.contains(&entry.seat_id)
-            })
-        {
+        if entry.eliminated {
             return Ok(0.0);
+        }
+        let ongoing = self.ongoing_rating_bonus_for(entry)?;
+        if !state.relations.iter().any(|relation| {
+            bonus_of(relation).is_some() && relation.parties.contains(&entry.seat_id)
+        }) {
+            return Ok(ongoing);
         }
         let mut groups: Vec<(String, f64)> = Vec::new();
         for relation in &state.relations {
@@ -4285,7 +4295,7 @@ impl<'a> Reader<'a> {
                 None => groups.push((key, js::max(0.0, rating))),
             }
         }
-        Ok(groups.iter().map(|(_, value)| *value).sum())
+        Ok(groups.iter().fold(ongoing, |total, (_, value)| total + *value))
     }
 }
 

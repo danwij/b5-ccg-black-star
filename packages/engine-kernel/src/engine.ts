@@ -11350,7 +11350,7 @@ export class Engine {
       if (card.neutralized) continue;
       if (card.zone !== "support" && card.zone !== "innerCircle") continue;
       const perLoc = this.behavior(card)?.aftermath?.hostExtraApplyPerLoyalLocation;
-      if (!perLoc || !card.attachedTo) continue;
+      if (!perLoc || !card.attachedTo || this.hostTextBlanked(card)) continue;
       const host = this.state.instances[card.attachedTo];
       if (!host) continue;
       const seat = faction(this.state, host.controllerSeat);
@@ -11362,7 +11362,8 @@ export class Engine {
         if (this.def(loc).primaryType !== "location") continue;
         if (this.loyalTo(loc,race)) loyal += 1;
       }
-      if (loyal > 0) seat.temporaryInfluence += perLoc * loyal;
+      // Bread and Circuses: extra influence "each turn", a grant that ends with this turn.
+      if (loyal > 0) { const amount = perLoc * loyal, id = `scheduled-${this.state.nextSerial++}`; (seat.scheduledInfluence ??= []).push({ id, turn: this.state.turn, amount, remaining: amount, activated: true }); seat.temporaryInfluence += amount; }
     }
     this.calculateInitiative();
     this.applyEndReadyMarkPayments();
@@ -21145,7 +21146,7 @@ export class Engine {
     if (play) play.operationIds.push(...receipts.map(entry => entry.id));
   }
 
-  /** Rotate a card and apply fleet-on-rotate influence (Ipsha Battleglobe). */
+  /** Rotate a card, paying any rotation influence cost (Personal Enemies, Ipsha Battleglobe). */
   private rotateCard(card: CardInstance, actor = card.controllerSeat, purpose:"cost"|"attack"|"repair"|"support"|"oppose"|"effect"="cost", conflict?:ConflictState): void {
     if(!this.effectApplicationAllows(card))return;
     if (card.rotated) {
@@ -21169,11 +21170,6 @@ export class Engine {
     if(fulfillment?.entry?.id===card.id&&fulfillment.entry.generation===card.entryGeneration){this.queueMonitoredPsi(card);delete this.state.monitoredFulfillment;}
 
     const tactical=this.state.tacticalAttack;if(tactical?.started&&tactical.plan.attackerId===card.id)this.assemblyReceipt(this.state.instances[tactical.sourceId],tactical.playId,()=>{if(rotateCost>0){this.recordBenefit({kind:"effectTextApplication",seatId:actor,amount:rotateCost,ordinaryApplied:rotationSeat.appliedInfluence-ordinaryBefore,temporaryApplied:temporaryBefore-rotationSeat.temporaryInfluence,effectTurn:this.state.turn,sourceInstanceId:tactical.sourceId});const play=this.state.eventPlays.find(p=>p.id===tactical.playId);if(play)play.influencePaid+=rotateCost;}});
-    const gain = this.behavior(card)?.fleet?.gainInfluenceWhenRotated;
-    if (gain && gain > 0) {
-      this.gainUnderPolicies( faction(this.state, card.controllerSeat), gain);
-      this.log("public", `${this.def(card).name} applies ${gain} influence.`);
-    }
     this.applyHostDamageWhenRotated(card);
     if(conflict && ["attack","support","oppose"].includes(purpose) && this.def(card).primaryType==="fleet")this.applyFleetEntryHazards(conflict,card);
   }
@@ -21188,6 +21184,8 @@ export class Engine {
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
       cost += this.behavior(attached)?.aftermath?.hostRotateInfluenceCost ?? 0;
     }
+    // "Apply 2 influence when you rotate" (Ipsha Battleglobe) is the card's own rotation cost.
+    if (!this.hostTextBlanked(card)) cost += this.behavior(card)?.fleet?.rotateInfluenceCost ?? 0;
     return cost;
   }
 
@@ -28748,7 +28746,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       }
       if (!effect || !host) return true;
       if(effect.requireTargetFactionUnrest){const unrest=faction(this.state,host.controllerSeat).unrest;if(unrest<effect.requireTargetFactionUnrest.min || unrest>effect.requireTargetFactionUnrest.max)return false;}
-      if(effect.requireTargetHomeFactionAmbassador && !this.loyalTo(host,faction(this.state,host.controllerSeat).race))return false;
+      if(effect.requireTargetHomeFactionAmbassador && !faction(this.state,host.controllerSeat).homeFaction)return false;
       if (effect.requireTargetTraitsAny && !effect.requireTargetTraitsAny.some(trait => this.effectiveBoldTraits(host).some(text => text.toLowerCase().includes(trait.toLowerCase())))) return false;
       if (effect.requireTargetOwnController && host.controllerSeat !== actor) return false;
       if (effect.immediatePerTarget && this.state.aftermathPlays.some(play => play.conflictId === conflict.id && play.targets.includes(id) && this.deps.catalog.get(play.definitionId)?.behaviorRefsByRuleset[this.state.manifest.rulesetId] && this.sameAftermathDefinition(this.deps.catalog.get(play.definitionId),effect))) return false;
@@ -28825,10 +28823,8 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
               return false;
             }
           }
-          if (aftermath?.requireTargetHomeFactionAmbassador) {
-            const seatRace = faction(this.state, card.controllerSeat).race;
-            if (!this.race(card) || !this.loyalTo(card,seatRace)) return false;
-          }
+          // "Target a Home Faction Ambassador": the ambassador of a faction with the Home Faction designation.
+          if (aftermath?.requireTargetHomeFactionAmbassador && !faction(this.state, card.controllerSeat).homeFaction) return false;
           return true;
         })
         .map((card) => card.id);
@@ -32432,7 +32428,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
   }
 
   private reconcileDiplomaticRatings():void {
-    if(!this.state.relations.some(r=>r.ratingBonus) && !this.state.factions.some(f=>f.diplomaticRatingBonus))return;
+    if(!this.state.isa.exists && !this.state.relations.some(r=>r.ratingBonus || r.kind==="free-trade") && !this.state.factions.some(f=>f.diplomaticRatingBonus))return;
     for(const seat of this.state.factions){
       // Finish the read-only quote before applying this seat's rating change.
       const desired=withProjectionStatCache(this.state,this.deps.catalog,()=>diplomaticRatingBonusFor(this.state,seat,this.deps.catalog)),prior=seat.diplomaticRatingBonus??0;

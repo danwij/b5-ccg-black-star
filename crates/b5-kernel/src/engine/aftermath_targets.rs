@@ -673,11 +673,10 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if truthy(effect.require_target_home_faction_ambassador) {
-            let race = faction(&self.state, &host.controller_seat)?.race.clone();
-            if !self.loyal_to(host, Some(&race))? {
-                return Ok(false);
-            }
+        if truthy(effect.require_target_home_faction_ambassador)
+            && !faction(&self.state, &host.controller_seat)?.home_faction
+        {
+            return Ok(false);
         }
         if let Some(traits) = &effect.require_target_traits_any {
             let held = self.effective_bold_traits(host)?;
@@ -1492,9 +1491,8 @@ impl Engine {
                     continue;
                 }
             }
-            if effect.is_some_and(|e| truthy(e.require_target_home_faction_ambassador))
-                && !self.loyal_to(card, Some(&owner.race))?
-            {
+            // "Target a Home Faction Ambassador": the ambassador of a faction with the Home Faction designation.
+            if effect.is_some_and(|e| truthy(e.require_target_home_faction_ambassador)) && !owner.home_faction {
                 continue;
             }
             found.push(card.id.clone());

@@ -10373,7 +10373,8 @@
             "influenceRating": 12,
             "appliedInfluence": 0,
             "designations": [],
-            "mercenaryBids": {}
+            "mercenaryBids": {},
+            "diplomaticRatingBonus": 0
           }
         },
         {
@@ -10978,7 +10979,8 @@
             "influenceRating": 12,
             "appliedInfluence": 0,
             "designations": [],
-            "mercenaryBids": {}
+            "mercenaryBids": {},
+            "diplomaticRatingBonus": 0
           }
         },
         {
@@ -11926,7 +11928,8 @@
             "influenceRating": 12,
             "appliedInfluence": 0,
             "designations": [],
-            "mercenaryBids": {}
+            "mercenaryBids": {},
+            "diplomaticRatingBonus": 0
           }
         },
         {
@@ -12888,7 +12891,8 @@
             "influenceRating": 12,
             "appliedInfluence": 0,
             "designations": [],
-            "mercenaryBids": {}
+            "mercenaryBids": {},
+            "diplomaticRatingBonus": 0
           }
         },
         {
@@ -13897,7 +13901,8 @@
             "influenceRating": 12,
             "appliedInfluence": 0,
             "designations": [],
-            "mercenaryBids": {}
+            "mercenaryBids": {},
+            "diplomaticRatingBonus": 0
           }
         },
         {
@@ -18029,7 +18034,8 @@
                 "influenceRating": 12,
                 "appliedInfluence": 0,
                 "designations": [],
-                "mercenaryBids": {}
+                "mercenaryBids": {},
+                "diplomaticRatingBonus": 0
               }
             },
             {

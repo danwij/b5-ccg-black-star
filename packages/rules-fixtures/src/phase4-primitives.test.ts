@@ -826,7 +826,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(location.zone).toBe("removed");
   });
 
-  it("Ipsha Battleglobe accepts open control bids and gains influence when rotated", () => {
+  it("Ipsha Battleglobe accepts open control bids and costs its rotating player 2 influence", () => {
     const face = owner("Ipsha Battleglobe");
     expect(face.coverageByRuleset[RULESET]).toBe("enabled");
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
@@ -859,9 +859,10 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(() => engine["finishControlBid"](NARN, fleet.id)).toThrow(/already used/i);
 
     fleet.rotated = false;
-    const before = narn.influenceRating;
+    const before = { rating: narn.influenceRating, applied: narn.appliedInfluence };
     engine["rotateCard"](fleet);
-    expect(narn.influenceRating).toBe(before + 2);
+    // Card text: "Apply 2 influence when you rotate Ipsha Battleglobe."
+    expect([narn.influenceRating, narn.appliedInfluence]).toEqual([before.rating, before.applied + 2]);
     expect(fleet.rotated).toBe(true);
   });
 
@@ -7066,6 +7067,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     loc.zone = "support";
     loc.faceDown = false;
     loc.controllerSeat = HUMAN;
+    human.homeFaction = true; // "Target a Home Faction Ambassador"
     const won: ConflictState = {
       revealedCardId: null,
       id: "bac-conflict",

@@ -321,7 +321,6 @@ impl HeuristicAgent {
         rule.at("character").at("directInfluenceRatingBonus").or(0.0) > 0.0
             || rule.at("enhancement").at("hostControllerInfluence").or(0.0) > 0.0
             || rule.at("enhancement").at("directSponsorRatingBonus").or(0.0) > 0.0
-            || rule.at("fleet").at("gainInfluenceWhenRotated").or(0.0) > 0.0
             || income(rule.at("event").at("ops"))
             || income(rule.at("conflict").at("onWin"))
             || income(activated_of(rule).at("ops"))

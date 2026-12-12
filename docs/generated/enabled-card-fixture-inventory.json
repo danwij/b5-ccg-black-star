@@ -47560,8 +47560,8 @@
       "effectiveText": "Any player may sponsor this fleet.  Apply 2 influence when you rotate Ipsha Battleglobe. The first player each turn to pay 2 influence to the Ipsha Battleglobe takes control of the fleet.  A player may apply this cost even if he already controls the fleet.",
       "clarificationIds": [],
       "ruleFields": [
-        "fleet.gainInfluenceWhenRotated",
         "fleet.openControlBid.cost",
+        "fleet.rotateInfluenceCost",
         "fleet.sponsorAnyFaction"
       ],
       "mechanisms": [

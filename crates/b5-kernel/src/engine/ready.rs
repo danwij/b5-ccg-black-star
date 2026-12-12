@@ -2410,7 +2410,8 @@ impl Engine {
     // ts: Engine.finishReadyBenefits
     fn finish_ready_benefits(&mut self) -> EngineResult<()> {
         self.apocalypse_ready()?;
-        let mut gains: Vec<(String, i64)> = Vec::new();
+        // (seat, amount, a one-turn grant): Bread and Circuses gives its influence for this turn only.
+        let mut gains: Vec<(String, i64, bool)> = Vec::new();
         for card in self.state.instances.values() {
             if !in_play_zone(card.zone) || card.neutralized {
                 continue;
@@ -2423,6 +2424,7 @@ impl Engine {
                 gains.push((
                     card.controller_seat.clone(),
                     safe_integer(extra, "temporaryInfluence")?,
+                    false,
                 ));
             }
         }
@@ -2446,6 +2448,9 @@ impl Engine {
             else {
                 continue;
             };
+            if self.host_text_blanked(card)? {
+                continue;
+            }
             let seat = faction(&self.state, &host.controller_seat)?;
             let mut loyal = 0.0;
             for location in self.state.instances.values() {
@@ -2461,16 +2466,28 @@ impl Engine {
                 gains.push((
                     seat.seat_id.clone(),
                     safe_integer(per_location * loyal, "temporaryInfluence")?,
+                    true,
                 ));
             }
         }
-        for (seat_id, amount) in gains {
+        let turn = self.state.turn;
+        for (seat_id, amount, one_turn) in gains {
+            let grant = if one_turn {
+                let id = format!("scheduled-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                Some(literal(json!({"id": id, "turn": turn, "amount": amount, "remaining": amount, "activated": true}))?)
+            } else {
+                None
+            };
             let seat = self
                 .state
                 .factions
                 .iter_mut()
                 .find(|seat| seat.seat_id == seat_id)
                 .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {seat_id}")))?;
+            if let Some(grant) = grant {
+                seat.scheduled_influence.get_or_insert_default().push(grant);
+            }
             seat.temporary_influence += amount;
         }
         self.calculate_initiative()?;

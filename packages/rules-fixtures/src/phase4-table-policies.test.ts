@@ -128,7 +128,7 @@ describe("Live table policies / R1 power, states, Shadow War and damage resistan
   expect(effectiveInfluenceRating(s.engine.state,s.seat,s.catalog)).toBe(50);
   const eventDef=defs.find(d=>d.behaviorRefsByRuleset["published-original-v1"]==="event.trade-windfall")!;
   const event=injectCard(s.engine,HUMAN,eventDef,"hand");expect(chooseAction(s.engine,HUMAN,`play:${event.id}`).ok).toBe(false);
-  s.engine.state.tensions["Human->Narn"]=3;expect(effectiveInfluenceRating(s.engine.state,s.seat,s.catalog)).toBe(51);must(chooseAction(s.engine,HUMAN,`play:${event.id}`));expect(factionOf(s.engine,HUMAN).influenceRating).toBe(51);
+  s.engine.state.tensions["Human->Narn"]=3;expect(effectiveInfluenceRating(s.engine.state,s.seat,s.catalog)).toBe(51);must(chooseAction(s.engine,HUMAN,`play:${event.id}`));expect(effectiveInfluenceRating(s.engine.state,factionOf(s.engine,HUMAN),s.catalog)).toBe(52);
  });
  it("Popular Tariffs: Trade War counts only effective Free Trade at collection, not suspended treaty records",()=>{
   const s=readyEconomySetup("owner:1555");playReadyEconomy(s);injectCard(s.engine,HUMAN,catalogMap().get("owner:1112")!,"support");s.engine.state.tensions["Human->Narn"]=4;

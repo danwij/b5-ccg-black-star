@@ -683,28 +683,30 @@ export function tableCharacterResistance(state:MatchState,card:CardInstance,cata
 
 /** Effective influence rating including continuous location Free Trade bonuses. */
 /** Distinct active diplomatic states, independent of the reconciled application ledger. */
+/**
+ * Ongoing Influence Rating bonuses the engine folds into the stored rating (R1 p. 8): distinct active diplomatic
+ * states, ISA membership and its Free Trade aftermaths, and locations paying their controller while in Free Trade.
+ * `reconcileDiplomaticRatings` applies the change, so spending, building and initiative see it (R1 pp. 11, 20).
+ */
 export function diplomaticRatingBonusFor(state:MatchState,entry:FactionState,catalog:Map<string,CardDefinition>):number {
-  if(entry.eliminated || !state.relations.some(r=>r.ratingBonus && r.parties.includes(entry.seatId)))return 0;
+  if(entry.eliminated)return 0;
+  let bonus=ongoingRatingBonusFor(state,entry,catalog);
+  if(!state.relations.some(r=>r.ratingBonus && r.parties.includes(entry.seatId)))return bonus;
   const groups=new Map<string,number>();
   for(const relation of state.relations){
     if(!relation.ratingBonus || !relation.parties.includes(entry.seatId) || !(relation.kind==="free-trade"?activeFreeTrade(state,relation,catalog):diplomaticStateActive(state,relation)))continue;
     const key=relation.treaty?.id??relation.id;groups.set(key,Math.max(groups.get(key)??0,relation.ratingBonus));
   }
-  return [...groups.values()].reduce((n,value)=>n+value,0);
+  for(const value of groups.values())bonus+=value;
+  return bonus;
 }
 
-export function effectiveInfluenceRating(
-  state: MatchState,
-  entry: FactionState,
-  catalog: Map<string, CardDefinition>,
-): number {
+function ongoingRatingBonusFor(state:MatchState,entry:FactionState,catalog:Map<string,CardDefinition>):number {
   let bonus = state.isa.exists && state.isa.members.includes(entry.seatId) ? 2*activeIsaAftermaths(state,catalog,"free-trade").length : 0;
   if(state.isa.exists&&state.isa.sourceId&&state.isa.members.includes(entry.seatId)){
     const endpoint=(f:FactionState)=>state.civilWarRaces.includes(f.race)?f.factionId:f.race,own=endpoint(entry);
     bonus+=new Set(state.factions.filter(f=>!f.eliminated&&state.isa.members.includes(f.seatId)&&endpoint(f)!==own).map(endpoint)).size;
   }
-  bonus+=continuityCards(state,catalog,"nexus").filter(c=>c.zone==="agenda"&&c.controllerSeat===entry.seatId).length*Math.floor(factionMarkCount(state,entry,"destiny",catalog)/3)-(entry.reactionNexusRating??0);
-  bonus+=diplomaticRatingBonusFor(state,entry,catalog)-(entry.diplomaticRatingBonus??0);
   const hasFreeTrade = state.relations.some(
     (relation) => activeFreeTrade(state,relation,catalog) && relation.parties.includes(entry.seatId),
   );
@@ -713,13 +715,24 @@ export function effectiveInfluenceRating(
       if (card.controllerSeat !== entry.seatId) continue;
       if (card.zone !== "support" && card.zone !== "innerCircle") continue;
       const definition = effectiveCatalogDefinition(catalog, card, state);
-      if (!definition || definition.primaryType !== "location") continue;
+      if (!definition || definition.primaryType !== "location" || cardTextBlanked(state, card, catalog)) continue;
       const behaviorId =
         definition.behaviorRefsByRuleset[state.manifest.rulesetId] ?? Object.values(definition.behaviorRefsByRuleset)[0];
       const amount = getBehavior(behaviorId)?.location?.controllerInfluenceWhileFreeTrade ?? 0;
       bonus += amount;
     }
   }
+  return bonus;
+}
+
+export function effectiveInfluenceRating(
+  state: MatchState,
+  entry: FactionState,
+  catalog: Map<string, CardDefinition>,
+): number {
+  let bonus=continuityCards(state,catalog,"nexus").filter(c=>c.zone==="agenda"&&c.controllerSeat===entry.seatId).length*Math.floor(factionMarkCount(state,entry,"destiny",catalog)/3)-(entry.reactionNexusRating??0);
+  // Bonuses not yet folded into the stored rating by the next reconciliation.
+  bonus+=diplomaticRatingBonusFor(state,entry,catalog)-(entry.diplomaticRatingBonus??0);
   return entry.influenceRating + bonus;
 }
 
