@@ -888,7 +888,7 @@ export class GameGateway {
   /** Measurement only (served when B5_MEASURE_GAMES is set; tools/measure): plays a saved match with
    * every seat on the default computer player, through the same authority, recorder, persistence and
    * computer loop as a table. The digest of the final state shows whether two runs decided alike. */
-  async measureGame(saved: Engine["state"]): Promise<{ matchId: string; version: number; status: string; digest: string; error?: string }> {
+  async measureGame(saved: Engine["state"], decisions = 1024): Promise<{ matchId: string; version: number; status: string; digest: string; error?: string }> {
     // The recorder needs a UUID; some setups (the ten-seat ones) carry a plain name. The id is only a label,
     // so a fixed UUID made from it keeps every run of the same setup alike.
     const hex = createHash("sha256").update(saved.matchId).digest("hex");
@@ -906,25 +906,25 @@ export class GameGateway {
     this.lobbies.set(lobby.id, lobby);
     for (const seat of seats) this.tokenLobby.set(seat.token, lobby.id);
     let error: string | undefined;
-    try { await this.runComputers(lobby); } catch (failure) { error = failure instanceof Error ? failure.message : String(failure); }
+    try { await this.runComputers(lobby, decisions); } catch (failure) { error = failure instanceof Error ? failure.message : String(failure); }
     return { matchId: state.matchId, version: engine.state.version, status: engine.state.status,
       digest: createHash("sha256").update(JSON.stringify(engine.state)).digest("hex"), error };
   }
 
-  private async runComputers(lobby: LobbyRecord): Promise<void> {
+  private async runComputers(lobby: LobbyRecord, decisions = 1024): Promise<void> {
     const running = this.computerRuns.get(lobby);
     if (running) return running;
-    const run = this.advanceComputers(lobby);
+    const run = this.advanceComputers(lobby, decisions);
     this.computerRuns.set(lobby, run);
     try { await run; } finally { this.computerRuns.delete(lobby); }
   }
 
-  private async advanceComputers(lobby: LobbyRecord): Promise<void> {
+  private async advanceComputers(lobby: LobbyRecord, decisions: number): Promise<void> {
     const engine = lobby.engine;
     if (!engine) return;
     if (engine.state.tutorial && engine.state.tutorial.stage !== "complete") return;
     const attemptedNegotiations=new Set<string>();
-    for (let guard = 0; guard < 1024; guard += 1) {
+    for (let guard = 0; guard < decisions; guard += 1) {
       // Let committed receipts and recipient projections reach the socket before
       // starting another synchronous search/apply cycle. Read authority afterwards.
       await new Promise<void>(resolve => setImmediate(resolve));

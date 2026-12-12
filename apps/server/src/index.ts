@@ -154,7 +154,7 @@ async function measureGame(request: IncomingMessage, response: ServerResponse): 
   if (request.headers["x-b5-measure"] !== measureToken) { json(response, 403, { error: "Measurement token required." }); return; }
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
-  try { json(response, 200, await gateway.measureGame(JSON.parse(Buffer.concat(chunks).toString("utf8")))); }
+  try { json(response, 200, await gateway.measureGame(JSON.parse(Buffer.concat(chunks).toString("utf8")), Number(request.headers["x-b5-measure-decisions"] ?? 1024))); }
   catch (error) { json(response, 500, { error: error instanceof Error ? error.message : String(error) }); }
 }
 

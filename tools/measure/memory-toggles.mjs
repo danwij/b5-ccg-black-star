@@ -9,7 +9,7 @@
 // Configurations run one at a time: all off, each toggle alone, then all on.
 //
 // usage: node tools/measure/memory-toggles.mjs --image b5-server:toggles --out .b5-experiments/memory-toggles-<date>
-//          [--only all-off,planner-digest] [--workloads two-1,ten-271] [--dry-run]
+//          [--only all-off,planner-digest] [--workloads two-1,ten-271-256] [--dry-run]
 // Takes .b5-experiments/rust-port-lanes/perf/timing.lock while it runs.
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -31,13 +31,13 @@ const twoSeat = join(main, ".claude/worktrees/stage-f-resident-17770e/.b5-experi
 const tenSeat = join(main, ".b5-experiments/rust-selfplay-ten-20261210/setups");
 const parity = ["centauri-home-intrigue__human-diplomacy__11", "centauri-shadows__non-aligned-coalition__12", "narn-war__non-aligned-coalition__12"];
 const more = ["human-diplomacy__minbari-fleets__11", "minbari-fleets__narn-war__12", "psi-corps-control__drakh-pawns__11", "narn-home-peace__centauri-shadows__12", "non-aligned-coalition__human-home-politics__11"];
+// The ten-seat game stops after the same 256 computer decisions in every configuration.
 const workloads = {
   "two-1": parity.slice(0, 1).map(game => join(twoSeat, `${game}.json`)),
-  "two-4": [...parity, more[0]].map(game => join(twoSeat, `${game}.json`)),
   "two-8": [...parity, ...more].map(game => join(twoSeat, `${game}.json`)),
-  "ten-271": [join(tenSeat, "ten-seat__271.json")],
-  "ten-277": [join(tenSeat, "ten-seat__277.json")],
+  "ten-271-256": [join(tenSeat, "ten-seat__271.json")],
 };
+const decisionsFor = workload => workload.endsWith("-256") ? "256" : "1024";
 const toggles = {
   "server-compiled": { B5_SERVER_RUN: "compiled" },
   "mimalloc": { B5_ENGINE_ALLOCATOR: "mimalloc" },
@@ -102,7 +102,7 @@ for (const [config, env] of Object.entries(runConfigs)) {
         const begun = performance.now();
         // node:http, not fetch: fetch gives up after 300 s without response headers, and 8 games take longer.
         const reply = await new Promise((done, fail) => {
-          const sent = request(`${base}/measure/game`, { method: "POST", headers: { "x-b5-measure": token, "content-type": "application/json" } }, response => {
+          const sent = request(`${base}/measure/game`, { method: "POST", headers: { "x-b5-measure": token, "x-b5-measure-decisions": decisionsFor(workload), "content-type": "application/json" } }, response => {
             let text = ""; response.setEncoding("utf8"); response.on("data", chunk => { text += chunk; });
             response.on("end", () => done({ status: response.statusCode, text })); response.on("error", fail);
           });
