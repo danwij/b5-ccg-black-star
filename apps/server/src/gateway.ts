@@ -919,7 +919,7 @@ export class GameGateway {
     try { await run; } finally { this.computerRuns.delete(lobby); }
   }
 
-  private async advanceComputers(lobby: LobbyRecord, decisions: number): Promise<void> {
+  private async advanceComputers(lobby: LobbyRecord, decisions = 1024): Promise<void> {
     const engine = lobby.engine;
     if (!engine) return;
     if (engine.state.tutorial && engine.state.tutorial.stage !== "complete") return;
