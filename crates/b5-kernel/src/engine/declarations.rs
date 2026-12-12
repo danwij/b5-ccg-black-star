@@ -3498,7 +3498,7 @@ impl Engine {
             return self.finish_drakh_pawn_target(actor, &option, pending);
         }
         if flow == Some("chaos") {
-            return self.finish_chaos(&option);
+            return self.finish_chaos(actor, &option);
         }
         if let Some(
             flow @ ("faction-conflict-target"

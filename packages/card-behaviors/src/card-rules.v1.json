@@ -148,6 +148,7 @@
       "id": "enhancement.changeling-net",
       "copyEntryKind": "changeling",
       "enhancement": {
+        "hostControl": "any",
         "attachTo": "character",
         "forbidAmbassador": true,
         "uniquePerHost": true
@@ -212,6 +213,7 @@
       "id": "enhancement.credit-chip",
       "finalPaymentKind": "chip",
       "enhancement": {
+        "hostControl": "any",
         "attachTo": "character"
       }
     },
@@ -2378,6 +2380,7 @@
     {
       "id": "enhancement.fast-transport",
       "enhancement": {
+        "hostControl": "any",
         "continuityPolicy": "fast-transport",
         "attachTo": "fleet",
         "activated": {
@@ -4303,6 +4306,7 @@
     {
       "id": "enhancement.luxuries-of-homeworld",
       "enhancement": {
+        "hostControl": "any",
         "recoveryService": "luxuries",
         "attachTo": "character",
         "allowNeutralizedHost": true
@@ -28231,6 +28235,7 @@
     {
       "id": "enhancement.fleet-mil-1",
       "enhancement": {
+        "hostControl": "any",
         "attachTo": "fleet",
         "hostAbility": {
           "ability": "military",
@@ -28241,6 +28246,7 @@
     {
       "id": "enhancement.armor-1",
       "enhancement": {
+        "hostControl": "any",
         "attachTo": "character",
         "hostAttackDamageReduction": 1
       }
@@ -28248,6 +28254,7 @@
     {
       "id": "enhancement.refit-1",
       "enhancement": {
+        "hostControl": "any",
         "attachTo": "fleet",
         "hostAttackDamageReduction": 1
       }
@@ -28809,6 +28816,7 @@
     {
       "id": "enhancement.weapon-strife",
       "enhancement": {
+        "hostControl": "any",
         "attachTo": "character",
         "exclusiveWeapon": true,
         "hostGrantsPrintedMarks": true
@@ -28817,6 +28825,7 @@
     {
       "id": "enhancement.telekinesis-strife",
       "enhancement": {
+        "hostControl": "any",
         "attachTo": "character",
         "requireHostPsiGreaterThan": 3
       }
@@ -28937,6 +28946,7 @@
     {
       "id": "enhancement.latent-telepath",
       "enhancement": {
+        "hostControl": "any",
         "attachTo": "character",
         "requireHostPrintedPsi": 0,
         "hostAbilityRequirePrintedPsi": 0,

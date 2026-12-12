@@ -1781,6 +1781,11 @@
           "prefix": "wave-action"
         },
         {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
           "op": "expect",
           "path": "state.instances[\"${card}\"].attachedTo",
           "equals": "${host}"
@@ -3898,6 +3903,11 @@
           "prefix": "wave-action"
         },
         {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
           "op": "expect",
           "path": "state.instances[\"${card}\"].attachedTo",
           "equals": "${host}"
@@ -4242,6 +4252,11 @@
           "actor": "seat-human",
           "option": "sponsor:${card}",
           "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
         },
         {
           "op": "expect",

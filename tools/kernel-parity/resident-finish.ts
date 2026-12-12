@@ -864,8 +864,8 @@ function compareOpenings(race: string, seed: number, options: {
   if (race==="Non-Aligned") {
     assert.ok(second);
     apply("a",command("opening-no-species","selectOpening",{...selection,secondaryAmbassadorId:undefined}),"Choose a secondary species ambassador.");
-    apply("a",command("opening-same-species","selectOpening",{...selection,secondaryAmbassadorId:ambassador.id}),
-      "The secondary ambassador must be a different species.");
+    apply("a",command("opening-same-card","selectOpening",{...selection,secondaryAmbassadorId:ambassador.id}),
+      "The secondary ambassador must be another starting ambassador.");
   }
   apply("a",command("opening-not-crusade","selectOpening",{...selection,crusadeId:choices[0].id}),
     "That card is not a Crusade setup enhancement.");

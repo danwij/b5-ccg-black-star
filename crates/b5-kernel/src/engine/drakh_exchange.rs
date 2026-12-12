@@ -374,19 +374,34 @@ impl Engine {
     }
 
     // ts: Engine.finishChaos
-    pub(crate) fn finish_chaos(&mut self, option: &str) -> EngineResult<()> {
+    /// `<from>:<to>` moves 1 token, `<from>:<to>:<n>` moves n, `decline` moves none (R1 p. 34).
+    pub(crate) fn finish_chaos(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if option == "decline" {
+            return Ok(());
+        }
         let mut parts = option.split(':');
         let (from, to) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
-        let legal = self.state.instances.get(from).is_some_and(|card| card.chaos >= 1)
-            && self.state.instances.contains_key(to);
-        if !legal {
+        let count = match parts.next() {
+            Some(text) => text.parse::<i64>().ok().filter(|count| *count >= 1),
+            None => Some(1),
+        };
+        let destination_ok = match self.state.instances.get(to) {
+            Some(card) => card.controller_seat == actor && self.race(card)?.as_deref() == Some("Drakh"),
+            None => false,
+        };
+        let legal = count.filter(|count| {
+            from != to
+                && destination_ok
+                && self.state.instances.get(from).is_some_and(|card| card.controller_seat == actor && card.chaos >= *count)
+        });
+        let Some(count) = legal else {
             return rejected("That Chaos movement is not legal.");
-        }
+        };
         if let Some(card) = self.state.instances.get_mut(from) {
-            card.chaos -= 1;
+            card.chaos -= count;
         }
         if let Some(card) = self.state.instances.get_mut(to) {
-            card.chaos += 1;
+            card.chaos += count;
         }
         Ok(())
     }
@@ -539,7 +554,7 @@ impl Engine {
                 let mut rotations: Vec<String> = payment.rotation.iter().cloned().collect();
                 let mut payment_ids: Vec<String> = Vec::new();
                 let started = match &plan {
-                    DrakhPlan::Chaos(option) => q.planned(|q| q.finish_chaos(option)),
+                    DrakhPlan::Chaos(option) => q.planned(|q| q.finish_chaos(actor, option)),
                     DrakhPlan::Boost(target) => {
                         rotations.push(source.id.clone());
                         let card = q.instance(&source.id)?.clone();

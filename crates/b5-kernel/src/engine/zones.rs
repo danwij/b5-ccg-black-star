@@ -835,12 +835,11 @@ impl Engine {
                     "Choose a secondary species ambassador.",
                 )));
             };
+            // R2:p81:e4: the second starting ambassador may share the first one's species, but not be the same card.
             let secondary_definition = self.def(card)?;
-            if !secondary_definition.starting_ambassador
-                || secondary_definition.species.first() == definition.species.first()
-            {
+            if !secondary_definition.starting_ambassador || card.id == ambassador_id {
                 return Ok(Some(CommandError::illegal(
-                    "The secondary ambassador must be a different species.",
+                    "The secondary ambassador must be another starting ambassador.",
                 )));
             }
             secondary = Some(id);

@@ -3192,6 +3192,11 @@
     {
      "op": "choose",
      "actor": "seat-human",
+     "option": "${hostId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
      "option": "decline"
     },
     {
@@ -3313,6 +3318,11 @@
      "actor": "seat-human",
      "option": "sponsor:${subjectId}",
      "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${hostId}"
     },
     {
      "op": "choose",
@@ -7346,6 +7356,11 @@
     {
      "op": "choose",
      "actor": "seat-human",
+     "option": "${hostId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
      "option": "decline"
     },
     {
@@ -7476,6 +7491,11 @@
     },
     {
      "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${hostId}"
     },
     {
      "op": "choose",

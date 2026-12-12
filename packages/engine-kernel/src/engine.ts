@@ -1666,8 +1666,9 @@ export class Engine {
       secondary = this.state.instances[String(args.secondaryAmbassadorId)];
       if (!secondary || secondary.ownerSeat !== actor) return { code: "illegal", message: "Choose a secondary species ambassador." };
       const secondaryDef = this.def(secondary);
-      if (!secondaryDef.startingAmbassador || secondaryDef.species[0] === ambassadorDef.species[0]) {
-        return { code: "illegal", message: "The secondary ambassador must be a different species." };
+      // R2:p81:e4: the second starting ambassador may share the first one's species, but not be the same card.
+      if (!secondaryDef.startingAmbassador || secondary.id === ambassador.id) {
+        return { code: "illegal", message: "The secondary ambassador must be another starting ambassador." };
       }
     }
     const crusadeId = args.crusadeId ? String(args.crusadeId) : null;
@@ -25528,14 +25529,17 @@ export class Engine {
     const seat = faction(this.state, actor);
     if (!seat.drakh) return;
     const sources = controlled(this.state, actor).filter((card) => card.chaos > 0);
-    const destinations = controlled(this.state, actor).filter((card) => this.def(card).subtypes.includes("Drakh") || this.def(card).boldTraits.includes("Drakh"));
+    // R1 p. 34: any number of tokens from one card to one Drakh card (Drakh by race), or none.
+    const destinations = controlled(this.state, actor).filter((card) => this.race(card) === "Drakh");
     if (sources.length === 0 || destinations.length === 0) return;
-    const options = sources.flatMap((source) => destinations.filter((dest) => dest.id !== source.id).map((dest) => ({ id: `${source.id}:${dest.id}`, label: `Move Chaos from ${this.def(source).name} to ${this.def(dest).name}` })));
+    const options = sources.flatMap((source) => destinations.filter((dest) => dest.id !== source.id).flatMap((dest) => Array.from({ length: source.chaos }, (_, index) => index + 1).map((count) => ({ id: count === 1 ? `${source.id}:${dest.id}` : `${source.id}:${dest.id}:${count}`, label: `Move ${count} Chaos from ${this.def(source).name} to ${this.def(dest).name}` }))));
     if (options.length === 0) return;
+    // Decline last: previews read the first option's source card.
+    options.push({ id: "decline", label: "Move no Chaos" });
     this.prompt(this.choice({
       chooserSeat: actor,
       kind: "chaos",
-      optional: false,
+      optional: true,
       visibility: "public",
       prompt: "Move Chaos from one card to one Drakh card.",
       publicPrompt: `${this.name(actor)} is moving Chaos.`,
@@ -25547,12 +25551,13 @@ export class Engine {
   }
 
   private finishChaos(actor: string, option: string): void {
-    const [fromId, toId] = option.split(":");
+    if (option === "decline") return;
+    const [fromId, toId, countText = "1"] = option.split(":"), count = Number(countText);
     const from = this.state.instances[fromId];
     const to = this.state.instances[toId];
-    if (!from || !to || from.chaos < 1) throw new Error("That Chaos movement is not legal.");
-    from.chaos -= 1;
-    to.chaos += 1;
+    if (!from || !to || from.id === to.id || from.controllerSeat !== actor || to.controllerSeat !== actor || this.race(to) !== "Drakh" || !Number.isInteger(count) || count < 1 || from.chaos < count) throw new Error("That Chaos movement is not legal.");
+    from.chaos -= count;
+    to.chaos += count;
   }
 
   private damage(card: CardInstance, amount: number, attack: boolean, sourceId = this.damageSourceId, record = false): void {

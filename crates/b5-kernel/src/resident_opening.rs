@@ -509,11 +509,10 @@ fn plan<'a>(
             .filter(|card| card["ownerSeat"] == actor)
             .ok_or(Illegal("Choose a secondary species ambassador."))?;
         let def = definition(catalog, card)?;
-        if def["startingAmbassador"] != true
-            || def["species"][0] == ambassador_definition["species"][0]
-        {
+        // R2:p81:e4: the second starting ambassador may share the first one's species, but not be the same card.
+        if def["startingAmbassador"] != true || secondary == ambassador {
             return Err(Illegal(
-                "The secondary ambassador must be a different species.",
+                "The secondary ambassador must be another starting ambassador.",
             ));
         }
         if secondary != ambassador && !hand.contains(&secondary) {

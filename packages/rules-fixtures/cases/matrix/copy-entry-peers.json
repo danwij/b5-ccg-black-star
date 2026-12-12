@@ -3840,6 +3840,27 @@
         {
           "op": "choose",
           "actor": "seat-human",
+          "option": "${netHost}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
           "option": "decline",
           "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
@@ -4256,6 +4277,27 @@
           "op": "expect",
           "path": "result.ok",
           "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${netHost}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
           "op": "bind",
@@ -4956,6 +4998,27 @@
         {
           "op": "choose",
           "actor": "seat-human",
+          "option": "${netHost}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
           "option": "decline",
           "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
@@ -5542,6 +5605,27 @@
           "op": "expect",
           "path": "result.ok",
           "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${netHost}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
           "op": "bind",
@@ -6439,6 +6523,27 @@
           "op": "expect",
           "path": "result.ok",
           "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${netHost}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
           "op": "bind",
@@ -7406,6 +7511,27 @@
           "op": "expect",
           "path": "result.ok",
           "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${netHost}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
           "op": "bind",
@@ -19298,6 +19424,27 @@
         {
           "op": "choose",
           "actor": "seat-human",
+          "option": "${netHost}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
           "option": "decline",
           "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
@@ -19742,6 +19889,27 @@
         },
         {
           "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${netHost}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
         },
         {
           "op": "choose",

@@ -1431,12 +1431,10 @@ impl Engine {
         let sources: Vec<_> = controlled(&self.state.instances, actor)
             .filter(|card| card.chaos > 0)
             .collect();
+        // R1 p. 34: any number of tokens from one card to one Drakh card (Drakh by race), or none.
         let mut destinations = Vec::new();
         for card in controlled(&self.state.instances, actor) {
-            let definition = self.def(card)?;
-            if definition.subtypes.iter().any(|trait_| trait_ == "Drakh")
-                || definition.bold_traits.iter().any(|trait_| trait_ == "Drakh")
-            {
+            if self.race(card)?.as_deref() == Some("Drakh") {
                 destinations.push(card);
             }
         }
@@ -1446,23 +1444,32 @@ impl Engine {
         let mut options = Vec::new();
         for source in &sources {
             for destination in destinations.iter().filter(|card| card.id != source.id) {
-                options.push(json!({
-                    "id": format!("{}:{}", source.id, destination.id),
-                    "label": format!(
-                        "Move Chaos from {} to {}",
-                        self.def(source)?.name,
-                        self.def(destination)?.name
-                    ),
-                }));
+                for count in 1..=source.chaos {
+                    let id = if count == 1 {
+                        format!("{}:{}", source.id, destination.id)
+                    } else {
+                        format!("{}:{}:{count}", source.id, destination.id)
+                    };
+                    options.push(json!({
+                        "id": id,
+                        "label": format!(
+                            "Move {count} Chaos from {} to {}",
+                            self.def(source)?.name,
+                            self.def(destination)?.name
+                        ),
+                    }));
+                }
             }
         }
         if options.is_empty() {
             return Ok(());
         }
+        // Decline last: previews read the first option's source card.
+        options.push(json!({ "id": "decline", "label": "Move no Chaos" }));
         let partial = json!({
             "chooserSeat": actor,
             "kind": "chaos",
-            "optional": false,
+            "optional": true,
             "visibility": "public",
             "prompt": "Move Chaos from one card to one Drakh card.",
             "publicPrompt": format!("{} is moving Chaos.", self.name(actor)),
