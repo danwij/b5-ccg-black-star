@@ -4393,8 +4393,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "faction-target:seat-human",
+          "actor": "seat-narn",
+          "option": "declare:${babylonWitness}",
           "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
@@ -4414,8 +4414,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "declare:${babylonWitness}",
+          "actor": "seat-human",
+          "option": "faction-target:seat-human",
           "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {

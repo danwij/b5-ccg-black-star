@@ -16554,27 +16554,6 @@
         {
           "op": "bind",
           "path": "state.nextSerial",
-          "as": "continuitySerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "continuityDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "continuityReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "war-loc:${agendaWarLocation}",
-          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
           "as": "choiceSerial"
         },
         {
@@ -16613,6 +16592,27 @@
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "services-${choiceSerial}-${choiceDecision}-${choiceReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "war-loc:${agendaWarLocation}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
           "op": "expect",
@@ -17235,27 +17235,6 @@
         {
           "op": "bind",
           "path": "state.nextSerial",
-          "as": "continuitySerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "continuityDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "continuityReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "war-loc:${agendaWarLocation}",
-          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
           "as": "choiceSerial"
         },
         {
@@ -17294,6 +17273,27 @@
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "services-${choiceSerial}-${choiceDecision}-${choiceReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "war-loc:${agendaWarLocation}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
           "op": "expect",
@@ -17916,27 +17916,6 @@
         {
           "op": "bind",
           "path": "state.nextSerial",
-          "as": "continuitySerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "continuityDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "continuityReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "war-loc:${agendaWarLocation}",
-          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
           "as": "choiceSerial"
         },
         {
@@ -17975,6 +17954,27 @@
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "services-${choiceSerial}-${choiceDecision}-${choiceReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "war-loc:${agendaWarLocation}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
           "op": "expect",
@@ -18415,27 +18415,6 @@
         {
           "op": "bind",
           "path": "state.nextSerial",
-          "as": "continuitySerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "continuityDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "continuityReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "war-loc:${agendaWarLocation}",
-          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
           "as": "choiceSerial"
         },
         {
@@ -18474,6 +18453,27 @@
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "services-${choiceSerial}-${choiceDecision}-${choiceReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "war-loc:${agendaWarLocation}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
           "op": "expect",

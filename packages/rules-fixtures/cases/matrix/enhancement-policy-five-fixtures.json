@@ -5321,8 +5321,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "faction-target:seat-narn",
+          "actor": "seat-narn",
+          "option": "decline",
           "commandId": "timing-${policySerialAfter}-${policyDecision}-${policyReceipts}"
         },
         {
@@ -5342,8 +5342,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "decline",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn",
           "commandId": "timing-${policySerialAfter}-${policyDecision}-${policyReceipts}"
         },
         {
@@ -5877,8 +5877,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "${policyTimeTarget}",
+          "actor": "seat-narn",
+          "option": "decline",
           "commandId": "timing-${policySerialAfter}-${policyDecision}-${policyReceipts}"
         },
         {
@@ -5898,8 +5898,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "decline",
+          "actor": "seat-human",
+          "option": "${policyTimeTarget}",
           "commandId": "timing-${policySerialAfter}-${policyDecision}-${policyReceipts}"
         },
         {
@@ -6480,8 +6480,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "any-play-target:${policyKosh}",
+          "actor": "seat-narn",
+          "option": "decline",
           "commandId": "timing-${policySerialAfter}-${policyDecision}-${policyReceipts}"
         },
         {
@@ -6501,8 +6501,8 @@
         },
         {
           "op": "choose",
-          "actor": "seat-narn",
-          "option": "decline",
+          "actor": "seat-human",
+          "option": "any-play-target:${policyKosh}",
           "commandId": "timing-${policySerialAfter}-${policyDecision}-${policyReceipts}"
         },
         {

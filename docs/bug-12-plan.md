@@ -752,6 +752,22 @@ The scripts and harness for 1, 2 and 4 belong to the setup session. Before runni
 - Every target choice in the sampled files is already in place, because the last declarer's choice reveals. Real moves will come from multi-seat rounds.
 - **The full count comes from the full recorder run.**
 
+#### Full recorder run and migration (2026-12-12, commit 3ba76e70, P-cores)
+
+- Recorder: 218 declaring case files, 5 min. Records and manifest are kept in `.b5-experiments/bug-12/record-20261212-210831/`.
+- Only multi-seat rounds move. 19 recorded tests have a target selection that waits for another declarer:
+  - 18 are migrated by the script, in 5 files (matrix templates count once per template). The oracle covers each one (`tools/cases/bug12-oracle/`).
+  - 1 (phase4-capture POL04 contested) never reveals because it scores the war by state writes. It was migrated by hand: Narn's decline is inserted before the war target.
+- A selection is the target choice plus its follow-up prompts for the same chooser (e.g. Reverse Engineering's destination host). Binds that feed its command id and `state.pending` checks just before it move with it.
+  - A single declarer's selection, including the copy's target and host, keeps its place: its own last choice reveals.
+- Old-engine check: every migrated test fails first at its expected step (0 differences).
+- Seeded 5% sample (seed 20261212, one per file): Feast of Strife vs Sleeping Z'ha'dum, Underground Resistance vs Time Jump, Personal Crusade vs Attacking Pawns, Draal vs Saber Rattling, POL03/POL04 uncontested war. Each was reviewed by hand; the moves are correct.
+- Legacy detector over every non-case test: 72 hits.
+  - Real moves are in the legacy twins of the same cards: card-matrix 02/05/07/08 (Feast of Strife, Personal Crusade, Incentives, Draal, Underground Resistance, Unexpected Activity), phase3-politics, phase4-capture and turn-planning-progression (planner).
+  - The other 30 + 14 hits are Reverse Engineering's target-then-host selections by a single declarer, which are not moves.
+  - This replaces the 135-file codemod estimate.
+- Unrelated failures: `default-deck-priority-integration.test.ts` fails 3 tests on master's data. It is not touched by bug 12.
+
 ### Order
 
 1. After the merge: cut the branch from master, then move the tools over.

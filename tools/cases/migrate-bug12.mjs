@@ -57,40 +57,82 @@ function planTest(test, record) {
   const visits = record.visits;
   const targets = visits.map((v, k) => ({ v, k })).filter(({ v }) => v.op === "choose" && v.phase === "conflict" && TARGET_FLOWS.has(v.before?.flow));
   if (!targets.length) return null;
-  if (targets.some(({ v }) => String(v.path).includes("/"))) return { skip: "a target choice is nested in scope/for/refused" };
-  if (new Set(targets.map(({ v }) => v.path)).size !== targets.length) return { skip: "a target choice step runs more than once" };
   if (record.error || record.failed?.length) return { skip: "the case does not pass on the current engine" };
-  if (targets.some(({ v }) => !v.chosen)) return { skip: "a target choice submitted no option" };
-  const moves = [], firstFailure = [], review = [];
-  // Each target choice's conflict is revealed at the first later visit where it is no longer `declared`.
-  // Choices revealed by the same visit form one group and move after it, in declaration order.
-  const groups = new Map();
+  const moves = [], review = [];
+  // A target selection (the target choice and any further choices until its conflict exists) moves only if
+  // its conflict is still `declared` when the selection ends: another seat declares before reveal. A selection
+  // whose conflict is created already revealed, or never created, keeps its place.
+  const groups = new Map(), used = new Set(), revealing = new Map();
+  const step = v => test.steps[Number(v.path)];
+  const MOVABLE = new Set(["choose", "restart", "bind", ...READS]);
+  const movable = ({ block, at }) =>
+    block.some(v => String(v.path).includes("/")) ? "a target selection is nested in scope/for/refused"
+    : block.some((v, i) => Number(v.path) !== Number(block[0].path) + i) ? `the target selection at step ${at} is not contiguous`
+    : block.some(v => !MOVABLE.has(v.op)) ? `the target selection at step ${at} writes state inside it` : null;
   for (const t of targets) {
-    const before = new Set((visits[t.k - 1]?.conflicts ?? []).map(c => c.id));
-    const made = t.v.conflicts.filter(c => !before.has(c.id));
-    if (made.length !== 1) return { skip: `target choice at step ${t.v.path} created ${made.length} conflicts` };
-    t.conflict = made[0];
-    const reveal = visits.findIndex((v, k) => k >= t.k && v.conflicts.some(c => c.id === t.conflict.id && c.status !== "declared"));
-    if (reveal < 0) return { skip: `the conflict of the target choice at step ${t.v.path} is never revealed in this test` };
+    if (used.has(t.k)) continue;
+    const chooser = t.v.before.chooser;
+    // The selection runs from the target choice through its follow-up prompts (e.g. a copy's destination host)
+    // to the step after which the prompt goes to another declarer or leaves the chooser.
+    let end = t.k;
+    while (end < visits.length - 1) {
+      const a = visits[end].after;
+      if (!a || a.flow === "declare" || a.flow === "action" || !a.flow || a.chooser !== chooser) break;
+      end++;
+    }
+    // Steps just before the choice that belong to it move with it: binds feeding its command id, and checks of the target prompt.
+    let start = t.k;
+    while (start > 0 && !used.has(start - 1) && !String(visits[start - 1].path).includes("/")) {
+      const prev = step(visits[start - 1]) ?? {};
+      const feeds = prev.op === "bind" && visits.slice(t.k, end + 1).some(v => JSON.stringify(step(v) ?? {}).includes("${" + prev.as + "}"));
+      const checksPrompt = prev.op === "expect" && /^state\.pending\b/.test(String(prev.path ?? ""));
+      if (!feeds && !checksPrompt) break;
+      start--;
+    }
+    const before = new Set((visits[start - 1]?.conflicts ?? []).map(c => c.id));
+    const made = visits[end].conflicts.filter(c => !before.has(c.id));
+    if (!made.length) continue;
+    if (made.length !== 1) return { skip: `the target selection at step ${t.v.path} created ${made.length} conflicts` };
+    const block = visits.slice(start, end + 1);
+    for (let k = start; k <= end; k++) used.add(k);
+    const entry = { block, conflict: made[0], at: t.v.path };
+    // The last declarer's selection reveals the round itself; it joins a group only if earlier ones wait for that reveal.
+    if (made[0].status !== "declared") { revealing.set(end, entry); continue; }
+    const bad = movable(entry);
+    if (bad) return { skip: bad };
+    const reveal = visits.findIndex((v, k) => k > end && v.conflicts.some(c => c.id === made[0].id && c.status !== "declared"));
+    if (reveal < 0) return { skip: `the conflict of the target selection at step ${t.v.path} is never revealed in this test` };
     if (!["choose", "command", "invoke", "action", "call"].includes(visits[reveal].op)) return { skip: `step ${visits[reveal].path} reveals by writing state (${visits[reveal].op}); the new engine would not prompt` };
     if (String(visits[reveal].path).includes("/")) return { skip: "reveal happens inside a nested step" };
-    (groups.get(reveal) ?? groups.set(reveal, []).get(reveal)).push(t);
+    const nonChoice = block.filter(v => v.op !== "choose" && v.op !== "bind").map(v => Number(v.path));
+    if (nonChoice.length) review.push({ reason: "checks or restarts move with the target selection", steps: nonChoice });
+    (groups.get(reveal) ?? groups.set(reveal, []).get(reveal)).push(entry);
   }
   for (const [reveal, group] of groups) {
-    const moved = new Set(group.map(({ v }) => Number(v.path)));
+    const last = revealing.get(reveal);
+    if (last) {
+      const bad = movable(last);
+      if (bad) return { skip: bad };
+      group.push(last);
+    }
+    const moved = new Set(group.flatMap(({ block }) => block.map(v => Number(v.path))));
     // The new engine reveals on the step that ends the declarations: the reveal step itself, or the last unmoved step before it.
     let anchor = Number(visits[reveal].path);
     while (moved.has(anchor)) anchor--;
     const order = [...group].sort((a, b) => a.conflict.declarationOrder - b.conflict.declarationOrder);
-    moves.push({ anchor, steps: order.map(({ v, conflict }) => ({ oldIndex: Number(v.path), conflictId: conflict.id, option: v.chosen, prompt: { kind: v.before.kind, flow: v.before.flow, chooser: v.before.chooser } })) });
+    // D1 checks only accepted choices: a rejected attempt (allowError) is not on offer by design.
+    moves.push({ anchor, steps: order.flatMap(({ block, conflict }) => block.map(v => ({ oldIndex: Number(v.path), conflictId: conflict.id,
+      ...(v.op === "choose" && v.chosen && !step(v)?.allowError ? { option: v.chosen, prompt: { kind: v.before.kind, flow: v.before.flow, chooser: v.before.chooser } } : {}) }))) });
     const first = Math.min(...moved);
-    // Only a group that really moves fails on the old engine.
-    if (reorder(test.steps.length, [moves.at(-1)]).some((old, k) => old !== k)) firstFailure.push(first);
     const reads = [];
     for (let s = first + 1; s <= anchor; s++) if (!moved.has(s) && READS.has(test.steps[s]?.op)) reads.push(s);
     if (reads.length) review.push({ reason: "steps between declaration and initiation read the board before the target is named", steps: reads });
   }
-  return { moves, firstFailure: firstFailure.length ? Math.min(...firstFailure) : null, review };
+  if (!moves.length) return null;
+  // The old engine first fails at the first moved command: moved binds and checks still pass there.
+  const all = reorder(test.steps.length, moves);
+  const fail = all.findIndex((old, k) => old !== k && ["choose", "command", "action"].includes(test.steps[old]?.op));
+  return { moves, firstFailure: fail < 0 ? null : fail, review };
 }
 
 /** Reorder the array elements `steps` (spans in `text`) to `order`, keeping each element's text and the separators in place. */
@@ -124,27 +166,41 @@ function main() {
     let text = readFileSync(join(CASES, file), "utf8");
     const data = JSON.parse(text);
     const entry = { file, tests: [] };
-    // Template-expanded files (matrix) have no literal tests to move; their template is migrated by hand.
-    if (!Array.isArray(data.tests)) { manifest.files.push({ file, skip: "template-expanded file", tests: lines.map(r => ({ test: r.test, skip: "template-expanded file" })) }); continue; }
     const edits = [];
     const tree = parseSpans(text);
+    // A unit is one reorderable step list: a plain test, or a template shared by its instances (matrix files),
+    // which expand step for step, so one reorder of the template serves every instance.
+    const units = new Map();
     for (const record of lines) {
-      const index = data.tests.findIndex(t => t.name === record.test);
-      if (index < 0 || data.tests.filter(t => t.name === record.test).length > 1) { entry.tests.push({ test: record.test, skip: "test name missing or not unique" }); continue; }
-      const test = data.tests[index];
-      const plan = planTest(test, record);
-      if (!plan) continue;
-      if (plan.skip) { entry.tests.push({ test: record.test, skip: plan.skip }); continue; }
-      const order = reorder(test.steps.length, plan.moves);
-      const newIndex = new Map(order.map((old, k) => [old, k]));
-      entry.tests.push({
-        // The old engine fails at the step that now stands where the first target choice was (steps before it keep their index).
-        test: record.test, firstFailure: order.every((old, k) => old === k) ? null : plan.firstFailure, review: plan.review,
-        moves: plan.moves.flatMap(m => m.steps.map(s => ({ ...s, newIndex: newIndex.get(s.oldIndex) }))),
-        unchanged: order.every((old, k) => old === k),
-      });
-      const steps = tree.fields.tests.items[index].fields.steps.items;
-      if (!order.every((old, k) => old === k)) edits.push({ steps, order });
+      const index = (data.tests ?? []).findIndex(t => t.name === record.test);
+      const instance = (data.instances ?? []).find(i => i.name === record.test);
+      let key, steps, spans;
+      if (index >= 0 && data.tests.filter(t => t.name === record.test).length === 1) { key = `test:${index}`; steps = data.tests[index].steps; spans = tree.fields.tests.items[index].fields.steps.items; }
+      else if (instance) { const t = data.templates.findIndex(x => x.id === instance.template); key = `template:${t}`; steps = data.templates[t].steps; spans = tree.fields.templates.items[t].fields.steps.items; }
+      else { entry.tests.push({ test: record.test, skip: "test name missing or not unique" }); continue; }
+      const unit = units.get(key) ?? units.set(key, { steps, spans, members: [] }).get(key);
+      const plan = planTest({ steps }, record);
+      unit.members.push({ record, plan, order: plan && !plan.skip ? reorder(steps.length, plan.moves) : null });
+    }
+    for (const [key, unit] of units) {
+      const identity = unit.steps.map((_, k) => k);
+      const orders = unit.members.map(m => JSON.stringify(m.order ?? identity));
+      const skipped = unit.members.find(m => m.plan?.skip);
+      const disagree = key.startsWith("template:") && new Set(orders).size > 1;
+      for (const { record, plan, order } of unit.members) {
+        if (skipped) { entry.tests.push({ test: record.test, skip: plan?.skip ?? `another instance of its template: ${skipped.plan.skip}` }); continue; }
+        if (disagree) { entry.tests.push({ test: record.test, skip: "the instances of its template need different step orders" }); continue; }
+        if (!plan) continue;
+        const newIndex = new Map(order.map((old, k) => [old, k]));
+        const unchanged = order.every((old, k) => old === k);
+        entry.tests.push({
+          // The old engine fails at the step that now stands where the first target choice was (steps before it keep their index).
+          test: record.test, unit: key, firstFailure: unchanged ? null : plan.firstFailure, review: plan.review,
+          moves: plan.moves.flatMap(m => m.steps.map(s => ({ ...s, newIndex: newIndex.get(s.oldIndex) }))), unchanged,
+        });
+      }
+      const order = skipped || disagree ? null : JSON.parse(orders[0]);
+      if (order && !order.every((old, k) => old === k)) edits.push({ steps: unit.spans, order });
     }
     if (flag === "--write" && edits.length) {
       // Splice from the end so earlier offsets stay valid; each element keeps its own text.
@@ -152,7 +208,8 @@ function main() {
       // Check D3 at write time: same steps, same expectation count, only the order changed.
       const after = JSON.parse(text);
       const key = t => JSON.stringify([...t.steps].map(s => JSON.stringify(s)).sort());
-      after.tests.forEach((t, k) => { if (t.name !== data.tests[k].name || key(t) !== key(data.tests[k])) throw new Error(`${file}: ${t.name} changed beyond step order`); });
+      for (const field of ["tests", "templates"]) (after[field] ?? []).forEach((t, k) => { if ((t.name ?? t.id) !== (data[field][k].name ?? data[field][k].id) || key(t) !== key(data[field][k])) throw new Error(`${file}: ${t.name ?? t.id} changed beyond step order`); });
+      if (JSON.stringify(after.instances ?? null) !== JSON.stringify(data.instances ?? null)) throw new Error(`${file}: instances changed`);
       writeFileSync(join(CASES, file), text);
       const migrated = new Set(entry.tests.filter(t => t.moves && !t.unchanged).map(t => t.test));
       mkdirSync(ORACLE, { recursive: true });
@@ -177,13 +234,13 @@ if (process.argv[2] === "--self-check") {
   if (spans.fields.a.items.length !== 2) throw new Error("parse self-check");
   // Two seats declare with targets; seat B's target choice reveals. Both choices move after B's declaration.
   const c = (id, status, order) => ({ id, status, declarationOrder: order, declaredTurn: 1 });
-  const tc = (path, chooser, conflicts) => ({ path, op: "choose", phase: "conflict", turn: 1, before: { kind: "target", flow: "faction-conflict-target", chooser }, chosen: [chooser], conflicts });
+  const tc = (path, chooser, conflicts, after) => ({ path, op: "choose", phase: "conflict", turn: 1, before: { kind: "target", flow: "faction-conflict-target", chooser }, after, chosen: [chooser], conflicts });
   const record = { visits: [
     { path: 0, op: "base", turn: 1, conflicts: [] },
     { path: 1, op: "choose", phase: "conflict", turn: 1, before: { kind: "declare", flow: "declare" }, conflicts: [] },
-    tc(2, "A", [c("c1", "declared", 0)]),
+    tc(2, "A", [c("c1", "declared", 0)], { flow: "declare", chooser: "B" }),
     { path: 3, op: "choose", phase: "conflict", turn: 1, before: { kind: "declare", flow: "declare" }, conflicts: [c("c1", "declared", 0)] },
-    tc(4, "B", [c("c1", "initiated", 0), c("c2", "initiated", 1)]),
+    tc(4, "B", [c("c1", "initiated", 0), c("c2", "initiated", 1)], { flow: "action", chooser: "A" }),
     { path: 5, op: "expect", phase: "conflict", turn: 1, conflicts: [c("c1", "initiated", 0), c("c2", "initiated", 1)] },
   ] };
   const plan = planTest({ steps: [{ op: "base" }, { op: "choose" }, { op: "choose" }, { op: "choose" }, { op: "choose" }, { op: "expect" }] }, record);

@@ -477,6 +477,11 @@
      "option": "declare-war"
     },
     {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
      "op": "expect",
      "path": "state.pending.options[id=war-loc:${outpost}]",
      "defined": true

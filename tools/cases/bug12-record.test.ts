@@ -64,7 +64,7 @@ export function normalize(final: string): string {
   });
 }
 
-type ManifestTest = { test: string; skip?: string; unchanged?: boolean; firstFailure?: number | null; moves?: Array<{ newIndex: number; option: unknown; prompt: { kind?: string; flow?: string; chooser?: string } }> };
+type ManifestTest = { test: string; skip?: string; unchanged?: boolean; firstFailure?: number | null; moves?: Array<{ newIndex: number; option?: unknown; prompt?: { kind?: string; flow?: string; chooser?: string } }> };
 const check = process.env.B12_CHECK;
 if (check) {
   const manifest = JSON.parse(readFileSync(check, "utf8")) as { files: Array<{ file: string; tests: ManifestTest[] }> };
@@ -93,7 +93,7 @@ if (check) {
         try {
           run = runTest(test, registerEngine, false, (step, engine, when) => {
             const move = when === "before" ? moves.get(test.steps.indexOf(step)) : undefined;
-            if (!move) return;
+            if (!move?.prompt) return;
             const p = (engine?.state as unknown as EngineState & { pending?: { options?: Array<{ id: string }> } } | undefined)?.pending;
             const options = [move.option].flat();
             if (!p || p.kind !== move.prompt.kind || p.resume?.flow !== move.prompt.flow || p.chooserSeat !== move.prompt.chooser || !options.every(o => p.options?.some(x => x.id === o)))

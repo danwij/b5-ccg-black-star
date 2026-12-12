@@ -3876,15 +3876,15 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "any-play-target:matrix-owner-69-280",
-          "commandId": "timing-286-dec-12-285-13"
-        },
-        {
-          "op": "choose",
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "timing-288-dec-13-287-14"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "any-play-target:matrix-owner-69-280",
+          "commandId": "timing-286-dec-12-285-13"
         },
         {
           "op": "expect",
@@ -4361,15 +4361,15 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "char-target:matrix-fixture.faction-stat-280-280",
-          "commandId": "timing-285-dec-12-284-14"
-        },
-        {
-          "op": "choose",
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "timing-287-dec-13-286-15"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "char-target:matrix-fixture.faction-stat-280-280",
+          "commandId": "timing-285-dec-12-284-14"
         },
         {
           "op": "expect",
@@ -4845,15 +4845,15 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "faction-target:seat-narn",
-          "commandId": "timing-285-dec-12-284-14"
-        },
-        {
-          "op": "choose",
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "timing-287-dec-13-286-15"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn",
+          "commandId": "timing-285-dec-12-284-14"
         },
         {
           "op": "expect",
@@ -5343,15 +5343,15 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "matrix-fixture.conflict.diplomacy-281",
-          "commandId": "timing-287-dec-12-286-14"
-        },
-        {
-          "op": "choose",
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "timing-289-dec-12-288-15"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-fixture.conflict.diplomacy-281",
+          "commandId": "timing-287-dec-12-286-14"
         },
         {
           "op": "expect",
@@ -5798,15 +5798,15 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "char-target:matrix-fixture.faction-stat-279-279",
-          "commandId": "timing-284-dec-12-283-13"
-        },
-        {
-          "op": "choose",
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "timing-286-dec-13-285-14"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "char-target:matrix-fixture.faction-stat-279-279",
+          "commandId": "timing-284-dec-12-283-13"
         },
         {
           "op": "expect",
@@ -6248,15 +6248,15 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "faction-target:seat-narn",
-          "commandId": "timing-284-dec-12-283-13"
-        },
-        {
-          "op": "choose",
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "timing-286-dec-13-285-14"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn",
+          "commandId": "timing-284-dec-12-283-13"
         },
         {
           "op": "expect",
@@ -6712,15 +6712,15 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "matrix-fixture.conflict.diplomacy-280",
-          "commandId": "timing-286-dec-12-285-13"
-        },
-        {
-          "op": "choose",
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "timing-288-dec-12-287-14"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-fixture.conflict.diplomacy-280",
+          "commandId": "timing-286-dec-12-285-13"
         },
         {
           "op": "expect",
@@ -10181,15 +10181,15 @@
         },
         {
           "op": "choose",
-          "actor": "seat-human",
-          "option": "any-play-target:matrix-owner-69-281",
-          "commandId": "timing-287-dec-12-286-14"
-        },
-        {
-          "op": "choose",
           "actor": "seat-narn",
           "option": "decline",
           "commandId": "timing-289-dec-13-288-15"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "any-play-target:matrix-owner-69-281",
+          "commandId": "timing-287-dec-12-286-14"
         },
         {
           "op": "expect",
