@@ -1,7 +1,7 @@
 import { MAX_MULTIPLAYER_PLAYERS } from "@b5/protocol";
 import {PrivateVoiceCalls,type PrivateVoiceCall} from "./private-voice";
 import {assertFactionSeat,deckFactionClaim,seatFactionClaim} from "./faction-seating";
-import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import {
   assertPlayableRace,
   catalogMap,
@@ -23,6 +23,10 @@ import type { MatchStore, PersistedLobbySeat } from "./store";
 import { bundledDecks, loadDeck, practiceDeckSummaries, createPracticeEngine, savedOpening, type DeckSource } from "./practice-decks";
 import { advanceTutorial, applyTutorialCommand, createTutorialEngine, tutorialObservation, tutorialView } from "./tutorial";
 import type { MatchAuthority } from "./rust-process-authority";
+
+// Measurement only (tools/measure): B5_MEASURE_UNTIMED=1 lets the Rust search ignore its deadline, so
+// runs that differ only in a memory toggle make identical decisions. Off in every normal start.
+const MEASURE_UNTIMED = process.env.B5_MEASURE_UNTIMED === "1";
 
 interface SeatRecord {
   humanDeckId?: string;
@@ -882,6 +886,27 @@ export class GameGateway {
     throw new Error(`Unsupported lobby command for ${seatId}.`);
   }
 
+  /** Measurement only (served when B5_MEASURE_GAMES is set; tools/measure): plays a saved match with
+   * every seat on the default computer player, through the same authority, recorder, persistence and
+   * computer loop as a table. The digest of the final state shows whether two runs decided alike. */
+  async measureGame(state: Engine["state"]): Promise<{ matchId: string; version: number; status: string; digest: string; error?: string }> {
+    const player = this.computerPlayers.get(DEFAULT_PLAYER_ID);
+    const seats: SeatRecord[] = state.factions.map(faction => ({ token: `computer-${randomUUID()}`, seatId: faction.seatId,
+      displayName: faction.displayName, race: faction.race, designations: faction.designations, controller: "computer",
+      computerPolicy: "heuristic", computerPlayerId: player.definition.id, computerPlayerHash: player.hash, acknowledged: true, deck: null }));
+    const engine = new Engine(state.matchId, state.manifest, [], 1, { catalog: catalogMap() }, state);
+    this.selectMatchAuthority(engine);
+    this.record?.(engine, seats);
+    const lobby: LobbyRecord = { id: randomUUID(), seats, engine, matchId: state.matchId, privateCode: null, practice: true, lab: false,
+      chat: new ChatRoom(), voiceMuted: new Map() };
+    this.lobbies.set(lobby.id, lobby);
+    for (const seat of seats) this.tokenLobby.set(seat.token, lobby.id);
+    let error: string | undefined;
+    try { await this.runComputers(lobby); } catch (failure) { error = failure instanceof Error ? failure.message : String(failure); }
+    return { matchId: state.matchId, version: engine.state.version, status: engine.state.status,
+      digest: createHash("sha256").update(JSON.stringify(engine.state)).digest("hex"), error };
+  }
+
   private async runComputers(lobby: LobbyRecord): Promise<void> {
     const running = this.computerRuns.get(lobby);
     if (running) return running;
@@ -934,7 +959,7 @@ export class GameGateway {
       const observation=observed?.observation??engine.project(seat.seatId);
       const observationElapsedMs=performance.now()-observationStarted;
       const decisionStarted=performance.now();
-      const searched = await native?.decide(engine, seat.seatId, { maxSteps: 192, deadlineMs: 1000 }).catch(error => {
+      const searched = await native?.decide(engine, seat.seatId, { maxSteps: 192, deadlineMs: 1000, ...(MEASURE_UNTIMED ? { untimed: true } : {}) }).catch(error => {
         console.warn("Rust computer player fell back to TypeScript:", String(error));
         return undefined;
       });

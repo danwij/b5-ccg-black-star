@@ -3,7 +3,7 @@ import { AuthStore, canSend } from "./auth";
 import { AuthApi, cookieToken, sameOrigin, json } from "./auth-api";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { createReadStream, existsSync, statSync } from "node:fs";
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, extname, join, normalize, relative, isAbsolute, sep } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
 import { catalogMap } from "@b5/card-catalog";
@@ -44,6 +44,11 @@ const accounts = new AuthStore(authDbPath);
 const authApi = new AuthApi(accounts);
 const deckLibrary = new SqliteDeckLibrary(process.env.DECK_DB_PATH ?? join(root, ".b5-decks", "decks.sqlite"));
 const deckPrintings = new Set(ownerCards.map(card => card.printingId));
+// Memory toggle B5_CATALOG_SINGLE_COPY=1: the catalogue responses are serialized once and the card
+// objects behind them are released. The bytes sent are the same JSON.stringify of the same objects.
+const catalogBodies = process.env.B5_CATALOG_SINGLE_COPY === "1"
+  ? { player: JSON.stringify(ownerCards), admin: JSON.stringify(adminOwnerCards) } : undefined;
+if (catalogBodies) { ownerCards.length = 0; adminOwnerCards.length = 0; ownerCatalog.cards.length = 0; }
 const initialCode = accounts.bootstrap(process.env.AUTH_INITIAL_SIGNUP_CODE);
 if (initialCode) {
   mkdirSync(dirname(authDbPath), { recursive: true });
@@ -142,8 +147,24 @@ function sendAuthorized(socket: import("ws").WebSocket, message: unknown): void 
   connection.send(message);
 }
 
+// Measurement only (tools/measure): with B5_MEASURE_GAMES=<token>, POST /measure/game plays a saved
+// match state between computer seats and answers when it ends. Unset (the default), the route does not exist.
+const measureToken = process.env.B5_MEASURE_GAMES;
+async function measureGame(request: IncomingMessage, response: ServerResponse): Promise<void> {
+  if (request.headers["x-b5-measure"] !== measureToken) { json(response, 403, { error: "Measurement token required." }); return; }
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  try { json(response, 200, await gateway.measureGame(JSON.parse(Buffer.concat(chunks).toString("utf8")))); }
+  catch (error) { json(response, 500, { error: error instanceof Error ? error.message : String(error) }); }
+}
+
 const server = createServer((request, response) => {
   const path = new URL(request.url ?? "/", "http://localhost").pathname;
+  if (measureToken && request.method === "POST" && path === "/measure/game") { void measureGame(request, response); return; }
+  // A clean exit, so `node --cpu-prof` writes its profile.
+  if (measureToken && request.method === "POST" && path === "/measure/stop" && request.headers["x-b5-measure"] === measureToken) {
+    kernel.authority?.stop(); json(response, 200, { stopping: true }); setTimeout(() => process.exit(0), 100); return;
+  }
   const permission = httpPermission(path, request.method ?? "GET");
   const account = accounts.authenticate(cookieToken(request));
   if (permission !== "public" && !account) { json(response, 401, { error: "Please log in." }); return; }
@@ -204,7 +225,8 @@ const server = createServer((request, response) => {
   }
   if (request.url === "/catalog") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-    response.end(JSON.stringify(account!.role === "admin" ? adminOwnerCards : ownerCards));
+    response.end(catalogBodies ? (account!.role === "admin" ? catalogBodies.admin : catalogBodies.player)
+      : JSON.stringify(account!.role === "admin" ? adminOwnerCards : ownerCards));
     return;
   }
   if (request.url === "/catalog/ranges") {

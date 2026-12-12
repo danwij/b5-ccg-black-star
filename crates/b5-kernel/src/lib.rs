@@ -8,6 +8,7 @@ pub mod engine;
 pub mod influence_payment;
 pub mod match_host;
 pub mod model;
+pub mod service;
 
 use serde_json::Value;
 

@@ -22,7 +22,18 @@ use serde::Serialize;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
+
+/// Memory toggle, off by default: `Known` keeps a SHA-256 of each searched state instead of a
+/// whole copy. Equal states serialize alike, so a lookup finds the same entry; two equal states
+/// whose maps hold keys in another order only miss, and their reads are computed again.
+static KNOWN_DIGESTS: AtomicBool = AtomicBool::new(false);
+
+/// Set once at start-up (`engine-service`, `selfplay`): whether searches keep state digests.
+pub fn keep_known_digests(on: bool) {
+    KNOWN_DIGESTS.store(on, Ordering::Relaxed);
+}
 
 /// What TypeScript's `fork` patches onto a simulated engine.
 #[derive(Debug, Clone, PartialEq)]
@@ -460,10 +471,24 @@ pub fn standing(view: &Value, recipient: &str) -> (Value, f64) {
 
 /// A state this search has read. Branches that reach the same state share its reads.
 struct Known {
+    version: i64,
     /// Without its receipts: they are keyed by command id, and only `apply` reads them.
-    state: Box<MatchState>,
+    state: KnownState,
     sandbox: Option<Sandbox>,
     reads: Reads,
+}
+
+/// How a known state is recognised: the whole state, or its digest (`keep_known_digests`).
+enum KnownState {
+    Copy(Box<MatchState>),
+    Digest([u8; 32]),
+}
+
+/// SHA-256 of the state's JSON form.
+fn state_digest(state: &MatchState) -> Work<[u8; 32]> {
+    use sha2::{Digest, Sha256};
+    let bytes = serde_json::to_vec(state).map_err(|error| Stop::Failed(error.to_string()))?;
+    Ok(Sha256::digest(&bytes).into())
 }
 
 /// One simulated engine; `known` indexes the reads of its current state.
@@ -524,13 +549,34 @@ impl Search<'_> {
             None => {
                 let receipts = std::mem::take(&mut world.engine.state.receipts);
                 let (state, sandbox) = (&world.engine.state, &world.engine.context.sandbox);
+                let digest = if KNOWN_DIGESTS.load(Ordering::Relaxed) {
+                    match state_digest(state) {
+                        Ok(digest) => Some(digest),
+                        Err(stop) => {
+                            world.engine.state.receipts = receipts;
+                            return Err(stop);
+                        }
+                    }
+                } else {
+                    None
+                };
                 let at = match self.known.iter().position(|known| {
-                    known.state.version == state.version && known.state == *state && known.sandbox == *sandbox
+                    known.version == state.version
+                        && match (&known.state, &digest) {
+                            (KnownState::Copy(copy), None) => **copy == **state,
+                            (KnownState::Digest(held), Some(digest)) => held == digest,
+                            (KnownState::Copy(_), Some(_)) | (KnownState::Digest(_), None) => false,
+                        }
+                        && known.sandbox == *sandbox
                 }) {
                     Some(at) => at,
                     None => {
                         self.known.push(Known {
-                            state: state.clone(),
+                            version: state.version,
+                            state: match digest {
+                                Some(digest) => KnownState::Digest(digest),
+                                None => KnownState::Copy(state.clone()),
+                            },
                             sandbox: sandbox.clone(),
                             reads: Reads::default(),
                         });

@@ -9,6 +9,7 @@
 //! listed in `generated/rust-cases-progress.txt`, which every run fills as files finish).
 //! `B5_CASES_BASES_DIR` supplies read-only snapshots missing from the checkout's `bases/`.
 //! `B5_CASES_OUT` sets the directory for the progress file and report, defaulting to `generated/`.
+//! `B5_PLANNER_KNOWN=digest` runs the planner with its digest-only search cache (a memory toggle).
 #![forbid(unsafe_code)]
 
 // Owner-approved allocator trial (2026-12-09); the Node add-on keeps the default allocator.
@@ -3937,6 +3938,8 @@ fn select_files(mut files: Vec<(String, PathBuf)>, only: Option<&str>, finished:
 }
 
 fn run_all() -> Fallible<()> {
+    // Memory toggle, as in `engine-service`: `B5_PLANNER_KNOWN=digest`.
+    planner::keep_known_digests(std::env::var("B5_PLANNER_KNOWN").is_ok_and(|mode| mode == "digest"));
     let directory = cases_dir();
     let fallback_bases = std::env::var_os("B5_CASES_BASES_DIR").map(PathBuf::from);
     let output_directory = std::env::var_os("B5_CASES_OUT")

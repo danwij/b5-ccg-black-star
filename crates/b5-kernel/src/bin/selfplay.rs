@@ -429,6 +429,8 @@ fn run() -> Result<(), Box<dyn Error>> {
 }
 
 fn main() -> std::process::ExitCode {
+    // Memory toggle, as in `engine-service`: `B5_PLANNER_KNOWN=digest`.
+    b5_kernel::engine::planner::keep_known_digests(std::env::var("B5_PLANNER_KNOWN").is_ok_and(|mode| mode == "digest"));
     // `B5_SELFPLAY_STACK_KB` runs the games on a thread with that stack, to measure how deep they go.
     let stack = std::env::var("B5_SELFPLAY_STACK_KB").ok().and_then(|kb| kb.parse::<usize>().ok());
     let outcome = match stack {

@@ -720,7 +720,11 @@ export function getCard(id: string): CardDefinition | undefined {
   return byId.get(id);
 }
 
+// Memory toggle B5_CATALOG_SINGLE_COPY=1 (server only): every caller shares one map, which none of
+// the server's callers changes. By default each call gets its own map, which callers may edit.
+let sharedCatalog: Map<string, CardDefinition> | undefined;
 export function catalogMap(): Map<string, CardDefinition> {
+  if (process.env.B5_CATALOG_SINGLE_COPY === "1") return sharedCatalog ??= new Map(CATALOG.map((card) => [card.id, card]));
   return new Map(CATALOG.map((card) => [card.id, card]));
 }
 
