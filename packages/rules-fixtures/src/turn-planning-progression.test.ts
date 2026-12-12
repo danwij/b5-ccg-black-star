@@ -1,6 +1,6 @@
 import {describe,it,expect,vi} from "vitest";
 import {catalogMap,starterDeck} from "@b5/card-catalog";
-import {Engine,TurnPlanningAgent,LegalPassAgent,HeuristicAgent,BUILTIN_COMPUTER_PLAYERS,createComputerPlayer} from "@b5/engine-kernel";
+import {Engine,TurnPlanningAgent,LegalPassAgent,HeuristicAgent} from "@b5/engine-kernel";
 import {getBehavior} from "@b5/card-behaviors";
 import {productManifest,command,must,play} from "./helpers";
 import {injectCard} from "./card-matrix/inject";
@@ -66,8 +66,6 @@ describe("five-seat conflict progression",()=>{
     const source=injectCard(s.e,seat,definition,"support");
     const input=s.input(),before=s.e.snapshot(),clock=vi.spyOn(performance,"now").mockReturnValue(0);
     try{
-      const old=createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.68.1")!,s.catalog.values());
-      if(seat==="seat-1")expect((await old.decide(structuredClone(input))).command.args.optionIds).toEqual(["decline"]);
       const agent=new TurnPlanningAgent(s.catalog.values());
       expect((await agent.decide(input)).command.args.optionIds).toEqual([`declare:${s.sources[0].id}`]);
       expect(agent.inspectPlan().plan?.supporters.length).toBeGreaterThan(0);
@@ -171,8 +169,7 @@ describe("five-seat conflict progression",()=>{
   it("keeps a proven support prefix when development would consume the declaration budget",async()=>{
     const s=position(1,8),clock=vi.spyOn(performance,"now").mockReturnValue(0);
     try{
-      const input=s.input(96),old=createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.2")!,s.catalog.values());
-      expect((await old.decide(structuredClone(input))).command.args.optionIds).toEqual(["decline"]);
+      const input=s.input(96);
       const agent=new TurnPlanningAgent(s.catalog.values()),answer=await agent.decide(input);
       expect(answer.command.args.optionIds).toEqual([`declare:${s.sources[0].id}`]);
       const trace=agent.inspectPlan().diagnostics!;

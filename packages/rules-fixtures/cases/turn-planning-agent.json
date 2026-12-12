@@ -4,14 +4,6 @@
   "tests": [],
   "outOfScope": [
     {
-      "name": "whole-turn computer planning > preserves the 0.68.1 source and descriptor",
-      "reason": "computer-player registry test: hashes the planner source files and/or reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (saved descriptors, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves the 0.68.0 planner and saved descriptor",
-      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
-    },
-    {
       "name": "whole-turn computer planning > charges initial ranking against the original decision deadline",
       "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
@@ -28,60 +20,8 @@
       "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's cancellation of native menus. Its vi.spyOn wrapper of the engine method def and its withPlanningDeadline scope only observe the planner, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
-      "name": "whole-turn computer planning > preserves the 0.67.2 source and the recorded game's saved descriptor hash",
-      "reason": "computer-player registry test: hashes the planner source files and/or reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (saved descriptors, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > returns the same command and complete plan with fewer repeated projections",
-      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's search cost. Its Engine.prototype.projectView spy counts repeated projections and it compares two TurnPlanningAgent versions, so it is out of scope regardless of the spy. No agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves fixed-work decisions after damage changes",
-      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves fixed-work decisions after rotation changes",
-      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves fixed-work decisions after control changes",
-      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves fixed-work decisions after removal changes",
-      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves fixed-work decisions after generation changes",
-      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves fixed-work decisions after discount changes",
-      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves fixed-work decisions after attachment changes",
-      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves fixed-work decisions after rule changes",
-      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > does not reuse read results across native commands or an intervening modifier",
-      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
-    },
-    {
       "name": "whole-turn computer planning > transfers a reconstructed simulation without aliasing public packet data",
       "reason": "computer-player test: checks that reconstructPlanningState builds an owned copy of a planning packet (object identity and aliasing of the JavaScript packet). It is a planner-internal packet test; no agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves the unoptimized 0.67.1 source and saved player descriptor",
-      "reason": "computer-player registry test: hashes the planner source files and/or reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (saved descriptors, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
-    },
-    {
-      "name": "whole-turn computer planning > preserves the original 0.67.0 source and saved player descriptor",
-      "reason": "computer-player registry test: hashes the planner source files and/or reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (saved descriptors, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > supports normally when the character has a separate unused draw ability",
@@ -156,8 +96,8 @@
       "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
     },
     {
-      "name": "whole-turn computer planning > registers the turn planner as the new-game default and preserves prior policies",
-      "reason": "computer-player registry test: hashes the planner source files and/or reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (saved descriptors, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
+      "name": "whole-turn computer planning > registers the turn planner as the only built-in player and the new-game default",
+      "reason": "computer-player registry test: reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (agentType, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
     }
   ]
 }

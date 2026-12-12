@@ -1,2 +1,0 @@
-# Archived player hashes refer to these exact bytes on every checkout platform.
-packages/engine-kernel/src/player-versions/heuristic-0.65.0/*.ts -text

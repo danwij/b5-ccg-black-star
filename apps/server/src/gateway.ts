@@ -10,7 +10,7 @@ import {
   starterDeck,
 } from "@b5/card-catalog";
 import { summarizeMechanic } from "@b5/card-catalog/mechanic";
-import { Engine, DEFAULT_PLAYER_ID, BASELINE_PLAYER_ID, LegalPassAgent, monitoredNegotiationReply, type LabPlacement } from "@b5/engine-kernel";
+import { Engine, DEFAULT_PLAYER_ID, LegalPassAgent, monitoredNegotiationReply, type LabPlacement } from "@b5/engine-kernel";
 import type { DecisionAgent } from "@b5/rules-api";
 import { ComputerPlayerRegistry } from "./computer-players";
 import { recordComputerDiagnostics } from "./computer-diagnostics";
@@ -832,8 +832,7 @@ export class GameGateway {
     };
     for (const seat of lobby.seats) {
       if (seat.controller === "computer") {
-        const promptConflictInfluence = seat.openingRecipe?.ambassadorDefinitionId === "owner:1692" &&
-          seat.computerPlayerId && ["turn-planning-0.68.3", "turn-planning-0.68.4", "turn-planning-0.68.5"].includes(this.computerPlayers.get(seat.computerPlayerId).definition.policy);
+        const promptConflictInfluence = seat.openingRecipe?.ambassadorDefinitionId === "owner:1692" && Boolean(seat.computerPlayerId);
         applySetup(seat, "setPreference", { autoDeclineOptional: true, ...(promptConflictInfluence ? { promptConflictInfluence: true } : {}) });
       }
       if (seat.acknowledged) applySetup(seat, "acknowledge");
@@ -946,12 +945,12 @@ export class GameGateway {
       if (!seat || seat.controller !== "computer") return;
       let agent = this.computerAgents.get(seat);
       if (!agent) {
-        agent = seat.computerPolicy === "heuristic" ? this.computerPlayers.create(seat.computerPlayerId ?? BASELINE_PLAYER_ID, catalogMap().values(), seat.computerPlayerHash) : new LegalPassAgent();
+        agent = seat.computerPolicy === "heuristic" ? this.computerPlayers.create(seat.computerPlayerId ?? DEFAULT_PLAYER_ID, catalogMap().values(), seat.computerPlayerHash) : new LegalPassAgent();
         this.computerAgents.set(seat, agent);
       }
       // The current planner searches in Rust when Rust holds the match; anything it cannot yet
       // answer falls back to the TypeScript player below.
-      const native=this.matchAuthority&&agent.agentType==="turn-planning"&&this.computerPlayers.get(seat.computerPlayerId??BASELINE_PLAYER_ID).definition.policy===DEFAULT_PLAYER_ID
+      const native=this.matchAuthority&&agent.agentType==="turn-planning"&&this.computerPlayers.get(seat.computerPlayerId??DEFAULT_PLAYER_ID).definition.policy===DEFAULT_PLAYER_ID
         ?this.matchAuthority:undefined;
       const observationStarted=performance.now();
       // A Rust search reads no planning packet; the TypeScript fallback builds one only when it runs.
@@ -1066,7 +1065,7 @@ export class GameGateway {
 
   private async hydrateLobby(saved: NonNullable<Awaited<ReturnType<MatchStore["load"]>>>): Promise<boolean> {
     if (!saved.lobbyId || !saved.seats?.length) return false;
-    for (const seat of saved.seats) if (seat.computerPolicy === "heuristic") this.computerPlayers.get(seat.computerPlayerId ?? BASELINE_PLAYER_ID, seat.computerPlayerHash);
+    for (const seat of saved.seats) if (seat.computerPolicy === "heuristic") this.computerPlayers.get(seat.computerPlayerId ?? DEFAULT_PLAYER_ID, seat.computerPlayerHash);
     const seats: SeatRecord[] = saved.seats.map((seat) => ({
       token: seat.token,
       seatId: seat.seatId,

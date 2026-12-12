@@ -21,7 +21,8 @@ export class TurnPlanningAgent implements DecisionAgent {
   private failures: string[] = [];
   private diagnostics?: TurnSearchDiagnostics;
   private lastDecision?: {version:number;kind?:string;selected:unknown;path:string;elapsedMs:number;budgetMs:number};
-  constructor(definitions: Iterable<CardDefinition>, readonly agentVersion: "0.68.2" | "0.68.3" | "0.68.4" | "0.68.5" = "0.68.5") {
+  readonly agentVersion = "0.68.5";
+  constructor(definitions: Iterable<CardDefinition>) {
     this.definitions = structuredClone([...definitions]);
     this.fallback = new HeuristicAgent(this.definitions);
   }
@@ -58,7 +59,7 @@ export class TurnPlanningAgent implements DecisionAgent {
     // Ranking validates the current authorized decision and catches newly urgent
     // opportunities even when no visible card has moved since the last round.
     try {
-    if (this.agentVersion !== "0.68.2" && decision?.kind === "list" && decision.chooserSeat === view.recipient &&
+    if (decision?.kind === "list" && decision.chooserSeat === view.recipient &&
         decision.sourceCard?.definitionId === "owner:47" && decision.options.some(option => option.id === "gain")) {
       const ambassador = view.factions.find(faction => faction.seatId === view.recipient)?.ambassadorViewRef;
       if (view.cards.some(card => card.viewRef === ambassador && card.definitionId === "owner:1692")) {
@@ -77,7 +78,7 @@ export class TurnPlanningAgent implements DecisionAgent {
     }
     const faction = view.factions.find(seat => seat.seatId === view.recipient);
     const ambassador = view.cards.find(card => card.viewRef === faction?.ambassadorViewRef);
-    const neroon = (this.agentVersion === "0.68.4" || this.agentVersion === "0.68.5") && decision.chooserSeat === view.recipient &&
+    const neroon = decision.chooserSeat === view.recipient &&
       ["owner:982", "owner:67", "owner:1344"].includes(ambassador?.definitionId ?? "");
     const quartermaster = view.hand.find(card => card.definitionId === "owner:1181");
     if (neroon && ["target", "attach-enhancement"].includes(decision.kind) &&
@@ -106,7 +107,7 @@ export class TurnPlanningAgent implements DecisionAgent {
       this.plan = undefined;
       return report(decisionCommand(view,urgent.id),"priority");
     }
-    if (this.agentVersion === "0.68.5" && decision.chooserSeat === view.recipient) {
+    if (decision.chooserSeat === view.recipient) {
       const payment = this.senatePayment;
       if (decision.kind === "sponsor-pick" && payment?.seat === view.recipient && payment.turn === view.turn &&
           payment.card === decision.sourceRef && decision.options.some(option => option.id === payment.sponsor)) {

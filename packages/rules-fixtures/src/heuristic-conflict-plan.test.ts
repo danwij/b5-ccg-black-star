@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalogMap } from "@b5/card-catalog";
 import { getBehavior } from "@b5/card-behaviors";
-import { HeuristicAgent, createComputerPlayer, BUILTIN_COMPUTER_PLAYERS, DEFAULT_PLAYER_ID, BASELINE_PLAYER_ID } from "@b5/engine-kernel";
+import { HeuristicAgent } from "@b5/engine-kernel";
 import type { LegalDecisionDescription } from "@b5/rules-api";
 import { HUMAN, startAction } from "./helpers";
 
@@ -47,8 +47,6 @@ describe("conflict reward and recruitment plan", () => {
       { ...option("sponsor:recruit"), sponsorshipQuotes: [{ sponsorRef: "supporter", cost: 1 }] },
       { ...option("support:supporter:planned"), participationStrength: s.required }, option("pass")
     ];
-    const old = createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p => p.id === BASELINE_PLAYER_ID)!, catalogMap().values());
-    expect((await old.decide(s.input("action", options))).command.args.optionIds).toEqual(["sponsor:recruit"]);
     expect(await s.choose("action", options)).toEqual(["support:supporter:planned"]);
     s.view.conflicts[0].currentStrength!.support = s.required;
     s.supporter.rotated = true;
@@ -68,10 +66,5 @@ describe("conflict reward and recruitment plan", () => {
     // Once opposing actions remove the contest, stop reserving the character.
     s.view.conflicts[0].status = "resolved";
     expect(await s.choose("sponsor-pick", [{ ...option("supporter"), influenceCost: 1 }, { ...option("faction"), influenceCost: 2 }])).toEqual(["supporter"]);
-  });
-  it("registers the new policy while retaining the original version", () => {
-    const definitions = catalogMap().values();
-    expect(createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p => p.id === "heuristic-0.66.0")!, definitions).agentVersion).toBe("0.66.0");
-    expect(createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p => p.id === BASELINE_PLAYER_ID)!, catalogMap().values()).agentVersion).toBe("0.65.0");
   });
 });

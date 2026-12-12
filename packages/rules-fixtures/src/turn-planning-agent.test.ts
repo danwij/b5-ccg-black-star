@@ -1,19 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { Engine, TurnPlanningAgent, LegalPassAgent, runSeatAgents, createComputerPlayer, BUILTIN_COMPUTER_PLAYERS, DEFAULT_PLAYER_ID, reconstructPublicState } from "@b5/engine-kernel";
-import { TurnPlanningAgent as BeforeOptimization } from "../../engine-kernel/src/player-versions/turn-planning-0.67.1/turn-planning-agent";
-import { TurnPlanningAgent as OptimizedPlanner } from "../../engine-kernel/src/player-versions/turn-planning-0.67.2/turn-planning-agent";
 import { reconstructPlanningState } from "../../engine-kernel/src/public-state-reconstruction";
 import { HUMAN, NARN, startAction, factionOf, must, play } from "./helpers";
 import { injectCard } from "./card-matrix/inject";
 import { getBehavior } from "@b5/card-behaviors";
 import { conflictFor } from "./passive-wave-fixtures";
-import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
-import previousPlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.67.0/provenance.json";
-import unoptimizedPlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.67.1/provenance.json";
-import optimizedPlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.67.2/provenance.json";
-import conflictPlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.68.0/provenance.json";
-import deadlinePlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.68.1/provenance.json";
 import {HeuristicAgent} from "@b5/engine-kernel";
 import {withPlanningDeadline,PlanningDeadlineExceeded} from "../../engine-kernel/src/planning-deadline";
 
@@ -48,18 +39,6 @@ function setup() {
 }
 
 describe("whole-turn computer planning", () => {
-  it("preserves the 0.68.1 source and descriptor",()=>{
-    for(const [file,hash]of Object.entries(deadlinePlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.68.1/${file}`)).digest("hex")).toBe(hash);
-    const player=BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.68.1")!;
-    expect(player).toEqual({schema:"b5.computer-player.v1",id:"turn-planning-0.68.1",title:"Turn planner · 0.68.1",description:"Preserves useful conflict plans with cooperative decision deadlines and faster participation previews. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.68.1",calibration:"experimental"});
-    expect(createComputerPlayer(player,setup().catalog.values()).agentVersion).toBe("0.68.1");
-  });
-  it("preserves the 0.68.0 planner and saved descriptor",()=>{
-    for(const [file,hash]of Object.entries(conflictPlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.68.0/${file}`)).digest("hex")).toBe(hash);
-    const player=BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.68.0")!;
-    expect(player).toEqual({schema:"b5.computer-player.v1",id:"turn-planning-0.68.0",title:"Turn planner · 0.68.0",description:"Explores rewarding conflicts before development, reserves search work across candidates, and diagnoses incomplete plans. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.68.0",calibration:"experimental"});
-    expect(createComputerPlayer(player,setup().catalog.values()).agentVersion).toBe("0.68.0");
-  });
   it("charges initial ranking against the original decision deadline",async()=>{
     const s=setup(),input=s.input({maxSteps:192,deadlineMs:1000}),before=s.e.snapshot();
     const clock=vi.spyOn(performance,"now").mockReturnValue(0),rank=HeuristicAgent.prototype.rank;
@@ -115,57 +94,6 @@ describe("whole-turn computer planning", () => {
     expect(s.e.snapshot()).toEqual(before);
     expect(()=>s.e["actionOptions"](HUMAN)).not.toThrow();
   });
-  it("preserves the 0.67.2 source and the recorded game's saved descriptor hash",()=>{
-    for(const [file,hash]of Object.entries(optimizedPlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.67.2/${file}`)).digest("hex")).toBe(hash);
-    const player=BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.2")!;
-    expect(createHash("sha256").update(JSON.stringify(player)).digest("hex")).toBe("914c57faadbae2a03c64b2feff8a26edaa38eb9827367d859e987597a2113f89");
-    expect(createComputerPlayer(player,setup().catalog.values()).agentVersion).toBe("0.67.2");
-  });
-  it("returns the same command and complete plan with fewer repeated projections",async()=>{
-    const s=setup(),input=s.input(),snapshot=s.e.snapshot();
-    const clock=vi.spyOn(performance,"now").mockReturnValue(0);
-    const project=vi.spyOn(Engine.prototype as any,"projectView");
-    try {
-      const before=new BeforeOptimization(s.catalog.values()),after=new OptimizedPlanner(s.catalog.values());
-      project.mockClear();const first=await before.decide(structuredClone(input)),beforeReads=project.mock.calls.length;
-      project.mockClear();const second=await after.decide(structuredClone(input)),afterReads=project.mock.calls.length;
-      expect(second).toEqual(first);expect(after.inspectPlan()).toEqual(before.inspectPlan());
-      expect(afterReads).toBeLessThan(beforeReads);
-      expect(s.e.snapshot()).toEqual(snapshot);
-    } finally {project.mockRestore();clock.mockRestore();}
-  });
-  it.each(["damage","rotation","control","removal","generation","discount","attachment","rule"])("preserves fixed-work decisions after %s changes",async change=>{
-    const s=setup();
-    if(change==="damage")s.supporter.normalDamage=1;
-    if(change==="rotation")s.supporter.rotated=true;
-    if(change==="control")s.supporter.controllerSeat=NARN;
-    if(change==="removal")s.e["moveZone"](s.supporter,"discard");
-    if(change==="generation")s.supporter.entryGeneration++;
-    if(change==="discount")factionOf(s.e,HUMAN).sponsorDiscount=1;
-    if(change==="attachment"){const attachment=injectCard(s.e,HUMAN,s.catalog.get("owner:899")!,"support");attachment.attachedTo=s.supporter.id;}
-    if(change==="rule")(s.e.state.turnRules??=[]).push({id:"test-rule",kind:"automatic-conflict-support",sourceId:s.sponsor.id,startTurn:s.e.state.turn,endTurn:s.e.state.turn,targetSeat:HUMAN,passedSeats:[]});
-    s.e.state.version++;s.e.state.pending=null;s.e["promptConflict"]();
-    const input=s.input(),clock=vi.spyOn(performance,"now").mockReturnValue(0);
-    try {
-      const before=new BeforeOptimization(s.catalog.values()),after=new OptimizedPlanner(s.catalog.values());
-      expect(await after.decide(structuredClone(input))).toEqual(await before.decide(structuredClone(input)));
-      expect(after.inspectPlan()).toEqual(before.inspectPlan());
-    } finally {clock.mockRestore();}
-  });
-  it("does not reuse read results across native commands or an intervening modifier",async()=>{
-    const s=setup(),before=new BeforeOptimization(s.catalog.values()),after=new OptimizedPlanner(s.catalog.values());
-    const clock=vi.spyOn(performance,"now").mockReturnValue(0);
-    try {
-      for(let n=0;n<8 && s.e.state.pending;n++){
-        const p=s.e.state.pending;
-        if(p.chooserSeat!==HUMAN){const observation=s.e.project(p.chooserSeat);const answer=await new LegalPassAgent().decide({observation,decision:observation.pending!.decision!,rememberedEvents:[],budget:{maxSteps:1,deadlineMs:1000}});must(s.e.apply(p.chooserSeat,{...answer.command,matchId:s.e.state.matchId,commandId:`equivalence-other-${n}`}));continue;}
-        const input=s.input(),snapshot=s.e.snapshot(),first=await before.decide(structuredClone(input)),second=await after.decide(structuredClone(input));
-        expect(second).toEqual(first);expect(after.inspectPlan()).toEqual(before.inspectPlan());expect(s.e.snapshot()).toEqual(snapshot);
-        must(s.e.apply(HUMAN,{...second.command,matchId:s.e.state.matchId,commandId:`equivalence-${n}`}));
-        if(n===2){s.supporter.printedDelta.diplomacy=2;s.e.state.version++;}
-      }
-    } finally {clock.mockRestore();}
-  });
   it("transfers a reconstructed simulation without aliasing public packet data",()=>{
     const s=setup();s.supporter.continuous.push({sourceId:s.sponsor.id,ability:"diplomacy",amount:1,until:"permanent",createsPsi:false});
     const packet=s.input().planningState,copy=structuredClone(packet);
@@ -175,23 +103,10 @@ describe("whole-turn computer planning", () => {
     owned.instances[s.supporter.id].marks.destiny=4;owned.factions[0].appliedInfluence=99;
     expect(packet).toEqual(copy);
   });
-  it("preserves the unoptimized 0.67.1 source and saved player descriptor",()=>{
-    for(const [file,hash] of Object.entries(unoptimizedPlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.67.1/${file}`)).digest("hex")).toBe(hash);
-    expect(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.1")).toEqual({schema:"b5.computer-player.v1",id:"turn-planning-0.67.1",title:"Turn planner · 0.67.1",description:"Prioritizes native winning plans and separates participation from unused draw abilities. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.67.1",calibration:"experimental"});
-    expect(createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.1")!,setup().catalog.values()).agentVersion).toBe("0.67.1");
-  });
-  it("preserves the original 0.67.0 source and saved player descriptor",()=>{
-    for(const [file,hash] of Object.entries(previousPlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.67.0/${file}`)).digest("hex")).toBe(hash);
-    expect(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.0")).toEqual({schema:"b5.computer-player.v1",id:"turn-planning-0.67.0",title:"Turn planner · 0.67.0",description:"Plans conflict support and development together, then checks priorities at every opportunity and revises after board changes. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.67.0",calibration:"experimental"});
-    expect(createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.68.2")!,setup().catalog.values()).agentVersion).toBe("0.68.2");
-    expect(new TurnPlanningAgent(setup().catalog.values()).agentVersion).toBe("0.68.5");
-  });
   it("supports normally when the character has a separate unused draw ability", async () => {
     const s=setup();s.e["moveZone"](s.recruit,"discard");
     s.catalog.set(s.supporter.definitionId,{...s.catalog.get(s.supporter.definitionId)!,behaviorRefsByRuleset:{[s.e.state.manifest.rulesetId]:"character.rotate-draw-1"}});
     const input=s.input(), before=s.e.snapshot();
-    const previous=createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.0")!,s.catalog.values());
-    expect((await previous.decide(input)).command.args.optionIds).toEqual(["decline"]);
     const agent=new TurnPlanningAgent(s.catalog.values()), answer=await agent.decide(input);
     expect(answer.command.args.optionIds).toEqual([`declare:${s.source.id}`]);
     expect(agent.inspectPlan().plan?.complete).toBe(true);
@@ -210,8 +125,6 @@ describe("whole-turn computer planning", () => {
     const s=setup();s.sponsor.rotated=true;factionOf(s.e,HUMAN).influenceRating=19;
     s.catalog.set(s.recruit.definitionId,{...s.catalog.get(s.recruit.definitionId)!,printedAbilities:{diplomacy:0,intrigue:40}});
     const input=s.input(),before=s.e.snapshot();
-    const previous=createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.0")!,s.catalog.values());
-    expect((await previous.decide(input)).command.args.optionIds).toEqual(["decline"]);
     const agent=new TurnPlanningAgent(s.catalog.values()), answer=await agent.decide(input);
     expect(answer.command.args.optionIds).toEqual([`declare:${s.source.id}`]);
     expect(agent.inspectPlan().plan?.winning).toBe(true);
@@ -381,9 +294,10 @@ describe("whole-turn computer planning", () => {
     expect(answer.command.args.optionIds).toEqual([`oppose:${s.supporter.id}:${c.id}`]);
     expect(s.agent.inspectPlan().plan).toBeUndefined();
   });
-  it("registers the turn planner as the new-game default and preserves prior policies",()=>{
+  it("registers the turn planner as the only built-in player and the new-game default",()=>{
     const s=setup();
-    expect(createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id===DEFAULT_PLAYER_ID)!,s.catalog.values()).agentType).toBe("turn-planning");
-    expect(createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="heuristic-0.66.0")!,s.catalog.values()).agentVersion).toBe("0.66.0");
+    expect(BUILTIN_COMPUTER_PLAYERS.map(p=>p.id)).toEqual([DEFAULT_PLAYER_ID]);
+    const player=createComputerPlayer(BUILTIN_COMPUTER_PLAYERS[0],s.catalog.values());
+    expect([player.agentType,player.agentVersion]).toEqual(["turn-planning","0.68.5"]);
   });
 });

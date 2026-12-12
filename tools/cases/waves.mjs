@@ -14,7 +14,7 @@ const work = join(root, ".b5-cases-verify");
 const dirs = ["packages/rules-fixtures/src", "packages/engine-kernel/src"];
 // Generated like the card matrix (one probe run over many cards): templates in step 2b, not agents.
 const GENERATED = new Set(["activated-source-zones-audit", "blanked-card-abilities-audit", "blanked-card-combat-audit", "blanked-activation-audit", "conflict-types"]);
-const OUT_OF_SCOPE = /\bvi\.(?:spyOn|fn|mock)\(|\b(?:HeuristicAgent|TurnPlanningAgent|NativePlanningAgent|LearnedActionAgent|createComputerPlayer|runSeatAgents)\b/;
+const OUT_OF_SCOPE = /\bvi\.(?:spyOn|fn|mock)\(|\b(?:HeuristicAgent|TurnPlanningAgent|NativePlanningAgent|createComputerPlayer|runSeatAgents)\b/;
 
 const files = dirs.flatMap(dir => readdirSync(join(root, dir), { recursive: true })
   .map(String).filter(name => name.endsWith(".test.ts") && !name.replaceAll("\\", "/").startsWith("card-matrix/"))

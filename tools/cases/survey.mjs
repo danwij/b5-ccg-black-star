@@ -29,7 +29,7 @@ const PATTERNS = {
   "toThrow": /\.toThrow\(/g,
   "getBehavior edit": /getBehavior\([^)]*\)\.[\w.]+\s*=/g,
   "for (... of ...) it(": /for\s*\([^)]*\)\s*it\(/g,
-  "Agent / planner": /\b(?:HeuristicAgent|TurnPlanningAgent|NativePlanningAgent|LearnedActionAgent|createComputerPlayer|runSeatAgents)\b/g,
+  "Agent / planner": /\b(?:HeuristicAgent|TurnPlanningAgent|NativePlanningAgent|createComputerPlayer|runSeatAgents)\b/g,
 };
 for (const file of files) {
   const text = readFileSync(join(root, file), "utf8");

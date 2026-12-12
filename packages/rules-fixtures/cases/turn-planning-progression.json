@@ -9,11 +9,11 @@
     },
     {
       "name": "five-seat conflict progression > does not lose a supported conflict to seat-1's unchosen private-deck ability",
-      "reason": "rule 1 (computer-player subject): the test compares TurnPlanningAgent decisions with the retired 0.68.1 createComputerPlayer and asserts planner supporters and declarations; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
+      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent planner supporters and declarations; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
     },
     {
       "name": "five-seat conflict progression > does not lose a supported conflict to seat-2's unchosen private-deck ability",
-      "reason": "rule 1 (computer-player subject): the test compares TurnPlanningAgent decisions with the retired 0.68.1 createComputerPlayer and asserts planner supporters and declarations; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
+      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent planner supporters and declarations; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
     },
     {
       "name": "five-seat conflict progression > reuses the bound declaration menu instead of repeating unrelated target previews",
@@ -57,7 +57,7 @@
     },
     {
       "name": "five-seat conflict progression > keeps a proven support prefix when development would consume the declaration budget",
-      "reason": "rule 1 (computer-player subject): the test compares TurnPlanningAgent decisions with the retired 0.67.2 createComputerPlayer and asserts search expansion counts; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
+      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent search expansion counts; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
     },
     {
       "name": "five-seat conflict progression > earns influence beyond ten through legal declaration, support and native resolution",
