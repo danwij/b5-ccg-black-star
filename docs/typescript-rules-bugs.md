@@ -2,7 +2,7 @@
 
 Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expect each one there too. Mistakes that were only in Rust do not belong here.
 
-**Fixed: 1-9, 27 and 28**, on branch `rules-fixes`. **The review is paused** until the Rust port is done. Bugs 10-26 are open, and 29-33 still have to be reproduced. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
+**Fixed: 1-9, 27 and 28**, on branch `rules-fixes`. **The review is paused** until the Rust port is done. Bugs 10-26 and 29-33 are being fixed on branch `rules-fixes-10-26`; every one of them has shared cases that fail on the engine before the fix (see below). A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
 
 | # | Fixed in | Rust |
 | --- | --- | --- |
@@ -18,10 +18,12 @@ Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expec
 | 27 | `791220cb` | Fixed |
 | 28 | `5c619a06` | Fixed |
 
-**Tests for the open bugs**
+**Tests for the open bugs** (2026-12-12, branch `rules-fixes-10-26`)
 
-- Bug 10: five shared cases on branch `rules-fixes-open`, one commit on top of `rules-fixes`. Three fail until it is fixed. Bidding more than 1 at once has no case yet.
-- Bugs 11-26: vitest tests in commit `7cf27c61` (`packages/rules-fixtures/src/rules-bugs.test.ts`), written as expected failures. They still have to be turned into shared cases and matrix tables (a matrix for 13, 24 and 25).
+- Cases: `rules-bugs.json` (test names start with the bug number) and the matrix tables `rules-conflict-targets.json` (13), `rules-enhancement-hosts.json` (24), `rules-conflict-offers.json` (25), `rules-aftermath-leaders.json` (30). Run on the engine before the fixes (`7768dc92`), each of bugs 10-26 and 29-33 has at least one failing case: 108 failures in all.
+- Possible bugs 29-33 all reproduced. Bug 31 only for Marked Out: Predestination cannot reach the Media permission path (see bug 31).
+- With the fixes made so far, both engines pass every new case except three that wait for phase 2: bug 12 (two cases; its fix moves target choice to the reveal) and the Debt of Gratitude fleet-leader case.
+- Older cases that encoded the bugs are corrected in the fix commits, citing the rule: bug 11 (draw steps run for every seat: Londo Mollari, Right Contacts), bug 14 (folded rating: Popular Tariffs, Interstellar Alliance), 17 (Home Faction Ambassador), 18 (optional Chaos move), 24 (host choice for Changeling Net, Credit Chip and Concealed Weapon), 25-26 (refused cards are no longer offered) and 30 (five computer-player aftermath cases that excluded fleet leaders; R1 p. 19 counts them).
 
 The sections below describe the engine before the fixes.
 
@@ -72,10 +74,11 @@ The sections below describe the engine before the fixes.
 | 26 | Death of a Planet is offered without a Techno-mage, then refused | Low | Reproduced |
 | 27 | When Duty Calls accepts characters that are not neutralized | Medium | Reproduced |
 | 28 | 16 Won aftermaths can only be played by the initiator | Medium | Reproduced |
-| 29 | Possible: four aftermaths ignore printed Shadow and Vorlon Marks | Not rated | From code, not reproduced |
-| 30 | Possible: a character who only led a fleet cannot be targeted as a participant | Not rated | From code, not reproduced |
-| 31 | Possible: Marked Out and Predestination fail after Media permission is given | Not rated | From code, not reproduced |
-| 32 | Possible: an extra Council ballot is credited to a card instead of a player on a tie | Not rated | From code, not reproduced |
+| 29 | Possible: four aftermaths ignore printed Shadow and Vorlon Marks | Not rated | Reproduced |
+| 30 | Possible: a character who only led a fleet cannot be targeted as a participant | Not rated | Reproduced |
+| 31 | Possible: Marked Out and Predestination fail after Media permission is given | Not rated | Reproduced (Marked Out only) |
+| 32 | Possible: an extra Council ballot is credited to a card instead of a player on a tie | Not rated | Reproduced |
+| 33 | Possible: Taking Credit is not offered after an extra conflict | Not rated | Reproduced |
 
 ## Turn structure and victory
 
@@ -151,6 +154,7 @@ The sections below describe the engine before the fixes.
 - **When:** You play Marked Out or Predestination on a Media character, in a conflict started by a player whose Information Control gives them this permission.
 - **Expected:** After "Allow participation", the event goes on and the character takes part.
 - **To do:** Reproduce with a shared case first, with "Deny participation" as a control.
+- **Predestination cannot reach this path.** It needs you to have initiated the conflict, and `requestMediaPermission` (line 26692) returns at once when the actor is the initiator. Only Marked Out is affected, so only Marked Out has cases.
 
 ### 32. Possible: an extra Council ballot is credited to a card on a tie
 
@@ -373,7 +377,10 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
 - **A. Collective healing.** R1 p. 22 heals the ambassador when *all* Inner Circle characters rotate to heal, and the ambassador belongs to the Inner Circle. `collectiveHeal`, line 32822, requires only the others. An ambassador with no other Inner Circle characters never qualifies. The specification says "all relevant" characters, which does not settle it.
 - **B. Resolve-first conflicts.** Disruption (`owner:384`), Removed from Power (1227) and Seeds of Anarchy (1312) are set to resolve first, but their catalog text does not say so. Check the physical cards.
 - **C. War reward at the minimum.** When the target is already at 3 influence, the winner of an uncontested war gains nothing (line 32804). R1 p. 24 lists the loss and the gain separately and does not call it a transfer.
-- **Debt of Gratitude.** The catalog prints "Won", and the engine follows that. An older project note said "Won Participant" without a source. If the physical card says Participant, undo its part of bug 8.
+- **Debt of Gratitude: settled 2026-12-12.** The owner read the physical card: "You won a conflict, target one of your characters that supported the conflict." The play condition is "Won", as the catalog has it, so its part of bug 8 stays. The catalog text ("one of your participant supporting characters") agrees on the target.
+  - **Target:** one of the player's own characters that *supported*. A fleet leader participated but did not support (clarification C18), so it is not a legal target.
+  - **Helpers:** R2:p122:e11 limits a Won aftermath that names "your" characters to the initiator, so a helper's supporters are never targets. The binding's initiator and own-controller checks already do this.
+  - **Found:** both engines let the player target their own fleet leader (confirmed by both case runs). The binding sets `allowParticipantLeaders`, and nothing requires the target to have supported. Cases: "Debt of Gratitude / owner's printed card…" in `rules-bugs.json`.
 - **D. Catalog data.** `docs/remaining-tactics-seven.md:21` calls Hidden Agent a Lost aftermath, while the catalog says Won Intrigue. Public Outcry has no printed conditions in the catalog. Check both cards before changing their bindings.
 
 ## What the review covered
