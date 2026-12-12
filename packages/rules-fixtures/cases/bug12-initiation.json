@@ -1,0 +1,792 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "docs/bug-12-plan.md",
+ "authored": true,
+ "tests": [
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: four seats > targets are named after reveal, in declaration order",
+   "steps": [
+    {
+     "op": "base",
+     "base": "multiplayer/four-seat-war-2002"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Human->Centauri": 5,
+      "Human->Minbari": 5,
+      "Narn->Human": 5,
+      "Narn->Centauri": 5,
+      "Narn->Minbari": 5,
+      "Centauri->Human": 5,
+      "Centauri->Narn": 5,
+      "Centauri->Minbari": 5,
+      "Minbari->Human": 5,
+      "Minbari->Narn": 5,
+      "Minbari->Centauri": 5
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-1",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "raid1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-4",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "raid4"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-1"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "t0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-1",
+     "option": "declare:${raid1}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-4"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid1}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid1}].targetFactionSeat",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${t0}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-4",
+     "option": "declare:${raid4}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-2"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-2",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "faction-conflict-target",
+      "chooserSeat": "seat-1",
+      "resume": {
+       "flow": "faction-conflict-target"
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${raid1}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${raid4}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${t0}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-1",
+     "option": "faction-target:seat-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid1}].targetFactionSeat",
+     "equals": "seat-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "faction-conflict-target",
+      "chooserSeat": "seat-4",
+      "resume": {
+       "flow": "faction-conflict-target"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-4",
+     "option": "faction-target:seat-1"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid1}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid4}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid4}].targetFactionSeat",
+     "equals": "seat-1"
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: four seats > each seat sees the initiation step: face-down entries, the chooser, then named targets",
+   "steps": [
+    {
+     "op": "base",
+     "base": "multiplayer/four-seat-war-2002"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Human->Centauri": 5,
+      "Human->Minbari": 5,
+      "Narn->Human": 5,
+      "Narn->Centauri": 5,
+      "Narn->Minbari": 5,
+      "Centauri->Human": 5,
+      "Centauri->Narn": 5,
+      "Centauri->Minbari": 5,
+      "Minbari->Human": 5,
+      "Minbari->Narn": 5,
+      "Minbari->Centauri": 5
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-1",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "raid1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-4",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "raid4"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-1"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "t0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-1",
+     "option": "declare:${raid1}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-4"
+     ],
+     "as": "v4"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-1"
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v4.conflictRound.entries.$size",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "$v4.conflictRound.entries[0]",
+     "partial": {
+      "initiatorSeat": "seat-1",
+      "origin": "card",
+      "name": null,
+      "targetLabel": null,
+      "status": "declared"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$v1.conflictRound.entries[0]",
+     "partial": {
+      "initiatorSeat": "seat-1",
+      "name": "Border Raid",
+      "targetLabel": null,
+      "status": "declared"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$v4.conflicts[*targetFactionSeat=seat-1].$size",
+     "equals": 0
+    },
+    {
+     "op": "choose",
+     "actor": "seat-4",
+     "option": "declare:${raid4}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-2",
+     "option": "decline"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-2"
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2.conflictRound",
+     "partial": {
+      "currentIndex": 0,
+      "chooserSeat": "seat-1"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$v2.conflictRound.entries[0]",
+     "partial": {
+      "initiatorSeat": "seat-1",
+      "name": "Border Raid",
+      "targetLabel": null,
+      "status": "choosing"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$v2.conflictRound.entries[1]",
+     "partial": {
+      "initiatorSeat": "seat-4",
+      "name": "Border Raid",
+      "targetLabel": null,
+      "status": "revealed"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-1",
+     "option": "faction-target:seat-2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-3"
+     ],
+     "as": "v3"
+    },
+    {
+     "op": "expect",
+     "path": "$v3.conflictRound",
+     "partial": {
+      "currentIndex": 1,
+      "chooserSeat": "seat-4"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$v3.conflictRound.entries[0]",
+     "partial": {
+      "status": "named",
+      "targetLabel": "Minbari Federation — Heralds of Order"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$v3.conflictRound.entries[1]",
+     "partial": {
+      "status": "choosing",
+      "targetLabel": null
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-4",
+     "option": "faction-target:seat-1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-3"
+     ],
+     "as": "v3b"
+    },
+    {
+     "op": "expect",
+     "path": "$v3b.conflictRound",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: four seats > a snapshot restored between two initiations keeps the pending target and the position",
+   "steps": [
+    {
+     "op": "base",
+     "base": "multiplayer/four-seat-war-2002"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Human->Centauri": 5,
+      "Human->Minbari": 5,
+      "Narn->Human": 5,
+      "Narn->Centauri": 5,
+      "Narn->Minbari": 5,
+      "Centauri->Human": 5,
+      "Centauri->Narn": 5,
+      "Centauri->Minbari": 5,
+      "Minbari->Human": 5,
+      "Minbari->Narn": 5,
+      "Minbari->Centauri": 5
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-1",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "raid1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-4",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "raid4"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare",
+      "chooserSeat": "seat-1"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "t0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-1",
+     "option": "declare:${raid1}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-4",
+     "option": "declare:${raid4}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-2",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-1",
+     "option": "faction-target:seat-2"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "faction-conflict-target",
+      "chooserSeat": "seat-4"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid1}].targetFactionSeat",
+     "equals": "seat-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid4}].targetFactionSeat",
+     "equals": null
+    },
+    {
+     "op": "choose",
+     "actor": "seat-4",
+     "option": "faction-target:seat-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid4}].targetFactionSeat",
+     "equals": "seat-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${raid4}].status",
+     "equals": "initiated"
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2; R2:p106:e5,e7,e10: a revealed conflict with no legal target at initiation is discarded, not initiated",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions",
+     "value": {
+      "Human->Narn": 5,
+      "Narn->Human": 5
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:161",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "t0"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${card}"
+    },
+    {
+     "op": "push",
+     "path": "state.racePsiConflictWards",
+     "value": {
+      "actor": "seat-human",
+      "target": "seat-narn",
+      "turn": "${turn}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*cardInstanceId=${card}].$size",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${t0}"
+    }
+   ]
+  }
+ ]
+}
