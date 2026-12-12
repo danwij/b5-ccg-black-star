@@ -2211,6 +2211,435 @@
      "equals": null
     }
    ]
+  },
+  {
+   "name": "Bug 12 / owner ruling B 2026-12-12; R2:p106:e5,e8,e11: a recurring Shadow Cloud re-initiates when the Conflict Round opens, before declarations, and keeps that target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1328"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "as": "amb1",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb1}.marks.vorlon",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 11
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.recurring-low",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "recurring-low",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.recurring-low",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.recurring-low",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "target2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.recurring-higher",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "recurring-higher",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 99
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.recurring-higher",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.recurring-higher",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "higher3"
+    },
+    {
+     "op": "invoke",
+     "method": "recurringLocationTargets",
+     "args": [
+      "seat-human",
+      "cloud"
+     ],
+     "as": "rlt4"
+    },
+    {
+     "op": "expect",
+     "path": "$rlt4.$map:id",
+     "notContains": "${higher3}"
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "to5"
+    },
+    {
+     "op": "bind",
+     "as": "cur6",
+     "path": "$to5.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cur6}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "choose",
+     "option": "loc-target:${target2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "bind",
+     "as": "cid7",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid7}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid7}].faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid7}].targetLocationId",
+     "equals": "${target2}"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid7}]"
+      }
+     ],
+     "as": "cs8"
+    },
+    {
+     "op": "expect",
+     "path": "$cs8.support",
+     "equals": 86
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "ao9"
+    },
+    {
+     "op": "expect",
+     "path": "$ao9",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "ao10"
+    },
+    {
+     "op": "expect",
+     "path": "$ao10",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid7}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target2}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.recurringConflicts[*!done]",
+     "length": 1
+    },
+    {
+     "op": "bind",
+     "as": "t11",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t11}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "rid12",
+     "path": "state.conflicts[*cardInstanceId=${subjectId}][-1].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${rid12}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${rid12}].targetLocationId",
+     "equals": "${higher3}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "declare"
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.recurring-lowest-late",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "recurring-lowest-late",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.recurring-low",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.recurring-lowest-late",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "lateLow"
+    },
+    {
+     "op": "invoke",
+     "method": "recurringLocationTargets",
+     "args": [
+      "seat-human",
+      "cloud"
+     ],
+     "as": "late"
+    },
+    {
+     "op": "expect",
+     "path": "$late.$map:id",
+     "contains": "${lateLow}"
+    },
+    {
+     "op": "expect",
+     "path": "$late.$map:id",
+     "notContains": "${higher3}"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${rid12}].targetLocationId",
+     "equals": "${higher3}"
+    }
+   ]
   }
  ]
 }
