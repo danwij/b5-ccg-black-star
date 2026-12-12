@@ -29,25 +29,8 @@ impl Engine {
     pub(crate) fn end_action(&mut self) -> EngineResult<()> {
         self.settle_ongoing_duties()?;
         self.collective_heal()?;
-        if self.prompt_ngrath()? {
+        if self.prompt_ngrath()? || self.prompt_mercenary()? {
             return Ok(());
-        }
-        let (winner, tie) = self.highest_bid()?;
-        if tie {
-            self.state.mercenary_tie = true;
-            self.log(
-                "public",
-                "Mercenary bids tied. D06 leaves the mercenary unused.",
-                None,
-            )?;
-        } else if let Some(seat) = winner {
-            self.state.phase = PhaseName::Action;
-            self.state.substep = "mercenary".to_owned();
-            // `turnOrder().indexOf(seat)`: -1 when the winner is not in the order.
-            let index = self.turn_order().iter().position(|id| *id == seat);
-            self.state.cursor = index.map_or(Ok(-1), i64::try_from)
-                .map_err(|_| EngineError::Invariant("a turn order index"))?;
-            return self.prompt_action(true);
         }
         self.begin_resolution()
     }
@@ -57,10 +40,87 @@ impl Engine {
         if self.state.pending.is_some() || !self.state.response_queue.is_empty() {
             return Ok(());
         }
-        if self.prompt_ngrath()? {
+        if self.prompt_ngrath()? || self.prompt_mercenary()? {
             return Ok(());
         }
         self.begin_resolution()
+    }
+
+    // ts: Engine.promptMercenary
+    /// Opens the next mercenary's action for its single highest bidder (R1 p. 22). Each mercenary acts once a turn,
+    /// in the winners' initiative order (R2:p72:e7, e10); a tie for the highest bid leaves it unused (D06).
+    pub(crate) fn prompt_mercenary(&mut self) -> EngineResult<bool> {
+        let order: Vec<String> = if self.state.initiative.is_empty() {
+            self.state.factions.iter().map(|seat| seat.seat_id.clone()).collect()
+        } else {
+            self.state.initiative.clone()
+        };
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        let mut bid_ids: Vec<String> = Vec::new();
+        for seat in active_factions(&self.state) {
+            for id in seat.mercenary_bids.keys() {
+                if !bid_ids.contains(id) {
+                    bid_ids.push(id.clone());
+                }
+            }
+        }
+        let mut winners: Vec<(String, String)> = Vec::new();
+        for id in bid_ids {
+            let Some(source) = self.state.instances.get(&id) else { continue };
+            let excluded = self.behavior(source)?.is_some_and(|behavior| {
+                behavior.character.as_ref().is_some_and(|character| named(character.recovery_service, "n-grath"))
+            }) || self.ongoing_kind(source)? == Some(OngoingCardPolicy::Lobbyists);
+            if excluded || self.ngrath_used(source) {
+                continue;
+            }
+            let generation = source.entry_generation;
+            let bids = self.ngrath_bids(&id);
+            let Some((seat, top)) = bids.first().cloned().filter(|(_, amount)| *amount != 0) else { continue };
+            if bids.get(1).is_some_and(|(_, amount)| *amount == top) {
+                let name = self.def(self.instance(&id)?)?.name.clone();
+                self.mark_ngrath_used(&id, generation);
+                self.state.mercenary_tie = true;
+                self.log("public", &format!("Bids for {name} tied. D06 leaves the mercenary unused."), None)?;
+                continue;
+            }
+            winners.push((id, seat));
+        }
+        let rank = |list: &[String], item: &str| list.iter().position(|entry| entry == item).map_or(-1, |index| i64::try_from(index).unwrap_or(i64::MAX));
+        winners.sort_by_key(|(id, seat)| (rank(&order, seat), rank(&ids, id)));
+        let mut next = None;
+        for (id, seat) in winners {
+            if self.in_play(self.instance(&id)?) {
+                next = Some((id, seat));
+                break;
+            }
+        }
+        let Some((id, seat)) = next else { return Ok(false) };
+        let generation = self.instance(&id)?.entry_generation;
+        self.mark_ngrath_used(&id, generation);
+        self.state.phase = PhaseName::Action;
+        self.state.substep = "mercenary".to_owned();
+        // `turnOrder().indexOf(seat)`: -1 when the winner is not in the order.
+        let index = self.turn_order().iter().position(|entry| *entry == seat);
+        self.state.cursor = index.map_or(Ok(-1), i64::try_from).map_err(|_| EngineError::Invariant("a turn order index"))?;
+        self.prompt_action(true)?;
+        Ok(true)
+    }
+
+    // ts: Engine.actingMercenary
+    /// The mercenary whose action window is open: the last one opened this turn.
+    pub(crate) fn acting_mercenary(&self) -> EngineResult<Option<&CardInstance>> {
+        if self.state.phase != PhaseName::Action || self.state.substep != "mercenary" {
+            return Ok(None);
+        }
+        let turn = self.state.turn;
+        let Some(entry) = self.state.mercenary_service_uses.iter().flatten().filter(|entry| entry.turn == turn).last() else {
+            return Ok(None);
+        };
+        let Some(source) = self.state.instances.get(&entry.id) else { return Ok(None) };
+        let ngrath = self.behavior(source)?.is_some_and(|behavior| {
+            behavior.character.as_ref().is_some_and(|character| named(character.recovery_service, "n-grath"))
+        });
+        Ok((source.entry_generation == entry.generation && !ngrath).then_some(source))
     }
 
     /// An in-play N'Grath service source with a bold Mercenary trait and readable text.
@@ -308,40 +368,6 @@ impl Engine {
             card.face_down = false;
         }
         Ok(())
-    }
-
-    // ts: Engine.highestBid
-    /// The seat with the single highest mercenary bid, and whether the top bid is tied.
-    pub(crate) fn highest_bid(&self) -> EngineResult<(Option<String>, bool)> {
-        let mut best = 0;
-        let mut winner: Option<&str> = None;
-        let mut tie = false;
-        for seat in &self.state.factions {
-            for (id, amount) in seat.mercenary_bids.iter() {
-                let card = self
-                    .state
-                    .instances
-                    .get(id)
-                    .ok_or(EngineError::Invariant("highestBid: a bid card missing from instances (TS reads its definition and crashes)"))?;
-                let excluded = self.behavior(card)?.is_some_and(|behavior| {
-                    behavior
-                        .character
-                        .as_ref()
-                        .is_some_and(|character| named(character.recovery_service, "n-grath"))
-                }) || self.ongoing_kind(card)? == Some(OngoingCardPolicy::Lobbyists);
-                if excluded {
-                    continue;
-                }
-                if *amount > best {
-                    best = *amount;
-                    winner = Some(&seat.seat_id);
-                    tie = false;
-                } else if *amount == best && *amount > 0 && winner != Some(seat.seat_id.as_str()) {
-                    tie = true;
-                }
-            }
-        }
-        Ok((winner.filter(|_| !tie).map(str::to_owned), tie))
     }
 
     // ts: Engine.ongoingLobbyTensions

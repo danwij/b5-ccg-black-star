@@ -3065,7 +3065,12 @@ export class Engine {
     if (kind === "homeworld-bonus") return this.finishHomeworldBonus(actor, option, pending);
     if (kind === "declare") return this.resolveDeclare(actor, option);
     if (kind === "war-target") return this.resolveWarTarget(actor, option, pending);
-    if (kind === "action" || kind === "mercenary-action") return this.resolveAction(actor, option, kind === "mercenary-action");
+    if (kind === "mercenary-action") {
+      // The winning bidder dictates; the mercenary acts for the faction that controls it (R1 p. 22; R2:p72:e9).
+      if (!this.mercenaryOptions(actor).some((entry) => entry.id === option)) throw new Error("Choose an action of the mercenary you won.");
+      return this.resolveAction(option === "pass" ? actor : this.actingMercenary()?.controllerSeat ?? actor, option, true);
+    }
+    if (kind === "action") return this.resolveAction(actor, option, false);
     if (kind === "event-mark-cost") {
       const source=this.state.instances[String(pending.resume.instanceId)],target=this.state.instances[String(pending.resume.targetId)],entries=pending.resume.entries as Record<string,number>|undefined;
       if((pending.resume.sourceGeneration!==undefined && source?.entryGeneration!==pending.resume.sourceGeneration) || (pending.resume.targetGeneration!==undefined && target?.entryGeneration!==pending.resume.targetGeneration) || (entries && this.state.instances[option]?.entryGeneration!==entries[option]))throw new Error("That event payment or target entry changed.");
@@ -7691,7 +7696,9 @@ export class Engine {
       for (const card of Object.values(this.state.instances)) {
         if (!this.inPlay(card)) continue;
         if (!this.effectiveBoldTraits(card).some(trait=>/^Mercenary[.]?$/i.test(trait))) continue;
-        if (this.paymentSpendable(seat) >= 1) options.push({ id: `bid:${card.id}`, label: `Bid 1 influence on ${this.def(card).name}.` });
+        // A bid may be any amount (R1 p. 22): `bid:<id>` bids 1, `bid:<id>:<n>` bids n.
+        const available = Math.floor(this.paymentSpendable(seat));
+        for (let amount = 1; amount <= available; amount++) options.push({ id: amount === 1 ? `bid:${card.id}` : `bid:${card.id}:${amount}`, label: `Bid ${amount} influence on ${this.def(card).name}.` });
       }
     });
     const agenda = controlled(this.state, seatId, "agenda")[0];
@@ -7799,8 +7806,13 @@ export class Engine {
     return withProjectionStatCache(this.state, this.deps.catalog, () => options.filter(option => !this.actionOptionBanned(option.id) && (!feint.length||feint.includes(option.id))));
   }
 
+  /** The winner directs only the mercenary: its controller's actions that use that card, or a pass. */
   private mercenaryOptions(seatId: string): Array<{ id: string; label: string }> {
-    return this.actionOptions(seatId, true).filter((option) => option.id !== "bid" && !option.id.startsWith("bid:"));
+    const source = this.actingMercenary();
+    if (!source || !this.inPlay(source)) return [{ id: "pass", label: "Pass" }];
+    const options = this.actionOptions(source.controllerSeat, true).filter((option) => option.id !== "bid" && !option.id.startsWith("bid:") && option.id.split(/[:|]/).includes(source.id));
+    void seatId;
+    return [{ id: "pass", label: "Pass" }, ...options];
   }
 
   private legacySources(actor:string,side:"shadow"|"vorlon"):CardInstance[]{
@@ -8211,24 +8223,54 @@ export class Engine {
     this.settleOngoingDuties();
     this.collectiveHeal();
     if(this.promptNGrath())return;
-    const bids = this.highestBid();
-    if (bids.tie) {
-      this.state.mercenaryTie = true;
-      this.log("public", "Mercenary bids tied. D06 leaves the mercenary unused.");
-    } else if (bids.seatId) {
-      this.state.phase = "action";
-      this.state.substep = "mercenary";
-      this.state.cursor = this.turnOrder().indexOf(bids.seatId);
-      this.promptAction(true);
-      return;
-    }
+    if(this.promptMercenary())return;
     this.beginResolution();
   }
 
   private afterMercenary(): void {
     if (this.state.pending || this.state.responseQueue.length > 0) return;
     if(this.promptNGrath())return;
+    if(this.promptMercenary())return;
     this.beginResolution();
+  }
+
+  /** Opens the next mercenary's action for its single highest bidder (R1 p. 22). Each mercenary acts once a turn, in the
+   * winners' initiative order (R2:p72:e7, e10); a tie for the highest bid leaves that mercenary unused (D06). */
+  private promptMercenary(): boolean {
+    const order = this.state.initiative.length > 0 ? this.state.initiative : this.state.factions.map((seat) => seat.seatId);
+    const ids = Object.keys(this.state.instances);
+    const winners: Array<{ source: CardInstance; seat: string }> = [];
+    for (const id of new Set(activeFactions(this.state).flatMap((seat) => Object.keys(seat.mercenaryBids)))) {
+      const source = this.state.instances[id];
+      if (!source || this.behavior(source)?.character?.recoveryService === "n-grath" || this.ongoingKind(source) === "lobbyists") continue;
+      if (this.state.mercenaryServiceUses?.some((use) => use.id === source.id && use.generation === source.entryGeneration && use.turn === this.state.turn)) continue;
+      const bids = activeFactions(this.state).map((seat) => ({ seat: seat.seatId, amount: seat.mercenaryBids[id] ?? 0 })).sort((a, b) => b.amount - a.amount);
+      if (!bids[0]?.amount) continue;
+      if (bids[1]?.amount === bids[0].amount) {
+        (this.state.mercenaryServiceUses ??= []).push({ id: source.id, generation: source.entryGeneration, turn: this.state.turn });
+        this.state.mercenaryTie = true;
+        this.log("public", `Bids for ${this.def(source).name} tied. D06 leaves the mercenary unused.`);
+        continue;
+      }
+      winners.push({ source, seat: bids[0].seat });
+    }
+    winners.sort((a, b) => order.indexOf(a.seat) - order.indexOf(b.seat) || ids.indexOf(a.source.id) - ids.indexOf(b.source.id));
+    const next = winners.find((winner) => this.inPlay(winner.source));
+    if (!next) return false;
+    (this.state.mercenaryServiceUses ??= []).push({ id: next.source.id, generation: next.source.entryGeneration, turn: this.state.turn });
+    this.state.phase = "action";
+    this.state.substep = "mercenary";
+    this.state.cursor = this.turnOrder().indexOf(next.seat);
+    this.promptAction(true);
+    return true;
+  }
+
+  /** The mercenary whose action window is open: the last one opened this turn. */
+  private actingMercenary(): CardInstance | undefined {
+    if (this.state.phase !== "action" || this.state.substep !== "mercenary") return undefined;
+    const use = this.state.mercenaryServiceUses?.filter((entry) => entry.turn === this.state.turn).at(-1);
+    const source = use && this.state.instances[use.id];
+    return source && source.entryGeneration === use.generation && this.behavior(source)?.character?.recoveryService !== "n-grath" ? source : undefined;
   }
 
   private beginResolution(): void {
@@ -23487,12 +23529,14 @@ export class Engine {
     void pending;
   }
 
-  private bid(actor: string, instanceId: string): void {
+  private bid(actor: string, option: string): void {
+    const [instanceId, amountText = "1"] = option.split(":"), amount = Number(amountText);
+    if (!Number.isInteger(amount) || amount < 1) throw new Error("Bid a whole amount of influence.");
     const source=this.state.instances[instanceId];if(!source||!this.inPlay(source)||!this.effectiveBoldTraits(source).some(trait=>/^Mercenary[.]?$/i.test(trait)))throw new Error("Choose an in-play Mercenary.");
     const seat = faction(this.state, actor);
-    const paymentError = this.payInfluence(seat, 1);
+    const paymentError = this.payInfluence(seat, amount);
     if (paymentError) throw new Error(paymentError);
-    seat.mercenaryBids[instanceId] = (seat.mercenaryBids[instanceId] ?? 0) + 1;
+    seat.mercenaryBids[instanceId] = (seat.mercenaryBids[instanceId] ?? 0) + amount;
     this.noteChance(actor, true);
     this.afterAction(actor, true);
   }
@@ -32828,23 +32872,6 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
         }
       }
     }
-  }
-
-  private highestBid(): { seatId: string | null; tie: boolean } {
-    let best = 0;
-    let winner: string | null = null;
-    let tie = false;
-    for (const seat of this.state.factions) {
-      for (const [id,amount] of Object.entries(seat.mercenaryBids)) {
-        if(this.behavior(this.state.instances[id])?.character?.recoveryService==="n-grath"||this.ongoingKind(this.state.instances[id])==="lobbyists")continue;
-        if (amount > best) {
-          best = amount;
-          winner = seat.seatId;
-          tie = false;
-        } else if (amount === best && amount > 0 && seat.seatId !== winner) tie = true;
-      }
-    }
-    return { seatId: tie ? null : winner, tie };
   }
 
   private drawsForbidden(actor:string):boolean{return this.state.phase==="draw" && (this.state.conflicts.some(c=>c.initiatorSeat===actor&&this.conflictModifiers(c).some(m=>m.drawBan)) || this.activeTurnRules("no-draws").some(rule=>rule.targetSeat===actor));}

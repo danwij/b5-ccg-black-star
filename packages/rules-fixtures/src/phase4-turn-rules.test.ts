@@ -5,7 +5,7 @@ import { HUMAN, NARN, factionOf, must, play } from "./helpers";
 import { injectCard } from "./card-matrix/inject";
 import { chooseAction, conflictFor } from "./passive-wave-fixtures";
 import { reverseScoped } from "./scoped-event-fixtures";
-import { turnRuleIds, turnRuleCard, turnRuleSetup, beginTurnRule, ruleConflict, probeTurnRule } from "./turn-rule-fixtures";
+import { turnRuleIds, turnRuleCard, turnRuleSetup, beginTurnRule, ruleConflict, probeTurnRule, mercenaryWindow } from "./turn-rule-fixtures";
 describe("Timed rule events / R1 duration and R2 scoped prohibitions", () => {
   it.each(turnRuleIds)("%s full paid behavior", id => { probeTurnRule(turnRuleCard(id)); });
   it.each(turnRuleIds)("%s rejects unaffordable play before changing a rule", id => { const s = turnRuleSetup(id); factionOf(s.engine, HUMAN).influenceRating = 0; expect(chooseAction(s.engine, HUMAN, "play:" + s.subject.id).ok).toBe(false); expect(s.engine.state.turnRules ?? []).toEqual([]); expect(s.subject.zone).toBe("hand"); });
@@ -39,8 +39,9 @@ describe("Timed rule events / R1 duration and R2 scoped prohibitions", () => {
     expect(s.engine["boggedDown"](HUMAN)).toBe(true); expect(chooseAction(s.engine, HUMAN, "play:" + injectCard(s.engine, HUMAN, turnRuleCard("owner:112"), "hand").id).ok).toBe(false);
   });
   it("Bogged Down permits the exceptional mercenary action for a passed player", () => {
-    const s = turnRuleSetup("owner:157"); beginTurnRule(s); must(chooseAction(s.engine, HUMAN, "pass")); const event = injectCard(s.engine, HUMAN, turnRuleCard("owner:112"), "hand");
-    s.engine.state.pending = { decisionId: "mercenary-last", chooserSeat: HUMAN, kind: "mercenary-action", optional: false, visibility: "public", prompt: "Mercenary action", publicPrompt: "Mercenary action", options: [{ id: "play:" + event.id, label: "Play" }], min: 1, max: 1, resume: { flow: "mercenary-action" } }; must(play(s.engine, HUMAN, "play:" + event.id)); expect(s.engine.state.instances[event.id].zone).toBe("discard");
+    const s = turnRuleSetup("owner:157"); beginTurnRule(s); must(chooseAction(s.engine, HUMAN, "pass")); const hireling = mercenaryWindow(s.engine);
+    const option = s.engine["mercenaryOptions"](HUMAN)[1].id;
+    s.engine.state.pending = { decisionId: "mercenary-last", chooserSeat: HUMAN, kind: "mercenary-action", optional: false, visibility: "public", prompt: "Mercenary action", publicPrompt: "Mercenary action", options: [{ id: "pass", label: "Pass" }, { id: option, label: "Mercenary" }], min: 1, max: 1, resume: { flow: "mercenary-action" } }; expect(hireling.rotated).toBe(false); must(play(s.engine, HUMAN, option)); expect(s.engine.state.instances[hireling.id].rotated).toBe(true);
   });
   it("In Chaos Uncertainty ignores only outcome eligibility, without changing the result or participant requirements", () => {
     const s = turnRuleSetup("owner:684"); beginTurnRule(s); s.engine.state.phase = "resolution"; const c = conflictFor(s.engine, s.ambassador.id); c.status = "resolved"; c.won = false; c.commitments = [];

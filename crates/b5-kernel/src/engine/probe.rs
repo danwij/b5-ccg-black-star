@@ -3342,10 +3342,6 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.highest_psi_race_tension(seat.as_ref())?))
         }
 
-        "highestBid" => {
-            let (seat_id, tie) = engine.highest_bid()?;
-            json(serde_json::json!({ "seatId": seat_id, "tie": tie }))
-        }
         "observeMarkedCardPlays" => mutate(engine, Engine::observe_marked_card_plays),
         "continueResolvedConflict" => {
             if args.len() != 1 {

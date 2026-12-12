@@ -1067,7 +1067,13 @@ impl Engine {
     }
 
     // ts: Engine.bid
-    fn mercenary_bid(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+    /// `option` is `<id>` for a bid of 1 or `<id>:<n>` for a bid of n.
+    fn mercenary_bid(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let (id, amount) = match option.split_once(':') {
+            Some((id, text)) => (id, text.parse::<i64>().ok().filter(|amount| *amount >= 1)
+                .ok_or_else(|| EngineError::Rejected("Bid a whole amount of influence.".to_owned()))?),
+            None => (option, 1),
+        };
         let mercenary = match self.state.instances.get(id) {
             Some(source) => {
                 self.in_play(source)
@@ -1080,7 +1086,7 @@ impl Engine {
         if !mercenary {
             return Err(EngineError::Rejected("Choose an in-play Mercenary.".to_owned()));
         }
-        if let Some(error) = self.pay_influence(actor, 1.0)? {
+        if let Some(error) = self.pay_influence(actor, amount as f64)? {
             return Err(EngineError::Rejected(error));
         }
         let seat = self.faction_mut(actor)?;
@@ -1089,7 +1095,7 @@ impl Engine {
             .get(id)
             .copied()
             .unwrap_or(0)
-            .checked_add(1)
+            .checked_add(amount)
             .ok_or(EngineError::Invariant("bid: a bid beyond the integer range (a JavaScript number never overflows here)"))?;
         seat.mercenary_bids.insert(id.to_owned(), bid)?;
         self.note_chance(actor, true)?;

@@ -7,6 +7,13 @@ import { injectCard } from "./card-matrix/inject";
 import { chooseAction, conflictFor } from "./passive-wave-fixtures";
 export const turnRuleIds = ["owner:112", "owner:147", "owner:157", "owner:684", "owner:993"];
 export const turnRuleCard = (id: string) => OWNER_POOL.find(card => card.id === id)!;
+/** A won mercenary window: Telepath for Hire is the acting mercenary and a psi conflict it can support (R1 p. 22). */
+export function mercenaryWindow(engine: ReturnType<typeof startAction>) {
+  const hireling = injectCard(engine, HUMAN, turnRuleCard("owner:1462"), "support"); hireling.faceDown = false;
+  const conflict = conflictFor(engine, hireling.id, "psi"); conflict.commitments = [];
+  engine.state.substep = "mercenary"; engine.state.mercenaryServiceUses = [{ id: hireling.id, generation: hireling.entryGeneration, turn: engine.state.turn }];
+  return hireling;
+}
 export function turnRuleSetup(id: string) {
   const engine = startAction(), definition = turnRuleCard(id); factionOf(engine, HUMAN).influenceRating = 50; factionOf(engine, HUMAN).appliedInfluence = 0;
   const ambassador = engine.state.instances[factionOf(engine, HUMAN).ambassadorInstanceId!]; ambassador.marks.shadow = 2;
@@ -26,7 +33,7 @@ export function probeTurnRule(definition: CardDefinition, counterpart?: CardDefi
   } else if (definition.id === "owner:147") {
     const before = factionOf(s.engine, HUMAN).influenceRating; s.engine["applyOps"](HUMAN, source, [{ op: "transferInfluence", amount: 1 }, { op: "gainInfluence", amount: 1 }], [factionOf(s.engine, NARN).ambassadorInstanceId!]); expect(factionOf(s.engine, HUMAN).influenceRating).toBe(before + 1);
   } else if (definition.id === "owner:157") {
-    must(chooseAction(s.engine, HUMAN, "pass")); expect(s.engine["actionOptions"](HUMAN).map(option => option.id)).toEqual(["pass"]); expect(s.engine["mercenaryOptions"](HUMAN).some(option => option.id !== "pass")).toBe(true);
+    must(chooseAction(s.engine, HUMAN, "pass")); expect(s.engine["actionOptions"](HUMAN).map(option => option.id)).toEqual(["pass"]); mercenaryWindow(s.engine); expect(s.engine["mercenaryOptions"](HUMAN).some(option => option.id !== "pass")).toBe(true);
   } else if (definition.id === "owner:684") {
     const aftermathDef = counterpart?.primaryType === "aftermath" ? counterpart : catalogMap().get("fixture.aftermath.won")!;
     const card = injectCard(s.engine, HUMAN, aftermathDef, "hand"), behavior = getBehavior(aftermathDef.behaviorRefsByRuleset["published-original-v1"])!.aftermath!;

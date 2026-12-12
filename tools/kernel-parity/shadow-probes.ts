@@ -1120,7 +1120,6 @@ export const PROBES: readonly ProbeSpec[] = [
       .map(card => [same(card.controllerSeat), { ts: card, rust: card.id }]),
     run: (engine: Engine, actor: string, source: CardInstance) => internal(engine).abilityDevelopmentPreview!(actor, source) },
   { method: "defenseTreatyAuthority", calls: engine => fleetCards(engine).flatMap(fleet => engine.state.factions.map(seat => [same(seat.seatId), { ts: fleet, rust: fleet.id }])) },
-  { method: "highestBid", calls: () => [[]] },
   // Participation and the strength its labels report, for each conflict in play.
   {
     method: "participationOptions",
