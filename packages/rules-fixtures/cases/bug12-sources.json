@@ -1331,6 +1331,886 @@
      "equals": "time-jump-target"
     }
    ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > Nanotech Plague recurrence (owner:966): declared, not initiated, with no target until reveal (setup from phase4-recurring-five.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:966"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.plague-character",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "plague-character",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.plague-character",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.plague-character",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "victim1"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.plague-fleet",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "plague-fleet",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.plague-fleet",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.plague-fleet",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "fleet2"
+    },
+    {
+     "op": "bind",
+     "as": "before3",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "to4"
+    },
+    {
+     "op": "bind",
+     "as": "cur5",
+     "path": "$to4.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cur5}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "bind",
+     "as": "cid6",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid6}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid6}].faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before3}",
+       11
+      ]
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.plague-strength",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "plague-strength",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 90
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.plague-strength",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.plague-strength",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "strength7"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "ao8"
+    },
+    {
+     "op": "expect",
+     "path": "$ao8",
+     "some": {
+      "id": "support:${strength7}:${cid6}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${strength7}:${cid6}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "bind",
+     "as": "rating9",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "ao10"
+    },
+    {
+     "op": "expect",
+     "path": "$ao10",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "ao11"
+    },
+    {
+     "op": "expect",
+     "path": "$ao11",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "option": "${victim1}"
+    },
+    {
+     "op": "choose",
+     "option": "${fleet2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid6}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${rating9}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${victim1}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet2}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].plagueWins.seat-narn",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "grant12",
+     "path": "state.instances.${subjectId}.plagueReturn"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.plague-ordinary-slot",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "plague-ordinary-slot",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.plague-ordinary-slot",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.diplomacy"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.plague-ordinary-slot",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "ordinary13"
+    },
+    {
+     "op": "bind",
+     "as": "tn14",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "$grant12.turn",
+     "equals": {
+      "$add": [
+       "${tn14}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": "${grant12.turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "as": "infl15",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${infl15}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.shadow",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "declare-plague-repeat:${subjectId}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.initiative",
+     "value": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts.$size",
+     "as": "b12n"
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "b12t0"
+    },
+    {
+     "op": "choose",
+     "option": "declare-plague-repeat:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${b12t0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].targetFactionSeat",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > psi-inspection conflict: declared, not initiated, with no target until reveal (setup from phase4-deck-hand-inspection.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.initiative",
+     "value": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts.$size",
+     "as": "b12n"
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "b12t0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${b12t0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].targetFactionSeat",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > Onslaught (owner:1037): declared, not initiated, with no target until reveal (setup from phase4-agenda-victory-five.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "agenda-victory-five-fixtures#agendaVictorySetup",
+     "args": [
+      "owner:1037"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.agv-loss-ready-fleet",
+     "from": "fixture.human.officer",
+     "set": {
+      "id": "fixture.services.agv-loss-ready-fleet",
+      "name": "agv-loss-ready-fleet",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 50
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.agv-loss-ready-fleet",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.agv-loss-ready-fleet",
+     "zone": "support",
+     "as": "ready",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.initiative",
+     "value": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts.$size",
+     "as": "b12n"
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "b12t0"
+    },
+    {
+     "op": "choose",
+     "option": "declare-onslaught:${subjectId}:${gen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${b12t0}"
+    }
+   ]
+  },
+  {
+   "name": "Bug 12 / R1 p. 12 step 2; spec 5.2: extra declarations > Armed Resistance recapture (owner:86): declared, not initiated, with no target until reveal (setup from phase4-conquest-five.json)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "catalog[primaryType=conflict&coverageByRuleset.published-original-v1=enabled].id",
+     "as": "confId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${confId}",
+     "as": "extra",
+     "zone": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "sg"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.initiative",
+     "value": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts.$size",
+     "as": "b12n"
+    },
+    {
+     "op": "bind",
+     "path": "state.events[*summary~=targets].$size",
+     "as": "b12t0"
+    },
+    {
+     "op": "choose",
+     "option": "declare-recapture:${subject}:${sg}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*summary~=targets].$size",
+     "equals": "${b12t0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[${b12n}].targetFactionSeat",
+     "equals": null
+    }
+   ]
   }
  ]
 }
