@@ -5567,6 +5567,8 @@ pub enum TutorialStage {
     Declare,
     #[serde(rename = "resolve")]
     Resolve,
+    #[serde(rename = "combat")]
+    Combat,
     #[serde(rename = "victory")]
     Victory,
     #[serde(rename = "complete")]
