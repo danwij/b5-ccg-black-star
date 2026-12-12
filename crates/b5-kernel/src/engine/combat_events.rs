@@ -439,8 +439,35 @@ impl Engine {
     // ts: Engine.declareWar with the cause "self", and Engine.addRelation for a war
     /// `source_id` is the effect's source (ts: damageSourceId), which a civil war's unrest reads.
     pub(crate) fn declare_own_war(&mut self, from: &str, to: &str, source_id: &str) -> EngineResult<()> {
+        for (a, b) in self.race_war_pairs(from, to)? {
+            let responsible = self.monitored_responsible_actor(&a, None);
+            self.declare_war_as(&a, &b, source_id, responsible, VoluntaryOrMandatoryOrReversal::Voluntary)?;
+        }
         let responsible = self.monitored_responsible_actor(from, None);
         self.declare_war_as(from, to, source_id, responsible, VoluntaryOrMandatoryOrReversal::Voluntary)
+    }
+
+    // ts: Engine.declareWar, the pairs before the named one
+    /// R1 p. 29; R2:p12:e3: a war between races includes every faction of both, unless a race is in Civil War.
+    /// The other pairs not yet at war; the caller declares them, then the named pair last.
+    pub(crate) fn race_war_pairs(&self, from: &str, to: &str) -> EngineResult<Vec<(String, String)>> {
+        let left = self.political_race(faction(&self.state, from)?);
+        let right = self.political_race(faction(&self.state, to)?);
+        let mut pairs = Vec::new();
+        if left == right {
+            return Ok(pairs);
+        }
+        for a in self.civic_members(&left) {
+            for b in self.civic_members(&right) {
+                let at_war = self.state.relations.iter().any(|relation| {
+                    relation.kind == "war" && relation.parties.contains(&a) && relation.parties.contains(&b)
+                });
+                if (a != from || b != to) && !at_war {
+                    pairs.push((a.clone(), b));
+                }
+            }
+        }
+        Ok(pairs)
     }
 
     /// `actor` and `origin` are the `semantic` argument: who answers to a monitored agreement.
@@ -492,18 +519,17 @@ impl Engine {
         let both_isa = self.state.isa.exists
             && left.iter().any(|seat| self.state.isa.members.contains(seat))
             && right.iter().any(|seat| self.state.isa.members.contains(seat));
-        let mut created = Vec::new();
+        let before: Vec<String> = self.state.relations.iter().map(|relation| relation.id.clone()).collect();
         for from in &left {
             for to in &right {
                 if self.state.relations.iter().any(|r| r.kind == "war" && r.parties.contains(from) && r.parties.contains(to)) {
                     continue;
                 }
                 self.declare_forced_war(from, to, actor, "")?;
-                if let Some(war) = self.state.relations.last() {
-                    created.push(war.id.clone());
-                }
             }
         }
+        let created: Vec<String> = self.state.relations.iter().filter(|relation| !before.contains(&relation.id))
+            .map(|relation| relation.id.clone()).collect();
         if !created.is_empty() && both_isa && self.state.isa.members.iter().any(|seat| seat == actor) {
             let faction = faction(&self.state, actor)?;
             let endpoint = self.political_race(faction);
@@ -520,6 +546,13 @@ impl Engine {
 
     // ts: Engine.declareWar with the cause "forced"
     pub(super) fn declare_forced_war(&mut self, from: &str, to: &str, actor: &str, source_id: &str) -> EngineResult<()> {
+        for (a, b) in self.race_war_pairs(from, to)? {
+            self.declare_forced_war_pair(&a, &b, actor, source_id)?;
+        }
+        self.declare_forced_war_pair(from, to, actor, source_id)
+    }
+
+    fn declare_forced_war_pair(&mut self, from: &str, to: &str, actor: &str, source_id: &str) -> EngineResult<()> {
         let free_trade = self.state.relations.iter().filter(|relation| {
             relation.kind == "free-trade" && self.reader().diplomatic_state_active(relation)
                 && [from, to].iter().all(|seat| relation.parties.iter().any(|party| party == seat))
@@ -641,6 +674,9 @@ impl Engine {
         next.state.relations.retain(|relation| !free_trade.contains(&relation.id));
         let responsible = next.monitored_responsible_actor(actor, None);
         let origin = next.effect_origin();
+        for (a, b) in next.race_war_pairs(from, to)? {
+            next.declare_war_as(&a, &b, source, responsible.clone(), origin.clone())?;
+        }
         next.declare_war_as(from, to, source, responsible, origin)?;
         let seats: Vec<_> = active_factions(&next.state).map(|seat| {
             (seat.seat_id.clone(), next.political_race(seat))

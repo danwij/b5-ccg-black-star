@@ -1330,7 +1330,7 @@ impl Engine {
                 "ruleEffectId": grant_id, "conflictId": id,
             }))?;
         }
-        if let Some(leader) = leader {
+        if let Some(leader) = leader.clone() {
             if let Some(reward) = leading_reward {
                 if leading_inspection {
                     self.conflict_mut(id)?.leading_inspection_seat = Some(leader.clone());
@@ -1340,18 +1340,19 @@ impl Engine {
                 self.log("public", &format!("{name} gains {} influence (leading side).", reward.0), None)?;
                 self.conflict_mut(id)?.reward_threshold_met = Some(false);
             }
-            if let Some(penalty) = non_leader_penalty {
-                let seats: Vec<_> = active_factions(&self.state)
-                    .filter(|seat| seat.seat_id != leader)
-                    .map(|seat| seat.seat_id.clone())
-                    .collect();
-                for seat in seats {
-                    self.lose_rating_from(&seat, penalty.0, 3.0, Some(Some(id.to_owned())))?;
-                    let name = self.name(&seat);
-                    self.log("public", &format!("{name} loses {} influence (Seeds of Anarchy).", penalty.0), None)?;
-                }
-                self.conflict_mut(id)?.reward_threshold_met = Some(false);
+        }
+        // R2:p105:e5: with no single leader, everyone loses the influence.
+        if let Some(penalty) = non_leader_penalty {
+            let seats: Vec<_> = active_factions(&self.state)
+                .filter(|seat| leader.as_deref() != Some(seat.seat_id.as_str()))
+                .map(|seat| seat.seat_id.clone())
+                .collect();
+            for seat in seats {
+                self.lose_rating_from(&seat, penalty.0, 3.0, Some(Some(id.to_owned())))?;
+                let name = self.name(&seat);
+                self.log("public", &format!("{name} loses {} influence (Seeds of Anarchy).", penalty.0), None)?;
             }
+            self.conflict_mut(id)?.reward_threshold_met = Some(false);
         }
 
         if let Some((gain, loss, winners, losers)) = extremes {
@@ -1692,9 +1693,10 @@ impl Engine {
             return Ok(true);
         }
         for commitment in &conflict.commitments {
+            // R2:p136:e7: any faction's attack contests a war conflict.
             let attacking = truthy(commitment.attacked_during_conflict)
                 || (commitment.role == CommitmentRole::Attack
-                    && commitment.seat_id != conflict.initiator_seat);
+                    && (conflict.war || commitment.seat_id != conflict.initiator_seat));
             if attacking && self.commitment_contests(commitment)? {
                 return Ok(true);
             }
@@ -2146,10 +2148,21 @@ impl Engine {
             return Ok(());
         };
         let actor = conflict.initiator_seat.clone();
-        let loser = faction(&self.state, &target)?;
-        let lost = (loser.influence_rating - 3).clamp(0, 1);
+        // R1 p. 29 Joint Effects: outside Civil War the loss falls on every faction of the target race; the winner gains 1 (R1 p. 24).
+        let race = self.political_race(faction(&self.state, &target)?);
+        let mut losers: Vec<String> = self.civic_members(&race).into_iter().filter(|seat| *seat != actor).collect();
+        if !losers.contains(&target) {
+            losers.insert(0, target.clone());
+        }
+        let mut lost = 0;
+        for loser in &losers {
+            let amount = (faction(&self.state, loser)?.influence_rating - 3).clamp(0, 1);
+            if amount > 0 {
+                self.lose_rating_from(loser, amount as f64, 3.0, Some(Some(id.to_owned())))?;
+                lost = 1;
+            }
+        }
         if lost > 0 {
-            self.lose_rating_from(&target, lost as f64, 3.0, Some(Some(id.to_owned())))?;
             self.gain_under_policies(&actor, lost as f64, Some(id), None)?;
             self.log(
                 "public",

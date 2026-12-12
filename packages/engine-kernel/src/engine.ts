@@ -8686,8 +8686,9 @@ export class Engine {
         conflict.rewardThresholdMet = false;
       }
       const nonLeaderPenalty = this.behavior(conflictCard)?.conflict?.rewardNonLeadingSidesLoseInfluence;
-      if (nonLeaderPenalty && nonLeaderPenalty > 0 && leaders.length === 1) {
-        const winnerSeat = leaders[0][0];
+      // R2:p105:e5: with no single leader, everyone loses the influence.
+      if (nonLeaderPenalty && nonLeaderPenalty > 0) {
+        const winnerSeat = leaders.length === 1 ? leaders[0][0] : undefined;
         for (const entry of activeFactions(this.state)) {
           if (entry.seatId === winnerSeat) continue;
           this.loseRating(entry, nonLeaderPenalty, 3, conflict.id);
@@ -13899,6 +13900,8 @@ export class Engine {
     if(this.behavior(card)?.finalEventCopyKind==="coincidence")return this.coincidenceChoices(actor,card).length>0;
     if(this.behavior(card)?.event?.loyaltyContest && !this.loyaltyCandidates(actor).length) return false;
     if(this.behavior(card)?.event?.ops.some(op=>op.op==="purgeFactionMark"&&!op.upTo&&(op.who??"actor")==="actor"&&this.requiredPurgeAmount(actor,op.mark,1)>1&&!this.purgePaymentAvailable(actor,op.mark,op.amount)))return false;
+    // R1 p. 38 Requirements; R1 p. 8: losing your own influence must be payable without going below 3.
+    {const event=this.behavior(card)?.event,loss=(event?.ops??[]).filter(op=>op.op==="loseInfluence"&&(op.who==="actor"||(op.who===undefined&&event?.target==="none"))).reduce((sum,op)=>sum+(op.op==="loseInfluence"?op.amount:0),0);if(loss>0&&faction(this.state,actor).influenceRating-loss<3)return false;}
     if(this.behavior(card)?.event?.remainingTactics&&!this.remainingTacticsEventAllowed(actor,card))return false;
     if(this.behavior(card)?.event?.entryPromotionEvent&&!this.entryPromotionEventCandidates(actor,card).length)return false;
     if(card&&(!this.roundEventLegal(actor,card)||!this.roundPlayAllowed(actor,card)))return false;
@@ -17052,7 +17055,7 @@ export class Engine {
   }
   private conflictIsContested(conflict:ConflictState,opposingParticipants=this.conflictStrength(conflict).opposingParticipants):boolean{
     if(this.state.phase==="resolution"&&conflict.support>conflict.opposition&&this.conflictModifiers(conflict).some(m=>m.kind==="duel")&&!conflict.commitments.some(e=>e.role==="oppose"&&this.def(this.state.instances[e.instanceId]).primaryType==="fleet"&&(this.contribution(e,conflict)+this.participantFleetOppositionBonus(e,conflict))>0))return false;
-    return (conflict.strengthAdjustments??[]).some(entry=>entry.contests && actionActive(this.state,entry.cardActionId)) || opposingParticipants>0 || conflict.commitments.some(commitment=>(commitment.attackedDuringConflict || commitment.role==="attack" && commitment.seatId!==conflict.initiatorSeat) && this.commitmentContests(commitment));
+    return (conflict.strengthAdjustments??[]).some(entry=>entry.contests && actionActive(this.state,entry.cardActionId)) || opposingParticipants>0 || conflict.commitments.some(commitment=>(commitment.attackedDuringConflict || commitment.role==="attack" && (conflict.war || commitment.seatId!==conflict.initiatorSeat)) && this.commitmentContests(commitment)); // R2:p136:e7: any faction's attack contests a war
   }
   /** Shared by native resolution and isolated opportunity forecasts. */
   private applyWarFootingRewards(conflict:ConflictState):void{
@@ -32413,7 +32416,14 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     }).length;
   }
 
+  /** R1 p. 29; R2:p12:e3: a war between races includes every faction of both, unless a race is in Civil War. The named pair comes last. */
   private declareWar(fromSeat: string, toSeat: string, cause: "self" | "forced",semantic?:{actor:string;origin:"voluntary"|"mandatory"}): void {
+    const left=this.politicalRace(faction(this.state,fromSeat)),right=this.politicalRace(faction(this.state,toSeat));
+    if(left!==right)for(const a of this.civicMembers(left))for(const b of this.civicMembers(right))
+      if((a.seatId!==fromSeat || b.seatId!==toSeat) && !this.state.relations.some(r=>r.kind==="war" && r.parties.includes(a.seatId) && r.parties.includes(b.seatId)))this.declareWarPair(a.seatId,b.seatId,cause,semantic);
+    this.declareWarPair(fromSeat,toSeat,cause,semantic);
+  }
+  private declareWarPair(fromSeat: string, toSeat: string, cause: "self" | "forced",semantic?:{actor:string;origin:"voluntary"|"mandatory"}): void {
     const previousWar=this.monitoredWarAttribution;
     const attribution={...(semantic??{actor:this.monitoredResponsibleActor(fromSeat),origin:cause==="self"?"voluntary" as const:"mandatory" as const}),declaringSeat:fromSeat};
     this.state.relations = this.state.relations.filter((relation) => !(relation.kind === "free-trade" && diplomaticStateActive(this.state,relation) && relation.parties.includes(fromSeat) && relation.parties.includes(toSeat)));
@@ -32866,11 +32876,17 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
   /** Uncontested war against a race (no location): loser loses 1 influence, winner gains 1 (POL03). */
   private applyWarFactionReward(conflict: ConflictState): void {
     if (!conflict.targetFactionSeat || !conflict.won) return;
-    const loser = faction(this.state, conflict.targetFactionSeat);
+    const target = faction(this.state, conflict.targetFactionSeat);
     const winner = faction(this.state, conflict.initiatorSeat);
-    const lost = Math.min(1, Math.max(0, loser.influenceRating - 3));
+    // R1 p. 29 Joint Effects: outside Civil War the loss falls on every faction of the target race; the winner gains 1 (R1 p. 24).
+    const losers = this.civicMembers(this.politicalRace(target)).filter(seat => seat.seatId !== winner.seatId);
+    if (!losers.includes(target)) losers.unshift(target);
+    let lost = 0;
+    for (const loser of losers) {
+      const amount = Math.min(1, Math.max(0, loser.influenceRating - 3));
+      if (amount > 0) { this.loseRating(loser,amount,3,conflict.id); lost = 1; }
+    }
     if (lost > 0) {
-      this.loseRating(loser,lost,3,conflict.id);
       this.gainUnderPolicies( winner, lost, { conflictId: conflict.id });
       this.log("public", `${this.name(winner.seatId)} gains ${lost} influence from the uncontested war.`);
     }
