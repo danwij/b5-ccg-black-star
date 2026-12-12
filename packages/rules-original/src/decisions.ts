@@ -280,6 +280,48 @@ export const DECISIONS: readonly RuleDecision[] = [
     blockedCoverage: ["engine-edition", "proposed-errata"],
     reviewedBy: "project-specification-16.3",
   }),
+  decision({
+    decisionId: "D09",
+    status: "resolved",
+    question: "When a revealed conflict has no legal target at its initiation and is discarded, are the costs paid at its declaration returned?",
+    sources: [
+      {
+        title: "Published rulebook, Psi Corps v1.3b",
+        publicationDate: "2000-03-10",
+        locator: "p. 12 Conflict Round step 2: the target is declared when the conflict is initiated",
+        url: null,
+        category: "rulebook",
+        sourceHash: null,
+      },
+      {
+        title: "Babylon 5 Rulings (R2)",
+        publicationDate: "1998-12-29",
+        locator: "R2:p106:e5, e7, e10: with no legal target the conflict does not initiate and is discarded; it is not unsuccessful",
+        url: null,
+        category: "rulings",
+        sourceHash: null,
+      },
+      {
+        title: "Owner ruling (bug 12 question A)",
+        publicationDate: "2026-12-12",
+        locator: "docs/bug-12-plan.md section 12",
+        url: null,
+        category: "unofficial",
+        sourceHash: null,
+      },
+    ],
+    affectedCardIds: [],
+    interpretations: [
+      { id: "stay-spent", summary: "Rejected: costs paid at declaration stay spent, as with a discarded duplicate Limited conflict." },
+      { id: "refund-paid", summary: "Return exactly what was paid at declaration: the influence actually spent comes back and the characters rotated to declare it are readied." },
+    ],
+    selectedInterpretation: "refund-paid",
+    rationale:
+      "No published source settles the costs. The owner ruled on 2026-12-12 that they are returned. The refund is the recorded amount actually paid, not the printed cost.",
+    testIds: ["B12-no-target-refund", "B12-no-target-control"],
+    blockedCoverage: [],
+    reviewedBy: "owner-ruling-2026-12-12",
+  }),
 ];
 
 export function decisionsHashInput(): unknown {

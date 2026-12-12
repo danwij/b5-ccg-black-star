@@ -531,15 +531,15 @@ Chain: spec, clarifications/decisions, R1 body and glossary, RE, R2/R3. R3 is no
   - No R2 entry. The event's owner chooses only which card.
 - **Not an owner question.**
 
-### Questions for the owner (only what the chain leaves open)
+### Owner rulings (owner ruling 2026-12-12)
 
-- **A.** A revealed conflict that has no legal target at its initiation is discarded without being initiated (R1 p. 12; R2:p106:e10 by analogy). Are costs already paid at declaration refunded?
-  - (1) No: they stay spent, as with a discarded duplicate Limited conflict. **Recommended:** no source grants a refund.
-  - (2) Yes: influence applied at declaration and source rotations are returned.
-- **B.** In a later turn, Shadow Cloud and Vorlon Planet Killer "re-initiate themselves" during the Conflict Round (R2:p106:e5, e8, e11). When do they re-initiate and pick "the location with the lowest Military"?
-  - (1) At the start of the Conflict Round, before anyone declares. **Recommended:** this is the current engine behavior, and these conflicts aren't declared.
-  - (2) In step 2, before the ordinary conflicts.
-  - (3) In step 2, after the ordinary conflicts.
+- **A. Refund (owner ruling 2026-12-12; decision D09 in `packages/rules-original/src/decisions.ts`).**
+  - When a revealed conflict is discarded at initiation for lack of a legal target, the costs paid at its declaration are returned: the influence comes back, and the characters rotated to declare it are readied.
+  - The refund is exactly what was actually paid at declaration (the recorded deltas), not the printed cost.
+  - Cases: the no-target case checks the discard, that nothing was initiated, and the refund. A control case with a legal target checks that the costs stay spent.
+- **B. Shadow Cloud and Vorlon Planet Killer (owner ruling 2026-12-12, option 1).**
+  - In later turns they re-initiate when the Conflict Round opens, before declarations. That is today's behavior.
+  - A case pins that timing.
 
 ## Updated total
 
