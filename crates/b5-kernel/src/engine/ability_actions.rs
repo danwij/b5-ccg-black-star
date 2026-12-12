@@ -235,7 +235,7 @@ impl Engine {
             let contextual = if self.context.offers_only {
                 None
             } else {
-                self.pain_action_control_previews(actor, &plan.payer, &plan.id, None)?
+                self.pain_action_control_previews(actor, &plan.payer, &plan.id, None, None)?
             };
             let payer = self.instance(&plan.payer)?;
             let effect = match plan.spec.effect {
@@ -285,7 +285,7 @@ impl Engine {
         if targets.is_empty() {
             return rejected("No legal target for that action.");
         }
-        let contextual = self.pain_action_control_previews(actor, payer_id, id, Some(targets.len()))?;
+        let contextual = self.pain_action_control_previews(actor, payer_id, id, None, Some(targets.len()))?;
         let mut options = Vec::new();
         let mut entries = Map::new();
         for target_id in &targets {
@@ -474,6 +474,7 @@ impl Engine {
         actor: &str,
         payer: &str,
         grant: &str,
+        target_id: Option<&str>,
         plan_limit: Option<usize>,
     ) -> EngineResult<Option<Vec<Value>>> {
         if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
@@ -483,7 +484,7 @@ impl Engine {
             return Ok(None);
         }
         let mode = ControlMode::PainAction { payer, grant };
-        match self.measure_control(actor, payer, &mode, None, plan_limit) {
+        match self.measure_control(actor, payer, &mode, target_id, plan_limit) {
             Err(EngineError::Rejected(_)) => Ok(None),
             other => other.map(Some),
         }

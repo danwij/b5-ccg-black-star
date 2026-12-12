@@ -183,6 +183,7 @@ pub const METHODS: &[&str] = &[
     "calculateCardBehavior",
     "calculateInitiative",
     "calculateNeutralizationThreshold",
+    "calculateParticipation",
     "calculateOutsideAttackTargets",
     "calculatePersonalProtectionPreviews",
     "calculatePromotionCost",
@@ -1698,7 +1699,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "damagedAftermathOverride" => {
             let effect = arguments.filled(1, serde_json::json!({
-                "ops": [], "needsWon": null, "needsParticipant": false,
+                "ops": [], "needsWon": null, "needsParticipant": false, "needsSupported": false,
             }))?;
             json(engine.damaged_aftermath_override(&*arguments.conflict_value(0)?, &effect)?)
         }
@@ -1839,8 +1840,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "promptLocationConflictTarget" => {
             let (actor, partial) = (arguments.text(0)?, arguments.parsed(1)?);
+            // The gate is TypeScript's whole argument; the conflict type is only there to fill the record.
             let spec: crate::model::ConflictBehavior = serde_json::from_value(serde_json::json!({
                 "targetLocation": arguments.parsed::<Value>(2)?,
+                "conflictType": args.get(1).and_then(|partial| partial.get("type")).cloned().unwrap_or(Value::Null),
             })).map_err(|error| arguments.error(2, error.to_string()))?;
             mutate(engine, |copy| copy.prompt_location_conflict_target(actor, partial, &spec))
         }
@@ -2094,6 +2097,37 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "pawnConflictTargets" if args.len() == 1 => json(engine.pawn_conflict_targets(arguments.text(0)?)?),
         "contextualControlPreviews" if args.len() == 2 => {
             match engine.contextual_control_previews(arguments.text(0)?, arguments.card(1)?, None)? {
+                Some(quotes) => json(quotes),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
+        }
+        // `contextualControlPreviews(actor, source, {mode, targetId, payerId, grantId})`: the chaos
+        // and pain-action modes. Other filter fields are not translated.
+        "contextualControlPreviews" if args.len() == 3 => {
+            let filter = arguments.values.get(2).and_then(Value::as_object)
+                .ok_or_else(|| arguments.error(2, "expected a filter record"))?;
+            if filter.keys().any(|key| !["mode", "targetId", "payerId", "grantId"].contains(&key.as_str())) {
+                return Err(arguments.error(2, "unsupported filter fields"));
+            }
+            let field = |key: &str| filter.get(key).and_then(Value::as_str);
+            let (actor, source) = (arguments.text(0)?, arguments.card(1)?);
+            let quotes = match field("mode") {
+                Some("chaos") if field("payerId").is_none() && field("grantId").is_none() => {
+                    let quote = super::drakh_exchange::DrakhQuote {
+                        chaos: true,
+                        target_id: field("targetId"),
+                        ..super::drakh_exchange::DrakhQuote::default()
+                    };
+                    engine.drakh_control_previews(actor, source, quote)?
+                }
+                Some("pain-action") => {
+                    let payer = field("payerId").ok_or_else(|| arguments.error(2, "expected a payerId"))?;
+                    let grant = field("grantId").ok_or_else(|| arguments.error(2, "expected a grantId"))?;
+                    engine.pain_action_control_previews(actor, payer, grant, field("targetId"), None)?
+                }
+                _ => return Err(arguments.error(2, "unsupported filter mode")),
+            };
+            match quotes {
                 Some(quotes) => json(quotes),
                 None => json(serde_json::json!({"$undefined": true})),
             }
@@ -2791,12 +2825,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| Ok(copy.reverse_ready_disposition(&receipt)))
         }
         "conflictStrength" => {
-            let conflict = arguments.conflict(0)?;
-            let (support, opposition) = engine.conflict_strength(conflict)?;
+            let conflict = arguments.conflict_value(0)?;
+            let (support, opposition) = engine.conflict_strength(&conflict)?;
             Ok(serde_json::json!({
                 "support": participation::number(support)?,
                 "opposition": participation::number(opposition)?,
-                "opposingParticipants": engine.conflict_opposing_participants(conflict)?,
+                "opposingParticipants": engine.conflict_opposing_participants(&conflict)?,
             })
             .into())
         }
@@ -3517,6 +3551,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let joining = &arguments.card(1)?.id;
             mutate(engine, |copy| copy.apply_conflict_trait_participate_damage(conflict, joining))
         }
+        // `calculateParticipation(card, conflict, role, rotationPayer)` with no ability override.
+        "calculateParticipation" if (4..=5).contains(&args.len()) => {
+            match args.get(4) {
+                None | Some(Value::Null) => {}
+                Some(value) if value.get("$undefined") == Some(&Value::Bool(true)) => {}
+                Some(_) => return Err(arguments.error(4, "an ability override is not translated")),
+            }
+            let role: crate::model::SupportOrOppose = arguments.parsed(2)?;
+            json(engine.calculate_participation(arguments.card(0)?, arguments.conflict(1)?, role, arguments.text(3)?, None)?)
+        }
         "cleanupConflict" => {
             let conflict = arguments.text(0)?;
             mutate(engine, |copy| copy.cleanup_conflict(conflict))
@@ -3886,6 +3930,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     Some(reason) => json(reason),
                     None => json(serde_json::json!({"$undefined": true})),
                 }
+            }
+        }
+        // `reverseBenefit(entry, grantToSeat, eventRestorationGain)` on a state operation.
+        "reverseBenefit" if (2..=3).contains(&args.len()) && args.first().is_some_and(Value::is_string) => {
+            let id = arguments.text(0)?;
+            let grant = arguments.optional_text(1)?;
+            let restoration = match args.get(2) {
+                None | Some(Value::Null) => false,
+                Some(Value::Bool(flag)) => *flag,
+                Some(_) => return Err(arguments.error(2, "expected a flag")),
+            };
+            match grant {
+                None => mutate(engine, |copy| copy.reverse_benefit(id, restoration)),
+                Some(seat) if !restoration => mutate(engine, |copy| copy.steal_benefit(id, seat)),
+                Some(_) => Err(arguments.error(2, "a granted reversal with a restoration gain is not translated")),
             }
         }
         "reverseBenefit" if args.len() == 1 => {
@@ -4313,6 +4372,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 "buildInfluence" => json(engine.corporate_connections_eligible(arguments.card(0)?)?),
                 _ => Err(arguments.error(1, "expected a translated contingency trigger")),
             }
+        }
+        // `behavior({definitionId})`: a bare card record reads its printed behavior.
+        "behavior" if args.first().and_then(Value::as_object).is_some_and(|fields| {
+            fields.len() == 1 && fields.get("definitionId").is_some_and(Value::is_string)
+        }) => {
+            let id = args.first().and_then(|card| card.get("definitionId")).and_then(Value::as_str)
+                .ok_or_else(|| arguments.error(0, "expected a definition ID"))?;
+            let definition = engine.content.definition(id).ok_or_else(|| arguments.error(0, "unknown definition"))?;
+            json(engine.definition_behavior(definition)?.as_deref())
         }
         "behavior" => json(engine.behavior(arguments.card(0)?)?.as_deref()),
         "card-behaviors.getBehavior" => {

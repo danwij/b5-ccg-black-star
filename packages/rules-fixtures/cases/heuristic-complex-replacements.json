@@ -451,7 +451,13 @@
        "isaEnhancementRelay": {
         "hostId": "${target}",
         "hostGeneration": "${gen}"
-       }
+       },
+       "storedOnInstanceId": null,
+       "leaderOf": null,
+       "linkedInstanceId": null,
+       "continuous": [],
+       "printedDelta": {},
+       "entryGeneration": 1
       }
      }
     },
