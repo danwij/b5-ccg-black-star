@@ -10,7 +10,7 @@ export default defineConfig({
   resolve: { alias: [{ find: /^@b5\/([^/]+)$/, replacement: `${root}/packages/$1/src/index.ts` }] },
   test: {
     include: ["tools/cases/*.test.ts", "packages/**/*.test.ts"],
-    setupFiles: process.env.CASES_CAPTURE_OUT ? ["tools/cases/capture.setup.ts"] : [],
+    setupFiles: [...(process.env.CASES_CAPTURE_OUT ? ["tools/cases/capture.setup.ts"] : []), ...(process.env.B12_DETECT_OUT || process.env.B12_RECORD_OUT ? ["tools/cases/bug12-detect.setup.ts"] : [])],
     testTimeout: 600_000,
     pool: "forks",
     server: { deps: { external: ["node:sqlite"] } },
