@@ -18,13 +18,9 @@ import { fileURLToPath } from "node:url";
 
 const CASES = fileURLToPath(new URL("../../packages/rules-fixtures/cases/", import.meta.url));
 const ORACLE = fileURLToPath(new URL("./bug12-oracle/", import.meta.url));
-// The declaration-time target flows (bug-12 plan §1, "Declaration").
-const TARGET_FLOWS = new Set([
-  "faction-conflict-target", "fleet-conflict-target", "location-conflict-target", "character-conflict-target",
-  "agenda-conflict-target", "discard-character-conflict-target", "any-in-play-conflict-target", "faction-pair-conflict-target",
-  "multilateral-targets", "war-target", "race-conflict-target", "printed-conflict-target", "time-jump-target", "bluff-target", "arms-race-target",
-]);
 const READS = new Set(["expect", "invoke", "call", "scope", "for", "refused"]);
+const TARGET_KEYS = ["targetFactionSeat", "targetLocationId", "targetCardId", "targetRace"];
+const targetOf = c => JSON.stringify(Object.fromEntries(TARGET_KEYS.filter(k => c[k] !== undefined && c[k] !== null).map(k => [k, c[k]])));
 
 /** Offsets of a JSON text: `spanOf(text, pathKeys)` returns [start, end) of the value at that path, and element spans of arrays. */
 function parseSpans(text) {
@@ -55,7 +51,19 @@ function parseSpans(text) {
 /** Plan the moves of one recorded test. Returns { moves, firstFailure, review } or { skip: reason }. */
 function planTest(test, record) {
   const visits = record.visits;
-  const targets = visits.map((v, k) => ({ v, k })).filter(({ v }) => v.op === "choose" && v.phase === "conflict" && TARGET_FLOWS.has(v.before?.flow));
+  // A target choice is any Conflict Round choice after which a still-declared conflict carries a target it did not
+  // carry before (the detector's rule, whatever the prompt's flow). For a selection of several prompts (a target,
+  // then a host), the selection starts at the first of the chooser's contiguous non-declare choices before it.
+  const named = (v, k) => v.op === "choose" && v.phase === "conflict" && v.before?.flow !== "declare" && v.conflicts.some(c => {
+    if (c.status !== "declared") return false;
+    const was = (visits[k - 1]?.conflicts ?? []).find(p => p.id === c.id);
+    return targetOf(c) !== "{}" && (!was || targetOf(was) !== targetOf(c));
+  });
+  const targets = visits.map((v, k) => ({ v, k })).filter(({ v, k }) => named(v, k)).map(({ v, k }) => {
+    let s = k;
+    while (s > 0 && visits[s - 1].op === "choose" && visits[s - 1].phase === "conflict" && visits[s - 1].before?.flow !== "declare" && visits[s - 1].before?.chooser === v.before?.chooser && !named(visits[s - 1], s - 1)) s--;
+    return { v: visits[s], k: s };
+  });
   if (!targets.length) return null;
   if (record.error || record.failed?.length) return { skip: "the case does not pass on the current engine" };
   const moves = [], review = [];

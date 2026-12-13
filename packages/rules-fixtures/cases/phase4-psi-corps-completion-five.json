@@ -5420,11 +5420,6 @@
      "option": "declare-inspection:${group}:${gen160}"
     },
     {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "seat-narn"
-    },
-    {
      "op": "expect",
      "path": "state.instances.${group}.rotated",
      "equals": true
@@ -5447,13 +5442,18 @@
      "path": "state.conflicts[inspectionSourceId=${group}].id"
     },
     {
+     "op": "invoke",
+     "method": "revealConflicts"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
      "op": "expect",
      "path": "state.conflicts[inspectionSourceId=${group}].targetFactionSeat",
      "equals": "seat-narn"
-    },
-    {
-     "op": "invoke",
-     "method": "revealConflicts"
     },
     {
      "op": "bind",
@@ -5623,11 +5623,6 @@
      "option": "declare-inspection:${group}:${gen165}"
     },
     {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "seat-narn"
-    },
-    {
      "op": "expect",
      "path": "state.instances.${group}.rotated",
      "equals": true
@@ -5650,13 +5645,18 @@
      "path": "state.conflicts[inspectionSourceId=${group}].id"
     },
     {
+     "op": "invoke",
+     "method": "revealConflicts"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
      "op": "expect",
      "path": "state.conflicts[inspectionSourceId=${group}].targetFactionSeat",
      "equals": "seat-narn"
-    },
-    {
-     "op": "invoke",
-     "method": "revealConflicts"
     },
     {
      "op": "bind",

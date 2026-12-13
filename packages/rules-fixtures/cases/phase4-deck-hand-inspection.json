@@ -1598,6 +1598,12 @@
      "option": "declare-inspection:${subject}:${gen}"
     },
     {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "note": "Bug 12 (R1 p. 12 step 2): the rest of the round declines, so the conflicts reveal and the target is named at initiation."
+    },
+    {
      "op": "bind",
      "as": "cid",
      "path": "state.conflicts[-1].id"
@@ -2067,6 +2073,18 @@
     },
     {
      "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true,
+     "note": "D09: the source rotates to declare."
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "note": "Bug 12 (R1 p. 12 step 2): the rest of the round declines, so the conflicts reveal and the target is named at initiation."
+    },
+    {
+     "op": "expect",
      "path": "state.pending.resume.flow",
      "equals": "declare-psi-inspection"
     },
@@ -2079,6 +2097,32 @@
        1
       ]
      }
+    },
+    {
+     "op": "bind",
+     "as": "b12ip",
+     "path": "state.initiatingConflictId",
+     "note": "Bug 12 (R1 p. 12 step 2; D09; approved 2026-12-13): the refused target choice did nothing; the same seat is still asked and the conflict waits for its target."
+    },
+    {
+     "op": "expect",
+     "path": "state.initiatingConflictId",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "as": "b12dec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "bind",
+     "as": "b12chooser",
+     "path": "state.pending.chooserSeat"
+    },
+    {
+     "op": "bind",
+     "as": "b12before",
+     "path": "state"
     },
     {
      "op": "choose",
@@ -2094,7 +2138,45 @@
     {
      "op": "expect",
      "path": "state.instances.${subject}.rotated",
-     "equals": false
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "b12after",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$b12before.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$b12after.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$b12after",
+     "equals": "${b12before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.decisionId",
+     "equals": "${b12dec}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "${b12chooser}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${b12ip}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${b12ip}].targetPending",
+     "defined": true
     }
    ]
   },
@@ -3446,11 +3528,6 @@
     },
     {
      "op": "expect",
-     "path": "state.conflicts[id=${cid}].targetFactionSeat",
-     "equals": "seat-narn"
-    },
-    {
-     "op": "expect",
      "path": "state.conflicts[id=${cid}].type",
      "equals": "psi"
     },
@@ -3468,6 +3545,17 @@
      "op": "expect",
      "path": "state.instances.${subject}.rotated",
      "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "note": "Bug 12 (R1 p. 12 step 2): the rest of the round declines, so the conflicts reveal and the target is named at initiation."
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].targetFactionSeat",
+     "equals": "seat-narn"
     }
    ]
   },
@@ -3516,6 +3604,12 @@
      "op": "choose",
      "actor": "seat-human",
      "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "note": "Bug 12 (R1 p. 12 step 2): the rest of the round declines, so the conflicts reveal and the target is named at initiation."
     },
     {
      "op": "bind",
@@ -3983,11 +4077,6 @@
     },
     {
      "op": "expect",
-     "path": "state.conflicts[id=${cid}].targetFactionSeat",
-     "equals": "seat-narn"
-    },
-    {
-     "op": "expect",
      "path": "state.conflicts[id=${cid}].type",
      "equals": "psi"
     },
@@ -4005,6 +4094,17 @@
      "op": "expect",
      "path": "state.instances.${subject}.rotated",
      "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "note": "Bug 12 (R1 p. 12 step 2): the rest of the round declines, so the conflicts reveal and the target is named at initiation."
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].targetFactionSeat",
+     "equals": "seat-narn"
     }
    ]
   },
@@ -4053,6 +4153,12 @@
      "op": "choose",
      "actor": "seat-human",
      "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "note": "Bug 12 (R1 p. 12 step 2): the rest of the round declines, so the conflicts reveal and the target is named at initiation."
     },
     {
      "op": "bind",

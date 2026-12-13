@@ -536,6 +536,12 @@
           "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
         },
         {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "note": "Bug 12 (R1 p. 12 step 2): Human ends the round, the conflicts reveal, and Narn names the target at initiation."
+        },
+        {
           "op": "bind",
           "path": "state.nextSerial",
           "as": "continuitySerial"

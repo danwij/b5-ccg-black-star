@@ -1798,6 +1798,12 @@
           "option": "declare-war"
         },
         {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "note": "Bug 12 (R1 p. 12 step 2): the rest of the round declines, so the conflicts reveal and the target is named at initiation."
+        },
+        {
           "op": "expect",
           "path": "state.factions[seatId=seat-human].appliedInfluence",
           "equals": 5

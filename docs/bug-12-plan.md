@@ -856,6 +856,15 @@ New cases fail on the current engine at their first check after the declaration,
   - Sebastian and PCI are rotated at declaration (D09).
   - Old value, new value and source per test are in the notes folder's `bug-12-review-list.md`.
 - access-control's artwork test times out under load on master too. It is not part of bug 12.
+- **Case twins (88 tests in 11 case files), migrated the same way as their vitest twins:**
+  - 53 matrix and 7 legacy Underutilized Resources tests: after the declaration, the round reveals and Human names Narn.
+  - 2 Psi Corps tests: the target choice moved after the reveal (migrate script, D1/D2 checked against the M1 oracle).
+  - 1 matrix Unexpected Activity vs Saber Rattling: Human declines, then Narn names the target.
+  - 19 refused-choice twins: the same approved follow-through as the vitest twins (state unchanged apart from receipts, same decision and chooser, conflict declared with a pending target). Sebastian and PCI expect rotated=true.
+  - 6 deck-hand and policy twins: the rest of the round declines before the target checks.
+  - Check (`.b5-experiments/bug-12/twin-check`): all 88 pass on this branch. The original versions pass on M1. 82 of the migrated versions fail on M1 at or after their first changed step. The 6 decline-only twins also pass on M1, because declining the rest of the round is legal under both engines.
+  - Hand-reviewed: every Underutilized Resources change and a seeded sample (seed 12) of the rest.
+- **Conflict ids:** 80 `conflict-N` literals in `phase4-late-conflict-six.json` and `rules-bugs.json` shifted by one, because the conflict now exists before its target prompt and takes its serial earlier. These are id renames only; maps are in `.b5-experiments/bug-12/idmap/`.
 
 #### Planners (section 2, commit c9f9f44d)
 

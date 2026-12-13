@@ -8053,13 +8053,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-275:conflict-272"
+            "id": "support:matrix-fixture.services.late-single-win-275:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-275:conflict-272",
+          "option": "support:matrix-fixture.services.late-single-win-275:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -8520,13 +8520,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-275:conflict-272"
+            "id": "support:matrix-fixture.services.late-single-win-275:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-275:conflict-272",
+          "option": "support:matrix-fixture.services.late-single-win-275:conflict-271",
           "prefix": "service-action"
         },
         {

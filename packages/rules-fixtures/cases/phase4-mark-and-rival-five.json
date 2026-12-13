@@ -5075,6 +5075,32 @@
      "value": true
     },
     {
+     "op": "bind",
+     "as": "b12ip",
+     "path": "state.initiatingConflictId",
+     "note": "Bug 12 (R1 p. 12 step 2; D09; approved 2026-12-13): the refused target choice did nothing; the same seat is still asked and the conflict waits for its target."
+    },
+    {
+     "op": "expect",
+     "path": "state.initiatingConflictId",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "as": "b12dec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "bind",
+     "as": "b12chooser",
+     "path": "state.pending.chooserSeat"
+    },
+    {
+     "op": "bind",
+     "as": "b12before",
+     "path": "state"
+    },
+    {
      "op": "choose",
      "actor": "seat-human",
      "option": "war-seat:seat-narn",
@@ -5086,11 +5112,42 @@
      "equals": false
     },
     {
+     "op": "bind",
+     "as": "b12after",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$b12before.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$b12after.receipts"
+    },
+    {
      "op": "expect",
-     "path": "state.conflicts",
-     "none": {
-      "war": true
-     }
+     "path": "$b12after",
+     "equals": "${b12before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.decisionId",
+     "equals": "${b12dec}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "${b12chooser}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${b12ip}].status",
+     "equals": "declared"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${b12ip}].targetPending",
+     "defined": true
     }
    ]
   },

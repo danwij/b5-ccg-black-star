@@ -663,6 +663,22 @@
     },
     {
      "op": "set",
+     "path": "state.pending",
+     "value": null,
+     "note": "Bug 12 (R1 p. 12 step 2): the round reveals and the inspection target is named at initiation."
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "set",
      "path": "state.conflicts[id=${c}].status",
      "value": "initiated"
     },
@@ -4145,6 +4161,22 @@
     },
     {
      "op": "set",
+     "path": "state.pending",
+     "value": null,
+     "note": "Bug 12 (R1 p. 12 step 2): the round reveals and the inspection target is named at initiation."
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "set",
      "path": "state.conflicts[id=${c}].status",
      "value": "initiated"
     },
@@ -4331,6 +4363,22 @@
     },
     {
      "op": "set",
+     "path": "state.pending",
+     "value": null,
+     "note": "Bug 12 (R1 p. 12 step 2): the round reveals and the inspection target is named at initiation."
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "set",
      "path": "state.conflicts[id=${c}].status",
      "value": "initiated"
     },
@@ -4494,6 +4542,22 @@
      "op": "bind",
      "path": "state.conflicts[-1].id",
      "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null,
+     "note": "Bug 12 (R1 p. 12 step 2): the round reveals and the inspection target is named at initiation."
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
     },
     {
      "op": "set",
@@ -4794,6 +4858,22 @@
      "op": "bind",
      "path": "state.conflicts[-1].id",
      "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null,
+     "note": "Bug 12 (R1 p. 12 step 2): the round reveals and the inspection target is named at initiation."
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
     },
     {
      "op": "set",
@@ -7023,6 +7103,22 @@
     },
     {
      "op": "set",
+     "path": "state.pending",
+     "value": null,
+     "note": "Bug 12 (R1 p. 12 step 2): the round reveals and the inspection target is named at initiation."
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "set",
      "path": "state.conflicts[id=${c}].status",
      "value": "initiated"
     },
@@ -8369,6 +8465,22 @@
      "op": "bind",
      "path": "state.conflicts[-1].id",
      "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null,
+     "note": "Bug 12 (R1 p. 12 step 2): the round reveals and the inspection target is named at initiation."
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
     },
     {
      "op": "set",

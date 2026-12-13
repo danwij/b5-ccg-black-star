@@ -1086,7 +1086,7 @@
         {
           "op": "choose",
           "actor": "seat-human",
-          "option": "conflict-270"
+          "option": "conflict-269"
         },
         {
           "op": "expect",
@@ -1424,7 +1424,7 @@
         {
           "op": "choose",
           "actor": "seat-human",
-          "option": "conflict-270"
+          "option": "conflict-269"
         },
         {
           "op": "expect",
@@ -1790,7 +1790,7 @@
         {
           "op": "choose",
           "actor": "seat-human",
-          "option": "conflict-271"
+          "option": "conflict-270"
         },
         {
           "op": "expect",
@@ -2159,7 +2159,7 @@
         {
           "op": "choose",
           "actor": "seat-human",
-          "option": "conflict-271"
+          "option": "conflict-270"
         },
         {
           "op": "expect",
@@ -3304,13 +3304,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-274:conflict-271"
+            "id": "support:matrix-fixture.services.late-single-win-274:conflict-270"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-274:conflict-271",
+          "option": "support:matrix-fixture.services.late-single-win-274:conflict-270",
           "prefix": "service-action"
         },
         {
@@ -3800,13 +3800,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-274:conflict-271"
+            "id": "support:matrix-fixture.services.late-single-win-274:conflict-270"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-274:conflict-271",
+          "option": "support:matrix-fixture.services.late-single-win-274:conflict-270",
           "prefix": "service-action"
         },
         {
@@ -4203,13 +4203,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-military-support-274:conflict-270"
+            "id": "support:matrix-fixture.services.late-military-support-274:conflict-269"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-military-support-274:conflict-270",
+          "option": "support:matrix-fixture.services.late-military-support-274:conflict-269",
           "prefix": "service-action"
         },
         {
@@ -4573,13 +4573,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-military-support-274:conflict-270"
+            "id": "support:matrix-fixture.services.late-military-support-274:conflict-269"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-military-support-274:conflict-270",
+          "option": "support:matrix-fixture.services.late-military-support-274:conflict-269",
           "prefix": "service-action"
         },
         {
@@ -5041,13 +5041,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -5536,13 +5536,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -6975,13 +6975,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -7085,13 +7085,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "oppose:matrix-fixture.services.late-real-opposition-286:conflict-272"
+            "id": "oppose:matrix-fixture.services.late-real-opposition-286:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-narn",
-          "option": "oppose:matrix-fixture.services.late-real-opposition-286:conflict-272",
+          "option": "oppose:matrix-fixture.services.late-real-opposition-286:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -7525,13 +7525,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -7635,13 +7635,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "oppose:matrix-fixture.services.late-real-opposition-286:conflict-272"
+            "id": "oppose:matrix-fixture.services.late-real-opposition-286:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-narn",
-          "option": "oppose:matrix-fixture.services.late-real-opposition-286:conflict-272",
+          "option": "oppose:matrix-fixture.services.late-real-opposition-286:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -7983,13 +7983,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-military-support-274:conflict-270"
+            "id": "support:matrix-fixture.services.late-military-support-274:conflict-269"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-military-support-274:conflict-270",
+          "option": "support:matrix-fixture.services.late-military-support-274:conflict-269",
           "prefix": "service-action"
         },
         {
@@ -8408,13 +8408,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-military-support-274:conflict-270"
+            "id": "support:matrix-fixture.services.late-military-support-274:conflict-269"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-military-support-274:conflict-270",
+          "option": "support:matrix-fixture.services.late-military-support-274:conflict-269",
           "prefix": "service-action"
         },
         {
@@ -8931,13 +8931,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -9481,13 +9481,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -11087,13 +11087,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-military-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-military-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-military-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-military-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -11566,13 +11566,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-military-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-military-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-military-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-military-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -12149,13 +12149,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-278:conflict-274"
+            "id": "support:matrix-fixture.services.late-intrigue-support-278:conflict-273"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-278:conflict-274",
+          "option": "support:matrix-fixture.services.late-intrigue-support-278:conflict-273",
           "prefix": "service-action"
         },
         {
@@ -12753,13 +12753,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-278:conflict-274"
+            "id": "support:matrix-fixture.services.late-intrigue-support-278:conflict-273"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-278:conflict-274",
+          "option": "support:matrix-fixture.services.late-intrigue-support-278:conflict-273",
           "prefix": "service-action"
         },
         {
@@ -14457,13 +14457,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -14937,13 +14937,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -15420,13 +15420,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -15927,13 +15927,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272"
+            "id": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-272",
+          "option": "support:matrix-fixture.services.late-intrigue-support-276:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -16367,13 +16367,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-274:conflict-271"
+            "id": "support:matrix-fixture.services.late-single-win-274:conflict-270"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-274:conflict-271",
+          "option": "support:matrix-fixture.services.late-single-win-274:conflict-270",
           "prefix": "service-action"
         },
         {
@@ -16799,13 +16799,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-274:conflict-271"
+            "id": "support:matrix-fixture.services.late-single-win-274:conflict-270"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-274:conflict-271",
+          "option": "support:matrix-fixture.services.late-single-win-274:conflict-270",
           "prefix": "service-action"
         },
         {
@@ -17740,13 +17740,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-274:conflict-271"
+            "id": "support:matrix-fixture.services.late-single-win-274:conflict-270"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-274:conflict-271",
+          "option": "support:matrix-fixture.services.late-single-win-274:conflict-270",
           "prefix": "service-action"
         },
         {
@@ -18178,13 +18178,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-274:conflict-271"
+            "id": "support:matrix-fixture.services.late-single-win-274:conflict-270"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-274:conflict-271",
+          "option": "support:matrix-fixture.services.late-single-win-274:conflict-270",
           "prefix": "service-action"
         },
         {
@@ -19159,13 +19159,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-275:conflict-272"
+            "id": "support:matrix-fixture.services.late-single-win-275:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-275:conflict-272",
+          "option": "support:matrix-fixture.services.late-single-win-275:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -19966,13 +19966,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-275:conflict-272"
+            "id": "support:matrix-fixture.services.late-single-win-275:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-275:conflict-272",
+          "option": "support:matrix-fixture.services.late-single-win-275:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -20041,13 +20041,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-victor-support-281:conflict-272"
+            "id": "support:matrix-fixture.services.late-victor-support-281:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-narn",
-          "option": "support:matrix-fixture.services.late-victor-support-281:conflict-272",
+          "option": "support:matrix-fixture.services.late-victor-support-281:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -23140,7 +23140,7 @@
         {
           "op": "choose",
           "actor": "seat-human",
-          "option": "conflict-270"
+          "option": "conflict-269"
         },
         {
           "op": "expect",
@@ -23398,13 +23398,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.source-generation-conflict-288-297:conflict-288"
+            "id": "support:matrix-fixture.services.source-generation-conflict-288-297:conflict-287"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.source-generation-conflict-288-297:conflict-288",
+          "option": "support:matrix-fixture.services.source-generation-conflict-288-297:conflict-287",
           "prefix": "service-action"
         },
         {
@@ -23525,7 +23525,7 @@
         {
           "op": "choose",
           "actor": "seat-human",
-          "option": "conflict-288"
+          "option": "conflict-287"
         },
         {
           "op": "expect",
@@ -24418,13 +24418,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-275:conflict-272"
+            "id": "support:matrix-fixture.services.late-single-win-275:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-275:conflict-272",
+          "option": "support:matrix-fixture.services.late-single-win-275:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -25255,13 +25255,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-single-win-275:conflict-272"
+            "id": "support:matrix-fixture.services.late-single-win-275:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.late-single-win-275:conflict-272",
+          "option": "support:matrix-fixture.services.late-single-win-275:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -25330,13 +25330,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.late-victor-support-281:conflict-272"
+            "id": "support:matrix-fixture.services.late-victor-support-281:conflict-271"
           }
         },
         {
           "op": "action",
           "actor": "seat-narn",
-          "option": "support:matrix-fixture.services.late-victor-support-281:conflict-272",
+          "option": "support:matrix-fixture.services.late-victor-support-281:conflict-271",
           "prefix": "service-action"
         },
         {
@@ -28531,7 +28531,7 @@
         {
           "op": "choose",
           "actor": "seat-human",
-          "option": "conflict-270"
+          "option": "conflict-269"
         },
         {
           "op": "expect",
@@ -28792,13 +28792,13 @@
           "op": "expect",
           "path": "$opts",
           "some": {
-            "id": "support:matrix-fixture.services.source-generation-conflict-288-297:conflict-288"
+            "id": "support:matrix-fixture.services.source-generation-conflict-288-297:conflict-287"
           }
         },
         {
           "op": "action",
           "actor": "seat-human",
-          "option": "support:matrix-fixture.services.source-generation-conflict-288-297:conflict-288",
+          "option": "support:matrix-fixture.services.source-generation-conflict-288-297:conflict-287",
           "prefix": "service-action"
         },
         {
@@ -28925,7 +28925,7 @@
         {
           "op": "choose",
           "actor": "seat-human",
-          "option": "conflict-288"
+          "option": "conflict-287"
         },
         {
           "op": "expect",
