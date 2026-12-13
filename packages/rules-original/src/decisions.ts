@@ -398,6 +398,31 @@ export const DECISIONS: readonly RuleDecision[] = [
     blockedCoverage: [],
     reviewedBy: "owner-ruling-2026-12-12",
   }),
+  decision({
+    decisionId: "D13",
+    status: "resolved",
+    question: "Can an effect that targets a card choose a conflict card on the table, including the conflict itself?",
+    sources: [
+      {
+        title: "Owner ruling",
+        publicationDate: "2026-12-13",
+        locator: "docs/typescript-rules-bugs.md Forced Impairment targets; R2:p44:e1",
+        url: null,
+        category: "rulings",
+        sourceHash: null,
+      },
+    ],
+    affectedCardIds: ["owner:543"],
+    interpretations: [
+      { id: "any-card-on-table", summary: "Rejected: every card on the table, declared or revealed conflict cards included, is a legal target." },
+      { id: "permanents-only", summary: "Only permanents can be targeted; a conflict card is not one until it converts, for example into an enhancement after it passes." },
+    ],
+    selectedInterpretation: "permanents-only",
+    rationale: "Owner ruling 2026-12-13: \"'Target a card' means a permanent on the table. Some conflict cards can become enhancements if passed but until then they are not permanents.\" R2:p44:e1 (2001-02-27) agrees that impairing a conflict card has no effect.",
+    testIds: ["rules-rulings-2026-12-13 Ruling E"],
+    blockedCoverage: [],
+    reviewedBy: "owner-ruling-2026-12-13",
+  }),
 ];
 
 export function decisionsHashInput(): unknown {

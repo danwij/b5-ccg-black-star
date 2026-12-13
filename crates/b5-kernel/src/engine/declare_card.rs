@@ -2120,6 +2120,7 @@ impl Engine {
                     card.zone,
                     ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda
                 )
+                && !self.non_permanent_conflict_card(card)?
                 && self.conflict_asset_legal(actor, card, behavior_id, Some(spec))?
             {
                 targets.push(card.id.clone());

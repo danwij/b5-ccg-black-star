@@ -1,0 +1,451 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "docs/typescript-rules-bugs.md",
+  "tests": [
+    {
+      "name": "Ruling E / D13; owner 2026-12-13: 'target a card' means a permanent on the table > Forced Impairment cannot name its own revealed card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "forced"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${forced}"
+          ],
+          "actor": "seat-human"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${other}"
+          ],
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "any-in-play-conflict-target"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${narnAmb}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${forced}]",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Ruling E / D13; owner 2026-12-13: 'target a card' means a permanent on the table > Forced Impairment cannot name another revealed conflict card; the Narn ambassador stays a legal target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "forced"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${forced}"
+          ],
+          "actor": "seat-human"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${other}"
+          ],
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "any-in-play-conflict-target"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${narnAmb}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${other}]",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Ruling E / D13; owner 2026-12-13: 'target a card' means a permanent on the table > a Forced Impairment that passed and became an enhancement is a permanent, so it can be targeted",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "forced"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "support",
+          "as": "passed"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${passed}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${passed}.convertedCardType",
+          "value": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${passed}.convertedSubtypes",
+          "value": [
+            "Character"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${passed}.attachedTo",
+          "value": "${narnAmb}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${forced}"
+          ],
+          "actor": "seat-human"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${other}"
+          ],
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "any-in-play-conflict-target"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${narnAmb}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${passed}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Ruling E / D13; owner 2026-12-13: 'target a card' means a permanent on the table > a stale conflict-card target gets no enhancement and is not blanked (R2:p44:e1)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:543",
+          "zone": "support",
+          "as": "forced"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${forced}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.faceDown",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "otherGen",
+          "path": "state.instances.${other}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "d13-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${forced}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.forced-impairment",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${other}",
+              "targetCardGeneration": "${otherGen}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${forced}"
+            },
+            [
+              {
+                "op": "attachSelfAsEnhancementOnConflictTarget"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.convertedCardType",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${other}].textBlanked",
+          "absent": true
+        }
+      ]
+    }
+  ]
+}

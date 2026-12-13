@@ -1661,7 +1661,8 @@ impl Engine {
                             continue;
                         }
                         let legal = if rule.target_any_in_play == Some(true) {
-                            self.conflict_asset_legal(&conflict.initiator_seat, card, &conflict.behavior_id, Some(rule))?
+                            !self.non_permanent_conflict_card(card)?
+                                && self.conflict_asset_legal(&conflict.initiator_seat, card, &conflict.behavior_id, Some(rule))?
                         } else {
                             self.reviewed_conflict_target_legal(&conflict.initiator_seat, rule, &card.id)?
                         };

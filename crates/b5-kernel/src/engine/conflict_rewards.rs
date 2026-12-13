@@ -5375,6 +5375,10 @@ impl Engine {
                     .filter(|conflict| conflict.target_card_id.is_some())
                     .ok_or_else(|| EngineError::Rejected("That conflict has no card target.".to_owned()))?;
                 let Some(host) = self.live_conflict_card_target(conflict) else { return Ok(()); };
+                // D13 and R2:p44:e1: a conflict card is not a permanent, so it cannot become this card's host.
+                if self.non_permanent_conflict_card(host)? {
+                    return Ok(());
+                }
                 if !self.host_text_blanked(host)? && self.behavior(host)?.is_some_and(|behavior| {
                     behavior.fleet.as_deref().is_some_and(|fleet| fleet.cannot_be_enhanced == Some(true))
                         || behavior.character.as_deref().is_some_and(|card| card.cannot_be_enhanced == Some(true))

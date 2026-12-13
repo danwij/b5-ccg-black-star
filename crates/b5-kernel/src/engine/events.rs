@@ -278,6 +278,15 @@ impl Engine {
             && !self.host_text_blanked(card)?)
     }
 
+    // ts: Engine.nonPermanentConflictCard
+    /// D13 (owner 2026-12-13): "target a card" means a permanent; a conflict card on the table is not one until it converts.
+    /// Lists that target conflicts by type are unaffected.
+    pub(crate) fn non_permanent_conflict_card(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(card)
+            && card.converted_card_type.is_none()
+            && self.def(card)?.primary_type == CardType::Conflict)
+    }
+
     // ts: Engine.effectUntargetable
     pub(crate) fn effect_untargetable(&self, card: &CardInstance) -> EngineResult<bool> {
         if unstuck_placeholder(Some(card)) {
