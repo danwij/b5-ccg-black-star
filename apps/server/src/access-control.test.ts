@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import { resolve, join, relative } from "node:path";
 import WebSocket from "ws";
 import { AuthStore, type Account } from "./auth";
+import { messageBudget } from "./access-control";
+import { clientAddress } from "./auth-api";
 const root = process.cwd(), sockets: WebSocket[] = [];
 let directory: string, store: AuthStore, child: ChildProcess, base: string;
 let admin: Account, player: Account, outsider: Account;
@@ -49,6 +51,7 @@ beforeAll(async () => {
   outsider = await store.signup("outsider", "long-password-123", store.invite());
   const client = join(directory, "client"), sibling = join(directory, "client-private"); mkdirSync(join(client, "assets"), { recursive: true }); mkdirSync(sibling);
   writeFileSync(join(client, "index.html"), "<title>Public login shell</title>"); writeFileSync(join(client, "assets", "app.js"), "/* public application module */"); writeFileSync(join(sibling, "secret.js"), "PRIVATE-SIBLING-FILE");
+  mkdirSync(join(client, "audio")); writeFileSync(join(client, "audio", "theme.ogg"), "SIGNED-IN-ONLY");
   child = spawn(process.execPath, ["--import", "tsx", "apps/server/src/index.ts"], { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: {
     ...process.env, B5_KERNEL_BACKEND: process.env.B5_RUST_ENGINE_SERVICE ? "rust-process" : "typescript", PORT: "0", AUTH_DB_PATH: join(directory, "accounts.sqlite"), MATCH_DB_PATH: join(directory, "matches.sqlite"), REPLAY_DB_PATH: join(directory, "replays.sqlite"), CLIENT_DIST: client,
   } });
@@ -164,4 +167,41 @@ it("checks logout, disabled accounts and current roles on existing sockets", asy
   store.update(outsider.id, "user", false);
   expect((await demoted.send({ type: "spectate", matchId: "x" })).code).toBe("forbidden");
   const result = await request("/auth/codes", { cookie: demoted.login, body: {} }); expect(result.status).toBe(403); await result.arrayBuffer();
+});
+it("keeps signed-in client files behind login when the path hides a separator, and marks every response", async () => {
+  for (const path of ["/assets/..%2faudio/theme.ogg", "/assets/..%5caudio/theme.ogg", "/audio/theme.ogg"]) {
+    const result = await request(path); expect(result.status, path).not.toBe(200); expect(await result.text(), path).not.toContain("SIGNED-IN-ONLY");
+  }
+  const allowed = await request("/audio/theme.ogg", { cookie: cookie(player) });
+  expect(await allowed.text()).toBe("SIGNED-IN-ONLY");
+  expect(allowed.headers.get("x-content-type-options")).toBe("nosniff"); expect(allowed.headers.get("x-frame-options")).toBe("DENY");
+});
+it("serves the errata PDF to signed-in players", async () => {
+  const result = await request("/sources/published-card-errata.pdf", { cookie: cookie(player) });
+  expect(result.status).toBe(200); expect(result.headers.get("content-type")).toBe("application/pdf");
+  expect(Buffer.from(await result.arrayBuffer()).equals(readFileSync(join(root, "rule_books", "2. Enginechanges.pdf")))).toBe(true);
+});
+it("budgets messages and table actions per account and window", () => {
+  let time = 0; const allow = messageBudget(() => time);
+  for (let i = 0; i < 30; i++) expect(allow("a", "joinLobby"), String(i)).toBe(true);
+  expect(allow("a", "createPractice")).toBe(false);
+  expect(allow("a", "submitCommand")).toBe(true); expect(allow("b", "joinLobby")).toBe(true);
+  time = 600_000; expect(allow("a", "joinLobby")).toBe(true);
+  for (let i = 0; i < 1199; i++) allow("c", "sendChat");
+  expect(allow("c", "sendChat")).toBe(true); expect(allow("c", "sendChat")).toBe(false);
+  time += 60_000; expect(allow("c", "sendChat")).toBe(true);
+});
+it("reads the proxy's client address only when the proxy is trusted", () => {
+  const forwarded = { headers: { "x-forwarded-for": "9.9.9.9, 203.0.113.7" }, socket: { remoteAddress: "10.0.0.2" } } as any;
+  const before = process.env.B5_TRUST_PROXY;
+  try {
+    delete process.env.B5_TRUST_PROXY; expect(clientAddress(forwarded)).toBe("10.0.0.2");
+    process.env.B5_TRUST_PROXY = "1"; expect(clientAddress(forwarded)).toBe("203.0.113.7");
+    expect(clientAddress({ headers: {}, socket: { remoteAddress: "10.0.0.2" } } as any)).toBe("10.0.0.2");
+  } finally { if (before === undefined) delete process.env.B5_TRUST_PROXY; else process.env.B5_TRUST_PROXY = before; }
+});
+it("stops an account that keeps guessing private table codes", async () => {
+  const guesser = await peer(player), codes: string[] = [];
+  for (let i = 0; i < 31; i++) codes.push((await guesser.send({ type: "joinLobby", race: "Human", privateCode: `ZZZZ${String(i).padStart(2, "0")}` })).code);
+  expect(codes[0]).toBe("lobby"); expect(codes.at(-1)).toBe("rate");
 });

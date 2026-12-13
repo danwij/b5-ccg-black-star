@@ -5,6 +5,12 @@ export function sameOrigin(request: IncomingMessage): boolean {
   if (!request.headers.origin) return true;
   try { return new URL(request.headers.origin).host === request.headers.host; } catch { return false; }
 }
+/** Behind a reverse proxy every socket has the proxy's address. With B5_TRUST_PROXY=1 the address
+ * is the last X-Forwarded-For entry, the one that proxy added; without it the header is ignored. */
+export function clientAddress(request: IncomingMessage): string {
+  const forwarded = process.env.B5_TRUST_PROXY === "1" ? String(request.headers["x-forwarded-for"] ?? "").split(",").pop()!.trim() : "";
+  return forwarded || request.socket.remoteAddress || "unknown";
+}
 export function json(response: ServerResponse, status: number, value: unknown) {
   response.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" }); response.end(JSON.stringify(value));
 }
@@ -28,14 +34,14 @@ export class AuthApi {
       if ((path === "/auth/login" || path === "/auth/signup") && request.method === "POST") {
         const now = Date.now();
         for (const [key, value] of this.attempts) if (value.until <= now) this.attempts.delete(key);
-        const ip = request.socket.remoteAddress ?? "unknown";
+        const ip = clientAddress(request);
         const attempt = this.attempts.get(ip) ?? { count: 0, until: now + 15 * 60000 };
         if (++attempt.count > 20 || this.attempts.size > 10000) { json(response, 429, { error: "Too many attempts. Try again in 15 minutes." }); return; }
         this.attempts.set(ip, attempt);
         const data = await body(request);
         if (typeof data.username !== "string" || typeof data.password !== "string" || data.password.length > 128) throw new Error("Enter a username and password.");
         if (this.passwordRequests >= 4) { json(response, 429, { error: "Login is busy. Please try again shortly." }); return; }
-        const accountAttempt = path.endsWith("login") ? this.store.reserveLoginAttempt(data.username) : null;
+        const accountAttempt = path.endsWith("login") ? this.store.reserveLoginAttempt(data.username, now, ip) : null;
         if (accountAttempt?.retryAfter) {
           response.setHeader("Retry-After", String(accountAttempt.retryAfter));
           json(response, 429, { error: `Too many login attempts for this username. Try again in ${accountAttempt.retryAfter} seconds.`, retryAfter: accountAttempt.retryAfter }); return;
@@ -44,7 +50,7 @@ export class AuthApi {
         let account;
         try { account = path.endsWith("signup") ? await this.store.signup(data.username, data.password, String(data.code ?? "")) : await this.store.login(data.username, data.password); }
         finally { this.passwordRequests--; }
-        if (accountAttempt?.id !== undefined) this.store.clearLoginAttempts(data.username, accountAttempt.id);
+        if (accountAttempt?.id !== undefined) this.store.clearLoginAttempts(data.username, accountAttempt.id, ip);
         this.store.logout(token); setCookie(this.store.session(account), 7 * 86400);
         json(response, 200, { user: this.store.signedInUser(account) }); return;
       }

@@ -1,4 +1,4 @@
-import { httpPermission, validClientMessage } from "./access-control";
+import { httpPermission, messageBudget, validClientMessage } from "./access-control";
 import { AuthStore, canSend } from "./auth";
 import { AuthApi, cookieToken, sameOrigin, json } from "./auth-api";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -76,6 +76,14 @@ const STATIC_TYPES: Record<string, string> = {
 const IMAGE_CACHE_CONTROL = "public, max-age=31536000, immutable";
 const CLIENT_CACHE_CONTROL = "public, max-age=300";
 
+/** A file that vanished or cannot be read ends its own response, never the process. */
+function sendFile(file: string, response: ServerResponse): void {
+  createReadStream(file).on("error", () => {
+    if (!response.headersSent) response.writeHead(404);
+    response.end();
+  }).pipe(response);
+}
+
 function isImageContentType(type: string): boolean {
   return type.startsWith("image/");
 }
@@ -88,6 +96,8 @@ function clientFile(url: string): { file: string; type: string } | null {
   } catch {
     return null;
   }
+  // An encoded separator ("/assets/..%2f") must not turn a public path into another folder.
+  if (pathname.split(/[\\/]/).includes("..")) return null;
   const relativeName = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const file = normalize(join(clientDist, relativeName));
   const withinDist = relative(clientDist, file);
@@ -149,12 +159,18 @@ const measureToken = process.env.B5_MEASURE_GAMES;
 async function measureGame(request: IncomingMessage, response: ServerResponse): Promise<void> {
   if (request.headers["x-b5-measure"] !== measureToken) { json(response, 403, { error: "Measurement token required." }); return; }
   const chunks: Buffer[] = [];
-  for await (const chunk of request) chunks.push(chunk as Buffer);
+  let size = 0;
+  for await (const chunk of request) {
+    if ((size += (chunk as Buffer).length) > 64 * 1024 * 1024) { json(response, 413, { error: "Saved match is too large." }); request.destroy(); return; }
+    chunks.push(chunk as Buffer);
+  }
   try { json(response, 200, await gateway.measureGame(JSON.parse(Buffer.concat(chunks).toString("utf8")), Number(request.headers["x-b5-measure-decisions"] ?? 1024))); }
   catch (error) { json(response, 500, { error: error instanceof Error ? error.message : String(error) }); }
 }
 
 const server = createServer((request, response) => {
+  response.setHeader("x-content-type-options", "nosniff");
+  response.setHeader("x-frame-options", "DENY");
   const path = new URL(request.url ?? "/", "http://localhost").pathname;
   if (measureToken && request.method === "POST" && path === "/measure/game") { void measureGame(request, response); return; }
   // A clean exit, so `node --cpu-prof` writes its profile.
@@ -210,8 +226,10 @@ const server = createServer((request, response) => {
     return;
   }
   if (request.url === "/sources/published-card-errata.pdf") {
+    const file = join(root, "rule_books", "2. Enginechanges.pdf");
+    if (!existsSync(file)) { response.writeHead(404); response.end(); return; }
     response.writeHead(200, { "content-type": "application/pdf" });
-    createReadStream(join(root, "rule_books", "2. Enginechanges.pdf")).pipe(response);
+    sendFile(file, response);
     return;
   }
   if (request.url === "/health") {
@@ -238,7 +256,7 @@ const server = createServer((request, response) => {
   const asset = request.url ? assetFile(request.url) : null;
   if (asset) {
     response.writeHead(200, { "content-type": asset.type, "cache-control": IMAGE_CACHE_CONTROL });
-    createReadStream(asset.file).pipe(response);
+    sendFile(asset.file, response);
     return;
   }
   if (request.method === "POST" && request.url === "/session") {
@@ -257,13 +275,14 @@ const server = createServer((request, response) => {
       vary: "Accept-Encoding",
       ...(variant ? { "content-encoding": variant.encoding, "content-length": variant.size } : {}),
     });
-    createReadStream(variant?.file ?? page.file).pipe(response);
+    sendFile(variant?.file ?? page.file, response);
     return;
   }
   response.writeHead(404);
   response.end();
 });
 
+const allowMessage = messageBudget();
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 65536,
   verifyClient: ({ req }: { req: import("node:http").IncomingMessage }) => sameOrigin(req) && Boolean(accounts.authenticate(cookieToken(req))) });
 wss.on("connection", (socket, request) => {
@@ -290,6 +309,7 @@ wss.on("connection", (socket, request) => {
       if (!account) { connection.close(1008, "Please log in."); return; }
       const message: unknown = JSON.parse(String(raw));
       if (!validClientMessage(message)) { connection.send({ type: "error", code: "protocol", message: "Invalid table request." }); return; }
+      if (account.role !== "admin" && !allowMessage(account.id, message.type)) { connection.send({ type: "error", code: "rate", message: "Too many requests. Wait a moment and try again." }); return; }
       const tableRestricted = account.role !== "admin" && !gateway.standardAccountCanAccess(account.gameToken) &&
         !["createTutorial", "createPractice", "createLobby", "joinLobby"].includes(message.type);
       if (tableRestricted && message.type !== "authenticate" || !canSend(account, message)) { connection.send({ type: "error", code: "forbidden", message: "Admin access required." }); return; }
@@ -318,7 +338,10 @@ wss.on("connection", (socket, request) => {
         for (const target of sockets.get(projection.token) ?? []) sendAuthorized(target, projection.message);
       }
     } catch (error) {
-      connection.send({ type: "error", code: "server", message: error instanceof Error ? error.message : "Server error." });
+      // Messages written for players are plain Errors. Anything else (database, system, programming) stays in the log.
+      const forPlayer = error instanceof Error && error.constructor === Error && !("code" in error);
+      if (!forPlayer) console.error("Table request failed:", error);
+      connection.send({ type: "error", code: "server", message: forPlayer ? error.message : "Server error." });
     }
     });
   });

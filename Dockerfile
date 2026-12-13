@@ -49,6 +49,9 @@ ENV AUTH_DB_PATH=/data/accounts.sqlite
 ENV CLIENT_DIST=/app/apps/client/dist
 # Matches run in this Rust engine-service child (the default backend, rust-process).
 ENV B5_RUST_ENGINE_SERVICE=/app/bin/engine-service
+# The image runs behind a reverse proxy (Coolify): login limits count the address the proxy
+# reports in X-Forwarded-For. Set to 0 if the port is published directly, where that header can be forged.
+ENV B5_TRUST_PROXY=1
 
 # Coolify (and similar) HTTP probes expect curl/wget; slim Node images omit both.
 RUN apt-get update \
@@ -69,6 +72,8 @@ COPY --chown=node:node --from=build /app/dist/server ./dist/server
 COPY --chown=node:node data.sqlite ./data.sqlite
 COPY --chown=node:node card_images ./card_images
 COPY --chown=node:node graphics ./graphics
+# The errata PDF behind card rulings (/sources/published-card-errata.pdf).
+COPY --chown=node:node rule_books ./rule_books
 
 # Files are owned by node as they are copied: a recursive chown would store every file twice.
 RUN mkdir -p /data && chown node:node /app /data

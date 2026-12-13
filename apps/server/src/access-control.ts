@@ -9,6 +9,20 @@ export function httpPermission(path: string, method: string): "public" | "user" 
   // New application endpoints require login unless deliberately made public above.
   return "user";
 }
+const TABLE_ACTIONS = new Set(["createTutorial", "createPractice", "createLobby", "createLab", "joinLobby"]);
+/** Per account: 1200 table messages a minute, and 30 new tables or join attempts in 10 minutes
+ * (which also keeps six-character private codes from being guessed). */
+export function messageBudget(now: () => number = Date.now) {
+  const windows = new Map<string, { count: number; until: number }>();
+  const take = (key: string, max: number, ms: number) => {
+    const time = now();
+    let window = windows.get(key);
+    if (!window || window.until <= time) windows.set(key, window = { count: 0, until: time + ms });
+    return ++window.count <= max;
+  };
+  return (accountId: string, type: string) =>
+    take(`m:${accountId}`, 1200, 60_000) && (!TABLE_ACTIONS.has(type) || take(`t:${accountId}`, 30, 600_000));
+}
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const string = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 4096;
 const strings = (value: unknown) => Array.isArray(value) && value.every(string);

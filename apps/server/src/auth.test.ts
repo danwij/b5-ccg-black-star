@@ -178,3 +178,11 @@ it("returns HTTP 429 and Retry-After after five guesses for the same username, t
   const success = await send("owner", "long-password-123"); expect(success.status).toBe(200); await success.arrayBuffer();
   expect(store.reserveLoginAttempt("owner", now + 300001).retryAfter).toBe(0);
 });
+it("counts wrong passwords per client address, so another address cannot lock the owner out", () => {
+  const dir = mkdtempSync(join(tmpdir(), "b5-auth-client-")), store = new AuthStore(join(dir, "accounts.sqlite")), start = Date.now();
+  try {
+    for (let i = 0; i < 5; i++) expect(store.reserveLoginAttempt("owner", start, "198.51.100.1").retryAfter).toBe(0);
+    expect(store.reserveLoginAttempt("owner", start, "198.51.100.1").retryAfter).toBeGreaterThan(0);
+    expect(store.reserveLoginAttempt("owner", start, "203.0.113.7").retryAfter).toBe(0);
+  } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
+});

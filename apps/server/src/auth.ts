@@ -70,8 +70,9 @@ export class AuthStore {
       throw error;
     }
   }
-  reserveLoginAttempt(username: string, now = Date.now()): { id?: number; retryAfter: number } {
-    const key = hash(username.trim().toLowerCase()), window = 5 * 60000;
+  /** Counted per username and client address, so a stranger's wrong guesses do not lock the owner out. */
+  reserveLoginAttempt(username: string, now = Date.now(), client = ""): { id?: number; retryAfter: number } {
+    const key = hash(username.trim().toLowerCase() + client), window = 5 * 60000;
     this.db.exec("BEGIN IMMEDIATE");
     try {
       this.db.prepare("DELETE FROM login_attempts WHERE attemptedAt<=?").run(now - window);
@@ -83,8 +84,8 @@ export class AuthStore {
       this.db.exec("COMMIT"); return { id: Number(result.lastInsertRowid), retryAfter: 0 };
     } catch (error) { this.db.exec("ROLLBACK"); throw error; }
   }
-  clearLoginAttempts(username: string, throughId: number): void {
-    this.db.prepare("DELETE FROM login_attempts WHERE accountKey=? AND id<=?").run(hash(username.trim().toLowerCase()), throughId);
+  clearLoginAttempts(username: string, throughId: number, client = ""): void {
+    this.db.prepare("DELETE FROM login_attempts WHERE accountKey=? AND id<=?").run(hash(username.trim().toLowerCase() + client), throughId);
   }
   async login(username: string, password: string): Promise<Account> {
     const row = this.db.prepare("SELECT * FROM users WHERE username=?").get(username.trim()) as (Account & { password: string }) | undefined;
