@@ -10838,7 +10838,7 @@
       ]
     },
     {
-      "name": "Selective conflicts five > 1433 target options and public logs keep a face-down agenda's identity hidden",
+      "name": "Selective conflicts five > 1433 cannot target a face-down agenda (R2:p50:e1); a face-up agenda is still offered and the hidden name stays out of the view",
       "steps": [
         {
           "op": "base",
@@ -10904,6 +10904,47 @@
           "op": "set",
           "path": "state.instances.${tg525}.faceDown",
           "value": true
+        },
+        {
+          "op": "serial",
+          "as": "pa538"
+        },
+        {
+          "op": "serial",
+          "as": "pb539"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.fleet-result-${pa538}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.fleet-result-${pb539}",
+            "personalityKey": null,
+            "primaryType": "agenda",
+            "subtypes": [],
+            "printedRace": null,
+            "raceRestricted": false,
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "psi": 0,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.fleet-result-${pa538}",
+          "zone": "agenda",
+          "as": "upAg",
+          "set": {
+            "marks": {}
+          }
         },
         {
           "op": "serial",
@@ -10997,33 +11038,18 @@
         },
         {
           "op": "expect",
-          "path": "state.pending.options[id$=${tg525}].label",
-          "equals": "Face-down agenda"
+          "path": "state.pending.options[id=any-play-target:${tg525}]",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${upAg}]",
+          "defined": true
         },
         {
           "op": "expect",
           "path": "view.seat-human.pending.$json",
           "notContains": "Private Objective"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "any-play-target:${tg525}"
-        },
-        {
-          "op": "expect",
-          "path": "state.events",
-          "none": {
-            "type": "public",
-            "summary": {
-              "$includes": "Private Objective"
-            }
-          }
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${tg525}.faceDown",
-          "equals": true
         },
         {
           "op": "bind",
