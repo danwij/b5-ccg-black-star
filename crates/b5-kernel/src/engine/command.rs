@@ -310,6 +310,8 @@ impl Engine {
     /// Admit, run and record one command. A duplicate returns its receipt; a stale or failed
     /// command restores the checkpoint and records a failure receipt.
     pub fn apply(&mut self, actor: &str, command: &MatchCommand) -> EngineResult<CommandResult> {
+        let revealed = self.reveal_hidden_refs(command)?;
+        let command = revealed.as_ref().unwrap_or(command);
         #[cfg(feature = "repeat-probe")]
         {
             self.probe.applies += 1;

@@ -235,6 +235,8 @@ export class GameGateway {
         const player = this.computerPlayers.get(message.computerPlayerId ?? DEFAULT_PLAYER_ID);
         const prepared = createPracticeEngine(message.playerDeckId, message.computerDeckId, message.displayName || session.displayName, randomInt(0x7fffffff),
           (engine, decks) => {
+            // As at a shared table: private entropy, so card ids and hidden references tell the player nothing.
+            engine.state.privateRandom = { algorithm: "hmac-sha256-counter-v1", key: randomBytes(32).toString("hex"), counter: 0 };
             // Before the recorder, which wraps the authority's apply.
             this.selectMatchAuthority(engine);
             this.record?.(engine, engine.state.factions.map((faction, index) => ({

@@ -216,6 +216,7 @@ mod consultants;
 mod entry_prompts;
 mod leaders_world;
 mod random;
+mod hidden_refs;
 mod ratings;
 mod ready;
 mod recovery_event;

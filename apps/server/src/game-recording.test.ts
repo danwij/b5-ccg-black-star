@@ -93,6 +93,35 @@ describe("game archive", () => {
       expect(archive.summary(engine.state.matchId)?.lastSequence).toBe(1);
     } finally { archive.close(); rmSync(dir, { recursive: true, force: true }); }
   });
+  it("records a practice game with its private key and resumes it after a restart on the same random sequence", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "b5-replay-practice-"));
+    const archive = new ReplayStore(join(dir, "replays.sqlite"));
+    try {
+      const recovery = new MemoryMatchStore();
+      const make = () => new GameGateway(recovery, (engine, seats) => recordGame(engine, {
+        id: engine.state.matchId, source: "match", store: archive, seats,
+      }));
+      const gateway = make(), player = gateway.openSession("Player");
+      await gateway.handle(player.token, { type: "createPractice", displayName: "Player", playerDeckId: "human-diplomacy", computerDeckId: "narn-war" });
+      const engine = gateway.engineForSeat(player.token)!, id = engine.state.matchId;
+      expect(engine.state.privateRandom?.key).toMatch(/^[0-9a-f]{64}$/);
+      // The archive shows every card face up by its real id, never an opaque reference.
+      const frames = archive.frames(id, 0);
+      expect(frames.length).toBeGreaterThan(0);
+      expect(JSON.stringify(frames)).not.toContain("hid-");
+      const version = engine.state.version;
+      expect(engine.apply("seat-1", { matchId: id, expectedVersion: version,
+        commandId: "practice-crash-window", kind: "setPreference", args: { autoDeclineOptional: true } }).ok).toBe(true);
+      const restarted = make();
+      expect(await restarted.resume(id)).toBe(true);
+      const resumed = restarted.engineForSeat(player.token)!;
+      expect(resumed.state.version).toBe(version + 1);
+      // Same key and position in the sequence, so the next shuffle is the one the first server would have made.
+      expect(resumed.state.privateRandom).toEqual(engine.state.privateRandom);
+      expect(resumed.state.instances).toEqual(engine.state.instances);
+      expect(resumed.project("seat-1")).toEqual(engine.project("seat-1"));
+    } finally { archive.close(); rmSync(dir, { recursive: true, force: true }); }
+  });
   it("persists every accepted action and full cards without altering live projections, then resumes recording after restart", () => {
     const dir = mkdtempSync(join(tmpdir(), "b5-replays-")), path = join(dir, "archive.sqlite");
     let store = new ReplayStore(path);

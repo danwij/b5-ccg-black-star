@@ -26,6 +26,7 @@ type ResistanceTrace = (source: CardInstance | undefined, amount: number, condit
 import {sheridanMarkCount} from "./mark-reinterpretation";
 import { scopedCardBehavior, scopedAttackQuery, attackResistanceSources, participationCapSources, sustainedResistanceSources, instancesOf, scopedSponsorshipCost, attachedCards, someAttachedCard, hostEffectSources, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
+import { hiddenAlias, mapStrings, INSTANCE_REF, HIDDEN_REF } from "./hidden-refs";
 import {diplomaticRatingBonusFor} from "./stats";
 import {effectivePrintedAbility} from "./stats";
 import {activeAgendaPolicies} from "./stats";
@@ -1453,6 +1454,7 @@ export class Engine {
   }
 
   apply(actorSeatId: string, command: MatchCommand): CommandResult {
+    command = this.revealHiddenRefs(command);
     const prior = this.state.receipts[command.commandId];
     const admission = commandAdmission(Boolean(prior), this.state.version, command.expectedVersion);
     if (admission === CommandAdmission.Duplicate) return prior;
@@ -1577,9 +1579,11 @@ export class Engine {
     for (const card of Object.values(this.state.instances)) {
       if (card.ownerSeat === actor) delete this.state.instances[card.id];
     }
-    for (const entry of deck.cards) {
-      for (let i = 0; i < entry.count; i += 1) this.makeInstance(actor, entry.definitionId, "submitted");
-    }
+    // A table with a private random key creates its cards in a private order. Otherwise an instance id
+    // names a slot of the deck list, and a seat that knows the list could identify a hidden card from its id.
+    const definitions = deck.cards.flatMap(entry => Array<string>(entry.count).fill(entry.definitionId));
+    for (const definitionId of this.state.privateRandom ? makeRng(this.state).shuffle(definitions, `instances:${actor}`) : definitions)
+      this.makeInstance(actor, definitionId, "submitted");
     this.state.decksSubmitted[actor] = true;
     (this.state.submittedDeckLists ??= {})[actor] = {
       factionRace: deck.factionRace,
@@ -6802,7 +6806,7 @@ export class Engine {
   }
   private bluffRevealBanned(c:CardInstance):boolean {return !!c.bluffRevealBan && c.bluffRevealBan.turn===this.state.turn && c.bluffRevealBan.generation===c.entryGeneration;}
   private bluffTargets(actor:string):CardInstance[]{return Object.values(this.state.instances).filter(c=>c.controllerSeat!==actor && c.faceDown && !this.crusadeProtected(c) && !this.effectUntargetable(c) && (this.inPlay(c) && this.def(c).primaryType==="contingency" || c.zone==="outside" && !!c.storedOnInstanceId && this.inPlay(this.state.instances[c.storedOnInstanceId]) && !!this.behavior(this.state.instances[c.storedOnInstanceId])?.group?.consultants));}
-  private promptBluffTarget(actor:string,partial:Parameters<Engine["addConflict"]>[0]):void {const cards=this.bluffTargets(actor);if(!cards.length)throw new Error("Choose an unrevealed contingency controlled by another faction.");this.prompt(this.choice({questionSourceId:partial.cardInstanceId??undefined,chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose an unrevealed contingency.",publicPrompt:`${this.name(actor)} is choosing an unrevealed contingency.`,options:cards.map((c,i)=>({id:`bluff:${c.secretKey}`,label:`Unrevealed contingency ${i+1} (${this.name(c.controllerSeat)})`})),min:1,max:1,resume:{flow:"bluff-target",partial,sourceGeneration:this.state.instances[partial.cardInstanceId!].entryGeneration,entries:Object.fromEntries(cards.map(c=>[`bluff:${c.secretKey}`,{id:c.id,generation:c.entryGeneration}]))}}));}
+  private promptBluffTarget(actor:string,partial:Parameters<Engine["addConflict"]>[0]):void {const cards=this.bluffTargets(actor);if(!cards.length)throw new Error("Choose an unrevealed contingency controlled by another faction.");this.prompt(this.choice({questionSourceId:partial.cardInstanceId??undefined,chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose an unrevealed contingency.",publicPrompt:`${this.name(actor)} is choosing an unrevealed contingency.`,options:cards.map((c,i)=>({id:`bluff:${this.state.privateRandom?c.id:c.secretKey}`,label:`Unrevealed contingency ${i+1} (${this.name(c.controllerSeat)})`})),min:1,max:1,resume:{flow:"bluff-target",partial,sourceGeneration:this.state.instances[partial.cardInstanceId!].entryGeneration,entries:Object.fromEntries(cards.map(c=>[`bluff:${this.state.privateRandom?c.id:c.secretKey}`,{id:c.id,generation:c.entryGeneration}]))}}));}
   private finishBluffTarget(actor:string,id:string,p:PendingChoice):void {const partial=p.resume.partial as Parameters<Engine["addConflict"]>[0],ref=(p.resume.entries as Record<string,{id:string;generation:number}>)[id],source=this.state.instances[partial.cardInstanceId!],target=ref&&this.bluffTargets(actor).find(c=>c.id===ref.id && c.entryGeneration===ref.generation);if(!target || !source || source.entryGeneration!==p.resume.sourceGeneration || source.controllerSeat!==actor || source.zone!=="support")throw new Error("That unrevealed target or source changed.");const c=this.addConflict(partial);c.targetCardId=target.id;c.targetCardGeneration=target.entryGeneration;c.targetFactionSeat=target.controllerSeat;this.state.cursor++;this.promptConflict();}
   private conferenceCards(actor:string,type:"aftermath"|"enhancement"):CardInstance[]{return Object.values(this.state.instances).filter(c=>this.inPlay(c) && !c.faceDown && (c.convertedCardType??this.def(c).primaryType)===type && !this.crusadeProtected(c) && !this.effectUntargetable(c) && (c.attachedTo?this.state.instances[c.attachedTo]?.controllerSeat===actor:c.enhancedFactionSeat?c.enhancedFactionSeat===actor:c.controllerSeat===actor && !c.uncontrolledGlobal));}
   private grassrootCopies(c:ConflictState):CardInstance[]{const target=this.state.instances[c.targetLocationId??""];return target?controlled(this.state,c.initiatorSeat,"hand").filter(card=>this.def(card).identityKey===this.def(target).identityKey && this.canSponsor(faction(this.state,c.initiatorSeat),card,false,true) && this.paymentSpendable(faction(this.state,c.initiatorSeat))>=this.unrestPlaySurcharge(c.initiatorSeat)+this.shadowCardSurcharge(faction(this.state,c.initiatorSeat),this.def(card))+this.sponsorTextApplication(this.def(card))):[];}
@@ -33333,6 +33337,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
 
   private makeInstance(owner: string, definitionId: string, zone: CardInstance["zone"]): CardInstance {
     const card: CardInstance = {
+      // concealHiddenRefs recognises instance ids by this format (INSTANCE_REF).
       id: `inst-${this.state.nextSerial++}`,
       definitionId,
       ownerSeat: owner,
@@ -33800,7 +33805,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
   private participantIdentity(card: CardInstance | undefined, you: string | null, revealAll: boolean): { viewRef: string; name?: string } | undefined {
     if (!card) return undefined;
     const reveal = revealAll || !card.faceDown || card.controllerSeat === you || card.neutralized || card.zone === "discard" || card.zone === "removed";
-    return reveal ? { viewRef: card.id, name: this.def(card).name } : { viewRef: card.secretKey };
+    return reveal ? { viewRef: card.id, name: this.def(card).name } : { viewRef: this.hiddenRef(card) };
   }
 
   private publicConflictTargetLabel(conflict: ConflictState, you: string | null): string | undefined {
@@ -33983,7 +33988,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       const monitored=this.monitoredDealProjection(recipient==="spectator"?null:recipient);
       if(monitored.contexts.length||monitored.drafts.length||monitored.contracts.length)view.monitoredDeals=monitored;
       const round=this.conflictRoundView(recipient==="spectator"?null:recipient);if(round)view.conflictRound=round;
-      return view;
+      return this.concealHiddenRefs(view,recipient==="spectator"?null:recipient);
     });
   }
   /** Bug 12 view (plan section 4): computed per seat, never stored. Card identity only once revealed or for its own initiator. */
@@ -34000,6 +34005,45 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     });
     const index=initiating===undefined?-1:entries.findIndex(e=>e.conflictId===initiating);
     return {step:initiating===undefined?"declare":"initiate",entries,currentIndex:index<0?null:index,chooserSeat:this.state.pending?.chooserSeat??null,pendingSeats:[...new Set(round.filter(c=>c.targetPending).map(c=>c.initiatorSeat))]};
+  }
+
+  /** What a seat is told in place of a card it may not identify: opaque at a table with a private random key. */
+  private hiddenRef(card:CardInstance):string{
+    const key=this.state.privateRandom?.key;
+    return key?hiddenAlias(key,card.id,card.secretKey):card.secretKey;
+  }
+  /**
+   * Last step of every live view at a table with a private random key. An instance id is stable for
+   * the whole match, so wherever a choice or preview names another seat's hidden card by its id, a
+   * seat that saw the card earlier could recognise it. Every such id becomes the card's opaque name,
+   * unless this same view shows the card's identity. `revealHiddenRefs` turns the names back.
+   */
+  private concealHiddenRefs<T>(view:T,you:string|null):T{
+    const key=this.state.privateRandom?.key;
+    if(!key)return view;
+    const known=new Set<string>();
+    const collect=(value:unknown):void=>{
+      if(Array.isArray(value)){value.forEach(collect);return;}
+      if(!value||typeof value!=="object")return;
+      const entry=value as Record<string,unknown>;
+      if(typeof entry.viewRef==="string"&&entry.hidden!==true)known.add(entry.viewRef);
+      if(typeof entry.optionId==="string"&&typeof entry.definitionId==="string")known.add(entry.optionId);
+      Object.values(entry).forEach(collect);
+    };
+    collect(view);
+    return mapStrings(view,text=>text.includes("inst-")?text.replace(INSTANCE_REF,id=>{
+      const card=this.state.instances[id];
+      if(!card||known.has(id))return id;
+      const privateZone=["hand","deck","submitted","crusade"].includes(card.zone);
+      if((privateZone?this.zoneSeat(card):card.controllerSeat)===you||!(privateZone||card.faceDown||card.zone==="outside"))return id;
+      return hiddenAlias(key,card.id,card.secretKey);
+    }):text);
+  }
+  private revealHiddenRefs(command:MatchCommand):MatchCommand{
+    const key=this.state.privateRandom?.key;
+    if(!key||!JSON.stringify(command.args??null).includes("hid-"))return command;
+    const ids=new Map(Object.values(this.state.instances).map(card=>[hiddenAlias(key,card.id,card.secretKey),card.id]));
+    return {...command,args:mapStrings(command.args,text=>text.includes("hid-")?text.replace(HIDDEN_REF,name=>ids.get(name)??name):text)};
   }
 
   /** Archival only. Never deliver this projection through the live match protocol. */
@@ -34066,7 +34110,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     if(this.state.pending)throw new Error("Reconstruction visibility requires a quiet state.");
     if(!this.state.factions.some(seat=>seat.seatId===recipient))throw new Error("Unknown reconstruction recipient.");
     const {you,tableVisible,reveal}=this.projectionAccess(recipient);
-    const ref=(card:CardInstance,known:boolean)=>({viewRef:known?card.id:card.secretKey,definitionId:known?card.definitionId:undefined,hidden:!known});
+    const ref=(card:CardInstance,known:boolean)=>({viewRef:known?card.id:this.hiddenRef(card),definitionId:known?card.definitionId:undefined,hidden:!known});
     return {recipient,manifest:this.state.manifest,version:this.state.version,pending:null,
       cards:Object.values(this.state.instances).filter(tableVisible).map(card=>ref(card,reveal(card))),
       hand:this.projectedHand(you).map(card=>ref(card,true)),
@@ -34080,10 +34124,10 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       const ref=card.protectedCharacter;if(!ref)return undefined;
       const target=this.state.instances[ref.id];
       if(!target || !this.inPlay(target) || target.entryGeneration!==ref.generation)return {targetPresent:false,targetLabel:"Character no longer in play"};
-      const known=visible(target);return {targetPresent:true,targetRef:known?target.id:target.secretKey,targetLabel:known?this.def(target).name:"Face-down character"};
+      const known=visible(target);return {targetPresent:true,targetRef:known?target.id:this.hiddenRef(target),targetLabel:known?this.def(target).name:"Face-down character"};
     };
     const toPublic = (card: CardInstance, reveal: boolean) => ({
-      viewRef: reveal ? card.id : card.secretKey,
+      viewRef: reveal ? card.id : this.hiddenRef(card),
       definitionId: reveal ? card.definitionId : undefined,
       name: reveal ? this.def(card).name : undefined,
       primaryType: reveal ? this.def(card).primaryType : undefined,
@@ -34111,7 +34155,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       attachedTo: (()=>{
         const host=card.attachedTo?this.state.instances[card.attachedTo]:undefined;
         if(!host || !visible(host))return undefined;
-        return replay || !host.faceDown || host.controllerSeat===you || inspected(host)?host.id:host.secretKey;
+        return replay || !host.faceDown || host.controllerSeat===you || inspected(host)?host.id:this.hiddenRef(host);
       })(),
       leaderOf: ledFleetIds(this.state,card)[0],
       leadingFleetIds: ledFleetIds(this.state,card).length ? ledFleetIds(this.state,card) : undefined,
@@ -34279,7 +34323,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
           const card = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
           if (!card || this.def(card).primaryType !== "conflict" || (!replay && !visible(card))) return undefined;
           const reveal = replay || !card.faceDown || card.controllerSeat === you || conflict.initiatorSeat === you;
-          return reveal ? card.id : card.secretKey;
+          return reveal ? card.id : this.hiddenRef(card);
         })(),
         hateCrime: this.hateCrimePreviews(you??conflict.initiatorSeat,conflict.cardInstanceId?this.state.instances[conflict.cardInstanceId]:undefined,conflict)?.[0],
         appliedStrength: conflict.faceDown ? [] : this.activeStrengthAdjustments(conflict).map(effect => ({ role: effect.role, amount: effect.amount, sideSeat: effect.sideSeat ?? null, sourceViewRef: effect.sourceInstanceId })),

@@ -132,7 +132,7 @@ impl Engine {
             }
         } else {
             ParticipantIdentity {
-                view_ref: card.secret_key.clone(),
+                view_ref: self.hidden_ref(card)?,
                 name: None,
             }
         }))

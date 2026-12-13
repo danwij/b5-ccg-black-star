@@ -2463,9 +2463,12 @@ impl Engine {
         }
         let source_id = partial_text(&partial, "cardInstanceId").to_owned();
         let source_generation = self.instance(&source_id)?.entry_generation;
+        // With a private key the option names the card by id, which the view replaces with its opaque name.
+        let keyed = self.state.private_random.is_some();
         let mut entries = Map::new();
         let mut options = Vec::new();
         for (index, (id, key, generation, controller)) in targets.into_iter().enumerate() {
+            let key = if keyed { id.clone() } else { key };
             entries.insert(
                 format!("bluff:{key}"),
                 json!({ "id": id, "generation": generation }),

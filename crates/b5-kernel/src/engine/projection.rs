@@ -204,12 +204,12 @@ impl Engine {
         }
 
         let access = self.projection_access(recipient, false);
-        let card_ref = |card: &CardInstance, known: bool| {
-            if known {
+        let card_ref = |card: &CardInstance, known: bool| -> EngineResult<Value> {
+            Ok(if known {
                 json!({"viewRef": card.id, "definitionId": card.definition_id, "hidden": false})
             } else {
-                json!({"viewRef": card.secret_key, "hidden": true})
-            }
+                json!({"viewRef": self.hidden_ref(card)?, "hidden": true})
+            })
         };
         let cards: Vec<_> = self
             .state
@@ -217,12 +217,12 @@ impl Engine {
             .values()
             .filter(|card| access.table_visible(card))
             .map(|card| card_ref(card, access.reveal(card)))
-            .collect();
+            .collect::<EngineResult<_>>()?;
         let hand: Vec<_> = self
             .projected_hand(access.you)?
             .into_iter()
             .map(|card| card_ref(card, true))
-            .collect();
+            .collect::<EngineResult<_>>()?;
         let mut hand_counts = Map::new();
         let mut deck_counts = Map::new();
         for seat in &self.state.factions {
@@ -265,7 +265,7 @@ impl Engine {
         Ok(Some(if access.visible(target) {
             json!({"targetPresent": true, "targetRef": target.id, "targetLabel": self.def(target)?.name})
         } else {
-            json!({"targetPresent": true, "targetRef": target.secret_key, "targetLabel": "Face-down character"})
+            json!({"targetPresent": true, "targetRef": self.hidden_ref(target)?, "targetLabel": "Face-down character"})
         }))
     }
 
@@ -275,7 +275,7 @@ impl Engine {
         let rules = self.state.manifest.ruleset_id.as_str();
         let face = reveal || !card.face_down;
         let mut out = Map::new();
-        out.insert("viewRef".into(), json!(if reveal { &card.id } else { &card.secret_key }));
+        out.insert("viewRef".into(), json!(if reveal { card.id.clone() } else { self.hidden_ref(card)? }));
         let definition = self.def(card)?;
         let def_json = to_json(&*definition)?;
         if reveal {
@@ -354,7 +354,7 @@ impl Engine {
             && access.visible(host)
         {
             let known = access.replay || access.face_known(host);
-            out.insert("attachedTo".into(), json!(if known { &host.id } else { &host.secret_key }));
+            out.insert("attachedTo".into(), json!(if known { host.id.clone() } else { self.hidden_ref(host)? }));
         }
         let led = led_fleet_ids(&self.state, card);
         if let Some(first) = led.first() {
@@ -858,7 +858,7 @@ impl Engine {
                     || !card.face_down
                     || access.controlled_by_you(card)
                     || you == Some(conflict.initiator_seat.as_str());
-                out.insert("cardViewRef".into(), json!(if reveal { &card.id } else { &card.secret_key }));
+                out.insert("cardViewRef".into(), json!(if reveal { card.id.clone() } else { self.hidden_ref(card)? }));
             }
         }
         let actor = you.unwrap_or(conflict.initiator_seat.as_str());
@@ -910,7 +910,7 @@ impl Engine {
         {
             fields.insert("conflictRound".into(), round);
         }
-        Ok(view)
+        self.conceal_hidden_refs(view, (recipient != "spectator").then_some(recipient))
     }
 
     /// `projectView` without deck knowledge, decisions or legal actions: the planner attaches its own.

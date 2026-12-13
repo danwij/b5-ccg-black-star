@@ -5,6 +5,7 @@ use super::{
     content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::{at, at_mut, faction, literal},
+    random::random_shuffle,
 };
 use crate::model::{CardInstance, CoverageState, DeckList, DeckListCards, JsNumber, ZoneName, js};
 use serde_json::{Value, json};
@@ -205,10 +206,19 @@ impl Engine {
         for id in owned {
             self.state.instances.remove(&id);
         }
+        // A table with a private random key creates its cards in a private order. Otherwise an
+        // instance id names a slot of the deck list, which other seats may know.
+        let mut definitions = Vec::new();
         for entry in &entries {
             for _ in 0..entry.count {
-                self.make_instance(actor, &entry.definition_id, ZoneName::Submitted)?;
+                definitions.push(entry.definition_id.clone());
             }
+        }
+        if self.state.private_random.is_some() {
+            definitions = random_shuffle(&mut self.state, definitions, &format!("instances:{actor}"))?;
+        }
+        for definition_id in &definitions {
+            self.make_instance(actor, definition_id, ZoneName::Submitted)?;
         }
         self.state.decks_submitted.insert(actor.to_owned(), true)?;
         let mut cards = entries.clone();
