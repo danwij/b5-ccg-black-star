@@ -5592,7 +5592,7 @@ export class Engine {
   /** Q1 (R1 p. 12; R2:p106:e5,e7,e10) and D09: no legal target at initiation discards the conflict, uninitiated, and returns what was paid to declare it. */
   private discardUnnamedConflict(conflict:ConflictState):void{
     const seat=faction(this.state,conflict.initiatorSeat),paid=conflict.declarationPaid;
-    if(paid){seat.appliedInfluence-=paid.influence;seat.temporaryInfluence+=paid.temporary;for(const id of paid.rotated){const c=this.state.instances[id];if(c)c.rotated=false;}}
+    if(paid){seat.appliedInfluence-=paid.influence;seat.temporaryInfluence+=paid.temporary;for(const id of paid.rotated){const c=this.state.instances[id];if(c)c.rotated=false;}for(const x of paid.chaos??[]){const c=this.state.instances[x.id];if(c&&c.entryGeneration===x.generation)c.chaos+=x.amount;}}
     this.state.conflicts=this.state.conflicts.filter(c=>c.id!==conflict.id);
     delete this.state.initiatingConflictId;
     const card=conflict.cardInstanceId?this.state.instances[conflict.cardInstanceId]:undefined;
@@ -6684,7 +6684,10 @@ export class Engine {
     delete this.state.declarationBaseline;
     const declared = this.state.conflicts.filter((conflict) => conflict.status === "declared").sort((a, b) => a.declarationOrder - b.declarationOrder);
     // R1 p12: reveal every declared card before any initiation effects run.
-    for(const conflict of declared){if(conflict.cardInstanceId){const card=this.state.instances[conflict.cardInstanceId];if(conflict.agendaRoundSeparateReveal!==false)this.agendaRoundReveal(card,conflict.initiatorSeat);this.copyEntryShadowPay(conflict.initiatorSeat,card);card.faceDown=false;}conflict.faceDown=false;}
+    for(const conflict of declared){if(conflict.cardInstanceId){const card=this.state.instances[conflict.cardInstanceId],seat=faction(this.state,conflict.initiatorSeat),applied=seat.appliedInfluence,temporary=seat.temporaryInfluence,chaos=conflict.targetPending?Object.values(this.state.instances).filter(c=>c.chaos>0).map(c=>({c,before:c.chaos,generation:c.entryGeneration})):[];if(conflict.agendaRoundSeparateReveal!==false)this.agendaRoundReveal(card,conflict.initiatorSeat);this.copyEntryShadowPay(conflict.initiatorSeat,card);card.faceDown=false;
+      // D09 (owner ruling 2026-12-13): what was paid at reveal (Full Mobilization influence, Shadow of a Shadow Chaos) is refunded too if the conflict is discarded.
+      const influence=seat.appliedInfluence-applied,temp=temporary-seat.temporaryInfluence,spent=chaos.filter(x=>x.c.chaos<x.before).map(x=>({id:x.c.id,generation:x.generation,amount:x.before-x.c.chaos}));
+      if(conflict.targetPending&&(influence||temp||spent.length)){const paid=conflict.declarationPaid??={influence:0,temporary:0,rotated:[]};paid.influence+=influence;paid.temporary+=temp;if(spent.length)(paid.chaos??=[]).push(...spent);}}conflict.faceDown=false;}
     // Step 2: initiate in declaration order; a pending target is named at its conflict's turn.
     this.initiateNextConflict();
   }

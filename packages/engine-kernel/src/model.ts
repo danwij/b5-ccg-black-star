@@ -540,7 +540,7 @@ export interface ConflictState {
   /** Bug 12: set while a Conflict Round declaration waits for initiation to name its target; the target step to run ("card", "war", ...). */
   targetPending?:string;
   /** Bug 12 / D09: what was paid at declaration (recorded deltas), returned if the conflict is discarded for lack of a legal target. */
-  declarationPaid?:{influence:number;temporary:number;rotated:string[]};
+  declarationPaid?:{influence:number;temporary:number;rotated:string[];chaos?:Array<{id:string;generation:number;amount:number}>};
   agendaRoundInitiationDone?:boolean;
   politicsDouble?:Array<{id:string;generation:number}>;
   politicsSubtleChosen?:boolean;

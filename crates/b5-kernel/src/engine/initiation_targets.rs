@@ -156,6 +156,7 @@ impl Engine {
                     influence: JsNumber(influence),
                     temporary: JsNumber(temporary),
                     rotated,
+                    chaos: None,
                 });
             }
         }
@@ -422,6 +423,13 @@ impl Engine {
             for card in &paid.rotated {
                 if let Some(card) = self.state.instances.get_mut(card) {
                     card.rotated = false;
+                }
+            }
+            for spent in paid.chaos.iter().flatten() {
+                if let Some(card) = self.state.instances.get_mut(&spent.id)
+                    && card.entry_generation == spent.generation
+                {
+                    card.chaos += spent.amount;
                 }
             }
         }

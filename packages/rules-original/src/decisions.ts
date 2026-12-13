@@ -317,7 +317,7 @@ export const DECISIONS: readonly RuleDecision[] = [
     ],
     selectedInterpretation: "refund-paid",
     rationale:
-      "No published source settles the costs. The owner ruled on 2026-12-12 that they are returned. The refund is the recorded amount actually paid, not the printed cost.",
+      "No published source settles the costs. The owner ruled on 2026-12-12 that they are returned. The refund is the recorded amount actually paid, not the printed cost. Owner ruling 2026-12-13: the refund includes reveal-time payments for the discarded conflict (Full Mobilization's reveal fee, Shadow of a Shadow's Chaos), recorded as actual deltas when the card is revealed.",
     testIds: ["B12-no-target-refund", "B12-no-target-control"],
     blockedCoverage: [],
     reviewedBy: "owner-ruling-2026-12-12",

@@ -536,6 +536,8 @@ Chain: spec, clarifications/decisions, R1 body and glossary, RE, R2/R3. R3 is no
 - **A. Refund (owner ruling 2026-12-12; decision D09 in `packages/rules-original/src/decisions.ts`).**
   - When a revealed conflict is discarded at initiation for lack of a legal target, the costs paid at its declaration are returned: the influence comes back, and the characters rotated to declare it are readied.
   - The refund is exactly what was actually paid at declaration (the recorded deltas), not the printed cost.
+  - Owner ruling 2026-12-13: the refund includes reveal-time payments for the discarded conflict. Full Mobilization's reveal fee is recorded in `declarationPaid` when the card is revealed, and the recorded amount is returned. It is not recomputed from current unrest. Both engines.
+  - Shadow of a Shadow's Chaos paid at reveal is refunded the same way. `declarationPaid.chaos` records the actual drop on each source, by entry generation. Cases: the Chaos refund case in `bug12-initiation.json` (owner:1328 whose only target location leaves play) and its legal-target control.
   - Cases: the no-target case checks the discard, that nothing was initiated, and the refund. A control case with a legal target checks that the costs stay spent.
 - **B. Shadow Cloud and Vorlon Planet Killer (owner ruling 2026-12-12, option 1).**
   - In later turns they re-initiate when the Conflict Round opens, before declarations. That is today's behavior.

@@ -11097,6 +11097,11 @@
         "temporary": "scalar",
         "rotated": {
           "array": "scalar"
+        },
+        "chaos": {
+          "array": {
+            "ref": "Record356"
+          }
         }
       }
     }

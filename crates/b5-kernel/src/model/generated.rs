@@ -9097,7 +9097,7 @@ pub struct CardInstanceCombatSearchPlanShot {
     pub costs: Vec<IdGenerationAmount>,
 }
 
-/// `CardInstanceCombatSearchPlanShotCosts`, `ConflictStateFleetResolutionBonuses`, `CardInstanceRecoveryDataEntries` and others
+/// `CardInstanceCombatSearchPlanShotCosts`, `ConflictStateDeclarationPaidChaos`, `ConflictStateFleetResolutionBonuses` and others
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct IdGenerationAmount {
@@ -10761,6 +10761,8 @@ pub struct ConflictStateDeclarationPaid {
     pub temporary: JsNumber,
     #[serde(rename = "rotated")]
     pub rotated: Vec<String>,
+    #[serde(rename = "chaos", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
+    pub chaos: Option<Vec<IdGenerationAmount>>,
 }
 
 /// `ConflictStateAgendaVictoryWarVote`

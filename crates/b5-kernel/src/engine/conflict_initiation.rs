@@ -11,7 +11,7 @@ use super::{
     helpers::{active_factions, controlled, faction, literal, safe_integer},
 };
 use crate::model::{
-    ConflictStateIsaOverridePayment, JsNumber,
+    ConflictStateIsaOverridePayment, IdGenerationAmount, JsNumber,
     MarkName,
     ConflictStateInitiationOperations, ConflictStateInitiationOperationsMark, SeatIdAmount,
     Amount, IdGeneration,
@@ -531,11 +531,52 @@ impl Engine {
                 .clone()
                 .filter(|card| !card.is_empty())
             {
+                let (applied, temporary) = {
+                    let seat = faction(&self.state, &initiator)?;
+                    (seat.applied_influence as f64, seat.temporary_influence as f64)
+                };
+                let pending = self.conflict(id)?.target_pending.is_some();
+                let chaos: Vec<(String, i64, i64)> = if pending {
+                    self.state
+                        .instances
+                        .values()
+                        .filter(|c| c.chaos > 0)
+                        .map(|c| (c.id.clone(), c.chaos, c.entry_generation))
+                        .collect()
+                } else {
+                    Vec::new()
+                };
                 if separate {
                     self.agenda_round_reveal(&card_id, &initiator)?;
                 }
                 self.copy_entry_shadow_pay(&initiator, &card_id)?;
                 self.instance_mut(&card_id)?.face_down = false;
+                // D09 (owner ruling 2026-12-13): what was paid at reveal (Full Mobilization influence, Shadow of a Shadow Chaos) is refunded too if the conflict is discarded.
+                let (influence, temp) = {
+                    let seat = faction(&self.state, &initiator)?;
+                    (seat.applied_influence as f64 - applied, temporary - seat.temporary_influence as f64)
+                };
+                let spent: Vec<IdGenerationAmount> = chaos
+                    .into_iter()
+                    .filter_map(|(card, before, generation)| {
+                        let now = self.state.instances.get(&card)?.chaos;
+                        (now < before).then(|| IdGenerationAmount { id: card, generation, amount: before - now })
+                    })
+                    .collect();
+                let conflict = self.conflict_mut(id)?;
+                if pending && (influence != 0.0 || temp != 0.0 || !spent.is_empty()) {
+                    let paid = conflict.declaration_paid.get_or_insert_with(|| crate::model::ConflictStateDeclarationPaid {
+                        influence: JsNumber(0.0),
+                        temporary: JsNumber(0.0),
+                        rotated: Vec::new(),
+                        chaos: None,
+                    });
+                    paid.influence = JsNumber(paid.influence.0 + influence);
+                    paid.temporary = JsNumber(paid.temporary.0 + temp);
+                    if !spent.is_empty() {
+                        paid.chaos.get_or_insert_with(Vec::new).extend(spent);
+                    }
+                }
             }
             self.conflict_mut(id)?.face_down = false;
         }
