@@ -446,6 +446,823 @@
           "absent": true
         }
       ]
+    },
+    {
+      "name": "D13 face-down; owner 2026-12-13: 'No, not targetable' - a face-down card is not a permanent until revealed (R2:p50:e1) > Forced Impairment's any-card list leaves out the opponent's face-down contingency",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "forced"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:155",
+          "zone": "support",
+          "as": "cont",
+          "set": {
+            "faceDown": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${forced}"
+          ],
+          "actor": "seat-human"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${other}"
+          ],
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "any-in-play-conflict-target"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${narnAmb}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${cont}]",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "D13 face-down; owner 2026-12-13: 'No, not targetable' - a face-down card is not a permanent until revealed (R2:p50:e1) > Misdirection's retarget list for Forced Impairment leaves out a face-down hidden agenda and keeps a face-up character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:925"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.redirect-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "redirect-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.redirect-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.redirect-pause",
+          "zone": "hand",
+          "as": "pause"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "cACard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${cACard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "intrigue",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cA",
+          "path": "state.conflicts[-1].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cA}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cA}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cA}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cA}].initiationAutomaticSupport",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cA}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cA}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.attachedTo",
+          "equals": "${hostId}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.redirect-first",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "redirect-first",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.redirect-first",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.redirect-first",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.redirect-next",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "redirect-next",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.redirect-next",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.redirect-next",
+          "zone": "support",
+          "as": "next",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "support",
+          "as": "dIdCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${dIdCard}",
+              "behaviorId": "conflict.forced-impairment",
+              "type": "intrigue",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "dId",
+          "path": "state.conflicts[-1].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${dId}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${dId}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${dId}].targetCardId",
+          "value": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "targetGen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${dId}].targetCardGeneration",
+          "value": "${targetGen}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.redirect-payer-0",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "redirect-payer-0",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.redirect-payer-0",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.redirect-payer-0",
+          "zone": "innerCircle",
+          "as": "payer0",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.redirect-payer-1",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "redirect-payer-1",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.redirect-payer-1",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.redirect-payer-1",
+          "zone": "innerCircle",
+          "as": "payer1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.redirect-payer-2",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "redirect-payer-2",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.redirect-payer-2",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.redirect-payer-2",
+          "zone": "innerCircle",
+          "as": "payer2",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer0}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "hiddenAg",
+          "set": {
+            "faceDown": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "subjGen",
+          "path": "state.instances.${subjectId}.entryGeneration"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "reaction-action:misdirection:${subjectId}:${subjGen}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "reaction-action:misdirection:${subjectId}:${subjGen}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payer0}",
+            "${payer1}",
+            "${payer2}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${dId}|${next}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${dId}|${hiddenAg}]",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "D13 face-down; owner 2026-12-13: 'No, not targetable' - a face-down card is not a permanent until revealed (R2:p50:e1) > control: the same contingency once revealed is offered",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "forced"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:155",
+          "zone": "support",
+          "as": "cont",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${forced}"
+          ],
+          "actor": "seat-human"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${other}"
+          ],
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "any-in-play-conflict-target"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${narnAmb}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${cont}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "D13 face-down; owner 2026-12-13: 'No, not targetable' - a face-down card is not a permanent until revealed (R2:p50:e1) > a neutralized card stays targetable (R2:p44:e7)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "forced"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:154",
+          "zone": "support",
+          "as": "neut",
+          "set": {
+            "neutralized": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${neut}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${forced}"
+          ],
+          "actor": "seat-human"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "declare:${other}"
+          ],
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "any-in-play-conflict-target"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${narnAmb}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${neut}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=any-play-target:${neut}]",
+          "defined": true
+        }
+      ]
     }
   ]
 }

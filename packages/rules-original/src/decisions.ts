@@ -401,12 +401,12 @@ export const DECISIONS: readonly RuleDecision[] = [
   decision({
     decisionId: "D13",
     status: "resolved",
-    question: "Can an effect that targets a card choose a conflict card on the table, including the conflict itself?",
+    question: "Can an effect that targets a card choose a conflict card on the table, including the conflict itself, or a face-down card?",
     sources: [
       {
         title: "Owner ruling",
         publicationDate: "2026-12-13",
-        locator: "docs/typescript-rules-bugs.md Forced Impairment targets; R2:p44:e1",
+        locator: "docs/typescript-rules-bugs.md Forced Impairment targets; R2:p44:e1; R2:p50:e1-e2",
         url: null,
         category: "rulings",
         sourceHash: null,
@@ -415,11 +415,11 @@ export const DECISIONS: readonly RuleDecision[] = [
     affectedCardIds: ["owner:543"],
     interpretations: [
       { id: "any-card-on-table", summary: "Rejected: every card on the table, declared or revealed conflict cards included, is a legal target." },
-      { id: "permanents-only", summary: "Only permanents can be targeted; a conflict card is not one until it converts, for example into an enhancement after it passes." },
+      { id: "permanents-only", summary: "Only permanents can be targeted; a conflict card is not one until it converts, for example into an enhancement after it passes, and a face-down card (contingency, hidden agenda) is not one until revealed." },
     ],
     selectedInterpretation: "permanents-only",
-    rationale: "Owner ruling 2026-12-13: \"'Target a card' means a permanent on the table. Some conflict cards can become enhancements if passed but until then they are not permanents.\" R2:p44:e1 (2001-02-27) agrees that impairing a conflict card has no effect.",
-    testIds: ["rules-rulings-2026-12-13 Ruling E"],
+    rationale: "Owner ruling 2026-12-13: \"'Target a card' means a permanent on the table. Some conflict cards can become enhancements if passed but until then they are not permanents.\" R2:p44:e1 (2001-02-27) agrees that impairing a conflict card has no effect. Owner ruling 2026-12-13 on \"Can Forced Impairment target a face-down contingency?\": \"No, not targetable\"; R2:p50:e1-e2 already rule out targeting a Hidden Agenda with anything that does not refer to one. Neutralized cards stay targetable (R2:p44:e7).",
+    testIds: ["rules-rulings-2026-12-13 Ruling E", "rules-rulings-2026-12-13 D13 face-down"],
     blockedCoverage: [],
     reviewedBy: "owner-ruling-2026-12-13",
   }),

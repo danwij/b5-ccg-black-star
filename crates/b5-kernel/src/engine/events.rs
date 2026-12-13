@@ -278,11 +278,13 @@ impl Engine {
             && !self.host_text_blanked(card)?)
     }
 
-    // ts: Engine.nonPermanentConflictCard
-    /// D13 (owner 2026-12-13): "target a card" means a permanent; a conflict card on the table is not one until it converts.
+    // ts: Engine.nonPermanentTarget
+    /// D13 (owner 2026-12-13): "target a card" means a permanent; a conflict card on the table is not one until it converts,
+    /// and a face-down card (contingency, hidden agenda; R2:p50:e1) is not one until revealed.
     /// Lists that target conflicts by type are unaffected.
-    pub(crate) fn non_permanent_conflict_card(&self, card: &CardInstance) -> EngineResult<bool> {
-        Ok(self.in_play(card)
+    pub(crate) fn non_permanent_target(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(card.face_down
+            || self.in_play(card)
             && card.converted_card_type.is_none()
             && self.def(card)?.primary_type == CardType::Conflict)
     }
