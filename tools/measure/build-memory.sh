@@ -5,7 +5,7 @@
 # selfplay plays the 3 parity games and the two 10-seat games in a container, and every game's
 # decisions must match the default setting's. Results go to <out>/build-<setting>/.
 # usage: bash tools/measure/build-memory.sh <out dir, e.g. .b5-experiments/build-memory-<date>> [setting ...]
-#   settings: default cgu64 cgu256 strip o1cgu256 o1cgu256j2 (default: the first four)
+#   settings: default cgu64 cgu256 strip o1cgu256 o1cgu256j2 j1 j2 j4 (default: the first four)
 # Takes .b5-experiments/rust-port-lanes/perf/timing.lock. Docker runs in its VM: the host core
 # masks (0xF0000 / 0xFFFF) cannot be applied there, so other work should not run meanwhile.
 set -euo pipefail
@@ -30,12 +30,16 @@ for s in "${settings[@]}"; do
     # The probe profile's code settings without incremental (release never is), as a quick server build.
     o1cgu256) args=(--build-arg OPT_LEVEL=1 --build-arg CODEGEN_UNITS=256) ;;
     o1cgu256j2) args=(--build-arg OPT_LEVEL=1 --build-arg CODEGEN_UNITS=256 --build-arg JOBS=2) ;;
+    j1|j2|j4) args=(--build-arg JOBS=${s#j}) ;;
     *) echo "unknown setting $s" >&2; exit 2 ;;
   esac
+  # BUILD_ONLY=1: engine-service build cost only (no selfplay, no games, no decision check).
+  [ -z "${BUILD_ONLY:-}" ] || args+=(--build-arg BINS=engine-service)
   dir="$out/build-$s"; mkdir -p "$dir/games"
   start=$(date +%s%N)
   docker build --no-cache --progress=plain -f "$here/build-memory.Dockerfile" "${args[@]}" --target report --output "type=local,dest=$dir" "$repo" > "$dir/docker-build.log" 2>&1
   echo "docker_build_wall_ms $(( ($(date +%s%N) - start) / 1000000 ))" > "$dir/total.txt"
+  [ -z "${BUILD_ONLY:-}" ] || { cat "$dir"/*.txt; continue; }
   # Engine speed with this setting: untimed games, as the self-play pairs, one at a time.
   for game in "${games[@]}"; do
     src=${game%%:*}; name=${game#*:}; start=$(date +%s%N)
@@ -45,6 +49,7 @@ for s in "${settings[@]}"; do
   done
   cat "$dir"/*.txt
 done
+[ -z "${BUILD_ONLY:-}" ] || exit 0
 # Same decisions as the default setting: every game record but its timing fields.
 python - "$out" "${settings[@]}" <<'PY'
 import json, os, sys

@@ -11,6 +11,7 @@ ARG CODEGEN_UNITS=""
 ARG STRIP=""
 ARG OPT_LEVEL=""
 ARG JOBS=""
+ARG BINS=""
 RUN sh /build-step.sh engine-service
 RUN sh /build-step.sh selfplay
 
