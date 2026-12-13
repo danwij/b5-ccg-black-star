@@ -10,6 +10,9 @@ COPY tools ./tools
 COPY tsconfig.json tsconfig.base.json vitest.config.ts ./
 
 RUN npm ci
+# Shown on the Administration screen; declared after npm ci so a new value only rebuilds the client.
+ARG VITE_BUILD_CREATED=
+ARG VITE_BUILD_COMMIT=
 RUN npm run build -w @b5/client
 RUN sh tools/docker/build-server.sh
 

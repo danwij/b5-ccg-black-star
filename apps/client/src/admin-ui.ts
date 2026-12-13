@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { manageUsers } from "./account-ui";
 import { bindTouchTaps } from "./touch-tap";
 import type { ReplayMaintenanceStatus } from "@b5/protocol";
@@ -10,6 +11,13 @@ export function maintenanceNote(status?: ReplayMaintenanceStatus): string {
     + (status.failedGames ? `${status.failedGames} recording(s) need another attempt. ${status.error ?? ""}\n` : "")
     + "Cleanup preserves matches, including partial recordings. New actions can continue.\n"
     + "Freed space is reused by SQLite. The database file may stay the same size.";
+}
+
+/** When this client was built; the image script passes VITE_BUILD_CREATED (ISO time) and VITE_BUILD_COMMIT. */
+export function buildNote(created = import.meta.env.VITE_BUILD_CREATED, commit = import.meta.env.VITE_BUILD_COMMIT): string {
+  if (!created) return "Build created: not recorded (not built by the image script).";
+  const date = new Date(created), when = Number.isNaN(date.getTime()) ? created : date.toLocaleString();
+  return `Build created: ${when}${commit ? ` (commit ${commit.slice(0, 8)})` : ""}.`;
 }
 
 /** Canvas administration with an invisible keyboard/screen-reader bridge. */
@@ -41,6 +49,7 @@ export function manageAdministration(background: HTMLElement, openDecks?: () => 
       };
       bridge.append(button); return { ...action, button, x: 0, y: 0, w: 0 };
     });
+    const text = () => `${buildNote()}\n${error || maintenanceNote(status)}`;
     let touch: ReturnType<typeof bindTouchTaps>;
     function close() {
       if (done) return; done = true; clearInterval(timer); activeRequest?.abort(); touch.dispose();
@@ -67,7 +76,7 @@ export function manageAdministration(background: HTMLElement, openDecks?: () => 
         if (!controller.signal.aborted) {
           activeRequest = undefined;
           pending = false;
-          if (changing || description.textContent !== (error || maintenanceNote(status))) draw();
+          if (changing || description.textContent !== text()) draw();
         }
       }
     }
@@ -87,7 +96,7 @@ export function manageAdministration(background: HTMLElement, openDecks?: () => 
       if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
       const ctx = canvas.getContext("2d")!; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#102018"; ctx.fillRect(0, 0, width, height);
-      const note = error || maintenanceNote(status);
+      const note = text();
       if (description.textContent !== note) description.textContent = note;
       ctx.fillStyle = "#f4e7c5"; ctx.font = "bold 26px Georgia"; ctx.fillText("Administration", x + 8, 36 - scroll);
       ctx.font = "16px Arial"; ctx.fillStyle = "#c8d2c4";

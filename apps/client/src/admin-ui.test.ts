@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { manageAdministration, maintenanceNote } from "./admin-ui";
+import { buildNote, manageAdministration, maintenanceNote } from "./admin-ui";
 import type { ReplayMaintenanceStatus } from "@b5/protocol";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
@@ -127,7 +127,13 @@ it("skips unchanged status paints and keeps the canvas backing size during progr
 it("keeps cleanup disabled on an authorization failure and allows keyboard exit", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ error: "Admin access required." }, false)));
   const ui = fixture();
-  await vi.waitFor(() => expect(ui.note()).toBe("Admin access required."));
+  await vi.waitFor(() => expect(ui.note()).toBe(`${buildNote()}\nAdmin access required.`));
   expect(ui.button("Clean up existing recordings").disabled).toBe(true);
   ui.key("Escape"); await ui.result;
+});
+
+it("shows when the build was created, or that it was not recorded", () => {
+  expect(buildNote("2026-12-13T12:30:00Z", "5b2c9360802896a8")).toBe(`Build created: ${new Date("2026-12-13T12:30:00Z").toLocaleString()} (commit 5b2c9360).`);
+  expect(buildNote(undefined, undefined)).toBe("Build created: not recorded (not built by the image script).");
+  expect(buildNote("", "abc")).toBe("Build created: not recorded (not built by the image script).");
 });
