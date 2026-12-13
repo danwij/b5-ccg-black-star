@@ -5522,7 +5522,7 @@ export class Engine {
   private noteDeclarationBaseline(actor:string):void{
     const b=this.state.declarationBaseline;if(b&&b.actor===actor&&b.turn===this.state.turn)return;
     const seat=faction(this.state,actor);
-    this.state.declarationBaseline={actor,turn:this.state.turn,applied:seat.appliedInfluence,temporary:seat.temporaryInfluence,ready:controlled(this.state,actor).filter(c=>!c.rotated).map(c=>c.id)};
+    this.state.declarationBaseline={actor,turn:this.state.turn,applied:seat.appliedInfluence,temporary:seat.temporaryInfluence,ready:controlled(this.state,actor).filter(c=>!c.rotated&&this.inPlay(c)).map(c=>c.id)};// Only cards in play rotate to pay; ids of hidden cards would not survive a public view.
   }
   /** True while a Conflict Round declaration is being made (bug 12: targets wait for initiation). */
   private deferNow():boolean{return this.state.phase==="conflict"&&!this.state.immediateDeclaration&&this.state.initiatingConflictId===undefined&&!this.planningReadyBoundary;}

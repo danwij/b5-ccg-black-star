@@ -8,8 +8,8 @@ import { HUMAN, NARN, cards, command, factionOf, must, newEngine, play, productM
 import { captureFixture } from "../../../tools/kernel-parity/fixture";
 
 describe("phase 0 contracts", () => {
-  it("records D01-D09 and the original profile", () => {
-    expect(DECISIONS.map((decision) => decision.decisionId)).toEqual(["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09"]);
+  it("records D01-D12 and the original profile", () => {
+    expect(DECISIONS.map((decision) => decision.decisionId)).toEqual(["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "D11", "D12"]);
     expect(DECISIONS.find((decision) => decision.decisionId === "D03")?.selectedInterpretation).toBe("intrigue");
     expect(DECISIONS.find((decision) => decision.decisionId === "D04")?.status).toBe("resolved");
     expect(DECISIONS.find((decision) => decision.decisionId === "D04")?.selectedInterpretation).toBe(

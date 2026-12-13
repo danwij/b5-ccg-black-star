@@ -5,7 +5,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction, literal},
+    helpers::{active_factions, controlled, faction, literal, safe_integer},
 };
 use crate::model::{
     CardType, ConflictBehavior, ConflictBehaviorCivicOutcome, ConflictBehaviorConditionConflict,
@@ -63,7 +63,11 @@ impl Engine {
         }
         let seat = faction(&self.state, actor)?;
         let (applied, temporary) = (seat.applied_influence, seat.temporary_influence);
-        let ready = controlled(&self.state.instances, actor).filter(|c| !c.rotated).map(|c| c.id.clone()).collect();
+        // Only cards in play rotate to pay; ids of hidden cards would not survive a public view.
+        let ready = controlled(&self.state.instances, actor)
+            .filter(|c| !c.rotated && self.in_play(c))
+            .map(|c| c.id.clone())
+            .collect();
         self.state.declaration_baseline = Some(crate::model::DeclarationBaseline {
             actor: actor.to_owned(),
             turn: JsNumber(turn as f64),
@@ -201,7 +205,8 @@ impl Engine {
         let id = self.state.initiating_conflict_id.clone().unwrap_or_default();
         let named = self.state.conflicts.iter().find(|c| c.id == id).map(|c| (c.target_pending.is_none(), c.status));
         if named.is_none() || named.is_some_and(|(done, _)| done) {
-            self.state.cursor = self.turn_order().len() as i64;
+            self.state.cursor = i64::try_from(self.turn_order().len())
+                .map_err(|_| EngineError::Unrepresentable("turn order length".to_owned()))?;
             self.state.repeat_conflict_seat = None;
             self.state.initiating_conflict_id = None;
             if named.is_some_and(|(_, status)| status == ConflictStateStatus::Declared) {
@@ -417,9 +422,11 @@ impl Engine {
         let conflict = self.conflict(id)?.clone();
         let initiator = conflict.initiator_seat.clone();
         if let Some(paid) = conflict.declaration_paid.as_ref() {
+            let influence = safe_integer(paid.influence.0, "declarationPaid.influence")?;
+            let temporary = safe_integer(paid.temporary.0, "declarationPaid.temporary")?;
             let seat = self.faction_mut(&initiator)?;
-            seat.applied_influence -= paid.influence.0 as i64;
-            seat.temporary_influence += paid.temporary.0 as i64;
+            seat.applied_influence -= influence;
+            seat.temporary_influence += temporary;
             for card in &paid.rotated {
                 if let Some(card) = self.state.instances.get_mut(card) {
                     card.rotated = false;
