@@ -1021,8 +1021,11 @@ impl Engine {
         else {
             return Ok(false);
         };
+        // R2:p71:e1: Secret Strike may initiate an agenda conflict in the Action round, but only inside its own immediate declaration.
+        let immediate = self.state.phase == PhaseName::Action
+            && self.state.immediate_declaration.as_ref().is_some_and(|frame| frame.actor == actor);
         if spec.action_only == Some(true)
-            || self.state.phase != PhaseName::Conflict
+            || self.state.phase != PhaseName::Conflict && !immediate
             || source.controller_seat != actor
             || !self.in_play(source)
             || source.face_down
@@ -3798,7 +3801,7 @@ impl Engine {
             }
             let partial: Map<String, Value> = super::helpers::literal(json!({
                 "generatedSource": generated, "origin": "agenda", "initiatorSeat": actor, "type": kind,
-                "alternateParticipationAbilities": if master { json!(["diplomacy", "intrigue", "military", "psi"]) } else { json!([]) },
+                "alternateParticipationAbilities": if master { json!(["diplomacy", "intrigue", "psi", "military", "leadership"]) } else { json!([]) },
                 "cardInstanceId": null, "behaviorId": behavior_id, "faceDown": false, "resolveFirst": false,
                 "rewardMargin": if meddle { Value::Null } else { json!(5) }, "multiSide": false, "war": false,
                 "automaticOpposition": 0, "initiationInfluenceCost": JsNumber(cost),
@@ -3827,7 +3830,7 @@ impl Engine {
         let cost = self.agenda_declaration_cost(self.instance(id)?)?;
         let partial: Map<String, Value> = super::helpers::literal(json!({
             "generatedSource": generated, "origin": "agenda", "initiatorSeat": actor, "type": kind,
-            "alternateParticipationAbilities": if master { json!(["diplomacy", "intrigue", "military", "psi"]) } else { json!([]) },
+            "alternateParticipationAbilities": if master { json!(["diplomacy", "intrigue", "psi", "military", "leadership"]) } else { json!([]) },
             "cardInstanceId": null, "behaviorId": behavior_id, "faceDown": false, "resolveFirst": false,
             "rewardMargin": null, "multiSide": !eyes && !master, "war": false, "automaticOpposition": 0,
             "initiationInfluenceCost": JsNumber(cost),
@@ -4004,7 +4007,7 @@ impl Engine {
         let cost = self.agenda_declaration_cost(self.instance(id)?)?;
         let partial: Map<String, Value> = super::helpers::literal(json!({
             "generatedSource": generated, "origin": "agenda", "initiatorSeat": actor, "type": kind,
-            "alternateParticipationAbilities": if master { json!(["diplomacy", "intrigue", "military", "psi"]) } else { json!([]) },
+            "alternateParticipationAbilities": if master { json!(["diplomacy", "intrigue", "psi", "military", "leadership"]) } else { json!([]) },
             "cardInstanceId": null, "behaviorId": behavior_id, "faceDown": false, "resolveFirst": false,
             "rewardMargin": 5, "multiSide": false, "war": false, "automaticOpposition": 0,
             "initiationInfluenceCost": JsNumber(cost),

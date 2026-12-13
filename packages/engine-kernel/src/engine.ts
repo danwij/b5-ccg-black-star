@@ -3766,7 +3766,8 @@ export class Engine {
     if(this.ongoingKind(source)==="master-all"&&!["diplomacy","intrigue","military","psi"].every(t=>(source.effectCounters?.[`master:${t}`]??0)>0))return false;
     if(this.behavior(source)?.agenda?.declarationConflict?.actionOnly)return false;
     const spec=this.behavior(source)?.agenda?.declarationConflict;
-    return !!spec && this.state.phase==="conflict" && source.controllerSeat===actor && this.inPlay(source) && !source.faceDown && !this.hostTextBlanked(source) && !this.activeTurnRules("no-conflicts").length && this.paymentSpendable(faction(this.state,actor))>=this.agendaDeclarationCost(source) && this.isaDeclarationAllowed(actor,spec.type,spec.behaviorId) && this.declarationSourceAvailable(actor,`declare-table-agenda:${source.id}:${source.entryGeneration}`);
+    // R2:p71:e1: Secret Strike may initiate an agenda conflict in the Action round, but only inside its own immediate declaration.
+    return !!spec && (this.state.phase==="conflict" || this.state.phase==="action" && this.state.immediateDeclaration?.actor===actor) && source.controllerSeat===actor && this.inPlay(source) && !source.faceDown && !this.hostTextBlanked(source) && !this.activeTurnRules("no-conflicts").length && this.paymentSpendable(faction(this.state,actor))>=this.agendaDeclarationCost(source) && this.isaDeclarationAllowed(actor,spec.type,spec.behaviorId) && this.declarationSourceAvailable(actor,`declare-table-agenda:${source.id}:${source.entryGeneration}`);
   }
   private promptRequestedAgenda(actor:string,source:CardInstance):void {
     if(this.continuityKind(source)==="meddle"){const options=this.meddlingOptions(actor);if(!options.length)throw new Error("No legal meddling conflict targets.");this.continuityPrompt(actor,source,"meddle-type",options);return;}
