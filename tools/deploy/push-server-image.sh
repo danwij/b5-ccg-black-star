@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build the server image from a clean checkout of one commit and push it to GitHub's container registry.
 # Usage: tools/deploy/push-server-image.sh [commit]   (default: origin/master)
+# Also moves :latest to this image, which Coolify deploys; the commit tags stay for going back.
 # Needs a prior `docker login ghcr.io` by the owner (token with write:packages). Prints the digest to deploy in Coolify.
 set -euo pipefail
 
@@ -21,6 +22,8 @@ created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 docker build --label "org.opencontainers.image.revision=$commit" --label "org.opencontainers.image.created=$created" \
   --build-arg "VITE_BUILD_CREATED=$created" --build-arg "VITE_BUILD_COMMIT=$commit" -t "$image:$short" "$src"
 docker push "$image:$short"
+docker tag "$image:$short" "$image:latest"
+docker push "$image:latest"
 digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$image:$short")"
 echo "commit $commit"
-echo "deploy $digest"
+echo "deploy $image:latest (pinned: $digest)"
