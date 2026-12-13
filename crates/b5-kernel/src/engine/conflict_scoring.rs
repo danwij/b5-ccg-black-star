@@ -2176,22 +2176,19 @@ impl Engine {
         if !losers.contains(&target) {
             losers.insert(0, target.clone());
         }
-        let mut lost = 0;
         for loser in &losers {
             let amount = (faction(&self.state, loser)?.influence_rating - 3).clamp(0, 1);
             if amount > 0 {
                 self.lose_rating_from(loser, amount as f64, 3.0, Some(Some(id.to_owned())))?;
-                lost = 1;
             }
         }
-        if lost > 0 {
-            self.gain_under_policies(&actor, lost as f64, Some(id), None)?;
-            self.log(
-                "public",
-                &format!("{} gains {lost} influence from the uncontested war.", self.name(&actor)),
-                None,
-            )?;
-        }
+        // Owner ruling 2026-12-12 (D12): the loss and the gain are separate, so the winner gains even when no loser can drop below 3.
+        self.gain_under_policies(&actor, 1.0, Some(id), None)?;
+        self.log(
+            "public",
+            &format!("{} gains 1 influence from the uncontested war.", self.name(&actor)),
+            None,
+        )?;
         Ok(())
     }
 

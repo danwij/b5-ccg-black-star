@@ -284,14 +284,12 @@ impl Engine {
         let seats: Vec<String> = self.state.factions.iter().map(|seat| seat.seat_id.clone()).collect();
         for seat_id in seats {
             let seat = faction(&self.state, &seat_id)?;
+            // D10 (owner 2026-12-12, R1 p. 22): every Inner Circle character rotates to heal, the ambassador included.
             let all_healed = {
-                let mut others = super::helpers::controlled(&self.state.instances, &seat_id)
-                    .filter(|card| {
-                        card.zone == ZoneName::InnerCircle
-                            && seat.ambassador_instance_id.as_deref() != Some(card.id.as_str())
-                    })
+                let mut inner_circle = super::helpers::controlled(&self.state.instances, &seat_id)
+                    .filter(|card| card.zone == ZoneName::InnerCircle)
                     .peekable();
-                others.peek().is_some() && others.all(|card| seat.heal_rotations.contains(&card.id))
+                inner_circle.peek().is_some() && inner_circle.all(|card| seat.heal_rotations.contains(&card.id))
             };
             if !all_healed {
                 continue;
@@ -337,13 +335,11 @@ impl Engine {
                 continue;
             };
             let seat = faction(&self.state, &card.controller_seat)?;
-            let all_others_healed = {
-                let mut others = super::helpers::controlled(&self.state.instances, &seat.seat_id)
-                    .filter(|other| other.zone == ZoneName::InnerCircle && other.id != grant.id)
-                    .peekable();
-                others.peek().is_some() && others.all(|other| seat.heal_rotations.contains(&other.id))
-            };
-            if !all_others_healed {
+            // D10: the healed card is one of the Inner Circle, so it must rotate to heal as well.
+            let all_healed = super::helpers::controlled(&self.state.instances, &seat.seat_id)
+                .filter(|other| other.zone == ZoneName::InnerCircle)
+                .all(|other| seat.heal_rotations.contains(&other.id));
+            if !all_healed {
                 continue;
             }
             let floor = self.normal_damage_floor(card)?;

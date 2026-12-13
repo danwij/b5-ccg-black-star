@@ -33036,15 +33036,13 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     // R1 p. 29 Joint Effects: outside Civil War the loss falls on every faction of the target race; the winner gains 1 (R1 p. 24).
     const losers = this.civicMembers(this.politicalRace(target)).filter(seat => seat.seatId !== winner.seatId);
     if (!losers.includes(target)) losers.unshift(target);
-    let lost = 0;
     for (const loser of losers) {
       const amount = Math.min(1, Math.max(0, loser.influenceRating - 3));
-      if (amount > 0) { this.loseRating(loser,amount,3,conflict.id); lost = 1; }
+      if (amount > 0) this.loseRating(loser,amount,3,conflict.id);
     }
-    if (lost > 0) {
-      this.gainUnderPolicies( winner, lost, { conflictId: conflict.id });
-      this.log("public", `${this.name(winner.seatId)} gains ${lost} influence from the uncontested war.`);
-    }
+    // Owner ruling 2026-12-12 (D12): the loss and the gain are separate, so the winner gains even when no loser can drop below 3.
+    this.gainUnderPolicies( winner, 1, { conflictId: conflict.id });
+    this.log("public", `${this.name(winner.seatId)} gains 1 influence from the uncontested war.`);
   }
 
   private bumpWarTension(conflict: ConflictState): void {
@@ -33058,11 +33056,12 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
   }
 
   private collectiveHeal(): void {
-    for(const grant of this.state.organelleHealing??[]){const target=this.state.instances[grant.id];if(grant.mode!=="ambassador"||grant.turn!==this.state.turn||!target||target.entryGeneration!==grant.generation||target.zone!=="innerCircle")continue;const seat=faction(this.state,target.controllerSeat),others=controlled(this.state,seat.seatId,"innerCircle").filter(c=>c.id!==target.id);if(others.length&&others.every(c=>seat.healRotations.includes(c.id))){const amount=Math.max(0,target.normalDamage-this.normalDamageFloor(target))+target.severeDamage;if(this.paymentSpendable(seat)>=this.healingInfluenceCost(target,amount)){this.payHealingInfluence(target,amount);target.normalDamage=this.normalDamageFloor(target);target.severeDamage=0;target.neutralized=false;target.faceDown=false;}}}
+    for(const grant of this.state.organelleHealing??[]){const target=this.state.instances[grant.id];if(grant.mode!=="ambassador"||grant.turn!==this.state.turn||!target||target.entryGeneration!==grant.generation||target.zone!=="innerCircle")continue;const seat=faction(this.state,target.controllerSeat),innerCircle=controlled(this.state,seat.seatId,"innerCircle");if(innerCircle.every(c=>seat.healRotations.includes(c.id))){const amount=Math.max(0,target.normalDamage-this.normalDamageFloor(target))+target.severeDamage;if(this.paymentSpendable(seat)>=this.healingInfluenceCost(target,amount)){this.payHealingInfluence(target,amount);target.normalDamage=this.normalDamageFloor(target);target.severeDamage=0;target.neutralized=false;target.faceDown=false;}}}
 
     for (const seat of this.state.factions) {
-      const others = controlled(this.state, seat.seatId, "innerCircle").filter((card) => card.id !== seat.ambassadorInstanceId);
-      if (others.length > 0 && others.every((card) => seat.healRotations.includes(card.id))) {
+      // D10 (owner 2026-12-12, R1 p. 22): every Inner Circle character rotates to heal, the ambassador included.
+      const innerCircle = controlled(this.state, seat.seatId, "innerCircle");
+      if (innerCircle.length > 0 && innerCircle.every((card) => seat.healRotations.includes(card.id))) {
         const ambassador = this.ambassadorCard(seat);
         if (ambassador && this.paymentSpendable(seat)>=this.healingInfluenceCost(ambassador,Math.max(0,ambassador.normalDamage-this.normalDamageFloor(ambassador))+ambassador.severeDamage)) {
           this.payHealingInfluence(ambassador,Math.max(0,ambassador.normalDamage-this.normalDamageFloor(ambassador))+ambassador.severeDamage);

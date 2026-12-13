@@ -7490,7 +7490,7 @@
       ]
     },
     {
-      "name": "racial homeworlds / R1 pp16,23,24,34; R2 Homeworlds > a winning war with no influence available to transfer cannot trigger the homeworld",
+      "name": "racial homeworlds / R1 pp16,23,24,34; R2 Homeworlds > a winning war against a faction at 3 still gains influence and can trigger the homeworld",
       "steps": [
         {
           "op": "base",
@@ -7613,17 +7613,42 @@
         {
           "op": "expect",
           "path": "state.pending.resume.flow",
-          "notEquals": "homeworld-bonus"
+          "equals": "homeworld-bonus"
         },
         {
           "op": "expect",
           "path": "state.factions[seatId=seat-human].influenceRating",
-          "equals": "${before}"
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 3
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
         },
         {
           "op": "expect",
           "path": "state.instances.${subject}.rotated",
-          "equals": false
+          "equals": true
         }
       ]
     },
