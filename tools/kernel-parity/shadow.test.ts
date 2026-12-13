@@ -223,6 +223,8 @@ describe("method packets", () => {
   }, 60_000);
 });
 
+const COMPUTER_PLAYER_PROBES = new Set(["heuristicRank"]);
+
 describe("query probes", () => {
   it("name engine methods or module helpers, each once", () => {
     const methods = PROBES.map(spec => spec.method);
@@ -237,6 +239,9 @@ describe("query probes", () => {
         // A variant names the engine method it calls and says how.
         expect(spec.run, `${spec.method} needs run`).toBeTypeOf("function");
         expect(typeof (Engine.prototype as unknown as Record<string, unknown>)[spec.variantOf], spec.variantOf).toBe("function");
+      } else if (COMPUTER_PLAYER_PROBES.has(spec.method)) {
+        // Computer-player probes keep the name Rust matches and run the agent, not an engine method.
+        expect(spec.run, `${spec.method} needs run`).toBeTypeOf("function");
       } else expect(typeof (Engine.prototype as unknown as Record<string, unknown>)[spec.method], spec.method).toBe("function");
     }
   });

@@ -54,12 +54,12 @@ beforeAll(async () => {
   } });
   let output = "";
   base = await new Promise<string>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("Authorization test server did not start")), 20000);
+    const timer = setTimeout(() => reject(new Error("Authorization test server did not start")), 60000); // tsx start-up is slow while a Rust build loads the CPU
     const read = (data: Buffer) => { output += String(data); const match = output.match(/B5 match server listening on (\d+)/); if (match) { clearTimeout(timer); resolve(`http://127.0.0.1:${match[1]}`); } };
     child.stdout!.on("data", read); child.stderr!.on("data", read);
     child.once("error", reject); child.once("exit", code => { clearTimeout(timer); reject(new Error(`Authorization test server exited (${code})`)); });
   });
-}, 30000);
+}, 70000);
 afterAll(async () => {
   sockets.forEach(socket => socket.terminate());
   if (child && child.exitCode === null) await new Promise<void>(resolve => { child.once("exit", () => resolve()); child.kill(); });

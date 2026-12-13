@@ -130,7 +130,7 @@ describe("published deck library", () => {
     const modified = recipe();
     // Swap a non-opening printing so a fallback to the bundled Human list fails this test.
     modified.cards = modified.cards.filter(card => card.printingId !== 319);
-    modified.cards.find(card => card.printingId === 365)!.count++;
+    modified.cards.find(card => card.printingId === 362)!.count++;
     const custom = library.save(modified, "admin");
     const id = activeId(library.publish(custom.id, custom.version, "admin"));
     for (const human of [true, false]) {
@@ -143,7 +143,7 @@ describe("published deck library", () => {
       const engine = guest.engineForSeat(user.token)!;
       expect(engine.state.status).toBe("playing");
       expect(quantities(engine.state.submittedDeckLists?.[seatId])).toEqual(quantities(loadDeck(id, ["Narn"], library).deck));
-      expect(quantities(engine.state.submittedDeckLists?.[seatId])).toMatchObject({ "owner:365": 2 });
+      expect(quantities(engine.state.submittedDeckLists?.[seatId])).toMatchObject({ "owner:362": 2 });
       expect(quantities(engine.state.submittedDeckLists?.[seatId])).not.toHaveProperty("owner:319");
     }
 
