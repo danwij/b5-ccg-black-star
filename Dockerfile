@@ -55,23 +55,23 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends curl \
   && rm -rf /var/lib/apt/lists/*
 
-COPY package.json package-lock.json ./
-COPY apps ./apps
-COPY packages ./packages
-COPY tools ./tools
-COPY tsconfig.json tsconfig.base.json ./
-COPY --from=build /app/apps/client/dist ./apps/client/dist
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=engine /app/crates/b5-kernel/target/release/engine-service ./bin/engine-service
-COPY --from=build /app/dist/server ./dist/server
+COPY --chown=node:node package.json package-lock.json ./
+COPY --chown=node:node apps ./apps
+COPY --chown=node:node packages ./packages
+COPY --chown=node:node tools ./tools
+COPY --chown=node:node tsconfig.json tsconfig.base.json ./
+COPY --chown=node:node --from=build /app/apps/client/dist ./apps/client/dist
+COPY --chown=node:node --from=build /app/node_modules ./node_modules
+COPY --chown=node:node --from=engine /app/crates/b5-kernel/target/release/engine-service ./bin/engine-service
+COPY --chown=node:node --from=build /app/dist/server ./dist/server
 
 # Owner card collection (read-only at runtime). Optional bind-mount overrides.
-COPY data.sqlite ./data.sqlite
-COPY card_images ./card_images
-COPY graphics ./graphics
+COPY --chown=node:node data.sqlite ./data.sqlite
+COPY --chown=node:node card_images ./card_images
+COPY --chown=node:node graphics ./graphics
 
-RUN mkdir -p /data \
-  && chown -R node:node /app /data
+# Files are owned by node as they are copied: a recursive chown would store every file twice.
+RUN mkdir -p /data && chown node:node /app /data
 
 USER node
 EXPOSE 8787

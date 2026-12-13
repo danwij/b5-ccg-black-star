@@ -15,3 +15,6 @@ agent-transcripts
 .env
 **/*.md
 !package.json
+# Test cases and old run results: not used by the build or the server.
+packages/rules-fixtures/cases
+tools/import/out
