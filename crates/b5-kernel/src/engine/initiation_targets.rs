@@ -533,7 +533,7 @@ impl Engine {
             }
             let conflict = self.conflict_mut(id)?;
             if conflict.initiation_influence_cost.is_none() {
-                conflict.initiation_influence_cost = Some(super::helpers::safe_integer(cost, "initiationInfluenceCost")?);
+                conflict.initiation_influence_cost = Some(safe_integer(cost, "initiationInfluenceCost")?);
             }
         }
         const KEEP: [&str; 10] = [
