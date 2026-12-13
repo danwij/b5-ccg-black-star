@@ -175,7 +175,7 @@ describe("guided original-rules tutorial", () => {
       const isPromotion = action?.startsWith("promote:");
       if (state.stage === "declare" && view.waitingForAction) {
         if (action === "pass") {
-          expect(view.title).toBe("Ten influence: meet your opponent");
+          expect(view.title).toBe("Ten influence: finish your actions");
           expect(view.body).toContain("Next turn");
           expect(view.instruction).toContain("Pass");
           expect(tutorialObservation(engine, "seat-1").factions).toHaveLength(2);
@@ -270,7 +270,7 @@ describe("guided original-rules tutorial", () => {
           expect(engine.snapshot()).toEqual(beforeAttack);
           attacks++;
         }
-        if (!view.waitingForAction) {
+        if (!view.waitingForAction && view.cardRef) { // the part's opening reading has no card
           const focused = observation.cards.find(c => c.viewRef === view.cardRef);
           results.push(view.title);
           if (results.length === 1) expect(focused).toMatchObject({name: "Jeffrey Sinclair", normalDamage: 2, neutralized: false, abilities: {diplomacy: 2, leadership: 1}});
@@ -326,5 +326,89 @@ describe("guided original-rules tutorial", () => {
       expect(result.direct.filter(m => m.type === "error" || m.type === "commandResult" && !m.ok)).toEqual([]);
     }
     expect(engine.state.tutorial!.stage).toBe("complete");
+  });
+});
+
+describe("tutorial parts", () => {
+  it("pauses with one reading at each part boundary when played straight through", () => {
+    const { engine } = createTutorialEngine();
+    const parts: number[] = [], boundaries: string[] = [];
+    for (let step = 0; step < 200; step++) {
+      const view = tutorialView(engine)!;
+      if (view.complete) break;
+      if (parts.at(-1) !== view.part) {
+        parts.push(view.part!);
+        if (view.part! > 1) { expect(view.waitingForAction).toBeFalsy(); boundaries.push(view.title); }
+      }
+      const message = nextMessage(engine);
+      if (message.type === "advanceTutorial") advanceTutorial(engine, view.revision);
+      else expect(applyTutorialCommand(engine, "seat-1", message.command).ok).toBe(true);
+    }
+    expect(parts).toEqual([1, 2, 3, 4]);
+    expect(boundaries).toEqual(["Part 2 of 4: Growing your faction", "Part 3 of 4: Your first conflict", "Part 4 of 4: Combat"]);
+  });
+
+  it.each([[2, "develop", 4, 2], [3, "declare", 10, 8], [4, "combat", 12, 9]] as const)(
+    "starts part %s at the %s stage with the earlier parts already played", (part, stage, rating, turn) => {
+      const { engine } = createTutorialEngine("Player", part);
+      const view = tutorialView(engine)!;
+      expect(engine.state.tutorial!.stage).toBe(stage);
+      expect(view).toMatchObject({ part, title: expect.stringContaining(`Part ${part} of 4`), action: "Continue" });
+      expect(view.waitingForAction).toBeFalsy();
+      expect(engine.state.turn).toBe(turn);
+      expect(engine.project("seat-1").factions[0].influenceRating).toBe(rating);
+      // The part is playable from here: the next step after its opening reading is accepted.
+      advanceTutorial(engine, view.revision);
+      const next = nextMessage(engine);
+      if (next.type === "advanceTutorial") advanceTutorial(engine, next.revision);
+      else expect(applyTutorialCommand(engine, "seat-1", next.command).ok).toBe(true);
+    });
+
+  it("clamps a missing or out-of-range part", () => {
+    expect(createTutorialEngine("Player", 0).engine.state.tutorial).toMatchObject({ stage: "intro", intro: 0 });
+    expect(createTutorialEngine("Player", 9).engine.state.tutorial!.stage).toBe("combat");
+  });
+});
+
+describe("tutorial routine steps", () => {
+  const walk = (engine: Engine) => {
+    const titles: string[] = [];
+    for (let step = 0; step < 200; step++) {
+      const view = tutorialView(engine)!;
+      if (view.complete) break;
+      titles.push(view.title);
+      const message = nextMessage(engine);
+      if (message.type === "advanceTutorial") advanceTutorial(engine, view.revision);
+      else expect(applyTutorialCommand(engine, "seat-1", message.command).ok).toBe(true);
+    }
+    return titles;
+  };
+
+  it("asks for each routine choice once, then repeats it and explains why exactly once", () => {
+    const { engine } = createTutorialEngine();
+    const titles = walk(engine);
+    for (const routine of ["Finish the reaction opportunity", "Keep your hand", "Take only the free draw"])
+      expect(titles.filter(title => title === routine), routine).toHaveLength(routine === "Keep your hand" ? 2 : 1); // plus the aftermath-draw variant
+    expect(titles.filter(title => title === "Routine steps are now automatic")).toHaveLength(1);
+    // The notice follows the first repeated step: the turn-two reaction after sponsoring the fleet.
+    expect(titles.indexOf("Routine steps are now automatic")).toBeGreaterThan(titles.indexOf("Sponsor Picket Fleet"));
+    // Skipped draws still happened: the learner ends with both conflicts won, as before.
+    expect(engine.state.conflicts.filter(c => c.status === "resolved" && c.won)).toHaveLength(2);
+    expect(engine.state.turn).toBe(10);
+  });
+
+  it("shows the notice to a learner who starts at a later part", () => {
+    const titles = walk(createTutorialEngine("Player", 3).engine);
+    expect(titles[0]).toBe("Part 3 of 4: Your first conflict");
+    expect(titles.filter(title => title === "Routine steps are now automatic")).toHaveLength(1);
+    expect(titles).not.toContain("Take only the free draw");
+  });
+
+  it("keeps asking on a tutorial saved before routine steps were automatic", () => {
+    const { engine } = createTutorialEngine();
+    engine.state.tutorial!.curriculum = 4;
+    const titles = walk(engine);
+    expect(titles.filter(title => title === "Keep your hand").length).toBeGreaterThan(5);
+    expect(titles).not.toContain("Routine steps are now automatic");
   });
 });

@@ -204,7 +204,7 @@ export class GameGateway {
     }
     if (message.type === "createTutorial") {
       try {
-        const prepared = createTutorialEngine(message.displayName || session.displayName);
+        const prepared = createTutorialEngine(message.displayName || session.displayName, Number(message.part) || 1);
         // The arranged opening is set up in TypeScript; play goes to the authority.
         this.selectMatchAuthority(prepared.engine);
         const seats: SeatRecord[] = prepared.setups.map((setup, index) => ({ ...setup,

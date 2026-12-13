@@ -38,6 +38,8 @@ function precompress(): Plugin {
   };
 }
 
+// B5_DEV_SERVER lets a second dev pair run beside the default 8787 server.
+const api = process.env.B5_DEV_SERVER ?? "127.0.0.1:8787";
 export default defineConfig({
   plugins: [precompress()],
   // Pixi init + catalog bootstrap use top-level await; default legacy targets reject TLA.
@@ -55,19 +57,19 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    port: Number(process.env.PORT ?? 5173),
     proxy: {
-      "/auth": { target: "http://127.0.0.1:8787", changeOrigin: false },
-      "/admin/decks": { target: "http://127.0.0.1:8787", changeOrigin: false },
-      "/replays": { target: "http://127.0.0.1:8787", changeOrigin: false },
-      "/session": { target: "http://127.0.0.1:8787", changeOrigin: false },
-      "/health": { target: "http://127.0.0.1:8787", changeOrigin: false },
-      "/sources": { target: "http://127.0.0.1:8787", changeOrigin: false },
-      "/catalog": { target: "http://127.0.0.1:8787", changeOrigin: false },
-      "/practice": { target: "http://127.0.0.1:8787", changeOrigin: false },
-      "/lab": { target: "http://127.0.0.1:8787", changeOrigin: false },
-      "/assets": { target: "http://127.0.0.1:8787", changeOrigin: false },
-      "/ws": { target: "ws://127.0.0.1:8787", changeOrigin: false, ws: true },
+      "/auth": { target: `http://${api}`, changeOrigin: false },
+      "/admin/decks": { target: `http://${api}`, changeOrigin: false },
+      "/replays": { target: `http://${api}`, changeOrigin: false },
+      "/session": { target: `http://${api}`, changeOrigin: false },
+      "/health": { target: `http://${api}`, changeOrigin: false },
+      "/sources": { target: `http://${api}`, changeOrigin: false },
+      "/catalog": { target: `http://${api}`, changeOrigin: false },
+      "/practice": { target: `http://${api}`, changeOrigin: false },
+      "/lab": { target: `http://${api}`, changeOrigin: false },
+      "/assets": { target: `http://${api}`, changeOrigin: false },
+      "/ws": { target: `ws://${api}`, changeOrigin: false, ws: true },
     },
   },
 });

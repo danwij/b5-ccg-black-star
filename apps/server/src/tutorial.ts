@@ -1,7 +1,7 @@
 import { catalogMap } from "@b5/card-catalog";
 import type { Engine } from "@b5/engine-kernel";
 import type { CardType, MatchCommand, SeatObservation } from "@b5/rules-api";
-import type { TutorialArea, TutorialView } from "@b5/protocol";
+import { TUTORIAL_PARTS, type TutorialArea, type TutorialView } from "@b5/protocol";
 import { createPracticeEngine, practicePrinting } from "./practice-decks";
 
 const catalog = catalogMap();
@@ -80,6 +80,18 @@ const contextualLessons: Record<string, Reading[]> = {
     { id: "special-victory", title: "Special victory conditions", body: "A revealed Major Agenda uses its own victory requirements. The Shadow War prevents standard victory. Reaching ten influence is an economy milestone, not a victory." },
   ],
 };
+// Each later part opens with one reading: a recap when playing straight through, an introduction when started from the menu.
+const partIntros = [
+  "",
+  "You sponsored an agenda and a fleet. Next, build influence, then recruit and promote Susan so two characters can build. New card types arrive as you draw.",
+  "Your faction has ten influence and two Inner Circle characters. Next, declare Affirmation of Power, commit support and collect its reward.",
+  "You won an unopposed conflict. Next, the Narn oppose your second conflict, and Sinclair attacks their character.",
+];
+const partStages: Array<NonNullable<Engine["state"]["tutorial"]>["stage"][]> = [
+  ["intro", "sponsor-agenda", "sponsor-fleet"], ["develop", "recruit", "promote"], ["declare", "support", "resolve"], ["combat", "victory", "complete"]];
+function partOf(engine: Engine): number {
+  return partStages.findIndex(stages => stages.includes(engine.state.tutorial!.stage)) + 1;
+}
 function introLessons(engine: Engine): Reading[] {
   return engine.state.tutorial!.curriculum ? quickStart : legacyIntro;
 }
@@ -87,6 +99,13 @@ function contextLesson(engine: Engine): Reading | undefined {
   const state = engine.state.tutorial!;
   const curriculum = state.curriculum;
   if (!curriculum) return;
+  const part = partOf(engine);
+  if (curriculum >= 5 && part > 1 && !state.readLessons?.includes(`part-${part}`)) return { id: `part-${part}`,
+    title: `Part ${part} of ${TUTORIAL_PARTS.length}: ${TUTORIAL_PARTS[part - 1]}`,
+    body: `${partIntros[part - 1]} Choose Exit to stop here; Learn to play can start any part.` };
+  if (curriculum >= 5 && state.readLessons?.includes("skipped") && !state.readLessons.includes("routine-skips")) return { id: "routine-skips",
+    title: "Routine steps are now automatic",
+    body: "To keep each lesson focused, the tutorial now repeats routine choices you have already made once: keeping your hand, declining extra cards and continuing past reactions. It just did one for you. In practice games these choices are yours." };
   if (state.stage === "combat") {
     const conflict = combatConflict(engine);
     const attack = conflict && engine.state.attackHistory?.find(entry => entry.completed && entry.conflictId === conflict.id);
@@ -103,7 +122,7 @@ function contextLesson(engine: Engine): Reading | undefined {
     !(curriculum >= 3 && ["conflict-area", "reward", "power", "special-victory"].includes(lesson.id)));
 }
 
-export function createTutorialEngine(displayName = "Player") {
+export function createTutorialEngine(displayName = "Player", part = 1) {
   const prepared = createPracticeEngine("human-diplomacy", "narn-war", displayName, 11, (_engine, decks) => {
     const cards = decks[0]!.deck.cards;
     const duplicate = cards.find(c => c.definitionId === practicePrinting(1016))!;
@@ -131,7 +150,18 @@ export function createTutorialEngine(displayName = "Player") {
   rest.splice(1, 0, secondConflict); // After the turn-eight draw, in the two-card aftermath reward.
   engine.state.deckOrder[YOU] = [...chosen, ...rest];
   engine.state.deckOrder[opponent] = [aide, ...opponentDeck.filter(id => id !== aide)];
-  engine.state.tutorial = { revision: 0, stage: "intro", intro: 0, explainedDraws: 0, curriculum: 4, readLessons: [] };
+  engine.state.tutorial = { revision: 0, stage: "intro", intro: 0, explainedDraws: 0, curriculum: 5, readLessons: [] };
+  // shortcut: a later part replays the earlier parts' scripted choices (about a second for part 4); store prepared states if that ever feels slow.
+  for (let guard = 0; partOf(engine) < Math.min(part, TUTORIAL_PARTS.length); guard++) {
+    if (guard > 300) throw new Error("The tutorial could not reach the chosen part.");
+    if (readingLesson(engine)) { advanceTutorial(engine, engine.state.tutorial.revision); continue; }
+    const observation = own(engine);
+    const result = applyTutorialCommand(engine, YOU, { matchId: engine.state.matchId, commandId: `tutorial-skip-${guard}`, expectedVersion: observation.version,
+      kind: "submitChoice", args: { decisionId: observation.pending!.decision!.decisionId, optionIds: tutorialChoice(engine)!.ids } });
+    if (!result.ok) throw new Error(result.error?.message ?? "The tutorial could not reach the chosen part.");
+  }
+  // Someone starting at a later part has not seen the routine-steps notice; show it at their first skipped step.
+  engine.state.tutorial.readLessons = engine.state.tutorial.readLessons!.filter(id => id !== "skipped" && id !== "routine-skips");
   return prepared;
 }
 
@@ -198,7 +228,7 @@ function tutorialLesson(engine: Engine): TutorialView | undefined {
     ? OPENING_TYPES.filter(type => type === "character" ? state.stage !== "intro" || state.intro > 0
       : type === "agenda" ? state.stage !== "intro" : state.readLessons?.includes("opening-event"))
     : state.stage === "intro" ? OPENING_TYPES.slice(0, Math.max(0, Math.min(3, state.intro - 1))) : OPENING_TYPES;
-  const base = { revision: state.revision, turn: engine.state.turn, phase: engine.state.phase, drawnTypes: types, explainedTypes: [...openingTypes, ...types.slice(0, state.explainedDraws)],
+  const base = { revision: state.revision, part: partOf(engine), turn: engine.state.turn, phase: engine.state.phase, drawnTypes: types, explainedTypes: [...openingTypes, ...types.slice(0, state.explainedDraws)],
     hideOpponent: ["intro", "sponsor-agenda", "sponsor-fleet", "develop", "recruit", "promote"].includes(state.stage), complete: state.stage === "complete" };
   const reading = state.stage === "intro" ? introLessons(engine)[state.intro] : contextLesson(engine);
   if (reading) return { ...base, title: reading.title, body: reading.body, area: reading.area,
@@ -228,7 +258,7 @@ function tutorialLesson(engine: Engine): TutorialView | undefined {
   if (state.stage === "resolve") return { ...base, title: "Pass toward resolution", body: "Once all factions pass, conflicts proceed toward resolution. Support must beat opposition unless the conflict says otherwise. Its printed result and any aftermath opportunities follow.", action: "Pass" };
   if (state.stage === "combat") return { ...base, title: "Attack a conflict participant", body: "Watch for Narn Aide to oppose the conflict. Once it commits, Sinclair can attack it using Diplomacy.", action: "Use the table controls" };
   if (state.stage === "victory") return { ...base, title: "Ready for practice", body: "In practice, your deck is shuffled and your opponent can oppose a conflict or attack a participant. Read the conflict reward before committing your characters. Open Topics for combat, protection and table politics.", action: "Finish tutorial" };
-  if (state.curriculum === 4) return { ...base, title: "Ready to play", body: "You have met all ten card types. In your last conflict, Susan provided the winning support and Sinclair removed the opposition by attacking. Keep exploring here or leave the table to start computer practice.", action: "Keep exploring" };
+  if ((state.curriculum ?? 0) >= 4) return { ...base, title: "Ready to play", body: "You have met all ten card types. In your last conflict, Susan provided the winning support and Sinclair removed the opposition by attacking. Keep exploring here or leave the table to start computer practice.", action: "Keep exploring" };
   return { ...base, title: "Ready to play", body: "You have met all ten card types and completed your first conflict. Open Topics for a short refresher, or keep exploring with normal legal actions. Leave the table to start computer practice.", action: "Keep exploring" };
 
 }
@@ -239,6 +269,8 @@ interface TutorialChoice {
   instruction: string;
   title?: string;
   body?: string;
+  /** A repeated bookkeeping choice the tutorial makes for the learner after the first time. */
+  routine?: "response" | "discard" | "buy";
 }
 
 function readingLesson(engine: Engine): boolean {
@@ -304,7 +336,8 @@ function tutorialChoice(engine: Engine): TutorialChoice | undefined {
   if (action) {
     const ref = action.id.split(":")[1];
     const card = engine.state.instances[ref], name = catalog.get(card.definitionId)!.name;
-    const label = action.label.split(". ")[0].replace(/\.$/, "");
+    // Option labels carry live detail ("(diplomacy), started by … — support is 0"); the guide names only the action.
+    const label = action.label.split(/\. | \(|, started/)[0].replace(/\.$/, "");
     return { ids: [action.id], cardRef: ref, title, body, instruction: `Click or tap ${name}, then choose “${label}”.` };
   }
   if (extendedConflict && decision.freeDrawCount) {
@@ -329,12 +362,12 @@ function tutorialChoice(engine: Engine): TutorialChoice | undefined {
     body: "Inspect the totals. Susan still supplies 1 support. Narn Aide contributes 0 opposition after the attack. Pass to resolve Affirmation of Power." };
   if (decision.kind === "declare") return { ids: [safe!.id], instruction, title: "Decline a conflict for now", body: "Decline this conflict opportunity while you develop your faction. Later, you will declare a conflict from its card." };
   if (decision.kind === "action" && stage === "declare") return { ids: [safe!.id], instruction,
-    title: "Ten influence: meet your opponent",
+    title: "Ten influence: finish your actions",
     body: "Your builders are rotated. Pass now to finish your actions. Next turn, declare Affirmation of Power in the Conflict round." };
   if (decision.kind === "action") return { ids: [safe!.id], instruction, title: stage === "resolve" ? "Pass to resolve the conflict" : "Pass this action", body: extendedConflict ? "You have 10 support against 0 opposition. Pass to let the conflict resolve. If everyone passes in succession, the Action round ends and the printed result takes effect." : "A pass gives the next faction an opportunity. You may act again if another faction takes an action. When all factions pass in succession, the Action round ends." };
-  if (decision.kind === "response") return { ids: safe ? [safe.id] : [], instruction, title: "Finish the reaction opportunity", body: `This is a reaction opportunity. Choose “${label}” for this lesson. In ordinary play, eligible card responses may be available here.` };
-  if (decision.kind === "discard") return { ids: safe ? [safe.id] : [], instruction, title: "Keep your hand", body: engine.state.turn === 1 ? "This is the Draw round. Keep your hand and take your free card. Next turn, Ready refreshes Sinclair and your spending budget before the Conflict and Action rounds." : extendedConflict ? "Keep the cards in your hand. With Diplomatic Advantage on your ambassador, you get to choose how many free cards to draw next." : "Keep these cards for the next turn. Ending discards moves you to your free draw." };
-  if (decision.kind === "buy") return { ids: safe ? [safe.id] : [], instruction, title: "Take only the free draw", body: "Extra cards cost 3 influence each after the free draw. Decline purchases for this lesson so new card types arrive one at a time." };
+  if (decision.kind === "response") return { ids: safe ? [safe.id] : [], instruction, routine: "response", title: "Finish the reaction opportunity", body: "Some cards can respond to an action. Nothing responds here, so continue. In ordinary play, eligible card responses appear at this point." };
+  if (decision.kind === "discard") return { ids: safe ? [safe.id] : [], instruction, routine: extendedConflict ? undefined : "discard", title: "Keep your hand", body: engine.state.turn === 1 ? "This is the Draw round. Keep your hand and take your free card. Next turn, Ready refreshes Sinclair and your spending budget before the Conflict and Action rounds." : extendedConflict ? "Keep the cards in your hand. With Diplomatic Advantage on your ambassador, you get to choose how many free cards to draw next." : "Keep these cards for the next turn. Ending discards moves you to your free draw." };
+  if (decision.kind === "buy") return { ids: safe ? [safe.id] : [], instruction, routine: "buy", title: "Take only the free draw", body: "Extra cards cost 3 influence each after the free draw. Decline purchases for this lesson so new card types arrive one at a time." };
   return { ids: safe ? [safe.id] : [], instruction, title: "Complete the turn's choice", body: `Use the indicated table control to finish this choice. Open the action prompt if its choices are collapsed.` };
 }
 
@@ -359,10 +392,18 @@ export function settleTutorial(engine: Engine): void {
     const taught = engine.state.conflicts.find(c => c.id === state.conflictId);
     if (state.stage === "support" && taught?.commitments.some(c => c.instanceId === engine.state.factions[0].ambassadorInstanceId)) state.stage = "resolve";
     if (state.stage === "resolve" && taught?.status === "resolved" && ((state.curriculum ?? 0) < 3 ||
-      engine.state.drawHistory?.some(draw => draw.seatId === YOU && draw.turn === engine.state.turn && draw.kind === "free"))) state.stage = state.curriculum === 4 ? "combat" : "victory";
+      engine.state.drawHistory?.some(draw => draw.seatId === YOU && draw.turn === engine.state.turn && draw.kind === "free"))) state.stage = (state.curriculum ?? 0) >= 4 ? "combat" : "victory";
     if (state.stage === "combat" && combatConflict(engine)?.status === "resolved") state.stage = "victory";
-    if ((state.stage !== "complete" && readingLesson(engine)) || !engine.state.pending || engine.state.pending.chooserSeat === YOU) return;
-    chooseComputer(engine);
+    if ((state.stage !== "complete" && readingLesson(engine)) || !engine.state.pending) return;
+    if (engine.state.pending.chooserSeat !== YOU) { chooseComputer(engine); continue; }
+    // The learner makes each routine choice once; after that the tutorial repeats it and says so.
+    const choice = tutorialChoice(engine);
+    if ((state.curriculum ?? 0) < 5 || !choice?.routine || !state.readLessons?.includes(`did-${choice.routine}`)) return;
+    const observation = own(engine);
+    const result = engine.apply(YOU, { matchId: engine.state.matchId, commandId: `tutorial-routine-${engine.state.version}-${state.revision}`, expectedVersion: observation.version,
+      kind: "submitChoice", args: { decisionId: observation.pending!.decision!.decisionId, optionIds: choice.ids } });
+    if (!result.ok) throw new Error(result.error?.message ?? "The tutorial could not repeat a routine step.");
+    if (!engine.state.tutorial!.readLessons!.includes("skipped")) engine.state.tutorial!.readLessons!.push("skipped");
   }
   throw new Error("The teaching opponent could not finish its decision.");
 }
@@ -401,7 +442,11 @@ export function applyTutorialCommand(engine: Engine, actor: string, command: Mat
     command.args.decisionId !== decision.decisionId || !Array.isArray(ids) || ids.length !== choice.ids.length || ids.some((id, i) => id !== choice.ids[i]))
     return { ok: false, commandId: command.commandId, version: engine.state.version, events: [], error: { code: "tutorial", message: "Only the indicated tutorial action is available. Follow the guide and use its highlighted card or table control." } };
   const result = engine.apply(actor, command);
-  if (result.ok) { engine.state.tutorial!.revision++; settleTutorial(engine); }
+  if (result.ok) {
+    const state = engine.state.tutorial!;
+    if (choice.routine && !state.readLessons?.includes(`did-${choice.routine}`)) (state.readLessons ??= []).push(`did-${choice.routine}`);
+    state.revision++; settleTutorial(engine);
+  }
   return result;
 }
 

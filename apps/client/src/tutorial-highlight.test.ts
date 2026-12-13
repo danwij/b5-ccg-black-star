@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tutorialAreaLabels, visibleTutorialTargets } from "./tutorial-highlight";
+import { tutorialAreaLabels, unionTargets, visibleTutorialTargets } from "./tutorial-highlight";
 import { tutorialAreas2d } from "./tutorial-areas-2d";
 import { layoutMatchTable } from "./table-layout";
 import { createTutorialEngine, tutorialObservation } from "../../server/src/tutorial";
@@ -29,4 +29,9 @@ describe("tutorial area highlights", () => {
     expect(tutorialAreas2d("discard",layout,resources,width)[0]).toMatchObject({x:layout.ownDiscard.x,y:layout.ownDiscard.y});
     expect(tutorialAreas2d("tensions",layout,resources,width)[0].label).toContain("switch to 3D");
   });
+});
+
+it("draws one outline around an area spread over several cards", () => {
+  expect(unionTargets([{x:10,y:40,w:50,h:80,label:"Your hand"},{x:40,y:20,w:50,h:80,label:"Your hand"},{x:90,y:40,w:50,h:80,label:"Your hand"}]))
+    .toEqual([{x:10,y:20,w:130,h:100,label:"Your hand"}]);
 });

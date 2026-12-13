@@ -1,5 +1,5 @@
 import {MonitoredDealUI} from "./monitored-deal-ui";
-import { availableFactionDecks } from "@b5/protocol";
+import { availableFactionDecks, TUTORIAL_PARTS } from "@b5/protocol";
 import { requestLobbyFaction } from "./lobby-faction-picker";
 import { requireAccount, accountRequest } from "./account-ui";
 import { manageAdministration } from "./admin-ui";
@@ -39,10 +39,12 @@ import { createLiveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { PracticeSetupScreen } from "./practice-setup-screen";
 import { TutorialPanel } from "./tutorial-panel";
-import { TutorialHighlight } from "./tutorial-highlight";
+import { TutorialHighlight, unionTargets } from "./tutorial-highlight";
 import { ReplayScreen } from "./replay-screen";
 import type { ComputerPlayerSummary, PracticeDeckSummary } from "@b5/protocol";
 
+/** Home is showing the tutorial's part picker. */
+let tutorialMenu = false;
 type AppMode = "settings" | "home" | "practice" | "catalog" | "lab" | "lobby" | "table" | "preview" | "replay";
 
 interface PreviewScreen {
@@ -463,16 +465,24 @@ function syncTutorialHighlight(): void {
   const headerTarget = area && !cardRect && multiplayerHud.tutorialTarget(area, Boolean(liveTable));
   if (headerTarget) { tutorialHighlight.show([headerTarget], true); return; }
   const targets = cardRect ? [{ ...cardRect, label: boardTargetChoice ? "Attack target" : lesson?.waitingForAction ? "Use this card" : "Inspect this card" }]
-    : area ? liveTable?.getTutorialAreaRects(area) ?? table?.getTutorialAreaRects(area, app.screen.width) ?? [] : [];
+    : area ? areaTargets(area, liveTable?.getTutorialAreaRects(area) ?? table?.getTutorialAreaRects(area, app.screen.width) ?? []) : [];
   tutorialHighlight.show(targets.map(rect => ({...rect,x:bounds.left+rect.x*scaleX,y:bounds.top+rect.y*scaleY,w:rect.w*scaleX,h:rect.h*scaleY})));
 }
+
+/** Card areas get one outline and one label, not one per card. */
+function areaTargets(area: string, rects: import("./tutorial-highlight").TutorialTarget[]) {
+  return ["hand", "innerCircle", "support", "conflicts", "opponent"].includes(area) ? unionTargets(rects) : rects;
+}
+
+// The top bar draws above the guide; never place the guide underneath it.
+const tutorialHeader = (top: number) => ({ x: 0, y: 0, w: window.innerWidth, h: top });
 
 function tutorialObstacles(): import("./tutorial-panel-layout").TutorialObstacles {
   if (liveTable) {
     const bounds = previewCanvas.getBoundingClientRect();
     return { cards: [...liveTable.getCardScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })), ...tutorialHighlight.getRects()],
       controls: liveTable.getControlScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })),
-      reserved: bounds.width < 900 ? liveTable.getControlScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })) : [] };
+      reserved: [tutorialHeader(bounds.top), ...(bounds.width < 900 ? liveTable.getControlScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })) : [])] };
   }
   if (table) {
     const bounds = canvas.getBoundingClientRect();
@@ -480,7 +490,7 @@ function tutorialObstacles(): import("./tutorial-panel-layout").TutorialObstacle
       x: bounds.left + rect.x * bounds.width / app.screen.width, y: bounds.top + rect.y * bounds.height / app.screen.height,
       w: rect.w * bounds.width / app.screen.width, h: rect.h * bounds.height / app.screen.height,
     });
-    return { cards: [...table.getCardRects().map(transform), ...tutorialHighlight.getRects()], controls: table.hits.filter(hit => hit.kind === "action" || hit.kind === "menu").map(transform), reserved: table.getResourceRects().map(transform) };
+    return { cards: [...table.getCardRects().map(transform), ...tutorialHighlight.getRects()], controls: table.hits.filter(hit => hit.kind === "action" || hit.kind === "menu").map(transform), reserved: [tutorialHeader(bounds.top), ...table.getResourceRects().map(transform)] };
   }
   return { cards: [] };
 }
@@ -774,7 +784,7 @@ async function refresh(): Promise<void> {
     catalogScreen.deactivate();
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
     const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.homeAction : undefined;
-    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled);
+    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled, tutorialMenu && mode === "home" ? TUTORIAL_PARTS : undefined);
     stage.addChild(home.root);
     a11y.replaceChildren();
     for (const hit of home.hits) {
@@ -1127,14 +1137,15 @@ function bindSessionListeners(): MatchSession {
 function performHome(action: string): void {
   if (!home.hits.some(hit => hit.id === `menu:${action}`)) return;
   if (action === "settings") { home.page = 0; void setMode("settings"); return; }
-  if (action === "back") { home.page = 0; void setMode("home"); return; }
+  if (action === "back") { home.page = 0; tutorialMenu = false; void setMode("home"); return; }
+  if (action === "tutorial") { home.page = 0; tutorialMenu = true; void refresh(); return; }
+  if (action.startsWith("part")) { tutorialMenu = false; void startTutorial(Number(action.slice(4))); return; }
   if (action === "music" && mode === "settings") { toggleMatchMusic(); void refresh(); return; }
   if (action === "commands" && mode === "settings" && account.role === "admin") {
     commandMenu = !commandMenu; saveCommandMenu(commandMenu); void refresh(); return;
   }
   if (action === "more") { home.page++; void refresh(); return; }
     if (action === "practice") void startPractice();
-    if (action === "tutorial") void startTutorial();
     if (action === "host") void startHost();
     if (action === "join") void startJoin();
     if (action === "reconnect") void startReconnect();
@@ -1190,11 +1201,11 @@ async function choosePracticeDeck(side: number): Promise<void> {
   } finally { lobbyDeckPickerPending = false; if (mode === "practice") await refresh(); }
 }
 
-async function startTutorial(): Promise<void> {
+async function startTutorial(part: number): Promise<void> {
   disposeSession();
   statusMessage = "Opening guided tutorial…";
   session = bindSessionListeners();
-  try { await session.startTutorial(); }
+  try { await session.startTutorial(part); }
   catch (error) {
     statusMessage = error instanceof Error ? error.message : "Could not start tutorial.";
     disposeSession(); await setMode("home");

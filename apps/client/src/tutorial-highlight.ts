@@ -9,6 +9,13 @@ export const tutorialAreaLabels: Record<TutorialArea, string> = {
   opponent: "Opponent's side", resources: "Faction resources", controls: "Table controls",
 };
 
+/** One outline for an area spread over several cards, instead of a label on every card. */
+export function unionTargets(targets: readonly TutorialTarget[]): TutorialTarget[] {
+  if (targets.length < 2) return [...targets];
+  const x = Math.min(...targets.map(t => t.x)), y = Math.min(...targets.map(t => t.y));
+  return [{ label: targets[0].label, x, y, w: Math.max(...targets.map(t => t.x + t.w)) - x, h: Math.max(...targets.map(t => t.y + t.h)) - y }];
+}
+
 /** Keep outlines and labels inside the CSS viewport, including partly clipped 3D cards. */
 export function visibleTutorialTargets(targets: readonly TutorialTarget[], width: number, height: number): TutorialTarget[] {
   return targets.flatMap(target => {

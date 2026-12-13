@@ -1204,7 +1204,7 @@ export interface MatchState {
     intro: number;
     explainedDraws: number;
     /** Absent on saved tutorials using the original opening sequence. */
-    curriculum?: 2 | 3 | 4;
+    curriculum?: 2 | 3 | 4 | 5;
     readLessons?: string[];
     conflictId?: string;
     influenceBeforeConflict?: number;

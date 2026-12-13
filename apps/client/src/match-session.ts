@@ -100,11 +100,11 @@ export class MatchSession {
     this.send({ type: "createPractice", displayName, playerDeckId, computerDeckId, computerPlayerId });
   }
 
-  async startTutorial(): Promise<void> {
+  async startTutorial(part = 1): Promise<void> {
     await this.beginSession("Player");
     this.deckSubmitted = true;
     this.openingSubmitted = true;
-    this.send({ type: "createTutorial", displayName: "Player" });
+    this.send({ type: "createTutorial", displayName: "Player", part });
   }
 
   advanceTutorial(): void {

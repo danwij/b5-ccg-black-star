@@ -1,6 +1,6 @@
 import { tutorialTopics } from "./tutorial-topics";
 import { bindTouchTaps } from "./touch-tap";
-import type { TutorialView } from "@b5/protocol";
+import { TUTORIAL_PARTS, type TutorialView } from "@b5/protocol";
 import { placeTutorialPanel, type TutorialObstacles, type TutorialPlacement } from "./tutorial-panel-layout";
 
 type Control = { id: string; label: string; x: number; y: number; w: number; h: number; disabled?: boolean };
@@ -94,7 +94,7 @@ export class TutorialPanel {
     const ctx = this.canvas.getContext("2d")!;
     ctx.font = "15px Georgia";
     this.bodyLines = this.wrap(ctx, view.body, width - 32);
-    if (touchLayout) ctx.font = "bold 17px Georgia";
+    ctx.font = "bold 17px Georgia"; // the font the title is drawn in
     let titles = this.wrap(ctx, view.title, width - 90);
     let titleHeight = Math.max(24, titles.length * 20);
     let bodyTop = 38 + titleHeight;
@@ -116,7 +116,7 @@ export class TutorialPanel {
     // to its actual width so the required action remains visible.
     ctx.font = "15px Georgia";
     this.bodyLines = this.wrap(ctx, view.body, width - 32);
-    if (touchLayout) ctx.font = "bold 17px Georgia";
+    ctx.font = "bold 17px Georgia"; // the font the title is drawn in
     titles = this.wrap(ctx, view.title, width - 90);
     titleHeight = Math.max(24, titles.length * 20);
     bodyTop = 38 + titleHeight;
@@ -141,7 +141,7 @@ export class TutorialPanel {
     ctx.fillStyle = "#102b32"; ctx.fillRect(0, 0, width, height);
     ctx.strokeStyle = "#cfb673"; ctx.lineWidth = 2; ctx.strokeRect(1, 1, width - 2, height - 2);
     ctx.fillStyle = "#d4c391"; ctx.font = "bold 12px sans-serif";
-    const round = view.turn && view.phase ? `TURN ${view.turn} · ${view.phase.toUpperCase()}` : "LEARN TO PLAY";
+    const round = `${view.part ? `PART ${view.part}/${TUTORIAL_PARTS.length} · ` : ""}${view.turn && view.phase ? `TURN ${view.turn} · ${view.phase.toUpperCase()}` : "LEARN TO PLAY"}`;
     ctx.fillText(compact ? "OPEN GUIDE" : this.topic ? `TOPICS · ${this.topic.group + 1}/${tutorialTopics.length} · TIP ${this.topic.lesson + 1}/${tutorialTopics[this.topic.group].lessons.length}` : round, 16, 24);
     this.controls = [{ id: "collapse", label: this.collapsed ? "Show tutorial guide" : "Minimize tutorial guide", x: width - 62, y: touchLayout ? 4 : 6, w: 54, h: touchLayout ? 44 : 34 }];
     if (!compact) {
@@ -183,9 +183,12 @@ export class TutorialPanel {
       ctx.font = control.id === "advance" ? "bold 13px sans-serif" : "13px sans-serif";
       ctx.fillStyle = control.id === "advance" ? "#11282d" : "#f4e8c3";
       let label = control.id === "collapse" ? "Hide" : control.label;
+      // A narrow guide has three tool buttons side by side; the full label stays in the a11y mirror.
+      if (width < 350) label = label.replace(/^(Open|Inspect) card$/, "Card").replace(/^Read more/, "More").replace(/^Read from top/, "Top");
+      const full = label;
       // Keep long, effective action labels inside the button; full label is mirrored to a11y.
       while (ctx.measureText(label).width > control.w - 12 && label.length > 4) label = label.slice(0, -2);
-      if (label !== (control.id === "collapse" ? "Hide" : control.label)) label += "…";
+      if (label !== full) label += "…";
       ctx.fillText(label, control.x + 6, control.y + control.h / 2 + 5);
     }
   }

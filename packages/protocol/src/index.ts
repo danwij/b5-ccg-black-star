@@ -98,8 +98,13 @@ export interface ComputerPlayerSummary {
 
 export type TutorialArea = "hand" | "innerCircle" | "support" | "agenda" | "aftermath" | "deck" | "discard" | "conflicts" | "sharedInfluence" | "tensions" | "opponent" | "resources" | "controls";
 
+/** The tutorial's parts, in order; the menu can start at any of them. */
+export const TUTORIAL_PARTS = Object.freeze(["Your first cards", "Growing your faction", "Your first conflict", "Combat"]);
+
 export interface TutorialView {
   revision: number;
+  /** 1-based index into TUTORIAL_PARTS. */
+  part?: number;
   turn?: number;
   phase?: import("@b5/rules-api").PhaseName;
   title: string;
@@ -130,7 +135,7 @@ export const MULTIPLAYER_PLAYER_COUNTS = Object.freeze(Array.from({length:MAX_MU
 
 export type ClientMessage =
   | { type: "configureLobby"; lobbyId: string; capacity?: number; addComputerRace?: string; addComputerDeckId?: string; removeComputerSeat?: string; updateComputerSeat?: string; humanDeckId?: string; computerDeckId?: string; computerPlayerId?: string }
-  | { type: "createTutorial"; displayName: string }
+  | { type: "createTutorial"; displayName: string; part?: number }
   | { type: "advanceTutorial"; matchId: string; revision: number }
   | { type: "authenticate"; token: string; restoreMatch?: boolean }
   | { type: "createPractice"; displayName: string; playerDeckId: string; computerDeckId: string; computerPlayerId?: string }

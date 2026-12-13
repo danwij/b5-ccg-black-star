@@ -154,7 +154,7 @@ describe("practice table handoff", () => {
       Reflect.set(session, "beginSession", async () => {});
       Reflect.set(session, "send", send);
       await session.startTutorial();
-      expect(send).toHaveBeenCalledWith({ type: "createTutorial", displayName: "Player" });
+      expect(send).toHaveBeenCalledWith({ type: "createTutorial", displayName: "Player", part: 1 });
       const { engine } = createTutorialEngine();
       Reflect.set(session, "lobby", { practice: true, matchId: engine.state.matchId, seats: [] });
       const receive = () => Reflect.get(session, "onMessage").call(session, { type: "projection", matchId: engine.state.matchId,

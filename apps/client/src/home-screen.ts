@@ -2,7 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 import { menuBackdrop, menuButton, menuHover, menuPanel } from "./menu-style";
 
-export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "back";
+export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "back" | `part${number}`;
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -15,7 +15,7 @@ export class HomeScreen {
   hits: HitBox[] = [];
   page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[]): void {
     for (const child of this.root.removeChildren()) if (child !== this.focusRing && child !== this.hoverGlow) child.destroy({ children: true });
     this.root.addChild(menuBackdrop(width, height));
     this.hovered = undefined;
@@ -27,7 +27,7 @@ export class HomeScreen {
     let y = shortPhone ? 16 : phone ? 48 : 64;
 
     const title = new Text({
-      text: settings ? "Settings" : "Babylon 5 CCG",
+      text: settings ? "Settings" : tutorialParts ? "Learn to play" : "Babylon 5 CCG",
       style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: phone ? 28 : 36 },
     });
     title.x = x;
@@ -36,7 +36,7 @@ export class HomeScreen {
     y += shortPhone ? 40 : 48;
 
     const blurb = new Text({
-      text: settings ? "Match music is saved to your account." : role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
+      text: settings ? "Match music is saved to your account." : tutorialParts ? "Start at the beginning, or jump to the part you want to practise." : role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
       style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: shortPhone ? 14 : 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
@@ -65,7 +65,10 @@ export class HomeScreen {
       { id: "menu:music", label: `Match music: ${musicEnabled ? "On" : "Off"}` },
       ...(role === "admin" ? [{ id: "menu:commands", label: `Match command menu: ${commands ? "On" : "Off"}` }] : []),
       { id: "menu:back", label: "Back to main menu" });
-    if (canReconnect && !settings) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
+    if (tutorialParts) entries.splice(0, entries.length,
+      ...tutorialParts.map((title, index) => ({ id: `menu:part${index + 1}`, label: `${index + 1}. ${title}` })),
+      { id: "menu:back", label: "Back to main menu" });
+    if (canReconnect && !settings && !tutorialParts) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
     const columns = landscapePhone ? 2 : 1;
     const maxRows = Math.max(2, Math.floor((height - y - 16) / (phone ? 48 : 56)));
     const capacity = columns * maxRows;
@@ -86,7 +89,7 @@ export class HomeScreen {
       label: entry.label,
       kind: "menu" as const,
     }));
-    const play = new Set(["menu:reconnect", "menu:tutorial", "menu:practice", "menu:host", "menu:join"]);
+    const play = new Set(["menu:reconnect", "menu:tutorial", "menu:practice", "menu:host", "menu:join", "menu:part1"]);
     const quiet = new Set(["menu:logout", "menu:back", "menu:more"]);
     for (const hit of this.hits) this.root.addChild(menuButton(hit, play.has(hit.id) ? "primary" : quiet.has(hit.id) ? "quiet" : "normal"));
 
@@ -130,6 +133,7 @@ export class HomeScreen {
     if (box?.id === "menu:users") return "users";
     if (box?.id === "menu:logout") return "logout";
     if (box?.id === "menu:tutorial") return "tutorial";
+    if (box?.id.startsWith("menu:part")) return box.id.slice(5) as HomeAction;
     if (box?.id === "menu:graphics") return "graphics";
     if (box?.id === "menu:practice") return "practice";
     if (box?.id === "menu:replay") return "replay";
