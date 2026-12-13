@@ -1,3 +1,4 @@
+import { menuBackdrop2d } from "./menu-palette";
 export interface User { id: string; username: string; role: "admin" | "user"; disabled: boolean }
 type SignedInUser = User & { musicEnabled: boolean };
 export async function accountRequest(path: string, data?: unknown): Promise<any> {
@@ -40,14 +41,14 @@ export function accountPanel(title: string, note: string, fields: Field[], actio
       input.spellcheck = false;
       // Text is owned by the browser, including autofill changes that emit no input event.
       Object.assign(input.style, { position: "absolute", opacity: "1", font: "17px Arial", boxSizing: "border-box",
-        color: "#ffffff", background: "#1b3026", border: "1px solid #6f8876", borderRadius: "0", padding: "0 12px", outline: "none" });
+        color: "#ffffff", background: "#14241d", border: "1px solid #47695a", borderRadius: "6px", padding: "0 12px", outline: "none" });
       bridge.append(label, input); return input;
     });
     let closed = false, busy = false;
     const buttons = actions.map((action, index) => {
       const button = document.createElement("button"); button.type = index === 0 ? "submit" : "button"; button.textContent = action.label;
-      Object.assign(button.style, { position: "absolute", opacity: "1", cursor: "pointer", background: "#3d5c49", color: "#ffffff",
-        border: "0", borderRadius: "0", font: "16px Arial", textAlign: "left", padding: "0 12px", boxSizing: "border-box" });
+      Object.assign(button.style, { position: "absolute", opacity: "1", cursor: "pointer", background: index === 0 ? "#27463a" : "#1d3329", color: "#f7f3ea",
+        border: `1px solid ${index === 0 ? "#8f7d4c" : "#47695a"}`, borderRadius: "6px", font: "16px Arial", textAlign: "left", padding: "0 12px", boxSizing: "border-box" });
       if (index !== 0) button.onclick = () => { void perform(action); };
       bridge.append(button); return button;
     });
@@ -101,7 +102,7 @@ export function accountPanel(title: string, note: string, fields: Field[], actio
       if (closed) return;
       const width = window.visualViewport?.width ?? innerWidth, height = window.visualViewport?.height ?? innerHeight, dpr = devicePixelRatio || 1;
       canvas.width = width * dpr; canvas.height = height * dpr; canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
-      const ctx = canvas.getContext("2d")!; ctx.scale(dpr, dpr); ctx.fillStyle = "#102018"; ctx.fillRect(0, 0, width, height);
+      const ctx = canvas.getContext("2d")!; ctx.scale(dpr, dpr); menuBackdrop2d(ctx, width, height);
       const w = Math.min(460, width - 32), x = (width - w) / 2;
       let y = 32 - bridge.scrollTop;
       const text = (value: string, size = 16, color = "#f4e7c5") => { ctx.font = `${size}px Arial`; ctx.fillStyle = color; ctx.fillText(value, x + 12, y, w - 24); };
@@ -116,7 +117,7 @@ export function accountPanel(title: string, note: string, fields: Field[], actio
         y += 12; text(field.label, 14); y += 8;
         const input = inputs[i];
         Object.assign(input.style, { left: `${x}px`, top: `${y + bridge.scrollTop}px`, width: `${w}px`, height: "44px",
-          borderColor: document.activeElement === input ? "#f4e7c5" : "#6f8876" });
+          borderColor: document.activeElement === input ? "#f4e7c5" : "#47695a" });
         y += 52;
       });
       buttons.forEach(button => {

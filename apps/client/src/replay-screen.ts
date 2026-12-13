@@ -3,6 +3,7 @@ import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { canExportRecording, type ReplayFrame, type ReplaySummary } from "@b5/protocol";
 import type { PublicCard } from "@b5/rules-api";
 import { hitTest, type HitBox } from "./layout";
+import { menuBackdrop, menuButtonBox } from "./menu-style";
 import { TableScreen } from "./table-screen";
 import { publicDiscardPile } from "./discard-pile";
 import { liveMatchView } from "./table-preview/live-match-view";
@@ -239,8 +240,7 @@ export class ReplayScreen {
     const button = this.headerButtons.get(id);
     if (!button) return;
     const { background, rect } = button;
-    background.clear().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x3d5c49)
-      .stroke({ color: focused ? 0xf4e7c5 : 0x8aa0b4, width: focused ? 3 : 1 });
+    menuButtonBox(background.clear(), rect, "normal", focused);
     this.paint();
   }
   private drawTransport(): void {
@@ -252,7 +252,7 @@ export class ReplayScreen {
     const caption = new Text({ text: this.width < 640 ? `${transport.paused ? "Paused" : "Playing"} · Action ${transport.sequence}/${transport.lastSequence}` : transport.caption, style: { fill: "#f4e7c5", fontSize: 14, wordWrap: true, wordWrapWidth: Math.max(40, layout.caption.w) } });
     caption.position.set(layout.caption.x, layout.caption.y); this.root.addChild(caption);
     const button = (rect: ReplayTransportLayout["play"], label: string, enabled: boolean) => {
-      this.root.addChild(new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(enabled ? 0x3d5c49 : 0x2a3330));
+      this.root.addChild(menuButtonBox(new Graphics(), rect, enabled ? "normal" : "disabled"));
       const text = new Text({ text: label, style: { fill: enabled ? "#f7f3ea" : "#8a938c", fontSize: 15 } });
       text.position.set(rect.x + 10, rect.y + 14); this.root.addChild(text);
     };
@@ -277,6 +277,7 @@ export class ReplayScreen {
   }
   private showList(): void {
     this.visible3d(false);
+    this.root.addChild(menuBackdrop(this.width, this.height));
     const cards = this.browsingCards ? [...new Map([...this.playback!.frame.observation.cards,
       ...this.playback!.frame.observation.hand].map(card => [card.viewRef, card])).values()]
       .filter(card => !this.handSeat || card.ownerSeat === this.handSeat && card.zone === "hand") : [];
@@ -298,13 +299,14 @@ export class ReplayScreen {
       if (layout.compact && wrap) h = Math.max(h,text.height + 20);
       const hit = { id, label, x, y, w, h, kind: "menu" as const };
       (row && layout.compact ? this.rowHits : this.hits).push(hit);
-      const bg = new Graphics().roundRect(x, y, w, h, 6).fill(0x3d5c49); parent.addChild(bg);
-      text.position.set(x + 10, y + 8); parent.addChild(text);
+      const tone = id === "home" || id === "board" ? "quiet" : "normal";
+      const bg = menuButtonBox(new Graphics(), hit, tone); parent.addChild(bg);
+      text.position.set(x + 12, y + 8); parent.addChild(text);
       const mask = new Graphics().rect(x, y, w, h).fill(0xffffff); parent.addChild(mask); text.mask = mask;
       const button = document.createElement("button"); button.textContent = accessibleLabel;
       button.addEventListener("click", () => this.perform(id)); this.a11y.append(button);
-      button.addEventListener("focus", () => { bg.stroke({ color: 0xf4e7c5, width: 3 }); this.paint(); });
-      button.addEventListener("blur", () => { bg.clear().roundRect(x, y, w, h, 6).fill(0x3d5c49); this.paint(); });
+      button.addEventListener("focus", () => { menuButtonBox(bg.clear(), hit, tone, true); this.paint(); });
+      button.addEventListener("blur", () => { menuButtonBox(bg.clear(), hit, tone); this.paint(); });
       if (this.browsingPerspective && id === `perspective:${this.observation().recipient}`) button.focus();
       return h;
     };

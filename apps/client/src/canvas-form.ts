@@ -1,4 +1,5 @@
 import {bindTouchTaps} from "./touch-tap";
+import {menuButton2d,menuPanel2d} from "./menu-palette";
 
 export type CanvasFormField = {id:string;label:string;value?:string;kind:"number"|"text"|"choice"|"action"|"note";choices?:Array<{id:string;label:string}>;disabled?:boolean};
 export type CanvasFormSpec = {title:string;subtitle?:string;fields:CanvasFormField[];actions:Array<{id:string;label:string;disabled?:boolean}>;onChange:(id:string,value:string)=>void;onAction:(id:string)=>void;onClose:()=>void};
@@ -103,7 +104,7 @@ export class CanvasForm {
   if(this.closed)return;const width=Math.round(window.visualViewport?.width??window.innerWidth),height=Math.round(window.visualViewport?.height??window.innerHeight),dpr=window.devicePixelRatio||1;
   this.canvas.width=Math.ceil(width*dpr);this.canvas.height=Math.ceil(height*dpr);this.canvas.style.width=`${width}px`;this.canvas.style.height=`${height}px`;
   const ctx=this.canvas.getContext("2d")!;ctx.scale(dpr,dpr);const {panel,body,footer,actionRows}=canvasFormLayout(width,height,this.spec.actions.length);this.hits=[];
-  ctx.fillStyle="#000c";ctx.fillRect(0,0,width,height);ctx.fillStyle="#102b32";ctx.fillRect(panel.x,panel.y,panel.w,panel.h);ctx.strokeStyle="#cfb673";ctx.strokeRect(panel.x,panel.y,panel.w,panel.h);
+  ctx.fillStyle="#000c";ctx.fillRect(0,0,width,height);menuPanel2d(ctx,panel);
   const text=(value:string,x:number,y:number,w:number,lineHeight=19)=>{let line="";for(const word of value.split(/\s+/)){if(line&&ctx.measureText(line+" "+word).width>w){ctx.fillText(line,x,y);y+=lineHeight;line=word;}else line+=(line?" ":"")+word;}ctx.fillText(line,x,y);return y;};
   ctx.font="bold 22px Georgia";ctx.fillStyle="#f4e7c5";text(this.spec.title,panel.x+16,panel.y+29,panel.w-32,25);
   ctx.font="14px Arial";ctx.fillStyle="#c8d2c4";text(this.feedback||this.spec.subtitle||"",panel.x+16,panel.y+58,panel.w-32,18);
@@ -114,7 +115,7 @@ export class CanvasForm {
    const top=body.y+y-this.scroll;if(top+rowH<body.y||top>body.y+body.h)continue;
    ctx.font="14px Arial";ctx.fillStyle="#d5ded5";
    if(field.kind==="note"){text(field.label,body.x,top+18,body.w);continue;}
-   text(field.label,body.x,top+16,body.w);const rect={x:body.x,y:top+25,w:body.w,h:40};ctx.fillStyle=field.disabled?"#344044":"#1b3836";ctx.fillRect(rect.x,rect.y,rect.w,rect.h);ctx.strokeStyle=document.activeElement===this.controls.get(field.id)?"#ffe3a3":"#74918a";ctx.strokeRect(rect.x,rect.y,rect.w,rect.h);
+   text(field.label,body.x,top+16,body.w);const rect={x:body.x,y:top+25,w:body.w,h:40};ctx.fillStyle=field.disabled?"#18221e":"#14241d";ctx.fillRect(rect.x,rect.y,rect.w,rect.h);ctx.strokeStyle=document.activeElement===this.controls.get(field.id)?"#ffe3a3":"#47695a";ctx.strokeRect(rect.x,rect.y,rect.w,rect.h);
    ctx.font="16px Arial";ctx.fillStyle="#f7f3ea";ctx.save();ctx.beginPath();ctx.rect(rect.x+8,rect.y+1,rect.w-16,rect.h-2);ctx.clip();const value=this.fieldValue(field),control=this.controls.get(field.id),focused=control instanceof HTMLInputElement&&document.activeElement===control;
    const start=focused?control.selectionStart??value.length:0,end=focused?control.selectionEnd??start:0,prefix=ctx.measureText(value.slice(0,start)).width,offset=focused?Math.max(0,prefix-(rect.w-30)):0;
    if(focused&&end>start){ctx.fillStyle="#6b7258";ctx.fillRect(rect.x+10+prefix-offset,rect.y+8,ctx.measureText(value.slice(start,end)).width,25);ctx.fillStyle="#f7f3ea";}
@@ -125,7 +126,7 @@ export class CanvasForm {
   }
   ctx.restore();
   const actions=this.spec.actions,columns=Math.max(1,Math.ceil(actions.length/actionRows)),w=(footer.w-(columns-1)*8)/columns;
-  for(let i=0;i<actions.length;i++){const action=actions[i],rect={x:footer.x+(i%columns)*(w+8),y:footer.y+10+Math.floor(i/columns)*52,w,h:44};ctx.fillStyle=action.disabled?"#34494c":"#3d5c49";ctx.fillRect(rect.x,rect.y,rect.w,rect.h);ctx.font="bold 14px Arial";ctx.fillStyle="#f7f3ea";text(action.label,rect.x+8,rect.y+19,rect.w-16,16);if(document.activeElement===this.controls.get(action.id)){ctx.strokeStyle="#f4e7c5";ctx.strokeRect(rect.x+2,rect.y+2,rect.w-4,rect.h-4);}this.hits.push({id:action.id,rect});}
+  for(let i=0;i<actions.length;i++){const action=actions[i],rect={x:footer.x+(i%columns)*(w+8),y:footer.y+10+Math.floor(i/columns)*52,w,h:44};menuButton2d(ctx,rect,action.disabled?"disabled":"normal",document.activeElement===this.controls.get(action.id));ctx.font="bold 14px Arial";text(action.label,rect.x+12,rect.y+19,rect.w-20,16);this.hits.push({id:action.id,rect});}
   if(this.maxScroll){ctx.fillStyle="#e3c78d";ctx.font="12px Arial";ctx.fillText("Scroll / Page Up / Page Down",body.x,footer.y+4);}
  };
 }

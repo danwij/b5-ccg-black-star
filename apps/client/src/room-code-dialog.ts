@@ -1,4 +1,5 @@
 import { bindTouchTaps } from "./touch-tap";
+import { menuButton2d, menuPanel2d } from "./menu-palette";
 
 interface Rect { x: number; y: number; w: number; h: number }
 export function roomCodeLayout(width: number, height: number) {
@@ -54,8 +55,7 @@ export function requestRoomCode(background: HTMLElement): Promise<string | null>
       canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
       const ctx = canvas.getContext("2d")!; ctx.scale(dpr, dpr);
       ctx.fillStyle = "#000b"; ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = "#102b32"; ctx.fillRect(layout.panel.x, layout.panel.y, layout.panel.w, layout.panel.h);
-      ctx.strokeStyle = "#cfb673"; ctx.strokeRect(layout.panel.x, layout.panel.y, layout.panel.w, layout.panel.h);
+      menuPanel2d(ctx, layout.panel);
       ctx.font = "bold 22px Georgia"; ctx.fillStyle = "#f4e7c5"; ctx.fillText("Join private table", layout.panel.x + 16, layout.panel.y + 30);
       if (!layout.compact) {
         ctx.font = "15px Arial"; ctx.fillStyle = "#c8d2c4";
@@ -66,15 +66,14 @@ export function requestRoomCode(background: HTMLElement): Promise<string | null>
         }
         ctx.fillText(line, layout.panel.x + 16, y);
       }
-      ctx.fillStyle = "#1b2a22"; ctx.fillRect(layout.input.x, layout.input.y, layout.input.w, layout.input.h);
-      ctx.strokeStyle = document.activeElement === input ? "#f4e7c5" : "#8a9688";
+      ctx.fillStyle = "#14241d"; ctx.fillRect(layout.input.x, layout.input.y, layout.input.w, layout.input.h);
+      ctx.strokeStyle = document.activeElement === input ? "#f4e7c5" : "#47695a";
       ctx.strokeRect(layout.input.x, layout.input.y, layout.input.w, layout.input.h);
       Object.assign(input.style, { left: `${layout.input.x}px`, top: `${layout.input.y}px`, width: `${layout.input.w}px`, height: `${layout.input.h}px` });
       join.disabled = !input.value.trim();
       for (const [rect, button] of [[layout.join, join], [layout.cancel, cancel]] as const) {
-        ctx.fillStyle = button.disabled ? "#34494c" : "#3d5c49"; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-        if (document.activeElement === button) { ctx.strokeStyle = "#f4e7c5"; ctx.strokeRect(rect.x + 2, rect.y + 2, rect.w - 4, rect.h - 4); }
-        ctx.font = "bold 15px Arial"; ctx.fillStyle = "#f7f3ea"; ctx.fillText(button.textContent!, rect.x + 12, rect.y + 28);
+        menuButton2d(ctx, rect, button.disabled ? "disabled" : button === join ? "primary" : "normal", document.activeElement === button);
+        ctx.font = "bold 15px Arial"; ctx.fillText(button.textContent!, rect.x + 14, rect.y + 28);
       }
     }
     function key(event: KeyboardEvent) {

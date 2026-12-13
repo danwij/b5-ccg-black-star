@@ -4,6 +4,7 @@ import type { MechanicSummary } from "@b5/card-catalog/mechanic";
 import { enlargedCardSize } from "./card-inspector";
 import { composeCard } from "./card-view";
 import { hitTest, type HitBox } from "./layout";
+import { cachedMenuBackdrop, menuButtonBox, menuPanel, type MenuTone } from "./menu-style";
 
 export type LabPlacementRequest = {
   key: string;
@@ -42,6 +43,7 @@ const SEAT_LABEL: Record<BenchRow["seatId"], string> = {
  */
 export class MechanicLabScreen {
   readonly root = new Container();
+  private readonly backdrop = cachedMenuBackdrop();
   private hits: HitBox[] = [];
   private query = "";
   private selected: OwnerCardFace | null = null;
@@ -297,6 +299,7 @@ export class MechanicLabScreen {
 
   private draw(width = this.app.screen.width, height = this.app.screen.height): void {
     this.root.removeChildren();
+    this.root.addChild(this.backdrop(width, height));
     this.hits = [];
     const phone = width < 980;
     const margin = 16;
@@ -350,7 +353,7 @@ export class MechanicLabScreen {
       const y = listTop + index * 34;
       if (y + 32 > listTop + listH) return;
       const selected = this.selected?.id === card.id;
-      this.button(`result:${card.id}`, leftX, y, leftW, 30, card.name, selected ? 0x5d7a52 : 0x24352c);
+      this.button(`result:${card.id}`, leftX, y, leftW, 30, card.name, selected ? "selected" : "quiet");
     });
 
     const summaryTop = phone ? listTop + Math.min(listH, results.length * 34) + 12 : resultsY;
@@ -363,9 +366,7 @@ export class MechanicLabScreen {
   }
 
   private drawSummary(x: number, y: number, width: number, height: number, cardW: number, cardH: number): void {
-    const panel = new Graphics();
-    panel.roundRect(x, y, width, height, 8).fill({ color: 0x1a2420, alpha: 0.92 });
-    this.root.addChild(panel);
+    this.root.addChild(menuPanel(x, y, width, height));
     const summary = this.summaryFor === this.selected?.id ? this.summary : null;
     const lines: string[] = [];
     if (!this.selected) lines.push("Select a card to read its compiled mechanic.");
@@ -408,9 +409,7 @@ export class MechanicLabScreen {
   }
 
   private drawBench(x: number, y: number, width: number, height: number, status: string): void {
-    const panel = new Graphics();
-    panel.roundRect(x, y, width, height, 8).fill({ color: 0x1a2420, alpha: 0.92 });
-    this.root.addChild(panel);
+    this.root.addChild(menuPanel(x, y, width, height));
     const header = new Text({
       text: "Bench",
       style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: 18, fontWeight: "700" },
@@ -486,12 +485,10 @@ export class MechanicLabScreen {
     this.search.style.fontSize = `${14 * Math.min(scaleX, scaleY)}px`;
   }
 
-  private button(id: string, x: number, y: number, w: number, h: number, label: string, fill = 0x3d5c49): void {
+  private button(id: string, x: number, y: number, w: number, h: number, label: string, tone: MenuTone = id === "menu:start" || id === "menu:add" ? "primary" : id === "menu:back" ? "quiet" : "normal"): void {
     const hit: HitBox = { id, x, y, w, h, label, kind: "menu" };
     this.hits.push(hit);
-    const button = new Graphics();
-    button.roundRect(x, y, w, h, 4).fill(fill);
-    this.root.addChild(button);
+    this.root.addChild(menuButtonBox(new Graphics(), hit, tone));
     const text = new Text({
       text: label,
       style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14 },

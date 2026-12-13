@@ -4,7 +4,7 @@ import { requireAccount, showSignupCode, manageSignupCodes } from "./account-ui"
 afterEach(() => vi.unstubAllGlobals());
 function fixture() {
   let active: Element | null = null;
-  const context = new Proxy({ measureText: (text: string) => ({ width: text.length * 8 }) }, {
+  const context = new Proxy({ createRadialGradient: () => ({ addColorStop() {} }), measureText: (text: string) => ({ width: text.length * 8 }) }, {
     get: (target, key) => key in target ? Reflect.get(target, key) : () => {},
   });
   class Element extends EventTarget {

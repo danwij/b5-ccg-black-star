@@ -1402,7 +1402,10 @@ canvas.addEventListener("pointerdown", activateCanvasPointer);
 canvas.addEventListener("pointermove", (event) => {
   if (inspectFace) return;
   if (mode === "replay") { const point = pointerToLocal(event); replayScreen.pointerMove(point.x, point.y); }
-  if (mode === "practice" && event.pointerType !== "touch") {
+  if ((mode === "home" || mode === "settings") && event.pointerType !== "touch") {
+    const point = pointerToLocal(event); if (home.hover(point.x, point.y)) paint();
+  }
+  if (mode === "practice"&& event.pointerType !== "touch") {
     const point = pointerToLocal(event); practiceSetup.hover(point.x, point.y);
   }
   if (mode === "catalog") catalogScreen.handlePointerMove(pointerToLocal(event), event);

@@ -8,7 +8,7 @@ const response = (value: unknown, ok = true) => ({ ok, json: async () => value }
 function fixture() {
   let active: Element | null = null;
   const paint = vi.fn();
-  const context = new Proxy({ fillRect: paint, measureText: (text: string) => ({ width: text.length * 8 }) }, { get: (target, key) => key in target ? Reflect.get(target, key) : () => {} });
+  const context = new Proxy({ fillRect: paint, createRadialGradient: () => ({ addColorStop() {} }), measureText: (text: string) => ({ width: text.length * 8 }) }, { get: (target, key) => key in target ? Reflect.get(target, key) : () => {} });
   class Element extends EventTarget {
     style: Record<string, string> = {}; attributes = new Map<string, string>(); children: Element[] = [];
     parent: Element | null = null; isConnected = false; textContent = ""; disabled = false;

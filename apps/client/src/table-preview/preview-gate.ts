@@ -1,5 +1,6 @@
-import { Container, Graphics, Text } from "pixi.js";
+import { Container, Text } from "pixi.js";
 import { hitTest, type HitBox } from "../layout";
+import { menuBackdrop, menuButton } from "../menu-style";
 
 /** Pixi loading and failure screen shown before Babylon owns the view. */
 export function renderPreviewGate(width: number, height: number, message: string, showRetry: boolean, titleText = "3D Table Preview", backLabel = "Back"): { root: Container; hits: HitBox[] } {
@@ -34,18 +35,8 @@ export function renderPreviewGate(width: number, height: number, message: string
   }
   hits.push({ id: "menu:back", x, y, w: panelW, h: 48, label: backLabel, kind: "menu" });
 
-  for (const hit of hits) {
-    const row = new Graphics();
-    row.roundRect(hit.x, hit.y, hit.w, hit.h, 6).fill(0x3d5c49);
-    root.addChild(row);
-    const label = new Text({
-      text: hit.label,
-      style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16 },
-    });
-    label.x = hit.x + 18;
-    label.y = hit.y + 14;
-    root.addChild(label);
-  }
+  for (const hit of hits) root.addChild(menuButton(hit, hit.id === "menu:back" ? "quiet" : "primary"));
+  root.addChildAt(menuBackdrop(width, height), 0);
 
   return { root, hits };
 }

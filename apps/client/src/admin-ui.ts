@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { menuBackdrop2d, menuButton2d } from "./menu-palette";
 import { manageUsers } from "./account-ui";
 import { bindTouchTaps } from "./touch-tap";
 import type { ReplayMaintenanceStatus } from "@b5/protocol";
@@ -95,7 +96,7 @@ export function manageAdministration(background: HTMLElement, openDecks?: () => 
       if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
       if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
-      const ctx = canvas.getContext("2d")!; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#102018"; ctx.fillRect(0, 0, width, height);
+      const ctx = canvas.getContext("2d")!; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); menuBackdrop2d(ctx, width, height);
       const note = text();
       if (description.textContent !== note) description.textContent = note;
       ctx.fillStyle = "#f4e7c5"; ctx.font = "bold 26px Georgia"; ctx.fillText("Administration", x + 8, 36 - scroll);
@@ -114,10 +115,9 @@ export function manageAdministration(background: HTMLElement, openDecks?: () => 
         control.button.disabled = control.id === "cleanup" ? pending || !status || status.status === "running"
           : control.id === "cancel" ? pending || status?.status !== "running" : false;
         Object.assign(control, { x, y, w });
-        ctx.fillStyle = control.button.disabled ? "#283b32" : "#3d5c49"; ctx.fillRect(x, y - scroll, w, 44);
-        if (document.activeElement === control.button) { ctx.strokeStyle = "#f4e7c5"; ctx.strokeRect(x + 2, y - scroll + 2, w - 4, 40); }
-        ctx.font = "16px Arial"; ctx.fillStyle = control.button.disabled ? "#94a599" : "#ffffff";
-        ctx.fillText(control.label, x + 12, y - scroll + 28, w - 24); y += 54;
+        menuButton2d(ctx, { x, y: y - scroll, w, h: 44 }, control.button.disabled ? "disabled" : control.id === "back" ? "quiet" : "normal", document.activeElement === control.button);
+        ctx.font = "16px Arial";
+        ctx.fillText(control.label, x + 14, y - scroll + 28, w - 28); y += 54;
       }
       maxScroll = Math.max(0, y + 12 - height); scroll = Math.min(scroll, maxScroll);
     }

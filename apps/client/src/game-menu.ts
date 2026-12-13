@@ -1,4 +1,5 @@
 import { bindTouchTaps } from "./touch-tap";
+import { menuButton2d, menuPanel2d } from "./menu-palette";
 
 export type GameMenuChoice = "leave" | "concede" | "music" | null;
 
@@ -46,7 +47,7 @@ export function gameMenu(background: HTMLElement, canConcede = true, signal?: Ab
       canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
       const ctx = canvas.getContext("2d")!; ctx.scale(dpr, dpr);
       ctx.fillStyle = "#000b"; ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = "#102b32"; ctx.fillRect(x, y, w, h);
+      menuPanel2d(ctx, { x, y, w, h });
       ctx.font = "bold 22px Georgia"; ctx.fillStyle = "#f4e7c5";
       if (h >= 220) ctx.fillText("Game menu", x + 16, y + 32);
       ctx.font = "15px Arial"; ctx.fillStyle = "#c8d2c4";
@@ -62,10 +63,8 @@ export function gameMenu(background: HTMLElement, canConcede = true, signal?: Ab
       controls.forEach((control, i) => {
         const step = h < 220 ? 48 : 50, bottom = h < 220 ? 0 : 6;
         Object.assign(control, { x: x + 12, y: y + h - controls.length * step - bottom + i * step, w: w - 24 });
-        ctx.fillStyle = control.value === "concede" ? "#713c38" : "#3d5c49";
-        ctx.fillRect(control.x, control.y, control.w, control.h);
-        if (document.activeElement === control.button) { ctx.strokeStyle = "#f4e7c5"; ctx.strokeRect(control.x + 2, control.y + 2, control.w - 4, control.h - 4); }
-        ctx.font = "bold 15px Arial"; ctx.fillStyle = "#f7f3ea"; ctx.fillText(control.label, control.x + 12, control.y + 28);
+        menuButton2d(ctx, control, control.value === "concede" ? "danger" : control.value === null ? "primary" : "normal", document.activeElement === control.button);
+        ctx.font = "bold 15px Arial"; ctx.fillText(control.label, control.x + 14, control.y + 28);
       });
     }
     function key(event: KeyboardEvent) {

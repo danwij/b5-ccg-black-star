@@ -1,5 +1,6 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
+import { menuBackdrop, menuButton, menuHover, menuPanel } from "./menu-style";
 
 export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "back";
 
@@ -9,11 +10,15 @@ export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview"
 export class HomeScreen {
   readonly root = new Container();
   private readonly focusRing = new Graphics();
+  private readonly hoverGlow = new Graphics();
+  private hovered?: string;
   hits: HitBox[] = [];
   page = 0;
 
   show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true): void {
-    this.root.removeChildren();
+    for (const child of this.root.removeChildren()) if (child !== this.focusRing && child !== this.hoverGlow) child.destroy({ children: true });
+    this.root.addChild(menuBackdrop(width, height));
+    this.hovered = undefined;
     const phone = width < 900;
     const panelW = phone ? width - 48 : 420;
     const x = phone ? 24 : 48;
@@ -81,20 +86,13 @@ export class HomeScreen {
       label: entry.label,
       kind: "menu" as const,
     }));
-    for (const hit of this.hits) {
-      const row = new Graphics();
-      row.roundRect(hit.x, hit.y, hit.w, hit.h, 6).fill(0x3d5c49);
-      this.root.addChild(row);
-      const label = new Text({
-        text: hit.label,
-        style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16 },
-      });
-      label.x = hit.x + 18;
-      label.y = phone ? hit.y + (hit.h - label.height) / 2 : hit.y + 14;
-      this.root.addChild(label);
-    }
+    const play = new Set(["menu:reconnect", "menu:tutorial", "menu:practice", "menu:host", "menu:join"]);
+    const quiet = new Set(["menu:logout", "menu:back", "menu:more"]);
+    for (const hit of this.hits) this.root.addChild(menuButton(hit, play.has(hit.id) ? "primary" : quiet.has(hit.id) ? "quiet" : "normal"));
 
     const last = this.hits[this.hits.length - 1];
+    if (!phone && last) this.root.addChildAt(menuPanel(x - 24, 40, panelW + 48, Math.min(height - 48, last.y + last.h + (status ? 64 : 24) - 40)), 1);
+    this.root.addChild(new Graphics().rect(x, y - (shortPhone ? 7 : 11), 72, 2).fill(0xe0bd6a));
     if (status && last) {
       const note = new Text({
         text: status,
@@ -104,7 +102,16 @@ export class HomeScreen {
       note.y = last.y + last.h + 16;
       this.root.addChild(note);
     }
-    this.root.addChild(this.focusRing.clear());
+    this.root.addChild(this.hoverGlow.clear(), this.focusRing.clear());
+  }
+
+  /** Highlights the button under the pointer; true when the highlight changed. */
+  hover(x: number, y: number): boolean {
+    const hit = hitTest(this.hits, x, y) ?? undefined;
+    if (hit?.id === this.hovered) return false;
+    this.hovered = hit?.id;
+    menuHover(this.hoverGlow, hit);
+    return true;
   }
 
   focus(id?: string): void {

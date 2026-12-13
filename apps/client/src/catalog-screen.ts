@@ -19,6 +19,7 @@ import {
   virtualWindow,
 } from "./catalog-scroll";
 import { TouchGesture } from "./touch-gesture";
+import { cachedMenuBackdrop, menuButtonBox } from "./menu-style";
 import { composeCard } from "./card-view";
 import { applyFilterHit, buildFilterUi, hitFilter, rangeValueAt, type FilterHit } from "./filter-ui";
 
@@ -52,6 +53,7 @@ interface GridView {
  */
 export class CatalogScreen {
   readonly root = new Container();
+  private readonly backdrop = cachedMenuBackdrop();
   private readonly overlay = new Container();
   private filters: CatalogFilterState = emptyFilterState();
   private results: OwnerCardFace[] | null = null;
@@ -689,8 +691,7 @@ export class CatalogScreen {
   }
 
   private drawButton(x: number, y: number, w: number, h: number, label: string, hitId: string | null, onTap?: () => void): void {
-    const row = new Graphics();
-    row.roundRect(x, y, w, h, 4).fill(0x3d5c49);
+    const row = menuButtonBox(new Graphics(), { x, y, w, h }, hitId === "menu:home" ? "quiet" : hitId === "action:search" || hitId === "action:apply-filters" ? "primary" : "normal");
     row.eventMode = "static";
     row.cursor = "pointer";
     if (onTap) row.on("pointertap", onTap);
@@ -789,6 +790,7 @@ export class CatalogScreen {
     const generation = ++this.renderGeneration;
     this.scrollSyncToken += 1;
     this.root.removeChildren();
+    this.root.addChild(this.backdrop(this.app.screen.width, this.app.screen.height));
     this.gridView = null;
     this.gridHits = [];
     this.searchChrome = null;

@@ -3,6 +3,7 @@ import { CARD_FRAME_WIDTH, CARD_FRAME_HEIGHT, type OwnerCardFace } from "@b5/car
 import { resolveContextualDeck, contextualDeckNotes } from "@b5/protocol";
 import type { ComputerPlayerSummary, PracticeDeckSummary } from "@b5/protocol";
 import { hitTest, type HitBox } from "./layout";
+import { menuBackdrop, menuButtonBox, menuPanel } from "./menu-style";
 import { composeCard } from "./card-view";
 import { FACE_TEXTURE_WIDTH } from "./table-preview/card-textures";
 import { getCardTextOutline } from "./card-text-outline";
@@ -270,6 +271,7 @@ export class PracticeSetupScreen {
     this.viewport = { w: width, h: height };
     this.catalog = catalog;
     for (const child of this.root.removeChildren()) child.destroy({ children: true });
+    this.root.addChild(menuBackdrop(width, height));
     this.actions = [];
     const text = (parent: Container, value: string, x: number, y: number, w: number, size = 16, color = "#e2e9ef") => {
       const label = new Text({ text: value, style: { fontFamily: "Georgia, serif", fontSize: size, fill: color, wordWrap: true, wordWrapWidth: Math.max(1, w) } });
@@ -279,10 +281,8 @@ export class PracticeSetupScreen {
     const button = (id: string, label: string, x: number, y: number, w: number, disabled: boolean) => {
       const h = short ? 44 : 40;
       this.actions.push({ id, label, x, y, w, h, kind: "menu", disabled });
-      const box = new Graphics().roundRect(x, y, w, h, 6).fill(disabled ? 0x24313b : 0x26475d);
-      if (this.focused === id) box.stroke({ color: 0xf4e7c5, width: 3 });
-      this.root.addChild(box);
-      const caption = text(this.root, label, x + 10, y + 4, w - 20, 14, disabled ? "#7d8c98" : "#f4e7c5");
+      this.root.addChild(menuButtonBox(new Graphics(), { x, y, w, h }, disabled ? "disabled" : id === "start" ? "primary" : id === "back" || id === "deck:close" ? "quiet" : "normal", this.focused === id));
+      const caption = text(this.root, label, x + 10, y + 4, w - 20, 14, disabled ? "#7d8c84" : "#f4e7c5");
       if (caption.height > 32) caption.scale.set(32 / caption.height);
       caption.y = y + (h - caption.height) / 2;
     };
@@ -306,8 +306,8 @@ export class PracticeSetupScreen {
         const x = gridX + offset % columns * (cardW + gap);
         const y = contentTop + Math.floor(offset / columns) * (cardH + gap);
         const slot = new Container(); slot.position.set(x, y); this.root.addChild(slot);
-        slot.addChild(new Graphics().roundRect(0, 0, cardW, cardH, 4).fill(0x162635));
-        const placeholder = text(slot, face?.name ?? `Card ${entry.printingId} unavailable`, 6, 8, cardW - 12, 12, "#92b6ce");
+        slot.addChild(new Graphics().roundRect(0, 0, cardW, cardH, 4).fill(0x14241d));
+        const placeholder = text(slot, face?.name ?? `Card ${entry.printingId} unavailable`, 6, 8, cardW - 12, 12, "#9ebcb0");
         this.actions.push({ id, label: `Inspect ${face?.name ?? `card ${entry.printingId}`} (${entry.count} copies)`, x, y, w: cardW, h: cardH, kind: "menu", disabled: !face });
         if (face) {
           this.cards.push({ face, actionId: id, x: x + cardW / 2, y: y + cardH, w: cardW, h: cardH, rotation: 0,
@@ -319,7 +319,7 @@ export class PracticeSetupScreen {
             this.handlers.onRender?.();
           }).catch(() => { if (!slot.destroyed) { placeholder.text = `${face.name}\nArtwork unavailable`; this.handlers.onRender?.(); } });
         }
-        slot.addChild(new Graphics().roundRect(0, 0, cardW, cardH, 4).stroke({ color: this.focused === id ? 0xf4e7c5 : 0x456079, width: this.focused === id ? 3 : 1 }));
+        slot.addChild(new Graphics().roundRect(0, 0, cardW, cardH, 4).stroke({ color: this.focused === id ? 0xf4e7c5 : 0x47695a, width: this.focused === id ? 3 : 1 }));
         slot.addChild(new Graphics().roundRect(cardW - 36, cardH - 26, 34, 24, 4).fill(0x0c1720));
         text(slot, `×${entry.count}`, cardW - 31, cardH - 23, 28, 14, "#f4e7c5");
       });
@@ -343,13 +343,13 @@ export class PracticeSetupScreen {
       if (label.height > 36) label.scale.set(36 / label.height);
     }
     panels.forEach((panel, index) => {
-      this.root.addChild(new Graphics().roundRect(panel.x, panel.y, panel.w, panel.h, 8).fill(0x162635));
+      this.root.addChild(menuPanel(panel.x, panel.y, panel.w, panel.h));
       const content = new Container(); this.root.addChild(content);
       const mask = new Graphics().rect(panel.x + 12, panel.y + 8, panel.w - 24, panel.h - (short ? 62 : 110)).fill(0xffffff);
       this.root.addChild(mask); content.mask = mask;
       const deck = this.contextualDeck(index);
       const x = panel.x + 16, w = panel.w - 32;
-      text(content, index === 0 ? "YOUR DECK" : "COMPUTER DECK", x, panel.y + 12, w, 14, "#92b6ce");
+      text(content, index === 0 ? "YOUR DECK" : "COMPUTER DECK", x, panel.y + 12, w, 14, "#9ebcb0");
       if (deck) {
         const galleryW = short ? 0 : Math.min(300, w * 0.52), galleryH = panel.h - 152;
         const galleryY = panel.y + 36;
@@ -362,7 +362,7 @@ export class PracticeSetupScreen {
           slot.pivot.set(cardW / 2, cardH);
           slot.position.set(centerX, bottomY); slot.rotation = rotation;
           content.addChild(slot);
-          slot.addChild(new Graphics().roundRect(0, 0, cardW, cardH, 4).fill(0x0c1720).stroke({ color: 0x456079, width: 1 }));
+          slot.addChild(new Graphics().roundRect(0, 0, cardW, cardH, 4).fill(0x0c1720).stroke({ color: 0x47695a, width: 1 }));
           const face = catalog.find(card => card.printingId === printingId);
           if (face) {
             const id = `inspect:${this.cards.length}`;
@@ -370,7 +370,7 @@ export class PracticeSetupScreen {
               clip: { x: panel.x + 12, y: panel.y + 8, w: panel.w - 24, h: panel.h - 110 } });
             if (this.focused === id) slot.addChild(new Graphics().rect(-2, -2, cardW + 4, cardH + 4).stroke({ color: 0xf4e7c5, width: 3 }));
           }
-          const placeholder = text(slot, face ? face.name : "Card unavailable", 6, 10, cardW - 12, Math.min(13, cardW / 7), "#92b6ce");
+          const placeholder = text(slot, face ? face.name : "Card unavailable", 6, 10, cardW - 12, Math.min(13, cardW / 7), "#9ebcb0");
           if (face) void deckCard(face, cardW).then(card => {
             if (slot.destroyed) { card.destroy({ children: true }); return; }
             placeholder.visible = false;

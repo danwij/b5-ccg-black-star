@@ -2,6 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { availableFactionDecks, MULTIPLAYER_PLAYER_COUNTS, type LobbyView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
 import { hitTest, type HitBox } from "./layout";
+import { menuBackdrop, menuButton, menuButtonBox, menuPanel } from "./menu-style";
 
 export type LobbyAction = string;
 
@@ -56,6 +57,7 @@ export class LobbyScreen {
 
   show(width: number, height: number, lobby: LobbyView | null, observation: SeatObservation | null, status: string): void {
     for (const child of this.root.removeChildren()) child.destroy({ children: true });
+    this.root.addChild(menuBackdrop(width, height));
     this.body = null; this.bodyBounds = null;
     this.configurationHits=[];this.fixedHits=[];this.configurationBounds=null;this.scrollBar=null;
     this.disabledActions.clear();this.selectedActions.clear();
@@ -118,18 +120,7 @@ export class LobbyScreen {
       y += 60;
     }
 
-    for (const hit of this.hits) {
-      const row = new Graphics();
-      row.roundRect(hit.x, hit.y, hit.w, hit.h, 6).fill(hit.id === "menu:home" ? 0x2a3d32 : 0x3d5c49);
-      this.root.addChild(row);
-      const label = new Text({
-        text: hit.label,
-        style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14 },
-      });
-      label.x = hit.x + 14;
-      label.y = hit.y + (hit.h - 18) / 2;
-      this.root.addChild(label);
-    }
+    for (const hit of this.hits) this.root.addChild(menuButton(hit, hit.id === "menu:home" ? "quiet" : "primary", 14));
   }
 
   private showMobile(width: number, height: number, lobby: LobbyView | null, observation: SeatObservation | null, status: string): void {
@@ -160,11 +151,7 @@ export class LobbyScreen {
     content.y = layout.body.y-this.scroll;
     this.hits = [{id:"menu:home",x:width-116,y:12,w:100,h:44,label:"Leave",kind:"menu"},
       ...actions.map((action,index)=>({...layout.actions[index],id:`menu:${action.id}`,label:action.label,kind:"menu" as const}))];
-    for (const hit of this.hits) {
-      this.root.addChild(new Graphics().roundRect(hit.x,hit.y,hit.w,hit.h,6).fill(hit.id==="menu:home"?0x2a3d32:0x3d5c49));
-      const text=label(this.root,hit.label,hit.x+12,hit.y+10,hit.w-24,14,"#f7f3ea");
-      text.y=hit.y+(hit.h-text.height)/2;
-    }
+    for (const hit of this.hits) this.root.addChild(menuButton(hit, hit.id === "menu:home" ? "quiet" : "primary", 14));
   }
 
   private showConfiguration(width:number,height:number,lobby:LobbyView,status:string):void {
@@ -178,8 +165,7 @@ export class LobbyScreen {
       const hit:HitBox={id:`menu:${id}`,x:bx,y:by,w:bw,h:bh,label:title,kind:"menu"};
       (content?this.configurationHits:this.fixedHits).push(hit);
       if(disabled)this.disabledActions.add(id);if(selected)this.selectedActions.add(id);
-      const bg=new Graphics().roundRect(bx,by,bw,bh,8).fill(disabled?0x192d2c:selected?0x385447:0x24424b);
-      bg.roundRect(bx,by,bw,bh,8).stroke({color:selected?0xf5cf72:0x53737b,width:selected?2:1});parent.addChild(bg);
+      parent.addChild(menuButtonBox(new Graphics(),hit,disabled?"disabled":selected?"selected":id==="home"?"quiet":id==="start"?"primary":"normal"));
       const text=label(parent,selected?caption.replace(" · selected",""):caption,bx+12,by,bw-24,14,disabled?"#849b96":selected?"#ffe7a2":"#f7f3ea");
       text.y=by+(bh-text.height)/2;
     };
@@ -209,7 +195,7 @@ export class LobbyScreen {
     for(let index=0;index<lobby.seats.length;index+=columns){
       const rowHeights=lobby.seats.slice(index,index+columns).map((seat,column)=>{
         const sx=column*(cardW+gap),panel=new Container();content.addChild(panel);
-        const background=new Graphics();panel.addChild(background);let sy=cy+18;
+        const backgroundIndex=panel.children.length;let sy=cy+18;
         label(panel,`SEAT ${index+column+1}  ·  ${seat.controller==="human"?"HUMAN PLAYER":"COMPUTER PLAYER"}${seat.seatId===lobby.you?"  ·  YOU":""}`,sx+18,sy,cardW-36,12,"#a7c6be");sy+=26;
         const name=label(panel,seat.displayName,sx+18,sy,cardW-36,20,"#f4e7c5");sy+=name.height+8;
         label(panel,seat.factionLabel??seat.race,sx+18,sy,cardW-36,13,"#a7c6be");sy+=30;
@@ -228,13 +214,13 @@ export class LobbyScreen {
           button(panel,`profile:${seat.seatId}`,title,sx+18,sy,bw,bh,false,false,true);
           button(panel,`remove:${seat.seatId}`,`Remove ${seat.displayName}`,sx+cardW-18-94,sy,94,bh,false,false,true,"Remove");sy+=bh+12;
         }
-        const h=sy-cy+6;background.roundRect(sx,cy,cardW,h,12).fill(0x132c32).stroke({color:seat.seatId===lobby.you?0x9a9064:0x36555e,width:1});return h;
+        const h=sy-cy+6;panel.addChildAt(menuPanel(sx,cy,cardW,h,seat.seatId===lobby.you?0x8f7d4c:undefined),backgroundIndex);return h;
       });
       cy+=Math.max(...rowHeights)+gap;
     }
     const open=(lobby.capacity??2)-lobby.seats.length;
     if(open>0){
-      const start=cy,bg=new Graphics();content.addChild(bg);
+      const start=cy,bgIndex=content.children.length;
       label(content,`${open} open ${open===1?"seat":"seats"}`,18,cy+18,w-36,20,"#f4e7c5");cy+=52;
       const invite=label(content,host?`Invite friends with ${lobby.privateCode??"the join code"}, or add a computer below.`:"The host can invite more players or add computers.",18,cy,w-36,14);cy+=invite.height+18;
       if(host){
@@ -243,7 +229,7 @@ export class LobbyScreen {
         additions.forEach(([id,title],i)=>button(content,id,title,18+i%addColumns*(bw+10),cy+Math.floor(i/addColumns)*58,bw,48,false,false,true));
         cy+=Math.ceil(additions.length/addColumns)*58;
       }
-      bg.roundRect(0,start,w,cy-start+12,12).fill(0x142a28).stroke({color:0x3a554b,width:1});cy+=30;
+      content.addChildAt(menuPanel(0,start,w,cy-start+12),bgIndex);cy+=30;
     }
     const error=lobby.you?lobby.deckErrors[lobby.you]:null;
     if(error){const text=label(content,error,0,cy,w,14,"#f4b0a0");cy+=text.height+18;}

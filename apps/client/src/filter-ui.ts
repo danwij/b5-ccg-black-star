@@ -235,7 +235,7 @@ export function buildFilterUi(
   if (touch) { openPanels(); closedPanels(); } else { closedPanels(); openPanels(); }
 
   const clear = new Graphics();
-  clear.roundRect(0, y, PANEL_W, touch ? 44 : 30, 4).fill(0x3d5c49);
+  clear.roundRect(0, y, PANEL_W, touch ? 44 : 30, 4).fill(0x1d3329).stroke({ width: 1, color: 0x47695a });
   content.addChild(clear);
   const clearLabel = new Text({
     text: "Clear filters",

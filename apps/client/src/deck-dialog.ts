@@ -1,3 +1,4 @@
+import { menuBackdrop2d, menuButton2d } from "./menu-palette";
 import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, type OwnerCardFace } from "@b5/card-catalog/face";
 import { renderFaceCanvases } from "./table-preview/card-textures";
 
@@ -16,11 +17,11 @@ const styles = `
 .deck-dialog button { min-width:44px; color:transparent; cursor:pointer; text-align:left; white-space:pre-line; overflow-wrap:anywhere; }
 .deck-dialog button:disabled { cursor:default; }
 .deck-dialog input, .deck-dialog textarea, .deck-dialog select { color:#f7f3ea; caret-color:#f4e7c5; min-width:0; }
-.deck-dialog select option { color:#f7f3ea; background:#17262b; }
+.deck-dialog select option { color:#f7f3ea; background:#14241d; }
 .deck-dialog textarea { min-height:90px; resize:vertical; }
 .deck-dialog .deck-row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
 .deck-dialog .deck-row > .grow { flex:1 1 120px; min-width:0; }
-.deck-dialog .deck-scroll { overflow:auto; min-height:0; padding:4px; scrollbar-color:#527079 transparent; }
+.deck-dialog .deck-scroll { overflow:auto; min-height:0; padding:4px; scrollbar-color:#47695a transparent; }
 .deck-dialog .deck-stack { display:flex; flex-direction:column; gap:8px; }
 .deck-dialog .deck-work { min-height:0; flex:1; display:flex; gap:14px; }
 .deck-dialog .deck-work > * { flex:1; min-width:0; }
@@ -135,8 +136,9 @@ export function openDeckDialog(background: HTMLElement, title: string, escape: (
     canvas.style.width = `${bounds.width}px`;
     canvas.style.height = `${bounds.height}px`;
     context.setTransform(dpr, 0, 0, dpr, -bounds.x * dpr, -bounds.y * dpr);
-    context.fillStyle = "#102027";
-    context.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+    context.save(); context.translate(bounds.x, bounds.y);
+    menuBackdrop2d(context, bounds.width, bounds.height);
+    context.restore();
     for (const element of body.querySelectorAll<HTMLElement>("[data-paint]")) {
       const box = element.getBoundingClientRect(), clip = element.closest(".deck-scroll")?.getBoundingClientRect() ?? bounds;
       if (box.bottom <= clip.top || box.top >= clip.bottom || !box.width || !box.height) continue;
@@ -156,19 +158,20 @@ export function openDeckDialog(background: HTMLElement, title: string, escape: (
           context.drawImage(image, box.x, box.y, box.width, box.height);
         } else {
           visibleFaces.set(key, { face, outputWidth });
-          context.fillStyle = "#21353b";
+          context.fillStyle = "#14241d";
           context.fillRect(box.x, box.y, box.width, box.height);
         }
         context.restore();
         continue;
       }
       if (kind === "button" || kind === "field") {
-        context.fillStyle = kind === "field" ? "#21353b" : (element as HTMLButtonElement).disabled ? "#26393e"
-          : element.getAttribute("aria-pressed") === "true" ? "#41666b" : "#28474e";
-        context.fillRect(box.x, box.y, box.width, box.height);
-        if (element === document.activeElement) {
-          context.strokeStyle = "#f4e7c5";
-          context.lineWidth = 2;
+        const focused = element === document.activeElement;
+        if (kind === "button") menuButton2d(context, { x: box.x, y: box.y, w: box.width, h: box.height },
+          (element as HTMLButtonElement).disabled ? "disabled" : element.getAttribute("aria-pressed") === "true" ? "selected" : "normal", focused);
+        else { context.fillStyle = "#14241d"; context.fillRect(box.x, box.y, box.width, box.height); }
+        if (kind === "field") {
+          context.strokeStyle = focused ? "#f4e7c5" : "#47695a";
+          context.lineWidth = focused ? 2 : 1;
           context.strokeRect(box.x + 1, box.y + 1, box.width - 2, box.height - 2);
         }
       }
