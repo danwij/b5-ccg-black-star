@@ -266,10 +266,16 @@ impl Engine {
                 out.push(self.recruitment_quote(actor, card, false)?);
             }
         }
-        for definition in extra_definitions {
-            let mut probe = self.clone();
-            let id = probe.make_instance(actor, definition, ZoneName::Hand)?;
-            out.push(probe.recruitment_quote(actor, probe.instance(&id)?, true)?);
+        // One copy for every definition, as TypeScript makes each virtual card on the same state: the
+        // serial moves on, so every virtual card has its own ID. Only the card itself is taken away again.
+        let mut probe = (!extra_definitions.is_empty()).then(|| self.clone());
+        if let Some(probe) = probe.as_mut() {
+            for definition in extra_definitions {
+                let id = probe.make_instance(actor, definition, ZoneName::Hand)?;
+                let quote = probe.recruitment_quote(actor, probe.instance(&id)?, true);
+                probe.state.instances.remove(&id);
+                out.push(quote?);
+            }
         }
         Ok(out)
     }

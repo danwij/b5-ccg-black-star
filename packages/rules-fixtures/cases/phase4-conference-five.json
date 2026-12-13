@@ -1076,6 +1076,114 @@
    ]
   },
   {
+   "name": "Bluff names a keyed table's contingencies by opaque references and accepts one",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conference-five-fixtures#conferenceSetup",
+     "args": [
+      "owner:189"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "makeInstance",
+     "args": [
+      "seat-narn",
+      "owner:158",
+      "support"
+     ],
+     "as": "real"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${real.id}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.privateRandom",
+     "value": {
+      "algorithm": "hmac-sha256-counter-v1",
+      "key": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+      "counter": 0
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "bluff-target"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.$json",
+     "notContains": "${real.id}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.$json",
+     "notContains": "${real.secretKey}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.$json",
+     "notContains": "Bolstered Defenses"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "bluff:${real.id}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.pending.decision.options[id~=bluff:hid-].id",
+     "as": "opaque"
+    },
+    {
+     "op": "expect",
+     "path": "$opaque",
+     "matches": "^bluff:hid-[0-9a-f]{20}$"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${opaque}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].targetCardId",
+     "equals": "${real.id}"
+    }
+   ]
+  },
+  {
    "name": "Bluff stops reveal this turn even when the conflict later loses",
    "steps": [
     {
