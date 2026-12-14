@@ -63,7 +63,10 @@ Each milestone ends with the matching Node behaviour reproduced and checked, the
      validation setup uses), library decks in `/practice/decks` and the lobby, `/practice/players`.
      Check: 53 scripted admin and lobby steps answer the same from Node and Rust, including every
      bundled deck's validation and a match started on a published library deck.
-   - **M4b** practice and mechanic lab tables, `/lab/placement`.
+   - **M4b** practice and mechanic lab tables, `/lab/placement` (done 2026-12-14). Check: 26 scripted
+     placement, lab and practice steps give the same answers; 3 lab projections differ only in JSON key
+     order (`manifest.mechanismOwners` and option fields follow the Rust model's field order). Messages
+     the protocol check refuses (a one-seat lab, no extra influence) never reach the lab's own errors.
    - **M4c** tutorial (the scripted lesson layer in `tutorial.ts`).
    - **M4d** replays and game recording; **M4e** measurement routes.
 5. **Switch-over.** Docker image built by GitHub Actions (workflow and image publishing need the

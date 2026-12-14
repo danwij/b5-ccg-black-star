@@ -50,7 +50,7 @@ impl Engine {
     // ts: Engine.validateDeck
     /// Why a submitted deck is illegal for the seat, or `None`. The deck is untrusted command data,
     /// so its shape is checked as TypeScript checks it (`typeof`), before any count is used.
-    pub(crate) fn validate_deck(&self, actor: &str, value: &Value) -> EngineResult<Option<String>> {
+    pub fn validate_deck(&self, actor: &str, value: &Value) -> EngineResult<Option<String>> {
         const INVALID: &str = "Choose a valid deck.";
         let Some(deck) = value.as_object() else {
             return Ok(Some(INVALID.to_owned()));

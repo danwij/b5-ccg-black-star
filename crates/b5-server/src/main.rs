@@ -9,6 +9,7 @@ mod auth_api;
 mod decks;
 mod files;
 mod gateway;
+mod lab;
 mod social;
 mod socket;
 mod store;
@@ -212,6 +213,19 @@ async fn logged_in_route(server: &Server, request: &Parts, body: &[u8], client: 
         let Some(account) = account else { return json(StatusCode::UNAUTHORIZED, &json!({"error": "Please log in."})) };
         server.table.gateway().open_session(&account.username, &account.game_token);
         return json(StatusCode::OK, &json!({"token": account.game_token}));
+    }
+    if request.method == Method::POST && url == "/lab/placement" {
+        let tables = server.table.gateway().tables().clone();
+        let parsed = if body.len() > 32_768 { None } else { serde_json::from_slice::<Value>(body).ok() };
+        return match parsed.map(|body| lab::visual_placement(&tables, &body)) {
+            Some(Ok(preview)) => json(StatusCode::OK, &preview),
+            _ => {
+                let mut response = json(StatusCode::BAD_REQUEST, &json!({"targets": [], "reason": "Unable to read this visual table."}));
+                // Node's 400 here carries no cache header of its own; the gate's `no-store` still applies.
+                response.headers_mut().remove(header::CACHE_CONTROL);
+                response
+            }
+        };
     }
     if request.method == Method::GET && url == "/practice/players" {
         return raw_json(StatusCode::OK, server.table.gateway().tables().practice_players().to_string(), Some("no-store"));

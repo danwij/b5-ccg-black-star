@@ -38,6 +38,10 @@ pub struct Tables {
     pub default_selection: Vec<String>,
     pub phase3_selection: Vec<String>,
     pub validation_manifests: Map<String, Value>,
+    pub lab_cards: Map<String, Value>,
+    pub visual_manifest: Value,
+    /// `summarizeMechanic` results, reduced to the fields the lab reads.
+    pub mechanics: HashMap<String, Value>,
 }
 
 /// A deck as `loadDeck` returns it.
@@ -123,10 +127,20 @@ impl Tables {
         let phase3_selection = names(take("phase3Selection")?);
         let validation_manifests = object(take("validationManifests")?);
         let library = DeckLibrary::open(&deck_db)?;
+        let lab_cards = object(take("labCards")?);
+        let visual_manifest = take("visualManifest")?;
+        let Value::Object(summaries) = read("mechanics.json")? else {
+            return Err("mechanics.json is not an object".to_owned());
+        };
+        let keep = ["placeable", "playableDefinitionId", "placeableReason", "name", "behaviorId", "coverage"];
+        let mechanics = summaries
+            .into_iter()
+            .map(|(id, summary)| (id, Value::Object(keep.iter().filter_map(|key| summary.get(*key).map(|value| ((*key).to_owned(), value.clone()))).collect())))
+            .collect();
         let mut tables = Self {
             content, manifest, bundled, printings, cards, default_decks, default_player, retired,
             players: Vec::new(), deck_summaries, unavailable_presets, library, known_printings, deck_options,
-            default_selection, phase3_selection, validation_manifests,
+            default_selection, phase3_selection, validation_manifests, lab_cards, visual_manifest, mechanics,
         };
         for player in builtin {
             tables.add_player(player)?;

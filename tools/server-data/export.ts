@@ -32,6 +32,9 @@ writeFileSync(join(out, "catalog-ranges.json"), JSON.stringify(ownerCatalog.abil
 const ids = new Set([...catalogMap().keys(), ...ownerCards.map(card => card.id)]);
 const mechanics: Record<string, unknown> = {};
 for (const id of ids) { const summary = summarizeMechanic(id); if (summary.found) mechanics[id] = summary; }
+// `/lab/placement` maps each card through `resolveLabCard`; only ids that resolve elsewhere are listed.
+const labCards: Record<string, string> = {};
+for (const id of ids) { const { playable, requested } = resolveLabCard(id); const to = (playable ?? requested)?.id; if (to && to !== id) labCards[id] = to; }
 writeFileSync(join(out, "mechanics.json"), JSON.stringify(mechanics));
 // Tables (docs/rust-server-gateway.md): what the gateway reads from TypeScript packages.
 const catalog = catalogMap();
@@ -65,6 +68,7 @@ writeFileSync(join(out, "tables.json"), JSON.stringify({
   // and `validateDeckRecipe`'s manifest for each ordered list of extra Phase 3 modules (order changes it).
   knownPrintings: [...deckPrintings], deckOptions: deckCardOptions(deckPrintings),
   defaultSelection: DEFAULT_SELECTION, phase3Selection: PHASE3_SELECTION, validationManifests,
+  labCards, visualManifest: resolvePackages(PHASE3_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "visual-placement" }),
   unavailablePresets: [ENGINE_EDITION, CRUSADE_EXPANSION, TOURNAMENT_FORMAT, ALTERNATE_FACTION_POWER]
     .filter(preset => preset.releaseStatus !== "reviewed")
     .map(preset => ({ id: preset.id, title: preset.title, reason: preset.blockedReason ?? preset.releaseStatus })),

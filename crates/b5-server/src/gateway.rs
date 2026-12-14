@@ -148,6 +148,14 @@ impl Lobby {
     fn seat_index(&self, token: &str) -> Option<usize> {
         self.seats.iter().position(|seat| seat.token == token)
     }
+    /// `actingSeat`: lab commands follow the viewed seat; other tables follow the token's own seat.
+    fn acting_index(&self, token: &str) -> Option<usize> {
+        let viewed = self.lab_view_seat().filter(|_| self.lab);
+        viewed.and_then(|seat_id| self.seats.iter().position(|seat| seat.seat_id == seat_id && seat.token == token)).or_else(|| self.seat_index(token))
+    }
+    fn lab_view_seat(&self) -> Option<&str> {
+        self.engine.as_ref().and_then(|engine| engine.state.lab_view_seat.as_ref()).and_then(Option::as_deref)
+    }
     fn humans(&self) -> Vec<Human<'_>> {
         self.seats.iter().filter(|seat| !seat.computer).map(|seat| (seat.seat_id.as_str(), seat.token.as_str())).collect()
     }
@@ -299,6 +307,100 @@ fn fresh_state(tables: &Tables, match_id: &str, setups: &[Value], seed: f64) -> 
     Engine::fresh_match_state(match_id, &tables.manifest, setups, seed).map_err(|error| Thrown::Player(error.to_string()))
 }
 
+/// `createPracticeEngine`'s result.
+struct Practice {
+    live: Live,
+    decks: Vec<LoadedDeck>,
+    setups: Vec<Value>,
+}
+
+/// `createPracticeEngine`: both saved decks set up and their openings selected. `private` gives the
+/// match private entropy, after a check run without it when a deck is not bundled.
+fn practice_engine(tables: &Tables, player_deck: &str, computer_deck: &str, name: &str, seed: f64, private: bool) -> Result<Practice, Thrown> {
+    let race = |id: &str| tables.deck(id, false).and_then(|deck| text(&deck, "race").map(str::to_owned)).unwrap_or_default();
+    let decks = vec![tables.load_deck(player_deck, &[&race(computer_deck)], false)?, tables.load_deck(computer_deck, &[&race(player_deck)], false)?];
+    let saved_race = |deck: &LoadedDeck| text(&deck.saved, "race").unwrap_or_default().to_owned();
+    if decks.first().map(saved_race) == decks.get(1).map(saved_race) {
+        return Err(Thrown::Player("Players must use different factions. Choose a deck from another faction.".to_owned()));
+    }
+    let mut key: Vec<&str> = Vec::new();
+    for deck in &decks {
+        for id in deck.saved.get("requiredPackages").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str) {
+            if !tables.default_selection.iter().any(|default| default == id) && !key.contains(&id) {
+                key.push(id);
+            }
+        }
+    }
+    // shortcut: only Phase 3 packages have a manifest here; a deck needing another is refused until package resolution moves to Rust.
+    let manifest = tables.validation_manifests.get(&key.join(",")).ok_or_else(|| Thrown::Player("This deck needs rules packages this server cannot start yet.".to_owned()))?;
+    if let Some(error) = manifest.get("error").and_then(Value::as_str) {
+        return Err(Thrown::Player(error.to_owned()));
+    }
+    let setups: Vec<Value> = decks
+        .iter()
+        .enumerate()
+        .map(|(index, deck)| {
+            let title = text(&deck.saved, "title").unwrap_or_default();
+            let display = if index == 0 { name.to_owned() } else { format!("Computer · {title}") };
+            json!({"seatId": format!("seat-{}", index + 1), "factionId": format!("practice-{}", index + 1), "race": deck.saved.get("race"),
+                "designations": deck.saved.get("designations"), "displayName": display})
+        })
+        .collect();
+    let mut state = Engine::fresh_match_state(&uuid(), manifest, &setups, seed).map_err(|error| Thrown::Player(error.to_string()))?;
+    if private {
+        if decks.iter().any(|deck| !is_bundled(tables, &deck.saved)) {
+            practice_engine(tables, player_deck, computer_deck, name, seed, false)?;
+        }
+        // As at a shared table: private entropy, so card ids and hidden references tell the player nothing.
+        let key: [u8; 32] = rand::random();
+        state.private_random = Some(PrivateRandomState {
+            algorithm: PrivateRandomStateAlgorithm::HmacSha256CounterV1,
+            key: key.iter().map(|byte| format!("{byte:02x}")).collect(),
+            counter: 0,
+        });
+    }
+    let mut live = Live::new(state);
+    let seat_of = |index: usize| format!("seat-{}", index + 1);
+    let title_of = |deck: &LoadedDeck| text(&deck.saved, "title").unwrap_or_default().to_owned();
+    for (index, deck) in decks.iter().enumerate() {
+        let problem = live.engine(&tables.content).validate_deck(&seat_of(index), &deck.deck).map_err(|error| Thrown::Player(error.to_string()))?;
+        if let Some(problem) = problem {
+            return Err(Thrown::Player(format!("{}: {problem}", title_of(deck))));
+        }
+    }
+    let mut serial = 0;
+    let mut apply = |live: &mut Live, seat: &str, kind: &str, args: Value| -> Result<(), Thrown> {
+        serial += 1;
+        let command = json!({"matchId": live.state.match_id, "commandId": format!("practice-setup-{serial}"), "expectedVersion": live.state.version, "kind": kind, "args": args});
+        let result = run_command(tables, live, seat, &command)?;
+        if result_ok(&result) { Ok(()) } else { Err(Thrown::Player(result_error(&result).unwrap_or_else(|| "Could not set up this deck pairing.".to_owned()))) }
+    };
+    for (index, deck) in decks.iter().enumerate() {
+        apply(&mut live, &seat_of(index), "acknowledge", json!({}))?;
+        apply(&mut live, &seat_of(index), "submitDeck", json!({"deck": deck.deck}))?;
+    }
+    for (index, deck) in decks.iter().enumerate() {
+        let seat = seat_of(index);
+        let hand = live.project(&tables.content, &seat)?.get("hand").and_then(Value::as_array).cloned().unwrap_or_default();
+        let mut used: Vec<String> = Vec::new();
+        let mut select = |id: &str| -> Result<String, Thrown> {
+            let card = hand.iter().find(|card| text(card, "definitionId") == Some(id) && !used.iter().any(|used| Some(used.as_str()) == text(card, "viewRef")));
+            let reference = card.and_then(|card| text(card, "viewRef")).ok_or_else(|| Thrown::Player(format!("The saved opening is unavailable for {}.", title_of(deck))))?;
+            used.push(reference.to_owned());
+            Ok(reference.to_owned())
+        };
+        let mut args = Map::new();
+        args.insert("ambassadorId".to_owned(), json!(select(&deck.ambassador)?));
+        let others = deck.opening.iter().map(|id| select(id)).collect::<Result<Vec<_>, _>>()?;
+        args.insert("otherIds".to_owned(), json!(others));
+        if let Some(secondary) = &deck.secondary {
+            args.insert("secondaryAmbassadorId".to_owned(), json!(select(secondary)?));
+        }
+        apply(&mut live, &seat, "selectOpening", Value::Object(args))?;
+    }
+    Ok(Practice { live, decks, setups })
+}
+
 fn setups(seats: &[Seat]) -> Vec<Value> {
     seats
         .iter()
@@ -386,6 +488,14 @@ impl Gateway {
     fn projections(&self, index: usize) -> Result<Vec<(String, Value)>, Thrown> {
         let Some(lobby) = self.lobbies.get(index) else { return Ok(Vec::new()) };
         let (Some(engine), Some(match_id)) = (&lobby.engine, &lobby.match_id) else { return Ok(Vec::new()) };
+        if lobby.lab {
+            let seat_id = lobby.lab_view_seat().or_else(|| lobby.seats.first().map(|seat| seat.seat_id.as_str()));
+            let Some((seat_id, token)) = seat_id.and_then(|seat_id| lobby.seats.iter().find(|seat| seat.seat_id == seat_id).map(|seat| (seat_id, &seat.token))) else {
+                return Ok(Vec::new());
+            };
+            let observation = engine.project(&self.tables.content, seat_id)?;
+            return Ok(vec![(token.clone(), json!({"type": "projection", "matchId": match_id, "sequence": engine.state.sequence, "observation": observation}))]);
+        }
         lobby
             .seats
             .iter()
@@ -440,7 +550,8 @@ impl Gateway {
         view.insert("privateCode".to_owned(), json!(lobby.private_code));
         view.insert("practice".to_owned(), json!(lobby.practice));
         view.insert("lab".to_owned(), json!(lobby.lab));
-        view.insert("labNote".to_owned(), Value::Null);
+        let note = engine.and_then(|engine| engine.state.lab_note.clone()).filter(|note| !note.is_empty());
+        view.insert("labNote".to_owned(), if lobby.lab { json!(note.unwrap_or_else(|| "Mechanic lab".to_owned())) } else { Value::Null });
         view.insert("unavailablePresets".to_owned(), tables.unavailable_presets.clone());
         let mut seats = Vec::new();
         for seat in &lobby.seats {
@@ -481,7 +592,11 @@ impl Gateway {
             seats.push(Value::Object(entry));
         }
         view.insert("seats".to_owned(), Value::Array(seats));
-        view.insert("you".to_owned(), json!(lobby.seats.iter().find(|seat| seat.token == token).map(|seat| &seat.seat_id)));
+        let you = match lobby.lab_view_seat().filter(|_| lobby.lab) {
+            Some(viewed) => Some(viewed),
+            None => lobby.seats.iter().find(|seat| seat.token == token).map(|seat| seat.seat_id.as_str()),
+        };
+        view.insert("you".to_owned(), json!(you));
         view.insert("deckErrors".to_owned(), json!({}));
         Ok(Value::Object(view))
     }
@@ -936,7 +1051,7 @@ impl Gateway {
                     return Ok(Step::Done(Answer::direct(error("match", "No active match."))));
                 };
                 let lobby = self.lobby(index)?;
-                let Some(seat_index) = lobby.seat_index(token) else {
+                let Some(seat_index) = lobby.acting_index(token) else {
                     return Ok(Step::Done(Answer::direct(error("auth", "You are not seated."))));
                 };
                 let mut command = message.get("command").cloned().unwrap_or(Value::Null);
@@ -983,7 +1098,7 @@ impl Gateway {
             "setPreference" => {
                 let found = self.lobby_for(token).and_then(|index| {
                     let lobby = self.lobbies.get(index)?;
-                    let seat = lobby.seats.iter().find(|seat| seat.token == token)?;
+                    let seat = lobby.seats.get(lobby.acting_index(token)?)?;
                     lobby.engine.as_ref().map(|_| (index, seat.seat_id.clone(), lobby.match_id.clone()))
                 });
                 let Some((index, seat_id, match_id)) = found else {
@@ -1003,14 +1118,150 @@ impl Gateway {
             "sendChat" | "voiceCall" | "voiceReady" | "voiceLeave" | "voiceSignal" | "voiceSpeaking" | "voiceMute" => {
                 return Ok(Step::Done(self.social(token, message)?));
             }
-            // shortcut: practice, tutorial and mechanic lab tables arrive with M4 (docs/rust-server-plan.md);
-            // until then this server refuses them with the branch's own error code.
+            // shortcut: the tutorial arrives with M4c (docs/rust-server-plan.md); until then this server
+            // refuses it with the branch's own error code.
             "createTutorial" | "advanceTutorial" => return Ok(Step::Done(Answer::direct(error("tutorial", "The tutorial is not available on this server yet.")))),
-            "createPractice" => return Ok(Step::Done(Answer::direct(error("practice", "Practice is not available on this server yet.")))),
-            "createLab" | "setLabSeat" => return Ok(Step::Done(Answer::direct(error("lab", "The mechanic lab is not available on this server yet.")))),
+            "createPractice" => match self.create_practice(token, &session_name, message) {
+                Ok(()) => {}
+                Err(Thrown::Player(text)) => return Ok(Step::Done(Answer::direct(error("practice", &text)))),
+                Err(other) => return Err(other),
+            },
+            "createLab" => match self.create_lab(token, message) {
+                Ok(index) => direct.push(self.lobby_message(index, token)?),
+                Err(Thrown::Player(text)) => return Ok(Step::Done(Answer::direct(error("lab", &text)))),
+                Err(other) => return Err(other),
+            },
+            "setLabSeat" => {
+                let index = self.lobby_for(token).filter(|index| self.lobbies.get(*index).is_some_and(|lobby| lobby.lab && lobby.engine.is_some()));
+                let Some(index) = index else {
+                    return Ok(Step::Done(Answer::direct(error("lab", "Mechanic lab seat switch is only available in a lab."))));
+                };
+                let wanted = text(message, "seatId");
+                let lobby = self.lobby(index)?;
+                let Some(seat_id) = lobby.seats.iter().find(|seat| Some(seat.seat_id.as_str()) == wanted && seat.token == token).map(|seat| seat.seat_id.clone()) else {
+                    return Ok(Step::Done(Answer::direct(error("lab", "That seat is not in this lab."))));
+                };
+                if let Some(engine) = &mut lobby.engine {
+                    engine.state.lab_view_seat = Some(Some(seat_id));
+                }
+                self.persist(index)?;
+            }
             _ => {}
         }
         Ok(Step::Tail { direct, first, lobby_updates: kind == "joinLobby" })
+    }
+
+    /// `createPractice`: a started two-seat table against a computer player on saved decks.
+    fn create_practice(&mut self, token: &str, session_name: &str, message: &Value) -> Result<(), Thrown> {
+        let tables = self.tables.clone();
+        let player = tables.player(text(message, "computerPlayerId").unwrap_or(&tables.default_player), None)?;
+        let (player_id, player_hash) = (text(&player.definition, "id").unwrap_or_default().to_owned(), player.hash.clone());
+        let name = text(message, "displayName").filter(|name| !name.is_empty()).unwrap_or(session_name);
+        let seed = f64::from(rand::random_range(0..0x7fff_ffff_u32));
+        let (player_deck, computer_deck) = (text(message, "playerDeckId").unwrap_or_default(), text(message, "computerDeckId").unwrap_or_default());
+        let practice = practice_engine(&tables, player_deck, computer_deck, name, seed, true)?;
+        let seats: Vec<Seat> = practice
+            .setups
+            .iter()
+            .zip(&practice.decks)
+            .enumerate()
+            .map(|(index, (setup, deck))| {
+                let computer = index == 1;
+                Seat {
+                    token: if computer { format!("computer-{}", uuid()) } else { token.to_owned() },
+                    seat_id: text(setup, "seatId").unwrap_or_default().to_owned(),
+                    display_name: text(setup, "displayName").unwrap_or_default().to_owned(),
+                    race: text(setup, "race").unwrap_or_default().to_owned(),
+                    designations: setup.get("designations").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect(),
+                    computer,
+                    acknowledged: true,
+                    deck: Some(deck.deck.clone()),
+                    human_deck_id: None,
+                    computer_deck_id: None,
+                    opening_recipe: None,
+                    computer_policy: computer.then(|| "heuristic".to_owned()),
+                    computer_player_id: computer.then(|| player_id.clone()),
+                    computer_player_hash: computer.then(|| player_hash.clone()),
+                    deck_name: text(&deck.saved, "title").map(str::to_owned),
+                    deck_selection_id: text(&deck.saved, "id").map(str::to_owned),
+                }
+            })
+            .collect();
+        let mut lobby = Lobby::new(uuid(), seats);
+        lobby.match_id = Some(practice.live.state.match_id.clone());
+        lobby.engine = Some(practice.live);
+        lobby.practice = true;
+        lobby.last_active = Some(now_ms());
+        for seat in &lobby.seats {
+            self.token_lobby.insert(seat.token.clone(), lobby.id.clone());
+        }
+        self.lobbies.push(lobby);
+        self.persist(self.lobbies.len() - 1)
+    }
+
+    /// `createLab`: two human seats on one token with the requested cards installed.
+    fn create_lab(&mut self, token: &str, message: &Value) -> Result<usize, Thrown> {
+        if self.token_lobby.contains_key(token) {
+            return Err(Thrown::Player("Leave the current table before opening a mechanic lab.".to_owned()));
+        }
+        let races = message.get("races").and_then(Value::as_array).filter(|races| races.len() == 2);
+        let Some(races) = races else { return Err(Thrown::Player("A mechanic lab needs two seats.".to_owned())) };
+        let race = |index: usize| assert_playable_race(races.get(index).and_then(Value::as_str).unwrap_or_default());
+        let (race1, race2) = (race(0)?, race(1)?);
+        let tables = self.tables.clone();
+        let mut placements = Vec::new();
+        for placement in message.get("placements").and_then(Value::as_array).into_iter().flatten() {
+            let id = text(placement, "definitionId").unwrap_or_default();
+            let summary = crate::lab::mechanic(&tables, id);
+            let Some(playable) = summary.playable.filter(|_| summary.placeable) else {
+                let reason = if summary.placeable_reason.is_empty() { format!("{id} cannot be placed.") } else { summary.placeable_reason };
+                return Err(Thrown::Player(reason));
+            };
+            let mut resolved = Map::new();
+            resolved.insert("key".to_owned(), placement.get("key").cloned().unwrap_or(Value::Null));
+            resolved.insert("definitionId".to_owned(), json!(playable));
+            resolved.insert("seatId".to_owned(), placement.get("seatId").cloned().unwrap_or(Value::Null));
+            resolved.insert("zone".to_owned(), placement.get("zone").cloned().unwrap_or(Value::Null));
+            if let Some(host) = placement.get("hostKey").filter(|host| !host.is_null()) {
+                resolved.insert("hostKey".to_owned(), host.clone());
+            }
+            placements.push(Value::Object(resolved));
+        }
+        let subject = text(message, "subjectId").map(|id| crate::lab::mechanic(&tables, id)).filter(|subject| subject.found);
+        let note = subject.map_or_else(
+            || "Mechanic lab".to_owned(),
+            |subject| {
+                let behavior = subject.behavior.unwrap_or_else(|| (if subject.placeable { "vanilla" } else { "no behavior" }).to_owned());
+                format!("{}: {behavior} · {}", subject.name, subject.coverage)
+            },
+        );
+        let seat = |seat_id: &str, race: &str| Seat {
+            token: token.to_owned(), seat_id: seat_id.to_owned(), display_name: race.to_owned(), race: race.to_owned(), designations: Vec::new(),
+            computer: false, acknowledged: true, deck: None, human_deck_id: None, computer_deck_id: None, opening_recipe: None,
+            computer_policy: None, computer_player_id: None, computer_player_hash: None, deck_name: None, deck_selection_id: None,
+        };
+        let seats = vec![seat("seat-1", &race1), seat("seat-2", &race2)];
+        let match_id = uuid();
+        let mut state = fresh_state(&tables, &match_id, &setups(&seats), 11.0)?;
+        state.lab = Some(true);
+        // `installLab` refuses a missing or fractional amount with its own message.
+        let Some(extra) = message.get("extraInfluence").filter(|extra| extra.is_number()) else {
+            return Err(Thrown::Player("Extra influence must be a whole number from 0 to 60.".to_owned()));
+        };
+        let install = json!({"extraInfluence": extra, "note": note, "placements": placements});
+        let request: b5_kernel::engine::lab_install::LabInstallRequest = serde_json::from_value(install).map_err(|error| Thrown::Player(error.to_string()))?;
+        let mut engine = Engine::new(state, tables.content.clone());
+        engine.install_lab(&request).map_err(|error| Thrown::Player(error.to_string()))?;
+        let mut lobby = Lobby::new(uuid(), seats);
+        lobby.match_id = Some(match_id);
+        lobby.engine = Some(Live::new(*engine.state));
+        lobby.lab = true;
+        lobby.last_active = Some(now_ms());
+        self.token_lobby.insert(token.to_owned(), lobby.id.clone());
+        self.lobbies.push(lobby);
+        let index = self.lobbies.len() - 1;
+        self.persist(index)?;
+        Ok(index)
     }
 
     fn create_lobby(&mut self, token: &str, name: &str, message: &Value) -> Result<usize, Thrown> {
