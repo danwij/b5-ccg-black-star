@@ -10,6 +10,7 @@ mod decks;
 mod files;
 mod gateway;
 mod lab;
+mod replay;
 mod social;
 mod socket;
 mod store;
@@ -126,6 +127,13 @@ fn empty_summary(id: &str) -> Value {
     })
 }
 
+/// `Number(value ?? fallback)` when it is a safe integer: blank text is 0, anything else unparsable is refused.
+fn js_safe_integer(value: Option<&str>) -> Option<i64> {
+    let trimmed = value?.trim();
+    let number = if trimmed.is_empty() { 0.0 } else { trimmed.parse::<f64>().ok()? };
+    (number.is_finite() && number.fract() == 0.0 && number.abs() <= 9_007_199_254_740_991.0).then_some(number as i64)
+}
+
 /// `URLSearchParams.get(name)`: the first value, `+` as a space, percent-escapes decoded.
 fn query_value(query: &str, name: &str) -> Option<String> {
     query.split('&').find_map(|pair| {
@@ -182,6 +190,37 @@ async fn logged_in_route(server: &Server, request: &Parts, body: &[u8], client: 
     if path.starts_with("/auth/") {
         let request = auth_api::Request { path, method: &request.method, headers: &request.headers, body, client, same_origin: true };
         return auth_api::handle(&server.accounts, &server.limits, request).await;
+    }
+    if (request.method == Method::GET || request.method == Method::POST) && (path == "/replays" || path.starts_with("/replays/")) {
+        let tables = server.table.gateway().tables().clone();
+        let (method, path, query) = (request.method.as_str().to_owned(), path.to_owned(), request.uri.query().unwrap_or_default().to_owned());
+        // Archive reads decompress and decode frames; keep them off the async workers.
+        let answer = tokio::task::spawn_blocking(move || -> Result<Response, String> {
+            let integer = |name: &str, fallback: i64, min: i64| js_safe_integer(query_value(&query, name).as_deref()).filter(|value| *value >= min).unwrap_or(fallback);
+            match replay::respond(&tables.replays, &tables.maintenance, &method, &path, &integer) {
+                replay::Reply::Json(status, body) => Ok(raw_json(StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), body.to_string(), Some("no-store"))),
+                replay::Reply::Export { filename, summary } => {
+                    // shortcut: the export is assembled in memory (Node streams it); stream it if exports grow past a few MB.
+                    let mut text = String::new();
+                    replay::export_chunks(&tables.replays, &summary, decks::iso_now(), &mut |chunk| {
+                        text.push_str(&chunk);
+                        true
+                    })?;
+                    let mut response = Response::new(Body::from(text));
+                    let headers = response.headers_mut();
+                    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json; charset=utf-8"));
+                    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+                    let disposition = HeaderValue::from_str(&format!("attachment; filename=\"{filename}\"")).map_err(|error| error.to_string())?;
+                    headers.insert(header::CONTENT_DISPOSITION, disposition);
+                    Ok(response)
+                }
+            }
+        })
+        .await;
+        return match answer {
+            Ok(Ok(response)) => response,
+            _ => json(StatusCode::INTERNAL_SERVER_ERROR, &json!({"error": "The recording could not be read."})),
+        };
     }
     if path == "/admin/decks" || path.starts_with("/admin/decks/") {
         let tables = server.table.gateway().tables().clone();
@@ -305,6 +344,7 @@ fn start() -> Result<Server, Box<dyn std::error::Error>> {
         &data_folder,
         env_path("DECK_DB_PATH", root.join(".b5-decks").join("decks.sqlite")),
         &env_path("B5_COMPUTER_PLAYERS", root.join("data").join("computer-players")),
+        &env_path("REPLAY_DB_PATH", root.join("replays.sqlite")),
     )?;
     let match_path = env_path("MATCH_DB_PATH", root.join("matches.sqlite"));
     let matches = store::MatchStore::open(&match_path).map_err(|error| format!("{match_path:?}: {error}"))?;

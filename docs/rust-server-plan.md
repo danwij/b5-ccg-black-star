@@ -70,7 +70,13 @@ Each milestone ends with the matching Node behaviour reproduced and checked, the
    - **M4c** tutorial (the scripted lesson layer in `tutorial.ts`) (done 2026-12-14). Check: the whole tutorial played through on both
      servers (67 scripted steps, including refusals and part 3/4 starts) gives identical guided projections,
      lessons and lobby messages. The lesson texts come from `TUTORIAL_TEXT` in the server data export.
-   - **M4d** replays and game recording; **M4e** measurement routes.
+   - **M4d** replays and game recording (done 2026-12-14; adds `flate2` 1.0.35, owner-approved, for the
+     gzip frames). Check: each server read the other's archive (list, summaries, every frame, export, per-game
+     and background cleanup) with answers identical to the recording server's own, 27/27 both ways; a lab
+     recording matched Node's frame for frame (only `manifest.mechanismOwners` key order differs); a unit test
+     replays an archived action missing from the save. Cleanup byte counts differ (another gzip encoder), and
+     the export is built in memory where Node streams it.
+   - **M4e** measurement routes.
 5. **Switch-over.** Docker image built by GitHub Actions (workflow and image publishing need the
    owner's go-ahead), Rust and Node side by side, then the Node server retires. Coolify changes are
    the owner's.

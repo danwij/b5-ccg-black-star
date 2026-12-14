@@ -3,6 +3,7 @@
 //! the helpers `practice-decks.ts`, `faction-seating.ts`, `races.ts` and `computer-players.ts` build on them.
 
 use b5_kernel::engine::content::Content;
+use crate::replay::{Maintenance, ReplayStore};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use crate::decks::DeckLibrary;
@@ -42,6 +43,9 @@ pub struct Tables {
     pub visual_manifest: Value,
     /// `TUTORIAL_TEXT`: the tutorial's lesson texts and stage table.
     pub tutorial: Value,
+    /// The game recordings archive and its cleanup job.
+    pub replays: Arc<ReplayStore>,
+    pub maintenance: Maintenance,
     /// `summarizeMechanic` results, reduced to the fields the lab reads.
     pub mechanics: HashMap<String, Value>,
 }
@@ -90,7 +94,7 @@ fn role(designations: &[String]) -> &'static str {
 }
 
 impl Tables {
-    pub fn load(folder: &std::path::Path, deck_db: PathBuf, players_dir: &std::path::Path) -> Result<Self, String> {
+    pub fn load(folder: &std::path::Path, deck_db: PathBuf, players_dir: &std::path::Path, replay_db: &std::path::Path) -> Result<Self, String> {
         let read = |name: &str| -> Result<Value, String> {
             let path = folder.join(name);
             let body = std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
@@ -132,6 +136,7 @@ impl Tables {
         let lab_cards = object(take("labCards")?);
         let visual_manifest = take("visualManifest")?;
         let tutorial = take("tutorial")?;
+        let replays = Arc::new(ReplayStore::open(replay_db, content.clone())?);
         let Value::Object(summaries) = read("mechanics.json")? else {
             return Err("mechanics.json is not an object".to_owned());
         };
@@ -143,7 +148,7 @@ impl Tables {
         let mut tables = Self {
             content, manifest, bundled, printings, cards, default_decks, default_player, retired,
             players: Vec::new(), deck_summaries, unavailable_presets, library, known_printings, deck_options,
-            default_selection, phase3_selection, validation_manifests, lab_cards, visual_manifest, tutorial, mechanics,
+            default_selection, phase3_selection, validation_manifests, lab_cards, visual_manifest, tutorial, replays: replays.clone(), maintenance: Maintenance::new(replays), mechanics,
         };
         for player in builtin {
             tables.add_player(player)?;

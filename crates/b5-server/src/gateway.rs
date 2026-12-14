@@ -69,11 +69,222 @@ fn text<'a>(message: &'a Value, key: &str) -> Option<&'a str> {
 pub struct Live {
     pub state: MatchState,
     offers: NativeOffers,
+    /// `recordGame`: set when this match is archived; every accepted change adds a frame.
+    recorder: Option<Recorder>,
+}
+
+/// One seat's recording details (`recordGame`'s `seats` option).
+#[derive(Clone)]
+pub(crate) struct RecordSeat {
+    seat_id: String,
+    controller: &'static str,
+    deck_name: Option<String>,
+    deck_selection_id: Option<String>,
+    computer_player_id: Option<String>,
+    computer_player_hash: Option<String>,
+}
+
+impl RecordSeat {
+    fn from_seats(seats: &[Seat]) -> Vec<Self> {
+        seats
+            .iter()
+            .map(|seat| Self {
+                seat_id: seat.seat_id.clone(),
+                controller: if seat.computer { "computer" } else { "human" },
+                deck_name: seat.deck_name.clone(),
+                deck_selection_id: seat.deck_selection_id.clone(),
+                computer_player_id: seat.computer_player_id.clone(),
+                computer_player_hash: seat.computer_player_hash.clone(),
+            })
+            .collect()
+    }
+}
+
+#[derive(Clone)]
+struct Recorder {
+    id: String,
+    source: &'static str,
+    seats: Vec<RecordSeat>,
+    prior_players: Vec<Value>,
+    started_at: String,
+    seed: Option<Value>,
+    provenance: Value,
+    sequence: i64,
+    failed: bool,
+}
+
+/// `/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i`.
+fn recordable_id(id: &str) -> bool {
+    let groups: Vec<&str> = id.split('-').collect();
+    let hex = |text: &str| text.chars().all(|c| c.is_ascii_hexdigit());
+    groups.len() == 5
+        && groups.iter().zip([8, 4, 4, 4, 12]).all(|(group, length)| group.len() == length && hex(group))
+        && groups.get(2).and_then(|group| group.chars().next()).is_some_and(|c| ('1'..='8').contains(&c))
+        && groups.get(3).and_then(|group| group.chars().next()).is_some_and(|c| "89abAB".contains(c))
+}
+
+/// `recordGame`: attach the archive, first completing any action the archive holds but the save does not.
+pub(crate) fn record(tables: &Tables, live: &mut Live, seats: Vec<RecordSeat>) -> Result<(), Thrown> {
+    let player = |text: String| Thrown::Player(text);
+    let id = live.state.match_id.clone();
+    if !recordable_id(&id) {
+        return Err(player("A recorded game ID must be a UUID.".to_owned()));
+    }
+    let prior = tables.replays.summary(&id).map_err(player)?;
+    if let Some(prior) = &prior {
+        let last = prior.get("lastSequence").and_then(Value::as_i64).unwrap_or(-1);
+        let latest = tables.replays.frames(&id, last - 1, 1).map_err(player)?;
+        let latest = latest.first().ok_or_else(|| player("Archive is missing its last committed frame.".to_owned()))?;
+        let missing = latest.pointer("/observation/version").and_then(Value::as_i64).unwrap_or_default() - live.state.version;
+        if missing < 0 {
+            return Err(player("Recovery snapshot is ahead of its recording; refusing to skip actions.".to_owned()));
+        }
+        // The archive commits before the recovery store. Complete that narrow crash window first.
+        if missing > 0 {
+            let manifest = serde_json::to_value(&live.state.manifest).map_err(internal)?;
+            // By content, not key order: the Rust model writes `mechanismOwners` in its own field order.
+            if prior.get("manifest") != Some(&manifest) {
+                return Err(player("Recording rules do not match recovery rules.".to_owned()));
+            }
+            let frames = tables.replays.frames(&id, last - missing, missing).map_err(player)?;
+            if i64::try_from(frames.len()).ok() != Some(missing) {
+                return Err(player("Archive recovery has a missing action.".to_owned()));
+            }
+            for frame in &frames {
+                let (actor, command) = (text(frame, "actor"), frame.get("command").filter(|command| command.is_object()));
+                let current = command.and_then(|command| command.get("expectedVersion")).and_then(Value::as_i64) == Some(live.state.version);
+                let (Some(actor), Some(command), true) = (actor, command, current) else {
+                    return Err(player("Unable to recover the last recorded action.".to_owned()));
+                };
+                if !result_ok(&run_command(tables, live, actor, command)?) {
+                    return Err(player("Unable to recover the last recorded action.".to_owned()));
+                }
+            }
+        }
+    }
+    let field = |key: &str| prior.as_ref().and_then(|prior| prior.get(key)).filter(|value| !value.is_null()).cloned();
+    let seed = field("seed").or_else(|| (live.state.version == 0).then(|| json!(live.state.random_state)));
+    let cwd = std::env::current_dir().map(|path| path.display().to_string()).unwrap_or_default();
+    let mut recorder = Recorder {
+        id,
+        source: if live.state.lab == Some(true) { "lab" } else { "match" },
+        seats,
+        prior_players: field("players").and_then(|players| players.as_array().cloned()).unwrap_or_default(),
+        started_at: field("startedAt").and_then(|at| at.as_str().map(str::to_owned)).unwrap_or_else(crate::decks::iso_now),
+        seed,
+        provenance: field("provenance").unwrap_or_else(|| json!({"cwd": cwd, "argv": std::env::args().collect::<Vec<_>>()})),
+        sequence: prior.as_ref().and_then(|prior| prior.get("lastSequence")).and_then(Value::as_i64).unwrap_or(-1),
+        failed: false,
+    };
+    if prior.is_none() {
+        save_frame(tables, live, &mut recorder, None, None, None).map_err(player)?;
+    }
+    live.recorder = Some(recorder);
+    Ok(())
+}
+
+/// `recordGame`'s `save`: the replay projection, without executable decisions, and the summary.
+fn save_frame(tables: &Tables, live: &Live, recorder: &mut Recorder, actor: Option<&str>, command: Option<&Value>, label: Option<String>) -> Result<(), String> {
+    let mut observation = live.engine(&tables.content).project_replay().map_err(|error| error.to_string())?;
+    if let Some(fields) = observation.as_object_mut() {
+        fields.insert("legalActions".to_owned(), json!([]));
+        fields.insert("pending".to_owned(), Value::Null);
+    }
+    let recorded_at = crate::decks::iso_now();
+    let submitted = serde_json::to_value(&live.state.submitted_deck_lists).map_err(|error| error.to_string())?;
+    let players: Vec<Value> = live
+        .state
+        .factions
+        .iter()
+        .map(|faction| {
+            let seat = recorder.seats.iter().find(|seat| seat.seat_id == faction.seat_id);
+            let prior = recorder.prior_players.iter().find(|player| text(player, "seatId") == Some(faction.seat_id.as_str()));
+            let earlier = |key: &str| prior.and_then(|prior| prior.get(key)).filter(|value| !value.is_null()).cloned();
+            let race = serde_json::to_value(&faction.race).unwrap_or(Value::Null);
+            let mut player = Map::new();
+            player.insert("seatId".to_owned(), json!(faction.seat_id));
+            player.insert("name".to_owned(), json!(faction.display_name));
+            player.insert("race".to_owned(), race.clone());
+            let mut put = |key: &str, value: Option<Value>| {
+                if let Some(value) = value {
+                    player.insert(key.to_owned(), value);
+                }
+            };
+            put("computerPlayerId", seat.and_then(|seat| seat.computer_player_id.clone()).map(Value::from).or_else(|| earlier("computerPlayerId")));
+            put("computerPlayerHash", seat.and_then(|seat| seat.computer_player_hash.clone()).map(Value::from).or_else(|| earlier("computerPlayerHash")));
+            put("controller", Some(json!(seat.map_or("computer", |seat| seat.controller))));
+            let fallback = format!("{} deck", race.as_str().unwrap_or_default());
+            put("deckName", Some(seat.and_then(|seat| seat.deck_name.clone()).map(Value::from).or_else(|| earlier("deckName")).unwrap_or_else(|| json!(fallback))));
+            put("deckSelectionId", seat.and_then(|seat| seat.deck_selection_id.clone()).map(Value::from).or_else(|| earlier("deckSelectionId")));
+            put("deck", submitted.get(&faction.seat_id).cloned());
+            Value::Object(player)
+        })
+        .collect();
+    recorder.sequence += 1;
+    let has_human = players.iter().any(|player| text(player, "controller") == Some("human"));
+    let mut summary = Map::new();
+    summary.insert("schemaVersion".to_owned(), json!(1));
+    summary.insert("id".to_owned(), json!(recorder.id));
+    summary.insert("matchId".to_owned(), json!(live.state.match_id));
+    summary.insert("source".to_owned(), json!(recorder.source));
+    summary.insert("startedAt".to_owned(), json!(recorder.started_at));
+    summary.insert("updatedAt".to_owned(), json!(recorded_at));
+    summary.insert("status".to_owned(), serde_json::to_value(live.state.status).map_err(|error| error.to_string())?);
+    summary.insert("lastSequence".to_owned(), json!(recorder.sequence));
+    summary.insert("hasHuman".to_owned(), json!(has_human));
+    summary.insert("players".to_owned(), Value::Array(players));
+    summary.insert("manifest".to_owned(), serde_json::to_value(&live.state.manifest).map_err(|error| error.to_string())?);
+    if let Some(seed) = &recorder.seed {
+        summary.insert("seed".to_owned(), seed.clone());
+    }
+    summary.insert("provenance".to_owned(), recorder.provenance.clone());
+    let mut frame = Map::new();
+    frame.insert("sequence".to_owned(), json!(recorder.sequence));
+    frame.insert("recordedAt".to_owned(), json!(recorded_at));
+    if let Some(actor) = actor {
+        frame.insert("actor".to_owned(), json!(actor));
+    }
+    if let Some(command) = command {
+        frame.insert("command".to_owned(), command.clone());
+    }
+    if let Some(label) = label {
+        frame.insert("actionLabel".to_owned(), json!(label));
+    }
+    frame.insert("observation".to_owned(), observation);
+    tables.replays.write(&Value::Object(summary), &Value::Object(frame))
+}
+
+/// The recorded label: the chosen options' labels, or the command kind in words.
+fn action_label(live: &Live, command: &Value) -> String {
+    let kind = text(command, "kind").unwrap_or_default();
+    match command.pointer("/args/optionIds").and_then(Value::as_array) {
+        Some(selected) if kind == "submitChoice" => {
+            let pending = serde_json::to_value(&live.state.pending).unwrap_or(Value::Null);
+            let options = pending.get("options").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+            selected
+                .iter()
+                .map(|id| options.iter().find(|option| option.get("id") == Some(id)).and_then(|option| text(option, "label")).unwrap_or("Recorded choice"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        }
+        _ => {
+            let mut words = String::new();
+            let mut previous: Option<char> = None;
+            for c in kind.chars() {
+                if c.is_ascii_uppercase() && previous.is_some_and(|p| p.is_ascii_lowercase()) {
+                    words.push(' ');
+                }
+                words.push(c);
+                previous = Some(c);
+            }
+            words
+        }
+    }
 }
 
 impl Live {
     pub(crate) fn new(state: MatchState) -> Self {
-        Self { state, offers: NativeOffers::default() }
+        Self { state, offers: NativeOffers::default(), recorder: None }
     }
     pub(crate) fn engine(&self, content: &Arc<Content>) -> Engine {
         let mut engine = Engine::new(self.state.clone(), content.clone());
@@ -251,12 +462,23 @@ fn run_command(tables: &Tables, engine: &mut Live, actor: &str, command: &Value)
         return Ok(refusal(engine, command, "illegal", "Invalid command ID."));
     }
     let parsed: MatchCommand = serde_json::from_value(command.clone()).map_err(|error| Thrown::Player(error.to_string()))?;
+    if engine.recorder.as_ref().is_some_and(|recorder| recorder.failed) {
+        return Err(Thrown::Player("Recording failed; restart the match server before continuing.".to_owned()));
+    }
+    let label = engine.recorder.as_ref().map(|_| action_label(engine, command));
+    let version = engine.state.version;
     let mut trial = engine.engine(&tables.content);
     match trial.apply(actor, &parsed) {
         Ok(result) => {
             let result = serde_json::to_value(&result).map_err(internal)?;
             engine.state = *trial.state;
             engine.offers = trial.offers;
+            if let Some(mut recorder) = engine.recorder.take() {
+                let saved = if result_ok(&result) && engine.state.version != version { save_frame(tables, engine, &mut recorder, Some(actor), Some(command), label) } else { Ok(()) };
+                recorder.failed = saved.is_err();
+                engine.recorder = Some(recorder);
+                saved.map_err(Thrown::Player)?;
+            }
             Ok(result)
         }
         Err(failure @ EngineError::Unsupported(_)) => Ok(refusal(
@@ -336,7 +558,9 @@ fn tutorial_deck(tables: &Tables, decks: &mut [LoadedDeck]) -> Result<(), Thrown
 
 type DeckTweak = fn(&Tables, &mut [LoadedDeck]) -> Result<(), Thrown>;
 
-fn practice_engine(tables: &Tables, player_deck: &str, computer_deck: &str, name: &str, seed: f64, private: bool, tweak: Option<DeckTweak>) -> Result<Practice, Thrown> {
+/// `computer`: the computer player's id and hash for seat 2; a practice table is then recorded from its setup on.
+#[expect(clippy::too_many_arguments, reason = "createPracticeEngine's own parameters plus the recorder's seat details")]
+fn practice_engine(tables: &Tables, player_deck: &str, computer_deck: &str, name: &str, seed: f64, private: bool, tweak: Option<DeckTweak>, computer: Option<(String, String)>) -> Result<Practice, Thrown> {
     let race = |id: &str| tables.deck(id, false).and_then(|deck| text(&deck, "race").map(str::to_owned)).unwrap_or_default();
     let mut decks = vec![tables.load_deck(player_deck, &[&race(computer_deck)], false)?, tables.load_deck(computer_deck, &[&race(player_deck)], false)?];
     let saved_race = |deck: &LoadedDeck| text(&deck.saved, "race").unwrap_or_default().to_owned();
@@ -369,7 +593,7 @@ fn practice_engine(tables: &Tables, player_deck: &str, computer_deck: &str, name
     let mut state = Engine::fresh_match_state(&uuid(), manifest, &setups, seed).map_err(|error| Thrown::Player(error.to_string()))?;
     if private {
         if decks.iter().any(|deck| !is_bundled(tables, &deck.saved)) {
-            practice_engine(tables, player_deck, computer_deck, name, seed, false, None)?;
+            practice_engine(tables, player_deck, computer_deck, name, seed, false, None, None)?;
         }
         // As at a shared table: private entropy, so card ids and hidden references tell the player nothing.
         let key: [u8; 32] = rand::random();
@@ -383,6 +607,21 @@ fn practice_engine(tables: &Tables, player_deck: &str, computer_deck: &str, name
         tweak(tables, &mut decks)?;
     }
     let mut live = Live::new(state);
+    if let Some((player_id, player_hash)) = computer {
+        let seats = decks
+            .iter()
+            .enumerate()
+            .map(|(index, deck)| RecordSeat {
+                seat_id: format!("seat-{}", index + 1),
+                controller: if index == 0 { "human" } else { "computer" },
+                deck_name: text(&deck.saved, "title").map(str::to_owned),
+                deck_selection_id: text(&deck.saved, "id").map(str::to_owned),
+                computer_player_id: (index == 1).then(|| player_id.clone()),
+                computer_player_hash: (index == 1).then(|| player_hash.clone()),
+            })
+            .collect();
+        record(tables, &mut live, seats)?;
+    }
     let seat_of = |index: usize| format!("seat-{}", index + 1);
     let title_of = |deck: &LoadedDeck| text(&deck.saved, "title").unwrap_or_default().to_owned();
     for (index, deck) in decks.iter().enumerate() {
@@ -759,8 +998,10 @@ impl Gateway {
         lobby.private_code = saved.private_code.clone();
         lobby.practice = saved.private_code.is_none() && lobby.seats.iter().any(|seat| seat.computer);
         lobby.lab = state.lab == Some(true);
-        let version = state.version;
-        lobby.engine = Some(Live::new(state));
+        let mut live = Live::new(state);
+        record(&self.tables, &mut live, RecordSeat::from_seats(&lobby.seats))?;
+        let version = live.state.version;
+        lobby.engine = Some(live);
         for seat in &lobby.seats {
             self.token_lobby.insert(seat.token.clone(), lobby_id.clone());
             self.sessions.entry(seat.token.clone()).or_insert_with(|| seat.display_name.clone());
@@ -892,6 +1133,7 @@ impl Gateway {
             counter: 0,
         });
         let mut engine = Live::new(state);
+        record(&tables, &mut engine, RecordSeat::from_seats(&lobby.seats))?;
         let setup = |engine: &mut Live, seat_id: &str, kind: &str, args: Value| -> Result<(), Thrown> {
             let command = make_command(engine, kind, args);
             let result = run_command(&tables, engine, seat_id, &command)?;
@@ -1223,7 +1465,7 @@ impl Gateway {
             _ => None,
         };
         let part = part.filter(|part| *part != 0.0 && !part.is_nan()).unwrap_or(1.0);
-        let mut practice = practice_engine(&tables, "human-diplomacy", "narn-war", name, 11.0, false, Some(tutorial_deck))?;
+        let mut practice = practice_engine(&tables, "human-diplomacy", "narn-war", name, 11.0, false, Some(tutorial_deck), None)?;
         tutorial::create(&tables, &mut practice.live, part)?;
         let seats: Vec<Seat> = practice
             .setups
@@ -1271,7 +1513,7 @@ impl Gateway {
         let name = text(message, "displayName").filter(|name| !name.is_empty()).unwrap_or(session_name);
         let seed = f64::from(rand::random_range(0..0x7fff_ffff_u32));
         let (player_deck, computer_deck) = (text(message, "playerDeckId").unwrap_or_default(), text(message, "computerDeckId").unwrap_or_default());
-        let practice = practice_engine(&tables, player_deck, computer_deck, name, seed, true, None)?;
+        let practice = practice_engine(&tables, player_deck, computer_deck, name, seed, true, None, Some((player_id.clone(), player_hash.clone())))?;
         let seats: Vec<Seat> = practice
             .setups
             .iter()
@@ -1366,7 +1608,9 @@ impl Gateway {
         engine.install_lab(&request).map_err(|error| Thrown::Player(error.to_string()))?;
         let mut lobby = Lobby::new(uuid(), seats);
         lobby.match_id = Some(match_id);
-        lobby.engine = Some(Live::new(*engine.state));
+        let mut live = Live::new(*engine.state);
+        record(&tables, &mut live, RecordSeat::from_seats(&lobby.seats))?;
+        lobby.engine = Some(live);
         lobby.lab = true;
         lobby.last_active = Some(now_ms());
         self.token_lobby.insert(token.to_owned(), lobby.id.clone());
@@ -2124,12 +2368,43 @@ mod tests {
         let folder = std::path::PathBuf::from(folder);
         let check: Value = serde_json::from_str(&std::fs::read_to_string(folder.join("fresh-check.json")).map_err(|error| error.to_string())?)
             .map_err(|error| error.to_string())?;
-        let tables = Tables::load(&folder, std::path::PathBuf::from(":memory:"), &folder.join("none"))?;
+        let tables = Tables::load(&folder, std::path::PathBuf::from(":memory:"), &folder.join("none"), std::path::Path::new(":memory:"))?;
         let setups = check.get("setups").and_then(Value::as_array).cloned().unwrap_or_default();
         let seed = check.get("seed").and_then(Value::as_f64).unwrap_or_default();
         let state = fresh_state(&tables, "00000000-0000-4000-8000-000000000000", &setups, seed).map_err(|error| format!("{error:?}"))?;
         let ours = serde_json::to_value(&state).map_err(|error| error.to_string())?;
         assert_eq!(Some(&ours), check.get("state"));
+        Ok(())
+    }
+
+    /// Crash window: the archive holds an action the saved state lacks. Reopening replays it
+    /// from the archive instead of branching history, and adds no frame.
+    #[test]
+    fn recording_recovers_an_unsaved_action() -> Result<(), String> {
+        let Some(folder) = std::env::var_os("B5_SERVER_DATA") else { return Ok(()) };
+        let folder = std::path::PathBuf::from(folder);
+        let fail = |error: Thrown| match error {
+            Thrown::Player(text) | Thrown::Internal(text) => text,
+        };
+        let tables = Tables::load(&folder, std::path::PathBuf::from(":memory:"), &folder.join("none"), std::path::Path::new(":memory:"))?;
+        let mut practice = practice_engine(&tables, "human-diplomacy", "narn-war", "Tester", 5.0, false, None, Some(("p".to_owned(), "h".to_owned()))).map_err(fail)?;
+        let saved = practice.live.state.clone();
+        let observation = practice.live.project(&tables.content, "seat-1").map_err(fail)?;
+        let decision = observation.pointer("/pending/decision").ok_or("no decision")?;
+        let option = decision.pointer("/options/0/id").cloned().ok_or("no option")?;
+        let command = json!({"matchId": saved.match_id, "commandId": "test-1", "expectedVersion": saved.version, "kind": "submitChoice",
+            "args": {"decisionId": decision.get("decisionId"), "optionIds": [option]}});
+        assert!(result_ok(&run_command(&tables, &mut practice.live, "seat-1", &command).map_err(fail)?));
+        let last = |tables: &Tables| tables.replays.summary(&saved.match_id).ok().flatten().and_then(|summary| summary.get("lastSequence").and_then(Value::as_i64));
+        let frames = last(&tables);
+        let mut resumed = Live::new(saved.clone());
+        record(&tables, &mut resumed, Vec::new()).map_err(fail)?;
+        assert_eq!(resumed.state.version, practice.live.state.version);
+        assert_eq!(last(&tables), frames);
+        // A save ahead of its recording is refused rather than skipping actions.
+        let mut ahead = Live::new(practice.live.state.clone());
+        ahead.state.version += 5;
+        assert!(record(&tables, &mut ahead, Vec::new()).is_err());
         Ok(())
     }
 }

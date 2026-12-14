@@ -8,6 +8,7 @@ edition = "2024"
 [dependencies]
 b5-kernel = { path = "../b5-kernel" }
 axum = { version = "=0.8.9", features = ["ws"] }
+flate2 = "=1.0.35"
 rand = "=0.10.5"
 rusqlite = { version = "=0.44.0", features = ["bundled"] }
 scrypt = "=0.12.0"
