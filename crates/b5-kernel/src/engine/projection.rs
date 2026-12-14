@@ -59,6 +59,8 @@ pub(super) struct ViewParts {
     pub replay: bool,
     pub deck_knowledge: bool,
     pub decisions: bool,
+    /// The event log; the planner never reads it from its views, and it grows all game.
+    pub log: bool,
 }
 
 struct Access<'e> {
@@ -897,7 +899,7 @@ impl Engine {
 
     /// `project` with the state already serialized, so several views share one copy.
     pub(crate) fn project_with(&self, recipient: &str, state: &Value) -> EngineResult<Value> {
-        let mut view = self.project_view(recipient, state, ViewParts { replay: false, deck_knowledge: true, decisions: true })?;
+        let mut view = self.project_view(recipient, state, ViewParts { replay: false, deck_knowledge: true, decisions: true, log: true })?;
         let monitored = self.monitored_deal_projection((recipient != "spectator").then_some(recipient))?;
         let any = ["contexts", "drafts", "contracts"]
             .iter()
@@ -913,10 +915,10 @@ impl Engine {
         self.conceal_hidden_refs(view, (recipient != "spectator").then_some(recipient))
     }
 
-    /// `projectView` without deck knowledge, decisions or legal actions: the planner attaches its own.
+    /// `projectView` without deck knowledge, decisions, legal actions or the event log: the planner attaches its own.
     pub fn project_planning(&self, recipient: &str) -> EngineResult<Value> {
         super::repeat_probe::probed!("project_planning", self.probe_point(), (recipient), super::repeat_probe::out_debug, {
-        self.project_view(recipient, &to_json(&self.state)?, ViewParts { replay: false, deck_knowledge: false, decisions: false })
+        self.project_view(recipient, &to_json(&self.state)?, ViewParts { replay: false, deck_knowledge: false, decisions: false, log: false })
         })
     }
 
@@ -924,7 +926,7 @@ impl Engine {
     /// The archived view: every card face up, without decisions or legal actions.
     pub fn project_replay(&self) -> EngineResult<Value> {
         let seat = self.state.factions.first().ok_or(EngineError::Invariant("projectReplay: no faction"))?;
-        self.project_view(&seat.seat_id, &to_json(&self.state)?, ViewParts { replay: true, deck_knowledge: true, decisions: false })
+        self.project_view(&seat.seat_id, &to_json(&self.state)?, ViewParts { replay: true, deck_knowledge: true, decisions: false, log: true })
     }
 
     // ts: Engine.projectView, inside withProjectionStatCache
@@ -1173,7 +1175,9 @@ impl Engine {
             legal.extend(self.anytime_actions(you)?);
         }
         view.insert("legalActions".into(), Value::Array(legal));
-        view.insert("log".into(), self.project_events(you)?);
+        if parts.log {
+            view.insert("log".into(), self.project_events(you)?);
+        }
         copy(&mut view, "winners", state);
         copy(&mut view, "status", state);
         Ok(Value::Object(view))

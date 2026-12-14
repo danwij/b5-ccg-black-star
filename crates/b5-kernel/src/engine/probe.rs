@@ -1527,6 +1527,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 replay: arguments.optional_parsed(1)?.unwrap_or(false),
                 deck_knowledge: arguments.optional_parsed(2)?.unwrap_or(true),
                 decisions: arguments.optional_parsed(3)?.unwrap_or(true),
+                log: true,
             };
             let state = serde_json::to_value(&engine.state).map_err(ProbeError::Result)?;
             json(engine.project_view(arguments.text(0)?, &state, parts)?)
