@@ -89,6 +89,9 @@ Each milestone ends with the matching Node behaviour reproduced and checked, the
    wrote. Checked: the local image ran the M4b practice/lab script on a fresh `/data` and on a copy of a
    Node-written one, 24/26 answers identical key-sorted to the probe build, the 2 others only naming the
    newer default computer player (turn-planning-0.69.1); healthy, 75 MB. Coolify changes are the owner's.
+   Live on the Rust image since 2026-12-15. The Node server was then removed (owner's yes): `apps/server` keeps
+   only the data modules `tools/server-data/export.ts` reads (practice decks, deck library rules, tutorial) and the
+   engine parity tests; `npm run dev:server` exports the data and runs the crate.
 
 ## Reference figures
 

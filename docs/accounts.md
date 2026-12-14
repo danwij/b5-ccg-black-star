@@ -2,7 +2,7 @@
 
 All site features require login. Choose **Create an account**, enter a username, a password of 12–128 characters and a signup code. Usernames contain 3–32 letters, digits, underscores or hyphens and are case insensitive.
 
-Run `npm run auth:bootstrap` to provision the account database and print the initial single-use code before starting the server. Server startup also provisions it automatically if needed, saving the code in `initial-signup-code.txt` alongside the account database. The first successful signup becomes admin; all later signups become regular users. Keep this code private until creating your account.
+Server startup provisions the account database if needed and saves the initial single-use code in `initial-signup-code.txt` alongside the account database. The first successful signup becomes admin; all later signups become regular users. Keep this code private until creating your account.
 
 Admins have all main-menu features plus **Manage users and signup codes**. They can issue single-use codes, promote or demote users, and enable or disable accounts. At least one active admin must remain. Disabling an account revokes its login sessions. Use **Manage unclaimed codes** to review creation dates and revoke unused invitations, including codes issued before this feature. Claimed and revoked codes disappear from that list. Full code values cannot be recovered later because only their hashes are stored. Account deletion and password recovery are not included. Generated codes are shown in a selectable, read-only field; use **Copy code**, the field's Copy menu, or Ctrl+C / Command+C.
 

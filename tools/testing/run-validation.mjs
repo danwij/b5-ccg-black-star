@@ -62,7 +62,6 @@ if (mode === "full") {
 }
 // These tests time real child processes, so they run after the parallel suite instead of competing with it.
 const isolatedFiles = [
-  "apps/server/src/access-control.test.ts",
   "tools/import/src/benchmark-computer-workers.test.ts",
   "tools/import/src/tune-computer-weights.test.ts",
 ];

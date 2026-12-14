@@ -10,7 +10,7 @@ const COMPRESSIBLE = new Set([".js", ".css", ".html", ".json", ".svg"]);
 
 /**
  * Write `.br` and `.gz` siblings beside each text file in the build output.
- * The server (`apps/server/src/static-encoding.ts`) serves them to requests
+ * The server (`crates/b5-server/src/files.rs`) serves them to requests
  * that accept the encoding, so no compression work happens per request.
  */
 function precompress(): Plugin {

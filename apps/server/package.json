@@ -2,8 +2,8 @@
   "name": "@b5/server",
   "version": "0.1.0",
   "private": true,
+  "description": "Server-side data modules: practice decks, the deck library rules and the tutorial script, read by tools/server-data/export.ts; the server itself is crates/b5-server.",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
   "dependencies": {
     "@b5/card-behaviors": "0.1.0",
     "@b5/card-catalog": "0.1.0",
@@ -11,7 +11,6 @@
     "@b5/protocol": "0.1.0",
     "@b5/rules-api": "0.1.0",
     "@b5/rules-original": "0.1.0",
-    "@b5/rules-variants": "0.1.0",
-    "ws": "^8.18.0"
+    "@b5/rules-variants": "0.1.0"
   }
 }

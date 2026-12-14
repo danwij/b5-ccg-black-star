@@ -22,17 +22,10 @@ Install the dependencies:
 npm ci
 ```
 
-Start the server (port 8787) on the TypeScript engine:
+Start the server (port 8787). It is the Rust crate [`crates/b5-server`](crates/b5-server); the script first writes the card data it serves to `dist/server-data`, then builds and runs it (needs a Rust toolchain):
 
 ```sh
-B5_KERNEL_BACKEND=typescript npm run dev:server
-```
-
-In PowerShell, run `$env:B5_KERNEL_BACKEND = "typescript"` first. To use the Rust engine instead, build it and point the server at the binary:
-
-```sh
-npm run build:kernel:rust
-B5_RUST_ENGINE_SERVICE=crates/b5-kernel/target/release/engine-service npm run dev:server
+npm run dev:server
 ```
 
 In a second terminal, start the client (Vite dev server on http://localhost:5173, which proxies the API and WebSocket to port 8787):
@@ -43,14 +36,12 @@ npm run dev:client
 
 ### First sign-in
 
-Every feature needs an account, and creating one needs a sign-up code. On first start the server creates the account database and writes a single-use code to `initial-signup-code.txt` next to it (by default `.b5-auth/initial-signup-code.txt`). You can also run `npm run auth:bootstrap` to print the code, or set your own in `AUTH_INITIAL_SIGNUP_CODE`. The first account created becomes the admin, who can then issue codes for other players. See [`docs/accounts.md`](docs/accounts.md).
+Every feature needs an account, and creating one needs a sign-up code. On first start the server creates the account database and writes a single-use code to `initial-signup-code.txt` next to it (by default `.b5-auth/initial-signup-code.txt`). You can also set your own in `AUTH_INITIAL_SIGNUP_CODE`. The first account created becomes the admin, who can then issue codes for other players. See [`docs/accounts.md`](docs/accounts.md).
 
 ### Environment variables
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `B5_KERNEL_BACKEND` | `rust-process` | Which engine runs matches: `rust-process` or `typescript`. |
-| `B5_RUST_ENGINE_SERVICE` | none | Path to the compiled `engine-service` binary (required for `rust-process`). |
 | `PORT` | `8787` | Server port. |
 | `AUTH_DB_PATH` | `.b5-auth/accounts.sqlite` | Accounts and sessions. Keep it private. |
 | `AUTH_INITIAL_SIGNUP_CODE` | generated | Initial sign-up code (24–100 characters). |
@@ -58,21 +49,22 @@ Every feature needs an account, and creating one needs a sign-up code. On first 
 | `REPLAY_DB_PATH` | `replays.sqlite` | Game replays. |
 | `DECK_DB_PATH` | `.b5-decks/decks.sqlite` | Player deck libraries. |
 | `CLIENT_DIST` | `apps/client/dist` | Built client served by the server. |
+| `B5_SERVER_DATA` | `dist/server-data` | Card data written by `tools/server-data/export.ts`. |
 
-Paths are relative to the directory the server starts in. The card collection is read from `data.sqlite`, `card_images/` and `graphics/` there.
+Paths are relative to the directory the server starts in. Card art is read from `card_images/` and `graphics/` there.
 
 ### Docker
 
-The [`Dockerfile`](Dockerfile) builds the client, compiles the server to one ES module, and builds the Rust `engine-service`. The image runs matches on the Rust engine, keeps its databases in the `/data` volume, listens on port 8787 and has a `/health` check.
+The [`Dockerfile`](Dockerfile) builds the client, exports the card data and compiles the Rust server. The image keeps its databases in the `/data` volume, listens on port 8787 and has a `/health` check.
 
 ```sh
 docker build -t b5-server .
 docker run -p 8787:8787 -v b5-data:/data b5-server
 ```
 
-`docker build --target engine-parity .` additionally checks that games on the Linux Rust binary match the TypeScript engine.
+`docker build --target engine-parity .` additionally checks that games on the Linux Rust engine match the TypeScript engine.
 
-Releases are built from a clean checkout of one commit with [`tools/deploy/push-server-image.sh`](tools/deploy/push-server-image.sh) (default `origin/master`). The script stamps the build time and commit into the image and pushes `ghcr.io/danwij/b5-server:<commit>` and `:latest`.
+Each push to `master` builds the image with GitHub Actions ([`.github/workflows/server-image.yml`](.github/workflows/server-image.yml)) and pushes `ghcr.io/danwij/b5-server:<commit>` and `:latest`. [`tools/deploy/push-server-image.sh`](tools/deploy/push-server-image.sh) does the same by hand from a clean checkout of one commit (default `origin/master`).
 
 ## What it contains
 

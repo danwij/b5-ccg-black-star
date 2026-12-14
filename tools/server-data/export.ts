@@ -4,16 +4,18 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
-import { catalogMap } from "@b5/card-catalog";
+import { catalogMap, phase2DuelDeck, starterDeck } from "@b5/card-catalog";
 import { summarizeMechanic, resolveLabCard, placeableReason } from "@b5/card-catalog/mechanic";
 import { ORDINARY_RACES } from "@b5/card-catalog";
 import { Engine, DEFAULT_PLAYER_ID, RETIRED_PLAYER_IDS, BUILTIN_COMPUTER_PLAYERS } from "@b5/engine-kernel";
 import { DEFAULT_SELECTION, PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
 import { bundledDecks, practiceDeckSummaries, practicePrinting } from "../../apps/server/src/practice-decks";
-import { defaultDeck } from "../../apps/server/src/gateway";
 import { deckCardOptions } from "../../apps/server/src/deck-library";
 import { TUTORIAL_TEXT } from "../../apps/server/src/tutorial";
+
+// The deck a seat gets when it submits none.
+const defaultDeck = (race: string) => race === "Human" || race === "Narn" ? phase2DuelDeck(race) : starterDeck(race);
 
 const out = process.argv[2];
 if (!out) throw new Error("usage: export.ts <out-dir>");
