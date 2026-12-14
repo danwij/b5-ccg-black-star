@@ -33,6 +33,8 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
  try{
   hud.show(o,'other',true,false);expect(hud.height).toBe(78);expect(canvas.style).toMatchObject({display:'none'});
   expect(menuButton).toMatchObject({hidden:false,style:{width:'44px'}});
+  ctx.fillRect.mockClear();hud.show({...o,status:'finished'},'other',true,false);
+  expect(menuButton).toMatchObject({hidden:false,textContent:'Return home'});expect(ctx.fillRect).toHaveBeenCalledWith(win.innerWidth-32,26,18,2);
   for(const y of [16,21,26]) expect(ctx.fillRect).toHaveBeenCalledWith(win.innerWidth-32,y,18,2);
   Reflect.set(hud,'pinned',true);
   hud.show(o,'other',true,false);expect(allocated).toHaveBeenCalledTimes(2);

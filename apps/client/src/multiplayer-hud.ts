@@ -493,7 +493,8 @@ export class MultiplayerHud {
       if(social.focus==='call'){c.strokeStyle='#f6db82';c.lineWidth=2;c.strokeRect(area.call.x+2,3,area.call.w-4,38);c.lineWidth=1;}
       this.barHits.push({x:area.call.x,w:area.call.w,run:social.onCall});
     }
-    this.menuButton.hidden=o.status==='finished';
+    // A finished match keeps the button: it is the only way home after 'View final table' (leaveMatch goes straight home).
+    this.menuButton.hidden=false;this.menuButton.textContent=o.status==='finished'?'Return home':'Game menu';
     this.menuButton.style.width=`${area.menu.w}px`;
     if(!this.menuButton.hidden){
       const {x,w}=area.menu;
