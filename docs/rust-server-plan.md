@@ -67,7 +67,9 @@ Each milestone ends with the matching Node behaviour reproduced and checked, the
      placement, lab and practice steps give the same answers; 3 lab projections differ only in JSON key
      order (`manifest.mechanismOwners` and option fields follow the Rust model's field order). Messages
      the protocol check refuses (a one-seat lab, no extra influence) never reach the lab's own errors.
-   - **M4c** tutorial (the scripted lesson layer in `tutorial.ts`).
+   - **M4c** tutorial (the scripted lesson layer in `tutorial.ts`) (done 2026-12-14). Check: the whole tutorial played through on both
+     servers (67 scripted steps, including refusals and part 3/4 starts) gives identical guided projections,
+     lessons and lobby messages. The lesson texts come from `TUTORIAL_TEXT` in the server data export.
    - **M4d** replays and game recording; **M4e** measurement routes.
 5. **Switch-over.** Docker image built by GitHub Actions (workflow and image publishing need the
    owner's go-ahead), Rust and Node side by side, then the Node server retires. Coolify changes are

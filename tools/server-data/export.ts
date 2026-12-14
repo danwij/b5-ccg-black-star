@@ -13,6 +13,7 @@ import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_
 import { bundledDecks, practiceDeckSummaries, practicePrinting } from "../../apps/server/src/practice-decks";
 import { defaultDeck } from "../../apps/server/src/gateway";
 import { deckCardOptions } from "../../apps/server/src/deck-library";
+import { TUTORIAL_TEXT } from "../../apps/server/src/tutorial";
 
 const out = process.argv[2];
 if (!out) throw new Error("usage: export.ts <out-dir>");
@@ -68,6 +69,7 @@ writeFileSync(join(out, "tables.json"), JSON.stringify({
   // and `validateDeckRecipe`'s manifest for each ordered list of extra Phase 3 modules (order changes it).
   knownPrintings: [...deckPrintings], deckOptions: deckCardOptions(deckPrintings),
   defaultSelection: DEFAULT_SELECTION, phase3Selection: PHASE3_SELECTION, validationManifests,
+  tutorial: TUTORIAL_TEXT,
   labCards, visualManifest: resolvePackages(PHASE3_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "visual-placement" }),
   unavailablePresets: [ENGINE_EDITION, CRUSADE_EXPANSION, TOURNAMENT_FORMAT, ALTERNATE_FACTION_POWER]
     .filter(preset => preset.releaseStatus !== "reviewed")

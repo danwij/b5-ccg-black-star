@@ -40,6 +40,8 @@ pub struct Tables {
     pub validation_manifests: Map<String, Value>,
     pub lab_cards: Map<String, Value>,
     pub visual_manifest: Value,
+    /// `TUTORIAL_TEXT`: the tutorial's lesson texts and stage table.
+    pub tutorial: Value,
     /// `summarizeMechanic` results, reduced to the fields the lab reads.
     pub mechanics: HashMap<String, Value>,
 }
@@ -129,6 +131,7 @@ impl Tables {
         let library = DeckLibrary::open(&deck_db)?;
         let lab_cards = object(take("labCards")?);
         let visual_manifest = take("visualManifest")?;
+        let tutorial = take("tutorial")?;
         let Value::Object(summaries) = read("mechanics.json")? else {
             return Err("mechanics.json is not an object".to_owned());
         };
@@ -140,7 +143,7 @@ impl Tables {
         let mut tables = Self {
             content, manifest, bundled, printings, cards, default_decks, default_player, retired,
             players: Vec::new(), deck_summaries, unavailable_presets, library, known_printings, deck_options,
-            default_selection, phase3_selection, validation_manifests, lab_cards, visual_manifest, mechanics,
+            default_selection, phase3_selection, validation_manifests, lab_cards, visual_manifest, tutorial, mechanics,
         };
         for player in builtin {
             tables.add_player(player)?;

@@ -5,10 +5,11 @@
 use crate::social::{Call, Human, Social};
 use crate::socket::Hub;
 use crate::store::{MatchStore, Saved};
+use crate::tutorial;
 use crate::tables::{FactionSeat, LoadedDeck, Tables, assert_playable_race, normalize_designations};
 use b5_kernel::agent::{AgentInput, DecisionAgent, LegalPassAgent, heuristic::HeuristicAgent, monitored_negotiation_reply};
 use b5_kernel::engine::{Engine, NativeOffers, content::Content, error::EngineError, planner::PlanRequest, planner_agent::TurnPlanningAgent};
-use b5_kernel::model::{MatchCommand, MatchState, PrivateRandomState, PrivateRandomStateAlgorithm, Status};
+use b5_kernel::model::{MatchCommand, MatchState, PrivateRandomState, PrivateRandomStateAlgorithm, Status, TutorialStage};
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -64,6 +65,7 @@ fn text<'a>(message: &'a Value, key: &str) -> Option<&'a str> {
 
 /// A running match: its state and the engine's offers between commands. The engine itself is
 /// built per operation, as `match_host` does, since it is not `Send`.
+#[derive(Clone)]
 pub struct Live {
     pub state: MatchState,
     offers: NativeOffers,
@@ -78,7 +80,7 @@ impl Live {
         engine.offers = self.offers.clone();
         engine
     }
-    fn project(&self, content: &Arc<Content>, seat: &str) -> Result<Value, Thrown> {
+    pub(crate) fn project(&self, content: &Arc<Content>, seat: &str) -> Result<Value, Thrown> {
         self.engine(content).project(seat).map_err(|error| Thrown::Player(error.to_string()))
     }
 }
@@ -235,6 +237,11 @@ fn command_result(result: &CommandResult) -> Value {
 
 /// Apply one command, keeping the engine's state only when the engine answers (as the resident
 /// match in `match_host::apply` does). Includes the authority's admission checks.
+/// A command straight to the engine, as the tutorial's `engine.apply` calls.
+pub(crate) fn engine_apply(tables: &Tables, engine: &mut Live, actor: &str, command: &Value) -> Result<CommandResult, Thrown> {
+    run_command(tables, engine, actor, command)
+}
+
 fn run_command(tables: &Tables, engine: &mut Live, actor: &str, command: &Value) -> Result<CommandResult, Thrown> {
     if command.get("matchId").and_then(Value::as_str) != Some(engine.state.match_id.as_str()) {
         return Ok(refusal(engine, command, "match", "Match mismatch."));
@@ -316,9 +323,22 @@ struct Practice {
 
 /// `createPracticeEngine`: both saved decks set up and their openings selected. `private` gives the
 /// match private entropy, after a check run without it when a deck is not bundled.
-fn practice_engine(tables: &Tables, player_deck: &str, computer_deck: &str, name: &str, seed: f64, private: bool) -> Result<Practice, Thrown> {
+/// The tutorial deck: one Not Meant to Be makes room for a Diplomatic Advantage.
+fn tutorial_deck(tables: &Tables, decks: &mut [LoadedDeck]) -> Result<(), Thrown> {
+    let (spare, added) = (tables.practice_printing(1016)?, tables.practice_printing(309)?);
+    let cards = decks.first_mut().and_then(|deck| deck.deck.get_mut("cards")).and_then(Value::as_array_mut).ok_or_else(|| internal("tutorial deck has no cards"))?;
+    let entry = cards.iter_mut().find(|card| text(card, "definitionId") == Some(spare.as_str())).ok_or_else(|| internal("tutorial deck has no spare event"))?;
+    let count = entry.get("count").and_then(Value::as_i64).unwrap_or_default();
+    entry["count"] = json!(count - 1);
+    cards.push(json!({"definitionId": added, "count": 1}));
+    Ok(())
+}
+
+type DeckTweak = fn(&Tables, &mut [LoadedDeck]) -> Result<(), Thrown>;
+
+fn practice_engine(tables: &Tables, player_deck: &str, computer_deck: &str, name: &str, seed: f64, private: bool, tweak: Option<DeckTweak>) -> Result<Practice, Thrown> {
     let race = |id: &str| tables.deck(id, false).and_then(|deck| text(&deck, "race").map(str::to_owned)).unwrap_or_default();
-    let decks = vec![tables.load_deck(player_deck, &[&race(computer_deck)], false)?, tables.load_deck(computer_deck, &[&race(player_deck)], false)?];
+    let mut decks = vec![tables.load_deck(player_deck, &[&race(computer_deck)], false)?, tables.load_deck(computer_deck, &[&race(player_deck)], false)?];
     let saved_race = |deck: &LoadedDeck| text(&deck.saved, "race").unwrap_or_default().to_owned();
     if decks.first().map(saved_race) == decks.get(1).map(saved_race) {
         return Err(Thrown::Player("Players must use different factions. Choose a deck from another faction.".to_owned()));
@@ -349,7 +369,7 @@ fn practice_engine(tables: &Tables, player_deck: &str, computer_deck: &str, name
     let mut state = Engine::fresh_match_state(&uuid(), manifest, &setups, seed).map_err(|error| Thrown::Player(error.to_string()))?;
     if private {
         if decks.iter().any(|deck| !is_bundled(tables, &deck.saved)) {
-            practice_engine(tables, player_deck, computer_deck, name, seed, false)?;
+            practice_engine(tables, player_deck, computer_deck, name, seed, false, None)?;
         }
         // As at a shared table: private entropy, so card ids and hidden references tell the player nothing.
         let key: [u8; 32] = rand::random();
@@ -358,6 +378,9 @@ fn practice_engine(tables: &Tables, player_deck: &str, computer_deck: &str, name
             key: key.iter().map(|byte| format!("{byte:02x}")).collect(),
             counter: 0,
         });
+    }
+    if let Some(tweak) = tweak {
+        tweak(tables, &mut decks)?;
     }
     let mut live = Live::new(state);
     let seat_of = |index: usize| format!("seat-{}", index + 1);
@@ -501,8 +524,12 @@ impl Gateway {
             .iter()
             .filter(|seat| !seat.computer)
             .map(|seat| {
-                let observation = engine.project(&self.tables.content, &seat.seat_id)?;
-                Ok((seat.token.clone(), json!({"type": "projection", "matchId": match_id, "sequence": engine.state.sequence, "observation": observation})))
+                let observation = tutorial::observation(&self.tables, engine, &seat.seat_id)?;
+                let mut message = json!({"type": "projection", "matchId": match_id, "sequence": engine.state.sequence, "observation": observation});
+                if let (Some(view), Some(fields)) = (tutorial::view(&self.tables, engine)?, message.as_object_mut()) {
+                    fields.insert("tutorial".to_owned(), view);
+                }
+                Ok((seat.token.clone(), message))
             })
             .collect()
     }
@@ -1063,7 +1090,15 @@ impl Gateway {
                     return Ok(Step::Done(Answer::direct(error("match", "You can only finish your own solo game early."))));
                 }
                 let seat_id = lobby.seats.get(seat_index).map(|seat| seat.seat_id.clone()).unwrap_or_default();
-                let result = self.command(index, &seat_id, &command)?;
+                let guided = text(&command, "kind") != Some("finishGame")
+                    && lobby.engine.as_ref().and_then(|engine| engine.state.tutorial.as_ref()).is_some_and(|tutorial| tutorial.stage != TutorialStage::Complete);
+                let result = if guided {
+                    let tables = self.tables.clone();
+                    let engine = self.lobby(index)?.engine.as_mut().ok_or_else(|| internal("no engine"))?;
+                    tutorial::apply_command(&tables, engine, &seat_id, &command)?
+                } else {
+                    self.command(index, &seat_id, &command)?
+                };
                 self.persist(index)?;
                 // A durable receipt must not wait for the computer seats that move next.
                 first.push((token.to_owned(), command_result(&result)));
@@ -1118,9 +1153,33 @@ impl Gateway {
             "sendChat" | "voiceCall" | "voiceReady" | "voiceLeave" | "voiceSignal" | "voiceSpeaking" | "voiceMute" => {
                 return Ok(Step::Done(self.social(token, message)?));
             }
-            // shortcut: the tutorial arrives with M4c (docs/rust-server-plan.md); until then this server
-            // refuses it with the branch's own error code.
-            "createTutorial" | "advanceTutorial" => return Ok(Step::Done(Answer::direct(error("tutorial", "The tutorial is not available on this server yet.")))),
+            "createTutorial" => match self.create_tutorial(token, &session_name, message) {
+                Ok(()) => {}
+                Err(Thrown::Player(text)) => return Ok(Step::Done(Answer::direct(error("tutorial", &text)))),
+                Err(failure) => return Err(failure),
+            },
+            "advanceTutorial" => {
+                let tables = self.tables.clone();
+                let index = self.lobby_for(token).filter(|index| {
+                    self.lobbies.get(*index).is_some_and(|lobby| {
+                        lobby.engine.as_ref().is_some_and(|engine| engine.state.tutorial.is_some())
+                            && lobby.match_id.as_deref() == text(message, "matchId")
+                            && lobby.acting_index(token).and_then(|seat| lobby.seats.get(seat)).is_some_and(|seat| seat.seat_id == "seat-1")
+                    })
+                });
+                let Some(index) = index else { return Ok(Step::Done(Answer::direct(error("tutorial", "No tutorial at this seat.")))) };
+                let engine = self.lobby(index)?.engine.as_mut().ok_or_else(|| internal("no engine"))?;
+                let checkpoint = engine.clone();
+                match tutorial::advance(&tables, engine, message.get("revision")) {
+                    Ok(()) => self.persist(index)?,
+                    Err(Thrown::Player(text)) => {
+                        *engine = checkpoint;
+                        // Node sends this refusal with the direct replies, after the table's projection.
+                        direct.push(error("tutorial", &text));
+                    }
+                    Err(failure) => return Err(failure),
+                }
+            }
             "createPractice" => match self.create_practice(token, &session_name, message) {
                 Ok(()) => {}
                 Err(Thrown::Player(text)) => return Ok(Step::Done(Answer::direct(error("practice", &text)))),
@@ -1152,6 +1211,59 @@ impl Gateway {
     }
 
     /// `createPractice`: a started two-seat table against a computer player on saved decks.
+    /// `createTutorial`: the arranged practice match, advanced to the requested part.
+    fn create_tutorial(&mut self, token: &str, session_name: &str, message: &Value) -> Result<(), Thrown> {
+        let tables = self.tables.clone();
+        let name = text(message, "displayName").filter(|name| !name.is_empty()).unwrap_or(session_name);
+        // `Number(message.part) || 1`.
+        let part = match message.get("part") {
+            Some(Value::Number(number)) => number.as_f64(),
+            Some(Value::String(text)) => text.trim().parse::<f64>().ok(),
+            Some(Value::Bool(true)) => Some(1.0),
+            _ => None,
+        };
+        let part = part.filter(|part| *part != 0.0 && !part.is_nan()).unwrap_or(1.0);
+        let mut practice = practice_engine(&tables, "human-diplomacy", "narn-war", name, 11.0, false, Some(tutorial_deck))?;
+        tutorial::create(&tables, &mut practice.live, part)?;
+        let seats: Vec<Seat> = practice
+            .setups
+            .iter()
+            .zip(&practice.decks)
+            .enumerate()
+            .map(|(index, (setup, deck))| {
+                let computer = index != 0;
+                Seat {
+                    token: if computer { format!("tutorial-{}", uuid()) } else { token.to_owned() },
+                    seat_id: text(setup, "seatId").unwrap_or_default().to_owned(),
+                    display_name: text(setup, "displayName").unwrap_or_default().to_owned(),
+                    race: text(setup, "race").unwrap_or_default().to_owned(),
+                    designations: setup.get("designations").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect(),
+                    computer,
+                    acknowledged: true,
+                    deck: Some(deck.deck.clone()),
+                    human_deck_id: None,
+                    computer_deck_id: None,
+                    opening_recipe: None,
+                    computer_policy: None,
+                    computer_player_id: None,
+                    computer_player_hash: None,
+                    deck_name: None,
+                    deck_selection_id: None,
+                }
+            })
+            .collect();
+        let mut lobby = Lobby::new(uuid(), seats);
+        lobby.match_id = Some(practice.live.state.match_id.clone());
+        lobby.engine = Some(practice.live);
+        lobby.practice = true;
+        lobby.last_active = Some(now_ms());
+        for seat in &lobby.seats {
+            self.token_lobby.insert(seat.token.clone(), lobby.id.clone());
+        }
+        self.lobbies.push(lobby);
+        self.persist(self.lobbies.len() - 1)
+    }
+
     fn create_practice(&mut self, token: &str, session_name: &str, message: &Value) -> Result<(), Thrown> {
         let tables = self.tables.clone();
         let player = tables.player(text(message, "computerPlayerId").unwrap_or(&tables.default_player), None)?;
@@ -1159,7 +1271,7 @@ impl Gateway {
         let name = text(message, "displayName").filter(|name| !name.is_empty()).unwrap_or(session_name);
         let seed = f64::from(rand::random_range(0..0x7fff_ffff_u32));
         let (player_deck, computer_deck) = (text(message, "playerDeckId").unwrap_or_default(), text(message, "computerDeckId").unwrap_or_default());
-        let practice = practice_engine(&tables, player_deck, computer_deck, name, seed, true)?;
+        let practice = practice_engine(&tables, player_deck, computer_deck, name, seed, true, None)?;
         let seats: Vec<Seat> = practice
             .setups
             .iter()

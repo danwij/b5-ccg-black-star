@@ -14,6 +14,7 @@ mod social;
 mod socket;
 mod store;
 mod tables;
+mod tutorial;
 
 use auth::AuthStore;
 use auth_api::{cookie_token, json};

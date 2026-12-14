@@ -89,6 +89,9 @@ const partIntros = [
 ];
 const partStages: Array<NonNullable<Engine["state"]["tutorial"]>["stage"][]> = [
   ["intro", "sponsor-agenda", "sponsor-fleet"], ["develop", "recruit", "promote"], ["declare", "support", "resolve"], ["combat", "victory", "complete"]];
+/** The lesson texts and stage table, exported for the Rust server's tutorial (tools/server-data/export.ts). */
+export const TUTORIAL_TEXT = { explanations, drawnExamples, quickStart, legacyIntro, contextualLessons, partIntros, partStages, parts: TUTORIAL_PARTS, types: TUTORIAL_TYPES, openingTypes: OPENING_TYPES };
+
 function partOf(engine: Engine): number {
   return partStages.findIndex(stages => stages.includes(engine.state.tutorial!.stage)) + 1;
 }
