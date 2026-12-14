@@ -1,0 +1,464 @@
+//! What the table layer reads from the TypeScript packages: decks, printings, faction claims,
+//! the Phase 3 manifest and the computer players (`tools/server-data/export.ts` writes them), with
+//! the helpers `practice-decks.ts`, `faction-seating.ts`, `races.ts` and `computer-players.ts` build on them.
+
+use b5_kernel::engine::content::Content;
+use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
+use std::{collections::HashMap, path::PathBuf, sync::Arc};
+
+pub const ORDINARY_RACES: [&str; 6] = ["Human", "Minbari", "Centauri", "Narn", "Vorlon", "Non-Aligned"];
+const DESIGNATIONS: [&str; 3] = ["home-faction", "psi-corps", "drakh"];
+
+pub struct Player {
+    pub definition: Value,
+    pub hash: String,
+}
+
+pub struct Tables {
+    pub content: Arc<Content>,
+    pub manifest: Value,
+    bundled: Vec<Value>,
+    printings: Map<String, Value>,
+    cards: Map<String, Value>,
+    default_decks: Map<String, Value>,
+    pub default_player: String,
+    retired: Vec<String>,
+    players: Vec<Player>,
+    deck_summaries: Vec<Value>,
+    pub unavailable_presets: Value,
+    deck_db: PathBuf,
+}
+
+/// A deck as `loadDeck` returns it.
+pub struct LoadedDeck {
+    pub saved: Value,
+    pub deck: Value,
+    pub ambassador: String,
+    pub opening: Vec<String>,
+    pub secondary: Option<String>,
+}
+
+/// `FactionClaim`.
+pub struct Claim {
+    pub faction_key: String,
+    pub faction_label: String,
+    pub race: String,
+    pub designations: Vec<String>,
+    pub ambassadors: Vec<String>,
+}
+
+/// The seat fields faction seating reads.
+pub struct FactionSeat<'a> {
+    pub race: &'a str,
+    pub designations: &'a [String],
+    pub deck_id: Option<&'a str>,
+}
+
+fn text(value: &Value, key: &str) -> String {
+    value.get(key).and_then(Value::as_str).unwrap_or_default().to_owned()
+}
+
+fn printing_number(value: &Value) -> Option<i64> {
+    value.as_i64()
+}
+
+fn role(designations: &[String]) -> &'static str {
+    if designations.iter().any(|item| item == "psi-corps") {
+        "psi-corps"
+    } else if designations.iter().any(|item| item == "home-faction") {
+        "home-faction"
+    } else {
+        "babylon-5"
+    }
+}
+
+impl Tables {
+    pub fn load(folder: &std::path::Path, deck_db: PathBuf, players_dir: &std::path::Path) -> Result<Self, String> {
+        let read = |name: &str| -> Result<Value, String> {
+            let path = folder.join(name);
+            let body = std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+            serde_json::from_str(&body).map_err(|error| format!("{}: {error}", path.display()))
+        };
+        let Value::Object(catalog) = read("engine-catalog.json")? else {
+            return Err("engine-catalog.json is not an object".to_owned());
+        };
+        let content = Arc::new(Content::from_catalog(&catalog).map_err(|error| error.to_string())?);
+        let Value::Object(mut data) = read("tables.json")? else {
+            return Err("tables.json is not an object".to_owned());
+        };
+        let mut take = |key: &str| data.remove(key).ok_or_else(|| format!("tables.json lacks {key}"));
+        let object = |value: Value| match value {
+            Value::Object(map) => map,
+            _ => Map::new(),
+        };
+        let array = |value: Value| match value {
+            Value::Array(items) => items,
+            _ => Vec::new(),
+        };
+        let manifest = take("manifest")?;
+        let bundled = array(take("bundledDecks")?);
+        let printings = object(take("printings")?);
+        let cards = object(take("cards")?);
+        let default_decks = object(take("defaultDecks")?);
+        let default_player = take("defaultPlayerId")?.as_str().unwrap_or_default().to_owned();
+        let retired = array(take("retiredPlayerIds")?).iter().filter_map(Value::as_str).map(str::to_owned).collect();
+        let builtin = array(take("builtinPlayers")?);
+        let deck_summaries = array(take("deckSummaries")?);
+        let unavailable_presets = take("unavailablePresets")?;
+        let mut tables = Self {
+            content, manifest, bundled, printings, cards, default_decks, default_player, retired,
+            players: Vec::new(), deck_summaries, unavailable_presets, deck_db,
+        };
+        for player in builtin {
+            tables.add_player(player)?;
+        }
+        // `ComputerPlayerRegistry`: administrator-installed artifacts, in file-name order.
+        if let Ok(entries) = std::fs::read_dir(players_dir) {
+            let mut files: Vec<PathBuf> = entries
+                .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+                .filter(|path| path.to_string_lossy().ends_with(".player.json"))
+                .collect();
+            files.sort();
+            for file in files {
+                let body = std::fs::read_to_string(&file).map_err(|error| format!("{}: {error}", file.display()))?;
+                tables.add_player(serde_json::from_str(&body).map_err(|error| format!("{}: {error}", file.display()))?)?;
+            }
+        }
+        Ok(tables)
+    }
+
+    fn add_player(&mut self, value: Value) -> Result<(), String> {
+        let policy = text(&value, "policy");
+        if self.retired.contains(&policy) {
+            eprintln!("Computer player {} uses the removed policy {policy}; it plays as {}.", text(&value, "id"), self.default_player);
+            self.retired.push(text(&value, "id"));
+            return Ok(());
+        }
+        let id = text(&value, "id");
+        let id_ok = id.len() <= 80
+            && id.bytes().enumerate().all(|(index, byte)| {
+                byte.is_ascii_lowercase() || byte.is_ascii_digit() || (index > 0 && matches!(byte, b'.' | b'_' | b'-'))
+            })
+            && !id.is_empty();
+        let filled = |key: &str| value.get(key).and_then(Value::as_str).is_some_and(|text| !text.trim().is_empty());
+        if text(&value, "schema") != "b5.computer-player.v1"
+            || !id_ok
+            || !filled("title")
+            || !filled("description")
+            || !["baseline", "experimental", "evaluated"].contains(&text(&value, "calibration").as_str())
+        {
+            return Err("Invalid computer player definition.".to_owned());
+        }
+        if policy != self.default_player || value.get("model").is_some() {
+            return Err("Unsupported computer player policy.".to_owned());
+        }
+        if self.players.iter().any(|player| text(&player.definition, "id") == id) {
+            return Err(format!("Duplicate computer player: {id}"));
+        }
+        let hash = Sha256::digest(value.to_string().as_bytes()).iter().map(|byte| format!("{byte:02x}")).collect();
+        self.players.push(Player { definition: value, hash });
+        Ok(())
+    }
+
+    /// `ComputerPlayerRegistry.get`.
+    pub fn player(&self, id: &str, expected_hash: Option<&str>) -> Result<&Player, String> {
+        let find = |id: &str| self.players.iter().find(|player| text(&player.definition, "id") == id);
+        if self.retired.iter().any(|retired| retired == id) && find(id).is_none() {
+            return self.player(&self.default_player.clone(), None);
+        }
+        let player = find(id).ok_or_else(|| "Choose an installed computer player version.".to_owned())?;
+        if expected_hash.is_some_and(|hash| hash != player.hash) {
+            return Err("The saved computer player artifact has changed. Restore its original version to resume.".to_owned());
+        }
+        Ok(player)
+    }
+
+    /// `ComputerPlayerRegistry.list`, as the lobby view shows it.
+    pub fn player_choices(&self) -> Value {
+        let mut players: Vec<&Player> = self.players.iter().collect();
+        players.sort_by_key(|player| text(&player.definition, "id") != self.default_player);
+        players.iter().map(|player| json!({"id": text(&player.definition, "id"), "title": text(&player.definition, "title")})).collect()
+    }
+
+    /// `practicePrinting`: the playable definition of an owner printing, or the player-facing refusal.
+    pub fn practice_printing(&self, printing: i64) -> Result<String, String> {
+        match self.printings.get(&printing.to_string()) {
+            Some(Value::String(id)) => Ok(id.clone()),
+            Some(refused) => Err(text(refused, "error")),
+            None => Err(format!("Unsupported card: owner:{printing}.")),
+        }
+    }
+
+    pub fn card(&self, id: &str) -> Option<&Value> {
+        self.cards.get(id)
+    }
+
+    pub fn default_deck(&self, race: &str) -> Value {
+        self.default_decks.get(race).cloned().unwrap_or(Value::Null)
+    }
+
+    pub fn is_bundled(&self, id: &str) -> bool {
+        self.bundled.iter().any(|deck| text(deck, "id") == id)
+    }
+
+    /// `DeckSource.get`: bundled decks first, then published library revisions.
+    pub fn deck(&self, id: &str, pinned: bool) -> Option<Value> {
+        if let Some(deck) = self.bundled.iter().find(|deck| text(deck, "id") == id) {
+            return Some(deck.clone());
+        }
+        // shortcut: a library deck is offered without `validateDeckRecipe`'s availability check (M4);
+        // setup still refuses a deck the engine rejects.
+        let connection = rusqlite::Connection::open_with_flags(&self.deck_db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).ok()?;
+        let recipe: String = connection
+            .query_row(
+                "SELECT r.recipe FROM deck_revisions r JOIN deck_drafts d ON d.id = r.deck_id
+                 WHERE r.selection_id = ? AND (? OR (d.archived = 0 AND d.revision = r.revision))",
+                rusqlite::params![id, i64::from(pinned)],
+                |row| row.get(0),
+            )
+            .ok()?;
+        let Ok(Value::Object(mut deck)) = serde_json::from_str::<Value>(&recipe) else {
+            return None;
+        };
+        deck.insert("id".to_owned(), Value::String(id.to_owned()));
+        Some(Value::Object(deck))
+    }
+
+    /// `practiceDeckSummaries(deckLibrary)` with `factionLabel` for decks without an unavailable reason.
+    /// shortcut: bundled decks only; published library decks join with the deck library port (M4).
+    pub fn practice_decks(&self) -> Value {
+        let decks = self.deck_summaries.iter().map(|summary| {
+            let mut summary = summary.clone();
+            let available = summary.get("unavailableReason").is_none_or(Value::is_null);
+            let label = available.then(|| self.deck_faction_claim(&text(&summary, "id"), false).ok()).flatten();
+            if let (Value::Object(fields), Some(claim)) = (&mut summary, label) {
+                fields.insert("factionLabel".to_owned(), json!(claim.faction_label));
+            }
+            summary
+        });
+        Value::Array(decks.collect())
+    }
+
+    /// `practiceDeckSummaries(decks)` reduced to what the lobby shows: id, title, race.
+    pub fn deck_choices(&self) -> Vec<(String, String, String)> {
+        let mut choices: Vec<(String, String, String)> = self
+            .deck_summaries
+            .iter()
+            .filter(|summary| summary.get("unavailableReason").is_none_or(Value::is_null))
+            .map(|summary| (text(summary, "id"), text(summary, "title"), text(summary, "race")))
+            .collect();
+        let library = rusqlite::Connection::open_with_flags(&self.deck_db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .ok()
+            .and_then(|connection| {
+                let mut statement = connection
+                    .prepare(
+                        "SELECT r.selection_id, r.recipe FROM deck_revisions r JOIN deck_drafts d
+                         ON d.id = r.deck_id AND d.revision = r.revision WHERE d.archived = 0 ORDER BY d.created_at, d.id",
+                    )
+                    .ok()?;
+                let rows = statement.query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))).ok()?;
+                Some(rows.filter_map(Result::ok).collect::<Vec<_>>())
+            })
+            .unwrap_or_default();
+        for (id, recipe) in library {
+            if self.bundled.iter().any(|deck| text(deck, "id") == id) {
+                continue;
+            }
+            if let Ok(recipe) = serde_json::from_str::<Value>(&recipe) {
+                choices.push((id, text(&recipe, "title"), text(&recipe, "race")));
+            }
+        }
+        choices
+    }
+
+    /// `loadDeck`: the deck as the opponents' races resolve its contextual cards.
+    pub fn load_deck(&self, id: &str, opponent_races: &[&str], pinned: bool) -> Result<LoadedDeck, String> {
+        let unavailable = || "This deck is no longer available. Refresh the deck choices and choose again.".to_owned();
+        let original = self.deck(id, pinned).ok_or_else(unavailable)?;
+        let saved = resolve_contextual_deck(&original, opponent_races);
+        let mut quantities: Vec<(String, i64)> = Vec::new();
+        for card in saved.get("cards").and_then(Value::as_array).into_iter().flatten() {
+            let definition = self.practice_printing(card.get("printingId").and_then(printing_number).unwrap_or_default())?;
+            let count = card.get("count").and_then(Value::as_i64).unwrap_or_default();
+            match quantities.iter_mut().find(|(existing, _)| *existing == definition) {
+                Some((_, total)) => *total += count,
+                None => quantities.push((definition, count)),
+            }
+        }
+        let deck = json!({
+            "factionRace": saved.get("race").cloned().unwrap_or(Value::Null),
+            "cards": quantities.into_iter().map(|(definition, count)| json!({"definitionId": definition, "count": count})).collect::<Vec<_>>(),
+        });
+        let ambassador = self.practice_printing(saved.get("ambassador").and_then(printing_number).unwrap_or_default())?;
+        let opening = saved
+            .get("opening")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .map(|printing| self.practice_printing(printing.as_i64().unwrap_or_default()))
+            .collect::<Result<Vec<_>, _>>()?;
+        let secondary = match saved.get("secondaryAmbassador").and_then(printing_number) {
+            Some(printing) if printing != 0 => Some(self.practice_printing(printing)?),
+            _ => None,
+        };
+        Ok(LoadedDeck { saved, deck, ambassador, opening, secondary })
+    }
+
+    /// `deckFactionClaim`.
+    pub fn deck_faction_claim(&self, id: &str, pinned: bool) -> Result<Claim, String> {
+        let selected = self
+            .deck(id, pinned)
+            .ok_or_else(|| "This deck is no longer available. Refresh the deck choices and choose again.".to_owned())?;
+        let race = text(&selected, "race");
+        let designations = normalize_designations(selected.get("designations"))?;
+        let ambassador = self.practice_printing(selected.get("ambassador").and_then(printing_number).unwrap_or_default())?;
+        let identity = |id: &str| self.card(id).map_or_else(|| id.to_owned(), |card| text(card, "identity"));
+        let name = self.card(&ambassador).map(|card| text(card, "name")).unwrap_or_default();
+        let role = role(&designations);
+        let mut ambassadors = vec![identity(&ambassador)];
+        if let Some(secondary) = selected.get("secondaryAmbassador").and_then(printing_number).filter(|printing| *printing != 0) {
+            ambassadors.push(identity(&self.practice_printing(secondary)?));
+        }
+        let non_aligned = race == "Non-Aligned";
+        Ok(Claim {
+            faction_key: if non_aligned { format!("{race}:{}", identity(&ambassador)) } else { format!("{race}:{role}") },
+            faction_label: if non_aligned {
+                format!("Non-Aligned · {name}")
+            } else if role == "psi-corps" {
+                "Human · Psi Corps".to_owned()
+            } else {
+                format!("{race} · {}", if role == "home-faction" { "Home Faction" } else { "Babylon 5" })
+            },
+            race,
+            designations,
+            ambassadors,
+        })
+    }
+
+    /// `seatFactionClaim`.
+    pub fn seat_faction_claim(&self, seat: &FactionSeat<'_>) -> Result<Claim, String> {
+        if let Some(id) = seat.deck_id {
+            return self.deck_faction_claim(id, true);
+        }
+        let role = role(seat.designations);
+        let label = match role {
+            "babylon-5" => "Babylon 5",
+            "psi-corps" => "Psi Corps",
+            _ => "Home Faction",
+        };
+        Ok(Claim {
+            faction_key: format!("{}:{role}", seat.race),
+            faction_label: format!("{} · {label}", seat.race),
+            race: seat.race.to_owned(),
+            designations: seat.designations.to_vec(),
+            ambassadors: Vec::new(),
+        })
+    }
+
+    /// `assertFactionSeat`: R1 pp28–31, faction positions rather than deck titles.
+    pub fn assert_faction_seat(&self, candidate: &FactionSeat<'_>, others: &[FactionSeat<'_>]) -> Result<(), String> {
+        let claim = self.seat_faction_claim(candidate)?;
+        for other in others {
+            let occupied = self.seat_faction_claim(other)?;
+            if claim.faction_key == occupied.faction_key {
+                return Err(format!("{} is already taken. Choose a different faction.", claim.faction_label));
+            }
+            if claim.race == occupied.race && (claim.ambassadors.is_empty() || occupied.ambassadors.is_empty()) {
+                return Err("Choose saved faction decks for all seats sharing a race.".to_owned());
+            }
+            if claim.ambassadors.iter().any(|identity| occupied.ambassadors.contains(identity)) {
+                return Err("A starting or secondary ambassador is already reserved by another faction.".to_owned());
+            }
+        }
+        Ok(())
+    }
+}
+
+/// `resolveContextualDeck` (packages/protocol/src/contextual-decks.mjs).
+pub fn resolve_contextual_deck(deck: &Value, opponent_races: &[&str]) -> Value {
+    let mut replacements: HashMap<i64, &Value> = HashMap::new();
+    for rule in deck.get("contextualCards").and_then(Value::as_array).into_iter().flatten() {
+        if !opponent_races.contains(&rule.get("opponentRace").and_then(Value::as_str).unwrap_or_default())
+            && let Some(printing) = rule.get("printingId").and_then(Value::as_i64)
+        {
+            replacements.insert(printing, rule);
+        }
+    }
+    let mut cards: Vec<Value> = Vec::new();
+    for card in deck.get("cards").and_then(Value::as_array).into_iter().flatten() {
+        let mut entry = card.clone();
+        if let Some(rule) = card.get("printingId").and_then(Value::as_i64).and_then(|printing| replacements.get(&printing))
+            && let Value::Object(entry) = &mut entry
+        {
+            entry.insert("printingId".to_owned(), rule.get("fallbackPrintingId").cloned().unwrap_or(Value::Null));
+            if entry.contains_key("name") {
+                entry.insert("name".to_owned(), rule.get("fallbackName").cloned().unwrap_or(Value::Null));
+            }
+        }
+        let printing = entry.get("printingId").cloned();
+        match cards.iter_mut().find(|other| other.get("printingId").cloned() == printing) {
+            Some(existing) => {
+                let total = existing.get("count").and_then(Value::as_i64).unwrap_or_default()
+                    + entry.get("count").and_then(Value::as_i64).unwrap_or_default();
+                if let Value::Object(existing) = existing {
+                    existing.insert("count".to_owned(), json!(total));
+                }
+            }
+            None => cards.push(entry),
+        }
+    }
+    cards.sort_by_key(|card| card.get("printingId").and_then(Value::as_i64).unwrap_or_default());
+    let mut resolved = deck.clone();
+    if let Value::Object(resolved) = &mut resolved {
+        resolved.insert("cards".to_owned(), Value::Array(cards));
+    }
+    resolved
+}
+
+/// `assertPlayableRace`.
+pub fn assert_playable_race(race: &str) -> Result<String, String> {
+    if ORDINARY_RACES.contains(&race) {
+        Ok(race.to_owned())
+    } else {
+        Err(format!("Race \"{race}\" is not an ordinary Phase-3 race. Allowed: {}.", ORDINARY_RACES.join(", ")))
+    }
+}
+
+/// `normalizeDesignations(list, PHASE3_SELECTION)`: every designation's module is in that selection.
+pub fn normalize_designations(list: Option<&Value>) -> Result<Vec<String>, String> {
+    let mut out: Vec<String> = Vec::new();
+    for raw in list.and_then(Value::as_array).into_iter().flatten() {
+        let raw = raw.as_str().unwrap_or_default();
+        let id = raw.trim().to_lowercase();
+        if !DESIGNATIONS.contains(&id.as_str()) {
+            return Err(format!("Unknown designation \"{raw}\". Allowed: {}.", DESIGNATIONS.join(", ")));
+        }
+        if !out.contains(&id) {
+            out.push(id);
+        }
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn contextual_cards_fall_back_and_merge() {
+        let deck = json!({"id": "d", "cards": [{"printingId": 5, "count": 2}, {"printingId": 3, "count": 1}],
+            "contextualCards": [{"printingId": 5, "opponentRace": "Narn", "fallbackPrintingId": 3, "fallbackName": "x"}]});
+        let alone = resolve_contextual_deck(&deck, &[]);
+        assert_eq!(alone.get("cards"), Some(& json!([{"printingId": 3, "count": 3}])));
+        let with_narn = resolve_contextual_deck(&deck, &["Narn"]);
+        assert_eq!(with_narn.get("cards"), Some(&json!([{"printingId": 3, "count": 1}, {"printingId": 5, "count": 2}])));
+    }
+
+    #[test]
+    fn designations_and_races() {
+        assert_eq!(normalize_designations(Some(&json!([" Psi-Corps", "psi-corps"]))), Ok(vec!["psi-corps".to_owned()]));
+        assert!(normalize_designations(Some(&json!(["isa"]))).is_err());
+        assert!(assert_playable_race("Drakh").is_err());
+    }
+}

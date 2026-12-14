@@ -1,5 +1,5 @@
 //! The Babylon 5 CCG game server in Rust (docs/rust-server-plan.md), replacing `apps/server`.
-//! M1: public routes. M2: accounts, the login gate and the card data routes.
+//! M1: public routes. M2: accounts, the login gate and the card data routes. M3: tables on `/ws`.
 
 #![forbid(unsafe_code)]
 #![expect(clippy::print_stderr, reason = "a server reports start-up and failures on standard error")]
@@ -7,6 +7,11 @@
 mod auth;
 mod auth_api;
 mod files;
+mod gateway;
+mod social;
+mod socket;
+mod store;
+mod tables;
 
 use auth::AuthStore;
 use auth_api::{cookie_token, json};
@@ -26,6 +31,7 @@ struct Server {
     accounts: Arc<AuthStore>,
     limits: auth_api::Limits,
     data: CardData,
+    table: Arc<gateway::Shared>,
 }
 
 /// Response bodies the TypeScript catalog code writes at build time (`tools/server-data/export.ts`).
@@ -127,7 +133,10 @@ fn query_value(query: &str, name: &str) -> Option<String> {
 }
 
 async fn handle(State(server): State<Arc<Server>>, ConnectInfo(peer): ConnectInfo<SocketAddr>, request: Request) -> Response {
-    let (parts, body) = request.into_parts();
+    let (mut parts, body) = request.into_parts();
+    if parts.uri.path() == "/ws" && parts.headers.contains_key(header::UPGRADE) {
+        return table_socket(&server, &mut parts).await;
+    }
     // Bodies here are small JSON; a larger one fails its route's own size check.
     let body = axum::body::to_bytes(body, 64 * 1024).await.unwrap_or_else(|_| vec![0_u8; 64 * 1024 + 1].into());
     let mut response = route(&server, &parts, &body, &client_address(&parts, peer)).await;
@@ -180,6 +189,14 @@ async fn logged_in_route(server: &Server, request: &Parts, body: &[u8], client: 
         // `no-store`, as every route behind the login gate.
         return files::send(&file, "application/pdf", "no-store", None).await;
     }
+    if request.method == Method::POST && url == "/session" {
+        let Some(account) = account else { return json(StatusCode::UNAUTHORIZED, &json!({"error": "Please log in."})) };
+        server.table.gateway().open_session(&account.username, &account.game_token);
+        return json(StatusCode::OK, &json!({"token": account.game_token}));
+    }
+    if request.method == Method::GET && url == "/practice/decks" {
+        return raw_json(StatusCode::OK, server.table.gateway().practice_decks().to_string(), Some("no-store"));
+    }
     if url == "/health" {
         return raw_json(StatusCode::OK, r#"{"ok":true}"#.to_owned(), None);
     }
@@ -213,6 +230,23 @@ async fn logged_in_route(server: &Server, request: &Parts, body: &[u8], client: 
     empty(StatusCode::NOT_FOUND)
 }
 
+/// `/ws`: same origin and a signed-in account, then the table protocol (socket.rs).
+async fn table_socket(server: &Arc<Server>, parts: &mut Parts) -> Response {
+    use axum::extract::FromRequestParts;
+    let cookie = cookie_token(&parts.headers);
+    let signed_in = matches!(server.accounts.authenticate(&cookie), Ok(Some(_)));
+    if !same_origin(parts) || !signed_in {
+        return empty(StatusCode::UNAUTHORIZED);
+    }
+    match axum::extract::ws::WebSocketUpgrade::from_request_parts(parts, &()).await {
+        Ok(upgrade) => {
+            let table = server.table.clone();
+            upgrade.max_message_size(64 * 1024).on_upgrade(move |socket| socket::serve(table, socket, cookie))
+        }
+        Err(rejection) => axum::response::IntoResponse::into_response(rejection),
+    }
+}
+
 fn start() -> Result<Server, Box<dyn std::error::Error>> {
     let root = std::env::current_dir()?;
     let env_path = |name: &str, default: PathBuf| std::env::var_os(name).map_or(default, PathBuf::from);
@@ -228,8 +262,21 @@ fn start() -> Result<Server, Box<dyn std::error::Error>> {
         restrict_to_owner(&file)?;
         eprintln!("Initial signup code saved to {}", file.display());
     }
-    let data = CardData::load(&env_path("B5_SERVER_DATA", root.join("dist").join("server-data")))?;
-    Ok(Server { root, client_dist, accounts: Arc::new(accounts), limits: auth_api::Limits::default(), data })
+    let data_folder = env_path("B5_SERVER_DATA", root.join("dist").join("server-data"));
+    let data = CardData::load(&data_folder)?;
+    let tables = tables::Tables::load(
+        &data_folder,
+        env_path("DECK_DB_PATH", root.join(".b5-decks").join("decks.sqlite")),
+        &env_path("B5_COMPUTER_PLAYERS", root.join("data").join("computer-players")),
+    )?;
+    let match_path = env_path("MATCH_DB_PATH", root.join("matches.sqlite"));
+    let matches = store::MatchStore::open(&match_path).map_err(|error| format!("{match_path:?}: {error}"))?;
+    let accounts = Arc::new(accounts);
+    let table = Arc::new(gateway::Shared::new(
+        gateway::Gateway::new(Arc::new(tables), Arc::new(matches)),
+        socket::Hub::new(accounts.clone()),
+    ));
+    Ok(Server { root, client_dist, accounts, limits: auth_api::Limits::default(), data, table })
 }
 
 /// Node writes the code file with mode 0600; on Windows the folder's permissions apply.
@@ -249,7 +296,25 @@ async fn main() -> std::process::ExitCode {
     let port = std::env::var("PORT").ok().and_then(|port| port.parse::<u16>().ok()).unwrap_or(8787);
     let host = std::env::var("B5_BIND_HOST").unwrap_or_else(|_| "0.0.0.0".to_owned());
     let outcome = async {
-        let app = Router::new().fallback(handle).with_state(Arc::new(start()?));
+        let server = Arc::new(start()?);
+        // Idle matches leave memory when B5_IDLE_UNLOAD_MINUTES is a positive number; resume reopens them.
+        let idle_minutes = std::env::var("B5_IDLE_UNLOAD_MINUTES").ok().and_then(|value| value.parse::<f64>().ok()).unwrap_or(0.0);
+        if idle_minutes > 0.0 {
+            let table = server.table.clone();
+            tokio::spawn(async move {
+                let mut ticks = tokio::time::interval(std::time::Duration::from_secs(60));
+                ticks.tick().await;
+                loop {
+                    ticks.tick().await;
+                    let connected = |token: &str| table.hub.connected(token);
+                    // Minutes to milliseconds; a fraction of a millisecond does not matter.
+                    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "a positive number of minutes")]
+                    let idle_ms = (idle_minutes * 60_000.0) as u64;
+                    table.gateway().unload_idle(&connected, idle_ms);
+                }
+            });
+        }
+        let app = Router::new().fallback(handle).with_state(server);
         let listener = tokio::net::TcpListener::bind((host.as_str(), port)).await?;
         eprintln!("B5 match server (Rust) listening on {}", listener.local_addr()?.port());
         axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await?;

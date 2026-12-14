@@ -6,6 +6,12 @@ import { join } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
 import { catalogMap } from "@b5/card-catalog";
 import { summarizeMechanic, resolveLabCard, placeableReason } from "@b5/card-catalog/mechanic";
+import { ORDINARY_RACES } from "@b5/card-catalog";
+import { Engine, DEFAULT_PLAYER_ID, RETIRED_PLAYER_IDS, BUILTIN_COMPUTER_PLAYERS } from "@b5/engine-kernel";
+import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
+import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
+import { bundledDecks, practiceDeckSummaries, practicePrinting } from "../../apps/server/src/practice-decks";
+import { defaultDeck } from "../../apps/server/src/gateway";
 
 const out = process.argv[2];
 if (!out) throw new Error("usage: export.ts <out-dir>");
@@ -26,4 +32,34 @@ const ids = new Set([...catalogMap().keys(), ...ownerCards.map(card => card.id)]
 const mechanics: Record<string, unknown> = {};
 for (const id of ids) { const summary = summarizeMechanic(id); if (summary.found) mechanics[id] = summary; }
 writeFileSync(join(out, "mechanics.json"), JSON.stringify(mechanics));
+// Tables (docs/rust-server-gateway.md): what the gateway reads from TypeScript packages.
+const catalog = catalogMap();
+writeFileSync(join(out, "engine-catalog.json"), JSON.stringify(Object.fromEntries(catalog)));
+const printings: Record<string, string | { error: string }> = {};
+for (const id of new Set([...catalog.keys(), ...ownerCards.map(card => card.id)])) {
+  const match = /^owner:(\d+)$/.exec(id);
+  if (!match) continue;
+  try { printings[match[1]!] = practicePrinting(Number(match[1])); } catch (error) { printings[match[1]!] = { error: (error as Error).message }; }
+}
+const cards = Object.fromEntries([...catalog.values()].map(card => [card.id, { name: card.name,
+  identity: card.personalityKey ?? card.identityKey ?? card.id, startingAmbassador: Boolean(card.startingAmbassador),
+  printedRace: card.printedRace ?? null, primaryType: card.primaryType, species: card.species[0] ?? null }]));
+const manifest = resolvePackages([...PHASE3_SELECTION], PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
+// Every bundled deck's required packages are already in the Phase 3 selection, so one manifest serves all tables.
+for (const deck of bundledDecks.list()) for (const id of deck.requiredPackages)
+  if (!(PHASE3_SELECTION as readonly string[]).includes(id)) throw new Error(`${deck.id} needs ${id}, outside the Phase 3 selection.`);
+writeFileSync(join(out, "tables.json"), JSON.stringify({
+  manifest, bundledDecks: bundledDecks.list(), printings, cards,
+  defaultDecks: Object.fromEntries(ORDINARY_RACES.map(race => [race, defaultDeck(race)])),
+  defaultPlayerId: DEFAULT_PLAYER_ID, retiredPlayerIds: RETIRED_PLAYER_IDS, builtinPlayers: BUILTIN_COMPUTER_PLAYERS,
+  deckSummaries: practiceDeckSummaries(),
+  unavailablePresets: [ENGINE_EDITION, CRUSADE_EXPANSION, TOURNAMENT_FORMAT, ALTERNATE_FACTION_POWER]
+    .filter(preset => preset.releaseStatus !== "reviewed")
+    .map(preset => ({ id: preset.id, title: preset.title, reason: preset.blockedReason ?? preset.releaseStatus })),
+}));
+// For the Rust test that its fresh match state equals TypeScript's for a table's seed.
+const setups = [{ seatId: "seat-1", race: "Human", factionId: "human-seat-1", designations: [], displayName: "A" },
+  { seatId: "seat-2", race: "Narn", factionId: "narn-seat-2", designations: ["home-faction"], displayName: "B" }];
+writeFileSync(join(out, "fresh-check.json"), JSON.stringify({ setups, seed: 3735928559,
+  state: new Engine("00000000-0000-4000-8000-000000000000", manifest, setups, 3735928559, { catalog }).state }));
 console.log(`server data: ${ownerCards.length} owner cards, ${Object.keys(mechanics).length} mechanic summaries -> ${out}`);

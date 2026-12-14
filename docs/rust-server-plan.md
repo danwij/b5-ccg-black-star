@@ -38,8 +38,26 @@ Each milestone ends with the matching Node behaviour reproduced and checked, the
    and a database created by Node logs in through Rust.
 3. **M3: tables.** WebSocket protocol (`@b5/protocol` messages), lobbies, seats, live matches on the
    in-process engine, computer seats on the Rust planner, chat and voice relay, saved matches in the
-   existing `match_snapshots` table, resume and idle unload. Check: ported gateway and lobby tests;
-   a match saved by Node resumes in Rust; memory against Node with the same open matches.
+   existing `match_snapshots` table, resume and idle unload. Check: a scripted table session gives the
+   same messages from Node and Rust; a match saved by Node resumes in Rust; memory against Node with
+   the same open matches. Behaviour to reproduce: [rust-server-gateway.md](rust-server-gateway.md).
+   Parts:
+   - **M3a** data and connection: the export adds the bundled decks (printings resolved, faction
+     claims), the Phase 3 manifest and the built-in computer players; `/ws` with the cookie and
+     origin check, message validation, the per-account budget, `authenticate`, error codes.
+   - **M3b** lobbies: create, configure, join, start, the lobby view, faction seating, match setup
+     (fresh state, setup commands, saved openings), acknowledge / submitDeck / selectOpening.
+   - **M3c** play: commands, seat projections, preferences, snapshots, spectators, computer seats
+     (planner, negotiation replies, the 1,024-decision limit).
+   - **M3d** saves: `match_snapshots` / `match_events`, resume by match id and private code, idle unload.
+   - **M3e** chat and voice relay.
+   Left for M4: deck recipe validation for library decks (`validateDeckRecipe`, Rust offers library
+   decks without the early availability check; setup still rejects a bad deck) and game recording.
+   Checked 2026-12-14: the scripted table (two accounts, a computer seat, private code, setup,
+   openings, chat, voice, error cases, 12 decisions) gives the same messages per player on all 60
+   steps; Node and Rust each resume the other's saved match at version 17; after that table the
+   Rust server used 59 MB against 223 MB for Node and its engine process. Evidence in the play
+   checkout at `.b5-experiments/rust-server/m3/`.
 4. **M4: the rest.** Practice, tutorial, lab, deck library, replays, measurement routes.
 5. **Switch-over.** Docker image built by GitHub Actions (workflow and image publishing need the
    owner's go-ahead), Rust and Node side by side, then the Node server retires. Coolify changes are
