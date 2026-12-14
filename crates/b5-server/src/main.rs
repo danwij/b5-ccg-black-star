@@ -36,6 +36,8 @@ struct Server {
     limits: auth_api::Limits,
     data: CardData,
     table: Arc<gateway::Shared>,
+    /// `B5_MEASURE_GAMES`: when set, `/measure/game` and `/measure/stop` exist for this token.
+    measure_token: Option<String>,
 }
 
 /// Response bodies the TypeScript catalog code writes at build time (`tools/server-data/export.ts`).
@@ -148,6 +150,17 @@ async fn handle(State(server): State<Arc<Server>>, ConnectInfo(peer): ConnectInf
     if parts.uri.path() == "/ws" && parts.headers.contains_key(header::UPGRADE) {
         return table_socket(&server, &mut parts).await;
     }
+    if let Some(token) = server.measure_token.as_deref()
+        && parts.method == Method::POST
+        && (parts.uri.path() == "/measure/game"
+            || (parts.uri.path() == "/measure/stop" && parts.headers.get("x-b5-measure").and_then(|value| value.to_str().ok()) == Some(token)))
+    {
+        let mut response = measure(&server, &parts, body, token).await;
+        let headers = response.headers_mut();
+        headers.insert("x-content-type-options", HeaderValue::from_static("nosniff"));
+        headers.insert("x-frame-options", HeaderValue::from_static("DENY"));
+        return response;
+    }
     // Bodies here are small JSON; a larger one fails its route's own size check.
     // Deck admin requests may be up to 256 KiB.
     let body = axum::body::to_bytes(body, 256 * 1024).await.unwrap_or_else(|_| vec![0_u8; 256 * 1024 + 1].into());
@@ -156,6 +169,35 @@ async fn handle(State(server): State<Arc<Server>>, ConnectInfo(peer): ConnectInf
     headers.insert("x-content-type-options", HeaderValue::from_static("nosniff"));
     headers.insert("x-frame-options", HeaderValue::from_static("DENY"));
     response
+}
+
+/// Measurement only (tools/measure): `/measure/game` plays a saved match between computer seats.
+async fn measure(server: &Server, parts: &Parts, body: Body, token: &str) -> Response {
+    let sent = parts.headers.get("x-b5-measure").and_then(|value| value.to_str().ok());
+    if parts.uri.path() == "/measure/stop" {
+        tokio::spawn(async {
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            std::process::exit(0);
+        });
+        return json(StatusCode::OK, &json!({"stopping": true}));
+    }
+    if sent != Some(token) {
+        return json(StatusCode::FORBIDDEN, &json!({"error": "Measurement token required."}));
+    }
+    let Ok(body) = axum::body::to_bytes(body, 64 * 1024 * 1024).await else {
+        return json(StatusCode::PAYLOAD_TOO_LARGE, &json!({"error": "Saved match is too large."}));
+    };
+    // `Number(header ?? 1024)` as a loop bound: unparsable means no decisions.
+    let decisions = parts.headers.get("x-b5-measure-decisions").map_or(Some(1024.0), |value| value.to_str().ok().and_then(|text| text.trim().parse::<f64>().ok()));
+    let decisions = decisions.filter(|count| *count > 0.0).map_or(0, |count| count.ceil().min(1e9) as usize);
+    let saved: Value = match serde_json::from_slice(&body) {
+        Ok(saved) => saved,
+        Err(error) => return json(StatusCode::INTERNAL_SERVER_ERROR, &json!({"error": error.to_string()})),
+    };
+    match gateway::measure_game(&server.table, saved, decisions).await {
+        Ok(answer) => json(StatusCode::OK, &answer),
+        Err(error) => json(StatusCode::INTERNAL_SERVER_ERROR, &json!({"error": error})),
+    }
 }
 
 async fn route(server: &Server, request: &Parts, body: &[u8], client: &str) -> Response {
@@ -353,7 +395,7 @@ fn start() -> Result<Server, Box<dyn std::error::Error>> {
         gateway::Gateway::new(Arc::new(tables), Arc::new(matches)),
         socket::Hub::new(accounts.clone()),
     ));
-    Ok(Server { root, client_dist, accounts, limits: auth_api::Limits::default(), data, table })
+    Ok(Server { root, client_dist, accounts, limits: auth_api::Limits::default(), data, table, measure_token: std::env::var("B5_MEASURE_GAMES").ok() })
 }
 
 /// Node writes the code file with mode 0600; on Windows the folder's permissions apply.

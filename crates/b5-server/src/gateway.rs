@@ -11,6 +11,7 @@ use b5_kernel::agent::{AgentInput, DecisionAgent, LegalPassAgent, heuristic::Heu
 use b5_kernel::engine::{Engine, NativeOffers, content::Content, error::EngineError, planner::PlanRequest, planner_agent::TurnPlanningAgent};
 use b5_kernel::model::{MatchCommand, MatchState, PrivateRandomState, PrivateRandomStateAlgorithm, Status, TutorialStage};
 use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use tokio::sync::watch;
@@ -1506,6 +1507,55 @@ impl Gateway {
         self.persist(self.lobbies.len() - 1)
     }
 
+    /// Every seat on the default computer player, recorded like any table; the lobby stays, as in Node.
+    fn measure_setup(&mut self, saved: Value) -> Result<String, Thrown> {
+        let tables = self.tables.clone();
+        let mut state: MatchState = serde_json::from_value(saved).map_err(|failure| Thrown::Player(failure.to_string()))?;
+        // The recorder needs a UUID; a setup with a plain name gets a fixed one made from it.
+        if !recordable_id(&state.match_id) {
+            let hex: String = Sha256::digest(state.match_id.as_bytes()).iter().map(|byte| format!("{byte:02x}")).collect();
+            let part = |from: usize, to: usize| hex.get(from..to).unwrap_or_default().to_owned();
+            state.match_id = format!("{}-{}-4{}-8{}-{}", part(0, 8), part(8, 12), part(13, 16), part(17, 20), part(20, 32));
+        }
+        let player = tables.player(&tables.default_player, None)?;
+        let (player_id, player_hash) = (text(&player.definition, "id").unwrap_or_default().to_owned(), player.hash.clone());
+        let seats: Vec<Seat> = state
+            .factions
+            .iter()
+            .map(|faction| Seat {
+                token: format!("computer-{}", uuid()),
+                seat_id: faction.seat_id.clone(),
+                display_name: faction.display_name.clone(),
+                race: serde_json::to_value(&faction.race).ok().and_then(|race| race.as_str().map(str::to_owned)).unwrap_or_default(),
+                designations: serde_json::to_value(&faction.designations).ok().and_then(|list| serde_json::from_value(list).ok()).unwrap_or_default(),
+                computer: true,
+                acknowledged: true,
+                deck: None,
+                human_deck_id: None,
+                computer_deck_id: None,
+                opening_recipe: None,
+                computer_policy: Some("heuristic".to_owned()),
+                computer_player_id: Some(player_id.clone()),
+                computer_player_hash: Some(player_hash.clone()),
+                deck_name: None,
+                deck_selection_id: None,
+            })
+            .collect();
+        let mut live = Live::new(state);
+        record(&tables, &mut live, RecordSeat::from_seats(&seats))?;
+        let mut lobby = Lobby::new(uuid(), seats);
+        lobby.match_id = Some(live.state.match_id.clone());
+        lobby.engine = Some(live);
+        lobby.practice = true;
+        lobby.last_active = Some(now_ms());
+        for seat in &lobby.seats {
+            self.token_lobby.insert(seat.token.clone(), lobby.id.clone());
+        }
+        let id = lobby.id.clone();
+        self.lobbies.push(lobby);
+        Ok(id)
+    }
+
     fn create_practice(&mut self, token: &str, session_name: &str, message: &Value) -> Result<(), Thrown> {
         let tables = self.tables.clone();
         let player = tables.player(text(message, "computerPlayerId").unwrap_or(&tables.default_player), None)?;
@@ -2100,7 +2150,7 @@ pub async fn handle(shared: &Arc<Shared>, token: &str, message: &Value, admin: b
         id
     };
     let Some(lobby_id) = lobby_id else { return Ok(Answer { direct, projections: Vec::new() }) };
-    if let Err(text) = run_computers(shared, &lobby_id).await {
+    if let Err(text) = run_computers(shared, &lobby_id, COMPUTER_DECISIONS).await {
         direct.push(error("computer", &text));
     }
     let gateway = shared.gateway();
@@ -2117,7 +2167,7 @@ pub async fn handle(shared: &Arc<Shared>, token: &str, message: &Value, admin: b
 }
 
 /// `runComputers`: one run per table at a time; a caller that arrives meanwhile waits for it.
-async fn run_computers(shared: &Arc<Shared>, lobby_id: &str) -> Result<(), String> {
+async fn run_computers(shared: &Arc<Shared>, lobby_id: &str, decisions: usize) -> Result<(), String> {
     let (sender, waiting) = {
         let mut gateway = shared.gateway();
         let Some(lobby) = gateway.lobby_index(lobby_id).and_then(|index| gateway.lobbies.get_mut(index)) else { return Ok(()) };
@@ -2134,7 +2184,7 @@ async fn run_computers(shared: &Arc<Shared>, lobby_id: &str) -> Result<(), Strin
         let finished = receiver.wait_for(Option::is_some).await;
         return finished.map_or(Ok(()), |result| result.clone().unwrap_or(Ok(())));
     }
-    let result = advance_computers(shared, lobby_id).await.map_err(|failure| match failure {
+    let result = advance_computers(shared, lobby_id, decisions).await.map_err(|failure| match failure {
         Thrown::Player(text) => text,
         Thrown::Internal(text) => {
             eprintln!("Computer seat failed: {text}");
@@ -2151,6 +2201,23 @@ async fn run_computers(shared: &Arc<Shared>, lobby_id: &str) -> Result<(), Strin
         sender.send_replace(Some(result.clone()));
     }
     result
+}
+
+/// `measureGame` (measurement only): play a saved match between computer seats and report how it ended.
+pub async fn measure_game(shared: &Arc<Shared>, saved: Value, decisions: usize) -> Result<Value, String> {
+    let lobby_id = shared.gateway().measure_setup(saved).map_err(|failure| match failure {
+        Thrown::Player(text) | Thrown::Internal(text) => text,
+    })?;
+    let error = run_computers(shared, &lobby_id, decisions).await.err();
+    let gateway = shared.gateway();
+    let engine = gateway.lobby_index(&lobby_id).and_then(|index| gateway.lobbies.get(index)).and_then(|lobby| lobby.engine.as_ref()).ok_or("The measured match disappeared.")?;
+    let state = serde_json::to_string(&engine.state).map_err(|failure| failure.to_string())?;
+    let digest: String = Sha256::digest(state.as_bytes()).iter().map(|byte| format!("{byte:02x}")).collect();
+    let mut answer = json!({"matchId": engine.state.match_id, "version": engine.state.version, "status": engine.state.status, "digest": digest});
+    if let (Some(error), Some(fields)) = (error, answer.as_object_mut()) {
+        fields.insert("error".to_owned(), json!(error));
+    }
+    Ok(answer)
 }
 
 /// What a computer decision is made from, taken out of the table so the search runs unlocked.
@@ -2175,10 +2242,10 @@ fn decision_stamp(engine: &Live) -> (i64, Option<String>) {
     (engine.state.version, engine.state.pending.as_ref().map(|pending| pending.decision_id.clone()))
 }
 
-async fn advance_computers(shared: &Arc<Shared>, lobby_id: &str) -> Result<(), Thrown> {
+async fn advance_computers(shared: &Arc<Shared>, lobby_id: &str, decisions: usize) -> Result<(), Thrown> {
     let untimed = std::env::var("B5_MEASURE_UNTIMED").as_deref() == Ok("1");
     let mut attempted: Vec<String> = Vec::new();
-    for guard in 0..COMPUTER_DECISIONS {
+    for guard in 0..decisions {
         // Let receipts and projections reach the sockets before the next search.
         tokio::task::yield_now().await;
         let next = shared.gateway().computer_step(lobby_id, guard, &mut attempted)?;

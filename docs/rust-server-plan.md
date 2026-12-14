@@ -76,7 +76,11 @@ Each milestone ends with the matching Node behaviour reproduced and checked, the
      recording matched Node's frame for frame (only `manifest.mechanismOwners` key order differs); a unit test
      replays an archived action missing from the save. Cleanup byte counts differ (another gzip encoder), and
      the export is built in memory where Node streams it.
-   - **M4e** measurement routes.
+   - **M4e** measurement routes (done 2026-12-14). Check: with `B5_MEASURE_GAMES` and `B5_MEASURE_UNTIMED=1`,
+     a saved two-seat game (to its finish, version 200) and the ten-seat game 271 (64 decisions, stopped at the
+     decision limit, version 94) give the same answers and the same recordings (195 and 65 frames, compared
+     key-sorted) on both servers; the refusals and `/measure/stop` match. The final-state digest differs between
+     the servers (the Rust model writes some keys in another order), so compare digests within one server only.
 5. **Switch-over.** Docker image built by GitHub Actions (workflow and image publishing need the
    owner's go-ahead), Rust and Node side by side, then the Node server retires. Coolify changes are
    the owner's.
