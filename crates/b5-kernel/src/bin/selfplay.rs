@@ -1,7 +1,7 @@
 //! Rust-only computer-player self-play: seeded games played by Rust planner seats on the Rust
 //! engine, one JSONL line per game.
 //!
-//!   selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed]
+//!   selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed] [--own seats]
 //!
 //! `<run-dir>` holds `catalog.json` and `setups/*.json`, written once by the TypeScript match setup
 //! (`.b5-experiments/rust-selfplay-20261207/export-setups.test.ts.txt`). A guard a seat hits in the
@@ -41,6 +41,10 @@ struct Options {
     trace: usize,
     /// Leave out the options that hit an untranslated guard, and record the guards.
     discover: bool,
+    /// Lockstep (`--own seat-1,seat-2`): this process decides only these seats and writes each of
+    /// their commands as a JSON line to stdout; the other seats' commands are read from stdin. Two
+    /// processes (e.g. two player versions) then play one deterministic game, relayed by a driver.
+    own: Option<BTreeSet<String>>,
 }
 
 fn field<'v>(value: &'v Value, key: &str) -> &'v Value {
@@ -160,6 +164,13 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                         .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
                 }
             }
+            // Lockstep: another process decides this seat; its command arrives as one JSON line on stdin.
+            if options.own.as_ref().is_some_and(|own| !own.contains(&seat)) {
+                let mut line = String::new();
+                std::io::stdin().read_line(&mut line).map_err(|error| EngineError::Unrepresentable(format!("lockstep: {error}")))?;
+                let command: Value = serde_json::from_str(&line).map_err(|error| EngineError::Unrepresentable(format!("lockstep: {error}")))?;
+                return Ok((command, observation, None));
+            }
             let packet = engine.capture_public_state_from(&seat, &observation)?;
             let mut input = AgentInput::new(observation);
             input.remembered_events = input.observation.get("log").cloned().unwrap_or_else(|| json!([]));
@@ -246,6 +257,11 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
         }
         };
         let Some((command, observation, diagnostics)) = done else { break };
+        if options.own.as_ref().is_some_and(|own| own.contains(&seat)) {
+            let mut stdout = std::io::stdout().lock();
+            writeln!(stdout, "{command}")?;
+            stdout.flush()?;
+        }
         played.ms.push(started.elapsed().as_secs_f64() * 1000.0);
         played.turn = observation.get("turn").cloned().unwrap_or(Value::Null);
         if let Some(diagnostics) = &diagnostics {
@@ -362,7 +378,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let (Some(dir), Some(out)) = (args.first(), args.get(1)) else {
         return Err("usage: selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed]".into());
     };
-    let mut options = Options { games: usize::MAX, decisions: 400, only: String::new(), strict: false, timed: false, trace: 8, discover: false };
+    let mut options = Options { games: usize::MAX, decisions: 400, only: String::new(), strict: false, timed: false, trace: 8, discover: false, own: None };
     let mut rest = args.iter().skip(2);
     while let Some(flag) = rest.next() {
         let mut value = || rest.next().cloned().ok_or("a flag is missing its value");
@@ -374,6 +390,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             "--timed" => options.timed = true,
             "--trace" => options.trace = value()?.parse()?,
             "--discover" => options.discover = true,
+            "--own" => options.own = Some(value()?.split(',').map(str::to_owned).collect()),
             other => return Err(format!("unknown flag {other}").into()),
         }
     }
