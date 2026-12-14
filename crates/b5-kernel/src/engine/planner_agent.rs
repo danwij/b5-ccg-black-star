@@ -1,5 +1,5 @@
 //! The computer seat that keeps a turn plan (ts: turn-planning-agent.ts and senate-sponsorship.ts).
-//! The versioned player versions stay in TypeScript; this is `0.69.0`.
+//! The versioned player versions stay in TypeScript; this is `0.69.1`.
 
 use super::{
     Engine,

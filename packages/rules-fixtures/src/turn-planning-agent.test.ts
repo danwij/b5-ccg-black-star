@@ -142,7 +142,7 @@ describe("whole-turn computer planning", () => {
   });
   it.each(["tie","ineligible","shadow-war"])("does not label reaching 20 a win when native victory rules reject it (%s)",async restriction=>{
     const s=setup();s.sponsor.rotated=true;factionOf(s.e,HUMAN).influenceRating=19;
-    s.catalog.set(s.recruit.definitionId,{...s.catalog.get(s.recruit.definitionId)!,printedAbilities:{diplomacy:0,intrigue:40}});
+    s.catalog.set(s.recruit.definitionId,{...s.catalog.get(s.recruit.definitionId)!,printedAbilities:{diplomacy:0,intrigue:60}});
     if(restriction==="tie")factionOf(s.e,NARN).influenceRating=20;
     if(restriction==="ineligible")factionOf(s.e,HUMAN).standardVictoryEligible=false;
     if(restriction==="shadow-war"){s.e.state.shadowWar=true;factionOf(s.e,NARN).influenceRating=15;/* A lead of ten would be a Major Victory (R1 p. 5). */}
@@ -208,8 +208,8 @@ describe("whole-turn computer planning", () => {
     const s=setup();
     s.sponsor.rotated=true;
     // This recruit cannot replace our only supporter and is valuable enough
-    // that developing it wins the comparison with spending the conflict card.
-    s.catalog.set(s.recruit.definitionId,{...s.catalog.get(s.recruit.definitionId)!,printedAbilities:{diplomacy:0,intrigue:40}});
+    // that developing it wins the comparison with spending the conflict card (raised from 40 when 0.69.1 valued a won conflict at 80).
+    s.catalog.set(s.recruit.definitionId,{...s.catalog.get(s.recruit.definitionId)!,printedAbilities:{diplomacy:0,intrigue:60}});
     const agent=new TurnPlanningAgent(s.catalog.values());
     const answer=await agent.decide(s.input());
     expect(answer.command.args.optionIds).toEqual(["decline"]);
@@ -266,6 +266,23 @@ describe("whole-turn computer planning", () => {
     await expect(runSeatAgents(s.e,{[HUMAN]:concurrent,[NARN]:new LegalPassAgent()},{maxSteps:192,deadlineMs:5000},1)).rejects.toThrow("Stale controller decision");
     expect(s.e.state.conflicts).toHaveLength(0);
   });
+  it("values a won conflict above a one-rating build (0.69.1)", async () => {
+    const e = startAction(), catalog = e["deps"].catalog;
+    factionOf(e,HUMAN).influenceRating = 5; factionOf(e,HUMAN).appliedInfluence = 0;
+    for (const card of Object.values(e.state.instances)) if (card.controllerSeat === HUMAN && card.zone === "hand") e["moveZone"](card,"discard");
+    const source = injectCard(e,HUMAN,catalog.get("fixture.conflict.diplomacy")!,"hand");
+    e.state.pending = null; e.state.phase = "conflict"; e.state.substep = "declare"; e.state.cursor = e["turnOrder"]().indexOf(HUMAN);
+    for (const f of e.state.factions) f.conflictDeclared = false;
+    e["promptConflict"]();
+    const agent = new TurnPlanningAgent(catalog.values()), observation = e.project(HUMAN);
+    const answer = await agent.decide({observation,decision:observation.pending!.decision!,planningState:e.exportPublicReconstruction(HUMAN),rememberedEvents:[],budget:{maxSteps:192,deadlineMs:5000}});
+    // Declining builds influence instead (76); winning the conflict is worth 80 (45 before 0.69.1).
+    const attempts = agent.inspectPlan().diagnostics!.attempts;
+    expect(attempts.filter(a=>a.declaration==="decline").map(a=>a.score)).toEqual([76,76]);
+    expect(attempts.filter(a=>a.declaration===`declare:${source.id}`).map(a=>a.score)).toEqual([80,80]);
+    expect(answer.command.args.optionIds).toEqual([`declare:${source.id}`]);
+  });
+
   it("keeps a legal declaration fallback at a zero search budget and rejects stale public packets", async () => {
     const s=setup();
     expect((await s.agent.decide(s.input({maxSteps:0,deadlineMs:1000}))).command.args.optionIds).toEqual(["decline"]);
@@ -298,6 +315,6 @@ describe("whole-turn computer planning", () => {
     const s=setup();
     expect(BUILTIN_COMPUTER_PLAYERS.map(p=>p.id)).toEqual([DEFAULT_PLAYER_ID]);
     const player=createComputerPlayer(BUILTIN_COMPUTER_PLAYERS[0],s.catalog.values());
-    expect([player.agentType,player.agentVersion]).toEqual(["turn-planning","0.69.0"]);
+    expect([player.agentType,player.agentVersion]).toEqual(["turn-planning","0.69.1"]);
   });
 });

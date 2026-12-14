@@ -84,6 +84,10 @@
       "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
     },
     {
+      "name": "whole-turn computer planning > values a won conflict above a one-rating build (0.69.1)",
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent plan scoring (declaration against a build). No agent op runs TurnPlanningAgent; the Rust planner is compared with it by apps/server/src/rust-planner-parity.test.ts."
+    },
+    {
       "name": "whole-turn computer planning > keeps a legal declaration fallback at a zero search budget and rejects stale public packets",
       "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
     },

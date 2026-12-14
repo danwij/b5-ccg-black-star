@@ -318,7 +318,8 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
       // Utility estimates, not a second implementation of conflict effects.
       const income = (rule?.onWin ?? []).reduce((n,op)=>n+(op.op === "gainInfluence" ? op.amount : 0),0);
       const power = (rule?.onWin ?? []).reduce((n,op)=>n+(op.op === "powerBonus" ? op.amount : 0),0);
-      value += 45+income*32+power*40+(rule?.racialTreaty || rule?.racialFleetSkirmish ? 32 : 0);
+      // 0.69.1: 80 (was 45), so a won conflict outweighs a typical one-rating build (~76).
+      value += 80+income*32+power*40+(rule?.racialTreaty || rule?.racialFleetSkirmish ? 32 : 0);
     }
     return value;
   };

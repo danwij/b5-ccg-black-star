@@ -1131,7 +1131,8 @@ impl Search<'_> {
                 })
             };
             let treaty = truthy("racialTreaty") || truthy("racialFleetSkirmish");
-            value += 45.0
+            // 0.69.1: 80 (was 45), so a won conflict outweighs a typical one-rating build (~76).
+            value += 80.0
                 + total("gainInfluence") * 32.0
                 + total("powerBonus") * 40.0
                 + if treaty { 32.0 } else { 0.0 };
