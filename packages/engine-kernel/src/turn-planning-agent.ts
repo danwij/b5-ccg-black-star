@@ -21,7 +21,7 @@ export class TurnPlanningAgent implements DecisionAgent {
   private failures: string[] = [];
   private diagnostics?: TurnSearchDiagnostics;
   private lastDecision?: {version:number;kind?:string;selected:unknown;path:string;elapsedMs:number;budgetMs:number};
-  readonly agentVersion = "0.68.5";
+  readonly agentVersion = "0.69.0";
   constructor(definitions: Iterable<CardDefinition>) {
     this.definitions = structuredClone([...definitions]);
     this.fallback = new HeuristicAgent(this.definitions);

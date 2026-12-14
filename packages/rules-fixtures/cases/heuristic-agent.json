@@ -8987,6 +8987,175 @@
           ]
         }
       ]
+    },
+    {
+      "name": "heuristic player > opposes a rival from four power short of victory, not earlier (0.69.0)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view.cards[0]",
+          "as": "large"
+        },
+        {
+          "op": "set",
+          "path": "$large.viewRef",
+          "value": "large"
+        },
+        {
+          "op": "set",
+          "path": "$large.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$large.abilities",
+          "value": {
+            "diplomacy": 12
+          }
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            "${large}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "rival",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 7,
+                "opposition": 0,
+                "requiredMargin": 5,
+                "bonusMargin": 10
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-narn].power",
+          "value": 16
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-human",
+              "kind": "action",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "id": "oppose:large:rival",
+                  "label": "Labels are not policy inputs"
+                },
+                {
+                  "id": "pass",
+                  "label": "Labels are not policy inputs"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "oppose:large:rival"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-narn].power",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-human",
+              "kind": "action",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "id": "oppose:large:rival",
+                  "label": "Labels are not policy inputs"
+                },
+                {
+                  "id": "pass",
+                  "label": "Labels are not policy inputs"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     }
   ],
   "outOfScope": [

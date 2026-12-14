@@ -6,6 +6,9 @@
 //! methods (`opt_*.rs`), tried in source order until one returns a score. Values are JSON with
 //! JavaScript semantics ([`js`]); scores are preferences, not rules.
 
+/// A rival this close to victory power is treated as a threat (ts: `RIVAL_THREAT_MARGIN`, 0.69.0: was 2).
+const RIVAL_THREAT_MARGIN: f64 = 4.0;
+
 mod helpers;
 pub(crate) mod js;
 mod opt_1;

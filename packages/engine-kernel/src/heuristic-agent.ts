@@ -6,6 +6,8 @@ import { activatedOf, getBehavior, type EffectOp } from "@b5/card-behaviors";
 import type { ChoiceOption, RecoveryPreview, AbilityDevelopmentPreview, AbilityPaymentPreview, AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
 import { planAbilityPayment } from "./ability-payment-plan";
 import { decisionCommand, LegalPassAgent } from "./agents";
+/** A rival this close to victory power is treated as a threat to oppose and deny (0.69.0: was 2). */
+export const RIVAL_THREAT_MARGIN = 4;
 
 type Input = Parameters<DecisionAgent["decide"]>[0];
 export interface ScoredAgentOption { id: string; score: number; reason: string; factors?: Record<string, number>; coverage?:"modeled"|"unmodeled" }
@@ -461,7 +463,7 @@ export class HeuristicAgent implements DecisionAgent {
           conflictValue = Math.max(conflictValue, breaksPlan ? 170 : 40 + Math.min(40, ability * 3));
         }
         const rival = view.factions.find(faction => faction.seatId === conflict.initiatorSeat);
-        if (rival && rival.seatId !== view.recipient && rival.power >= view.manifest.victoryPower - 2 && margin >= current.requiredMargin)
+        if (rival && rival.seatId !== view.recipient && rival.power >= view.manifest.victoryPower - RIVAL_THREAT_MARGIN && margin >= current.requiredMargin)
           conflictValue = Math.max(conflictValue, 45 + Math.min(40, ability * 3));
       }
       // Held conflicts are a weaker future option than a live conflict this turn.
@@ -510,7 +512,7 @@ export class HeuristicAgent implements DecisionAgent {
         if (!conflict || conflict.faceDown || conflict.status !== "initiated" || !strength) return 0;
         const rival = view.factions.find(f => f.seatId === conflict.initiatorSeat);
         const support = gain.role === "support" && conflict.initiatorSeat === view.recipient;
-        const denial = gain.role === "oppose" && rival && rival.seatId !== view.recipient && !rival.eliminated && rival.power >= view.manifest.victoryPower - 2;
+        const denial = gain.role === "oppose" && rival && rival.seatId !== view.recipient && !rival.eliminated && rival.power >= view.manifest.victoryPower - RIVAL_THREAT_MARGIN;
         if (!support && !denial) return 0;
         const margin = strength.support - strength.opposition;
         return [strength.requiredMargin, ...(strength.bonusMargin !== undefined ? [strength.bonusMargin] : [])].some(threshold => {
@@ -541,7 +543,7 @@ export class HeuristicAgent implements DecisionAgent {
           if (!conflict || conflict.faceDown || conflict.status !== "initiated" || !current) continue;
           const rival = view.factions.find(entry => entry.seatId === conflict.initiatorSeat);
           const ownSupport = contribution.role === "support" && conflict.initiatorSeat === view.recipient;
-          const denial = contribution.role === "oppose" && rival && rival.seatId !== view.recipient && !rival.eliminated && rival.power >= view.manifest.victoryPower - 2;
+          const denial = contribution.role === "oppose" && rival && rival.seatId !== view.recipient && !rival.eliminated && rival.power >= view.manifest.victoryPower - RIVAL_THREAT_MARGIN;
           if (!ownSupport && !denial) continue;
           const margin = current.support - current.opposition;
           const base = contribution.committed ? 0 : contribution.currentAbility;
@@ -577,7 +579,7 @@ export class HeuristicAgent implements DecisionAgent {
     const weaponSuppressionScore=(quote:NonNullable<ChoiceOption["weaponSuppression"]>[number])=>{
       const conflict=view.conflicts.find(c=>c.id===quote.conflictId),strength=conflict?.currentStrength;if(!conflict||!strength||quote.influenceCost>own.availableInfluence)return -1000;
       const ownConflict=conflict.initiatorSeat===view.recipient,rival=rivals.find(f=>f.seatId===conflict.initiatorSeat);let reward=0;
-      for(const threshold of rewardMargins(conflict))if(ownConflict&&quote.beforeMargin<threshold&&quote.afterMargin>=threshold || !ownConflict&&rival&&rival.power>=view.manifest.victoryPower-2&&quote.beforeMargin>=threshold&&quote.afterMargin<threshold)reward=Math.max(reward,marginReward(conflict,threshold));
+      for(const threshold of rewardMargins(conflict))if(ownConflict&&quote.beforeMargin<threshold&&quote.afterMargin>=threshold || !ownConflict&&rival&&rival.power>=view.manifest.victoryPower - RIVAL_THREAT_MARGIN&&quote.beforeMargin>=threshold&&quote.afterMargin<threshold)reward=Math.max(reward,marginReward(conflict,threshold));
       return reward+quote.ownDamageAvoided*14-quote.enemyDamageAvoided*14+quote.ownNeutralizationsAvoided*100-quote.enemyNeutralizationsAvoided*100+Math.max(0,quote.enemyLoss)*2-Math.max(0,quote.ownLoss)*6-spendingCost(quote.influenceCost)-(quote.rotationRef?rotationOpportunity(quote.rotationRef):0)-8;
     };
     const retrievalScore=(q:NonNullable<ChoiceOption["retrievalChoices"]>[number])=>{
@@ -602,7 +604,7 @@ export class HeuristicAgent implements DecisionAgent {
       const defense=Math.max(0,...rivals.map(r=>view.cards.filter(c=>!c.hidden && c.controllerSeat===r.seatId && !c.rotated && !c.neutralized && c.primaryType==="character" && ["support","innerCircle"].includes(c.zone)).reduce((n,c)=>n+this.ability(c,"psi"),0)));
       const target=targetSeat?rivals.find(r=>r.seatId===targetSeat):undefined;
       const available=targetSeat?(view.deckCounts[targetSeat]??0):Math.max(0,...rivals.map(r=>view.deckCounts[r.seatId]??0));
-      return capacity>=defense+2 && available>=2 ? 35+Math.min(12,capacity-defense)+(target && target.power>=view.manifest.victoryPower-2?10:0)-spendingCost(price) : -20;
+      return capacity>=defense+2 && available>=2 ? 35+Math.min(12,capacity-defense)+(target && target.power>=view.manifest.victoryPower - RIVAL_THREAT_MARGIN?10:0)-spendingCost(price) : -20;
     };
     const cancelValue = (id: string) => {
       const conflict=view.conflicts.find(c=>c.id===id), current=conflict?.currentStrength;
@@ -634,7 +636,7 @@ export class HeuristicAgent implements DecisionAgent {
         const conflict=view.conflicts.find(c=>c.id===q.conflictId);
         if(conflict?.initiatorSeat===view.recipient && q.beforeMargin!==undefined && q.afterMargin!==undefined){
           for(const threshold of rewardMargins(conflict))if(q.beforeMargin<threshold&&q.afterMargin>=threshold)benefit=Math.max(benefit,marginReward(conflict,threshold));
-          if(benefit && q.beneficiarySeats.some(id=>id!==view.recipient&&rivals.some(r=>r.seatId===id&&r.power>=view.manifest.victoryPower-2)))benefit-=300;
+          if(benefit && q.beneficiarySeats.some(id=>id!==view.recipient&&rivals.some(r=>r.seatId===id&&r.power>=view.manifest.victoryPower - RIVAL_THREAT_MARGIN)))benefit-=300;
         }
       }else if(q.recurring && own.race==="Centauri" && own.influenceRating>=10){
         // A disclosed deck plan, not a promise of future draws or declarations.
@@ -669,7 +671,7 @@ export class HeuristicAgent implements DecisionAgent {
         if(q.incomePlans&&[...q.incomePlans.before,...q.incomePlans.after].some(p=>p.id===c.conflictId))continue;
         const conflict=view.conflicts.find(f=>f.id===c.conflictId),ours=c.capacities.find(f=>f.seatId===view.recipient);if(!conflict||!ours)continue;
         const oursInitiates=conflict.initiatorSeat===view.recipient;
-        if(!oursInitiates&&!rivals.some(f=>f.seatId===conflict.initiatorSeat&&f.power>=view.manifest.victoryPower-2))continue;
+        if(!oursInitiates&&!rivals.some(f=>f.seatId===conflict.initiatorSeat&&f.power>=view.manifest.victoryPower - RIVAL_THREAT_MARGIN))continue;
         const initiator=c.capacities.find(f=>f.seatId===conflict.initiatorSeat);if(!initiator)continue;
         const delta=(before:number,after:number)=>rewardMargins(conflict).reduce((n,threshold)=>n+(before<threshold&&after>=threshold?1:before>=threshold&&after<threshold?-1:0)*marginReward(conflict,threshold)*(oursInitiates?1:-1),0);
         const committed=delta(c.beforeMargin,c.afterMargin);benefit+=committed;
@@ -730,7 +732,7 @@ export class HeuristicAgent implements DecisionAgent {
     const councilVoteValue=(q:import("@b5/rules-api").CouncilVoteOutcome):number=>{
       if(q.responses){if(!q.responses.options.length)return -100;const values=q.responses.options.map(o=>councilVoteValue(o.quote));return q.responses.chooserSeat===view.recipient?Math.max(...values):Math.min(...values);}
       let value=opportunityValue(q.power,q.rating);
-      for(const m of q.margins){const c=view.conflicts.find(c=>c.id===m.conflictId);if(!c)continue;const ours=c.initiatorSeat===view.recipient,rival=rivals.find(f=>f.seatId===c.initiatorSeat);if(!ours&&(!rival||rival.power<view.manifest.victoryPower-2))continue;
+      for(const m of q.margins){const c=view.conflicts.find(c=>c.id===m.conflictId);if(!c)continue;const ours=c.initiatorSeat===view.recipient,rival=rivals.find(f=>f.seatId===c.initiatorSeat);if(!ours&&(!rival||rival.power<view.manifest.victoryPower - RIVAL_THREAT_MARGIN))continue;
         for(const threshold of rewardMargins(c)){const change=(m.before<threshold&&m.after>=threshold?1:m.before>=threshold&&m.after<threshold?-1:0)*(ours?1:-1);value+=change*marginReward(c,threshold);}
       }
       return value;
@@ -758,7 +760,7 @@ export class HeuristicAgent implements DecisionAgent {
       // committed conflict margins, while preserving lost reserve options.
       if(q.impact){
         value+=boardOpportunityValue({...q.impact,losses:[]});
-        for(const m of q.impact.conflicts){const c=view.conflicts.find(c=>c.id===m.conflictId);if(!c)continue;const ours=c.initiatorSeat===view.recipient,rival=rivals.find(f=>f.seatId===c.initiatorSeat);if(!ours&&(!rival||rival.power<view.manifest.victoryPower-2))continue;
+        for(const m of q.impact.conflicts){const c=view.conflicts.find(c=>c.id===m.conflictId);if(!c)continue;const ours=c.initiatorSeat===view.recipient,rival=rivals.find(f=>f.seatId===c.initiatorSeat);if(!ours&&(!rival||rival.power<view.manifest.victoryPower - RIVAL_THREAT_MARGIN))continue;
           for(const threshold of rewardMargins(c)){if(ours&&m.beforeMargin<threshold&&m.afterMargin>=threshold||!ours&&m.beforeMargin>=threshold&&m.afterMargin<threshold)value+=marginReward(c,threshold);}
         }
       }
@@ -871,7 +873,7 @@ export class HeuristicAgent implements DecisionAgent {
       if(option.actionOpportunity){
         const q=option.actionOpportunity,committed=(plans:typeof q.before)=>plans.reduce((n,p)=>{const c=view.conflicts.find(c=>c.id===p.id);return n+(c&&p.currentMargin!==undefined&&p.currentMargin>=p.requiredMargin?Math.sign(opportunityValue(p.power,p.rating))*marginReward(c,p.requiredMargin)*.5:0);},0);
         const values=q.plans.map(plan=>{const p=plan.outcome;let value=opportunityValue(p.power,p.rating)+opportunityPlansValue(p.after)-opportunityPlansValue(q.before)+committed(p.after)-committed(q.before)+boardOpportunityValue({...p.impact,conflicts:p.impact.conflicts.filter(c=>![...q.before,...p.after].some(v=>v.id===c.conflictId))})-spendingCost(p.influenceCost)+(plan.additional?opportunityValue(plan.additional.power,plan.additional.rating)-spendingCost(plan.additional.influenceCost):0)+(plan.additionalCouncil?councilVoteValue(plan.additionalCouncil):0)+(plan.additionalLosses?boardOpportunityValue({conflicts:[],threats:[],losses:plan.additionalLosses}):0);
-          for(const m of p.impact.conflicts){const c=view.conflicts.find(c=>c.id===m.conflictId),ours=m.capacities.find(f=>f.seatId===view.recipient),initiator=m.capacities.find(f=>f.seatId===c?.initiatorSeat);if(!c||!ours||!initiator)continue;const ownConflict=c.initiatorSeat===view.recipient,rival=rivals.find(f=>f.seatId===c.initiatorSeat);if(!ownConflict&&(!rival||rival.power<view.manifest.victoryPower-2))continue;
+          for(const m of p.impact.conflicts){const c=view.conflicts.find(c=>c.id===m.conflictId),ours=m.capacities.find(f=>f.seatId===view.recipient),initiator=m.capacities.find(f=>f.seatId===c?.initiatorSeat);if(!c||!ours||!initiator)continue;const ownConflict=c.initiatorSeat===view.recipient,rival=rivals.find(f=>f.seatId===c.initiatorSeat);if(!ownConflict&&(!rival||rival.power<view.manifest.victoryPower - RIVAL_THREAT_MARGIN))continue;
             const prior=m.beforeMargin+(ownConflict?ours.supportBefore-m.capacities.filter(f=>f.seatId!==view.recipient).reduce((n,f)=>n+f.opposeBefore,0):initiator.supportBefore-ours.opposeBefore),next=m.afterMargin+(ownConflict?ours.supportAfter-m.capacities.filter(f=>f.seatId!==view.recipient).reduce((n,f)=>n+f.opposeAfter,0):initiator.supportAfter-ours.opposeAfter);
             for(const threshold of rewardMargins(c)){const crosses=(a:number,b:number)=>ownConflict?a<threshold&&b>=threshold:a>=threshold&&b<threshold,crossed=crosses(m.beforeMargin,m.afterMargin)||crosses(prior,next),old=q.before.find(v=>v.id===c.id),after=p.after.find(v=>v.id===c.id),handled=old&&after&&(crosses(old.margin,after.margin)||old.currentMargin!==undefined&&after.currentMargin!==undefined&&crosses(old.currentMargin,after.currentMargin));if(crossed&&!handled)value+=marginReward(c,threshold);}
           }
@@ -1166,7 +1168,7 @@ export class HeuristicAgent implements DecisionAgent {
             for(const threshold of rewardMargins(c)){if(before<threshold&&after>=threshold)benefit=Math.max(benefit,marginReward(c,threshold));if(before>=threshold&&after<threshold)benefit-=marginReward(c,threshold);}
           }else{
             const rival=rivals.find(f=>f.seatId===c.initiatorSeat),initiator=q.capacities.find(f=>f.seatId===c.initiatorSeat);
-            if(rival&&initiator&&rival.power>=view.manifest.victoryPower-2){const before=q.beforeMargin+initiator.supportBefore-ours.opposeBefore,after=q.afterMargin+initiator.supportAfter-ours.opposeAfter;for(const threshold of rewardMargins(c)){if(before>=threshold&&after<threshold)benefit=Math.max(benefit,marginReward(c,threshold));if(before<threshold&&after>=threshold)benefit-=marginReward(c,threshold);}}
+            if(rival&&initiator&&rival.power>=view.manifest.victoryPower - RIVAL_THREAT_MARGIN){const before=q.beforeMargin+initiator.supportBefore-ours.opposeBefore,after=q.afterMargin+initiator.supportAfter-ours.opposeAfter;for(const threshold of rewardMargins(c)){if(before>=threshold&&after<threshold)benefit=Math.max(benefit,marginReward(c,threshold));if(before<threshold&&after>=threshold)benefit-=marginReward(c,threshold);}}
           }
           return benefit-spendingCost(q.influenceCost)-(q.rotationRef?rotationOpportunity(q.rotationRef):0)-(q.rotationConsequences? q.rotationConsequences.damage*5+(q.rotationConsequences.neutralized?125:0)+(q.rotationConsequences.blocksVictory?200:0):0)-8;
         });const value=Math.max(-100,...values);return result(action==="play"?value:1000+value,"Price native participation opportunities for every seat, both sides' gains, payment and the selected teep's readiness");
@@ -1181,7 +1183,7 @@ export class HeuristicAgent implements DecisionAgent {
           if(q.influenceCost>own.availableInfluence)return -100;
           let value=q.outcome.power.reduce((n,p)=>n+(p.after-p.before)*(p.seatId===view.recipient?32:-24),0)-spendingCost(q.influenceCost)-8;
           for(const ref of q.neutralizedRefs){const target=cardByRef.get(ref);if(target&&!target.hidden)value+=(target.controllerSeat===view.recipient?-1:1)*(35+Math.min(45,this.value(target)*4));}
-          for(const m of q.conflicts){const c=view.conflicts.find(c=>c.id===m.conflictId);if(!c)continue;const rival=rivals.find(f=>f.seatId===c.initiatorSeat);for(const threshold of rewardMargins(c)){if(c.initiatorSeat===view.recipient){if(m.beforeMargin<threshold&&m.afterMargin>=threshold)value+=marginReward(c,threshold);if(m.beforeMargin>=threshold&&m.afterMargin<threshold)value-=marginReward(c,threshold);}else if(rival&&rival.power>=view.manifest.victoryPower-2&&m.beforeMargin>=threshold&&m.afterMargin<threshold)value+=marginReward(c,threshold);}}
+          for(const m of q.conflicts){const c=view.conflicts.find(c=>c.id===m.conflictId);if(!c)continue;const rival=rivals.find(f=>f.seatId===c.initiatorSeat);for(const threshold of rewardMargins(c)){if(c.initiatorSeat===view.recipient){if(m.beforeMargin<threshold&&m.afterMargin>=threshold)value+=marginReward(c,threshold);if(m.beforeMargin>=threshold&&m.afterMargin<threshold)value-=marginReward(c,threshold);}else if(rival&&rival.power>=view.manifest.victoryPower - RIVAL_THREAT_MARGIN&&m.beforeMargin>=threshold&&m.afterMargin<threshold)value+=marginReward(c,threshold);}}
           return value;
         });const value=Math.max(-100,...values);return result(action==="play"?value:1000+value,"Use native Shadow Strike neutralization, leader collateral, power and conflict outcomes against the actual influence payment");
       }
@@ -1230,7 +1232,7 @@ export class HeuristicAgent implements DecisionAgent {
           if (!conflict || conflict.faceDown || conflict.status !== "initiated") continue;
           const rival = view.factions.find(f => f.seatId === conflict.initiatorSeat);
           const ownConflict = conflict.initiatorSeat === view.recipient;
-          const denial = rival && rival.seatId !== view.recipient && rival.power >= view.manifest.victoryPower - 2;
+          const denial = rival && rival.seatId !== view.recipient && rival.power >= view.manifest.victoryPower - RIVAL_THREAT_MARGIN;
           for (const threshold of rewardMargins(conflict)) {
             if (ownConflict) {
               if (entry.beforeMargin < threshold && entry.afterMargin >= threshold) reachableReward = Math.max(reachableReward, marginReward(conflict,threshold));
@@ -1428,7 +1430,7 @@ export class HeuristicAgent implements DecisionAgent {
           const relevant = conflict?.currentStrength && !conflict.faceDown && conflict.status === "initiated" &&
             (conflict.initiatorSeat === view.recipient
               ? conflict.currentStrength.support - conflict.currentStrength.opposition < conflict.currentStrength.requiredMargin
-              : rival && rival.power >= view.manifest.victoryPower - 2);
+              : rival && rival.power >= view.manifest.victoryPower - RIVAL_THREAT_MARGIN);
           // Public strength is a conservative preference, not a combat-resolution prediction.
           // Skip special/outside attacks, unknown targets and character combat.
           const attack = this.ability(card, "military"), defense = target ? this.ability(target, "military") : 0;
@@ -1485,7 +1487,7 @@ export class HeuristicAgent implements DecisionAgent {
               return result(Object.values(factors).reduce((n, v) => n + v, 0), "Supply a reachable loss and half the opposition for the active agenda", factors);
             }
           }
-          if (action === "oppose" && conflict.status === "initiated" && conflict.initiatorSeat !== view.recipient && rival && !rival.eliminated && rival.power >= view.manifest.victoryPower - 2) {
+          if (action === "oppose" && conflict.status === "initiated" && conflict.initiatorSeat !== view.recipient && rival && !rival.eliminated && rival.power >= view.manifest.victoryPower - RIVAL_THREAT_MARGIN) {
             const margin = current.support - current.opposition;
             const offered = decision.options.filter(entry => entry.id.startsWith("oppose:") && entry.id.endsWith(`:${conflict.id}`));
             const available = offered.reduce((sum, entry) => {

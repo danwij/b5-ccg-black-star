@@ -152,7 +152,7 @@ impl<'a> Ctx<'a> {
                 }
             }
 
-            if action == "oppose" && initiated_by_rival && rival_active && rival_power >= view.at("manifest").at("victoryPower").num() - 2.0 {
+            if action == "oppose" && initiated_by_rival && rival_active && rival_power >= view.at("manifest").at("victoryPower").num() - super::RIVAL_THREAT_MARGIN {
                 let available = offered_strength(conflict);
                 // Integer strength must move strictly below the reward threshold. Prefer denying the
                 // win; if that is unreachable, deny an exposed bonus.

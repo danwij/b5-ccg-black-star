@@ -66,7 +66,7 @@ impl<'a> Ctx<'a> {
         let mut reward = 0.0;
         for threshold in self.reward_margins(conflict) {
             let gained = (own_conflict && before < threshold && after >= threshold)
-                || (!own_conflict && rival.is_some_and(|r| r.at("power").num() >= victory - 2.0) && before >= threshold && after < threshold);
+                || (!own_conflict && rival.is_some_and(|r| r.at("power").num() >= victory - super::RIVAL_THREAT_MARGIN) && before >= threshold && after < threshold);
             if gained {
                 reward = js::max(reward, self.margin_reward(conflict, threshold));
             }
@@ -199,7 +199,7 @@ impl<'a> Ctx<'a> {
         };
         let victory = view.at("manifest").at("victoryPower").num();
         if capacity >= defense + 2.0 && available >= 2.0 {
-            let bonus = if target.is_some_and(|t| t.at("power").num() >= victory - 2.0) { 10.0 } else { 0.0 };
+            let bonus = if target.is_some_and(|t| t.at("power").num() >= victory - super::RIVAL_THREAT_MARGIN) { 10.0 } else { 0.0 };
             35.0 + js::min(12.0, capacity - defense) + bonus - self.spending_cost(price, true)
         } else {
             -20.0
@@ -316,7 +316,7 @@ impl<'a> Ctx<'a> {
                 }
                 let truthy_benefit = benefit != 0.0 && !benefit.is_nan();
                 let beneficiary_rival = q.at("beneficiarySeats").arr().iter().any(|id| {
-                    id != recipient && self.rivals.iter().any(|r| r.at("seatId") == id && r.at("power").num() >= victory - 2.0)
+                    id != recipient && self.rivals.iter().any(|r| r.at("seatId") == id && r.at("power").num() >= victory - super::RIVAL_THREAT_MARGIN)
                 });
                 if truthy_benefit && beneficiary_rival {
                     benefit -= 300.0;

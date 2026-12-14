@@ -294,7 +294,7 @@ impl<'a> Ctx<'a> {
                         let rival = self.rivals.iter().copied().find(|f| f.at("seatId") == c.at("initiatorSeat"));
                         let initiator = capacities.iter().find(|f| f.at("seatId") == c.at("initiatorSeat"));
                         if let (Some(rival), Some(initiator)) = (rival, initiator)
-                            && rival.at("power").num() >= self.view.at("manifest").at("victoryPower").num() - 2.0 {
+                            && rival.at("power").num() >= self.view.at("manifest").at("victoryPower").num() - super::RIVAL_THREAT_MARGIN {
                                 let before = q.at("beforeMargin").num() + initiator.at("supportBefore").num() - ours.at("opposeBefore").num();
                                 let after = q.at("afterMargin").num() + initiator.at("supportAfter").num() - ours.at("opposeAfter").num();
                                 for threshold in self.reward_margins(c) {

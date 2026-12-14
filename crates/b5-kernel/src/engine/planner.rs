@@ -1253,7 +1253,7 @@ impl Search<'_> {
             .sum()
     }
 
-    fn score(&mut self, world: &mut World, declared: bool) -> Work<f64> {
+    fn score(&mut self, world: &mut World) -> Work<f64> {
         let (now, assets) = self.standing(world)?;
         let started = Instant::now();
         let (before, held) = standing(self.view, &self.recipient);
@@ -1265,8 +1265,7 @@ impl Search<'_> {
             + delta("availableInfluence") * 3.0
             + assets
             - held
-            + reward
-            - if declared { 12.0 } else { 0.0 })
+            + reward)
     }
 
     fn consider(&mut self, candidate: &TurnPlan) {
@@ -1291,7 +1290,7 @@ impl Search<'_> {
         secured_win: bool,
     ) -> Work<TurnPlan> {
         self.check()?;
-        let mut value = self.score(&mut branch.world, declared)?;
+        let mut value = self.score(&mut branch.world)?;
         if let Some(boundary) = &continuation_boundary {
             let ranked = self.ranking(&mut branch.world)?;
             let score = ranked.iter().find(|r| r.id == *boundary).map_or(0.0, |r| r.score);

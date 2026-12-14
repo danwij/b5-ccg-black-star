@@ -180,7 +180,7 @@ impl<'a> Ctx<'a> {
                         let Some(initiator) = capacities.iter().find(|f| f.at("seatId") == c.at("initiatorSeat")) else { continue };
                         let own_conflict = c.at("initiatorSeat") == recipient;
                         let rival = self.rivals.iter().find(|f| f.at("seatId") == c.at("initiatorSeat"));
-                        if !own_conflict && rival.is_none_or(|r| r.at("power").num() < view.at("manifest").at("victoryPower").num() - 2.0) {
+                        if !own_conflict && rival.is_none_or(|r| r.at("power").num() < view.at("manifest").at("victoryPower").num() - super::RIVAL_THREAT_MARGIN) {
                             continue;
                         }
                         let others = |key: &str| capacities.iter().filter(|f| f.at("seatId") != recipient).fold(0.0, |total, f| total + f.at(key).num());

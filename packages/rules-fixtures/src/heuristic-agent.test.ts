@@ -497,6 +497,18 @@ describe("heuristic player", () => {
     expect(await choice(input())).toEqual(["pass"]);
   });
 
+  it("opposes a rival from four power short of victory, not earlier (0.69.0)", async () => {
+    const view = startAction().project(HUMAN), rival = view.factions.find(faction => faction.seatId === NARN)!;
+    view.cards = [{ ...view.cards[0], viewRef: "large", controllerSeat: HUMAN, abilities: { diplomacy: 12 } }];
+    const current = { basis: "current-phase" as const, support: 7, opposition: 0, requiredMargin: 5, bonusMargin: 10 };
+    view.conflicts = [{ id: "rival", initiatorSeat: NARN, type: "diplomacy", faceDown: false, status: "initiated", resolveFirst: false, support: 0, opposition: 0, sides: {}, won: null, rewardThresholdMet: null, contested: null, currentStrength: current }];
+    const input = () => request(view, ["oppose:large:rival", "pass"]);
+    rival.power = view.manifest.victoryPower - 4;
+    expect(await choice(input())).toEqual(["oppose:large:rival"]);
+    rival.power = view.manifest.victoryPower - 5;
+    expect(await choice(input())).toEqual(["pass"]);
+  });
+
   it("preserves a small remaining deck instead of buying to exhaustion", async () => {
     const view = startAction().project(HUMAN);
     view.deckCounts[HUMAN] = 4;

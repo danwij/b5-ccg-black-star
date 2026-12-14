@@ -356,10 +356,10 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
   // flat 55-point grant made low-impact recruitment outweigh current progress.
   const assetValue = (card: SeatObservation["cards"][number]) => card.primaryType === "conflict" ? 0 : (card.primaryType === "character" || card.primaryType === "fleet" ? 25 : 20)+Object.values(card.abilities??{}).reduce((n,v)=>n+(v??0),0)*2+(card.zone === "innerCircle" ? 20 : 0)-(card.normalDamage??0)*5-(card.severeDamage??0)*7-(card.neutralized ? 40 : 0);
   const beforeAssets = assets(view).reduce((n,c)=>n+assetValue(c),0);
-  const score = (world: Engine, declared: boolean) => {
+  const score = (world: Engine) => {
     const after = project(world), own = after.factions.find(f=>f.seatId === view.recipient)!;
     return (own.power-ownBefore.power)*50+(own.influenceRating-ownBefore.influenceRating)*32+(own.availableInfluence-ownBefore.availableInfluence)*3+
-      assets(after).reduce((n,c)=>n+assetValue(c),0)-beforeAssets+rewardValue(world)-(declared ? 12 : 0);
+      assets(after).reduce((n,c)=>n+assetValue(c),0)-beforeAssets+rewardValue(world);
   };
   let best: TurnPlan | undefined;
   const consider=(candidate:TurnPlan)=>{
@@ -367,7 +367,7 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
       (candidate.score>best.score || candidate.score===best.score&&candidate.complete&&!best.complete))best=candidate;
   };
   const makePlan=(world:Engine,steps:TurnPlanStep[],sponsorships:TurnPlan["sponsorships"],declared:boolean,complete:boolean,certifiedPrefix:boolean,continuationBoundary:string|undefined,securedWin:boolean):TurnPlan=>{
-    const value=score(world,declared)+(continuationBoundary?Math.max(0,ranking(world).find(r=>r.id===continuationBoundary)?.score??0)*.25:0);
+    const value=score(world)+(continuationBoundary?Math.max(0,ranking(world).find(r=>r.id===continuationBoundary)?.score??0)*.25:0);
     const winning=complete&&(securedWin||victoryForecast(world)===true);
     const supporters=world.state.conflicts.filter(c=>c.initiatorSeat===view.recipient).flatMap(c=>c.commitments.filter(p=>p.role==="support"&&p.seatId===view.recipient).map(p=>({cardRef:p.instanceId,conflictSourceRef:c.cardInstanceId??undefined,strength:world["eligiblePublicParticipationStrength"](world.state.instances[p.instanceId],c,"support")})));
     return {turn:view.turn,recipient:view.recipient,manifestHash:view.manifest.manifestHash,createdVersion:view.version,declaration:declared?steps.find(s=>s.kind==="declare")?.optionIds[0]:decision.kind==="declare"?"decline":undefined,

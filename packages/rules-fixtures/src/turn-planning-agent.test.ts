@@ -298,6 +298,6 @@ describe("whole-turn computer planning", () => {
     const s=setup();
     expect(BUILTIN_COMPUTER_PLAYERS.map(p=>p.id)).toEqual([DEFAULT_PLAYER_ID]);
     const player=createComputerPlayer(BUILTIN_COMPUTER_PLAYERS[0],s.catalog.values());
-    expect([player.agentType,player.agentVersion]).toEqual(["turn-planning","0.68.5"]);
+    expect([player.agentType,player.agentVersion]).toEqual(["turn-planning","0.69.0"]);
   });
 });

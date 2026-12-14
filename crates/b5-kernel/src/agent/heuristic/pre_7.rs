@@ -163,7 +163,7 @@ impl<'a> Ctx<'a> {
                 && !self
                     .rivals
                     .iter()
-                    .any(|f| f.at("seatId") == conflict.at("initiatorSeat") && f.at("power").num() >= victory - 2.0)
+                    .any(|f| f.at("seatId") == conflict.at("initiatorSeat") && f.at("power").num() >= victory - super::RIVAL_THREAT_MARGIN)
             {
                 continue;
             }

@@ -267,7 +267,7 @@ impl<'a> Ctx<'a> {
                     if c.at("initiatorSeat") == self.view.at("recipient") {
                         strength.at("support").num() - strength.at("opposition").num() < strength.at("requiredMargin").num()
                     } else {
-                        rival.is_some_and(|r| r.at("power").num() >= self.view.at("manifest").at("victoryPower").num() - 2.0)
+                        rival.is_some_and(|r| r.at("power").num() >= self.view.at("manifest").at("victoryPower").num() - super::RIVAL_THREAT_MARGIN)
                     }
                 }
                 _ => false,
