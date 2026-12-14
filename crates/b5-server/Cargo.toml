@@ -7,8 +7,13 @@ edition = "2024"
 # builds never compile them. Owner-approved 2026-12-14; versions pinned exactly, as in b5-kernel.
 [dependencies]
 axum = { version = "=0.8.9", features = ["ws"] }
+rand = "=0.10.5"
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+scrypt = "=0.12.0"
 serde_json = { version = "=1.0.151", features = ["float_roundtrip", "preserve_order", "raw_value"] }
+sha2 = "=0.10.9"
 tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "fs", "net"] }
+uuid = { version = "=1.29.3", features = ["v4"] }
 
 # Same policy as b5-kernel. b5-kernel itself joins at M3, when matches move here.
 [lints.rust]

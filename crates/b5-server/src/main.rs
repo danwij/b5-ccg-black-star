@@ -1,24 +1,51 @@
 //! The Babylon 5 CCG game server in Rust (docs/rust-server-plan.md), replacing `apps/server`.
-//! M1: the public HTTP routes (client files, card art, health) with the Node server's headers.
+//! M1: public routes. M2: accounts, the login gate and the card data routes.
 
 #![forbid(unsafe_code)]
 #![expect(clippy::print_stderr, reason = "a server reports start-up and failures on standard error")]
 
+mod auth;
+mod auth_api;
 mod files;
 
+use auth::AuthStore;
+use auth_api::{cookie_token, json};
 use axum::{
     Router,
     body::Body,
-    extract::{Request, State},
+    extract::{ConnectInfo, Request, State},
     http::{HeaderValue, Method, StatusCode, header, request::Parts},
     response::Response,
 };
-use std::{path::PathBuf, sync::Arc};
+use serde_json::{Value, json, value::RawValue};
+use std::{collections::HashMap, net::SocketAddr, path::PathBuf, sync::Arc};
 
-struct Config {
+struct Server {
+    root: PathBuf,
     client_dist: PathBuf,
-    cards: PathBuf,
-    graphics: PathBuf,
+    accounts: Arc<AuthStore>,
+    limits: auth_api::Limits,
+    data: CardData,
+}
+
+/// Response bodies the TypeScript catalog code writes at build time (`tools/server-data/export.ts`).
+struct CardData {
+    catalog: String,
+    catalog_admin: String,
+    ranges: String,
+    mechanics: HashMap<String, Box<RawValue>>,
+}
+
+impl CardData {
+    fn load(folder: &std::path::Path) -> Result<Self, Box<dyn std::error::Error>> {
+        let read = |name: &str| std::fs::read_to_string(folder.join(name)).map_err(|error| format!("{}: {error}", folder.join(name).display()));
+        Ok(Self {
+            catalog: read("catalog.json")?,
+            catalog_admin: read("catalog-admin.json")?,
+            ranges: read("catalog-ranges.json")?,
+            mechanics: serde_json::from_str(&read("mechanics.json")?)?,
+        })
+    }
 }
 
 /// `httpPermission` (apps/server/src/access-control.ts).
@@ -53,47 +80,127 @@ fn same_origin(request: &Parts) -> bool {
     !authority.is_empty() && authority == host
 }
 
-/// `json` (apps/server/src/auth-api.ts).
-fn json(status: StatusCode, body: String) -> Response {
+/// `clientAddress`: behind the proxy (`B5_TRUST_PROXY=1`) the last X-Forwarded-For entry.
+fn client_address(request: &Parts, peer: SocketAddr) -> String {
+    let forwarded = (std::env::var("B5_TRUST_PROXY").as_deref() == Ok("1"))
+        .then(|| request.headers.get("x-forwarded-for").and_then(|value| value.to_str().ok()))
+        .flatten()
+        .and_then(|value| value.rsplit(',').next())
+        .map(str::trim)
+        .unwrap_or_default();
+    if forwarded.is_empty() { peer.ip().to_string() } else { forwarded.to_owned() }
+}
+
+fn raw_json(status: StatusCode, body: String, cache: Option<&'static str>) -> Response {
     let mut response = Response::new(Body::from(body));
     *response.status_mut() = status;
-    let headers = response.headers_mut();
-    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
-    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    response.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
+    if let Some(cache) = cache {
+        response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
+    }
     response
 }
 
-async fn handle(State(config): State<Arc<Config>>, request: Request) -> Response {
-    // Only the head: a borrowed body would keep the handler from moving between threads.
-    let (parts, _body) = request.into_parts();
-    let mut response = route(&config, &parts).await;
+fn empty(status: StatusCode) -> Response {
+    let mut response = Response::new(Body::empty());
+    *response.status_mut() = status;
+    response
+}
+
+/// `summarizeMechanic` for an id no catalog card matches.
+fn empty_summary(id: &str) -> Value {
+    let note = "No catalog card matches that id.";
+    json!({
+        "requestedId": id, "found": false, "playableDefinitionId": null, "name": "", "primaryType": "",
+        "printedText": "", "effectiveText": "", "coverage": "missing", "coverageNote": note, "behaviorId": null,
+        "placeable": false, "placeableReason": note, "canEnterPlay": false, "fields": [],
+    })
+}
+
+/// `URLSearchParams.get(name)`: the first value, `+` as a space, percent-escapes decoded.
+fn query_value(query: &str, name: &str) -> Option<String> {
+    query.split('&').find_map(|pair| {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        let decode = |text: &str| files::decode_lossy(&text.replace('+', " "));
+        (decode(key) == name).then(|| decode(value))
+    })
+}
+
+async fn handle(State(server): State<Arc<Server>>, ConnectInfo(peer): ConnectInfo<SocketAddr>, request: Request) -> Response {
+    let (parts, body) = request.into_parts();
+    // Bodies here are small JSON; a larger one fails its route's own size check.
+    let body = axum::body::to_bytes(body, 64 * 1024).await.unwrap_or_else(|_| vec![0_u8; 64 * 1024 + 1].into());
+    let mut response = route(&server, &parts, &body, &client_address(&parts, peer)).await;
     let headers = response.headers_mut();
     headers.insert("x-content-type-options", HeaderValue::from_static("nosniff"));
     headers.insert("x-frame-options", HeaderValue::from_static("DENY"));
     response
 }
 
-async fn route(config: &Config, request: &Parts) -> Response {
+async fn route(server: &Server, request: &Parts, body: &[u8], client: &str) -> Response {
     let path = files::url_path(request.uri.path());
-    // No accounts yet (M2): every route that needs a login answers as to a logged-out visitor.
-    if permission(&path, &request.method) != "public" {
-        return json(StatusCode::UNAUTHORIZED, r#"{"error":"Please log in."}"#.to_owned());
+    let permission = permission(&path, &request.method);
+    let token = cookie_token(&request.headers);
+    let account = match server.accounts.authenticate(&token) {
+        Ok(account) => account,
+        Err(error) => {
+            eprintln!("Account lookup failed: {error:?}");
+            return json(StatusCode::INTERNAL_SERVER_ERROR, &json!({"error": "Server error."}));
+        }
+    };
+    if permission != "public" && account.is_none() {
+        return json(StatusCode::UNAUTHORIZED, &json!({"error": "Please log in."}));
     }
     if !same_origin(request) {
-        return json(StatusCode::FORBIDDEN, r#"{"error":"Origin is not allowed."}"#.to_owned());
+        return json(StatusCode::FORBIDDEN, &json!({"error": "Origin is not allowed."}));
+    }
+    if permission == "admin" && account.as_ref().is_none_or(|account| account.role != "admin") {
+        return json(StatusCode::FORBIDDEN, &json!({"error": "Admin access required."}));
+    }
+    let mut response = logged_in_route(server, request, body, client, &path, account.as_ref()).await;
+    // Node sets `no-store` first on every route behind the gate; a route's own header wins.
+    if permission != "public" && !response.headers().contains_key(header::CACHE_CONTROL) {
+        response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    }
+    response
+}
+
+async fn logged_in_route(server: &Server, request: &Parts, body: &[u8], client: &str, path: &str, account: Option<&auth::Account>) -> Response {
+    if path.starts_with("/auth/") {
+        let request = auth_api::Request { path, method: &request.method, headers: &request.headers, body, client, same_origin: true };
+        return auth_api::handle(&server.accounts, &server.limits, request).await;
     }
     // Node compares the raw request URL here, query included.
     let url = request.uri.path_and_query().map_or("/", |path| path.as_str());
-    if url == "/health" {
-        let mut response = Response::new(Body::from(r#"{"ok":true}"#));
-        response.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
-        return response;
+    if url == "/sources/published-card-errata.pdf" {
+        let file = server.root.join("rule_books").join("2. Enginechanges.pdf");
+        if !file.is_file() {
+            return empty(StatusCode::NOT_FOUND);
+        }
+        // `no-store`, as every route behind the login gate.
+        return files::send(&file, "application/pdf", "no-store", None).await;
     }
-    if let Some(asset) = files::asset_file(&path, &config.cards, &config.graphics) {
+    if url == "/health" {
+        return raw_json(StatusCode::OK, r#"{"ok":true}"#.to_owned(), None);
+    }
+    if url == "/catalog" {
+        let admin = account.is_some_and(|account| account.role == "admin");
+        let body = if admin { &server.data.catalog_admin } else { &server.data.catalog };
+        return raw_json(StatusCode::OK, body.clone(), Some("no-store"));
+    }
+    if url == "/catalog/ranges" {
+        return raw_json(StatusCode::OK, server.data.ranges.clone(), None);
+    }
+    if url.starts_with("/lab/mechanic") {
+        let id = request.uri.query().and_then(|query| query_value(query, "id")).unwrap_or_default();
+        let body = server.data.mechanics.get(&id).map_or_else(|| empty_summary(&id).to_string(), |summary| summary.get().to_owned());
+        return raw_json(StatusCode::OK, body, Some("no-store"));
+    }
+    if let Some(asset) = files::asset_file(path, &server.root.join("card_images"), &server.root.join("graphics")) {
         return files::send(&asset.file, asset.content_type, files::IMAGE_CACHE_CONTROL, None).await;
     }
-    if let Some(page) = files::client_file(request.uri.path(), &config.client_dist) {
-        let immutable = page.content_type.starts_with("image/") || files::hashed_client_asset(&path);
+    if let Some(page) = files::client_file(request.uri.path(), &server.client_dist) {
+        let immutable = page.content_type.starts_with("image/") || files::hashed_client_asset(path);
         let accept = request.headers.get(header::ACCEPT_ENCODING).and_then(|value| value.to_str().ok()).unwrap_or_default();
         let variant = files::precompressed_variant(&page.file, accept);
         let cache = if immutable { files::IMAGE_CACHE_CONTROL } else { files::CLIENT_CACHE_CONTROL };
@@ -103,15 +210,38 @@ async fn route(config: &Config, request: &Parts) -> Response {
         response.headers_mut().insert(header::VARY, HeaderValue::from_static("Accept-Encoding"));
         return response;
     }
-    let mut response = Response::new(Body::empty());
-    *response.status_mut() = StatusCode::NOT_FOUND;
-    response
+    empty(StatusCode::NOT_FOUND)
 }
 
-fn config() -> Result<Config, std::io::Error> {
+fn start() -> Result<Server, Box<dyn std::error::Error>> {
     let root = std::env::current_dir()?;
-    let client_dist = std::env::var_os("CLIENT_DIST").map_or_else(|| root.join("apps/client/dist"), PathBuf::from);
-    Ok(Config { client_dist, cards: root.join("card_images"), graphics: root.join("graphics") })
+    let env_path = |name: &str, default: PathBuf| std::env::var_os(name).map_or(default, PathBuf::from);
+    let client_dist = env_path("CLIENT_DIST", root.join("apps/client/dist"));
+    let auth_path = env_path("AUTH_DB_PATH", root.join(".b5-auth").join("accounts.sqlite"));
+    let accounts = AuthStore::open(&auth_path).map_err(|error| format!("{auth_path:?}: {error:?}"))?;
+    let initial = std::env::var("AUTH_INITIAL_SIGNUP_CODE").ok();
+    if let Some(code) = accounts.bootstrap(initial.as_deref()).map_err(|error| format!("{error:?}"))? {
+        let folder = auth_path.parent().map(std::path::Path::to_path_buf).unwrap_or_default();
+        std::fs::create_dir_all(&folder)?;
+        let file = folder.join("initial-signup-code.txt");
+        std::fs::write(&file, format!("{code}\n"))?;
+        restrict_to_owner(&file)?;
+        eprintln!("Initial signup code saved to {}", file.display());
+    }
+    let data = CardData::load(&env_path("B5_SERVER_DATA", root.join("dist").join("server-data")))?;
+    Ok(Server { root, client_dist, accounts: Arc::new(accounts), limits: auth_api::Limits::default(), data })
+}
+
+/// Node writes the code file with mode 0600; on Windows the folder's permissions apply.
+#[cfg(unix)]
+fn restrict_to_owner(file: &std::path::Path) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o600))
+}
+
+#[cfg(not(unix))]
+fn restrict_to_owner(_file: &std::path::Path) -> std::io::Result<()> {
+    Ok(())
 }
 
 #[tokio::main]
@@ -119,10 +249,11 @@ async fn main() -> std::process::ExitCode {
     let port = std::env::var("PORT").ok().and_then(|port| port.parse::<u16>().ok()).unwrap_or(8787);
     let host = std::env::var("B5_BIND_HOST").unwrap_or_else(|_| "0.0.0.0".to_owned());
     let outcome = async {
-        let app = Router::new().fallback(handle).with_state(Arc::new(config()?));
+        let app = Router::new().fallback(handle).with_state(Arc::new(start()?));
         let listener = tokio::net::TcpListener::bind((host.as_str(), port)).await?;
         eprintln!("B5 match server (Rust) listening on {}", listener.local_addr()?.port());
-        axum::serve(listener, app).await
+        axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await?;
+        Ok::<(), Box<dyn std::error::Error>>(())
     }
     .await;
     match outcome {
@@ -131,5 +262,20 @@ async fn main() -> std::process::ExitCode {
             eprintln!("b5-server: {error}");
             std::process::ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn query_values_decode_like_url_search_params() {
+        assert_eq!(query_value("id=a%20b&id=c", "id"), Some("a b".to_owned()));
+        assert_eq!(query_value("x=1&id=a+b", "id"), Some("a b".to_owned()));
+        assert_eq!(query_value("x=1", "id"), None);
+        assert_eq!(permission("/auth/codes/revoke", &Method::POST), "admin");
+        assert_eq!(permission("/assets/x.js", &Method::GET), "public");
+        assert_eq!(permission("/assets/x.js", &Method::POST), "user");
     }
 }
