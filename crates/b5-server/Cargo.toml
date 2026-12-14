@@ -1,0 +1,37 @@
+[package]
+name = "b5-server"
+version = "0.1.0"
+edition = "2024"
+
+# The Rust game server (docs/rust-server-plan.md). Server crates live only here, so b5-kernel
+# builds never compile them. Owner-approved 2026-12-14; versions pinned exactly, as in b5-kernel.
+[dependencies]
+axum = { version = "=0.8.9", features = ["ws"] }
+serde_json = { version = "=1.0.151", features = ["float_roundtrip", "preserve_order", "raw_value"] }
+tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "fs", "net"] }
+
+# Same policy as b5-kernel. b5-kernel itself joins at M3, when matches move here.
+[lints.rust]
+unsafe_code = "forbid"
+rust_2018_idioms = { level = "deny", priority = -1 }
+unused_qualifications = "deny"
+
+[lints.clippy]
+unwrap_used = "forbid"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+
+[profile.probe]
+inherits = "release"
+opt-level = 1
+incremental = true
+codegen-units = 256
