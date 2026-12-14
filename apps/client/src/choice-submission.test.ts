@@ -97,16 +97,25 @@ describe("choice connection recovery", () => {
     }
   });
 
-  it("recovers on a socket close while waiting for the next table update", async () => {
+  // A socket close (a server restart or deploy) clears the pending choice at once, then reconnects on its own;
+  // the player is asked only when that fails.
+  it.each([
+    ["no saved table to return to", false, 1],
+    ["the server back after one failed try", true, 0],
+  ])("recovers on a socket close while waiting for the next table update: %s", async (_name, saved, asked) => {
     class TestSocket extends EventTarget {
       static readonly OPEN = 1;
       readyState = TestSocket.OPEN;
       send = vi.fn();
     }
+    vi.useFakeTimers();
     vi.stubGlobal("WebSocket", TestSocket);
     vi.stubGlobal("window", { location: { protocol: "https:", host: "test" } });
-    vi.stubGlobal("sessionStorage", { setItem: vi.fn() });
+    const stored: Record<string, string> = saved ? { "b5.session.token": "seat-token", "b5.session.matchId": "test" } : {};
+    vi.stubGlobal("sessionStorage", { getItem: (key: string) => stored[key] ?? null, setItem: vi.fn() });
     vi.stubGlobal("document", { querySelectorAll: () => [] });
+    const fetch = vi.fn().mockRejectedValueOnce(new Error("down")).mockResolvedValue({ ok: true, json: async () => ({ token: "fresh-token" }) });
+    vi.stubGlobal("fetch", fetch);
     try {
       const { session, onReconnectRequired, choose } = setup();
       const connecting = session["connectSocket"]();
@@ -115,11 +124,19 @@ describe("choice connection recovery", () => {
       await connecting;
       await choose();
       expect(choiceSubmission(session.choiceObservation()!)).toBeDefined();
+      const sent: ClientMessage[] = [];
+      session["connectSocket"] = async () => {};
+      session["send"] = (message: ClientMessage) => { sent.push(message); };
       socket.dispatchEvent(new Event("close"));
-      expect(onReconnectRequired).toHaveBeenCalledOnce();
       expect(choiceSubmission(session.choiceObservation()!)).toBeUndefined();
+      expect(onReconnectRequired).not.toHaveBeenCalled();
+      await vi.runAllTimersAsync();
+      expect(onReconnectRequired).toHaveBeenCalledTimes(asked);
+      expect(fetch).toHaveBeenCalledTimes(saved ? 2 : 0);
+      expect(sent).toEqual(saved ? [{ type: "authenticate", token: "fresh-token" }, { type: "requestSnapshot", matchId: "test" }] : []);
       session.dispose();
     } finally {
+      vi.useRealTimers();
       vi.unstubAllGlobals();
     }
   });

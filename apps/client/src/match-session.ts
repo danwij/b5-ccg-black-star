@@ -36,6 +36,8 @@ const STORAGE_TOKEN = "b5.session.token";
 const STORAGE_MATCH = "b5.session.matchId";
 const STORAGE_NAME = "b5.session.displayName";
 const CHOICE_UPDATE_TIMEOUT_MS = 15_000;
+// Waits before each automatic reconnect after a dropped connection: about 30 s in all, enough for a redeploy.
+const RECOVER_DELAYS_MS = [500, 1_000, 2_000, 4_000, 8_000, 8_000, 8_000];
 
 /**
  * Browser seat adapter for the authoritative match gateway.
@@ -84,6 +86,7 @@ export class MatchSession {
   private deckSubmitted = false;
   private openingSubmitted = false;
   private reconnecting = false;
+  private recovering = false;
   private reconnectRejected = false;
   private disposed = false;
   private voice: VoiceSession | null = null;
@@ -386,6 +389,29 @@ export class MatchSession {
     this.pendingChoice = undefined;
   }
 
+  /** A dropped table connection (a server restart or deploy): reconnect quietly before asking the player. */
+  private async recover(message: string): Promise<void> {
+    if (this.recovering) return;
+    this.recovering = true;
+    this.clearPendingChoice();
+    this.choiceSelection.retry();
+    try {
+      for (const delay of RECOVER_DELAYS_MS) {
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        if (this.disposed) return;
+        try {
+          if (await this.reconnect()) return;
+          break;
+        } catch {
+          // The server is still restarting; try again after the next delay.
+        }
+      }
+    } finally {
+      this.recovering = false;
+    }
+    if (!this.disposed) this.requireReconnect(message);
+  }
+
   private requireReconnect(message: string): void {
     this.clearPendingChoice();
     this.choiceSelection.retry();
@@ -503,7 +529,7 @@ export class MatchSession {
         this.socket = null;
         if (!opened) reject(new Error("The table connection closed."));
         else if (this.reconnecting || (this.observation?.status === "playing" && this.lobby?.matchId))
-          this.requireReconnect("The table connection closed.");
+          void this.recover("The table connection closed.");
       });
       socket.addEventListener("message", (event) => {
         if (this.socket !== socket) return;

@@ -87,4 +87,7 @@ VOLUME ["/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD curl -fsS "http://127.0.0.1:${PORT}/health" > /dev/null || exit 1
 
+# As PID 1 the server ignores SIGTERM, so a stop would wait for the kill anyway. Every accepted move is
+# already in SQLite, which rolls back a half-written one, so stop at once and let clients reconnect.
+STOPSIGNAL SIGKILL
 CMD ["/app/bin/b5-server"]
