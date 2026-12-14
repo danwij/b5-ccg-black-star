@@ -6,6 +6,7 @@
 
 mod auth;
 mod auth_api;
+mod decks;
 mod files;
 mod gateway;
 mod social;
@@ -138,7 +139,8 @@ async fn handle(State(server): State<Arc<Server>>, ConnectInfo(peer): ConnectInf
         return table_socket(&server, &mut parts).await;
     }
     // Bodies here are small JSON; a larger one fails its route's own size check.
-    let body = axum::body::to_bytes(body, 64 * 1024).await.unwrap_or_else(|_| vec![0_u8; 64 * 1024 + 1].into());
+    // Deck admin requests may be up to 256 KiB.
+    let body = axum::body::to_bytes(body, 256 * 1024).await.unwrap_or_else(|_| vec![0_u8; 256 * 1024 + 1].into());
     let mut response = route(&server, &parts, &body, &client_address(&parts, peer)).await;
     let headers = response.headers_mut();
     headers.insert("x-content-type-options", HeaderValue::from_static("nosniff"));
@@ -179,6 +181,23 @@ async fn logged_in_route(server: &Server, request: &Parts, body: &[u8], client: 
         let request = auth_api::Request { path, method: &request.method, headers: &request.headers, body, client, same_origin: true };
         return auth_api::handle(&server.accounts, &server.limits, request).await;
     }
+    if path == "/admin/decks" || path.starts_with("/admin/decks/") {
+        let tables = server.table.gateway().tables().clone();
+        let content_type = request.headers.get(header::CONTENT_TYPE).and_then(|value| value.to_str().ok());
+        let editor = account.map(|account| account.id.clone()).unwrap_or_default();
+        let method = request.method.as_str().to_owned();
+        let path = path.to_owned();
+        let body = body.to_vec();
+        let content_type = content_type.map(str::to_owned);
+        // Validation runs engine setups; keep it off the async workers.
+        let answer = tokio::task::spawn_blocking(move || decks::serve(&tables, &method, &path, content_type.as_deref(), &body, &editor)).await;
+        let Ok(answer) = answer else { return json(StatusCode::INTERNAL_SERVER_ERROR, &json!({"error": "The deck library could not complete this request. Try again."})) };
+        if answer.changed {
+            let messages = server.table.gateway().refresh_deck_choices();
+            server.table.publish(&messages);
+        }
+        return json(StatusCode::from_u16(answer.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), &answer.body);
+    }
     // Node compares the raw request URL here, query included.
     let url = request.uri.path_and_query().map_or("/", |path| path.as_str());
     if url == "/sources/published-card-errata.pdf" {
@@ -193,6 +212,9 @@ async fn logged_in_route(server: &Server, request: &Parts, body: &[u8], client: 
         let Some(account) = account else { return json(StatusCode::UNAUTHORIZED, &json!({"error": "Please log in."})) };
         server.table.gateway().open_session(&account.username, &account.game_token);
         return json(StatusCode::OK, &json!({"token": account.game_token}));
+    }
+    if request.method == Method::GET && url == "/practice/players" {
+        return raw_json(StatusCode::OK, server.table.gateway().tables().practice_players().to_string(), Some("no-store"));
     }
     if request.method == Method::GET && url == "/practice/decks" {
         return raw_json(StatusCode::OK, server.table.gateway().practice_decks().to_string(), Some("no-store"));

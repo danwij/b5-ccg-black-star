@@ -5,7 +5,12 @@
 use b5_kernel::engine::content::Content;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use crate::decks::DeckLibrary;
+use std::{
+    collections::{HashMap, HashSet},
+    path::PathBuf,
+    sync::Arc,
+};
 
 pub const ORDINARY_RACES: [&str; 6] = ["Human", "Minbari", "Centauri", "Narn", "Vorlon", "Non-Aligned"];
 const DESIGNATIONS: [&str; 3] = ["home-faction", "psi-corps", "drakh"];
@@ -27,7 +32,12 @@ pub struct Tables {
     players: Vec<Player>,
     deck_summaries: Vec<Value>,
     pub unavailable_presets: Value,
-    deck_db: PathBuf,
+    pub library: DeckLibrary,
+    pub known_printings: HashSet<i64>,
+    pub deck_options: Value,
+    pub default_selection: Vec<String>,
+    pub phase3_selection: Vec<String>,
+    pub validation_manifests: Map<String, Value>,
 }
 
 /// A deck as `loadDeck` returns it.
@@ -106,9 +116,17 @@ impl Tables {
         let builtin = array(take("builtinPlayers")?);
         let deck_summaries = array(take("deckSummaries")?);
         let unavailable_presets = take("unavailablePresets")?;
+        let known_printings = array(take("knownPrintings")?).iter().filter_map(Value::as_i64).collect();
+        let deck_options = take("deckOptions")?;
+        let names = |value: Value| array(value).iter().filter_map(Value::as_str).map(str::to_owned).collect::<Vec<_>>();
+        let default_selection = names(take("defaultSelection")?);
+        let phase3_selection = names(take("phase3Selection")?);
+        let validation_manifests = object(take("validationManifests")?);
+        let library = DeckLibrary::open(&deck_db)?;
         let mut tables = Self {
             content, manifest, bundled, printings, cards, default_decks, default_player, retired,
-            players: Vec::new(), deck_summaries, unavailable_presets, deck_db,
+            players: Vec::new(), deck_summaries, unavailable_presets, library, known_printings, deck_options,
+            default_selection, phase3_selection, validation_manifests,
         };
         for player in builtin {
             tables.add_player(player)?;
@@ -181,6 +199,23 @@ impl Tables {
         players.iter().map(|player| json!({"id": text(&player.definition, "id"), "title": text(&player.definition, "title")})).collect()
     }
 
+    /// `GET /practice/players` (`ComputerPlayerRegistry.list`): the default player first.
+    pub fn practice_players(&self) -> Value {
+        let mut players: Vec<&Player> = self.players.iter().collect();
+        players.sort_by_key(|player| text(&player.definition, "id") != self.default_player);
+        let summary = |player: &&Player| {
+            let mut summary = Map::new();
+            for key in ["id", "title", "description", "calibration"] {
+                if let Some(value) = player.definition.get(key) {
+                    summary.insert(key.to_owned(), value.clone());
+                }
+            }
+            summary.insert("hash".to_owned(), json!(player.hash));
+            Value::Object(summary)
+        };
+        Value::Array(players.iter().map(summary).collect())
+    }
+
     /// `practicePrinting`: the playable definition of an owner printing, or the player-facing refusal.
     pub fn practice_printing(&self, printing: i64) -> Result<String, String> {
         match self.printings.get(&printing.to_string()) {
@@ -207,29 +242,17 @@ impl Tables {
         if let Some(deck) = self.bundled.iter().find(|deck| text(deck, "id") == id) {
             return Some(deck.clone());
         }
-        // shortcut: a library deck is offered without `validateDeckRecipe`'s availability check (M4);
-        // setup still refuses a deck the engine rejects.
-        let connection = rusqlite::Connection::open_with_flags(&self.deck_db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).ok()?;
-        let recipe: String = connection
-            .query_row(
-                "SELECT r.recipe FROM deck_revisions r JOIN deck_drafts d ON d.id = r.deck_id
-                 WHERE r.selection_id = ? AND (? OR (d.archived = 0 AND d.revision = r.revision))",
-                rusqlite::params![id, i64::from(pinned)],
-                |row| row.get(0),
-            )
-            .ok()?;
-        let Ok(Value::Object(mut deck)) = serde_json::from_str::<Value>(&recipe) else {
-            return None;
-        };
-        deck.insert("id".to_owned(), Value::String(id.to_owned()));
-        Some(Value::Object(deck))
+        self.library.get(self, id, pinned)
     }
 
-    /// `practiceDeckSummaries(deckLibrary)` with `factionLabel` for decks without an unavailable reason.
-    /// shortcut: bundled decks only; published library decks join with the deck library port (M4).
+    pub fn bundled_decks(&self) -> &[Value] {
+        &self.bundled
+    }
+
+    /// `practiceDeckSummaries(deckLibrary)`: the bundled summaries, then each published library deck's
+    /// `summarizeDeck` with its `unavailableReason`; available decks gain `factionLabel` (`GET /practice/decks`).
     pub fn practice_decks(&self) -> Value {
-        let decks = self.deck_summaries.iter().map(|summary| {
-            let mut summary = summary.clone();
+        let decks = self.summaries().into_iter().map(|mut summary| {
             let available = summary.get("unavailableReason").is_none_or(Value::is_null);
             let label = available.then(|| self.deck_faction_claim(&text(&summary, "id"), false).ok()).flatten();
             if let (Value::Object(fields), Some(claim)) = (&mut summary, label) {
@@ -240,43 +263,74 @@ impl Tables {
         Value::Array(decks.collect())
     }
 
-    /// `practiceDeckSummaries(decks)` reduced to what the lobby shows: id, title, race.
+    fn summaries(&self) -> Vec<Value> {
+        let mut summaries = self.deck_summaries.clone();
+        for deck in self.library.list() {
+            if self.is_bundled(&text(&deck, "id")) {
+                continue;
+            }
+            let mut summary = self.summarize_deck(&deck);
+            if let Value::Object(fields) = &mut summary {
+                fields.insert("unavailableReason".to_owned(), json!(self.library.unavailable_reason(self, &deck)));
+            }
+            summaries.push(summary);
+        }
+        summaries
+    }
+
+    /// `summarizeDeck(deck)` without the pairing check (`unavailableReason` is set by the caller).
+    fn summarize_deck(&self, deck: &Value) -> Value {
+        let mut summary = Map::new();
+        for key in ["id", "title", "race", "description"] {
+            summary.insert(key.to_owned(), deck.get(key).cloned().unwrap_or(Value::Null));
+        }
+        summary.insert("ambassadorPrintingId".to_owned(), deck.get("ambassador").cloned().unwrap_or(Value::Null));
+        if let Some(secondary) = deck.get("secondaryAmbassador").filter(|value| !value.is_null()) {
+            summary.insert("secondaryAmbassadorPrintingId".to_owned(), secondary.clone());
+        }
+        summary.insert("openingPrintingIds".to_owned(), deck.get("opening").cloned().unwrap_or(json!([])));
+        if let Some(rules) = deck.get("contextualCards").filter(|value| !value.is_null()) {
+            summary.insert("contextualCards".to_owned(), rules.clone());
+        }
+        let cards = deck.get("cards").and_then(Value::as_array).cloned().unwrap_or_default();
+        let total: i64 = cards.iter().filter_map(|card| card.get("count").and_then(Value::as_i64)).sum();
+        let cards: Vec<Value> = cards.iter().map(|card| json!({"printingId": card.get("printingId"), "count": card.get("count")})).collect();
+        summary.insert("cards".to_owned(), Value::Array(cards));
+        summary.insert("cardCount".to_owned(), json!(total));
+        let slots = [deck.get("ambassador"), deck.get("secondaryAmbassador")]
+            .into_iter()
+            .flatten()
+            .filter(|value| !value.is_null())
+            .chain(deck.get("opening").and_then(Value::as_array).into_iter().flatten());
+        let names: Vec<String> = slots
+            .map(|id| {
+                let number = id.as_i64().unwrap_or_default();
+                self.card(&format!("owner:{number}")).and_then(|card| card.get("name")).and_then(Value::as_str).map_or_else(|| format!("Card {number}"), str::to_owned)
+            })
+            .collect();
+        summary.insert("opening".to_owned(), json!(names));
+        Value::Object(summary)
+    }
+
+    /// `practiceDeckSummaries(decks)` without unavailable decks, reduced to what the lobby shows: id, title, race.
     pub fn deck_choices(&self) -> Vec<(String, String, String)> {
-        let mut choices: Vec<(String, String, String)> = self
-            .deck_summaries
+        self.summaries()
             .iter()
             .filter(|summary| summary.get("unavailableReason").is_none_or(Value::is_null))
             .map(|summary| (text(summary, "id"), text(summary, "title"), text(summary, "race")))
-            .collect();
-        let library = rusqlite::Connection::open_with_flags(&self.deck_db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
-            .ok()
-            .and_then(|connection| {
-                let mut statement = connection
-                    .prepare(
-                        "SELECT r.selection_id, r.recipe FROM deck_revisions r JOIN deck_drafts d
-                         ON d.id = r.deck_id AND d.revision = r.revision WHERE d.archived = 0 ORDER BY d.created_at, d.id",
-                    )
-                    .ok()?;
-                let rows = statement.query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))).ok()?;
-                Some(rows.filter_map(Result::ok).collect::<Vec<_>>())
-            })
-            .unwrap_or_default();
-        for (id, recipe) in library {
-            if self.bundled.iter().any(|deck| text(deck, "id") == id) {
-                continue;
-            }
-            if let Ok(recipe) = serde_json::from_str::<Value>(&recipe) {
-                choices.push((id, text(&recipe, "title"), text(&recipe, "race")));
-            }
-        }
-        choices
+            .collect()
     }
 
     /// `loadDeck`: the deck as the opponents' races resolve its contextual cards.
     pub fn load_deck(&self, id: &str, opponent_races: &[&str], pinned: bool) -> Result<LoadedDeck, String> {
         let unavailable = || "This deck is no longer available. Refresh the deck choices and choose again.".to_owned();
         let original = self.deck(id, pinned).ok_or_else(unavailable)?;
-        let saved = resolve_contextual_deck(&original, opponent_races);
+        self.load_saved(&original, opponent_races)
+    }
+
+    /// `loadDeck` with the deck itself as the source.
+    pub fn load_saved(&self, original: &Value, opponent_races: &[&str]) -> Result<LoadedDeck, String> {
+        let saved = resolve_contextual_deck(original, opponent_races);
         let mut quantities: Vec<(String, i64)> = Vec::new();
         for card in saved.get("cards").and_then(Value::as_array).into_iter().flatten() {
             let definition = self.practice_printing(card.get("printingId").and_then(printing_number).unwrap_or_default())?;

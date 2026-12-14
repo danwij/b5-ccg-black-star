@@ -51,14 +51,21 @@ Each milestone ends with the matching Node behaviour reproduced and checked, the
      (planner, negotiation replies, the 1,024-decision limit).
    - **M3d** saves: `match_snapshots` / `match_events`, resume by match id and private code, idle unload.
    - **M3e** chat and voice relay.
-   Left for M4: deck recipe validation for library decks (`validateDeckRecipe`, Rust offers library
-   decks without the early availability check; setup still rejects a bad deck) and game recording.
+   Left for M4: deck recipe validation for library decks and game recording.
    Checked 2026-12-14: the scripted table (two accounts, a computer seat, private code, setup,
    openings, chat, voice, error cases, 12 decisions) gives the same messages per player on all 60
    steps; Node and Rust each resume the other's saved match at version 17; after that table the
    Rust server used 59 MB against 223 MB for Node and its engine process. Evidence in the play
    checkout at `.b5-experiments/rust-server/m3/`.
-4. **M4: the rest.** Practice, tutorial, lab, deck library, replays, measurement routes.
+4. **M4: the rest.** Practice, tutorial, lab, deck library, replays, measurement routes. Parts:
+   - **M4a** deck library (done 2026-12-14): `/admin/decks` drafts, save, publish, archive and options,
+     `readDeckRecipe` and `validateDeckRecipe` (the export carries the 65 ordered package manifests the
+     validation setup uses), library decks in `/practice/decks` and the lobby, `/practice/players`.
+     Check: 53 scripted admin and lobby steps answer the same from Node and Rust, including every
+     bundled deck's validation and a match started on a published library deck.
+   - **M4b** practice and mechanic lab tables, `/lab/placement`.
+   - **M4c** tutorial (the scripted lesson layer in `tutorial.ts`).
+   - **M4d** replays and game recording; **M4e** measurement routes.
 5. **Switch-over.** Docker image built by GitHub Actions (workflow and image publishing need the
    owner's go-ahead), Rust and Node side by side, then the Node server retires. Coolify changes are
    the owner's.

@@ -70,10 +70,10 @@ pub struct Live {
 }
 
 impl Live {
-    fn new(state: MatchState) -> Self {
+    pub(crate) fn new(state: MatchState) -> Self {
         Self { state, offers: NativeOffers::default() }
     }
-    fn engine(&self, content: &Arc<Content>) -> Engine {
+    pub(crate) fn engine(&self, content: &Arc<Content>) -> Engine {
         let mut engine = Engine::new(self.state.clone(), content.clone());
         engine.offers = self.offers.clone();
         engine
@@ -271,7 +271,7 @@ fn submitted(engine: &Live, seat: &str) -> Result<Vec<Value>, Thrown> {
 }
 
 /// `savedOpening`.
-fn saved_opening(engine: &Live, seat: &str, selected: &LoadedDeck) -> Result<Value, Thrown> {
+pub(crate) fn saved_opening(engine: &Live, seat: &str, selected: &LoadedDeck) -> Result<Value, Thrown> {
     let cards = submitted(engine, seat)?;
     let mut used: Vec<String> = Vec::new();
     let title = selected.saved.get("title").and_then(Value::as_str).unwrap_or_default();
@@ -328,6 +328,27 @@ impl Gateway {
     /// `GET /practice/decks`: the deck summaries with each available deck's faction label.
     pub fn practice_decks(&self) -> Value {
         self.tables.practice_decks()
+    }
+
+    /// `refreshDeckChoices`: a fresh lobby view for each human at a table that has not started.
+    pub fn refresh_deck_choices(&self) -> Vec<(String, Value)> {
+        let mut messages = Vec::new();
+        for (index, lobby) in self.lobbies.iter().enumerate() {
+            if lobby.engine.is_some() {
+                continue;
+            }
+            for seat in lobby.seats.iter().filter(|seat| seat.controller() == "human") {
+                match self.lobby_message(index, &seat.token) {
+                    Ok(message) => messages.push((seat.token.clone(), message)),
+                    Err(error) => eprintln!("Deck choices could not refresh {error:?}"),
+                }
+            }
+        }
+        messages
+    }
+
+    pub fn tables(&self) -> &Arc<Tables> {
+        &self.tables
     }
 
     pub fn ensure_session(&mut self, token: &str, display_name: &str) {
@@ -1740,7 +1761,7 @@ mod tests {
         let folder = std::path::PathBuf::from(folder);
         let check: Value = serde_json::from_str(&std::fs::read_to_string(folder.join("fresh-check.json")).map_err(|error| error.to_string())?)
             .map_err(|error| error.to_string())?;
-        let tables = Tables::load(&folder, folder.join("none.sqlite"), &folder.join("none"))?;
+        let tables = Tables::load(&folder, std::path::PathBuf::from(":memory:"), &folder.join("none"))?;
         let setups = check.get("setups").and_then(Value::as_array).cloned().unwrap_or_default();
         let seed = check.get("seed").and_then(Value::as_f64).unwrap_or_default();
         let state = fresh_state(&tables, "00000000-0000-4000-8000-000000000000", &setups, seed).map_err(|error| format!("{error:?}"))?;
