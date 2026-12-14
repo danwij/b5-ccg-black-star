@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Build the server image from a clean checkout of one commit and push it to GitHub's container registry.
+# The manual fallback for .github/workflows/server-image.yml: the same Rust server image (target rust-runtime).
 # Usage: tools/deploy/push-server-image.sh [commit]   (default: origin/master)
 # Also moves :latest to this image, which Coolify deploys; the commit tags stay for going back.
 # Needs a prior `docker login ghcr.io` by the owner (token with write:packages). Prints the digest to deploy in Coolify.
@@ -19,7 +20,7 @@ git worktree add --detach "$src" "$commit"
 trap 'git worktree remove --force "$src"' EXIT
 
 created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-docker build --label "org.opencontainers.image.revision=$commit" --label "org.opencontainers.image.created=$created" \
+docker build --target rust-runtime --label "org.opencontainers.image.revision=$commit" --label "org.opencontainers.image.created=$created" \
   --build-arg "VITE_BUILD_CREATED=$created" --build-arg "VITE_BUILD_COMMIT=$commit" -t "$image:$short" "$src"
 docker push "$image:$short"
 docker tag "$image:$short" "$image:latest"

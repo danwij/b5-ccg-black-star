@@ -81,9 +81,14 @@ Each milestone ends with the matching Node behaviour reproduced and checked, the
      decision limit, version 94) give the same answers and the same recordings (195 and 65 frames, compared
      key-sorted) on both servers; the refusals and `/measure/stop` match. The final-state digest differs between
      the servers (the Rust model writes some keys in another order), so compare digests within one server only.
-5. **Switch-over.** Docker image built by GitHub Actions (workflow and image publishing need the
-   owner's go-ahead), Rust and Node side by side, then the Node server retires. Coolify changes are
-   the owner's.
+5. **Switch-over.** Image published (owner's go-ahead 2026-12-14): `.github/workflows/server-image.yml`
+   builds the Dockerfile target `rust-runtime` on each master push and pushes it to
+   `ghcr.io/danwij/b5-server` as `:latest` and `:<commit>`, replacing the Node image there
+   (`tools/deploy/push-server-image.sh` is the manual fallback; the Dockerfile's default target still
+   builds the Node image). It runs as uid 1000 on the same `/data` file names, so it opens a volume Node
+   wrote. Checked: the local image ran the M4b practice/lab script on a fresh `/data` and on a copy of a
+   Node-written one, 24/26 answers identical key-sorted to the probe build, the 2 others only naming the
+   newer default computer player (turn-planning-0.69.1); healthy, 75 MB. Coolify changes are the owner's.
 
 ## Reference figures
 
