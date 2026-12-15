@@ -493,19 +493,11 @@ fn blank_omitted_keys(base: &mut Value) {
     for operation in base.get_mut("operations").and_then(Value::as_array_mut).into_iter().flatten() {
         blank(operation.pointer_mut("/sponsorActionReceipt/discards"));
     }
-    // A turn rule whose source this view hides has a `null` source; an empty ID finds no card either.
-    // So does an end-turn event return whose card went back into a hidden deck.
-    for key in ["turnRules", "endTurnEventReturns"] {
-        for rule in base.get_mut(key).and_then(Value::as_array_mut).into_iter().flatten() {
-            if let Some(source) = rule.get_mut("sourceId").filter(|source| source.is_null()) {
-                *source = json!("");
-            }
-        }
-    }
 }
 
 /// A reconstructed world, read with redacted `null`s missing from optional fields that cannot
-/// hold `null`; a `null` in a required field or array is a value the typed model cannot hold.
+/// hold `null`, and empty in required references: a hidden card's ID finds no card. A `null` in
+/// any other required field is a value the typed model cannot hold.
 fn read_reconstruction<T: serde::de::DeserializeOwned>(mut base: Value) -> EngineResult<T> {
     blank_omitted_keys(&mut base);
     crate::model::read_redacted(base).map_err(|error| {
@@ -930,9 +922,23 @@ mod tests {
     }
 
     #[test]
-    fn a_redacted_required_reference_is_unrepresentable() {
+    fn a_redacted_required_reference_reads_as_empty() -> EngineResult<()> {
+        // A participant that went back to a hidden hand, as an aftermath still remembers it.
+        let commitment = json!({"instanceId": null, "seatId": "seat-2", "role": "support"});
         let mut value = operation(json!("inst-3"));
         value["id"] = Value::Null;
+        assert_eq!(read_reconstruction::<OperationRecord>(value)?.id, "");
+        let read: crate::model::JsRecord<Vec<std::collections::BTreeMap<String, String>>> =
+            read_reconstruction(json!({"commitments": [commitment]}))?;
+        let id = read.get("commitments").and_then(|all| all.first()).and_then(|entry| entry.get("instanceId"));
+        assert_eq!(id.map(String::as_str), Some(""));
+        Ok(())
+    }
+
+    #[test]
+    fn a_redacted_required_amount_is_unrepresentable() {
+        let mut value = operation(json!("inst-3"));
+        value["amount"] = Value::Null;
         let read = read_reconstruction::<OperationRecord>(value);
         assert!(
             matches!(&read, Err(EngineError::Unrepresentable(message)) if message.starts_with("reconstruction: a redacted required reference")),

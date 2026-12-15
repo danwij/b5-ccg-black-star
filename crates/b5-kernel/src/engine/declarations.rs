@@ -3579,7 +3579,12 @@ impl Engine {
             return self.finish_drakh_pawn_target(actor, &option, pending);
         }
         if flow == Some("chaos") {
-            return self.finish_chaos(actor, &option);
+            self.finish_chaos(actor, &option)?;
+            return if pending.resume.get("after").and_then(Value::as_str) == Some("action") {
+                self.next_opportunity(actor)
+            } else {
+                Ok(())
+            };
         }
         if let Some(
             flow @ ("faction-conflict-target"

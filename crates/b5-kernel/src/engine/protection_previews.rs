@@ -285,8 +285,8 @@ impl Engine {
         let mut initial = self.planning_world(actor)?;
         let hand = source.zone == ZoneName::Hand;
         let power = initial.opportunity_power()?;
-        let before = initial.control_measure(actor, true)?;
         let construction = kind == "construction";
+        let before = initial.control_measure(actor, !construction)?;
         let knowledge = if construction { Some(self.imperial_quote_deck_knowledge(actor, &initial)?) } else { None };
         let mut definitions: Vec<String> = Vec::new();
         if let Some(remaining) = knowledge.as_ref().filter(|k| k.composition_exact).and_then(|k| k.remaining.as_ref()) {
@@ -376,7 +376,7 @@ impl Engine {
                     let mut completed = false;
                     native.replacement_followup_branches(actor, 1, &mut |done, _| {
                         completed = true;
-                        let after = done.control_measure(actor, true)?;
+                        let after = done.control_measure(actor, !construction)?;
                         let seat = faction(&done.state, actor)?;
                         let reserve_lost = before.get("margins").and_then(Value::as_array).into_iter().flatten().any(|b| {
                             let conflict = b.get("conflictId").and_then(Value::as_str);

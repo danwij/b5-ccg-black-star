@@ -4162,6 +4162,460 @@
    ]
   },
   {
+   "name": "Drakh deck completion / R1 and dated R2 / published-original-v1 > 1702: play goes on to the next player after the Chaos move (decline) [R1:p34]",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "drakh-completion-five-fixtures#setup",
+     "args": [
+      "owner:1702",
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "tord"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$tord.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "intrigue"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "serial",
+     "as": "member_a"
+    },
+    {
+     "op": "serial",
+     "as": "member_b"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.drakh-search-${member_a}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.drakh-search-${member_b}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Drakh",
+      "printedCost": 4,
+      "boldTraits": [],
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "psi": 6,
+       "leadership": 12
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.drakh-search-${member_a}",
+     "zone": "support",
+     "as": "member"
+    },
+    {
+     "op": "serial",
+     "as": "other_a"
+    },
+    {
+     "op": "serial",
+     "as": "other_b"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.drakh-search-${other_a}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.drakh-search-${other_b}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Drakh",
+      "printedCost": 4,
+      "boldTraits": [],
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "psi": 6,
+       "leadership": 12
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.drakh-search-${other_a}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "serial",
+     "as": "held_a"
+    },
+    {
+     "op": "serial",
+     "as": "held_b"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.drakh-search-${held_a}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.drakh-search-${held_b}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Drakh",
+      "printedCost": 4,
+      "boldTraits": [],
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "psi": 6,
+       "leadership": 12
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.drakh-search-${held_a}",
+     "zone": "support",
+     "as": "held"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${held}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${cid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "chaos"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${member}:${other}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${member}:${held}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "decline"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${other}.chaos",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.passMarks",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Drakh deck completion / R1 and dated R2 / published-original-v1 > 1702: play goes on to the next player after the Chaos move (move) [R1:p34]",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "drakh-completion-five-fixtures#setup",
+     "args": [
+      "owner:1702",
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "tord"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$tord.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "intrigue"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "serial",
+     "as": "member_a"
+    },
+    {
+     "op": "serial",
+     "as": "member_b"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.drakh-search-${member_a}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.drakh-search-${member_b}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Drakh",
+      "printedCost": 4,
+      "boldTraits": [],
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "psi": 6,
+       "leadership": 12
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.drakh-search-${member_a}",
+     "zone": "support",
+     "as": "member"
+    },
+    {
+     "op": "serial",
+     "as": "other_a"
+    },
+    {
+     "op": "serial",
+     "as": "other_b"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.drakh-search-${other_a}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.drakh-search-${other_b}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Drakh",
+      "printedCost": 4,
+      "boldTraits": [],
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "psi": 6,
+       "leadership": 12
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.drakh-search-${other_a}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "serial",
+     "as": "held_a"
+    },
+    {
+     "op": "serial",
+     "as": "held_b"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.drakh-search-${held_a}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.drakh-search-${held_b}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Drakh",
+      "printedCost": 4,
+      "boldTraits": [],
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "psi": 6,
+       "leadership": 12
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.drakh-search-${held_a}",
+     "zone": "support",
+     "as": "held"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${held}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${cid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "chaos"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${member}:${other}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${member}:${held}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${member}:${other}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${other}.chaos",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.passMarks",
+     "equals": []
+    }
+   ]
+  },
+  {
    "name": "Drakh deck completion / R1 and dated R2 / published-original-v1 > 1702: a lost conflict does not return to hand",
    "steps": [
     {

@@ -386,13 +386,15 @@ impl Engine {
             None => Some(1),
         };
         let destination_ok = match self.state.instances.get(to) {
-            Some(card) => card.controller_seat == actor && self.race(card)?.as_deref() == Some("Drakh"),
+            Some(card) => {
+                card.controller_seat == actor && self.in_play(card) && self.race(card)?.as_deref() == Some("Drakh")
+            }
             None => false,
         };
         let legal = count.filter(|count| {
             from != to
                 && destination_ok
-                && self.state.instances.get(from).is_some_and(|card| card.controller_seat == actor && card.chaos >= *count)
+                && self.state.instances.get(from).is_some_and(|card| card.controller_seat == actor && self.in_play(card) && card.chaos >= *count)
         });
         let Some(count) = legal else {
             return rejected("That Chaos movement is not legal.");

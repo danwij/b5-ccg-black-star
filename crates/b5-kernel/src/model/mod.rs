@@ -22,6 +22,8 @@ pub mod js;
 pub use generated::*;
 pub use js::{ArrayIndexKey, JsNumber, JsRecord};
 
+use serde::de::value::{MapDeserializer, SeqDeserializer};
+use serde::de::{IntoDeserializer, Visitor};
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 use std::cell::Cell;
@@ -40,7 +42,8 @@ where
     // A redacted `null` in a field that cannot hold one reads as missing; a nullable field keeps it.
     let value = Value::deserialize(deserializer)?;
     let null = value.is_null();
-    match T::deserialize(value) {
+    let read = if null { T::deserialize(value) } else { T::deserialize(Redacted(value)) };
+    match read {
         Ok(read) => Ok(Some(read)),
         Err(_) if null => Ok(None),
         Err(error) => Err(serde::de::Error::custom(error)),
@@ -56,7 +59,71 @@ thread_local! {
 pub fn read_redacted<T: serde::de::DeserializeOwned>(value: Value) -> Result<T, serde_json::Error> {
     REDACTED_NULLS.with(|flag| flag.set(true));
     let _reset = RedactedNulls;
-    serde_json::from_value(value)
+    T::deserialize(Redacted(value))
+}
+
+/// A redacted value, whose `null` reads as an empty string where a string is required: like
+/// TypeScript's `null` there, it is the ID of no card.
+struct Redacted(Value);
+
+impl<'de> IntoDeserializer<'de, serde_json::Error> for Redacted {
+    type Deserializer = Self;
+
+    fn into_deserializer(self) -> Self {
+        self
+    }
+}
+
+impl<'de> Deserializer<'de> for Redacted {
+    type Error = serde_json::Error;
+
+    fn deserialize_any<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
+        match self.0 {
+            Value::Array(items) => {
+                let mut items = SeqDeserializer::new(items.into_iter().map(Redacted));
+                let read = visitor.visit_seq(&mut items)?;
+                items.end()?;
+                Ok(read)
+            }
+            Value::Object(fields) => {
+                let mut fields = MapDeserializer::new(fields.into_iter().map(|(key, value)| (key, Redacted(value))));
+                let read = visitor.visit_map(&mut fields)?;
+                fields.end()?;
+                Ok(read)
+            }
+            scalar @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_)) => scalar.deserialize_any(visitor),
+        }
+    }
+
+    fn deserialize_str<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
+        self.deserialize_string(visitor)
+    }
+
+    fn deserialize_string<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
+        if self.0.is_null() { visitor.visit_str("") } else { self.deserialize_any(visitor) }
+    }
+
+    fn deserialize_option<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
+        if self.0.is_null() { visitor.visit_none() } else { visitor.visit_some(self) }
+    }
+
+    fn deserialize_newtype_struct<V: Visitor<'de>>(self, _: &'static str, visitor: V) -> Result<V::Value, Self::Error> {
+        visitor.visit_newtype_struct(self)
+    }
+
+    fn deserialize_enum<V: Visitor<'de>>(
+        self,
+        name: &'static str,
+        variants: &'static [&'static str],
+        visitor: V,
+    ) -> Result<V::Value, Self::Error> {
+        self.0.deserialize_enum(name, variants, visitor)
+    }
+
+    serde::forward_to_deserialize_any! {
+        bool i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 char bytes byte_buf unit unit_struct
+        seq tuple tuple_struct map struct identifier ignored_any
+    }
 }
 
 /// Clears [`REDACTED_NULLS`] when the read ends, also on an error.

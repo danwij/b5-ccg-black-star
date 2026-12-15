@@ -1354,7 +1354,8 @@ impl Engine {
             .filter_map(|row| row.get("id").and_then(Value::as_str).map(str::to_owned))
             .collect();
         let after = world.opportunity_control(actor, &covered)?;
-        let impact = control_delta(&context.control, &after, fleet_id)?;
+        let mut impact = control_delta(&context.control, &after, fleet_id)?;
+        push_new_threats(&mut impact, &context.control, &after)?;
         let seat = faction(&world.state, actor)?;
         let cost = 0.max(seat.applied_influence - seat.temporary_influence - context.paid);
         let now = world.opportunity_power()?;
@@ -1783,6 +1784,19 @@ impl Engine {
     }
 }
 
+/// What `after` newly threatens, which `control_delta` does not list.
+fn push_new_threats(impact: &mut Value, before: &Control, after: &Control) -> EngineResult<()> {
+    let keys: BTreeSet<&str> = before.threats.iter().map(|t| t.key.as_str()).collect();
+    if let Some(threats) = impact.get_mut("threats").and_then(Value::as_array_mut) {
+        for threat in after.threats.iter().filter(|t| !keys.contains(t.key.as_str())) {
+            threats.push(json!({"attackerRef": threat.attacker, "targetRef": threat.target, "seatId": threat.seat_id,
+                "damageBefore": 0, "damageAfter": number(threat.damage)?, "neutralizationBefore": false,
+                "neutralizationAfter": threat.neutralized}));
+        }
+    }
+    Ok(())
+}
+
 // ts: Engine.planningControlDelta
 /// Threats are always empty here: a measured attack is reported as untranslated.
 pub(super) fn control_delta(before: &Control, after: &Control, target: &str) -> EngineResult<Value> {
@@ -1965,14 +1979,7 @@ impl ActivationWalk<'_> {
         let after = world.opportunity_control(self.actor, &covered)?;
         let target = selected.get("targetRef").and_then(Value::as_str).unwrap_or(self.source).to_owned();
         let mut impact = control_delta(&self.context.control, &after, &target)?;
-        let keys: BTreeSet<&str> = self.context.control.threats.iter().map(|t| t.key.as_str()).collect();
-        if let Some(threats) = impact.get_mut("threats").and_then(Value::as_array_mut) {
-            for threat in after.threats.iter().filter(|t| !keys.contains(t.key.as_str())) {
-                threats.push(json!({"attackerRef": threat.attacker, "targetRef": threat.target, "seatId": threat.seat_id,
-                    "damageBefore": 0, "damageAfter": number(threat.damage)?, "neutralizationBefore": false,
-                    "neutralizationAfter": threat.neutralized}));
-            }
-        }
+        push_new_threats(&mut impact, &self.context.control, &after)?;
         let seat = faction(&world.state, self.actor)?;
         let next = if self.kind == "purge-mark" { world.planning_recruitments(self.actor)? } else { Vec::new() };
         let mut plan = Map::new();

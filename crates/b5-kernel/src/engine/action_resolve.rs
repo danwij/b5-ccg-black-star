@@ -1429,12 +1429,12 @@ impl Engine {
             return Ok(());
         }
         let sources: Vec<_> = controlled(&self.state.instances, actor)
-            .filter(|card| card.chaos > 0)
+            .filter(|card| self.in_play(card) && card.chaos > 0)
             .collect();
         // R1 p. 34: any number of tokens from one card to one Drakh card (Drakh by race), or none.
         let mut destinations = Vec::new();
         for card in controlled(&self.state.instances, actor) {
-            if self.race(card)?.as_deref() == Some("Drakh") {
+            if self.in_play(card) && self.race(card)?.as_deref() == Some("Drakh") {
                 destinations.push(card);
             }
         }
@@ -1807,7 +1807,6 @@ impl Engine {
         if self.state.pending.is_some() || !self.state.response_queue.is_empty() {
             return Ok(());
         }
-        let turn = self.state.turn;
         self.use_theo_grants();
         if self.prompt_galen_mark()? {
             return Ok(());
@@ -1853,6 +1852,10 @@ impl Engine {
                         substantive,
                         PremonitionReplaysResumeStackType::AfterMercenary,
                     )?;
+                } else if let Some(pending) = self.state.pending.as_mut() {
+                    // The action ends once the Chaos move is answered: play goes on from there.
+                    pending.resume.insert("after".to_owned(), Value::from("action"))?;
+                    self.state.pass_marks = Vec::new();
                 }
                 return Ok(());
             }
@@ -1860,6 +1863,12 @@ impl Engine {
         } else if !self.state.pass_marks.iter().any(|seat| seat == actor) {
             self.state.pass_marks.push(actor.to_owned());
         }
+        self.next_opportunity(actor)
+    }
+
+    // ts: Engine.nextOpportunity, the end of afterAction
+    pub(super) fn next_opportunity(&mut self, actor: &str) -> EngineResult<()> {
+        let turn = self.state.turn;
         // A planning world stops before the next seat's opportunity.
         if self.context.planning_actor.is_some() {
             return Ok(());

@@ -3500,7 +3500,11 @@ export class Engine {
     if (kind === "discard") return this.finishDiscard(actor, optionIds, pending);
     if (kind === "buy") return this.finishBuy(actor, option);
     if (kind === "forfeit-pick") return this.finishForfeitPick(actor, option);
-    if (kind === "chaos") return this.finishChaos(actor, option);
+    if (kind === "chaos") {
+      this.finishChaos(actor, option);
+      if (pending.resume.after === "action") this.nextOpportunity(actor);
+      return;
+    }
     if(pending.resume.flow==="resolution-character-opposition"){this.finishResolutionCharacterOpposition(actor,pending,option);return;}
     if(pending.resume.flow==="entry-mark-purge"){this.finishEntryMarkPurge(actor,pending,option);return;}
     if(pending.resume.flow==="zathras-entry-transfer"){this.finishZathrasEntryTransfer(actor,pending,option);return;}
@@ -8223,9 +8227,20 @@ export class Engine {
     if(this.state.attackInterruptions?.length && !this.state.attackContext){this.resumeInterruptedAttack();return;}
     if (substantive) {
       this.queueChaos(actor);
-      if (this.state.pending) {if(this.state.phase==="action" && this.state.substep==="mercenary")this.defer(actor,substantive,"after-mercenary");return;}
+      const chaos = this.state.pending as PendingChoice | null;
+      if (chaos) {
+        if(this.state.phase==="action" && this.state.substep==="mercenary")this.defer(actor,substantive,"after-mercenary");
+        // The action ends once the Chaos move is answered: play goes on from there.
+        else { chaos.resume.after = "action"; this.state.passMarks = []; }
+        return;
+      }
       this.state.passMarks = [];
     } else if (!this.state.passMarks.includes(actor)) this.state.passMarks.push(actor);
+    this.nextOpportunity(actor);
+  }
+
+  /** The end of afterAction: the next seat's opportunity, or the end of the round. */
+  private nextOpportunity(actor: string): void {
     if(this.replacementPlanningActor)return;
     if(this.state.roundFinalAction?.actor===actor&&this.state.roundFinalAction.turn===this.state.turn){delete this.state.roundFinalAction;this.collectiveHeal();this.beginResolution();return;}
     if(this.state.roundForcedEnd?.actor===actor&&this.state.roundForcedEnd.turn===this.state.turn){delete this.state.roundForcedEnd;this.state.passMarks=[...this.turnOrder()];this.endAction();return;}
@@ -25679,9 +25694,9 @@ export class Engine {
   private queueChaos(actor: string): void {
     const seat = faction(this.state, actor);
     if (!seat.drakh) return;
-    const sources = controlled(this.state, actor).filter((card) => card.chaos > 0);
+    const sources = controlled(this.state, actor).filter((card) => this.inPlay(card) && card.chaos > 0);
     // R1 p. 34: any number of tokens from one card to one Drakh card (Drakh by race), or none.
-    const destinations = controlled(this.state, actor).filter((card) => this.race(card) === "Drakh");
+    const destinations = controlled(this.state, actor).filter((card) => this.inPlay(card) && this.race(card) === "Drakh");
     if (sources.length === 0 || destinations.length === 0) return;
     const options = sources.flatMap((source) => destinations.filter((dest) => dest.id !== source.id).flatMap((dest) => Array.from({ length: source.chaos }, (_, index) => index + 1).map((count) => ({ id: count === 1 ? `${source.id}:${dest.id}` : `${source.id}:${dest.id}:${count}`, label: `Move ${count} Chaos from ${this.def(source).name} to ${this.def(dest).name}` }))));
     if (options.length === 0) return;
@@ -25706,7 +25721,7 @@ export class Engine {
     const [fromId, toId, countText = "1"] = option.split(":"), count = Number(countText);
     const from = this.state.instances[fromId];
     const to = this.state.instances[toId];
-    if (!from || !to || from.id === to.id || from.controllerSeat !== actor || to.controllerSeat !== actor || this.race(to) !== "Drakh" || !Number.isInteger(count) || count < 1 || from.chaos < count) throw new Error("That Chaos movement is not legal.");
+    if (!from || !to || from.id === to.id || from.controllerSeat !== actor || to.controllerSeat !== actor || !this.inPlay(from) || !this.inPlay(to) || this.race(to) !== "Drakh" || !Number.isInteger(count) || count < 1 || from.chaos < count) throw new Error("That Chaos movement is not legal.");
     from.chaos -= count;
     to.chaos += count;
   }
