@@ -19,7 +19,7 @@ The core sequence teaches:
 9. Declare that conflict and send Susan to support it. After Narn Aide opposes, attack the Aide with Sinclair. Inspect both cards before passing. Sinclair takes 2 normal damage, reducing his Diplomacy from 4 to 2. His 4 damage neutralizes the Aide at its threshold of 2 and leaves 2 severe damage.
 10. Resolve the conflict with Susan's 1 support against 0 opposition, then review the standard victory check. **Topics** covers special victory conditions.
 
-Board areas are outlined when relevant. The guide avoids cards and controls where space permits. When only a compact strip fits, open it to read the lesson. Consecutive readings stay expanded until the next table action. Inspection temporarily hides the guide.
+Cards a step refers to are outlined one by one, and each outline follows its card as it moves. Other board areas, and empty card areas, get one outline. The guide avoids cards and controls where space permits. When only a compact strip fits, open it to read the lesson. Consecutive readings stay expanded until the next table action. Inspection temporarily hides the guide.
 
 ## Optional Topics
 

@@ -39,7 +39,7 @@ import { createLiveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { PracticeSetupScreen } from "./practice-setup-screen";
 import { TutorialPanel } from "./tutorial-panel";
-import { TutorialHighlight, unionTargets } from "./tutorial-highlight";
+import { TutorialHighlight, unionTargets, type TutorialTarget } from "./tutorial-highlight";
 import { ReplayScreen } from "./replay-screen";
 import { takeResumeAfterUpdate } from "./client-version";
 import type { ComputerPlayerSummary, PracticeDeckSummary } from "@b5/protocol";
@@ -456,7 +456,8 @@ function syncTutorialPanel(): void {
 
 function syncTutorialHighlight(): void {
   const lesson = !inspectFace ? currentTutorial() : undefined;
-  const area = lesson?.area, ref = lesson?.cardRef ?? (lesson && boardTargetChoice?.options.find(option => option.id.startsWith("attack:"))?.targetRefs?.[0]);
+  const area = lesson?.area, choice = lesson && !lesson.cardRef ? boardTargetChoice?.options.find(option => option.targetRefs?.length) : undefined;
+  const ref = lesson?.cardRef ?? choice?.targetRefs?.[0];
   liveTable?.prepareTutorialArea(area);
   if (!area && !ref) { tutorialHighlight.show([]); return; }
   const bounds = (liveTable ? previewCanvas : canvas).getBoundingClientRect();
@@ -465,14 +466,15 @@ function syncTutorialHighlight(): void {
   const cardRect = ref && (liveTable ? liveTable.getTutorialCardRect(ref) : table?.hits.find(hit => hit.id === `card:${ref}`));
   const headerTarget = area && !cardRect && multiplayerHud.tutorialTarget(area, Boolean(liveTable));
   if (headerTarget) { tutorialHighlight.show([headerTarget], true); return; }
-  const targets = cardRect ? [{ ...cardRect, label: boardTargetChoice ? "Attack target" : lesson?.waitingForAction ? "Use this card" : "Inspect this card" }]
+  const targets: TutorialTarget[] = cardRect ? [{ ...cardRect, label: choice ? choice.id.startsWith("attack:") ? "Attack target" : "Choose this conflict" : lesson?.waitingForAction ? "Use this card" : "Inspect this card" }]
     : area ? areaTargets(area, liveTable?.getTutorialAreaRects(area) ?? table?.getTutorialAreaRects(area, app.screen.width) ?? []) : [];
-  tutorialHighlight.show(targets.map(rect => ({...rect,x:bounds.left+rect.x*scaleX,y:bounds.top+rect.y*scaleY,w:rect.w*scaleX,h:rect.h*scaleY})));
+  tutorialHighlight.show(targets.map(rect => ({...rect,x:bounds.left+rect.x*scaleX,y:bounds.top+rect.y*scaleY,w:rect.w*scaleX,h:rect.h*scaleY,
+    corners:rect.corners?.map(point => ({x:bounds.left+point.x*scaleX,y:bounds.top+point.y*scaleY}))})), false, bounds.top);
 }
 
-/** Card areas get one outline and one label, not one per card. */
-function areaTargets(area: string, rects: import("./tutorial-highlight").TutorialTarget[]) {
-  return ["hand", "innerCircle", "support", "conflicts", "opponent"].includes(area) ? unionTargets(rects) : rects;
+/** Cards are outlined one by one; only the opponent's whole side is a single region. */
+function areaTargets(area: string, rects: TutorialTarget[]) {
+  return area === "opponent" ? unionTargets(rects) : rects;
 }
 
 // The top bar draws above the guide; never place the guide underneath it.
@@ -881,6 +883,8 @@ async function refresh(): Promise<void> {
       const view = liveMatchView(choiceObservation, catalog, statusMessage, graphics,
       session.lobby?.lab ? { note: session.lobby.labNote ?? "Mechanic lab", seats: session.lobby.seats.map(seat => ({ seatId: seat.seatId, label: seat.displayName })), activeSeatId: choiceObservation.recipient } : null,
       opponentSeat, performLiveAction, inspectMatchCard);
+      // Keep the card the tutorial points at visible; the prompt stays one click away.
+      if (view.turnPrompt && session.tutorial?.waitingForAction && session.tutorial.cardRef) view.turnPrompt = { ...view.turnPrompt, startCollapsed: true };
       view.matchHeaderVisible = true;
       view.showCommandMenu = commandMenuAllowed(account.role, commandMenu);
       if (boardTargetChoice && app.screen.width < 900) view.actions.unshift({ id: "cancel-target", label: "Cancel target selection", disabled: false });

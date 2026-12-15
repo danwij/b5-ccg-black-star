@@ -3039,28 +3039,43 @@ export class TablePreviewScreen {
     } else if (area === "controls") this.setDrawer(true);
   }
 
-  getTutorialCardRect(ref: string) {
-    const node = this.nodes.get(ref)?.root;
-    return node?.isEnabled() ? this.screenRectOf(node, 1) : null;
+  /** Bounds in CSS pixels of a GUI control that is on screen. */
+  private guiRect(control: Control | null | undefined) {
+    if (!control?.isVisible || !this.ui) return null;
+    const rect = control._currentMeasure, size = this.ui.getSize();
+    return { x: rect.left * this.canvas.clientWidth / size.width, y: rect.top * this.canvas.clientHeight / size.height,
+      w: rect.width * this.canvas.clientWidth / size.width, h: rect.height * this.canvas.clientHeight / size.height };
+  }
+
+  /** Where the card is drawn right now: in motion, enlarged by hover, or in the phone hand sheet. */
+  getTutorialCardRect(ref: string): (Omit<TutorialTarget, "label"> & { depth: number }) | null {
+    if (!this.camera) return null;
+    if (this.chromeLayout().compact && this.phoneHand().some(card => card.instanceId === ref)) {
+      const rect = this.guiRect(this.drawerExpanded && this.phoneSheet === "hand" ? this.handButtons.get(`inspect:${ref}`) : this.handButton);
+      return rect && { ...rect, depth: 0 };
+    }
+    const root = this.hoverId === ref && this.hoverCopy ? this.hoverCopy : this.nodes.get(ref)?.root;
+    if (!root?.isEnabled()) return null;
+    const world = root.computeWorldMatrix(true);
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => projectToCanvas(
+      Vector3.TransformCoordinates(new Vector3(x * CARD_WIDTH / 2, CARD_THICKNESS / 2, z * CARD_HEIGHT / 2), world),
+      this.camera!, this.canvas.clientWidth, this.canvas.clientHeight));
+    const xs = corners.map(p => p.x), ys = corners.map(p => p.y), x = Math.min(...xs), y = Math.min(...ys);
+    return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y,
+      corners: corners.map(p => ({ x: p.x, y: p.y })), depth: corners.reduce((sum, p) => sum + p.z, 0) };
   }
 
   getTutorialAreaRects(area: TutorialArea): TutorialTarget[] {
     if (!this.state || !this.camera || !this.engine) return [];
     const label = tutorialAreaLabels[area], chrome = this.chromeLayout();
     const mark = (rects: Array<{x:number;y:number;w:number;h:number} | null>) => rects.filter((r): r is NonNullable<typeof r> => r !== null).map(rect => ({ ...rect, label }));
-    const guiRect = (control: Control | null | undefined) => {
-      if (!control?.isVisible || !this.ui) return null;
-      const rect = control._currentMeasure, size = this.ui.getSize();
-      return { x: rect.left * this.canvas.clientWidth / size.width, y: rect.top * this.canvas.clientHeight / size.height,
-        w: rect.width * this.canvas.clientWidth / size.width, h: rect.height * this.canvas.clientHeight / size.height };
-    };
     if (area === "controls") return mark([chrome.panel, this.turnPromptRect]);
     if (area === "resources") return chrome.compact ? mark([{x:0,y:0,w:chrome.panel.w,h:this.resourceHud().height - this.resourceHud().footer}])
       : mark((this.influenceCrystals?.getDisplayNodes("player") ?? []).map(node => this.screenRectOf(node, 1)));
     if (area === "tensions" || area === "sharedInfluence") {
       if (chrome.compact) {
         if (area === "sharedInfluence") return mark([{x:0,y:this.resourceHud().height - this.resourceHud().footer,w:chrome.panel.w,h:this.resourceHud().footer}]);
-        return mark([guiRect(this.phoneStatusWidget?.tension.panel)]);
+        return mark([this.guiRect(this.phoneStatusWidget?.tension.panel)]);
       }
       const status = this.statusWidgetRect();
       if (!status) return [];
@@ -3070,7 +3085,7 @@ export class TablePreviewScreen {
       if (this.influenceStyle === "plaques") return mark([{...status, y:status.y+chartHeight, h:status.h-chartHeight}]);
       return mark([...this.influenceAnchors.values()].map(anchor => anchor.parent instanceof TransformNode ? this.screenRectOf(anchor.parent,1) : null));
     }
-    if (area === "hand" && chrome.compact) return mark([this.drawerExpanded && this.phoneSheet === "hand" ? chrome.panel : guiRect(this.handButton)]);
+    if (area === "hand" && chrome.compact && !(this.drawerExpanded && this.phoneSheet === "hand")) return mark([this.guiRect(this.handButton)]);
     const matches = this.state.cards.filter(card => {
       if (area === "opponent") return card.seat === "opponent" && card.zone !== "deck" && card.zone !== "discard";
       if (area === "conflicts") return card.zone === "table" && card.placementArea === "conflict";
@@ -3081,10 +3096,8 @@ export class TablePreviewScreen {
       return area === "innerCircle" ? region === "ambassador" || region === "inner-circle"
         : area === "support" ? region === "supporting" : region === area;
     });
-    const rects = matches.flatMap(card => {
-      const node = this.nodes.get(card.instanceId)?.root;
-      return node?.isEnabled() ? [this.screenRectOf(node,1)] : [];
-    }).filter((r): r is NonNullable<typeof r> => r !== null);
+    const rects = matches.map(card => this.getTutorialCardRect(card.instanceId)).filter(r => r !== null)
+      .sort((a, b) => b.depth - a.depth);
     if (rects.length) return mark(rects);
     // Empty spaces use the very same placement geometry as real cards.
     const card: DemoCard = { instanceId:"tutorial-area",definitionId:"",name:"",order:0,

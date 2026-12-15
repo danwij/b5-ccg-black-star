@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tutorialAreaLabels, unionTargets, visibleTutorialTargets } from "./tutorial-highlight";
+import { tutorialAreaLabels, tutorialLabelRect, unionTargets, visibleTutorialTargets } from "./tutorial-highlight";
 import { tutorialAreas2d } from "./tutorial-areas-2d";
 import { layoutMatchTable } from "./table-layout";
 import { createTutorialEngine, tutorialObservation } from "../../../tools/server-data/tutorial";
@@ -34,4 +34,14 @@ describe("tutorial area highlights", () => {
 it("draws one outline around an area spread over several cards", () => {
   expect(unionTargets([{x:10,y:40,w:50,h:80,label:"Your hand"},{x:40,y:20,w:50,h:80,label:"Your hand"},{x:90,y:40,w:50,h:80,label:"Your hand"}]))
     .toEqual([{x:10,y:20,w:130,h:100,label:"Your hand"}]);
+});
+
+it("keeps the label off the outlined cards", () => {
+  const card = {x:100,y:200,w:60,h:90,label:"Your hand"}, taller = {...card,x:150,y:180};
+  expect(tutorialLabelRect(card,[card],80,400,800)).toEqual({x:100,y:176,w:80,h:24});
+  expect(tutorialLabelRect(card,[card,taller],80,400,800).y).toBe(156);
+  // No room above (under the top bar): below. At the right edge: shifted into view.
+  expect(tutorialLabelRect(card,[card],80,400,800,190).y).toBe(290);
+  expect(tutorialLabelRect({...card,x:380},[],80,400,800).x).toBe(316);
+  expect(tutorialLabelRect({...card,y:4,h:792},[],80,400,800).y).toBe(4);
 });
