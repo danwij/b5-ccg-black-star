@@ -1,5 +1,6 @@
 # The server image: the Rust server (Dockerfile target rust-runtime), pushed to ghcr.io/danwij/b5-server.
-# :latest follows master and is what Coolify deploys; :<commit> keeps each build for going back.
+# :latest follows master; :<commit> keeps each build for going back. After the push the job asks Coolify to
+# redeploy (secrets COOLIFY_WEBHOOK, the app's deploy webhook URL, and COOLIFY_TOKEN, an API token with Deploy).
 # The package must grant this repository's Actions write access (package settings, Manage Actions access).
 name: Server image
 
@@ -52,3 +53,10 @@ jobs:
           # The Rust release build is the slow step; cached layers skip it when crates are unchanged.
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Coolify pulls the new :latest and replaces the running container; clients reconnect on their own.
+      - name: Redeploy on Coolify
+        env:
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          curl --fail --silent --show-error --request POST "$COOLIFY_WEBHOOK" --header "Authorization: Bearer $COOLIFY_TOKEN"
