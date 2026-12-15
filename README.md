@@ -110,4 +110,6 @@ B5_SERVER_DATA=dist/server-data cargo test --manifest-path crates/b5-server/Carg
 
 ## Legal
 
+The code and everything else made for this project is under the [MIT license](LICENSE). Card images, card text, rulebooks and other material made by others is not covered; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
 Babylon 5 and related names are trademarks of their respective owners. This is an unofficial fan project, not affiliated with or endorsed by them.
