@@ -85,7 +85,7 @@
     },
     {
       "name": "whole-turn computer planning > values a won conflict above a one-rating build (0.69.1)",
-      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent plan scoring (declaration against a build). No agent op runs TurnPlanningAgent; the Rust planner is compared with it by apps/server/src/rust-planner-parity.test.ts."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent plan scoring (declaration against a build). No agent op runs TurnPlanningAgent; the Rust planner is compared with it by tools/kernel-parity/rust-planner-parity.test.ts."
     },
     {
       "name": "whole-turn computer planning > keeps a legal declaration fallback at a zero search budget and rejects stale public packets",

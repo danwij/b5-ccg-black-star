@@ -1,11 +1,11 @@
 // Server memory under load (docs/server-memory.md). Runs on the host with Docker; plays computer-only
 // games through the real server in the image (POST /measure/game, enabled by B5_MEASURE_GAMES) and
 // records, per workload, in a fresh container each time:
-//   - the container's cgroup memory.peak, and the VmHWM of the server and engine-service processes;
+//   - the container's cgroup memory.peak, and the VmHWM of the b5-server process;
 //   - wall time for the workload;
 //   - a digest of every game's final state (identical decisions <=> identical digests);
-//   - Node CPU profiles (--cpu-prof), the server log, the configuration and the image id.
-// The Rust child is not CPU-profiled (no sampler in the image); results.json says so.
+//   - the server log, the configuration and the image id.
+// The server is not CPU-profiled (no sampler in the image); results.json says so.
 // Workloads run one at a time. Two runs decided alike when their games' digests match.
 //
 // usage: node tools/measure/server-memory.mjs --image b5-server --out .b5-experiments/server-memory-<date>
@@ -75,9 +75,9 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 for (const [config, env] of Object.entries(runConfigs)) {
   for (const [workload, files] of Object.entries(runWorkloads)) {
     const run = `${config}__${workload}`, dir = join(out, run), data = join(dir, "data");
-    mkdirSync(join(data, "prof"), { recursive: true });
+    mkdirSync(data, { recursive: true });
     const token = randomBytes(16).toString("hex"), name = `b5-measure-${process.pid}`;
-    const envArgs = Object.entries({ ...env, B5_MEASURE_GAMES: token, B5_MEASURE_UNTIMED: "1", NODE_OPTIONS: "--cpu-prof --cpu-prof-dir=/data/prof" })
+    const envArgs = Object.entries({ ...env, B5_MEASURE_GAMES: token, B5_MEASURE_UNTIMED: "1" })
       .flatMap(([key, value]) => ["-e", `${key}=${value}`]);
     docker("run", "-d", "--name", name, "-p", "127.0.0.1::8787", "-v", `${data}:/data`, ...envArgs, image);
     const record = { run, config, workload, env, games: [], error: undefined };
@@ -114,9 +114,7 @@ for (const [config, env] of Object.entries(runConfigs)) {
       writeFileSync(join(dir, "server.log"), execFileSync("docker", ["logs", name], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
       docker("rm", "-f", name);
     }
-    record.cpuProfiles = readdirSync(join(data, "prof"));
-    record.rustProfile = "not profiled: the image has no sampler for the engine-service child";
-    if (!record.cpuProfiles.length) record.profileMissing = "no Node CPU profile was written (the server did not exit cleanly)";
+    record.cpuProfile = "not profiled: the image has no sampler for the b5-server process";
     appendFileSync(results, JSON.stringify(record) + "\n");
     console.log(run, record.error ?? `${Math.round(record.wallMs)} ms, cgroup peak ${Math.round((record.peak?.cgroupPeakBytes ?? 0) / 1048576)} MB`);
   }
@@ -126,8 +124,7 @@ for (const [config, env] of Object.entries(runConfigs)) {
 const rows = readFileSync(results, "utf8").trim().split("\n").map(line => JSON.parse(line));
 const summary = rows.map(row => {
   return { run: row.run, wallMs: Math.round(row.wallMs ?? 0), cgroupPeakMB: row.peak?.cgroupPeakBytes ? +(row.peak.cgroupPeakBytes / 1048576).toFixed(1) : null,
-    engineHwmMB: +((row.peak?.processHwmKb ?? []).filter(p => p.comm.startsWith("engine-service")).reduce((sum, p) => sum + p.kb, 0) / 1024).toFixed(1),
-    nodeHwmMB: +((row.peak?.processHwmKb ?? []).filter(p => p.comm === "node" || p.comm === "MainThread").reduce((sum, p) => sum + p.kb, 0) / 1024).toFixed(1),
+    serverHwmMB: +((row.peak?.processHwmKb ?? []).filter(p => p.comm === "b5-server").reduce((sum, p) => sum + p.kb, 0) / 1024).toFixed(1),
     digests: row.games.map(game => (game.digest ?? "none").slice(0, 12)).join(" "), errors: [row.error, ...row.games.map(game => game.error)].filter(Boolean) };
 });
 writeFileSync(join(out, "summary.json"), JSON.stringify(summary, null, 2));

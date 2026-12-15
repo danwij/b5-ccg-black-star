@@ -3,7 +3,7 @@ import { ArcRotateCamera, NullEngine, Scene, Vector3 } from "@babylonjs/core";
 import { TablePreviewScreen } from "./table-preview-screen";
 import { frameCamera } from "./poses";
 import { visibleTutorialTargets } from "../tutorial-highlight";
-import { createTutorialEngine, tutorialObservation } from "../../../server/src/tutorial";
+import { createTutorialEngine, tutorialObservation } from "../../../../tools/server-data/tutorial";
 import { matchPresentation } from "./match-presentation";
 
 it("reveals the current area's phone sheet after crossing the responsive breakpoint", () => {

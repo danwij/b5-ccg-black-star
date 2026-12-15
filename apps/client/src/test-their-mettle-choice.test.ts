@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createPracticeEngine } from "../../server/src/practice-decks";
+import { createPracticeEngine } from "../../../tools/server-data/practice-decks";
 import { injectCard } from "../../../packages/rules-fixtures/src/power-basis-card-fixtures";
 import { must, play } from "../../../packages/rules-fixtures/src/helpers";
 import { legalCardActions } from "./card-actions";

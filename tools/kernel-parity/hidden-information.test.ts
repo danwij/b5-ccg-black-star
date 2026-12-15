@@ -1,8 +1,8 @@
 import { Engine } from "@b5/engine-kernel";
-import { hiddenAlias } from "../../../packages/engine-kernel/src/hidden-refs";
+import { hiddenAlias } from "../../packages/engine-kernel/src/hidden-refs";
 import { catalogMap } from "@b5/card-catalog";
 import { afterAll, expect, it } from "vitest";
-import { createPracticeEngine } from "./practice-decks";
+import { createPracticeEngine } from "../server-data/practice-decks";
 import { loadRustProcessAuthority } from "./rust-process-authority";
 
 // Hidden information: instance ids must not follow the deck list at a table with a private random key.

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { tutorialAreaLabels, unionTargets, visibleTutorialTargets } from "./tutorial-highlight";
 import { tutorialAreas2d } from "./tutorial-areas-2d";
 import { layoutMatchTable } from "./table-layout";
-import { createTutorialEngine, tutorialObservation } from "../../server/src/tutorial";
+import { createTutorialEngine, tutorialObservation } from "../../../tools/server-data/tutorial";
 
 describe("tutorial area highlights", () => {
   it("clips partially visible targets and drops offscreen or invalid geometry", () => {

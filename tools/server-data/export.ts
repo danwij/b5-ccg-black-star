@@ -10,9 +10,9 @@ import { ORDINARY_RACES } from "@b5/card-catalog";
 import { Engine, DEFAULT_PLAYER_ID, RETIRED_PLAYER_IDS, BUILTIN_COMPUTER_PLAYERS } from "@b5/engine-kernel";
 import { DEFAULT_SELECTION, PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
-import { bundledDecks, practiceDeckSummaries, practicePrinting } from "../../apps/server/src/practice-decks";
-import { deckCardOptions } from "../../apps/server/src/deck-library";
-import { TUTORIAL_TEXT } from "../../apps/server/src/tutorial";
+import { bundledDecks, practiceDeckSummaries, practicePrinting } from "./practice-decks";
+import { deckCardOptions } from "./deck-library";
+import { TUTORIAL_TEXT } from "./tutorial";
 
 // The deck a seat gets when it submits none.
 const defaultDeck = (race: string) => race === "Human" || race === "Narn" ? phase2DuelDeck(race) : starterDeck(race);
@@ -21,7 +21,7 @@ const out = process.argv[2];
 if (!out) throw new Error("usage: export.ts <out-dir>");
 mkdirSync(out, { recursive: true });
 const root = process.cwd();
-// As apps/server/src/index.ts builds them.
+// As the server first built them (the former Node server, apps/server/src/index.ts).
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
 const artworkAliases = new Map<string, string[]>();
 for (const definition of catalogMap().values()) for (const printing of definition.printingIds)

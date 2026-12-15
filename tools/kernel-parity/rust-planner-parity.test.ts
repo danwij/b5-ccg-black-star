@@ -3,7 +3,7 @@ import { catalogMap } from "@b5/card-catalog";
 import { TurnPlanningAgent, type Engine } from "@b5/engine-kernel";
 import { afterAll, expect, it, vi } from "vitest";
 import { loadRustProcessAuthority } from "./rust-process-authority";
-import { createPracticeEngine } from "./practice-decks";
+import { createPracticeEngine } from "../server-data/practice-decks";
 
 const service = process.env.B5_RUST_ENGINE_SERVICE;
 const authority = service ? loadRustProcessAuthority(service) : undefined;

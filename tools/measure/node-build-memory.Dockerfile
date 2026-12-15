@@ -10,7 +10,6 @@ COPY tools ./tools
 COPY tsconfig.json tsconfig.base.json vitest.config.ts ./
 RUN sh tools/measure/node-build-step.sh npm-ci npm ci
 RUN sh tools/measure/node-build-step.sh client-build npm run build -w @b5/client
-RUN sh tools/measure/node-build-step.sh server-build sh tools/docker/build-server.sh
 
 FROM scratch AS report
 COPY --from=measure /report /

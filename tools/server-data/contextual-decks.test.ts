@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contextualDeckNotes, resolveContextualDeck } from "@b5/protocol";
-import library from "../../../tools/default-decks/seed.json";
+import library from "../default-decks/seed.json";
 import { createPracticeEngine, practiceDeckSummaries, practicePrinting } from "./practice-decks";
-import { createMultiplayerMatch } from "../../../tools/import/src/computer-player-multiplayer";
+import { createMultiplayerMatch } from "../import/src/computer-player-multiplayer";
 
 const fixture = vi.hoisted(() => ({ enabled: false }));
 vi.mock("node:fs", async importOriginal => {

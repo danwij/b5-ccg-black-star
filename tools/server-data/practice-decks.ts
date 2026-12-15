@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import library from "../../../tools/default-decks/seed.json";
+import library from "../default-decks/seed.json";
 import { catalogMap } from "@b5/card-catalog";
 import { Engine } from "@b5/engine-kernel";
 import { resolveContextualDeck } from "@b5/protocol";

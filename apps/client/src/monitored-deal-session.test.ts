@@ -1,6 +1,6 @@
 import {afterEach,describe,it,expect,vi} from "vitest";
 import {MatchSession} from "./match-session";
-import {createPracticeEngine} from "../../server/src/practice-decks";
+import {createPracticeEngine} from "../../../tools/server-data/practice-decks";
 import {initialMonitoredTerms} from "./monitored-deal-model";
 import type {ClientMessage,LobbyView} from "@b5/protocol";
 function setup(){

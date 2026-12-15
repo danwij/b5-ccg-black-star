@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { layoutMatchTable } from "./table-layout";
 import { MatchSession } from "./match-session";
-import { createTutorialEngine, advanceTutorial, applyTutorialCommand, tutorialObservation, tutorialView } from "../../server/src/tutorial";
+import { createTutorialEngine, advanceTutorial, applyTutorialCommand, tutorialObservation, tutorialView } from "../../../tools/server-data/tutorial";
 import { matchPresentation } from "./table-preview/match-presentation";
 import type { ChatMessageView, ClientMessage, ServerMessage } from "@b5/protocol";
-import { createPracticeEngine } from "../../server/src/practice-decks";
+import { createPracticeEngine } from "../../../tools/server-data/practice-decks";
 
 describe("leaving and reconnecting", () => {
   it("forgets a completed match while still showing its result to the current player", async () => {

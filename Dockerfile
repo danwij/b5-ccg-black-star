@@ -33,7 +33,7 @@ COPY --from=engine /app/crates/b5-kernel/target/release/engine-service /app/bin/
 # The test skips without the path, so it is set here, and the run must report its three games.
 # NO_COLOR keeps the summary greppable; vitest's own exit code is kept, not lost in a pipe.
 RUN B5_RUST_ENGINE_SERVICE=/app/bin/engine-service NO_COLOR=1 \
-  npx vitest run apps/server/src/rust-process-parity.test.ts > /tmp/parity.log 2>&1; status=$?; \
+  npx vitest run tools/kernel-parity/rust-process-parity.test.ts > /tmp/parity.log 2>&1; status=$?; \
   cat /tmp/parity.log; [ "$status" -eq 0 ] && grep -q "Tests  3 passed (3)" /tmp/parity.log
 
 # The server (crates/b5-server), the default target. Its card data is the response bodies the TypeScript

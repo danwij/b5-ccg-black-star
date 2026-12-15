@@ -1,6 +1,6 @@
 # Rust kernel migration
 
-This crate is the Rust rules engine. The server runs it as a child process, `engine-service` (`src/bin/engine-service.rs`): matches stay resident there, and the Node server exchanges size-prefixed JSON with it (`apps/server/src/rust-process-authority.ts`). `match_host.rs` holds the open matches and the registered catalogs.
+This crate is the Rust rules engine. The server (`crates/b5-server`) links it as a library. The `engine-service` binary (`src/bin/engine-service.rs`) runs it as a separate process that exchanges size-prefixed JSON (`tools/kernel-parity/rust-process-authority.ts`); the parity tests drive it to compare games with the TypeScript engine. `match_host.rs` holds its open matches and the registered catalogs.
 
 The crate forbids unsafe Rust.
 Run `npm run lint:kernel:rust` to check the kernel, its binaries and Rust tests; it fails on any warning (`-D warnings`). `npm run build:kernel:rust` runs this check before building `engine-service`. The lint policy is in `Cargo.toml`:
@@ -76,21 +76,14 @@ The reference source is read, never changed. Packets name the `engine.ts` SHA-25
 - **Read-scope caches.** `withProjectionStatCache`, `scopedCardBehavior` and the other TypeScript read-scope caches only memoize within one read, so translations compute directly; caching returns only if measurement asks for it.
 - **Planning deadlines.** `checkPlanningDeadline()` bounds agent planning time in TypeScript sandboxes and is not part of authoritative rules, so translations omit it.
 - **Seat projection and computer seats.** `Engine::project(seat)` (`engine/projection.rs`, helpers in `engine/proj_*.rs`) is TypeScript's `project`: the seat observation as JSON, with untranslated option previews guarded. `src/agent.rs` holds the controllers that read only that observation (`LegalPassAgent`, `LegalRandomAgent`, `ScriptedController`, the monitored-deal replies) and `run_seat_agents`, the trusted scheduler. Both are probed (`project`, `projectEvents`) and run by the case harness (`view.<seat>`, the `agent` op). Shadow-run them with `--config tools/cases/vitest.config.ts` so the TypeScript reference is this checkout's own sources, not the main checkout behind `node_modules`.
-- **Verification.** Commands, seat views and computer-seat agents are verified by the engine case harness (`tests/cases.rs`, the case files in `packages/rules-fixtures/cases`) and, end to end, by `apps/server/src/rust-process-parity.test.ts` against the TypeScript engine. The command-by-command shadow harness ran through the Node add-on, which was removed with it; `engine/probe.rs` and `tools/kernel-parity/shadow-probes.ts` remain for the case harness and `shadow.test.ts`. Release builds are the reference for timing.
+- **Verification.** Commands, seat views and computer-seat agents are verified by the engine case harness (`tests/cases.rs`, the case files in `packages/rules-fixtures/cases`) and, end to end, by `tools/kernel-parity/rust-process-parity.test.ts` against the TypeScript engine. The command-by-command shadow harness ran through the Node add-on, which was removed with it; `engine/probe.rs` and `tools/kernel-parity/shadow-probes.ts` remain for the case harness and `shadow.test.ts`. Release builds are the reference for timing.
 
-## Choose the server backend
-
-Select the backend at server startup with `B5_KERNEL_BACKEND`. Both use the existing snapshot format.
-
-- `rust-process` is the default. Matches run in the `engine-service` child process; set `B5_RUST_ENGINE_SERVICE` to its absolute path. Match setup, guided tutorials, the mechanic lab, visual placement and planning-state capture stay in TypeScript, and a command the server applies synchronously runs in TypeScript (see the `shortcut:` comment in `rust-process-authority.ts`).
-- `typescript` executes all rules in TypeScript.
-
-From the repository root:
+## Parity check
 
 ```powershell
 npm run build:kernel:rust
 $env:B5_RUST_ENGINE_SERVICE = (Resolve-Path 'crates/b5-kernel/target/release/engine-service.exe').Path
-npm run dev:server
+npx vitest run tools/kernel-parity/rust-process-parity.test.ts
 ```
 
-The Docker image builds the binary and sets `B5_RUST_ENGINE_SERVICE`. `docker build --target engine-parity --progress=plain .` plays three games through `rust-process` and TypeScript on the Linux build and fails on any difference.
+`docker build --target engine-parity --progress=plain .` plays the same three games through `engine-service` and TypeScript on the Linux build and fails on any difference.

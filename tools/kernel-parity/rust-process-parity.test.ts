@@ -1,6 +1,6 @@
 import type { Engine } from "@b5/engine-kernel";
 import { afterAll, expect, it } from "vitest";
-import { createPracticeEngine } from "./practice-decks";
+import { createPracticeEngine } from "../server-data/practice-decks";
 import { loadRustProcessAuthority } from "./rust-process-authority";
 
 const service = process.env.B5_RUST_ENGINE_SERVICE;

@@ -1,5 +1,9 @@
 # Server memory (2026-12-12)
 
+Since 2026-12-15 the image runs the Rust server (`crates/b5-server`), one process with no Node and no
+engine-service child; the table below is the former Node server's configuration, kept as a record.
+The measurement script below now reports the `b5-server` process.
+
 The image runs one configuration, chosen by the owner after measuring five candidates side by side
 (`.b5-experiments/memory-toggles-20261212-r3/summary.md`):
 
@@ -43,9 +47,9 @@ The games run through the real server with `B5_MEASURE_GAMES=<token>`, a measure
 (`POST /measure/game`, `POST /measure/stop`) that does not exist when the variable is unset. Every
 seat is a computer on the default player; `B5_MEASURE_UNTIMED=1` lets the Rust search ignore its
 deadline, so two runs can be compared decision for decision by their game digests. Each run records
-the container's cgroup `memory.peak`, the VmHWM of the server and engine-service processes, wall time,
-a final-state digest per game, Node CPU profiles (`--cpu-prof`), the server log and the image id. The
-engine-service child is not CPU-profiled: the image has no sampler for it.
+the container's cgroup `memory.peak`, the VmHWM of the `b5-server` process, wall time, a final-state
+digest per game, the server log and the image id. The server is not CPU-profiled: the image has no
+sampler for it.
 
 Rust build cost per release setting (default, `CODEGEN_UNITS` 64 and 256, `STRIP=symbols`): peak
 memory, wall time and binary size of each `cargo build --bin`, then the engine's speed in self-play

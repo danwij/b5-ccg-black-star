@@ -1,5 +1,5 @@
 import {expect,it,vi} from "vitest";
-import {createTutorialEngine} from "../../../server/src/tutorial";
+import {createTutorialEngine} from "../../../../tools/server-data/tutorial";
 import {createLiveMatchView,liveMatchView} from "./live-match-view";
 
 const noop=()=>{};
