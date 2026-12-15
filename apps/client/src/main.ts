@@ -41,6 +41,7 @@ import { PracticeSetupScreen } from "./practice-setup-screen";
 import { TutorialPanel } from "./tutorial-panel";
 import { TutorialHighlight, unionTargets } from "./tutorial-highlight";
 import { ReplayScreen } from "./replay-screen";
+import { takeResumeAfterUpdate } from "./client-version";
 import type { ComputerPlayerSummary, PracticeDeckSummary } from "@b5/protocol";
 
 /** Home is showing the tutorial's part picker. */
@@ -1565,3 +1566,5 @@ viewportObserver.observe(canvas);
 
 await applyViewportSync(true);
 await setMode("home");
+// Reloaded onto a new client build mid-match (client-version.ts): return to the table.
+if (takeResumeAfterUpdate()) void startReconnect();

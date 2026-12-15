@@ -113,7 +113,7 @@ describe("choice connection recovery", () => {
     vi.stubGlobal("window", { location: { protocol: "https:", host: "test" } });
     const stored: Record<string, string> = saved ? { "b5.session.token": "seat-token", "b5.session.matchId": "test" } : {};
     vi.stubGlobal("sessionStorage", { getItem: (key: string) => stored[key] ?? null, setItem: vi.fn() });
-    vi.stubGlobal("document", { querySelectorAll: () => [] });
+    vi.stubGlobal("document", { querySelectorAll: () => [], querySelector: () => null });
     const fetch = vi.fn().mockRejectedValueOnce(new Error("down")).mockResolvedValue({ ok: true, json: async () => ({ token: "fresh-token" }) });
     vi.stubGlobal("fetch", fetch);
     try {

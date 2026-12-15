@@ -8,6 +8,7 @@ import type {
   TutorialView,
 } from "@b5/protocol";
 import type { MonitoredDealIntent, SeatObservation } from "@b5/rules-api";
+import { reloadIfClientChanged } from "./client-version";
 import { VoiceSession } from "./voice-session";
 import { ChoiceSelection } from "./choice-selection";
 import { MovePlayback, type MoveCue } from "./move-playback";
@@ -388,12 +389,15 @@ export class MatchSession {
       for (const delay of RECOVER_DELAYS_MS) {
         await new Promise((resolve) => setTimeout(resolve, delay));
         if (this.disposed) return;
+        let reconnected: boolean;
         try {
-          if (await this.reconnect()) return;
-          break;
+          reconnected = await this.reconnect();
         } catch {
-          // The server is still restarting; try again after the next delay.
+          continue; // The server is still restarting; try again after the next delay.
         }
+        if (!reconnected) break;
+        await reloadIfClientChanged();
+        return;
       }
     } finally {
       this.recovering = false;
