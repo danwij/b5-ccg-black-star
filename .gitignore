@@ -21,6 +21,7 @@ tools/import/out/*-source/
 .b5-tuning-test-*/
 tools/import/out/overnight-*/
 tools/import/out/launcher-check/
+tools/import/out/blocked-inventory.json
 
 # Local validation timing reports.
 .test-results/
