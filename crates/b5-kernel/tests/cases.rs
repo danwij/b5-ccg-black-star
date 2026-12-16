@@ -4266,3 +4266,43 @@ fn the_planner_supports_its_own_side() -> Fallible<()> {
     assert_eq!(planner_choice(AgentInput::new(view), None)?.1, json!(["seat-2"]));
     Ok(())
 }
+
+#[test]
+fn a_rival_supports_its_own_side_when_that_changes_the_result() -> Fallible<()> {
+    // Prey on the Weak: the most support gains 1, the least loses 1. Show the Colors: the single most gains 2.
+    // Seeds of Anarchy: all but the single most lose 2. Each is matched or beaten only within reach.
+    let choose = |definition: &str, sides: Value, strengths: [i64; 2]| -> Fallible<Value> {
+        let view = json!({
+            "recipient": "seat-2", "stateVersion": 1, "phase": "Action", "manifest": {"rulesetId": "published-original-v1", "victoryPower": 20},
+            "factions": [{"seatId": "seat-1", "influenceRating": 10, "power": 10}, {"seatId": "seat-2", "influenceRating": 10, "power": 10}],
+            "cards": [
+                {"viewRef": "war", "definitionId": definition, "primaryType": "conflict", "controllerSeat": "seat-1", "zone": "support"},
+                {"viewRef": "a", "definitionId": "owner:332", "primaryType": "character", "controllerSeat": "seat-2", "zone": "support"},
+                {"viewRef": "b", "definitionId": "owner:332", "primaryType": "character", "controllerSeat": "seat-2", "zone": "support"},
+            ],
+            "conflicts": [{"id": "c1", "initiatorSeat": "seat-1", "status": "initiated", "type": "intrigue", "cardViewRef": "war",
+                "briefing": {"standing": {"concealed": false, "sides": sides}}}],
+            "pending": {"decisionId": "d1", "chooserSeat": "seat-2", "decision": {
+                "decisionId": "d1", "chooserSeat": "seat-2", "kind": "action", "min": 1, "max": 1,
+                "options": [
+                    {"id": "pass", "label": "Pass"},
+                    {"id": "support:a:c1", "label": "A", "participationStrength": strengths[0]},
+                    {"id": "support:b:c1", "label": "B", "participationStrength": strengths[1]},
+                ],
+            }},
+        });
+        Ok(planner_choice(AgentInput::new(view), None)?.1)
+    };
+    for definition in ["owner:1131", "owner:1312", "owner:1358"] {
+        // Beating 5 takes the 6, not the 3.
+        assert_eq!(choose(definition, json!({"seat-1": 5}), [3, 6])?, json!(["support:b:c1"]), "{definition}: beat");
+        // Two 3s beat 5 together.
+        assert_ne!(choose(definition, json!({"seat-1": 5}), [3, 3])?, json!(["pass"]), "{definition}: together");
+        // A tie already changes every one of these results.
+        assert_ne!(choose(definition, json!({"seat-1": 5}), [2, 3])?, json!(["pass"]), "{definition}: tie");
+        assert_eq!(choose(definition, json!({"seat-1": 5}), [1, 3])?, json!(["pass"]), "{definition}: out of reach");
+        assert_eq!(choose(definition, json!({"seat-1": 5, "seat-2": 6}), [3, 6])?, json!(["pass"]), "{definition}: already ahead");
+        assert_eq!(choose(definition, json!({}), [3, 6])?, json!(["pass"]), "{definition}: no rival support yet");
+    }
+    Ok(())
+}

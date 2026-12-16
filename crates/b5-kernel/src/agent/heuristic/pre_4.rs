@@ -168,6 +168,51 @@ impl<'a> Ctx<'a> {
         })
     }
 
+    /// The support our side still needs in a rival's conflict with several sides, and what reaching it is
+    /// worth: own influence 32, rivals' 16, as the turn search values them. `None` when no reachable
+    /// total helps, or while no rival has support.
+    pub(crate) fn own_side_goal(&self, conflict: &Value) -> Option<(f64, f64)> {
+        let sides = conflict.at("briefing").at("standing").at("sides").obj()?;
+        let rule = self.bh(self.card(conflict.at("cardViewRef").s()));
+        let rule = rule.at("conflict");
+        let recipient = self.view.at("recipient").s();
+        let total = |seat: &str| sides.get(seat).and_then(Value::as_f64).unwrap_or(0.0);
+        let rivals: Vec<f64> = self
+            .view
+            .at("factions")
+            .arr()
+            .iter()
+            .filter(|seat| !seat.at("eliminated").truthy() && !seat.at("seatId").is(recipient))
+            .map(|seat| total(seat.at("seatId").s()))
+            .collect();
+        if !rivals.iter().any(|rival| *rival > 0.0) {
+            return None;
+        }
+        let extremes = rule.at("rewardSupportExtremes");
+        let (gain, loss) = (extremes.at("gain").or(0.0), extremes.at("loss").or(0.0));
+        let leading = rule.at("rewardUniqueLeadingSideInfluence").or(0.0);
+        let trailing = rule.at("rewardNonLeadingSidesLoseInfluence").or(0.0);
+        let value = |ours: f64| {
+            let all = || rivals.iter().copied().chain([ours]);
+            let high = all().fold(f64::NEG_INFINITY, f64::max);
+            let low = all().fold(f64::INFINITY, f64::min);
+            let single = high > 0.0 && all().filter(|side| *side == high).count() == 1;
+            let influence = |side: f64| {
+                (if side == high { gain } else { 0.0 }) - (if side == low { loss } else { 0.0 })
+                    + if single && side == high { leading } else { -trailing }
+            };
+            influence(ours) * 32.0 - rivals.iter().map(|rival| influence(*rival)).sum::<f64>() * 16.0
+        };
+        let ours = total(recipient);
+        let available = self.available_support(conflict);
+        rivals
+            .iter()
+            .flat_map(|rival| [*rival, *rival + 1.0])
+            .map(|goal| (goal - ours, value(goal) - value(ours)))
+            .filter(|(needed, gain)| *needed > 0.0 && *needed <= available && *gain > 0.0)
+            .max_by(|a, b| (a.1 - a.0 / 4.0).total_cmp(&(b.1 - b.0 / 4.0)))
+    }
+
     // ts: rank's `rotationOpportunity`
     pub(crate) fn rotation_opportunity(&self, r#ref: &str, committed_conflict_id: Option<&str>) -> f64 {
         let Some(card) = self.card(r#ref) else { return 1000.0 };

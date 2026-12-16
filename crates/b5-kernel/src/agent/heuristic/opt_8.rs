@@ -49,6 +49,17 @@ impl<'a> Ctx<'a> {
             else {
                 return Some(o.result(-20.0, "Unknown conflict outcome"));
             };
+            if action == "support"
+                && conflict.at("initiatorSeat") != recipient
+                && let Some((needed, gain)) = self.own_side_goal(conflict)
+            {
+                let strength = o.option.at("participationStrength").num();
+                if strength > 0.0 {
+                    let own_opportunity = if self.useful_support(card.at("viewRef").s()) { -30.0 } else { 0.0 };
+                    let score = gain * js::min(1.0, strength / needed) - js::max(0.0, strength - needed) / 10.0 + own_opportunity;
+                    return Some(o.result(score, "Support our own side in a rival's conflict toward a reachable better outcome"));
+                }
+            }
             let current = conflict.at("currentStrength");
             if !current.truthy() {
                 return Some(o.result(-20.0, "No public current-strength estimate; do not use resolved totals"));
