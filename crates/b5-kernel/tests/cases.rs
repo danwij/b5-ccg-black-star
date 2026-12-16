@@ -4233,3 +4233,36 @@ fn any_faction_takes_the_influence_from_aggressive_action() -> Fallible<()> {
     assert_eq!((path.as_str(), chosen), ("conflict-reward", json!(["gain"])));
     Ok(())
 }
+
+#[test]
+fn the_planner_declares_conflicts_with_several_sides_and_chaos() -> Fallible<()> {
+    // Real declaration choices. Every copy of the held conflict becomes the one under test.
+    let boards: Value = serde_json::from_str(include_str!("support/planner-conflict-boards.json"))?;
+    let board = |key: &str| boards.get(key).map(Value::to_string).ok_or_else(|| format!("no board {key}"));
+    let (sides, chaos) = (board("sides")?, board("chaos")?);
+    const SIDES: [&str; 3] = ["\"owner:1131\"", "\"owner:1312\"", "\"owner:1358\""];
+    for (text, wanted) in SIDES.iter().map(|id| (&sides, *id)).chain([(&chaos, "\"owner:1702\"")]) {
+        let text = if text == &sides { SIDES.iter().fold(text.clone(), |text, from| text.replace(from, wanted)) } else { text.clone() };
+        let played: Value = serde_json::from_str(&text)?;
+        let (path, chosen) = planner_choice(AgentInput::new(json!({})), Some(played.clone()))?;
+        let card = chosen.pointer("/0").and_then(Value::as_str).and_then(|id| id.strip_prefix("declare:")).unwrap_or_default();
+        let definition = played.pointer(&format!("/state/instances/{card}/definitionId")).map(Value::to_string);
+        assert_eq!((path.as_str(), definition.as_deref()), ("plan", Some(wanted)), "{wanted}: {chosen}");
+    }
+    Ok(())
+}
+
+#[test]
+fn the_planner_supports_its_own_side() -> Fallible<()> {
+    // The other seat is listed first.
+    let view = json!({
+        "recipient": "seat-2", "stateVersion": 1, "manifest": {"rulesetId": "published-original-v1"}, "factions": [{"seatId": "seat-2"}], "cards": [],
+        "conflicts": [{"id": "c1", "initiatorSeat": "seat-2"}],
+        "pending": {"decisionId": "d1", "chooserSeat": "seat-2", "decision": {
+            "decisionId": "d1", "chooserSeat": "seat-2", "kind": "list", "min": 1, "max": 1,
+            "options": [{"id": "seat-1", "conflictId": "c1", "label": "Support one"}, {"id": "seat-2", "conflictId": "c1", "label": "Support two"}],
+        }},
+    });
+    assert_eq!(planner_choice(AgentInput::new(view), None)?.1, json!(["seat-2"]));
+    Ok(())
+}

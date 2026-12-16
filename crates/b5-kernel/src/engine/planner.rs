@@ -11,7 +11,7 @@
 
 use super::{Engine, error::EngineError};
 use crate::agent::{
-    AgentError, AgentInput,
+    AgentError, AgentInput, read_own_sides,
     heuristic::{HeuristicAgent, Scored},
 };
 use crate::model::{
@@ -624,6 +624,7 @@ impl Search<'_> {
         if self.reads(world)?.rules.is_none() {
             self.reads(world)?.rules_view = world.engine.quiet_planning_view(&projected);
         }
+        read_own_sides(&mut projected);
         let fields = projected
             .as_object_mut()
             .ok_or_else(|| Stop::Failed("a projection is an object".to_owned()))?;
@@ -806,7 +807,8 @@ impl Search<'_> {
         let Some(pending) = branch.world.pending() else {
             return failed("Planning budget or choice boundary.");
         };
-        if pending.chooser_seat != self.recipient {
+        // Chaos is assumed unmoved but left out of the plan: the live choice is ranked when it comes.
+        if pending.chooser_seat != self.recipient || pending.kind == "chaos" {
             return Ok(());
         }
         let kind = pending.kind.clone();
@@ -959,7 +961,7 @@ impl Search<'_> {
             let id = text(option, "id");
             let mut readiness: f64 = 0.0;
             for conflict in self.open_conflicts(&world.engine) {
-                let strength = world.engine.public_conflict_strength(&conflict);
+                let strength = world.engine.own_conflict_strength(&conflict);
                 let Some(current) = self.engine(strength)? else {
                     continue;
                 };
@@ -1043,6 +1045,10 @@ impl Search<'_> {
                 }
                 return Err(Stop::Failed(format!("Opponent choice boundary: {}, {flow}.", p.kind)));
             }
+            if flow == "chaos" {
+                self.execute(branch, &one("decline"))?;
+                continue;
+            }
             if p.kind == "sponsor-pick" {
                 let Some(id) = self.sponsor_choice(&mut branch.world)? else {
                     return failed("Unknown sponsorship route.");
@@ -1112,7 +1118,7 @@ impl Search<'_> {
     fn reward_value(&mut self, engine: &Engine) -> Work<f64> {
         let mut value = 0.0;
         for conflict in self.open_conflicts(engine) {
-            let strength = engine.public_conflict_strength(&conflict);
+            let strength = engine.own_conflict_strength(&conflict);
             let Some(strength) = self.engine(strength)? else {
                 continue;
             };
@@ -1138,7 +1144,12 @@ impl Search<'_> {
             let treaty = truthy("racialTreaty") || truthy("racialFleetSkirmish");
             // 0.69.1: 80 (was 45), so a won conflict outweighs a typical one-rating build (~76).
             value += 80.0
-                + total("gainInfluence") * 32.0
+                + (total("gainInfluence")
+                    + number(&rule, "rewardUniqueLeadingSideInfluence")
+                    + rule.get("rewardSupportExtremes").map_or(0.0, |extremes| number(extremes, "gain")))
+                    * 32.0
+                // Rivals' losses count half of an own gain.
+                + number(&rule, "rewardNonLeadingSidesLoseInfluence") * 16.0
                 + total("powerBonus") * 40.0
                 + if treaty { 32.0 } else { 0.0 };
         }
@@ -1380,7 +1391,7 @@ impl Search<'_> {
             .collect();
         let mut secured = !created.is_empty();
         for conflict in &created {
-            let strength = engine.public_conflict_strength(conflict);
+            let strength = engine.own_conflict_strength(conflict);
             secured = secured
                 && self.engine(strength)?.is_some_and(|s| {
                     number(&s, "support") - number(&s, "opposition") >= number(&s, "requiredMargin")
@@ -1566,6 +1577,29 @@ impl Engine {
         self.apply_intervention_policies()?;
         self.reconcile_resolution_psi_departure()?;
         self.resolution_order()
+    }
+
+    /// A conflict the planner initiated, with several sides read as its own against the strongest rival.
+    /// Multilateral outcomes score by their own rules and stay unknown.
+    fn own_conflict_strength(&self, conflict: &ConflictState) -> Result<Option<Value>, EngineError> {
+        if !conflict.multi_side {
+            return self.public_conflict_strength(conflict);
+        }
+        let rule = super::content::get_behavior(Some(&conflict.behavior_id))?;
+        if self.conflict_estimate_blocked(conflict)
+            || rule.as_ref().and_then(|b| b.conflict.as_ref()).is_none_or(|rule| rule.multilateral_outcome.is_some())
+        {
+            return Ok(None);
+        }
+        let (mut support, mut opposition) = (0.0_f64, 0.0_f64);
+        for (seat, total) in self.live_multi_side_totals(conflict)? {
+            if seat == conflict.initiator_seat {
+                support = total;
+            } else {
+                opposition = opposition.max(total);
+            }
+        }
+        Ok(Some(json!({"support": support, "opposition": opposition, "requiredMargin": 1.0})))
     }
 
     /// `offerFleetResolutionSupport`, `promptResolutionCharacterOpposition`, `promptIncomeVeto`.

@@ -245,6 +245,9 @@ impl<'a> Ctx<'a> {
                 return Some(o.result(-self.agent.value(selected), "Conservative mandatory card selection"));
             }
         }
+        if kind.is("list") && o.option.at("conflictId").truthy() && recipient.is(o.id) {
+            return Some(o.result(50.0, "Support our own side"));
+        }
         // Target decisions can identify public conflicts directly (for agenda support).
         if let Some(target_conflict) = self.view.at("conflicts").arr().iter().find(|c| c.at("id").is(o.id)) {
             let score = if target_conflict.at("initiatorSeat") == recipient { 50.0 } else { -10.0 };

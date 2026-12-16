@@ -53,9 +53,34 @@ pub struct AgentInput {
 }
 
 impl AgentInput {
-    pub fn new(observation: Value) -> Self {
+    pub fn new(mut observation: Value) -> Self {
+        read_own_sides(&mut observation);
         let decision = observation.pointer("/pending/decision").cloned().unwrap_or(Value::Null);
         Self { observation, decision, remembered_events: json!([]) }
+    }
+}
+
+/// Gives the recipient's own conflicts with several sides a `currentStrength`, from the public briefing:
+/// its side against the strongest rival side, which it must beat.
+pub(crate) fn read_own_sides(view: &mut Value) {
+    let recipient = view.get("recipient").cloned();
+    for conflict in view.get_mut("conflicts").and_then(Value::as_array_mut).into_iter().flatten() {
+        if conflict.get("currentStrength").is_some() || conflict.get("initiatorSeat") != recipient.as_ref() {
+            continue;
+        }
+        let Some(sides) = conflict.pointer("/briefing/standing/sides").and_then(Value::as_object) else { continue };
+        let (mut support, mut opposition) = (0.0_f64, 0.0_f64);
+        for (seat, total) in sides {
+            let total = total.as_f64().unwrap_or(0.0);
+            if recipient.as_ref().and_then(Value::as_str) == Some(seat) {
+                support = total;
+            } else {
+                opposition = opposition.max(total);
+            }
+        }
+        if let Some(conflict) = conflict.as_object_mut() {
+            conflict.insert("currentStrength".into(), json!({"support": support, "opposition": opposition, "requiredMargin": 1.0}));
+        }
     }
 }
 
@@ -508,6 +533,14 @@ mod tests {
         let first = LegalPassAgent.decide(&view(2, 3, &["a", "b", "c"]))?;
         assert_eq!(first.pointer("/args/optionIds"), Some(&json!(["a", "b"])));
         Ok(())
+    }
+
+    #[test]
+    fn own_sides_are_read_against_the_strongest_rival() {
+        let conflict = |initiator: &str| json!({"initiatorSeat": initiator, "briefing": {"standing": {"sides": {"a": 4, "b": 6, "c": 1}}}});
+        let input = AgentInput::new(json!({"recipient": "a", "conflicts": [conflict("a"), conflict("b")]}));
+        assert_eq!(input.observation.pointer("/conflicts/0/currentStrength"), Some(&json!({"support": 4.0, "opposition": 6.0, "requiredMargin": 1.0})));
+        assert_eq!(input.observation.pointer("/conflicts/1/currentStrength"), None);
     }
 
     #[test]
