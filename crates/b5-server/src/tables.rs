@@ -271,6 +271,15 @@ impl Tables {
         &self.bundled
     }
 
+    /// Reports a bundled deck as unavailable, with the reason, in every deck choice.
+    pub fn set_unavailable(&mut self, id: &str, reason: &str) {
+        for summary in self.deck_summaries.iter_mut().filter(|summary| text(summary, "id") == id) {
+            if let Value::Object(fields) = summary {
+                fields.insert("unavailableReason".to_owned(), json!(reason));
+            }
+        }
+    }
+
     /// `practiceDeckSummaries(deckLibrary)`: the bundled summaries, then each published library deck's
     /// `summarizeDeck` with its `unavailableReason`; available decks gain `factionLabel` (`GET /practice/decks`).
     pub fn practice_decks(&self) -> Value {

@@ -15,27 +15,6 @@ ARG VITE_BUILD_CREATED=
 ARG VITE_BUILD_COMMIT=
 RUN npm run build -w @b5/client
 
-# The Rust engine-service, only for the engine-parity check below. The crate reads a few JSON files from
-# packages/ at build time.
-FROM rust:1.97-slim-bookworm AS engine
-
-WORKDIR /app
-COPY crates/b5-kernel ./crates/b5-kernel
-COPY packages ./packages
-RUN cargo build --locked --release --manifest-path crates/b5-kernel/Cargo.toml --bin engine-service
-
-# Integration check, not part of the served image: games through this engine-service (built here for
-# Linux) must match the TypeScript engine.
-# Run from the repository root; the build fails if the check fails:
-#   docker build --target engine-parity --progress=plain .
-FROM build AS engine-parity
-COPY --from=engine /app/crates/b5-kernel/target/release/engine-service /app/bin/engine-service
-# The test skips without the path, so it is set here, and the run must report its three games.
-# NO_COLOR keeps the summary greppable; vitest's own exit code is kept, not lost in a pipe.
-RUN B5_RUST_ENGINE_SERVICE=/app/bin/engine-service NO_COLOR=1 \
-  npx vitest run tools/kernel-parity/rust-process-parity.test.ts > /tmp/parity.log 2>&1; status=$?; \
-  cat /tmp/parity.log; [ "$status" -eq 0 ] && grep -q "Tests  3 passed (3)" /tmp/parity.log
-
 # The server (crates/b5-server), the default target. Its card data is the response bodies the TypeScript
 # catalog writes at build time.
 FROM build AS server-data

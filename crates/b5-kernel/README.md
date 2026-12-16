@@ -85,5 +85,3 @@ npm run build:kernel:rust
 $env:B5_RUST_ENGINE_SERVICE = (Resolve-Path 'crates/b5-kernel/target/release/engine-service.exe').Path
 npx vitest run tools/kernel-parity/rust-process-parity.test.ts
 ```
-
-`docker build --target engine-parity --progress=plain .` plays the same three games through `engine-service` and TypeScript on the Linux build and fails on any difference.

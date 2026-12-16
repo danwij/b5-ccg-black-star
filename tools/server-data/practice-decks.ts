@@ -1,41 +1,14 @@
 import { randomUUID } from "node:crypto";
-import library from "../default-decks/seed.json";
 import { catalogMap } from "@b5/card-catalog";
 import { Engine } from "@b5/engine-kernel";
 import { resolveContextualDeck } from "@b5/protocol";
-import type { DeckRecipe, PracticeDeckSummary } from "@b5/protocol";
-import type { CardDefinition, DeckList, MatchCommand } from "@b5/rules-api";
+import type { DeckList, MatchCommand } from "@b5/rules-api";
 import { DEFAULT_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
+import { bundledDecks, practicePrinting } from "./decks";
 
 const catalog = catalogMap();
-const publishedPrintings = new Map<string, CardDefinition>();
-for (const entry of catalog.values()) {
-  if (!entry.id.startsWith("published.")) continue;
-  for (const printing of entry.printingIds) if (!publishedPrintings.has(printing)) publishedPrintings.set(printing, entry);
-}
-export type PublishedDeck = DeckRecipe & { id: string; ambassador: number; opening: number[] };
-export interface DeckSource {
-  get(id: string, pinned?: boolean): PublishedDeck | undefined;
-  list(): PublishedDeck[];
-  unavailableReason?(deck: PublishedDeck): string | null;
-}
-export const bundledDecks: DeckSource = {
-  get: id => library.decks.find(deck => deck.id === id),
-  list: () => library.decks,
-};
 
-/** Resolve only exact printing aliases. Unsupported cards are never replaced. */
-export function practicePrinting(printingId: number): string {
-  const id = `owner:${printingId}`;
-  let card = catalog.get(id);
-  if (card?.coverageByRuleset["published-original-v1"] === "normalized")
-    card = publishedPrintings.get(id);
-  if (!card || card.coverageByRuleset["published-original-v1"] !== "enabled")
-    throw new Error(`Unsupported card: ${catalog.get(id)?.name ?? id}.`);
-  return card.id;
-}
-
-export function loadDeck(id: string, opponentRaces: string[], source = bundledDecks, pinned = false) {
+function loadDeck(id: string, opponentRaces: string[], source = bundledDecks, pinned = false) {
   const original = source.get(id, pinned);
   const saved = original ? resolveContextualDeck(original, opponentRaces) : undefined;
   if (!saved) throw new Error("This deck is no longer available. Refresh the deck choices and choose again.");
@@ -49,19 +22,7 @@ export function loadDeck(id: string, opponentRaces: string[], source = bundledDe
     secondary: saved.secondaryAmbassador ? practicePrinting(saved.secondaryAmbassador) : undefined };
 }
 
-export function savedOpening(engine: Engine, seat: string, selected: ReturnType<typeof loadDeck>) {
-  const cards = Object.values(engine.state.instances).filter(card => card.ownerSeat === seat && card.zone === "submitted");
-  const used = new Set<string>();
-  function pick(id: string) {
-    const card = cards.find(card => card.definitionId === id && !used.has(card.id));
-    if (!card) throw new Error(`An opening card is missing from ${selected.saved.title}.`);
-    used.add(card.id);
-    return card.id;
-  }
-  return { ambassadorId: pick(selected.ambassador), otherIds: selected.opening.map(pick),
-    ...(selected.secondary ? { secondaryAmbassadorId: pick(selected.secondary) } : {}) };
-}
-
+/** A practice table on the frozen TypeScript engine, for tests. The server sets up its own (`practice_engine` in gateway.rs). */
 export function createPracticeEngine(playerDeckId: string, computerDeckId: string, playerName = "Player", seed = 11,
   onCreate?: (engine: Engine, decks: ReturnType<typeof loadDeck>[]) => void, source = bundledDecks) {
   const race = (id: string) => source.get(id)?.race ?? "";
@@ -73,10 +34,6 @@ export function createPracticeEngine(playerDeckId: string, computerDeckId: strin
   const setups = decks.map((deck, index) => ({ seatId: `seat-${index + 1}`, factionId: `practice-${index + 1}`, race: deck.saved.race,
     designations: deck.saved.designations, displayName: index === 0 ? playerName : `Computer · ${deck.saved.title}` }));
   const engine = new Engine(randomUUID(), manifest, setups, seed, { catalog });
-  // Check the complete recipe before recording setup. Recording attaches before the real commands.
-  if (onCreate && decks.some(deck => !bundledDecks.get(deck.saved.id))) {
-    createPracticeEngine(playerDeckId, computerDeckId, playerName, seed, undefined, source);
-  }
   onCreate?.(engine, decks);
   let serial = 0;
   const apply = (seat: string, kind: string, args: MatchCommand["args"] = {}) => {
@@ -104,28 +61,4 @@ export function createPracticeEngine(playerDeckId: string, computerDeckId: strin
       ...(deck.secondary ? { secondaryAmbassadorId: select(deck.secondary) } : {}) });
   }
   return { engine, decks, setups };
-}
-
-let summaries: PracticeDeckSummary[] | undefined;
-export function practiceDeckSummaries(source = bundledDecks): PracticeDeckSummary[] {
-  if (source !== bundledDecks) return [...practiceDeckSummaries(),
-    ...source.list().filter(deck => !bundledDecks.get(deck.id)).map(deck => ({
-      ...summarizeDeck(deck), unavailableReason: source.unavailableReason?.(deck) ?? null,
-    }))];
-  return summaries ??= bundledDecks.list().map(deck => summarizeDeck(deck, true));
-}
-
-export function summarizeDeck(deck: PublishedDeck, checkPairing = false): PracticeDeckSummary {
-    let unavailableReason: string | null = null;
-    try { if (checkPairing) createPracticeEngine(deck.id, deck.race === "Human" ? "narn-war" : "human-diplomacy"); }
-    catch (error) { unavailableReason = error instanceof Error ? error.message : "Deck unavailable."; }
-    return { id: deck.id, title: deck.title, race: deck.race, description: deck.description,
-      ambassadorPrintingId: deck.ambassador,
-      secondaryAmbassadorPrintingId: deck.secondaryAmbassador,
-      openingPrintingIds: [...deck.opening],
-      contextualCards: deck.contextualCards,
-      cards: deck.cards.map(card => ({ printingId: card.printingId, count: card.count })),
-      cardCount: deck.cards.reduce((sum, card) => sum + card.count, 0),
-      opening: [deck.ambassador, ...(deck.secondaryAmbassador ? [deck.secondaryAmbassador] : []), ...deck.opening]
-        .map(id => catalog.get(`owner:${id}`)?.name ?? `Card ${id}`), unavailableReason };
 }

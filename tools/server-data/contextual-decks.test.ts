@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contextualDeckNotes, resolveContextualDeck } from "@b5/protocol";
 import library from "../default-decks/seed.json";
-import { createPracticeEngine, practiceDeckSummaries, practicePrinting } from "./practice-decks";
+import { practicePrinting } from "./decks";
+import { createPracticeEngine } from "./practice-decks";
 import { createMultiplayerMatch } from "../import/src/computer-player-multiplayer";
 
 const fixture = vi.hoisted(() => ({ enabled: false }));
@@ -20,7 +21,7 @@ vi.mock("node:fs", async importOriginal => {
 
 const refa = library.decks.find(deck => deck.id === "centauri-home-intrigue")!;
 it("retains Refa's Security Fleet without a second Centauri because Courtly Intrigue grants permission", () => {
-  expect(practiceDeckSummaries().find(deck => deck.id === refa.id)!.contextualCards).toBeUndefined();
+  expect(refa).not.toHaveProperty("contextualCards");
   const { engine } = createPracticeEngine(refa.id, "human-diplomacy");
   expect(Object.values(engine.state.instances).some(card => card.ownerSeat === "seat-1" && card.definitionId === practicePrinting(1303))).toBe(true);
 });

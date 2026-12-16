@@ -24,7 +24,7 @@ Counted on 2026-12-15 by following imports, leaving out type-only ones.
 
 | Area | Files that reach the engine | What happens to them |
 |---|---|---|
-| Live server build | 4 in `tools/server-data` | Step 2 |
+| Live server build | 4 in `tools/server-data` | Step 2, done |
 | Client tests | 184 of 295 | Step 3 |
 | Rule tests in `packages/rules-fixtures` | 559 of 562 | Already shared as case files, apart from the gaps in step 4 |
 | Self-play setups and old computer player tools in `tools/import/src` | 12 tools and 12 tests | Step 5 |
@@ -86,8 +86,8 @@ in a forecast conflict's ID.
 The 27 matching games were not replayed with the fixes. Four earlier self-play games were: the frozen Drakh game now
 finishes, and the three that stopped at a hidden reference get past that move.
 
-One Rust unit test fails, before and after the fixes: `every_listed_method_is_dispatched`, because the test probe lists
-`highestBid` without running it.
+One Rust unit test failed, before and after the fixes: `every_listed_method_is_dispatched`, because the test probe listed
+`highestBid` without running it. Fixed 2026-12-16.
 
 Evidence: `.b5-experiments/final-engine-comparison`, `hint-fixes` (`fix.patch`) and `fix-replays`.
 
@@ -104,6 +104,12 @@ The export uses the engine for three things:
 Also remove the `engine` and `engine-parity` stages from the `Dockerfile`.
 
 **Done when:** every other exported file is byte-identical to before, and a deck that can't be set up is still reported.
+
+**Done 2026-12-16.** The six files the server reads are byte-identical, also when exported in the Linux image. The server sets
+up every bundled deck at startup and reports one that fails as unavailable (`check_bundled_decks`); a test cuts a deck to
+one card to prove it. `fresh-check.json` is now `crates/b5-server/test-data/fresh-match.json`. The old Node server's deck
+library (`deck-library.ts`) had no users left and is deleted. Seven client test files and three comparison tests still
+use the engine through `practice-decks.ts` and `tutorial.ts` (steps 3 and 6).
 
 ### 3. Client tests
 

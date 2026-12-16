@@ -382,12 +382,15 @@ fn start() -> Result<Server, Box<dyn std::error::Error>> {
     }
     let data_folder = env_path("B5_SERVER_DATA", root.join("dist").join("server-data"));
     let data = CardData::load(&data_folder)?;
-    let tables = tables::Tables::load(
+    let mut tables = tables::Tables::load(
         &data_folder,
         env_path("DECK_DB_PATH", root.join(".b5-decks").join("decks.sqlite")),
         &env_path("B5_COMPUTER_PLAYERS", root.join("data").join("computer-players")),
         &env_path("REPLAY_DB_PATH", root.join("replays.sqlite")),
     )?;
+    for (deck, reason) in gateway::check_bundled_decks(&mut tables) {
+        eprintln!("Deck {deck} is unavailable: {reason}");
+    }
     let match_path = env_path("MATCH_DB_PATH", root.join("matches.sqlite"));
     let matches = store::MatchStore::open(&match_path).map_err(|error| format!("{match_path:?}: {error}"))?;
     let accounts = Arc::new(accounts);

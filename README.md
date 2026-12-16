@@ -62,8 +62,6 @@ docker build -t b5-server .
 docker run -p 8787:8787 -v b5-data:/data b5-server
 ```
 
-`docker build --target engine-parity .` compares games on the Linux Rust engine with the frozen TypeScript engine. Rules changes made since the freeze show up as differences.
-
 Each push to `master` builds the image with GitHub Actions ([`.github/workflows/server-image.yml`](.github/workflows/server-image.yml)), pushes `ghcr.io/danwij/b5-server:<commit>` and `:latest`, and asks Coolify to redeploy (repository secrets `COOLIFY_WEBHOOK` and `COOLIFY_TOKEN`). Players in a match reconnect on their own after a redeploy. [`tools/deploy/push-server-image.sh`](tools/deploy/push-server-image.sh) does the same by hand from a clean checkout of one commit (default `origin/master`).
 
 ## What it contains

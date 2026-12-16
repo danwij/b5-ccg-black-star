@@ -7,12 +7,11 @@ import { loadOwnerCatalog } from "@b5/card-catalog/owner";
 import { catalogMap, phase2DuelDeck, starterDeck } from "@b5/card-catalog";
 import { summarizeMechanic, resolveLabCard, placeableReason } from "@b5/card-catalog/mechanic";
 import { ORDINARY_RACES } from "@b5/card-catalog";
-import { Engine, DEFAULT_PLAYER_ID, RETIRED_PLAYER_IDS, BUILTIN_COMPUTER_PLAYERS } from "@b5/engine-kernel";
 import { DEFAULT_SELECTION, PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
-import { bundledDecks, practiceDeckSummaries, practicePrinting } from "./practice-decks";
-import { deckCardOptions } from "./deck-library";
-import { TUTORIAL_TEXT } from "./tutorial";
+import { BUILTIN_COMPUTER_PLAYERS, DEFAULT_PLAYER_ID, RETIRED_PLAYER_IDS } from "./computer-players";
+import { bundledDecks, deckCardOptions, practicePrinting, summarizeDeck } from "./decks";
+import { TUTORIAL_TEXT } from "./tutorial-text";
 
 // The deck a seat gets when it submits none.
 const defaultDeck = (race: string) => race === "Human" || race === "Narn" ? phase2DuelDeck(race) : starterDeck(race);
@@ -66,8 +65,8 @@ writeFileSync(join(out, "tables.json"), JSON.stringify({
   manifest, bundledDecks: bundledDecks.list(), printings, cards,
   defaultDecks: Object.fromEntries(ORDINARY_RACES.map(race => [race, defaultDeck(race)])),
   defaultPlayerId: DEFAULT_PLAYER_ID, retiredPlayerIds: RETIRED_PLAYER_IDS, builtinPlayers: BUILTIN_COMPUTER_PLAYERS,
-  deckSummaries: practiceDeckSummaries(),
-  // The deck library (`deck-library.ts`): the printings a recipe may name, the editor's card options,
+  deckSummaries: bundledDecks.list().map(summarizeDeck),
+  // The deck library (`decks.ts`): the printings a recipe may name, the editor's card options,
   // and `validateDeckRecipe`'s manifest for each ordered list of extra Phase 3 modules (order changes it).
   knownPrintings: [...deckPrintings], deckOptions: deckCardOptions(deckPrintings),
   defaultSelection: DEFAULT_SELECTION, phase3Selection: PHASE3_SELECTION, validationManifests,
@@ -77,9 +76,4 @@ writeFileSync(join(out, "tables.json"), JSON.stringify({
     .filter(preset => preset.releaseStatus !== "reviewed")
     .map(preset => ({ id: preset.id, title: preset.title, reason: preset.blockedReason ?? preset.releaseStatus })),
 }));
-// For the Rust test that its fresh match state equals TypeScript's for a table's seed.
-const setups = [{ seatId: "seat-1", race: "Human", factionId: "human-seat-1", designations: [], displayName: "A" },
-  { seatId: "seat-2", race: "Narn", factionId: "narn-seat-2", designations: ["home-faction"], displayName: "B" }];
-writeFileSync(join(out, "fresh-check.json"), JSON.stringify({ setups, seed: 3735928559,
-  state: new Engine("00000000-0000-4000-8000-000000000000", manifest, setups, 3735928559, { catalog }).state }));
 console.log(`server data: ${ownerCards.length} owner cards, ${Object.keys(mechanics).length} mechanic summaries -> ${out}`);

@@ -2423,18 +2423,65 @@ fn js_string(value: &Value) -> String {
     }
 }
 
+/// Sets each bundled deck up for a practice game against another faction. A deck that cannot be set up
+/// is reported as unavailable instead of failing when a player picks it. Returns those decks and why.
+pub fn check_bundled_decks(tables: &mut Tables) -> Vec<(String, String)> {
+    let mut failed = Vec::new();
+    for deck in tables.bundled_decks() {
+        let id = text(deck, "id").unwrap_or_default();
+        let opponent = if text(deck, "race") == Some("Human") { "narn-war" } else { "human-diplomacy" };
+        if let Err(Thrown::Player(reason) | Thrown::Internal(reason)) = practice_engine(tables, id, opponent, "Player", 11.0, false, None, None) {
+            failed.push((id.to_owned(), reason));
+        }
+    }
+    for (id, reason) in &failed {
+        tables.set_unavailable(id, reason);
+    }
+    failed
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// A table's fresh state matches TypeScript's `new Engine(...)` for the same seed. Needs the
-    /// exported server data (`B5_SERVER_DATA`); without it there is nothing to compare.
+    /// Every bundled deck sets up; one that cannot is marked unavailable with the reason.
     #[test]
-    fn fresh_state_matches_typescript() -> Result<(), String> {
+    fn bundled_decks_are_checked_at_startup() -> Result<(), String> {
         let Some(folder) = std::env::var_os("B5_SERVER_DATA") else { return Ok(()) };
         let folder = std::path::PathBuf::from(folder);
-        let check: Value = serde_json::from_str(&std::fs::read_to_string(folder.join("fresh-check.json")).map_err(|error| error.to_string())?)
-            .map_err(|error| error.to_string())?;
+        let load = |folder: &std::path::Path| Tables::load(folder, std::path::PathBuf::from(":memory:"), &folder.join("none"), std::path::Path::new(":memory:"));
+        let mut tables = load(&folder)?;
+        assert!(!tables.bundled_decks().is_empty());
+        assert_eq!(check_bundled_decks(&mut tables), Vec::new());
+
+        // The same data with one deck cut to its first card.
+        let broken = std::env::temp_dir().join(format!("b5-broken-deck-{}", uuid()));
+        let fail = |error: std::io::Error| error.to_string();
+        std::fs::create_dir_all(&broken).map_err(fail)?;
+        for file in ["engine-catalog.json", "mechanics.json"] {
+            std::fs::copy(folder.join(file), broken.join(file)).map_err(fail)?;
+        }
+        let mut data: Value = serde_json::from_str(&std::fs::read_to_string(folder.join("tables.json")).map_err(fail)?).map_err(|error| error.to_string())?;
+        data.pointer_mut("/bundledDecks/0/cards").and_then(Value::as_array_mut).ok_or("no deck cards")?.truncate(1);
+        let id = data.pointer("/bundledDecks/0/id").and_then(Value::as_str).ok_or("no deck id")?.to_owned();
+        std::fs::write(broken.join("tables.json"), data.to_string()).map_err(fail)?;
+        let tables = load(&broken);
+        std::fs::remove_dir_all(&broken).map_err(fail)?;
+        let mut tables = tables?;
+        // The cut deck may also be the opponent of others; those fail with it.
+        let failed = check_bundled_decks(&mut tables);
+        assert!(failed.iter().any(|(deck, reason)| *deck == id && !reason.is_empty()));
+        assert!(tables.deck_choices().iter().all(|(deck, _, _)| *deck != id));
+        Ok(())
+    }
+
+    /// A table's fresh state for a fixed seed stays as saved (the TypeScript engine's, 2026-12-16). Needs the
+    /// exported server data (`B5_SERVER_DATA`) for the rules manifest.
+    #[test]
+    fn fresh_state_matches_the_saved_one() -> Result<(), String> {
+        let Some(folder) = std::env::var_os("B5_SERVER_DATA") else { return Ok(()) };
+        let folder = std::path::PathBuf::from(folder);
+        let check: Value = serde_json::from_str(include_str!("../test-data/fresh-match.json")).map_err(|error| error.to_string())?;
         let tables = Tables::load(&folder, std::path::PathBuf::from(":memory:"), &folder.join("none"), std::path::Path::new(":memory:"))?;
         let setups = check.get("setups").and_then(Value::as_array).cloned().unwrap_or_default();
         let seed = check.get("seed").and_then(Value::as_f64).unwrap_or_default();
