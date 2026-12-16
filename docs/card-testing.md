@@ -1,5 +1,8 @@
 # Testing card rules and interactions
 
+**Since the TypeScript engine was frozen (2026-12-16):** implement in `crates/b5-kernel` only. For a new or changed card, "matrix" and "fixture" below mean hand-written case files that Rust runs, modelled on the existing ones in `packages/rules-fixtures/cases` (`matrix/` for the five layers). The requirements on what they must prove are unchanged; the TypeScript matrix and probes are not extended. See "Rules engine" in `AGENTS.md`.
+The TypeScript commands below (`test:matrix`, `test:batch`, `test:validate`, the mutation runs) describe how the existing evidence was made. They are not a gate for new work.
+
 ## Goal
 
 Prove that **every enabled owner-pool card** obeys **general rules** (R1 attack/damage/participation/economy) and that **shared mechanisms** compose correctly. When a card interacts with another **card type**, expand coverage against a **stratified sample** of enabled printings of that type (not the full cartesian product).

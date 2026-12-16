@@ -5,6 +5,14 @@
 - Run timing comparisons sequentially to avoid contention between evaluation batches. Preserve original results and use a fresh results directory for reruns.
 - Report missing or partial profiles explicitly; a timed-out worker may retain only its last timing/resource checkpoint, not a finalized CPU profile.
 
+# Rules engine
+
+- `crates/b5-kernel` (Rust) is the only reference for rules and computer players. The TypeScript engine in `packages/engine-kernel` is frozen; `caaed307` is the last commit where both were kept in step. Do not change it or copy Rust changes into it. The plan for removing it is `docs/typescript-engine-retirement-plan.md`.
+- The shared TypeScript packages (`rules-api`, `card-catalog`, `card-behaviors`, `rules-original`, `rules-variants`, `formats`, `protocol`) are not frozen.
+- A new rule test is a case file in `packages/rules-fixtures/cases` (`VOCABULARY.md`) that Rust runs. Start from a saved board in `bases/`. Take the expected result from the rules, never from what an engine returns.
+- Run one case file with `B5_CASES_ONLY=<file name> cargo test --locked --manifest-path crates/b5-kernel/Cargo.toml --test cases`. On a fresh checkout, run `npm run cases:bases` first. The gate for a rules change is all Rust cases and tests plus `npm run lint:kernel:rust`.
+- The TypeScript engine tests, its card matrix, `npm run cases`, `cases:verify` and `tools/kernel-parity` are no longer gates: they fail on a correct Rust-only change. Client tests still are.
+
 # Experiment storage
 
 - Create editable validation workspaces with `npm run experiment:workspace -- .b5-experiments/<fresh-run>/validation`. Do not recursively copy the repository, `node_modules`, or previous experiment folders. Historical `tools/import/out`, replay databases, caches, and old results are excluded. Add `--assets` only when the validation actually reads artwork or rulebook files.

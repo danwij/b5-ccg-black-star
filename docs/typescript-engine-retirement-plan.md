@@ -1,0 +1,185 @@
+# Retiring the TypeScript engine
+
+Status: approved 2026-12-15. Step 1 is done: the TypeScript engine is frozen since 2026-12-16, and `caaed307` is the last commit where both engines were kept in step. Replaces the 2026-11-30 decision to keep both engines.
+
+**Goal:** `crates/b5-kernel` becomes the only rules engine. `packages/engine-kernel` is deleted, and the live
+server, the client and the rule tests keep working at every step.
+
+**Why:** every rules change is made twice today. Computer player work now happens in Rust, so the
+TypeScript player would fall behind or need the same work again. The engines agreeing also doesn't show that a rule is
+right: the Drakh Chaos freeze was in both.
+
+## What stays
+
+TypeScript itself stays. Only the engine goes.
+
+- The client, and `packages/card-catalog`, `card-behaviors`, `rules-api`, `rules-original`, `rules-variants`,
+  `formats` and `protocol`. None of them import the engine.
+- The shared case files in `packages/rules-fixtures/cases`, which become Rust's own rule tests.
+- The card data export (`tools/server-data/export.ts`), without its engine parts.
+
+## What uses the engine today
+
+Counted on 2026-12-15 by following imports, leaving out type-only ones.
+
+| Area | Files that reach the engine | What happens to them |
+|---|---|---|
+| Live server build | 4 in `tools/server-data` | Step 2 |
+| Client tests | 184 of 295 | Step 3 |
+| Rule tests in `packages/rules-fixtures` | 559 of 562 | Already shared as case files, apart from the gaps in step 4 |
+| Self-play setups and old computer player tools in `tools/import/src` | 12 tools and 12 tests | Step 5 |
+| Case recorder and engine comparison (`tools/cases`, `tools/kernel-parity`) | 8 tools and 8 tests | Step 6 |
+
+No client code outside the tests uses the engine.
+
+## Steps
+
+Each step ends with a working product and can be the last one for a while. Steps 2 to 5 don't depend on each other.
+
+### 1. Last comparison, then freeze
+
+1. Finish the work that is already in both engines (the Drakh Chaos fix).
+2. Run one full comparison: all shared cases on both engines, `tools/kernel-parity`, and full games.
+3. Record the commit and results here. That commit is where to find the TypeScript engine later.
+4. From then on, rules and computer player changes go into Rust only.
+
+After the freeze:
+
+- A new rule test is a shared case file run by Rust. It starts from one of the 5,327 saved boards and changes it
+  with `defineCard`, `inject` and `set`, so no board builder is needed in Rust.
+- The expected result comes from the rules, not from running an engine.
+- The TypeScript engine tests stop being a gate. They would fail on the first Rust-only change.
+
+**Done when:** the comparison has no unexplained difference, and `AGENTS.md`, `.claude/rules`,
+`docs/card-testing.md` and the engine skills say that Rust is the reference.
+
+#### Results, 2026-12-15
+
+Run on commit `0ce07feb` plus the Drakh Chaos fix. The game replays and the second run of the Rust cases also had the
+three fixes below. All of it is in `caaed307`, the freeze commit.
+
+| Check | Result |
+|---|---|
+| Shared cases, TypeScript | 40,254 pass |
+| Shared cases, Rust | 40,135 pass, 0 fail, 119 unsupported (step 4); the same with the fixes |
+| TypeScript test suite | 50,573 pass, 32 skipped, 1 over its 5-second limit under load (passed 3 of 3 alone) |
+| `tools/kernel-parity` | 48 pass |
+| 47 full games, each decision's state and views compared | 27 the same throughout; 20 differed |
+| Those 20 games, with the fixes | All play to the end (11,325 decisions); only the explained differences below remain |
+
+Rust was wrong, fixed in `caaed307`:
+
+- **Hidden references.** Rebuilding the board from a player's view failed when a required card reference was hidden,
+  for example a conflict participant that an aftermath remembers and that went back to a hand. A legal move could fail.
+- **Quadrant 14.** Its hint included attack threats.
+- **Leading or repairing a led fleet.** The hint left out threats that the move creates.
+
+TypeScript is wrong, not fixed:
+
+- It drops the next-conflict hint, a lead hint and a Team Player hint, because its forecast reads a hidden hand or deck
+  that it doesn't need and its own guard stops it.
+- The Shadow Strike hint writes `eventApplicationActual` on the real card.
+
+Harmless: an empty `destinationFactionSeat`, `null` instead of a missing `choiceId` or `targetGeneration`, and the number
+in a forecast conflict's ID.
+
+The 27 matching games were not replayed with the fixes. Four earlier self-play games were: the frozen Drakh game now
+finishes, and the three that stopped at a hidden reference get past that move.
+
+One Rust unit test fails, before and after the fixes: `every_listed_method_is_dispatched`, because the test probe lists
+`highestBid` without running it.
+
+Evidence: `.b5-experiments/final-engine-comparison`, `hint-fixes` (`fix.patch`) and `fix-replays`.
+
+### 2. Take the engine out of the live build
+
+The export uses the engine for three things:
+
+| Use | Change |
+|---|---|
+| Computer player names and ids (`computer-players.ts`) | Move the constants next to the export |
+| Checking that each bundled deck can be set up (`practiceDeckSummaries`) | Use the server's own setup check (`practice_engine` in `gateway.rs`), at startup or in a Rust test |
+| A fresh match state for a Rust test (`fresh-check.json`) | Save the current file as test data and stop exporting it |
+
+Also remove the `engine` and `engine-parity` stages from the `Dockerfile`.
+
+**Done when:** every other exported file is byte-identical to before, and a deck that can't be set up is still reported.
+
+### 3. Client tests
+
+This is the largest step. The 184 files hold about 500 written tests. Most set up a board in the TypeScript engine,
+click through `MatchSession`, and check the resulting game state.
+
+Proposed: record each of them once from the frozen TypeScript engine. A recording holds what the client was shown, what was
+clicked and which command it sent. One replay test then checks that the client still sends the same commands.
+
+- The client half of each test is kept.
+- The rules half is dropped here. Before dropping it, check that a shared case covers the same card or choice.
+- Try it on 10 files first. If recordings turn out brittle, stop and choose again.
+
+Recordings can't be remade once the engine is gone. A later change to what the server sends means editing them, or
+recording new ones from the Rust server.
+
+**Done when:** no client test reaches the engine, and a deliberately broken client choice makes the replay test fail.
+
+### 4. Close the gaps in the Rust tests
+
+Last full Rust run, 2026-12-15: 40,135 cases passed, none failed, 119 unsupported. The list in
+`docs/rust-unsupported-cases.md` is from 2026-12-12, when there were 158. Another 267 tests have no case file at all.
+
+| Group | Tests | Action |
+|---|---|---|
+| Turn planner and other computer player tests (`turn-planning-*`, `planning-deadline`, `public-action-sandbox`, part of `heuristic-*`) | 49, plus some `heuristic-*` | Write Rust tests for the behaviour that still matters. This is the most important gap, because the player is about to change |
+| Monitored Deal rules and public state (`monitored-*`) | 61 | Check which are covered by full cases, and write Rust tests for the rest |
+| Small rule functions (conflict order, power, influence payment, private references) | about 27 | Write Rust tests |
+| Card catalog and deck checks that build no engine | about 30 | Keep in TypeScript and move them next to `card-catalog` |
+| How the TypeScript code is built (copies, caches, spies) | the rest | Delete with the engine |
+| Unsupported in Rust, 23 still open | 23 | Finish or explain each one |
+
+The counts by group come from file names and the recorded reasons. Sorting each test is part of this step.
+
+**Done when:** every one of the 267 and 119 tests is listed as covered, moved or not needed, with a reason.
+
+### 5. Self-play setups and old tools
+
+1. Let the Rust self-play program create its own starting positions with the server's setup code. Today a TypeScript
+   test writes them.
+2. Check that a set of seeds gives the same starting positions as before.
+3. Delete the TypeScript match tools and their `package.json` scripts (`benchmark:computer*`, `smoke:computer*`,
+   `tune:computer`, `evaluate:planner` and similar). Saved results stay.
+
+**Done when:** a self-play match runs from start to finish without Node.
+
+### 6. Delete
+
+1. Make the generated files that the Rust cases read available without the engine: write the card list and starter
+   decks from `card-catalog`, and commit the board index.
+2. Delete `packages/engine-kernel`, the TypeScript tests and fixtures in `packages/rules-fixtures/src` (about 77,000
+   lines), `tools/kernel-parity`, and the recorder in `tools/cases`.
+3. Update the workspace, scripts, `Dockerfile`, skills, rules and docs that name them.
+
+The card matrix needs a decision before this: `.claude/rules/b5-card-implementation-tests.md` requires the TypeScript
+matrix for every enabled card. Its tests already run in Rust from templates, but the tool that creates them for a
+*new* card records them from TypeScript. All printed cards are enabled, so this only matters for new or changed cards.
+Proposed: write the cases for such a card by hand from the existing templates.
+
+**Done when:** nothing in the repository imports the engine, the Rust cases and lint pass from a clean checkout, the
+image builds, and a practice game, the tutorial and a deck edit work on it.
+
+## What we lose
+
+- A second engine to compare full games against.
+- Quick experiments with rules in TypeScript.
+- Automatic recording of new test boards.
+
+## Going back
+
+Until step 6, going back means resuming the double work from the freeze commit. After step 6, the engine is still in git
+history, but every later Rust change would have to be ported to it.
+
+## Decisions for the owner
+
+1. **When to freeze.** Decided: frozen 2026-12-16 at `caaed307`.
+2. **Client tests.** Proposed: recordings. The alternative is to delete those that only repeat a rule test, which is
+   faster but leaves the client's choice handling less tested.
+3. **New cards.** Proposed: hand-written cases from the existing templates.

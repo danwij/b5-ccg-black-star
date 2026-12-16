@@ -1,5 +1,7 @@
 # Rust kernel migration plan
 
+> **2026-12-16:** the TypeScript engine is frozen and Rust is the only reference. Where this document says otherwise, follow [the retirement plan](typescript-engine-retirement-plan.md).
+
 Status: future implementation plan. Written 2026-11-14. Implementation starts only after the card rules completion gate below passes. This document does not authorize starting the port now.
 
 Migrate the authoritative game runtime to Rust while retaining the TypeScript server, browser client and existing game behavior. Keep the completed TypeScript engine as the executable compatibility reference throughout migration. Establish parity before optimizing algorithms or changing internal state layout.

@@ -1,6 +1,6 @@
 ---
 name: b5-engine-engineer
-description: "Implement and review the deterministic Babylon 5 CCG rules kernel, command validation, effect timing, pending choices, damage, derived values, undo/reversal, snapshots and replay, including the Rust kernel port and its TypeScript parity checks. Use for authoritative gameplay behavior independent of the canvas or network transport."
+description: "Implement and review the deterministic Babylon 5 CCG rules kernel, command validation, effect timing, pending choices, damage, derived values, undo/reversal, snapshots and replay, in the Rust engine `crates/b5-kernel`. Use for authoritative gameplay behavior independent of the canvas or network transport."
 ---
 
 # B5 engine engineer
@@ -47,11 +47,10 @@ Use state invariants for zone ownership, resource reconciliation, bounded tensio
 
 For the changed mechanism, use the relevant [card-batch worked examples](../../../docs/card-implementation-examples.md) and [card-testing completion requirements](../../../docs/card-testing.md). Cover cancellation/reversal and replaced lifetimes when the effect supports them; a single-use happy path cannot establish those semantics.
 
-## Port the kernel to Rust
+## Work in the Rust engine
 
-The TypeScript engine (`packages/engine-kernel/src/engine.ts`) is the behavioral reference while `crates/b5-kernel` is translated. Read the current resume point in `RUST_PORT_COMPLETION_PLAN.md` and the harness in `docs/kernel-shadow-harness.md` before changing either side.
+`crates/b5-kernel` is the only reference. The TypeScript engine (`packages/engine-kernel`) is frozen: do not change it, and do not treat its behavior as the rule. Read "Rules engine" in `AGENTS.md` first.
 
-- Translate structurally and follow TypeScript behavior, including record insertion order and admission quirks; record a suspected TypeScript bug as a separate issue rather than fixing it only in Rust.
+- Take expected results from the rules. Keep saved games loading: record insertion order and state field names are part of the saved format.
 - Follow the Rust Safety Rules in `AGENTS.md`: no `unsafe`, no `.unwrap()`, propagate errors with `?`, no placeholders. Keep `npm run lint:kernel:rust` (clippy, `-D warnings`) clean.
-- Verify with the shadow harness. Use `B5_KERNEL_SHADOW_QUICK=1` with test paths that reach the translated code while working; quick runs are not gate evidence. Run the full gate only after a large chunk lands, one heavy shadow run at a time, each in a fresh `.b5-experiments/<run>` directory.
-- Report matched gameplay commands separately from setup commands, and name any `needs-gameplay` fallback you left in place.
+- Verify with case files: `B5_CASES_ONLY=<file name> cargo test --locked --manifest-path crates/b5-kernel/Cargo.toml --test cases` while working, then all Rust cases and tests before finishing.

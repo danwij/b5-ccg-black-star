@@ -1,5 +1,7 @@
 # Engine tests as config files: plan
 
+> **2026-12-16:** the TypeScript engine is frozen and Rust is the only reference. Where this document says otherwise, follow [the retirement plan](typescript-engine-retirement-plan.md).
+
 **Goal:** every engine test is a config file: a starting board, a list of steps, and the expected outcomes. A small harness in each language reads the files and runs the steps against that language's engine. The TypeScript engine and the Rust engine both run the same files as their unit tests, and Rust is checked by `cargo test` alone, with no TypeScript involved.
 
 **Scope:** the 568 engine test files (561 in `packages/rules-fixtures/src`, 7 in `packages/engine-kernel/src`). Out of scope, and listed: the 74 planner and agent files, and the 38 files that use spies or mocks. Engine implementation work happens elsewhere; this plan is only the tests. The original TypeScript tests stay.

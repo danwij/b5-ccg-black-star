@@ -17,7 +17,7 @@ Classify load: startup, steady interaction, idle waiting, a complex resolution b
 
 For canvas, consider visible-region culling, bounded multiresolution texture caches, incremental scene updates, cached stable text, batched draw state and render-on-demand. Budget decoded/GPU memory from pixels. Release listeners, render textures and ownership-correct resources on scene exit; do not destroy shared assets still in use.
 
-For engine work, inspect repeated derived-value computation, invalidation, full-state copies, broad scans and legal-action combinatorics. Prefer indexed relationships and dependency-aware caches. Keep contributions dynamic at resolution and do not cache across a rules/instance generation boundary incorrectly. For the Rust kernel, measure against the TypeScript engine on the same fixtures and keep shadow parity before claiming a speedup.
+For engine work, inspect repeated derived-value computation, invalidation, full-state copies, broad scans and legal-action combinatorics. Prefer indexed relationships and dependency-aware caches. Keep contributions dynamic at resolution and do not cache across a rules/instance generation boundary incorrectly. For the Rust kernel, measure against the previous Rust build on the same games and check that every decision is identical before claiming a speedup.
 
 For protocol/persistence, measure per-recipient projection and payload size, event batching and snapshot intervals without weakening ordering, transactional durability or privacy. Never send privileged full state to save projection time.
 

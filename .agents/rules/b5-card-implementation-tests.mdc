@@ -5,6 +5,8 @@ alwaysApply: true
 
 # Card implementation tests
 
+**Since the TypeScript engine was frozen (2026-12-16):** implement in `crates/b5-kernel` only. For a new or changed card, "matrix" and "fixture" below mean hand-written case files that Rust runs, modelled on the existing ones in `packages/rules-fixtures/cases` (`matrix/` for the five layers). The requirements on what they must prove are unchanged; the TypeScript matrix and probes are not extended. See "Rules engine" in `AGENTS.md`.
+
 When implementing or enabling any card mechanic:
 
 1. **Do not enable** a card whose text is only partly implemented (no silent no-ops).
