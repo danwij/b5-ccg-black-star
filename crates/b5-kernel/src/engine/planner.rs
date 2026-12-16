@@ -732,7 +732,10 @@ impl Search<'_> {
         if let Some(ranking) = &self.reads(world)?.ranking {
             return Ok(ranking.clone());
         }
-        let mut input = AgentInput::new(Value::clone(&*self.project(world)?));
+        let view = self.project(world)?;
+        // Lent to the ranking instead of copied.
+        self.reads(world)?.view = None;
+        let mut input = AgentInput::new(Arc::unwrap_or_clone(view));
         input.remembered_events = self.request.input.remembered_events.clone();
         self.check()?;
         let started = Instant::now();
@@ -741,7 +744,9 @@ impl Search<'_> {
         self.phases.ranking_ms += millis(started);
         let ranked = Arc::new(self.agent(ranked)?);
         self.check()?;
-        self.reads(world)?.ranking = Some(ranked.clone());
+        let reads = self.reads(world)?;
+        reads.view = Some(Arc::new(input.observation));
+        reads.ranking = Some(ranked.clone());
         self.drop_settled_view(world)?;
         Ok(ranked)
     }

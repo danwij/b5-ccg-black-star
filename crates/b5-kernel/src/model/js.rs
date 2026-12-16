@@ -1126,7 +1126,12 @@ impl<V> JsRecord<V> {
     /// Whether `value` is one of this record's own values (by identity, not equality). The values
     /// sit in one array, so the address gives the position: no key is hashed.
     pub fn holds(&self, value: &V) -> bool {
-        position_of(&self.0, value).is_some()
+        self.position(value).is_some()
+    }
+
+    /// The position of `value`, one of this record's own values.
+    pub fn position(&self, value: &V) -> Option<usize> {
+        position_of(&self.0, value)
     }
 
     pub fn get_mut(&mut self, key: &str) -> Option<&mut V> {

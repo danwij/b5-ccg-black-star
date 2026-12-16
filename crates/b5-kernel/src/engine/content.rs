@@ -15,6 +15,8 @@ use std::{
 #[derive(Debug, Clone, Default)]
 pub struct Content {
     catalog: IndexMap<String, CardDefinition>,
+    /// By the number of an `owner:<number>` ID: its catalog position, so the usual lookup hashes no text.
+    numbered: Vec<Option<usize>>,
     /// Ruleset, then the definitions whose behavior there is a hidden agenda (`agendaHidden`).
     hidden_agendas: HashMap<String, HashSet<String>>,
     /// Definitions with a reference `get_behavior` refuses, which readers still read to report it.
@@ -35,6 +37,8 @@ struct RulesetContent {
     /// (`Engine.def`), for every definition whose behavior has one. Both inputs are fixed
     /// content, so `def` borrows these instead of copying the definition on each read.
     personalized: IndexMap<String, CardDefinition>,
+    /// By catalog position: the position in `personalized`.
+    personalized_at: Vec<Option<usize>>,
     /// By position in `personalized`: that copy's behavior, read once.
     personalized_printed: Vec<Printed>,
 }
@@ -49,6 +53,18 @@ enum Printed {
     Behavior(&'static Box<Behavior>),
     /// A reference `get_behavior` builds anew or refuses: read it each time.
     Read,
+}
+
+/// The number of a canonical `owner:<number>` ID, as the owner's cards have. Larger numbers and any other ID
+/// are looked up as text.
+fn owner_number(id: &str) -> Option<usize> {
+    let digits = id.as_bytes().strip_prefix(b"owner:")?;
+    if digits.is_empty() || digits.len() > 4 || (digits.len() > 1 && digits.starts_with(b"0")) {
+        return None;
+    }
+    digits.iter().try_fold(0, |number, digit| {
+        digit.is_ascii_digit().then(|| number * 10 + usize::from(digit - b'0'))
+    })
 }
 
 impl Content {
@@ -118,6 +134,7 @@ impl Content {
                 let personalized = personalized.remove(name).unwrap_or_default();
                 RulesetContent {
                     printed: typed.values().map(|definition| printed(definition, name)).collect(),
+                    personalized_at: typed.keys().map(|id| personalized.get_index_of(id)).collect(),
                     personalized_printed: personalized
                         .values()
                         .map(|definition| printed(definition, name))
@@ -127,8 +144,20 @@ impl Content {
                 }
             })
             .collect();
+        let mut numbered = Vec::new();
+        for (position, id) in typed.keys().enumerate() {
+            if let Some(number) = owner_number(id) {
+                if numbered.len() <= number {
+                    numbered.resize(number + 1, None);
+                }
+                if let Some(slot) = numbered.get_mut(number) {
+                    *slot = Some(position);
+                }
+            }
+        }
         Ok(Self {
             catalog: typed,
+            numbered,
             hidden_agendas,
             unreadable,
             rulesets,
@@ -159,13 +188,22 @@ impl Content {
 
     /// `catalog.get(id)`.
     pub fn definition(&self, id: &str) -> Option<&CardDefinition> {
-        self.catalog.get(id)
+        self.catalog.get_index(self.position(id)?).map(|(_, definition)| definition)
+    }
+
+    fn position(&self, id: &str) -> Option<usize> {
+        match owner_number(id) {
+            Some(number) => self.numbered.get(number).copied().flatten(),
+            None => self.catalog.get_index_of(id),
+        }
     }
 
     /// The catalog definition `id` with its personality group applied under `ruleset`, when its
     /// behavior there has one.
     pub fn personalized(&self, ruleset: &str, id: &str) -> Option<&CardDefinition> {
-        self.ruleset(ruleset)?.personalized.get(id)
+        let read = self.ruleset(ruleset)?;
+        let position = read.personalized_at.get(self.position(id)?).copied().flatten()?;
+        read.personalized.get_index(position).map(|(_, definition)| definition)
     }
 
     /// The few rulesets are found by comparing names, without hashing.
@@ -479,6 +517,15 @@ mod tests {
         assert_eq!(content.hidden_agenda("other-ruleset", "hidden"), Some(false));
         assert_eq!(content.hidden_agenda("published-original-v1", "unknown"), Some(false));
         Ok(())
+    }
+
+    #[test]
+    fn only_canonical_owner_ids_are_found_by_number() {
+        assert_eq!(owner_number("owner:0"), Some(0));
+        assert_eq!(owner_number("owner:1692"), Some(1692));
+        for id in ["owner:", "owner:007", "owner:+5", "owner:12345", "owner:1a", "Owner:5", "fixture.human.ambassador", ""] {
+            assert_eq!(owner_number(id), None, "{id}");
+        }
     }
 
     #[test]

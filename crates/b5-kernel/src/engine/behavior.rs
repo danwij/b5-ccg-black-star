@@ -9,7 +9,7 @@ use super::content::BehaviorCow;
 use super::{
     Engine,
     blanking::{hive_dormant_attachment, own_instance},
-    error::EngineResult,
+    error::{EngineError, EngineResult},
     helpers::{controlled, literal},
 };
 use crate::model::{
@@ -277,8 +277,11 @@ impl Engine {
         }
 
         let original = {
-            let definition = self.def(card)?;
-            self.content.behavior(&self.state.manifest.ruleset_id, &definition)?
+            // `def` without its personality, identity and conversion changes: none touches the behavior reference.
+            let definition = self.reader().effective_catalog_definition(card)?.ok_or_else(|| {
+                EngineError::Rejected(format!("Missing definition {}.", card.definition_id))
+            })?;
+            self.content.behavior(&self.state.manifest.ruleset_id, definition)?
         };
         let Some(mut original) = original else {
             // Every later step reads `original` only through `?.`; the declaration read below

@@ -5,7 +5,6 @@ use super::{
     Engine,
     agenda::OmenDirectValue,
     blanking::Reader,
-    content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::{active_factions, at, at_mut, controlled, faction, literal, safe_integer},
 };
@@ -37,11 +36,7 @@ impl<'a> Reader<'a> {
             let Some(definition) = self.effective_catalog_definition(source)? else {
                 continue;
             };
-            let reference = definition
-                .behavior_refs_by_ruleset
-                .get(&self.state.manifest.ruleset_id)
-                .map(String::as_str);
-            match get_behavior(reference)? {
+            match self.content.behavior(&self.state.manifest.ruleset_id, definition)? {
                 Some(Cow::Borrowed(behavior)) => {
                     policies.extend(behavior.agenda.as_deref().map(Cow::Borrowed));
                 }

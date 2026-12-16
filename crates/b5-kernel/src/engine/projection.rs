@@ -894,7 +894,19 @@ impl Engine {
     // ts: Engine.project
     /// The seat observation of `recipient` (a seat ID or "spectator"), with deck knowledge.
     pub fn project(&self, recipient: &str) -> EngineResult<Value> {
-        self.project_with(recipient, &to_json(&self.state)?)
+        self.project_with(recipient, &self.projected_state()?)
+    }
+
+    /// The state as JSON without its largest parts, which `project_view` reads from the typed state instead.
+    fn projected_state(&self) -> EngineResult<Value> {
+        static UNREAD: std::sync::LazyLock<std::collections::HashSet<String>> = std::sync::LazyLock::new(|| {
+            ["instances", "receipts", "events", "randomLog", "conflicts", "operations", "pending", "resumeStack", "attackHistory"]
+                .map(str::to_owned)
+                .into()
+        });
+        self.state
+            .serialize(super::public_reconstruction::Without(&UNREAD))
+            .map_err(|error| EngineError::InvalidContent(error.to_string()))
     }
 
     /// `project` with the state already serialized, so several views share one copy.
@@ -918,7 +930,7 @@ impl Engine {
     /// `projectView` without deck knowledge, decisions, legal actions or the event log: the planner attaches its own.
     pub fn project_planning(&self, recipient: &str) -> EngineResult<Value> {
         super::repeat_probe::probed!("project_planning", self.probe_point(), (recipient), super::repeat_probe::out_debug, {
-        self.project_view(recipient, &to_json(&self.state)?, ViewParts { replay: false, deck_knowledge: false, decisions: false, log: false })
+        self.project_view(recipient, &self.projected_state()?, ViewParts { replay: false, deck_knowledge: false, decisions: false, log: false })
         })
     }
 
@@ -926,7 +938,7 @@ impl Engine {
     /// The archived view: every card face up, without decisions or legal actions.
     pub fn project_replay(&self) -> EngineResult<Value> {
         let seat = self.state.factions.first().ok_or(EngineError::Invariant("projectReplay: no faction"))?;
-        self.project_view(&seat.seat_id, &to_json(&self.state)?, ViewParts { replay: true, deck_knowledge: true, decisions: false, log: true })
+        self.project_view(&seat.seat_id, &self.projected_state()?, ViewParts { replay: true, deck_knowledge: true, decisions: false, log: true })
     }
 
     // ts: Engine.projectView, inside withProjectionStatCache

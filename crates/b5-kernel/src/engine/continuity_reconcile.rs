@@ -54,11 +54,7 @@ impl<'a> Reader<'a> {
         let Some(definition) = self.effective_catalog_definition(card)? else {
             return Ok(None);
         };
-        let reference = definition
-            .behavior_refs_by_ruleset
-            .get(&self.state.manifest.ruleset_id)
-            .map(String::as_str);
-        Ok(get_behavior(reference)?.and_then(|behavior| printed_continuity_policy(&behavior)))
+        Ok(self.content.behavior(&self.state.manifest.ruleset_id, definition)?.and_then(|behavior| printed_continuity_policy(&behavior)))
     }
 
     // ts: continuityCards (stats.ts)

@@ -1625,6 +1625,19 @@ impl Engine {
             return self.reader().current_ability(card, &definition, ability);
         }
         // The value the ambassador would have once opposing.
+        let read = || self.opposing_ambassador_value(card, conflict, ability);
+        if self.context.effect_recipient.borrow().is_some() {
+            return read();
+        }
+        self.read_cache.opposing_ability(&self.state, card, &conflict.id, ability, read)
+    }
+
+    fn opposing_ambassador_value(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        ability: AbilityName,
+    ) -> EngineResult<f64> {
         let mut preview = self.clone();
         let commitment: Commitment = super::helpers::literal(json!({
             "instanceId": card.id,
@@ -1640,7 +1653,7 @@ impl Engine {
             listed.commitments.push(commitment.clone());
         }
         let definition = self.def(card)?;
-        preview.reader().current_ability(card, &definition, ability)
+        preview.read_cache.enter(|| preview.reader().current_ability(card, &definition, ability))
     }
 
     /// A non-Minbari character in a declared Starfire Wheel conflict, which uses Intrigue.

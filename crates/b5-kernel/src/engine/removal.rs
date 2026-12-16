@@ -21,11 +21,7 @@ impl Engine {
     pub(crate) fn remember_character_controllers(&mut self) -> EngineResult<()> {
         let mut watched = Vec::new();
         for definition in self.content.definitions() {
-            let reference = definition
-                .behavior_refs_by_ruleset
-                .get(&self.state.manifest.ruleset_id)
-                .map(String::as_str);
-            if let Some(name) = super::content::get_behavior(reference)?
+            if let Some(name) = self.content.behavior(&self.state.manifest.ruleset_id, definition)?
                 .as_ref()
                 .and_then(|behavior| behavior.character.as_ref())
                 .and_then(|c| c.double_strife_against_former_controller_of.clone())
@@ -97,8 +93,7 @@ impl Engine {
                 continue;
             }
             let definition = self.def(source)?;
-            let reference = definition.behavior_refs_by_ruleset.get(&self.state.manifest.ruleset_id).map(String::as_str);
-            let drakh_only = super::content::get_behavior(reference)?.is_some_and(|b| {
+            let drakh_only = self.content.behavior(&self.state.manifest.ruleset_id, &definition)?.is_some_and(|b| {
                 b.enhancement.as_ref().is_some_and(|e| truthy(e.drakh_sponsorship_only))
             });
             if drakh_only && !faction(&self.state, &source.controller_seat)?.drakh {

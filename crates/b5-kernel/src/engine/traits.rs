@@ -9,7 +9,6 @@
 use super::{
     Engine,
     blanking::{ACTIVE, Reader, in_zone, inactive_character_body},
-    content::get_behavior,
     error::EngineResult,
 };
 use crate::model::{CardDefinition, CardInstance, CardType, ZoneName};
@@ -217,12 +216,7 @@ impl<'a> Reader<'a> {
             return Ok(Vec::new());
         }
         let state = self.state;
-        let behavior = get_behavior(
-            definition
-                .behavior_refs_by_ruleset
-                .get(&state.manifest.ruleset_id)
-                .map(String::as_str),
-        )?;
+        let behavior = self.content.behavior(&state.manifest.ruleset_id, definition)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let enhancement = behavior.as_ref().and_then(|b| b.enhancement.as_ref());
         let in_play = matches!(

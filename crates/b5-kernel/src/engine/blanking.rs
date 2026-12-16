@@ -10,7 +10,7 @@
 use super::content::BehaviorCow;
 use super::{
     Engine,
-    content::{Content, get_behavior},
+    content::Content,
     error::EngineResult,
     helpers::action_active,
 };
@@ -36,8 +36,8 @@ pub(crate) type ModifierKey = (Option<AbilityName>, super::abilities::SourceKind
 struct Reads {
     /// By card identity, for the state's own cards.
     blanked: HashMap<usize, bool>,
-    /// Source card ID and effect.
-    enhancements: Option<Vec<(String, Cow<'static, EnhancementBehavior>)>>,
+    /// The source's position in `instances`, and its effect.
+    enhancements: Option<Vec<(usize, Cow<'static, EnhancementBehavior>)>>,
     /// By seat.
     policies: HashMap<String, Vec<Cow<'static, AgendaBehavior>>>,
     /// By card and definition identity, for the state's own cards read with their catalog or
@@ -49,6 +49,10 @@ struct Reads {
     payment_kinds: HashMap<usize, Option<BehaviorFinalPaymentKind>>,
     /// By ability and provider kind: the positions in `instances` of `abilityModifierSources`.
     modifier_sources: HashMap<ModifierKey, Vec<usize>>,
+    /// By card identity, conflict and ability: an ambassador's value once opposing.
+    opposing_abilities: HashMap<(usize, String, AbilityName), f64>,
+    /// By viewer: the state `planning_world` rebuilds for what-if reads.
+    planning_states: HashMap<String, Box<MatchState>>,
     #[cfg(feature = "repeat-probe")]
     scope: u64,
 }
@@ -112,6 +116,47 @@ impl ReadCache {
         if let Some(reads) = self.0.borrow_mut().as_mut() {
             reads.modifier_sources.insert(key, positions);
         }
+    }
+
+    /// `read` of an ambassador's ability once it opposes `conflict`, once per open scope for the state's own cards.
+    pub(crate) fn opposing_ability(
+        &self,
+        state: &MatchState,
+        card: &CardInstance,
+        conflict: &str,
+        ability: AbilityName,
+        read: impl FnOnce() -> EngineResult<f64>,
+    ) -> EngineResult<f64> {
+        if self.0.borrow().is_none() || !state.instances.holds(card) {
+            return read();
+        }
+        let key = (std::ptr::from_ref(card) as usize, conflict.to_owned(), ability);
+        let kept = self.0.borrow().as_ref().and_then(|reads| reads.opposing_abilities.get(&key).copied());
+        if let Some(kept) = kept {
+            return Ok(kept);
+        }
+        let value = read()?;
+        if let Some(reads) = self.0.borrow_mut().as_mut() {
+            reads.opposing_abilities.insert(key, value);
+        }
+        Ok(value)
+    }
+
+    /// `rebuild` of a viewer's planning state, once per open scope.
+    pub(crate) fn planning_state(
+        &self,
+        viewer: &str,
+        rebuild: impl FnOnce() -> EngineResult<MatchState>,
+    ) -> EngineResult<MatchState> {
+        let kept = self.0.borrow().as_ref().and_then(|reads| reads.planning_states.get(viewer).cloned());
+        if let Some(kept) = kept {
+            return Ok(*kept);
+        }
+        let state = rebuild()?;
+        if let Some(reads) = self.0.borrow_mut().as_mut() {
+            reads.planning_states.insert(viewer.to_owned(), Box::new(state.clone()));
+        }
+        Ok(state)
     }
 
     /// The open scope's identity, or 0.
@@ -598,13 +643,13 @@ impl<'a> Reader<'a> {
         if let Some(kept) = kept {
             return Ok(kept
                 .into_iter()
-                .filter_map(|(id, effect)| Some((self.state.instances.get(&id)?, effect)))
+                .filter_map(|(id, effect)| Some((self.state.instances.get_index(id)?.1, effect)))
                 .collect());
         }
         let effects = self.uncached_table_enhancements()?;
         if let Some(reads) = cache.0.borrow_mut().as_mut() {
             reads.enhancements =
-                Some(effects.iter().map(|(source, effect)| (source.id.clone(), effect.clone())).collect());
+                effects.iter().map(|(source, effect)| Some((self.state.instances.position(source)?, effect.clone()))).collect();
         }
         Ok(effects)
         })
@@ -941,15 +986,10 @@ impl<'a> Reader<'a> {
             return Ok(true);
         }
         let definition = self.effective_catalog_definition(card)?;
-        let reference = definition
-            .as_ref()
-            .and_then(|definition| {
-                definition
-                    .behavior_refs_by_ruleset
-                    .get(&self.state.manifest.ruleset_id)
-            })
-            .map(String::as_str);
-        let behavior = get_behavior(reference)?;
+        let behavior = match definition {
+            Some(definition) => self.content.behavior(&self.state.manifest.ruleset_id, definition)?,
+            None => None,
+        };
         let effect = behavior
             .as_ref()
             .and_then(|behavior| behavior.enhancement.as_ref());
@@ -1226,11 +1266,7 @@ impl<'a> Reader<'a> {
                 );
             }
         }
-        let reference = definition
-            .behavior_refs_by_ruleset
-            .get(&state.manifest.ruleset_id)
-            .map(String::as_str);
-        let psi_corps_identity = get_behavior(reference)?
+        let psi_corps_identity = self.content.behavior(&state.manifest.ruleset_id, definition)?
             .and_then(|behavior| behavior.character.as_ref()?.psi_corps_faction_identity)
             .unwrap_or(false);
         if psi_corps_identity
@@ -1274,12 +1310,7 @@ impl<'a> Reader<'a> {
             return Ok(false);
         };
         let ruleset = &self.state.manifest.ruleset_id;
-        let agenda = get_behavior(
-            definition
-                .behavior_refs_by_ruleset
-                .get(ruleset)
-                .map(String::as_str),
-        )?;
+        let agenda = self.content.behavior(ruleset, definition)?;
         let require_mark = agenda
             .as_ref()
             .and_then(|behavior| behavior.agenda.as_ref())

@@ -3,7 +3,6 @@
 use super::{
     Engine,
     blanking::Reader,
-    content::get_behavior,
     error::EngineResult,
     helpers::{action_active, active_factions, card_in_play},
     traits::names_drakh_ambassador,
@@ -251,11 +250,7 @@ impl Reader<'_> {
             let Some(definition) = self.effective_catalog_definition(source)? else {
                 continue;
             };
-            let reference = definition
-                .behavior_refs_by_ruleset
-                .get(&self.state.manifest.ruleset_id)
-                .map(String::as_str);
-            let behavior = get_behavior(reference)?;
+            let behavior = self.content.behavior(&self.state.manifest.ruleset_id, definition)?;
             let enhancement = behavior.as_ref().and_then(|behavior| {
                 behavior
                     .enhancement

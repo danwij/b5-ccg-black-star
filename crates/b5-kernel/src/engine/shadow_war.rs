@@ -1,6 +1,6 @@
 //! The Shadow War threshold and the checks that start the war or record Babylon 5's milestone.
 
-use super::{Engine, blanking::Reader, content::get_behavior, error::EngineResult};
+use super::{Engine, blanking::Reader, error::EngineResult};
 use crate::model::{CardInstance, EnhancementBehavior, ShadowOrVorlon, ZoneName, js};
 use std::borrow::Cow;
 
@@ -13,6 +13,9 @@ impl<'a> Reader<'a> {
     ) -> EngineResult<Vec<(&'a CardInstance, Cow<'static, EnhancementBehavior>)>> {
         let mut effects = Vec::new();
         for source in self.active_stat_sources() {
+            if !matches!(source.zone, ZoneName::Support | ZoneName::InnerCircle) || source.neutralized || source.face_down {
+                continue;
+            }
             let Some(definition) = self.effective_catalog_definition(source)? else {
                 continue;
             };
@@ -29,9 +32,6 @@ impl<'a> Reader<'a> {
                 .as_ref()
                 .is_some_and(|activated| activated.require_faction_enhancement == Some(true));
             if (!needs_faction || js::truthy_str(source.enhanced_faction_seat.as_deref()))
-                && matches!(source.zone, ZoneName::Support | ZoneName::InnerCircle)
-                && !source.neutralized
-                && !source.face_down
                 && !self.card_text_blanked(source)?
             {
                 effects.push((source, effect));
@@ -54,11 +54,7 @@ impl<'a> Reader<'a> {
             let Some(definition) = self.effective_catalog_definition(card)? else {
                 continue;
             };
-            let reference = definition
-                .behavior_refs_by_ruleset
-                .get(&self.state.manifest.ruleset_id)
-                .map(String::as_str);
-            let adjustment = get_behavior(reference)?
+            let adjustment = self.content.behavior(&self.state.manifest.ruleset_id, definition)?
                 .and_then(|behavior| behavior.location.as_deref()?.shadow_war_threshold_adjustment);
             let Some(adjustment) = adjustment else {
                 continue;

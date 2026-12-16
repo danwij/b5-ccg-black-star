@@ -63,9 +63,9 @@ fn unread_world_keys() -> EngineResult<&'static HashSet<String>> {
 }
 
 /// `serde_json::to_value` of a struct, leaving out the fields named in `skip`.
-struct Without<'k>(&'k HashSet<String>);
+pub(super) struct Without<'k>(pub(super) &'k HashSet<String>);
 
-struct WithoutFields<'k> {
+pub(super) struct WithoutFields<'k> {
     fields: <serde_json::value::Serializer as Serializer>::SerializeStruct,
     skip: &'k HashSet<String>,
 }

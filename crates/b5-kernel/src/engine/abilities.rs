@@ -1277,6 +1277,9 @@ impl<'a> Reader<'a> {
         }
         let mut total = 0.0;
         for source in self.active_stat_sources() {
+            if !active(source) {
+                continue;
+            }
             let effect = self.card_behavior(source)?.and_then(|behavior| {
                 behavior
                     .group
@@ -1287,8 +1290,7 @@ impl<'a> Reader<'a> {
             let Some(effect) = effect else {
                 continue;
             };
-            if !active(source)
-                || self.card_text_blanked(source)?
+            if self.card_text_blanked(source)?
                 || !self.card_loyal_to(card, definition, Some(&effect.race))?
             {
                 continue;
