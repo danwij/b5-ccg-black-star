@@ -5413,7 +5413,7 @@
             "identityKey": "fixture.faction-stat-${destinationSn}",
             "personalityKey": null,
             "printedCost": 3,
-            "printedRace": "Human",
+            "printedRace": "Narn",
             "printedAbilities": {
               "military": 10
             },
@@ -5816,7 +5816,7 @@
             "identityKey": "fixture.faction-stat-${destinationSn}",
             "personalityKey": null,
             "printedCost": 3,
-            "printedRace": "Human",
+            "printedRace": "Narn",
             "printedAbilities": {
               "military": 10
             },
@@ -5925,7 +5925,7 @@
             "identityKey": "fixture.faction-stat-${destinationSn}",
             "personalityKey": null,
             "printedCost": 3,
-            "printedRace": "Human",
+            "printedRace": "Narn",
             "printedAbilities": {
               "military": 10
             },

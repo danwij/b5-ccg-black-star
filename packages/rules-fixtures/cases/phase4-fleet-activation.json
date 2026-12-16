@@ -2793,7 +2793,7 @@
       "identityKey": "fixture.faction-stat-${destN}",
       "personalityKey": null,
       "printedCost": 3,
-      "printedRace": "Human",
+      "printedRace": "Non-Aligned",
       "printedAbilities": {
        "military": 10
       },

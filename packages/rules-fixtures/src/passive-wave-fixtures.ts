@@ -36,6 +36,7 @@ export function passiveSetup(definition: CardDefinition, counterpart?: CardDefin
   if (counterpart && definition.primaryType === "enhancement") host.marks = {}; // Printed marks are read from the definition, not duplicated as placed marks.
   host.zone = definition.name === "Life Pods" ? "support" : "innerCircle"; host.faceDown = false;
   const sponsor = cards(engine.state, HUMAN, "fixture.human.ambassador")[0]; sponsor.rotated = false;
+  if (definition.primaryType === "enhancement" && definition.raceRestricted) sponsor.loyaltyRace = definition.printedRace!;
   must(chooseAction(engine, HUMAN, `sponsor:${subject.id}`));
   for (let i = 0; i < 20 && engine.state.pending; i++) {
     const pending = engine.state.pending;

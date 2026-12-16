@@ -14,7 +14,7 @@ export function setup(id="owner:43",behavior?:string){
  behavior??=s.definition.behaviorRefsByRuleset["published-original-v1"]??flagshipBehaviors[id];
  if(behavior)s.definition={...s.definition,behaviorRefsByRuleset:{...s.definition.behaviorRefsByRuleset,"published-original-v1":behavior},coverageByRuleset:{...s.definition.coverageByRuleset,"published-original-v1":"enabled"}};
  s.engine["deps"].catalog.set(s.definition.id,s.definition);
- const fleet=statPeer(s,"Human","fleet",10,HUMAN),first=statPeer(s,"Human","character",3,HUMAN),second=statPeer(s,"Human","character",4,HUMAN),third=statPeer(s,"Human","character",2,HUMAN);
+ const fleet=statPeer(s,s.definition.raceRestricted?s.definition.printedRace!:"Human","fleet",10,HUMAN),first=statPeer(s,"Human","character",3,HUMAN),second=statPeer(s,"Human","character",4,HUMAN),third=statPeer(s,"Human","character",2,HUMAN);
  if(id==="owner:129"){const def=s.engine["deps"].catalog.get(fleet.definitionId)!;s.engine["deps"].catalog.set(def.id,{...def,boldTraits:["Psi Corps."]});s.seat.psiCorps=true;}
  must(chooseAction(s.engine,HUMAN,`sponsor:${s.subject.id}`));
  for(let n=0;n<4;n++){const p=s.engine.state.pending;if(p?.resume.flow==="sponsor-pick")must(play(s.engine,HUMAN,s.sponsor.id));else if(p?.resume.flow==="attach-enhancement")must(play(s.engine,HUMAN,fleet.id));else break;}

@@ -51,6 +51,14 @@ pub(super) fn contains_word_ci(text: &str, word: &str) -> bool {
     })
 }
 
+/// R1 "Enhancement Cards": a race's factional enhancement goes on that race's faction only.
+fn race_allows_faction(definition: &CardDefinition, seat: &FactionState) -> bool {
+    !definition.race_restricted
+        || definition.printed_race.as_deref().is_none_or(|race| {
+            race.is_empty() || race == "Neutral" || seat.race == race || (race == "Drakh" && seat.drakh)
+        })
+}
+
 /// ts: `/shadow\s+influence/i` or `/vorlon(?:'s)?\s+influence/i`.
 fn mentions_influence(text: &str, side: MarkName) -> bool {
     let text = text.to_ascii_lowercase();
@@ -845,11 +853,12 @@ impl Engine {
             return Ok(Vec::new());
         }
         let hand = self.hand(actor)?;
+        let owner = faction(&self.state, actor)?;
         let mut options = Vec::new();
         for source in sources {
             for card in &hand {
                 let definition = self.def(card)?;
-                if definition.primary_type != CardType::Enhancement || definition.printed_cost.is_none()
+                if !race_allows_faction(&definition, owner) || definition.primary_type != CardType::Enhancement || definition.printed_cost.is_none()
                     || definition.undefined_influence_cost == Some(true)
                     || !self.definition_behavior(&definition)?.is_some_and(|behavior| {
                         behavior.enhancement.as_ref().is_some_and(|enhancement| {
@@ -1456,6 +1465,7 @@ impl Engine {
         if rule.is_some_and(|e| flag(e.cannot_become_faction_enhancement)) {
             return Ok(Vec::new());
         }
+        let definition = self.def(source)?;
         let mut targets = Vec::new();
         for seat in active_factions(&self.state) {
             if !self.targeted_mark_requirement_met(
@@ -1482,6 +1492,9 @@ impl Engine {
                 .filter(|race| !race.is_empty())
                 && seat.race != race
             {
+                continue;
+            }
+            if !race_allows_faction(&definition, seat) {
                 continue;
             }
             if let Some(block) = rule.and_then(|e| e.block_fleet_repair.as_ref()) {

@@ -1126,6 +1126,11 @@
         },
         {
           "op": "set",
+          "path": "state.instances.${foreign}.loyaltyRace",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
           "path": "state.instances.${foreign}.zone",
           "value": "innerCircle"
         },
@@ -1138,13 +1143,19 @@
           "op": "inject",
           "seat": "seat-human",
           "definition": "fixture.human.diplomat",
-          "zone": "support"
+          "zone": "support",
+          "set": {
+            "loyaltyRace": "Non-Aligned"
+          }
         },
         {
           "op": "inject",
           "seat": "seat-human",
           "definition": "fixture.human.diplomat",
-          "zone": "support"
+          "zone": "support",
+          "set": {
+            "loyaltyRace": "Non-Aligned"
+          }
         },
         {
           "op": "set",
@@ -1247,6 +1258,11 @@
         },
         {
           "op": "set",
+          "path": "state.instances.${foreign}.loyaltyRace",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
           "path": "state.instances.${foreign}.zone",
           "value": "innerCircle"
         },
@@ -1259,13 +1275,19 @@
           "op": "inject",
           "seat": "seat-human",
           "definition": "fixture.human.diplomat",
-          "zone": "support"
+          "zone": "support",
+          "set": {
+            "loyaltyRace": "Non-Aligned"
+          }
         },
         {
           "op": "inject",
           "seat": "seat-human",
           "definition": "fixture.human.diplomat",
-          "zone": "support"
+          "zone": "support",
+          "set": {
+            "loyaltyRace": "Non-Aligned"
+          }
         },
         {
           "op": "set",
@@ -1365,6 +1387,11 @@
           "definition": "fixture.narn.cruiser",
           "seat": "seat-narn",
           "as": "foreign"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${foreign}.loyaltyRace",
+          "value": "Non-Aligned"
         },
         {
           "op": "set",
@@ -1485,13 +1512,19 @@
           "op": "inject",
           "seat": "seat-human",
           "definition": "fixture.human.diplomat",
-          "zone": "support"
+          "zone": "support",
+          "set": {
+            "loyaltyRace": "Non-Aligned"
+          }
         },
         {
           "op": "inject",
           "seat": "seat-human",
           "definition": "fixture.human.diplomat",
-          "zone": "support"
+          "zone": "support",
+          "set": {
+            "loyaltyRace": "Non-Aligned"
+          }
         },
         {
           "op": "inject",

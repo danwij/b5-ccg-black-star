@@ -13,6 +13,8 @@ export function factionStatSetup(id:string) {
  if(id==="owner:1012") factionOf(engine,NARN).race="Non-Aligned";
  for(const card of Object.values(engine.state.instances)) if(card.controllerSeat===HUMAN && card.zone==="agenda") engine["removeInstance"](card,"discard");
  const sponsor=engine.state.instances[seat.ambassadorInstanceId!]; sponsor.rotated=false; sponsor.marks={};
+ // A race's enhancement needs a sponsor of that race (R1 "Sponsoring Cards with a Race Type").
+ if(definition.primaryType==="enhancement" && definition.raceRestricted) sponsor.loyaltyRace=definition.printedRace!;
  // Mechanism-only setup: a converted Drakh faction and its Drakh Inner Circle sponsor.
  if(definition.printedRace==="Drakh"){seat.drakh=true;sponsor.loyaltyRace="Drakh";}
  const subject=injectCard(engine,HUMAN,definition,"hand"); subject.marks={};

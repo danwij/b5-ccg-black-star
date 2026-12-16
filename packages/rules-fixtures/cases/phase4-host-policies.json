@@ -288,11 +288,6 @@
           "option": "sponsor:${subject}"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${subject}.zone",
           "equals": "support"
@@ -1064,11 +1059,6 @@
           "op": "action",
           "actor": "seat-human",
           "option": "sponsor:${subject}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
         },
         {
           "op": "expect",
@@ -2584,11 +2574,6 @@
           "option": "sponsor:${subject}"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${subject}.zone",
           "equals": "support"
@@ -2651,11 +2636,6 @@
           "op": "action",
           "actor": "seat-human",
           "option": "sponsor:${subject}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
         },
         {
           "op": "expect",
@@ -2740,11 +2720,6 @@
           "op": "action",
           "actor": "seat-human",
           "option": "sponsor:${subject}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
         },
         {
           "op": "expect",
@@ -3108,11 +3083,6 @@
           "option": "sponsor:${subject}"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
-        },
-        {
           "op": "expect",
           "path": "state.instances.${subject}.attachedTo",
           "equals": "${foreign}"
@@ -3143,11 +3113,6 @@
           "op": "action",
           "actor": "seat-human",
           "option": "sponsor:${subject}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${host}"
         },
         {
           "op": "expect",

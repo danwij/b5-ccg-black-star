@@ -443,11 +443,6 @@
           "option": "sponsor:${policySubjectCard}"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "seat-human"
-        },
-        {
           "op": "expect",
           "path": "state.instances[\"${policySubjectCard}\"].zone",
           "equals": "support"
@@ -2763,11 +2758,6 @@
           "option": "sponsor:${policySubjectCard}"
         },
         {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "seat-human"
-        },
-        {
           "op": "expect",
           "path": "state.instances[\"${policySubjectCard}\"].zone",
           "equals": "support"
@@ -3080,11 +3070,6 @@
           "op": "action",
           "actor": "seat-human",
           "option": "sponsor:${policySubjectCard}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "seat-human"
         },
         {
           "op": "expect",

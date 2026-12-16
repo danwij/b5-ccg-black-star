@@ -3563,3 +3563,7 @@ The conflict-control hooks cover Alien Takeover, Anarchy, Learn Their Weakness, 
 Fate Awaits uses payer-aware purge quantities and exact allocation receipts across native costs and forced effects. Hidden Agent schedules private inspection with declaration prerequisites; Captain Sheridan uses the actual attack response/reveal pipeline. Come Join Us computes capped agenda power without self-copy recursion and tracks each permanent contribution's source entry. A World Gone Mad, Interstellar Alliance and You Are Expendable use native turn obligations, membership/votes and character replacement.
 
 See [the twenty-card batch record](remaining-twenty-20261118b.md) and its three detailed worksheets for dated sources and validation evidence.
+
+## Race limit on enhancements (16 December 2026)
+
+`raceRestricted` also covers enhancements. Sponsor and host must be of the printed race (R1 "Enhancement Cards", "Sponsoring Cards with a Race Type"; R2:p37:e5/e9, p95:e13); the player's own race does not matter. A faction enhancement needs a faction of that race: `race_allows_faction` in `sponsor_legality.rs`, also used for Valarius. Enhancements already in play in saved games stay where they are. Cases: `race-enhancements.json`.

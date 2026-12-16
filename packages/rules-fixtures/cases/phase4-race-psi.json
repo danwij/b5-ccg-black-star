@@ -3417,6 +3417,16 @@
      }
     },
     {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "raceSponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${raceSponsor}.loyaltyRace",
+     "value": "Human"
+    },
+    {
      "op": "invoke",
      "method": "actionOptions",
      "args": [
@@ -5397,6 +5407,16 @@
      "set": {
       "marks": {}
      }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "raceSponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${raceSponsor}.loyaltyRace",
+     "value": "Human"
     },
     {
      "op": "invoke",

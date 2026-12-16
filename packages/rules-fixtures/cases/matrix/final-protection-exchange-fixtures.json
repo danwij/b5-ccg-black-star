@@ -2074,6 +2074,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -5966,6 +5976,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -8168,6 +8188,16 @@
           "args": [
             "${subject}"
           ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
         },
         {
           "op": "save",

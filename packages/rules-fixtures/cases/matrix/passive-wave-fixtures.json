@@ -270,6 +270,16 @@
         },
         {
           "op": "set",
+          "path": "state.instances.${passiveSponsor}.loyaltyRace",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${passiveHost}.loyaltyRace",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
           "path": "state.instances[\"${passiveHost}\"].zone",
           "value": "innerCircle"
         },
@@ -898,6 +908,11 @@
           "as": "passiveSponsor"
         },
         {
+          "op": "set",
+          "path": "state.instances.${passiveSponsor}.loyaltyRace",
+          "value": "Non-Aligned"
+        },
+        {
           "op": "bind",
           "as": "passiveHost",
           "value": "${passiveSponsor}"
@@ -921,11 +936,6 @@
           "op": "action",
           "actor": "seat-human",
           "option": "sponsor:${passiveSource}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${passiveHost}"
         },
         {
           "op": "expect",

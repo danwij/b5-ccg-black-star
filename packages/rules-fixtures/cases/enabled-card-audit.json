@@ -10,6 +10,13 @@
           "base": "action/human-narn"
         },
         {
+          "op": "patchCard",
+          "id": "fixture.narn.cruiser",
+          "set": {
+            "printedRace": "Minbari"
+          }
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].influenceRating",
           "value": 40
@@ -176,6 +183,16 @@
           "op": "bind",
           "as": "cost",
           "path": "catalog[id=owner:1400].printedCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Minbari"
         },
         {
           "op": "save",
@@ -415,6 +432,13 @@
           "base": "action/human-narn"
         },
         {
+          "op": "patchCard",
+          "id": "fixture.narn.cruiser",
+          "set": {
+            "printedRace": "Minbari"
+          }
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].influenceRating",
           "value": 40
@@ -591,6 +615,16 @@
           "op": "bind",
           "as": "cost",
           "path": "catalog[id=owner:1400].printedCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Minbari"
         },
         {
           "op": "save",

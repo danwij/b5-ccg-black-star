@@ -3669,6 +3669,23 @@
           "as": "legacyStealthCost"
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Minbari"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.narn.cruiser",
+          "set": {
+            "printedRace": "Minbari"
+          }
+        },
+        {
           "op": "save",
           "name": "legacyAuditBefore"
         },
@@ -4081,6 +4098,23 @@
           "op": "bind",
           "path": "catalog[\"${subject}\"].printedCost",
           "as": "legacyStealthCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Minbari"
+        },
+        {
+          "op": "patchCard",
+          "id": "${peer}",
+          "set": {
+            "printedRace": "Minbari"
+          }
         },
         {
           "op": "save",

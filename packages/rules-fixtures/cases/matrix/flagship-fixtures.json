@@ -545,6 +545,11 @@
         },
         {
           "op": "bind",
+          "path": "catalog.${subject}.printedRace",
+          "as": "subjectRace"
+        },
+        {
+          "op": "bind",
           "as": "flagshipInstance",
           "path": "$subject"
         },
@@ -675,6 +680,13 @@
           "op": "expect",
           "path": "$attackingFirstStrike",
           "equals": false
+        },
+        {
+          "op": "patchCard",
+          "id": "${peer}",
+          "set": {
+            "printedRace": "${subjectRace}"
+          }
         },
         {
           "op": "inject",
@@ -894,6 +906,16 @@
           "value": "Narn"
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
           "op": "inject",
           "seat": "seat-human",
           "definition": "owner:1132",
@@ -911,7 +933,7 @@
             "identityKey": "fixture.faction-stat-267",
             "personalityKey": null,
             "printedCost": 3,
-            "printedRace": "Human",
+            "printedRace": "Narn",
             "printedAbilities": {
               "military": 10
             },
@@ -1518,6 +1540,11 @@
         },
         {
           "op": "bind",
+          "path": "catalog.${subject}.printedRace",
+          "as": "subjectRace"
+        },
+        {
+          "op": "bind",
           "path": "$subject",
           "as": "flagshipSource"
         },
@@ -1597,6 +1624,13 @@
           "op": "expect",
           "path": "result.ok",
           "equals": false
+        },
+        {
+          "op": "patchCard",
+          "id": "${peer}",
+          "set": {
+            "printedRace": "${subjectRace}"
+          }
         },
         {
           "op": "inject",
@@ -2158,6 +2192,11 @@
         },
         {
           "op": "bind",
+          "path": "catalog.${subject}.printedRace",
+          "as": "subjectRace"
+        },
+        {
+          "op": "bind",
           "path": "$subject",
           "as": "flagshipSource"
         },
@@ -2224,6 +2263,13 @@
           "op": "expect",
           "path": "state.factions[seatId=seat-human].appliedInfluence",
           "equals": 0
+        },
+        {
+          "op": "patchCard",
+          "id": "${peer}",
+          "set": {
+            "printedRace": "${subjectRace}"
+          }
         },
         {
           "op": "inject",
@@ -2566,6 +2612,13 @@
           "op": "set",
           "path": "state.instances.${flagshipSource}.suppressed",
           "value": false
+        },
+        {
+          "op": "patchCard",
+          "id": "${peer}",
+          "set": {
+            "printedRace": "Narn"
+          }
         },
         {
           "op": "inject",

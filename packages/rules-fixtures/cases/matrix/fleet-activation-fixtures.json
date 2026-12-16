@@ -1177,6 +1177,11 @@
         },
         {
           "op": "bind",
+          "path": "catalog.${subject}.printedRace",
+          "as": "subjectRace"
+        },
+        {
+          "op": "bind",
           "path": "$subject",
           "as": "enhancement"
         },
@@ -1231,6 +1236,13 @@
               "${paidBefore}",
               5
             ]
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "${peer}",
+          "set": {
+            "printedRace": "${subjectRace}"
           }
         },
         {

@@ -13,6 +13,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -757,6 +767,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -1200,6 +1220,16 @@
           "args": [
             "owner:1614"
           ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
         },
         {
           "op": "set",
@@ -1777,6 +1807,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -2206,6 +2246,16 @@
           "args": [
             "owner:1614"
           ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
         },
         {
           "op": "set",
@@ -2804,6 +2854,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -3398,6 +3458,16 @@
           "args": [
             "owner:1614"
           ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
         },
         {
           "op": "set",
@@ -3996,6 +4066,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -4534,6 +4614,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -4772,6 +4862,24 @@
           "set": {
             "marks": {}
           }
+        },
+        {
+          "op": "invoke",
+          "method": "valariusSponsorshipActions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "centauri"
+        },
+        {
+          "op": "expect",
+          "path": "$centauri.$size",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
         },
         {
           "op": "invoke",
@@ -5175,6 +5283,9 @@
           "path": "state.instances.${att_foreign}.severeDamage",
           "equals": 1
         }
+      ],
+      "notes": [
+        "R1 'Enhancement Cards': a Narn enhancement may go on a Narn faction only, so Valarius does not offer it to a Centauri faction."
       ]
     },
     {
@@ -5186,6 +5297,16 @@
           "args": [
             "owner:1614"
           ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
         },
         {
           "op": "set",
@@ -5802,6 +5923,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -6016,7 +6147,7 @@
             "name": "valarius-shared-sponsor-${nn}",
             "primaryType": "character",
             "subtypes": [],
-            "printedRace": "Centauri",
+            "printedRace": "Minbari",
             "printedAbilities": {
               "diplomacy": 4
             },
@@ -6040,6 +6171,24 @@
           "set": {
             "marks": {}
           }
+        },
+        {
+          "op": "invoke",
+          "method": "valariusSponsorshipActions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "centauri"
+        },
+        {
+          "op": "expect",
+          "path": "$centauri.$size",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
         },
         {
           "op": "invoke",
@@ -6078,11 +6227,6 @@
           "actor": "seat-human",
           "option": "${optId}",
           "prefix": "service-action"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "matrix-fixture.services.valarius-shared-sponsor-281-281"
         },
         {
           "op": "choose",
@@ -6403,6 +6547,9 @@
           "path": "state.instances.${foreign}.normalDamage",
           "equals": 5
         }
+      ],
+      "notes": [
+        "R1 'Enhancement Cards': a Minbari enhancement may go on a Minbari faction only, so Valarius does not offer it to a Centauri faction."
       ]
     },
     {
@@ -6414,6 +6561,16 @@
           "args": [
             "owner:1614"
           ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
         },
         {
           "op": "set",
@@ -7181,6 +7338,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -7651,6 +7818,16 @@
           "args": [
             "owner:1614"
           ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
         },
         {
           "op": "set",
@@ -8261,6 +8438,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -8714,6 +8901,16 @@
           "args": [
             "owner:1614"
           ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
         },
         {
           "op": "set",
@@ -9333,6 +9530,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -9948,6 +10155,16 @@
           "args": [
             "owner:1614"
           ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
         },
         {
           "op": "set",
@@ -10579,6 +10796,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -11144,6 +11371,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -11394,6 +11631,24 @@
           "set": {
             "marks": {}
           }
+        },
+        {
+          "op": "invoke",
+          "method": "valariusSponsorshipActions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "centauri"
+        },
+        {
+          "op": "expect",
+          "path": "$centauri.$size",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
         },
         {
           "op": "invoke",
@@ -11803,6 +12058,9 @@
           "path": "state.instances.${att_foreign}.severeDamage",
           "equals": 1
         }
+      ],
+      "notes": [
+        "R1 'Enhancement Cards': a Narn enhancement may go on a Narn faction only, so Valarius does not offer it to a Centauri faction."
       ]
     },
     {
@@ -11814,6 +12072,16 @@
           "args": [
             "owner:1614"
           ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
         },
         {
           "op": "set",
@@ -12451,6 +12719,16 @@
           ]
         },
         {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "raceSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${raceSponsor}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
           "op": "set",
           "path": "state.factions[seatId=seat-human].race",
           "value": "Centauri"
@@ -12677,7 +12955,7 @@
             "name": "valarius-shared-sponsor-${nn}",
             "primaryType": "character",
             "subtypes": [],
-            "printedRace": "Centauri",
+            "printedRace": "Minbari",
             "printedAbilities": {
               "diplomacy": 4
             },
@@ -12701,6 +12979,24 @@
           "set": {
             "marks": {}
           }
+        },
+        {
+          "op": "invoke",
+          "method": "valariusSponsorshipActions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "centauri"
+        },
+        {
+          "op": "expect",
+          "path": "$centauri.$size",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
         },
         {
           "op": "invoke",
@@ -12742,11 +13038,6 @@
         },
         {
           "op": "restart"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "matrix-fixture.services.valarius-shared-sponsor-281-281"
         },
         {
           "op": "restart"
@@ -13073,6 +13364,9 @@
           "path": "state.instances.${foreign}.normalDamage",
           "equals": 5
         }
+      ],
+      "notes": [
+        "R1 'Enhancement Cards': a Minbari enhancement may go on a Minbari faction only, so Valarius does not offer it to a Centauri faction."
       ]
     }
   ],

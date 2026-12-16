@@ -3856,6 +3856,16 @@
      ]
     },
     {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "raceSponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${raceSponsor}.loyaltyRace",
+     "value": "Centauri"
+    },
+    {
      "op": "patchCard",
      "id": "owner:23",
      "set": {
@@ -8630,6 +8640,16 @@
      "args": [
       "owner:1614"
      ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "raceSponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${raceSponsor}.loyaltyRace",
+     "value": "Centauri"
     },
     {
      "op": "patchCard",

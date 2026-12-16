@@ -10,7 +10,7 @@ export const fleetActivationIds=Object.keys(fleetActivationBehaviors);
 export function activationSetup(id="owner:1494",options:{hostName?:string;influence?:number}={}){
  const s=factionStatSetup(id);s.seat.race="Human";s.sponsor.marks.conspiracy=10;
  s.definition={...s.definition,behaviorRefsByRuleset:{"published-original-v1":fleetActivationBehaviors[id]},coverageByRuleset:{"published-original-v1":"enabled"}};s.engine["deps"].catalog.set(id,s.definition);
- const fleet=statPeer(s,"Human","fleet",10,HUMAN),enemy=statPeer(s,"Narn","fleet",20,NARN);
+ const fleet=statPeer(s,s.definition.raceRestricted?s.definition.printedRace!:"Human","fleet",10,HUMAN),enemy=statPeer(s,"Narn","fleet",20,NARN);
  if(options.hostName){const def=s.engine["def"](fleet);s.engine["deps"].catalog.set(def.id,{...def,name:options.hostName});}
  if(options.influence!==undefined)s.seat.influenceRating=options.influence;
  must(chooseAction(s.engine,HUMAN,`sponsor:${s.subject.id}`));
