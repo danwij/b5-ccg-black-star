@@ -17,11 +17,12 @@ use serde_json::{Value, json};
 impl Engine {
     // ts: Engine.publicDevelopmentQuoteSafe
     pub(crate) fn public_development_quote_safe(&self) -> bool {
-        !self
-            .state
-            .instances
-            .values()
-            .any(|card| card.face_down && self.in_play(card))
+        !self.content.without_previews
+            && !self
+                .state
+                .instances
+                .values()
+                .any(|card| card.face_down && self.in_play(card))
     }
 
     // ts: Engine.boardDevelopmentPreview

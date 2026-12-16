@@ -21,6 +21,8 @@ pub struct Content {
     unreadable: HashSet<String>,
     /// What each ruleset named by the catalog reads of it.
     rulesets: Vec<RulesetContent>,
+    /// Training self-play only: menus leave out the impact previews, so a player decides without them.
+    pub without_previews: bool,
 }
 
 /// The catalog as one ruleset reads it.
@@ -130,6 +132,7 @@ impl Content {
             hidden_agendas,
             unreadable,
             rulesets,
+            without_previews: false,
         })
     }
 

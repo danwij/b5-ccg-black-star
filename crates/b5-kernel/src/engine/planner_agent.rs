@@ -223,9 +223,6 @@ impl TurnPlanningAgent {
             && kind == "list"
             && source_definition == "owner:47"
             && options.iter().any(|o| text(o, "id") == "gain")
-            && cards.iter().any(|c| {
-                text(c, "viewRef") == ambassador_ref && text(c, "definitionId") == "owner:1692"
-            })
         {
             self.plan = None;
             return Ok(Self::answer(view, "gain", "conflict-reward"));
@@ -464,6 +461,17 @@ impl TurnPlanningAgent {
             if let Some(setup) = prepare_quartermaster(&selection) {
                 self.plan = None;
                 return Ok(Self::answer(view, &setup, "prepare-quartermaster"));
+            }
+            // The search's menus carry no previews, so its pass can miss an option the live ranking wants.
+            if kind == "action"
+                && selection.first() == Some(&"pass")
+                && !self.plan.as_ref().is_some_and(|plan| plan.winning)
+            {
+                let passing = ranked.iter().find(|r| r.id == "pass").map_or(0.0, |r| r.score);
+                if let Some(best) = ranked.iter().find(|r| r.score > passing && r.coverage != Some("unmodeled")) {
+                    self.plan = None;
+                    return Ok(Self::answer(view, &best.id, "over-pass"));
+                }
             }
             if let Some(plan) = self.plan.as_mut()
                 && !plan.steps.is_empty()

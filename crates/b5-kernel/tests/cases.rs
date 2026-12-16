@@ -15,10 +15,10 @@
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent};
+use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent, heuristic::HeuristicAgent};
 use b5_kernel::engine::content::Content;
 use b5_kernel::engine::error::EngineError;
-use b5_kernel::engine::{Engine, NativeOffers, planner, probe};
+use b5_kernel::engine::{Engine, NativeOffers, planner, planner_agent::TurnPlanningAgent, probe};
 use b5_kernel::model::{FactionState, MatchCommand, MatchState, ZoneName};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -1362,7 +1362,7 @@ impl Run<'_> {
                 // Before any `base` there is no catalog: an empty one (`new HeuristicAgent([])`).
                 Some("heuristic") => {
                     let content = if self.slots.contains_key(&self.current) { self.content()? } else { Arc::new(Content::default()) };
-                    Box::new(agent::heuristic::HeuristicAgent::new(content))
+                    Box::new(HeuristicAgent::new(content))
                 }
                 other => return failed(format!("agent: unknown kind {other:?}")),
             };
@@ -3823,6 +3823,48 @@ fn reconstruction_visibility_boundaries() -> Fallible<()> {
 }
 
 #[test]
+fn leaving_out_previews_keeps_every_legal_option() -> Fallible<()> {
+    // The debug build's menu needs more than a test thread's default stack.
+    let worker = std::thread::Builder::new()
+        .stack_size(256 * 1024 * 1024)
+        .spawn(|| menus_with_and_without_previews().map_err(|error| error.to_string()))?;
+    match worker.join() {
+        Ok(result) => result.map_err(Into::into),
+        Err(_) => Err("the preview menu thread panicked".into()),
+    }
+}
+
+fn menus_with_and_without_previews() -> Fallible<()> {
+    let base: Value = serde_json::from_str(&std::fs::read_to_string(
+        cases_dir().join("bases/fixture/fleet-activation-fixtures/activationSetup/1605067701677748.json"),
+    )?)?;
+    let mut catalog: Map<String, Value> =
+        serde_json::from_str(&std::fs::read_to_string(cases_dir().join("generated/catalog.json"))?)?;
+    let patches = base.get("catalogPatches").and_then(Value::as_object).cloned()
+        .ok_or_else(|| "the activation base has no catalog patches".to_owned())?;
+    catalog.extend(patches);
+    let state = MatchState::from_value(base.get("state").cloned().ok_or_else(|| "the activation base has no state".to_owned())?)?;
+    let menu = |without_previews: bool| -> Fallible<Vec<Value>> {
+        let mut content = Content::from_catalog(&catalog)?;
+        content.without_previews = without_previews;
+        let engine = Engine::new(state.clone(), Arc::new(content));
+        let probe::ProbeValue::Mutated { result: Value::Array(options), .. } =
+            probe::call(&engine, "actionOptions", &[json!("seat-narn")])?
+        else {
+            return Err("the menu is not a list".into());
+        };
+        Ok(options)
+    };
+    let (full, bare) = (menu(false)?, menu(true)?);
+    let ids = |options: &[Value]| options.iter().map(|option| option.get("id").cloned()).collect::<Vec<_>>();
+    let previews = |options: &[Value]| options.iter().filter(|option| option.get("actionOpportunity").is_some()).count();
+    assert_eq!(ids(&full), ids(&bare));
+    assert!(previews(&full) > 0);
+    assert_eq!(previews(&bare), 0);
+    Ok(())
+}
+
+#[test]
 fn finish_game_records_a_single_concession_on_the_structural_engine() -> Fallible<()> {
     use b5_kernel::model::{PhaseName, Status};
 
@@ -4123,4 +4165,71 @@ fn filters_match_alternatives_and_array_elements() {
     assert!(filter_matches(&json!(2), "@>1||@<0"));
     assert!(filter_matches(&json!({"id": "test"}), "@"));
     assert!(!filter_matches(&json!(false), "@"));
+}
+
+/// Runs on a larger stack: the debug build's planner needs more than a test thread's default.
+fn planner_choice(input: AgentInput, boards: Option<Value>) -> Fallible<(String, Value)> {
+    let worker = std::thread::Builder::new().stack_size(256 * 1024 * 1024).spawn(move || {
+        let run = || -> Fallible<(String, Value)> {
+            let catalog: Map<String, Value> =
+                serde_json::from_str(&std::fs::read_to_string(cases_dir().join("generated/catalog.json"))?)?;
+            let content = Arc::new(Content::from_catalog(&catalog)?);
+            let mut computer = TurnPlanningAgent::new(HeuristicAgent::new(content.clone()));
+            let read = |key: &str| boards.as_ref().and_then(|b| b.get(key)).cloned().map(MatchState::from_value).transpose();
+            let (state, baseline) = (read("state")?, read("baseline")?);
+            let (input, packet) = match &state {
+                Some(state) => {
+                    let engine = Engine::new(state.clone(), content);
+                    let seat = engine.state.pending.as_ref().map(|p| p.chooser_seat.clone()).ok_or_else(|| "no decision".to_owned())?;
+                    let view = engine.project(&seat)?;
+                    let packet = engine.capture_public_state_from(&seat, &view)?;
+                    (AgentInput::new(view), Some(packet))
+                }
+                None => (input, None),
+            };
+            let decided = computer
+                .decide(&planner::PlanRequest {
+                    input: &input,
+                    packet: packet.as_ref(),
+                    baseline: baseline.as_ref(),
+                    max_steps: 192.0,
+                    deadline_ms: 1000.0,
+                    untimed: true,
+                })
+                .map_err(|error| format!("{error:?}"))?;
+            Ok((decided.path.to_owned(), decided.command.pointer("/args/optionIds").cloned().unwrap_or_default()))
+        };
+        run().map_err(|error| error.to_string())
+    })?;
+    match worker.join() {
+        Ok(result) => result.map_err(Into::into),
+        Err(_) => Err("the planner thread panicked".into()),
+    }
+}
+
+#[test]
+fn the_planner_plays_a_card_its_search_passed_over() -> Fallible<()> {
+    // Minbari Fleets' first action: "Pass" or "Play Contact with Vorlons".
+    let boards: Value = serde_json::from_str(include_str!("support/planner-pass-board.json"))?;
+    let (path, chosen) = planner_choice(AgentInput::new(json!({})), Some(boards))?;
+    assert_eq!((path.as_str(), chosen), ("over-pass", json!(["play:inst-131"])));
+    Ok(())
+}
+
+#[test]
+fn any_faction_takes_the_influence_from_aggressive_action() -> Fallible<()> {
+    // Aggressive Action (owner:47): its winner may gain 1 influence. The ambassador is not Clark.
+    let view = json!({
+        "recipient": "seat-1", "stateVersion": 1,
+        "factions": [{"seatId": "seat-1", "ambassadorViewRef": "v1"}],
+        "cards": [{"viewRef": "v1", "definitionId": "owner:332"}],
+        "pending": {"decisionId": "d1", "chooserSeat": "seat-1", "decision": {
+            "decisionId": "d1", "chooserSeat": "seat-1", "kind": "list", "min": 1, "max": 1,
+            "sourceCard": {"definitionId": "owner:47"},
+            "options": [{"id": "decline", "label": "Decline"}, {"id": "gain", "label": "Gain 1 influence"}, {"id": "lose", "label": "Target loses 1 influence"}],
+        }},
+    });
+    let (path, chosen) = planner_choice(AgentInput::new(view), None)?;
+    assert_eq!((path.as_str(), chosen), ("conflict-reward", json!(["gain"])));
+    Ok(())
 }

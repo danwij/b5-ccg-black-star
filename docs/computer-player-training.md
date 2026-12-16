@@ -196,6 +196,9 @@ Derive levels from search budget (number of sampled worlds and playouts), never 
 
 ### Evaluation rules for every phase
 
+- **Faster training games:** `selfplay --no-previews` leaves the impact previews out of the menus (2.8 times as many decisions per second over 94 deck pairings, 2026-12-15). Legal options are the same, but the player decides differently, so only compare runs made with the same setting; each result line records it as `previews`. The live server never sets it.
+- **Deck record:** after every self-play or evaluation run, add its games with `node tools/measure/deck-wins.mjs .b5-experiments/deck-wins <folder of self-play .jsonl files>`. Decks decide most results, so read every win rate next to this record.
+- **Planner corrections (2026-12-16):** when the turn search answers "pass", the planner takes the best-ranked modelled option that scores above passing, unless the plan wins. Any faction now takes the 1 influence from Aggressive Action, not only Clark. The passing change scored 0.593 (95% 0.545-0.645) against the previous player over 188 games. With both, Psi Corps won 4 games and Drakh 5 of a fixed set of 32, before 0 and 0; that set is too small to rank decks. Results from before this date are from a weaker player.
 - **Sample size:** about 500–600 pairs per candidate to resolve a gain to roughly ±0.05 (current intervals are about ±0.12 at 64 pairs).
 - **Promotion:** on fresh final-test seeds, the interval's lower bound is above 0 against both the baseline and the previous champion, with zero rejected commands or deadlocks and p95 decision latency within budget.
 - Profiling, frozen runtimes, fresh result directories and sequential timing comparisons as required by `AGENTS.md` and this document.

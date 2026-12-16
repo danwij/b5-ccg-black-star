@@ -1,7 +1,9 @@
 //! Rust-only computer-player self-play: seeded games played by Rust planner seats on the Rust
 //! engine, one JSONL line per game.
 //!
-//!   selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed] [--own seats]
+//!   selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed] [--own seats] [--no-previews]
+//!
+//! `--no-previews` is the faster training mode: menus carry no impact previews. Players decide differently without them.
 //!
 //! `<run-dir>` holds `catalog.json` and `setups/*.json`, written once by the TypeScript match setup
 //! (`.b5-experiments/rust-selfplay-20261207/export-setups.test.ts.txt`). A guard a seat hits in the
@@ -45,6 +47,7 @@ struct Options {
     /// their commands as a JSON line to stdout; the other seats' commands are read from stdin. Two
     /// processes (e.g. two player versions) then play one deterministic game, relayed by a driver.
     own: Option<BTreeSet<String>>,
+    previews: bool,
 }
 
 fn field<'v>(value: &'v Value, key: &str) -> &'v Value {
@@ -376,9 +379,9 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
 fn run() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (Some(dir), Some(out)) = (args.first(), args.get(1)) else {
-        return Err("usage: selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed]".into());
+        return Err("usage: selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed] [--no-previews]".into());
     };
-    let mut options = Options { games: usize::MAX, decisions: 400, only: String::new(), strict: false, timed: false, trace: 8, discover: false, own: None };
+    let mut options = Options { games: usize::MAX, decisions: 400, only: String::new(), strict: false, timed: false, trace: 8, discover: false, own: None, previews: true };
     let mut rest = args.iter().skip(2);
     while let Some(flag) = rest.next() {
         let mut value = || rest.next().cloned().ok_or("a flag is missing its value");
@@ -391,6 +394,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             "--trace" => options.trace = value()?.parse()?,
             "--discover" => options.discover = true,
             "--own" => options.own = Some(value()?.split(',').map(str::to_owned).collect()),
+            "--no-previews" => options.previews = false,
             other => return Err(format!("unknown flag {other}").into()),
         }
     }
@@ -398,7 +402,9 @@ fn run() -> Result<(), Box<dyn Error>> {
     let catalog: IndexMap<String, CardDefinition> = serde_json::from_slice(&fs::read(Path::new(dir).join("catalog.json"))?)?;
     // A streamed parse leaves growth slack in its Vecs and Strings (about 4 MB, held all run); clones are sized exactly.
     let catalog: IndexMap<String, CardDefinition> = catalog.into_iter().map(|(id, definition)| (id, definition.clone())).collect();
-    let content = Arc::new(Content::from_typed_catalog(catalog)?);
+    let mut content = Content::from_typed_catalog(catalog)?;
+    content.without_previews = !options.previews;
+    let content = Arc::new(content);
     let mut files: Vec<_> = fs::read_dir(Path::new(dir).join("setups"))?.collect::<Result<_, _>>()?;
     files.sort_by_key(fs::DirEntry::file_name);
     let mut out = fs::File::create(out)?;
@@ -434,7 +440,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         let max = sorted.last().copied().unwrap_or(0.0);
         let line = json!({
             "game": name, "seed": field(&setup, "seed"), "decks": field(&setup, "decks"), "decisions": played.decisions,
-            "turns": played.turn, "endReason": played.reason, "detail": played.detail,
+            "turns": played.turn, "endReason": played.reason, "previews": options.previews, "detail": played.detail,
             "wallMs": wall, "msPerDecisionMean": mean, "msPerDecisionP50": p50, "msPerDecisionP95": p95, "msPerDecisionMax": max,
             "phases": played.phases, "guards": played.guards, "searchGuards": played.search_guards,
             "firstDecisions": played.first, "winners": played.winners,
