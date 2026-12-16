@@ -3,7 +3,8 @@ import { ArcRotateCamera, NullEngine, Scene, TransformNode, Vector3 } from "@bab
 import { TablePreviewScreen } from "./table-preview-screen";
 import { frameCamera } from "./poses";
 import { visibleTutorialTargets } from "../tutorial-highlight";
-import { createTutorialEngine, tutorialObservation } from "../../../../tools/server-data/tutorial";
+import type { SeatObservation } from "@b5/rules-api";
+import { savedValue } from "../recordings/saved-board";
 import { matchPresentation } from "./match-presentation";
 
 it("reveals the current area's phone sheet after crossing the responsive breakpoint", () => {
@@ -30,8 +31,7 @@ it.each(["low", "medium", "high"] as const)("projects empty tutorial areas onto 
   const camera = new ArcRotateCamera("camera",frame.alpha,frame.beta,frame.radius,new Vector3(frame.target.x,frame.target.y,frame.target.z),scene);
   camera.fov = 0.8;
   const screen = Object.create(TablePreviewScreen.prototype) as TablePreviewScreen;
-  const {engine: tutorial} = createTutorialEngine();
-  const state = matchPresentation(tutorialObservation(tutorial,"seat-1"),[]).state;
+  const state = matchPresentation(savedValue<Record<string, {observation: SeatObservation}>>("tutorial-lessons").first!.observation,[]).state;
   const before = JSON.stringify(state);
   Object.assign(screen,{engine,camera,cameraFrame:frame,state,nodes:new Map(),canvas:{clientWidth:1280,clientHeight:800},
     chromeLayout:()=>({compact:false,panel:{x:0,y:0,w:280,h:800}})});
@@ -56,8 +56,7 @@ it("outlines each card where it is drawn, following movement and the hover copy"
   const engine = new NullEngine(), scene = new Scene(engine), frame = frameCamera("medium",1280/800);
   const camera = new ArcRotateCamera("camera",frame.alpha,frame.beta,frame.radius,new Vector3(frame.target.x,frame.target.y,frame.target.z),scene);
   const screen = Object.create(TablePreviewScreen.prototype) as TablePreviewScreen;
-  const {engine: tutorial} = createTutorialEngine();
-  const state = matchPresentation(tutorialObservation(tutorial,"seat-1"),[]).state;
+  const state = matchPresentation(savedValue<Record<string, {observation: SeatObservation}>>("tutorial-lessons").first!.observation,[]).state;
   const hand = state.cards.filter(card => card.seat === "player" && card.zone === "hand");
   const nodes = new Map(hand.map((card,index) => {
     const root = new TransformNode(card.instanceId,scene);

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { tutorialAreaLabels, tutorialLabelRect, unionTargets, visibleTutorialTargets } from "./tutorial-highlight";
 import { tutorialAreas2d } from "./tutorial-areas-2d";
+import type { SeatObservation } from "@b5/rules-api";
 import { layoutMatchTable } from "./table-layout";
-import { createTutorialEngine, tutorialObservation } from "../../../tools/server-data/tutorial";
+import { savedValue } from "./recordings/saved-board";
 
 describe("tutorial area highlights", () => {
   it("clips partially visible targets and drops offscreen or invalid geometry", () => {
@@ -15,8 +16,7 @@ describe("tutorial area highlights", () => {
   });
 
   it.each([390,1280])("locates real cards, empty piles and future areas in the %s-pixel 2D layout", width => {
-    const {engine} = createTutorialEngine();
-    const layout = layoutMatchTable(width,844,tutorialObservation(engine,"seat-1"));
+    const layout = layoutMatchTable(width,844,savedValue<Record<string, {observation: SeatObservation}>>("tutorial-lessons").first!.observation);
     const resources = [{x:0,y:0,w:width,h:52}];
     // Graphics is added by TableScreen after layout.
     layout.hits.push({id:"menu:graphics",x:width-168,y:808,w:168,h:36,label:"Graphics settings",kind:"menu",band:"chrome"});

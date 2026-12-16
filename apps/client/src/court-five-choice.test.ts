@@ -1,8 +1,0 @@
-import {describe,it,expect} from "vitest";
-import {MatchSession} from "./match-session";
-import {courtSetup as setup,enterCourt,emperor,HUMAN,NARN,must,chooseAction} from "../../../packages/rules-fixtures/src/court-five-fixtures";
-function sessionFor(s:ReturnType<typeof setup>,actor=HUMAN){const session=new MatchSession();session.lobby={matchId:s.engine.state.matchId} as NonNullable<MatchSession["lobby"]>;session.observation=s.engine.project(actor);session["send"]=message=>{if(message.type!=="submitCommand")throw new Error("Expected semantic command");must(s.engine.apply(actor,message.command));session.observation=s.engine.project(actor);};return session;}
-describe("Court five through MatchSession",()=>{
- for(const id of["owner:719","owner:730"])it(`${id} chooses the qualified Emperor and pays the advertised discount`,async()=>{const s=setup(id),royal=emperor(s);must(chooseAction(s.engine,HUMAN,`sponsor:${s.subject.id}`));expect(s.engine.state.pending?.resume.flow).toBe("sponsor-pick");expect(s.engine.state.pending!.options.find(o=>o.id===royal.id)!.label).toContain(`${(s.catalog.get(id)!.printedCost??0)-3} influence`);await sessionFor(s).chooseLegalAction(royal.id);expect(s.subject.zone).toBe("support");expect(royal.rotated).toBe(true);expect(s.seat.appliedInfluence).toBe((s.catalog.get(id)!.printedCost??0)-3);});
- it("Lavindra activates through the shared semantic action menu",async()=>{const s=setup("owner:780");enterCourt(s);s.engine.state.cursor=s.engine["turnOrder"]().indexOf(HUMAN);s.engine["promptAction"](false);await sessionFor(s).chooseLegalAction(`activate:${s.subject.id}`);expect(s.subject.rotated).toBe(true);expect(s.engine["resist"](s.subject,5)).toBe(3);});
-});

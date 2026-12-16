@@ -7,8 +7,7 @@ import { composeCard } from "./card-view";
 import type { MatchCardFace } from "./public-card-face";
 import { TableScreen } from "./table-screen";
 import type { SeatObservation } from "@b5/rules-api";
-import { selectionSetup, beginSelection } from "../../../packages/rules-fixtures/src/event-selection-fixtures";
-import { HUMAN, must } from "../../../packages/rules-fixtures/src/helpers";
+import { savedBoard } from "./recordings/saved-board";
 
 // Keep real Pixi containers/events; text measurement and artwork require a browser.
 vi.mock("pixi.js", async (original) => {
@@ -76,8 +75,7 @@ it("lists exact mark counts by name in the status reader on a phone", async () =
 });
 
 it("paints pending selection feedback before waiting for portrait artwork", async () => {
-  const s = selectionSetup("owner:106"); must(beginSelection(s));
-  const observation = s.engine.project(HUMAN);
+  const observation = savedBoard("choose-two-targets");
   observation.pending!.publicPrompt = "Submitting: selected target…";
   observation.pending!.decision!.prompt = observation.pending!.publicPrompt;
   observation.pending!.decision!.options = []; observation.legalActions = [];
@@ -397,12 +395,12 @@ it("strikes blanked rules in the status reader without striking external protect
 
 
 it("shows a local 2D receipt over the existing board while artwork is still pending", async () => {
-  const s=selectionSetup("owner:106");must(beginSelection(s));const observation=s.engine.project(HUMAN);
+  const observation=savedBoard("choose-two-targets"),target=observation.pending!.decision!.options[0]!;
   const screen=new TableScreen({onLeave(){},onAction(){},onInspect(){},onRender(){}});
   let release!:()=>void;const delayed=new Promise<void>(resolve=>{release=resolve;});let first=true;
   Reflect.set(screen,"drawSeatPanel",()=>{if(first){first=false;return delayed;}return Promise.resolve();});
   const rendering=screen.show(390,844,observation,"");const layout=Reflect.get(screen,"layout"),before=vi.mocked(composeCard).mock.calls.length;
-  screen.showChoiceSubmission("Submitting: selected target...",new Set([s.first.id]));
+  screen.showChoiceSubmission("Submitting: selected target...",new Set([target.id]));
   const panel=Reflect.get(screen,"overlay").children.at(-2).getLocalBounds();
   expect(panel.x).toBeGreaterThanOrEqual(0);expect(panel.x+panel.width).toBeLessThanOrEqual(390);
   expect(Reflect.get(screen,"layout")).toBe(layout);expect(vi.mocked(composeCard).mock.calls.length).toBe(before);

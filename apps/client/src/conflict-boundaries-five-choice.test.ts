@@ -1,8 +1,0 @@
-import {describe,it,expect} from "vitest";
-import {MatchSession} from "./match-session";
-import {boundarySetup as setup,boundaryDeclare as declare,boundaryPeer as peer,HUMAN,NARN,must} from "../../../packages/rules-fixtures/src/conflict-boundaries-five-fixtures";
-function client(s:ReturnType<typeof setup>){const c=new MatchSession();c.lobby={matchId:s.engine.state.matchId} as NonNullable<MatchSession["lobby"]>;c.observation=s.engine.project(HUMAN);c["send"]=m=>{if(m.type!=="submitCommand")throw new Error("Expected semantic command");must(s.engine.apply(HUMAN,m.command));c.observation=s.engine.project(HUMAN);};return c;}
-describe("Conflict boundaries five MatchSession",()=>{
- it("chooses another player's side in Prey on the Weak",async()=>{const s=setup("owner:1131"),conflict=declare(s),card=peer(s);s.engine.state.cursor=s.engine["turnOrder"]().indexOf(HUMAN);s.engine["promptAction"](false);const c=client(s);await c.chooseLegalAction(`support:${card.id}:${conflict.id}`);expect(s.engine.state.pending?.resume.flow).toBe("participation-side");await c.chooseLegalAction(NARN);expect(conflict.commitments.find(e=>e.instanceId===card.id)?.sideSeat).toBe(NARN);});
- it("declares Pull From Behind only with uniquely lowest influence and power",async()=>{const s=setup("owner:1167");s.seat.conflictDeclared=false;s.engine.state.phase="conflict";s.engine.state.cursor=s.engine["turnOrder"]().indexOf(HUMAN);s.engine["promptConflict"]();const c=client(s);await c.chooseLegalAction(`declare:${s.subject.id}`);expect(s.subject.zone).toBe("support");expect(s.engine.state.conflicts.some(c=>c.cardInstanceId===s.subject.id)).toBe(true);});
-});

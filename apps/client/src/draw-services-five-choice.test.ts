@@ -1,9 +1,0 @@
-import {describe,it,expect} from "vitest";
-import {MatchSession} from "./match-session";
-import {drawSetup,beginDraw,HUMAN,NARN,must,chooseAction} from "../../../packages/rules-fixtures/src/draw-services-five-fixtures";
-function sessionFor(s:ReturnType<typeof drawSetup>){const session=new MatchSession();session.lobby={matchId:s.engine.state.matchId} as NonNullable<MatchSession["lobby"]>;session.observation=s.engine.project(HUMAN);session["send"]=message=>{if(message.type!=="submitCommand")throw new Error("Expected semantic command");must(s.engine.apply(HUMAN,message.command));session.observation=s.engine.project(HUMAN);};return session;}
-describe("Draw services five through MatchSession",()=>{
- for(const decline of[false,true])it(`Efficiency offers a real ${decline?"decline":"discard"} choice`,async()=>{const s=drawSetup();beginDraw(s);const session=sessionFor(s);await session.chooseLegalAction(`draw-cycle:${s.host.id}:${s.host.entryGeneration}`);expect(s.engine.project(NARN).legalActions).toEqual([]);await session.chooseLegalAction(decline?"decline":s.card.id);expect(s.host.rotated).toBe(true);expect(s.card.zone).toBe(decline?"hand":"discard");});
- it("IPX applies two and draws through the semantic Draw choice",async()=>{const s=drawSetup("owner:670");beginDraw(s);await sessionFor(s).chooseLegalAction(`draw-crusade:${s.subject.id}:${s.subject.entryGeneration}`);expect(s.top.zone).toBe("hand");expect(s.seat.appliedInfluence).toBe(2);});
- it("Trent exposes payment and support rather than opposition",async()=>{const s=drawSetup("owner:440");must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));const session=sessionFor(s);if(s.engine.state.pending?.resume.flow==="activated-target")await session.chooseLegalAction(s.conflict.id);await session.chooseLegalAction(`support:${NARN}:3`);expect(s.subject.rotated).toBe(true);expect(s.seat.appliedInfluence).toBe(3);});
-});

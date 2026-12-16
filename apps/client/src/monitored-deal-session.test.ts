@@ -1,13 +1,13 @@
 import {afterEach,describe,it,expect,vi} from "vitest";
 import {MatchSession} from "./match-session";
-import {createPracticeEngine} from "../../../tools/server-data/practice-decks";
+import {savedBoard} from "./recordings/saved-board";
 import {initialMonitoredTerms} from "./monitored-deal-model";
 import type {ClientMessage,LobbyView} from "@b5/protocol";
 function setup(){
  vi.stubGlobal("document",{querySelectorAll:()=>[]});
- const {engine}=createPracticeEngine("human-diplomacy","narn-war"),session=new MatchSession(),sent:ClientMessage[]=[];
- session.observation={...engine.project("seat-1"),status:"playing"};
- session.lobby={matchId:engine.state.matchId,you:"seat-1",seats:[{seatId:"seat-1",controller:"human"},{seatId:"seat-2",controller:"human"}],status:"playing"} as LobbyView;
+ const session=new MatchSession(),sent:ClientMessage[]=[];
+ session.observation={...savedBoard("practice-table"),status:"playing"};
+ session.lobby={matchId:"practice",you:"seat-1",seats:[{seatId:"seat-1",controller:"human"},{seatId:"seat-2",controller:"human"}],status:"playing"} as LobbyView;
  Reflect.set(session,"socket",{readyState:1,send:(value:string)=>sent.push(JSON.parse(value)),close:()=>{}});
  // These cases describe a player who is in the table call when private audio starts or ends.
  Reflect.set(session,"callWanted",true);

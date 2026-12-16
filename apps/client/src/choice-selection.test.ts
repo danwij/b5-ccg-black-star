@@ -3,15 +3,14 @@ import { ChoiceSelection, choiceIsSelected } from "./choice-selection";
 import { MatchSession } from "./match-session";
 import { turnActionPrompt, turnPromptPage } from "./turn-action-prompt";
 import { layoutMatchTable, hitTable } from "./table-layout";
-import { eventSelectionIds, selectionSetup, beginSelection, select } from "../../../packages/rules-fixtures/src/event-selection-fixtures";
-import { HUMAN, must } from "../../../packages/rules-fixtures/src/helpers";
+import { savedBoard } from "./recordings/saved-board";
 import type { ClientMessage } from "@b5/protocol";
 
 const toggle = (id: string) => `local:selection:toggle:${id}`;
 const confirm = "local:selection:confirm";
-function setup(id = "owner:106") {
-  const s = selectionSetup(id); must(beginSelection(s));
-  return { ...s, observation: s.engine.project(HUMAN), selection: new ChoiceSelection() };
+function setup(board = "choose-two-targets") {
+  const observation = savedBoard(board), [first, second] = observation.pending!.decision!.options;
+  return { first: first!, second: second!, observation, selection: new ChoiceSelection() };
 }
 describe("public multi-choice table controls", () => {
   it("keeps Commit, choice labels and positions fixed while updating selection state", () => {
@@ -31,37 +30,17 @@ describe("public multi-choice table controls", () => {
     s.selection.choose(s.observation,toggle(s.first.id));
     expect(turnActionPrompt(s.selection.view(s.observation))!.commit?.disabled).toBe(true);
   });
-  for (const id of eventSelectionIds) it(`${id}: table adapter completes every engine choice and payment`, async () => {
-    const s = setup(id), session = new MatchSession();
-    session.observation = s.observation; session.lobby = { matchId: s.engine.state.matchId } as NonNullable<MatchSession["lobby"]>;
-    session["send"] = message => {
-      if (message.type !== "submitCommand") throw new Error("Expected choice command");
-      must(s.engine.apply(HUMAN, message.command)); session.observation = s.engine.project(HUMAN);
-    };
-    for (let step = 0; step < 32 && s.subject.zone === "hand"; step++) {
-      const pending = s.engine.state.pending!;
-      if (pending.resume.stage === "payment") await session.chooseLegalAction("3");
-      else if (pending.resume.stage === "diplomacy") await session.chooseLegalAction("1");
-      else {
-        const ids = id === "owner:1194" ? [`${s.first.id}#1`, `${s.second.id}#1`, `${s.second.id}#2`] : [s.first.id, s.second.id];
-        for (const target of ids) await session.chooseLegalAction(toggle(target));
-        await session.chooseLegalAction(confirm);
-      }
-    }
-    expect(s.subject.zone).toBe("discard"); expect(s.seat.appliedInfluence).toBe(id === "owner:106" ? 2 : id === "owner:1052" ? 8 : id === "owner:1194" ? 3 : id === "owner:1301" ? 7 : 9);
-  });
   it("toggles selections locally and submits one authoritative set after confirmation", () => {
-    const s = setup(), version = s.engine.state.version;
+    const s = setup(), before = structuredClone(s.observation);
     expect(s.selection.choose(s.observation, toggle(s.first.id))).toBeUndefined();
     expect(s.selection.view(s.observation).legalActions.some(a => a.id === confirm)).toBe(false);
     s.selection.choose(s.observation, toggle(s.second.id));
-    expect(s.engine.state.version).toBe(version); expect(s.subject.zone).toBe("hand");
+    expect(s.observation).toEqual(before);
     const ids = s.selection.choose(s.observation, confirm)!; expect(ids).toEqual([s.first.id, s.second.id]);
-    must(select(s, ids)); expect(s.subject.zone).toBe("discard");
   });
   it("zero targets remain an explicit Confirm 0 choice", () => {
-    const s = setup("owner:1052"); expect(s.selection.view(s.observation).legalActions[0].label).toBe("Confirm 0 selections");
-    const ids = s.selection.choose(s.observation, confirm)!; expect(ids).toEqual([]); must(select(s, ids)); expect(s.seat.appliedInfluence).toBe(0);
+    const s = setup("choose-any-number"); expect(s.selection.view(s.observation).legalActions[0].label).toBe("Confirm 0 selections");
+    const ids = s.selection.choose(s.observation, confirm)!; expect(ids).toEqual([]);
   });
   it("can deselect and never exceeds the decision maximum", () => {
     const s = setup(); s.observation.pending!.decision!.max = 1; s.observation.pending!.decision!.min = 0;
@@ -101,7 +80,7 @@ describe("public multi-choice table controls", () => {
   });
   it("MatchSession sends selected ids together only after Confirm", async () => {
     const s = setup(), changed = vi.fn(), session = new MatchSession({ onObservation: changed });
-    session.observation = s.observation; session.lobby = { matchId: s.engine.state.matchId } as NonNullable<MatchSession["lobby"]>;
+    session.observation = s.observation; session.lobby = { matchId: "test" } as NonNullable<MatchSession["lobby"]>;
     const sent: ClientMessage[] = []; session["send"] = message => { sent.push(message); };
     await session.chooseLegalAction(toggle(s.first.id)); await session.chooseLegalAction(toggle(s.second.id));
     expect(sent).toEqual([]); expect(changed).toHaveBeenCalledTimes(2);

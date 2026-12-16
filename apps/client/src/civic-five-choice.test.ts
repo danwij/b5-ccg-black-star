@@ -1,7 +1,0 @@
-import {it,expect} from "vitest";
-import {MatchSession} from "./match-session";
-import {civicSetup,declareCivic,joinTargeted,resolveTargeted,extraFaction,HUMAN,must} from "../../../packages/rules-fixtures/src/civic-five-fixtures";
-import {beginTargeted} from "../../../packages/rules-fixtures/src/targeted-conflicts-five-fixtures";
-function client(s:ReturnType<typeof civicSetup>){const session=new MatchSession();session.lobby={matchId:s.engine.state.matchId} as NonNullable<MatchSession["lobby"]>;session.observation=s.engine.project(HUMAN);session["send"]=m=>{if(m.type!=="submitCommand")throw new Error("Expected semantic command");must(s.engine.apply(HUMAN,m.command));session.observation=s.engine.project(HUMAN);};return session;}
-for(const id of ["owner:48","owner:462","owner:1139"])it(id+" chooses public political endpoints through MatchSession",async()=>{const s=civicSetup(id);must(beginTargeted(s));await client(s).chooseLegalAction(JSON.stringify(id==="owner:48"?["Human","Narn"]:["Narn"]));expect(s.engine.state.conflicts.find(c=>c.cardInstanceId===s.subject.id)?.civicTargets).toEqual(id==="owner:48"?["Human","Narn"]:["Narn"]);});
-it("Euphrates chooses a civil-war counterpart through MatchSession",async()=>{const s=civicSetup("owner:462"),f=extraFaction(s.engine,"centauri-home","Centauri");s.engine["beginCivilWar"]("Centauri");declareCivic(s);joinTargeted(s);resolveTargeted(s);await client(s).chooseLegalAction(f.factionId);expect(s.engine.state.tensions[`Narn->${f.factionId}`]).toBe(1);});

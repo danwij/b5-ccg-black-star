@@ -1,9 +1,0 @@
-import {describe,it,expect} from "vitest";
-import {MatchSession} from "./match-session";
-import {controlSetup as setup,controlPlay as use,controlAction as action,HUMAN,NARN,must} from "../../../packages/rules-fixtures/src/aftermath-control-five-fixtures";
-function client(s:ReturnType<typeof setup>){const c=new MatchSession();c.lobby={matchId:s.engine.state.matchId} as NonNullable<MatchSession["lobby"]>;c.observation=s.engine.project(HUMAN);c["send"]=m=>{if(m.type!=="submitCommand")throw new Error("Expected semantic command");must(s.engine.apply(HUMAN,m.command));c.observation=s.engine.project(HUMAN);};return c;}
-describe("Aftermath control five MatchSession",()=>{
- it("chooses current unrest payment",async()=>{const s=setup("owner:1166");must(use(s));action(s);s.seat.unrest=3;s.engine["promptActionStartPayments"]();const c=client(s);await c.chooseLegalAction("pay");expect(s.seat.appliedInfluence).toBe(3);});
- it("chooses a remembered ability from real support/oppose history",async()=>{const s=setup("owner:1520");s.conflict.commitments.push({instanceId:s.host.id,entryGeneration:s.host.entryGeneration,seatId:HUMAN,sideSeat:HUMAN,role:"oppose",sourceAbility:"psi",asAbility:"intrigue"});must(use(s));const c=client(s);await c.chooseLegalAction("ability:psi");expect(s.subject.aftermathControl?.ability).toBe("psi");});
- it("designates a player among fleet attackers",async()=>{const s=setup("owner:1004");const third="seat-third";s.engine.state.factions.push({...structuredClone(s.seat),seatId:third,factionId:"third-faction",displayName:"Third",ambassadorInstanceId:null});s.engine.state.preferences[third]=structuredClone(s.engine.state.preferences[HUMAN]);s.conflict.attacks!.push({attackerSeat:third,targetSeat:HUMAN,targetType:"fleet"});must(use(s));expect(s.engine.state.pending?.resume.flow).toBe("aftermath-attack-mark");const c=client(s);await c.chooseLegalAction(`seat:${NARN}`);expect(s.subject.aftermathControl?.designatedSeat).toBe(NARN);});
-});

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { createTutorialEngine } from "../../../tools/server-data/tutorial";
+import { savedBoard } from "./recordings/saved-board";
 import { TableScreen } from "./table-screen";
 import { layoutMatchTable } from "./table-layout";
 import { TablePreviewScreen } from "./table-preview/table-preview-screen";
@@ -10,7 +10,7 @@ import { MatchSession } from "./match-session";
 import { matchResult } from "./match-result";
 
 it.each([[390, 844], [1280, 800]])("opens the shared menu from the 2D pointer/touch target at %sx%s", (width, height) => {
-  const { engine } = createTutorialEngine(), observation = engine.project("seat-1");
+  const observation = savedBoard("tutorial-table");
   const layout = layoutMatchTable(width, height, observation, 0, 0, true);
   const hit = layout.hits.find(hit => hit.id === "menu:home")!;
   expect(hit.label).toBe("Game menu");
@@ -27,7 +27,7 @@ it.each([[390, 844], [1280, 800]])("opens the shared menu from the 2D pointer/to
 });
 
 it.each(["full", "reduced"] as const)("opens the shared menu from %s 3D, including the phone More sheet", quality => {
-  const { engine } = createTutorialEngine(), observation = engine.project("seat-1");
+  const observation = savedBoard("tutorial-table");
   const openMenu = vi.fn();
   const live = liveMatchView(observation, [], "", quality, null, undefined,
     id => { if (id === "leave") openMenu(); }, () => {});
@@ -44,21 +44,20 @@ it.each(["full", "reduced"] as const)("opens the shared menu from %s 3D, includi
 });
 
 it("sends the shared concede command at the observed version and shows the loss", () => {
-  const { engine } = createTutorialEngine(), session = new MatchSession();
-  session.lobby = { matchId: engine.state.matchId, seats: [{ seatId: "seat-1", controller: "human" },
+  const session = new MatchSession();
+  session.lobby = { matchId: "tutorial", seats: [{ seatId: "seat-1", controller: "human" },
     { seatId: "seat-2", controller: "computer" }] } as NonNullable<MatchSession["lobby"]>;
-  session.observation = engine.project("seat-1");
+  session.observation = savedBoard("tutorial-table");
   const version = session.observation.version;
   const send = vi.fn(message => {
     expect(message.type).toBe("submitCommand");
     expect(message.command).toMatchObject({ kind: "finishGame", expectedVersion: version });
-    expect(engine.apply("seat-1", message.command).ok).toBe(true);
   });
   Reflect.set(session, "send", send);
   expect(session.canFinishGame()).toBe(true);
   session.finishGame();
   expect(send).toHaveBeenCalledOnce();
-  session.observation = engine.project("seat-1");
+  session.observation = savedBoard("tutorial-conceded");
   expect(matchResult(session.observation)?.announcement).toContain("counts as a loss");
   expect(session.canFinishGame()).toBe(false);
   session.finishGame();

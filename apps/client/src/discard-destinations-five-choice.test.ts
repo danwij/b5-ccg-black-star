@@ -1,9 +1,0 @@
-import {describe,it,expect} from "vitest";
-import {MatchSession} from "./match-session";
-import {destinationSetup as setup,cleanup,response,lineWindow,HUMAN,NARN,must} from "../../../packages/rules-fixtures/src/discard-destinations-five-fixtures";
-function client(s:ReturnType<typeof setup>,seat=HUMAN){const c=new MatchSession();c.lobby={matchId:s.engine.state.matchId} as NonNullable<MatchSession["lobby"]>;c.observation=s.engine.project(seat);c["send"]=m=>{if(m.type!=="submitCommand")throw new Error("Expected semantic command");must(s.engine.apply(seat,m.command));c.observation=s.engine.project(seat);};return c;}
-describe("Discard destinations MatchSession",()=>{
- for(const id of ["owner:236","owner:1061","owner:1270"])it(`${id} selects a priced public immediate response and resumes Draw`,async()=>{const s=setup(id);cleanup(s);const c=client(s);await c.chooseLegalAction(response(s));expect(s.engine.state.instances[s.target.id].zone).toBe(id==="owner:1061"?"removed":"hand");expect(s.engine.state.pending?.resume.flow).toBe("discard");});
- it("Venlesh uses separate owner and rival clients for three/five-influence choices",async()=>{const s=setup("owner:1619");cleanup(s);await client(s).chooseLegalAction(response(s));expect(s.engine.state.pending?.chooserSeat).toBe(NARN);await client(s,NARN).chooseLegalAction("prevent");expect(s.engine.state.instances[s.target.id].zone).toBe("discard");expect(s.engine.state.factions.map(f=>f.appliedInfluence)).toEqual([3,5]);});
- it("Line of Duty removes the qualified supporting attack casualty",async()=>{const s=setup("owner:685");lineWindow(s);await client(s).chooseLegalAction(`aftermath:${s.source.id}`);expect(s.engine.state.instances[s.target.id].zone).toBe("removed");expect(s.engine.state.instances[s.source.id].zone).toBe("discard");});
-});

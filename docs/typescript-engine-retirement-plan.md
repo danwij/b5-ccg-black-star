@@ -128,6 +128,51 @@ recording new ones from the Rust server.
 
 **Done when:** no client test reaches the engine, and a deliberately broken client choice makes the replay test fail.
 
+**Trial, 2026-12-16** (`.b5-experiments/client-replay`). A recorder logs what an unmodified test gives the client and what
+the client answers or sends; the replay needs no engine.
+
+- The 10 trial files: 47 of 47 tests replay. Of 55 deliberate client errors, the originals caught 18 and the recordings
+  the same 18 plus 10 more.
+- All 184 files record; 632 of 698 tests replay without further work. The rest draw screens or simulate connections.
+- 152 files use only `MatchSession` (501 tests, 22 MB, about 1 MB compressed). 496 replay, and the same 496 pass on every
+  sampled client version back to 2026-11-26. `monitored-deal-authority` (5 tests) needs separate work.
+- Recordings of layout and tutorial output break on ordinary design changes.
+
+**Replacements written, 2026-12-16.** Nothing new imports the engine.
+
+- `apps/client/recordings/<original name>.json`: the moves the client sends, from 171 of the 184 files (560 tests), replayed by
+  `apps/client/src/recordings/replay.test.ts`. When the client should behave differently, edit the recording.
+- `apps/client/src/*-boards.test.ts`: the checks on card text, prompts, targets, layout and the Conflict Round panel, on boards
+  in `apps/client/saved-boards`.
+- Ten originals kept under their own name, with only their setup changed.
+- 59 new deliberate client errors: the replacements caught 27. The originals (the 33 other files and 20 of the simple ones)
+  caught none of the other 32.
+- Rules half: the originals give 1,155 different answers to rules questions. Shared cases gave 1,060 of them for the same
+  card, 34 for the same card and question with another answer, and 1 with no card involved. 60 had no such case. This
+  compares the answers given, not the results checked afterwards.
+
+**The missing rule cases, 2026-12-16.** 85 hand-written cases in `packages/rules-fixtures/cases/client-choices-*.json`,
+with expected results from the card texts and R1. They name their boards directly and need no TypeScript.
+
+- The 60 without a case: all covered. Conceding a game already had a Rust test.
+- The 34 with another answer: 16 were answers no case gave (mostly declining, or supporting where only opposing was
+  tested) and now have one. The other 18 are the same answer for another card or conflict, or ordinary sponsoring and
+  supporting.
+- Found while writing them, and fixed in Rust: **race enhancements could be used by the wrong race.** R1 "Enhancement
+  Cards" and "Sponsoring Cards with a Race Type" require a sponsor and a target of the listed race, but `raceRestricted`
+  was not set for enhancements. It is now set for all 28, which turns on the sponsor and host checks Rust already had.
+  New in Rust: a race's faction enhancement goes on that race's faction only, also when Valarius turns a fleet
+  enhancement into a faction enhancement (no ruling names that combination; it follows from R1).
+  - Cases: `race-enhancements.json` (28). Without a case there: 783 and 1562, which have older cases. The Corps is Father
+    (1481) may also be played free without rotating a sponsor; no character sponsors it then, so no sponsor race is asked. R1 "Free" keeps "any other restrictions",
+    so whether a Human character must still be present is open; the game does not ask for one.
+  - 24 older case files sponsored these cards with the wrong race. Only their setup changed: the sponsor, host or
+    sampled fleet now has the right race, and answers with one legal option are dropped, as the game gives them itself.
+    The two Valarius tests with Energy Mines and Stealth Technology now also check that a Centauri faction is refused.
+
+**Done 2026-12-16.** The 184 originals are deleted (ten of them replaced under the same name) and can be read in git at
+`1fcfedd9`. No client file reaches the engine. The client tests pass, and 553 fail when the client drops an answer.
+
 ### 4. Close the gaps in the Rust tests
 
 Last full Rust run, 2026-12-15: 40,135 cases passed, none failed, 119 unsupported. The list in

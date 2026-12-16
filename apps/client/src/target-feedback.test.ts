@@ -3,13 +3,11 @@ import { MatchSession } from "./match-session";
 import { ChoiceSelection } from "./choice-selection";
 import { layoutMatchTable } from "./table-layout";
 import { liveMatchView } from "./table-preview/live-match-view";
-import { selectionSetup, beginSelection } from "../../../packages/rules-fixtures/src/event-selection-fixtures";
-import { HUMAN, must } from "../../../packages/rules-fixtures/src/helpers";
+import { savedBoard } from "./recordings/saved-board";
 import type { ClientMessage } from "@b5/protocol";
 
 function setup() {
-  const s = selectionSetup("owner:106"); must(beginSelection(s));
-  const observation = s.engine.project(HUMAN);
+  const observation = savedBoard("choose-two-targets");
   const decision = observation.pending!.decision!;
   decision.min = decision.max = 1; decision.kind = "target";
   return { observation, option: decision.options[0]!, selection: new ChoiceSelection() };

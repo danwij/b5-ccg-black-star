@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { layoutMatchTable } from "./table-layout";
 import { MatchSession } from "./match-session";
-import { createTutorialEngine, advanceTutorial, applyTutorialCommand, tutorialObservation, tutorialView } from "../../../tools/server-data/tutorial";
 import { matchPresentation } from "./table-preview/match-presentation";
 import type { ChatMessageView, ClientMessage, ServerMessage } from "@b5/protocol";
-import { createPracticeEngine } from "../../../tools/server-data/practice-decks";
+import { savedBoard, savedValue } from "./recordings/saved-board";
 
 describe("leaving and reconnecting", () => {
   it("forgets a completed match while still showing its result to the current player", async () => {
@@ -16,20 +15,19 @@ describe("leaving and reconnecting", () => {
     });
     vi.stubGlobal("document", { querySelectorAll: () => [] });
     try {
-      const { engine } = createPracticeEngine("human-diplomacy", "narn-war");
-      const observation = engine.project("seat-1");
+      const observation = savedBoard("practice-table");
       const onObservation = vi.fn(), onReconnectUnavailable = vi.fn();
       const session = new MatchSession({ onObservation, onReconnectUnavailable });
       const receive = (message: unknown) => Reflect.get(session, "onMessage").call(session, message);
-      receive({ type: "lobby", lobby: { matchId: engine.state.matchId, status: "playing", practice: true, seats: [] } });
+      receive({ type: "lobby", lobby: { matchId: "practice", status: "playing", practice: true, seats: [] } });
       receive({ type: "projection", observation });
-      expect(values.get("b5.session.matchId")).toBe(engine.state.matchId);
+      expect(values.get("b5.session.matchId")).toBe("practice");
       const finished = { ...observation, status: "finished", version: observation.version + 1, winners: [{ seatId: "seat-1" }] };
       receive({ type: "projection", observation: finished });
       expect(onObservation).toHaveBeenLastCalledWith(expect.objectContaining({ status: "finished" }));
       expect(onReconnectUnavailable).not.toHaveBeenCalled();
       expect(values.has("b5.session.matchId")).toBe(false);
-      receive({ type: "lobby", lobby: { matchId: engine.state.matchId, status: "finished", practice: true, seats: [] } });
+      receive({ type: "lobby", lobby: { matchId: "practice", status: "finished", practice: true, seats: [] } });
       receive({ type: "projection", observation });
       expect(values.has("b5.session.matchId")).toBe(false);
       expect(await new MatchSession().reconnect()).toBe(false);
@@ -47,7 +45,6 @@ describe("leaving and reconnecting", () => {
     vi.stubGlobal("document", { querySelectorAll: () => [] });
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ token: "saved-token" }) })));
     try {
-      const { engine } = createPracticeEngine("human-diplomacy", "narn-war");
       const onObservation = vi.fn(), onReconnectUnavailable = vi.fn(), close = vi.fn();
       const session = new MatchSession({ onObservation, onReconnectUnavailable });
       Reflect.set(session, "connectSocket", async () => {});
@@ -55,7 +52,7 @@ describe("leaving and reconnecting", () => {
       expect(await session.reconnect()).toBe(true);
       const receive = (message: unknown) => Reflect.get(session, "onMessage").call(session, message);
       const lobby = { type: "lobby", lobby: { matchId: "saved-match", status: "finished", practice: true, seats: [] } };
-      const projection = { type: "projection", observation: { ...engine.project("seat-1"), status: "finished", winners: [] } };
+      const projection = { type: "projection", observation: { ...savedBoard("practice-table"), status: "finished", winners: [] } };
       receive(first === "lobby" ? lobby : projection);
       // Already queued messages must not reopen the result or restore the saved ID.
       receive(lobby); receive(projection);
@@ -68,8 +65,7 @@ describe("leaving and reconnecting", () => {
   });
 
   it("repairs legacy computer names from saved projections throughout the table display", () => {
-    const { engine } = createPracticeEngine("human-diplomacy", "narn-war");
-    const observation = engine.project("seat-1");
+    const observation = savedBoard("practice-table");
     const legacyName = "Computer \u00c2\u00b7 Narn Regime — Total War";
     observation.factions[1]!.displayName = legacyName;
     observation.factions[0]!.displayName = "Renée · Player";
@@ -99,18 +95,17 @@ describe("practice table handoff", () => {
       Reflect.set(session, "send", send);
       await session.startTutorial();
       expect(send).toHaveBeenCalledWith({ type: "createTutorial", displayName: "Player", part: 1 });
-      const { engine } = createTutorialEngine();
-      Reflect.set(session, "lobby", { practice: true, matchId: engine.state.matchId, seats: [] });
-      const receive = () => Reflect.get(session, "onMessage").call(session, { type: "projection", matchId: engine.state.matchId,
-        sequence: engine.state.sequence, observation: tutorialObservation(engine, "seat-1"), tutorial: tutorialView(engine) });
-      receive();
+      const lessons = savedValue<Record<"first" | "second" | "action" | "after", { matchId: string }>>("tutorial-lessons");
+      Reflect.set(session, "lobby", { practice: true, matchId: lessons.first.matchId, seats: [] });
+      const receive = (lesson: keyof typeof lessons) => Reflect.get(session, "onMessage").call(session, { type: "projection", ...structuredClone(lessons[lesson]) });
+      receive("first");
       expect(layoutMatchTable(1280, 800, session.observation!).opponents).toHaveLength(0);
       expect(matchPresentation(session.observation!, []).state.cards.some(card => card.seat === "opponent")).toBe(false);
       const version = session.observation!.version;
       session.advanceTutorial(); session.advanceTutorial();
       expect(send.mock.calls.filter(([message]) => message.type === "advanceTutorial")).toHaveLength(1);
       expect(session.tutorialBusy).toBe(true);
-      advanceTutorial(engine, 0); receive();
+      receive("second");
       expect(session.observation!.version).toBe(version);
       expect(session.tutorial?.title).toBe("Meet Sinclair");
       expect(session.tutorialBusy).toBe(false);
@@ -118,10 +113,9 @@ describe("practice table handoff", () => {
       expect(onObservation).toHaveBeenCalledTimes(3);
       // The gateway may publish the same lesson twice; it must not reopen/close
       // card menus or replace the player's current inspection on that duplicate.
-      receive();
+      receive("second");
       expect(onObservation).toHaveBeenCalledTimes(3);
-      while (engine.state.tutorial!.stage === "intro") advanceTutorial(engine, engine.state.tutorial!.revision);
-      receive();
+      receive("action");
       expect(session.tutorial?.waitingForAction).toBe(true);
       session.advanceTutorial();
       expect(send.mock.calls.filter(([message]) => message.type === "advanceTutorial")).toHaveLength(1);
@@ -131,8 +125,7 @@ describe("practice table handoff", () => {
       expect(send.mock.lastCall?.[0]).toEqual(expect.objectContaining({ type: "submitCommand", command: expect.objectContaining({
         kind: "submitChoice", args: expect.objectContaining({ optionIds: [action.id] }),
       }) }));
-      expect(applyTutorialCommand(engine, "seat-1", send.mock.lastCall![0].command).ok).toBe(true);
-      receive();
+      receive("after");
       expect(session.tutorialBusy).toBe(false);
     } finally { vi.unstubAllGlobals(); }
   });
@@ -165,11 +158,10 @@ describe("fresh-session isolation", () => {
     expect.objectContaining({type:"createLobby",race:"Centauri",humanDeckId:"chosen-deck"})
    ]);
    const receive=(message:unknown)=>Reflect.get(session,"onMessage").call(session,message);
-   const {engine}=createPracticeEngine("human-diplomacy","narn-war");
-   receive({type:"projection",matchId:engine.state.matchId,observation:engine.project("seat-1")});
+   receive({type:"projection",matchId:"practice",observation:savedBoard("practice-table")});
    expect(onObservation).not.toHaveBeenCalled();
    session.dispose();
-   receive({type:"lobby",lobby:{status:"playing",matchId:engine.state.matchId}});
+   receive({type:"lobby",lobby:{status:"playing",matchId:"practice"}});
    expect(onLobby).not.toHaveBeenCalled();
   } finally {vi.unstubAllGlobals();}
  });

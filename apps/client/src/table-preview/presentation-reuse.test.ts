@@ -1,11 +1,11 @@
 import {expect,it,vi} from "vitest";
-import {createTutorialEngine} from "../../../../tools/server-data/tutorial";
+import {savedBoard} from "../recordings/saved-board";
 import {createLiveMatchView,liveMatchView} from "./live-match-view";
 
 const noop=()=>{};
 
 it("reuses one immutable observation while refreshing callbacks and caller-owned fields",()=>{
- const {engine}=createTutorialEngine(),observation=engine.project("seat-1"),catalog:never[]=[],render=createLiveMatchView();
+ const observation=savedBoard("tutorial-table"),catalog:never[]=[],render=createLiveMatchView();
  const args=[observation,catalog,"status","full",null,undefined,noop,noop] as const;
  const first=render(...args);first.showCommandMenu=true;
  const action=vi.fn(),inspect=vi.fn();
@@ -18,7 +18,7 @@ it("reuses one immutable observation while refreshing callbacks and caller-owned
 });
 
 it("invalidates new observations and catalogs, changed local status, graphics and lab views",()=>{
- const {engine}=createTutorialEngine(),observation=engine.project("seat-1"),catalog:never[]=[],render=createLiveMatchView();
+ const observation=savedBoard("tutorial-table"),catalog:never[]=[],render=createLiveMatchView();
  const make=(o=observation,c=catalog,status="status",quality:"full"|"reduced"="full",lab:any=null)=>render(o,c,status,quality,lab,undefined,noop,noop);
  const first=make();expect(make().presentation).toBe(first.presentation);
  for(const next of [make({...observation}),make(observation,[]),make(observation,catalog,"changed"),make(observation,catalog,"status","reduced"),
