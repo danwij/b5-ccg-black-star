@@ -1,0 +1,1343 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "Printed card text of owner:1326, 589, 131, 1078 and 105; owner decision 2026-12-17: influence is counted again at resolution",
+  "tests": [
+    {
+      "name": "influence counted in a conflict > Shadow Assault shows and recounts Shadow support",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "leaders-worlds-fixtures#leadersWorldsSetup",
+          "args": [
+            "owner:795"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1326",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "ref",
+          "path": "catalog[\"owner:1326\"].behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "type",
+          "path": "$beh.conflict.conflictType"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "${ref}",
+              "type": "${type}",
+              "initiatorSeat": "seat-human",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "ccC",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$ccC.status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "as": "cc",
+          "path": "$ccC.id"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "support",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "support",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "support",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 6
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "support",
+              "amount": 6
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "support",
+              "amount": 6
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "support",
+              "amount": 6
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cc}].declarationBlankedAtReveal",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "influence counted in a conflict > Giant Fusion Bomb recounts Shadow opposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "leaders-worlds-fixtures#leadersWorldsSetup",
+          "args": [
+            "owner:795"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:589",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "ref",
+          "path": "catalog[\"owner:589\"].behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "type",
+          "path": "$beh.conflict.conflictType"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "${ref}",
+              "type": "${type}",
+              "initiatorSeat": "seat-human",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "ccC",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$ccC.status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "as": "cc",
+          "path": "$ccC.id"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "oppose",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "oppose",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "oppose",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 7
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "oppose",
+              "amount": 7
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "oppose",
+              "amount": 7
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "oppose",
+              "amount": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "influence counted in a conflict > Beyond the Rim recounts which elder influence is higher",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "leaders-worlds-fixtures#leadersWorldsSetup",
+          "args": [
+            "owner:795"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:131",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "ref",
+          "path": "catalog[\"owner:131\"].behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "type",
+          "path": "$beh.conflict.conflictType"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "${ref}",
+              "type": "${type}",
+              "initiatorSeat": "seat-human",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "ccC",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$ccC.status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "as": "cc",
+          "path": "$ccC.id"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "oppose",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "oppose",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "shadow",
+              "role": "oppose",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 9
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "vorlon",
+              "role": "oppose",
+              "amount": 9
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "vorlon",
+              "role": "oppose",
+              "amount": 9
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "vorlon",
+              "role": "oppose",
+              "amount": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "influence counted in a conflict > Peacekeeping shows half of Babylon 5 influence, rounded up",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "leaders-worlds-fixtures#leadersWorldsSetup",
+          "args": [
+            "owner:795"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1078",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "ref",
+          "path": "catalog[\"owner:1078\"].behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "type",
+          "path": "$beh.conflict.conflictType"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 7
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "${ref}",
+              "type": "${type}",
+              "initiatorSeat": "seat-human",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "ccC",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$ccC.status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "as": "cc",
+          "path": "$ccC.id"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "support",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "support",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "support",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 9
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "support",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "support",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "support",
+              "amount": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "influence counted in a conflict > Attack Babylon 5 is opposed by its current influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "leaders-worlds-fixtures#leadersWorldsSetup",
+          "args": [
+            "owner:795"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:105",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "ref",
+          "path": "catalog[\"owner:105\"].behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "type",
+          "path": "$beh.conflict.conflictType"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 7
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "${ref}",
+              "type": "${type}",
+              "initiatorSeat": "seat-human",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "ccC",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$ccC.status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "as": "cc",
+          "path": "$ccC.id"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "oppose",
+              "amount": 7
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "oppose",
+              "amount": 7
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "oppose",
+              "amount": 7
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 5
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "oppose",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "oppose",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.standing.opposition",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${cc}].briefing.influence",
+          "equals": [
+            {
+              "pool": "babylon5",
+              "role": "oppose",
+              "amount": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "influence counted in a conflict > Shadow Assault loses at resolution when the Shadow influence is gone by then",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "leaders-worlds-fixtures#leadersWorldsSetup",
+          "args": [
+            "owner:795"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1326",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "ref",
+          "path": "catalog[\"owner:1326\"].behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "type",
+          "path": "$beh.conflict.conflictType"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "${ref}",
+              "type": "${type}",
+              "initiatorSeat": "seat-human",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "ccC",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$ccC.status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "as": "cc",
+          "path": "$ccC.id"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cc}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cc}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cc}].support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cc}].opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cc}].won",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "influence counted in a conflict > Shadow Assault wins at resolution on Shadow influence gained after the reveal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "leaders-worlds-fixtures#leadersWorldsSetup",
+          "args": [
+            "owner:795"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1326",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "ref",
+          "path": "catalog[\"owner:1326\"].behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "type",
+          "path": "$beh.conflict.conflictType"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "${ref}",
+              "type": "${type}",
+              "initiatorSeat": "seat-human",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "ccC",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$ccC.status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "as": "cc",
+          "path": "$ccC.id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:265",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "as": "entry",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "$ccC.targetLocationId",
+          "value": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "$ccC.targetLocationGeneration",
+          "value": "${entry}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${cc}].briefing.standing.support",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cc}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cc}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cc}].support",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cc}].opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cc}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "shadow-assault-win"
+        }
+      ]
+    }
+  ]
+}

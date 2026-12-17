@@ -11,7 +11,7 @@ use super::{
     participation::{ABILITIES, ability_text, conflict_part, printed_conflict},
 };
 use crate::model::{
-    AbilityName, CardInstance, ConflictBehaviorCivicOutcome, ConflictBehaviorCosmicOutcome, ConflictBehaviorLateConflictKind,
+    AbilityName, CardInstance, ConflictBehaviorAutomaticOppositionFrom, ConflictBehaviorCivicOutcome, ConflictBehaviorCosmicOutcome, ConflictBehaviorLateConflictKind,
     ConflictBehaviorRankedResolution, ConflictPolicyKind, ConflictStatePrintedSourceKind, EnhancementBehaviorAttachmentPolicy, CardType, Commitment, CommitmentRole,
     ConflictModifierKind, ConflictState, ConflictStateRecurringKind, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementOrContingencyOrAftermath, MarkName, ConflictBehaviorMultilateralOutcome, OngoingCardPolicy, PhaseName, ShadowOrVorlon,
@@ -291,9 +291,9 @@ impl Engine {
         Ok(count)
     }
 
-    /// A conflict that requires Shadow marks is opposed by each aftermath that opposes such
-    /// conflicts, for the Vorlon and Babylon 5 influence together.
-    fn shadow_mark_opposition(&self, conflict: &ConflictState) -> EngineResult<f64> {
+    /// The aftermaths that oppose this conflict because it requires Shadow marks, each with the
+    /// Vorlon and Babylon 5 influence together.
+    fn shadow_mark_beacons(&self, conflict: &ConflictState) -> EngineResult<f64> {
         let printed = printed_conflict(conflict)?;
         let requires_shadow = conflict_part(&printed)
             .and_then(|rule| rule.require_faction_marks.as_ref())
@@ -316,11 +316,7 @@ impl Engine {
                 aftermaths += 1.0;
             }
         }
-        if aftermaths == 0.0 {
-            return Ok(0.0);
-        }
-        Ok(aftermaths
-            * (self.state.vorlon_influence as f64 + self.effective_babylon_influence()?.0))
+        Ok(aftermaths)
     }
 
     // ts: Engine.distrustOpposition
@@ -441,6 +437,59 @@ impl Engine {
         Ok(total)
     }
 
+    /// What Babylon 5's, the Shadows' and the Vorlons' current influence adds to a conflict, as
+    /// `(pool, role, amount)`. Read again at resolution, so a change after the reveal counts.
+    pub(crate) fn influence_strength(&self, conflict: &ConflictState) -> EngineResult<Vec<(&'static str, SupportOrOppose, f64)>> {
+        use SupportOrOppose::{Oppose, Support};
+        let mut entries = Vec::new();
+        let beacons = self.shadow_mark_beacons(conflict)?;
+        if beacons > 0.0 {
+            entries.push(("vorlon", Oppose, beacons * self.state.vorlon_influence as f64));
+            entries.push(("babylon5", Oppose, beacons * self.effective_babylon_influence()?.0));
+        }
+        let printed = printed_conflict(conflict)?;
+        if let Some(rule) = conflict_part(&printed).filter(|_| !truthy(conflict.declaration_blanked_at_reveal)) {
+            let babylon = self.effective_babylon_influence()?.0;
+            let (shadow, vorlon) = match self.conflict_card(conflict) {
+                Some(source) => (
+                    self.play_shadow_influence(&conflict.initiator_seat, source)?,
+                    self.play_vorlon_influence(&conflict.initiator_seat, source)?,
+                ),
+                None => (self.state.shadow_influence as f64, self.state.vorlon_influence as f64),
+            };
+            if truthy(rule.support_babylon_half) {
+                entries.push(("babylon5", Support, (babylon / 2.0).ceil()));
+            }
+            if truthy(rule.support_shadow_influence) {
+                entries.push(("shadow", Support, shadow));
+            }
+            if truthy(rule.death_of_kosh) {
+                entries.push(("vorlon", Oppose, vorlon));
+            }
+            match rule.automatic_opposition_from {
+                Some(ConflictBehaviorAutomaticOppositionFrom::ShadowInfluence) => entries.push(("shadow", Oppose, shadow)),
+                Some(ConflictBehaviorAutomaticOppositionFrom::MaxShadowVorlon) if vorlon > shadow => entries.push(("vorlon", Oppose, vorlon)),
+                Some(ConflictBehaviorAutomaticOppositionFrom::MaxShadowVorlon) => entries.push(("shadow", Oppose, shadow)),
+                None => {}
+            }
+            if rule.cosmic_outcome == Some(ConflictBehaviorCosmicOutcome::AttackBabylon) {
+                entries.push(("babylon5", Oppose, babylon));
+            }
+            if rule.continuity_policy == Some(ContinuityCardPolicy::DestroyBabylon) {
+                entries.push(("babylon5", Oppose, 5.0 * babylon));
+            }
+        }
+        if !truthy(conflict.declaration_blanked_at_reveal) {
+            match conflict.recurring_kind {
+                Some(ConflictStateRecurringKind::Cloud) => entries.push(("shadow", Support, self.state.shadow_influence as f64)),
+                Some(ConflictStateRecurringKind::Killer) => entries.push(("vorlon", Support, self.state.vorlon_influence as f64)),
+                _ => {}
+            }
+        }
+        entries.retain(|(_, _, amount)| *amount != 0.0);
+        Ok(entries)
+    }
+
     // ts: Engine.conflictStrength
     /// The support and opposition totals.
     pub(crate) fn conflict_strength(&self, conflict: &ConflictState) -> EngineResult<(f64, f64)> {
@@ -462,19 +511,22 @@ impl Engine {
         let printed = printed_conflict(conflict)?;
         let rule = conflict_part(&printed);
         let text_active = !truthy(conflict.declaration_blanked_at_reveal);
-        if text_active && rule.is_some_and(|rule| truthy(rule.support_babylon_half)) {
-            support += (self.effective_babylon_influence()?.0 / 2.0).ceil();
-        }
-        let automatic_opposition = if text_active && rule.is_some_and(|rule| truthy(rule.death_of_kosh)) {
-            match self.conflict_card(conflict) {
-                Some(source) => self.play_vorlon_influence(&conflict.initiator_seat, source)?,
-                None => self.state.vorlon_influence as f64,
-            }
+        // These read the influence itself; the amount stored at the reveal may be out of date.
+        let from_influence = text_active
+            && rule.is_some_and(|rule| truthy(rule.death_of_kosh) || truthy(rule.support_shadow_influence) || rule.automatic_opposition_from.is_some());
+        let automatic_opposition = if from_influence {
+            0.0
         } else {
             conflict.automatic_opposition as f64
         };
         let mut opposition = distrust + adjusted_opposition + automatic_opposition
             + self.intrigue_policy_opposition(conflict);
+        for (_, role, amount) in self.influence_strength(conflict)? {
+            match role {
+                SupportOrOppose::Support => support += amount,
+                SupportOrOppose::Oppose => opposition += amount,
+            }
+        }
         let resolution = self.state.phase == PhaseName::Resolution;
         for source in self.state.instances.values() {
             if resolution
@@ -530,11 +582,7 @@ impl Engine {
                 }
             }
         }
-        opposition += self.shadow_mark_opposition(conflict)?;
         opposition += self.unrest_opposition(conflict)? + self.seasons_opposition(conflict)?;
-        if text_active && rule.is_some_and(|rule| rule.cosmic_outcome == Some(ConflictBehaviorCosmicOutcome::AttackBabylon)) {
-            opposition += self.effective_babylon_influence()?.0;
-        }
         if text_active && let Some(source) = self.conflict_card(conflict)
             && self.behavior(source)?.as_ref().and_then(|behavior| behavior.conflict.as_ref())
                 .is_some_and(|rule| truthy(rule.rebellion_location))
@@ -627,9 +675,6 @@ impl Engine {
             }
         }
         support += self.ongoing_manifest_support(conflict)?;
-        if text_active && rule.is_some_and(|rule| rule.continuity_policy == Some(ContinuityCardPolicy::DestroyBabylon)) {
-            opposition += 5.0 * self.effective_babylon_influence()?.0;
-        }
         if text_active && rule.is_some_and(|rule| rule.continuity_policy == Some(ContinuityCardPolicy::Maintain)) {
             opposition = 0.0;
         }
@@ -641,11 +686,8 @@ impl Engine {
         }
         if !truthy(conflict.declaration_blanked_at_reveal) {
             match conflict.recurring_kind {
-                Some(ConflictStateRecurringKind::Cloud) => {
-                    support += 75.0 + self.state.shadow_influence as f64;
-                }
-                Some(ConflictStateRecurringKind::Killer) => {
-                    support += 75.0 + self.state.vorlon_influence as f64;
+                Some(ConflictStateRecurringKind::Cloud | ConflictStateRecurringKind::Killer) => {
+                    support += 75.0;
                 }
                 Some(ConflictStateRecurringKind::Thirdspace) => {
                     support += 10.0 * active_factions(&self.state).count() as f64;

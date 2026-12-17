@@ -7446,7 +7446,7 @@
       ]
     },
     {
-      "id": "a31976d920d933ed-location-shadow-opposition",
+      "id": "a31976d920d933ed-location-shadow-support",
       "params": [
         "subject"
       ],
@@ -7491,22 +7491,14 @@
           "equals": true
         },
         {
-          "op": "bind",
-          "value": [
-            "shadowInfluence",
-            "maxShadowVorlon"
-          ],
-          "as": "automaticOppositionSources"
-        },
-        {
-          "op": "bind",
-          "path": "$mechanismSpec.conflict.automaticOppositionFrom",
-          "as": "oppositionSource"
+          "op": "expect",
+          "path": "$mechanismSpec.conflict.supportShadowInfluence",
+          "equals": true
         },
         {
           "op": "expect",
-          "path": "$automaticOppositionSources",
-          "contains": "${oppositionSource}"
+          "path": "$mechanismSpec.conflict.automaticOppositionFrom",
+          "absent": true
         }
       ]
     },
@@ -34445,7 +34437,7 @@
       }
     },
     {
-      "template": "a31976d920d933ed-location-shadow-opposition",
+      "template": "a31976d920d933ed-location-shadow-support",
       "name": "enabled card: 'Shadow Assault' ('owner:1326') > layer mechanism — behavior:conflict.shadow-assault, op:shadowAssaultWinChoice",
       "args": {
         "subject": "owner:1326"

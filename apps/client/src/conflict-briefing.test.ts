@@ -51,6 +51,17 @@ describe("conflict side presentation", () => {
     expect(plaque.cardViewRef).toBe("war-card");
   });
 
+  it("names the influence that counts toward support or opposition", () => {
+    const view = observation();
+    view.conflicts[0].briefing = { standing: { concealed: false, support: 4, opposition: 3 }, participants: [],
+      influence: [{ pool: "shadow", role: "support", amount: 4 }, { pool: "babylon5", role: "oppose", amount: 3 }] };
+    const [plaque] = conflictPlaques(view);
+    expect(plaque.text).toContain("Support 4 \u00b7 Opposition 3");
+    expect(plaque.text).toContain("Shadow influence supports (4)");
+    expect(plaque.text).toContain("Babylon 5 influence opposes (3)");
+    expect(plaque.text).not.toContain("No committed strength yet");
+  });
+
   it("says the standing is concealed without inventing a number", () => {
     const view = observation();
     view.conflicts[0].briefing = { standing: { concealed: true }, participants: [{ viewRef: "hidden", role: "support", sideSeat: "seat-1", kind: "commitment" }] };

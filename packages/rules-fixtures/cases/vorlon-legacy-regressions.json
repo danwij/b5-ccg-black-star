@@ -993,7 +993,7 @@
       ]
     },
     {
-      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > preserves Shadow Assault opposition on native reveal, Dark Legacy=false",
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > Shadows support Shadow Assault with their influence, Dark Legacy=false",
       "steps": [
         {
           "op": "base",
@@ -1088,17 +1088,77 @@
         {
           "op": "expect",
           "path": "state.conflicts[cardInstanceId=${peer}].automaticOpposition",
-          "equals": 2
+          "equals": 0
         },
         {
           "op": "expect",
           "path": "state.shadowInfluence",
           "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${peer}]"
+            }
+          ],
+          "as": "strength"
+        },
+        {
+          "op": "expect",
+          "path": "$strength.support",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "$strength.opposition",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${peer}]"
+            }
+          ],
+          "as": "grown"
+        },
+        {
+          "op": "expect",
+          "path": "$grown.support",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${peer}].declarationBlankedAtReveal",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${peer}]"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked.support",
+          "equals": 0
         }
       ]
     },
     {
-      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > preserves Shadow Assault opposition on native reveal, Dark Legacy=true",
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > Shadows support Shadow Assault with their influence, Dark Legacy=true",
       "steps": [
         {
           "op": "base",
@@ -1208,12 +1268,32 @@
         {
           "op": "expect",
           "path": "state.conflicts[cardInstanceId=${peer}].automaticOpposition",
-          "equals": 8
+          "equals": 0
         },
         {
           "op": "expect",
           "path": "state.shadowInfluence",
           "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${peer}]"
+            }
+          ],
+          "as": "strength"
+        },
+        {
+          "op": "expect",
+          "path": "$strength.support",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "$strength.opposition",
+          "equals": 0
         }
       ]
     },

@@ -29543,7 +29543,7 @@
         "multiSide": false,
         "war": false,
         "automaticOpposition": 0,
-        "automaticOppositionFrom": "shadowInfluence",
+        "supportShadowInfluence": true,
         "requireFactionMarks": {
           "mark": "shadow",
           "amount": 3

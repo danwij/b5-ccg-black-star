@@ -2157,6 +2157,8 @@ export interface ConflictBehavior {
   racialTreaty?:"alliance"|"free-trade"|"neutrality"|"officer-exchange";
   pairTarget?:"any"|"war"|"end-war"|"non-aggression";
   supportBabylonHalf?:boolean;
+  /** The Shadows support with their influence (Shadow Assault). */
+  supportShadowInfluence?:boolean;
   targetlessMilitary?:boolean;
   participantTensionOffer?:boolean;
   benefitChoice?:"aid"|"night"|"squeeze"|"ghost";
@@ -2194,7 +2196,7 @@ export interface ConflictBehavior {
   multiSide: boolean;
   war: boolean;
   automaticOpposition: number;
-  /** Dynamic automatic opposition (Shadow Assault / Beyond the Rim). */
+  /** Dynamic automatic opposition (Giant Fusion Bomb / Beyond the Rim). */
   automaticOppositionFrom?: "shadowInfluence" | "maxShadowVorlon";
   /** Faction mark gate to initiate (Shadow Assault). */
   requireFactionMarks?: { mark: MarkName; amount: number };

@@ -94,6 +94,14 @@ impl Engine {
             return Ok(Value::Object(briefing));
         }
         let (support, opposition) = self.conflict_strength(conflict)?;
+        let influence = self
+            .influence_strength(conflict)?
+            .into_iter()
+            .map(|(pool, role, amount)| Ok(json!({"pool": pool, "role": to_json(&role, "an influence role")?, "amount": amount})))
+            .collect::<EngineResult<Vec<_>>>()?;
+        if !influence.is_empty() {
+            briefing.insert("influence".to_owned(), Value::Array(influence));
+        }
         let required_margin = self.public_required_margin(conflict)?;
         let contested = self.conflict_is_contested(conflict, self.conflict_opposing_participants(conflict)?)?;
         briefing.insert(

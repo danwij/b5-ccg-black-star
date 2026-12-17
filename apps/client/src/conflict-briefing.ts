@@ -59,7 +59,11 @@ function conflictPlaque(observation: SeatObservation, conflict: SeatObservation[
   }
   const tally = lines.slice(tallyStart).join("\n");
   const participants = conflict.faceDown ? [] : briefing?.participants ?? [];
-  if (!participants.length && conflict.status === "initiated" && !conflict.faceDown) lines.push("No committed strength yet");
+  const influence = conflict.faceDown || conflict.status !== "initiated" ? [] : briefing?.influence ?? [];
+  if (!participants.length && !influence.length && conflict.status === "initiated" && !conflict.faceDown) lines.push("No committed strength yet");
+  for (const { pool, role, amount } of influence) {
+    lines.push(`${{ babylon5: "Babylon 5", shadow: "Shadow", vorlon: "Vorlon" }[pool]} influence ${role}s (${amount})`);
+  }
   for (const participant of participants) {
     const verb = participant.role === "oppose" ? "opposes" : participant.role === "attack" ? "attacks for" : participant.role === "leader" ? "leads for" : "supports";
     const amount = participant.amount !== undefined ? ` (${participant.amount})` : "";

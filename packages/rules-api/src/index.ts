@@ -559,6 +559,8 @@ export interface ConflictBriefingParticipant {
 
 export interface ConflictBriefing {
   targetLabel?: string;
+  /** The part of `standing` that comes from current Babylon 5, Shadow or Vorlon influence. */
+  influence?: { pool: "babylon5" | "shadow" | "vorlon"; role: "support" | "oppose"; amount: number }[];
   /** Omitted once the conflict is no longer being fought. `concealed` withholds every number. */
   standing?: { concealed: true } | {
     concealed: false;

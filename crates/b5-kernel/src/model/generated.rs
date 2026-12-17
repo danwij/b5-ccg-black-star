@@ -23893,6 +23893,8 @@ pub struct ConflictBehavior {
     pub pair_target: Option<ConflictBehaviorPairTarget>,
     #[serde(rename = "supportBabylonHalf", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub support_babylon_half: Option<bool>,
+    #[serde(rename = "supportShadowInfluence", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
+    pub support_shadow_influence: Option<bool>,
     #[serde(rename = "targetlessMilitary", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub targetless_military: Option<bool>,
     #[serde(rename = "participantTensionOffer", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
