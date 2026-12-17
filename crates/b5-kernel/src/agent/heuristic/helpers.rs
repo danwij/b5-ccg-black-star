@@ -357,9 +357,9 @@ impl HeuristicAgent {
     pub(crate) fn reward(&self, ops: &Value) -> f64 {
         ops.arr().iter().fold(0.0, |score, op| {
             let term = if op.at("op").is("gainInfluence") {
-                12.0 * op.at("amount").num()
+                self.settings.ranking.reward_influence * op.at("amount").num()
             } else if op.at("op").is("powerBonus") && !op.at("who").is("target") {
-                8.0 * op.at("amount").num()
+                self.settings.ranking.reward_power * op.at("amount").num()
             } else if op.at("op").is("councilVote") {
                 op.at("spec").at("pass").arr().iter().fold(0.0, |value, effect| {
                     value + (if effect.at("kind").is("actorInfluence") { 6.0 * effect.at("amount").num() } else { 0.0 })

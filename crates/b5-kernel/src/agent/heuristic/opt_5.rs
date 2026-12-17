@@ -49,7 +49,7 @@ impl<'a> Ctx<'a> {
                                 if before >= threshold && after < threshold {
                                     value -= self.margin_reward(c, threshold);
                                 }
-                            } else if rival.is_some_and(|r| r.at("power").num() >= view.at("manifest").at("victoryPower").num() - super::RIVAL_THREAT_MARGIN)
+                            } else if rival.is_some_and(|r| r.at("power").num() >= view.at("manifest").at("victoryPower").num() - self.agent.settings.ranking.rival_threat_margin)
                                 && before >= threshold
                                 && after < threshold
                             {
@@ -245,7 +245,7 @@ impl<'a> Ctx<'a> {
                 let rival = view.at("factions").arr().iter().find(|f| f.at("seatId") == conflict.at("initiatorSeat"));
                 let own_conflict = conflict.at("initiatorSeat") == view.at("recipient");
                 let denial = rival.is_some_and(|r| {
-                    r.at("seatId") != view.at("recipient") && r.at("power").num() >= view.at("manifest").at("victoryPower").num() - super::RIVAL_THREAT_MARGIN
+                    r.at("seatId") != view.at("recipient") && r.at("power").num() >= view.at("manifest").at("victoryPower").num() - self.agent.settings.ranking.rival_threat_margin
                 });
                 let before = entry.at("beforeMargin").num();
                 let after = entry.at("afterMargin").num();

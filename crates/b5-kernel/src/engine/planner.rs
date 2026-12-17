@@ -13,6 +13,7 @@ use super::{Engine, error::EngineError};
 use crate::agent::{
     AgentError, AgentInput, read_own_sides,
     heuristic::{HeuristicAgent, Scored},
+    settings::PlanValues,
 };
 use crate::model::{
     CommitmentRole, ConflictState, ConflictStateStatus, MatchState, PendingChoice, PhaseName,
@@ -452,13 +453,13 @@ pub fn conflict_refs(view: &Value) -> Vec<ConflictRef> {
 }
 
 /// The recipient's faction entry and assets in a view, as `score` compares them.
-pub fn standing(view: &Value, recipient: &str) -> (Value, f64) {
+pub fn standing(view: &Value, recipient: &str, worth: &PlanValues) -> (Value, f64) {
     let faction = list(view, "factions")
         .iter()
         .find(|f| text(f, "seatId") == recipient)
         .cloned()
         .unwrap_or(Value::Null);
-    (faction, Search::assets(view, recipient))
+    (faction, Search::assets(view, recipient, worth))
 }
 
 /// A state this search has read. Branches that reach the same state share its reads.
@@ -700,13 +701,14 @@ impl Search<'_> {
     /// and the views were about a third of that memory. What `record` and `score` read from it stays.
     fn drop_settled_view(&mut self, world: &mut World) -> Work<()> {
         let recipient = self.recipient.clone();
+        let policy = self.policy;
         let reads = self.reads(world)?;
         if !reads.settled() {
             return Ok(());
         }
         if let Some(view) = reads.view.take() {
             reads.conflicts.get_or_insert_with(|| conflict_refs(&view));
-            reads.standing.get_or_insert_with(|| standing(&view, &recipient));
+            reads.standing.get_or_insert_with(|| standing(&view, &recipient, &policy.settings.plan));
         }
         Ok(())
     }
@@ -724,7 +726,7 @@ impl Search<'_> {
         if let Some(standing) = &self.reads(world)?.standing {
             return Ok(standing.clone());
         }
-        let standing = standing(&*self.project(world)?, &self.recipient);
+        let standing = standing(&*self.project(world)?, &self.recipient, &self.policy.settings.plan);
         self.reads(world)?.standing = Some(standing.clone());
         Ok(standing)
     }
@@ -1116,6 +1118,8 @@ impl Search<'_> {
     }
 
     fn reward_value(&mut self, engine: &Engine) -> Work<f64> {
+        let policy = self.policy;
+        let worth = &policy.settings.plan;
         let mut value = 0.0;
         for conflict in self.open_conflicts(engine) {
             let strength = engine.own_conflict_strength(&conflict);
@@ -1142,16 +1146,14 @@ impl Search<'_> {
                 })
             };
             let treaty = truthy("racialTreaty") || truthy("racialFleetSkirmish");
-            // 0.69.1: 80 (was 45), so a won conflict outweighs a typical one-rating build (~76).
-            value += 80.0
+            value += worth.conflict_won
                 + (total("gainInfluence")
                     + number(&rule, "rewardUniqueLeadingSideInfluence")
                     + rule.get("rewardSupportExtremes").map_or(0.0, |extremes| number(extremes, "gain")))
-                    * 32.0
-                // Rivals' losses count half of an own gain.
-                + number(&rule, "rewardNonLeadingSidesLoseInfluence") * 16.0
-                + total("powerBonus") * 40.0
-                + if treaty { 32.0 } else { 0.0 };
+                    * worth.reward_influence
+                + number(&rule, "rewardNonLeadingSidesLoseInfluence") * worth.rival_influence_loss
+                + total("powerBonus") * worth.reward_power
+                + if treaty { worth.treaty } else { 0.0 };
         }
         Ok(value)
     }
@@ -1240,7 +1242,7 @@ impl Search<'_> {
         Ok(Some(winners.iter().any(|w| w.seat_id == self.recipient)))
     }
 
-    fn assets(view: &Value, recipient: &str) -> f64 {
+    fn assets(view: &Value, recipient: &str, worth: &PlanValues) -> f64 {
         list(view, "cards")
             .iter()
             .filter(|c| {
@@ -1260,12 +1262,12 @@ impl Search<'_> {
                     .flatten()
                     .filter_map(|(_, v)| v.as_f64())
                     .sum();
-                let base = if matches!(primary, "character" | "fleet") { 25.0 } else { 20.0 };
-                base + abilities * 2.0
-                    + if text(card, "zone") == "innerCircle" { 20.0 } else { 0.0 }
-                    - number(card, "normalDamage") * 5.0
-                    - number(card, "severeDamage") * 7.0
-                    - if card.get("neutralized") == Some(&Value::Bool(true)) { 40.0 } else { 0.0 }
+                let base = if matches!(primary, "character" | "fleet") { worth.body } else { worth.other_card };
+                base + abilities * worth.ability
+                    + if text(card, "zone") == "innerCircle" { worth.inner_circle } else { 0.0 }
+                    - number(card, "normalDamage") * worth.normal_damage
+                    - number(card, "severeDamage") * worth.severe_damage
+                    - if card.get("neutralized") == Some(&Value::Bool(true)) { worth.neutralized } else { 0.0 }
             })
             .sum()
     }
@@ -1273,13 +1275,14 @@ impl Search<'_> {
     fn score(&mut self, world: &mut World) -> Work<f64> {
         let (now, assets) = self.standing(world)?;
         let started = Instant::now();
-        let (before, held) = standing(self.view, &self.recipient);
+        let worth = &self.policy.settings.plan;
+        let (before, held) = standing(self.view, &self.recipient, worth);
         let delta = |key: &str| number(&now, key) - number(&before, key);
         let reward = self.reward_value(&world.engine)?;
         self.phases.score_ms += millis(started);
-        Ok(delta("power") * 50.0
-            + delta("influenceRating") * 32.0
-            + delta("availableInfluence") * 3.0
+        Ok(delta("power") * worth.power
+            + delta("influenceRating") * worth.influence_rating
+            + delta("availableInfluence") * worth.available_influence
             + assets
             - held
             + reward)
@@ -1468,7 +1471,7 @@ impl Search<'_> {
             world.engine.state.phase == PhaseName::Action
                 && world.pending().is_some_and(|p| p.chooser_seat == recipient)
         };
-        for _ in 0..24 {
+        for _ in 0..self.policy.settings.search.rounds {
             if !self.budget.remaining() {
                 break;
             }
@@ -1670,8 +1673,7 @@ pub fn plan_turn(
     let until_return = deadline_at.map_or(f64::INFINITY, |at| {
         at.saturating_duration_since(started).as_secs_f64() * 1000.0
     });
-    let deadline = (request.deadline_ms * 0.65)
-        .min(750.0)
+    let deadline = policy.settings.search.search_ms(request.deadline_ms)
         .min(until_return)
         .max(0.0);
     let recipient = text(view, "recipient").to_owned();
@@ -1757,7 +1759,7 @@ pub fn plan_turn(
             }
             None => option.id.clone(),
         };
-        if seen.contains(&key) || shortlist.len() >= 4 && option.id != "decline" {
+        if seen.contains(&key) || shortlist.len() >= policy.settings.search.declarations && option.id != "decline" {
             continue;
         }
         seen.insert(key);

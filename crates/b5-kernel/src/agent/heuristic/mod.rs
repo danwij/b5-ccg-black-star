@@ -6,8 +6,6 @@
 //! methods (`opt_*.rs`), tried in source order until one returns a score. Values are JSON with
 //! JavaScript semantics ([`js`]); scores are preferences, not rules.
 
-/// A rival this close to victory power is treated as a threat (ts: `RIVAL_THREAT_MARGIN`, 0.69.0: was 2).
-const RIVAL_THREAT_MARGIN: f64 = 4.0;
 
 mod helpers;
 pub(crate) mod js;
@@ -30,6 +28,7 @@ mod pre_7;
 mod pre_8;
 mod pre_9;
 
+use super::settings::PlayerSettings;
 use super::{AgentError, AgentInput, DecisionAgent, LegalPassAgent, decision_command, monitored_controller_choice, monitored_negotiation_reply};
 use crate::engine::content::{Content, get_behavior};
 use js::{Js, n};
@@ -78,6 +77,7 @@ pub(crate) fn null() -> Arc<Value> {
 /// ts: HeuristicAgent. Holds only public card definitions, never match state.
 pub struct HeuristicAgent {
     content: Arc<Content>,
+    pub(crate) settings: PlayerSettings,
     /// The serialized behavior of each definition read so far (`getBehavior` as JSON).
     behaviors: RefCell<HashMap<String, Arc<Value>>>,
     /// The public fields of each card definition read so far.
@@ -92,10 +92,13 @@ pub struct HeuristicAgent {
 type Remaining = (Arc<Vec<Value>>, Value, Arc<Value>);
 
 impl HeuristicAgent {
-    /// shortcut: only the default "balanced" profile (no weights); add `ComputerProfile` when a
-    /// caller passes one.
+    /// The released player.
     pub fn new(content: Arc<Content>) -> Self {
-        Self { content, behaviors: RefCell::new(HashMap::new()), definitions: RefCell::new(HashMap::new()), fallback: RefCell::new(LegalPassAgent), deck: RefCell::new(None), remaining: RefCell::new(None) }
+        Self::with_settings(content, PlayerSettings::default())
+    }
+
+    pub fn with_settings(content: Arc<Content>, settings: PlayerSettings) -> Self {
+        Self { content, settings, behaviors: RefCell::new(HashMap::new()), definitions: RefCell::new(HashMap::new()), fallback: RefCell::new(LegalPassAgent), deck: RefCell::new(None), remaining: RefCell::new(None) }
     }
 
     /// The behavior a behavior reference names, as JSON (null when none).
@@ -231,14 +234,14 @@ impl HeuristicAgent {
                 .unwrap_or_else(|| o.result(-20.0, "Unmodeled choice: deterministic legal fallback"));
             ranked.push(scored);
         }
-        // weightOption with the balanced profile: a positive score keeps its value plus
-        // `factor * (1 - 1)` per factor (NaN stays NaN, as in TypeScript).
+        // ts: weightOption: a positive score changes by `factor * (weight - 1)` per factor, then by its
+        // action's weight. A rejected option stays rejected (NaN stays NaN, as in TypeScript).
         let mut weighted: Vec<Scored> = ranked
             .into_iter()
             .map(|mut option| {
                 if option.score > 0.0 {
-                    let adjustment: f64 = option.factors.as_ref().and_then(Js::obj).map_or(0.0, |map| map.values().map(|v| v.num() * 0.0).sum());
-                    option.score += adjustment;
+                    let adjustment: f64 = option.factors.as_ref().and_then(Js::obj).map_or(0.0, |map| map.iter().map(|(name, v)| v.num() * (self.settings.factor(name) - 1.0)).sum());
+                    option.score = (option.score + adjustment) * self.settings.action(&option.id);
                 }
                 option
             })
@@ -250,8 +253,8 @@ impl HeuristicAgent {
                 let wanted = format!("sponsor:{}", route.at("cardRef").s());
                 let direct = weighted.iter().find(|o| o.id == wanted).map(|o| o.score);
                 if let (Some(direct), Some(option)) = (direct.filter(|score| *score > 0.0), weighted.get_mut(at)) {
-                    // weightOption with the balanced profile leaves the benefit as it is.
-                    let gain = route.at("benefit").num();
+                    let benefit = route.at("benefit").num();
+                    let gain = if benefit > 0.0 { benefit * self.settings.action(&option.id) } else { benefit };
                     option.score = js::max(option.score, direct + gain);
                 }
             }

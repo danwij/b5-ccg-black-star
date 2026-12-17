@@ -1,8 +1,9 @@
 //! Rust-only computer-player self-play: seeded games played by Rust planner seats on the Rust
 //! engine, one JSONL line per game.
 //!
-//!   selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed] [--own seats] [--no-previews]
+//!   selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed] [--own seats] [--no-previews] [--settings file]
 //!
+//! `--settings` changes the computer player's values without a rebuild; `player-settings.json` lists them.
 //! `--no-previews` is the faster training mode: menus carry no impact previews. Players decide differently without them.
 //!
 //! `<run-dir>` holds `catalog.json` and `setups/*.json`, written once by the TypeScript match setup
@@ -17,7 +18,7 @@
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-use b5_kernel::agent::{AgentInput, DecisionAgent, heuristic::HeuristicAgent};
+use b5_kernel::agent::{AgentInput, DecisionAgent, heuristic::HeuristicAgent, settings::PlayerSettings};
 use b5_kernel::engine::{
     Engine, content::Content, error::EngineError, planner::PlanRequest, planner_agent::TurnPlanningAgent,
 };
@@ -48,6 +49,8 @@ struct Options {
     /// processes (e.g. two player versions) then play one deterministic game, relayed by a driver.
     own: Option<BTreeSet<String>>,
     previews: bool,
+    /// The values of every seat this process decides.
+    settings: PlayerSettings,
 }
 
 fn field<'v>(value: &'v Value, key: &str) -> &'v Value {
@@ -179,7 +182,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
             input.remembered_events = input.observation.get("log").cloned().unwrap_or_else(|| json!([]));
             let agent = planners
                 .entry(seat.clone())
-                .or_insert_with(|| TurnPlanningAgent::new(HeuristicAgent::new(content.clone())));
+                .or_insert_with(|| TurnPlanningAgent::new(HeuristicAgent::with_settings(content.clone(), options.settings.clone())));
             let decided = agent
                 .decide(&PlanRequest {
                     input: &input,
@@ -199,7 +202,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                 && let Some(banned) = ban_key(&input.observation).and_then(|key| banned_options.get(&key))
                 && decided.command.pointer("/args/optionIds").and_then(Value::as_array).is_some_and(|ids| ids.iter().any(|id| id.as_str().is_some_and(|id| banned.contains(id))))
             {
-                decided.command = HeuristicAgent::new(content.clone())
+                decided.command = HeuristicAgent::with_settings(content.clone(), options.settings.clone())
                     .decide(&input)
                     .map_err(|error| match error {
                         b5_kernel::agent::AgentError::Engine(error) => error,
@@ -379,9 +382,9 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
 fn run() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (Some(dir), Some(out)) = (args.first(), args.get(1)) else {
-        return Err("usage: selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed] [--no-previews]".into());
+        return Err("usage: selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed] [--no-previews] [--settings file]".into());
     };
-    let mut options = Options { games: usize::MAX, decisions: 400, only: String::new(), strict: false, timed: false, trace: 8, discover: false, own: None, previews: true };
+    let mut options = Options { games: usize::MAX, decisions: 400, only: String::new(), strict: false, timed: false, trace: 8, discover: false, own: None, previews: true, settings: PlayerSettings::default() };
     let mut rest = args.iter().skip(2);
     while let Some(flag) = rest.next() {
         let mut value = || rest.next().cloned().ok_or("a flag is missing its value");
@@ -395,6 +398,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             "--discover" => options.discover = true,
             "--own" => options.own = Some(value()?.split(',').map(str::to_owned).collect()),
             "--no-previews" => options.previews = false,
+            "--settings" => options.settings = PlayerSettings::parse(&fs::read_to_string(value()?)?)?,
             other => return Err(format!("unknown flag {other}").into()),
         }
     }
@@ -440,7 +444,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         let max = sorted.last().copied().unwrap_or(0.0);
         let line = json!({
             "game": name, "seed": field(&setup, "seed"), "decks": field(&setup, "decks"), "decisions": played.decisions,
-            "turns": played.turn, "endReason": played.reason, "previews": options.previews, "detail": played.detail,
+            "turns": played.turn, "endReason": played.reason, "previews": options.previews, "settings": options.settings, "detail": played.detail,
             "wallMs": wall, "msPerDecisionMean": mean, "msPerDecisionP50": p50, "msPerDecisionP95": p95, "msPerDecisionMax": max,
             "phases": played.phases, "guards": played.guards, "searchGuards": played.search_guards,
             "firstDecisions": played.first, "winners": played.winners,

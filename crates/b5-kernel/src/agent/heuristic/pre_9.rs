@@ -170,7 +170,7 @@ impl<'a> Ctx<'a> {
             if !event_cost.has() || event_cost.num() > available {
                 return None;
             }
-            if self.agent.influence_investment(&rule) && self.own.at("influenceRating").num() < 10.0 {
+            if self.agent.influence_investment(&rule) && self.own.at("influenceRating").num() < self.agent.settings.ranking.income_goal {
                 return None;
             }
             let temporary = ops.iter().all(|op| op.at("op").is("powerBonus"));

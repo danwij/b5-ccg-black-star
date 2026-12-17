@@ -163,7 +163,7 @@ impl<'a> Ctx<'a> {
                 && !self
                     .rivals
                     .iter()
-                    .any(|f| f.at("seatId") == conflict.at("initiatorSeat") && f.at("power").num() >= victory - super::RIVAL_THREAT_MARGIN)
+                    .any(|f| f.at("seatId") == conflict.at("initiatorSeat") && f.at("power").num() >= victory - self.agent.settings.ranking.rival_threat_margin)
             {
                 continue;
             }
@@ -218,7 +218,7 @@ impl<'a> Ctx<'a> {
             let card_value = self.agent.value(card);
             if card_value <= 0.0
                 || (ready
-                    && self.own.at("influenceRating").num() < 10.0
+                    && self.own.at("influenceRating").num() < self.agent.settings.ranking.income_goal
                     && self.agent.influence_investment(&self.agent.behavior(card)))
             {
                 continue;
@@ -375,25 +375,26 @@ impl<'a> Ctx<'a> {
 
     // ts: rank's `opportunityValue`
     pub(crate) fn opportunity_value(&self, power: &Value, rating: &Value) -> f64 {
+        let rates = &self.agent.settings.ranking;
         let recipient = self.view.at("recipient");
         let victory = self.view.at("manifest").at("victoryPower").num();
         let mut value = 0.0;
         for p in power.arr() {
             let ours = p.at("seatId") == recipient;
             let sign = if ours { 1.0 } else { -1.0 };
-            value += sign * (p.at("after").num() - p.at("before").num()) * (if ours { 32.0 } else { 28.0 });
+            value += sign * (p.at("after").num() - p.at("before").num()) * (if ours { rates.own_power } else { rates.rival_power });
             if p.at("blockedBefore") != p.at("blockedAfter") {
                 value += sign * (if p.at("blockedAfter").truthy() { -100.0 } else { 100.0 });
             }
             let winning_before = !p.at("blockedBefore").truthy() && p.at("before").num() >= victory;
             let winning_after = !p.at("blockedAfter").truthy() && p.at("after").num() >= victory;
             if winning_before != winning_after {
-                value += sign * (if winning_after { 220.0 } else { -220.0 });
+                value += sign * (if winning_after { rates.winning } else { -rates.winning });
             }
         }
         for p in rating.arr() {
             let sign = if p.at("seatId") == recipient { 1.0 } else { -1.0 };
-            value += sign * (p.at("after").num() - p.at("before").num()) * 24.0;
+            value += sign * (p.at("after").num() - p.at("before").num()) * rates.influence_rating;
         }
         value
     }

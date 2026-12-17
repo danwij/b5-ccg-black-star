@@ -258,7 +258,7 @@ impl<'a> Ctx<'a> {
                 .find(|faction| faction.at("seatId") == conflict.at("initiatorSeat"));
             if let Some(rival) = rival
                 && rival.at("seatId") != recipient
-                    && rival.at("power").num() >= self.view.at("manifest").at("victoryPower").num() - super::RIVAL_THREAT_MARGIN
+                    && rival.at("power").num() >= self.view.at("manifest").at("victoryPower").num() - self.agent.settings.ranking.rival_threat_margin
                     && margin >= current.at("requiredMargin").num()
                 {
                     conflict_value = js::max(conflict_value, 45.0 + js::min(40.0, ability * 3.0));

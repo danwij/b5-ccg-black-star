@@ -15,7 +15,7 @@
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent, heuristic::HeuristicAgent};
+use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent, heuristic::HeuristicAgent, settings::PlayerSettings};
 use b5_kernel::engine::content::Content;
 use b5_kernel::engine::error::EngineError;
 use b5_kernel::engine::{Engine, NativeOffers, planner, planner_agent::TurnPlanningAgent, probe};
@@ -744,7 +744,7 @@ fn kept_view_reads_match(view: &Value, seat: &str) -> Step<()> {
                 - if card.get("neutralized") == Some(&Value::Bool(true)) { 40.0 } else { 0.0 }
         })
         .sum();
-    let (kept, kept_assets) = planner::standing(view, seat);
+    let (kept, kept_assets) = planner::standing(view, seat, &PlayerSettings::default().plan);
     if kept != faction || kept_assets.to_bits() != assets.to_bits() {
         return failed(format!("the planner's kept standing for {seat} differs from the view's (assets {kept_assets} against {assets})"));
     }
@@ -4169,12 +4169,16 @@ fn filters_match_alternatives_and_array_elements() {
 
 /// Runs on a larger stack: the debug build's planner needs more than a test thread's default.
 fn planner_choice(input: AgentInput, boards: Option<Value>) -> Fallible<(String, Value)> {
+    planner_choice_with(input, boards, PlayerSettings::default())
+}
+
+fn planner_choice_with(input: AgentInput, boards: Option<Value>, settings: PlayerSettings) -> Fallible<(String, Value)> {
     let worker = std::thread::Builder::new().stack_size(256 * 1024 * 1024).spawn(move || {
         let run = || -> Fallible<(String, Value)> {
             let catalog: Map<String, Value> =
                 serde_json::from_str(&std::fs::read_to_string(cases_dir().join("generated/catalog.json"))?)?;
             let content = Arc::new(Content::from_catalog(&catalog)?);
-            let mut computer = TurnPlanningAgent::new(HeuristicAgent::new(content.clone()));
+            let mut computer = TurnPlanningAgent::new(HeuristicAgent::with_settings(content.clone(), settings));
             let read = |key: &str| boards.as_ref().and_then(|b| b.get(key)).cloned().map(MatchState::from_value).transpose();
             let (state, baseline) = (read("state")?, read("baseline")?);
             let (input, packet) = match &state {
@@ -4249,6 +4253,19 @@ fn the_planner_declares_conflicts_with_several_sides_and_chaos() -> Fallible<()>
         let definition = played.pointer(&format!("/state/instances/{card}/definitionId")).map(Value::to_string);
         assert_eq!((path.as_str(), definition.as_deref()), ("plan", Some(wanted)), "{wanted}: {chosen}");
     }
+    Ok(())
+}
+
+#[test]
+fn a_settings_file_changes_what_the_player_does() -> Fallible<()> {
+    // A won conflict counted as a heavy loss: the search declines what the released player declares.
+    let boards: Value = serde_json::from_str(include_str!("support/planner-conflict-boards.json"))?;
+    let board = boards.get("sides").cloned().ok_or("no board")?;
+    let settings = PlayerSettings::parse(r#"{"plan": {"conflictWon": -1000}}"#)?;
+    let (_, released) = planner_choice(AgentInput::new(json!({})), Some(board.clone()))?;
+    let (_, changed) = planner_choice_with(AgentInput::new(json!({})), Some(board), settings)?;
+    assert!(released.pointer("/0").and_then(Value::as_str).is_some_and(|id| id.starts_with("declare:")), "{released}");
+    assert_eq!(changed, json!(["decline"]));
     Ok(())
 }
 

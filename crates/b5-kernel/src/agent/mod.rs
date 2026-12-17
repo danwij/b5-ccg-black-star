@@ -5,6 +5,7 @@
 //! validates the answer and applies it.
 
 pub mod heuristic;
+pub mod settings;
 
 use crate::engine::{
     Engine,

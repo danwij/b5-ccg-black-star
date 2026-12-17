@@ -37,7 +37,7 @@ impl<'a> Ctx<'a> {
         } else {
             behavior
         };
-        if own.at("influenceRating").num() < 10.0
+        if own.at("influenceRating").num() < self.agent.settings.ranking.income_goal
             && ((["play", "sponsor", "replace"].contains(&action) && self.agent.influence_investment(investment))
                 || (action == "retrieve-card" && behavior.at("character").at("retrievalAction").at("name").is("The Eye")))
         {

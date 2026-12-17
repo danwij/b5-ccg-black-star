@@ -162,7 +162,7 @@ impl TurnPlanningAgent {
         let budget = request.deadline_ms.max(0.0);
         let ms = |value: f64| Duration::from_secs_f64(value.clamp(0.0, 86_400_000.0) / 1000.0);
         let return_deadline = started + ms(budget - (budget * 0.1).min(50.0));
-        let search_deadline = return_deadline.min(started + ms((budget * 0.65).min(750.0)));
+        let search_deadline = return_deadline.min(started + ms(self.fallback.settings.search.search_ms(budget)));
         let timed = (!request.untimed).then_some(());
         match self.plan_decision(
             request,

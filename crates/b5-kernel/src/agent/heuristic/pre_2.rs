@@ -210,9 +210,10 @@ impl<'a> Ctx<'a> {
     // ts: rank's `spending_cost`
     pub(crate) fn spending_cost(&self, price: f64, reserve_build: bool) -> f64 {
         let available = self.own.at("availableInfluence").num();
-        price * 3.0
-            + 8.0 * price / js::max(1.0, available)
-            + if reserve_build && self.can_build { 10.0 * js::max(0.0, 3.0 - js::max(0.0, available - price)) } else { 0.0 }
+        let rates = &self.agent.settings.ranking;
+        price * rates.influence_cost
+            + rates.influence_share_cost * price / js::max(1.0, available)
+            + if reserve_build && self.can_build { rates.reserve_cost * js::max(0.0, rates.reserve_influence - js::max(0.0, available - price)) } else { 0.0 }
     }
 
     // ts: rank's `recruitment_factors`

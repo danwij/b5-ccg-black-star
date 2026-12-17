@@ -180,7 +180,7 @@ impl<'a> Ctx<'a> {
                         let Some(initiator) = capacities.iter().find(|f| f.at("seatId") == c.at("initiatorSeat")) else { continue };
                         let own_conflict = c.at("initiatorSeat") == recipient;
                         let rival = self.rivals.iter().find(|f| f.at("seatId") == c.at("initiatorSeat"));
-                        if !own_conflict && rival.is_none_or(|r| r.at("power").num() < view.at("manifest").at("victoryPower").num() - super::RIVAL_THREAT_MARGIN) {
+                        if !own_conflict && rival.is_none_or(|r| r.at("power").num() < view.at("manifest").at("victoryPower").num() - self.agent.settings.ranking.rival_threat_margin) {
                             continue;
                         }
                         let others = |key: &str| capacities.iter().filter(|f| f.at("seatId") != recipient).fold(0.0, |total, f| total + f.at(key).num());
@@ -305,7 +305,7 @@ impl<'a> Ctx<'a> {
                 .at("recruits")
                 .arr()
                 .iter()
-                .filter(|r| own.at("influenceRating").num() >= 10.0 || !self.agent.influence_investment(&self.bh(self.card(r.at("cardRef").s()))))
+                .filter(|r| own.at("influenceRating").num() >= self.agent.settings.ranking.income_goal || !self.agent.influence_investment(&self.bh(self.card(r.at("cardRef").s()))))
                 .collect();
             let best_before = js::max_of(std::iter::once(0.0).chain(recruits.iter().flat_map(|r| r.at("before").arr().iter().map(|p| world(p) - 3.0))));
             let best_after = js::max_of(

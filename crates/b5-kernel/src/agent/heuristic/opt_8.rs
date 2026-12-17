@@ -116,7 +116,7 @@ impl<'a> Ctx<'a> {
             }
             if action == "support" && conflict.at("initiatorSeat") == recipient && deficit > 0.0 {
                 let setup = standing >= self.desired_margin(conflict, false);
-                let score = (if setup { 55.0 } else { 110.0 }) - (strength - deficit).abs() / 10.0;
+                let score = (if setup { self.agent.settings.ranking.support_aftermath } else { self.agent.settings.ranking.support_reward }) - (strength - deficit).abs() / 10.0;
                 let reason = if setup {
                     "Commit toward a reachable held aftermath margin without paying for excess strength"
                 } else {
@@ -163,13 +163,13 @@ impl<'a> Ctx<'a> {
                 }
             }
 
-            if action == "oppose" && initiated_by_rival && rival_active && rival_power >= view.at("manifest").at("victoryPower").num() - super::RIVAL_THREAT_MARGIN {
+            if action == "oppose" && initiated_by_rival && rival_active && rival_power >= view.at("manifest").at("victoryPower").num() - self.agent.settings.ranking.rival_threat_margin {
                 let available = offered_strength(conflict);
                 // Integer strength must move strictly below the reward threshold. Prefer denying the
                 // win; if that is unreachable, deny an exposed bonus.
-                let mut goals = vec![(current.at("requiredMargin").num(), 135.0)];
+                let mut goals = vec![(current.at("requiredMargin").num(), self.agent.settings.ranking.deny_win)];
                 if current.at("bonusMargin").has() {
-                    goals.push((current.at("bonusMargin").num(), 120.0));
+                    goals.push((current.at("bonusMargin").num(), self.agent.settings.ranking.deny_bonus));
                 }
                 let goal = goals
                     .iter()

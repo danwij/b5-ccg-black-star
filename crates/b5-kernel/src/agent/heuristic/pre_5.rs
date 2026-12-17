@@ -96,7 +96,7 @@ impl<'a> Ctx<'a> {
             let rival = self.view.at("factions").arr().iter().find(|f| f.at("seatId") == conflict.at("initiatorSeat"));
             let support = gain.at("role").is("support") && conflict.at("initiatorSeat") == recipient;
             let denial = gain.at("role").is("oppose")
-                && rival.is_some_and(|r| r.at("seatId") != recipient && !r.at("eliminated").truthy() && r.at("power").num() >= victory_power - super::RIVAL_THREAT_MARGIN);
+                && rival.is_some_and(|r| r.at("seatId") != recipient && !r.at("eliminated").truthy() && r.at("power").num() >= victory_power - self.agent.settings.ranking.rival_threat_margin);
             if !support && !denial {
                 return 0.0;
             }
@@ -166,7 +166,7 @@ impl<'a> Ctx<'a> {
                     let rival = self.view.at("factions").arr().iter().find(|entry| entry.at("seatId") == conflict.at("initiatorSeat"));
                     let own_support = contribution.at("role").is("support") && conflict.at("initiatorSeat") == recipient;
                     let denial = contribution.at("role").is("oppose")
-                        && rival.is_some_and(|r| r.at("seatId") != recipient && !r.at("eliminated").truthy() && r.at("power").num() >= victory_power - super::RIVAL_THREAT_MARGIN);
+                        && rival.is_some_and(|r| r.at("seatId") != recipient && !r.at("eliminated").truthy() && r.at("power").num() >= victory_power - self.agent.settings.ranking.rival_threat_margin);
                     if !own_support && !denial {
                         continue;
                     }

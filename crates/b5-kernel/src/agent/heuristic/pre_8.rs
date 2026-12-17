@@ -24,7 +24,7 @@ impl<'a> Ctx<'a> {
             let Some(c) = conflicts.iter().find(|c| c.at("id") == m.at("conflictId")) else { continue };
             let ours = c.at("initiatorSeat") == recipient;
             let rival = self.rivals.iter().find(|f| f.at("seatId") == c.at("initiatorSeat"));
-            let rival_weak = rival.is_none_or(|f| f.at("power").num() < victory - super::RIVAL_THREAT_MARGIN);
+            let rival_weak = rival.is_none_or(|f| f.at("power").num() < victory - self.agent.settings.ranking.rival_threat_margin);
             if !ours && rival_weak {
                 continue;
             }
@@ -138,7 +138,7 @@ impl<'a> Ctx<'a> {
                 let Some(c) = conflicts.iter().find(|c| c.at("id") == m.at("conflictId")) else { continue };
                 let ours = c.at("initiatorSeat") == recipient;
                 let rival = self.rivals.iter().find(|f| f.at("seatId") == c.at("initiatorSeat"));
-                let rival_weak = rival.is_none_or(|f| f.at("power").num() < victory - super::RIVAL_THREAT_MARGIN);
+                let rival_weak = rival.is_none_or(|f| f.at("power").num() < victory - self.agent.settings.ranking.rival_threat_margin);
                 if !ours && rival_weak {
                     continue;
                 }

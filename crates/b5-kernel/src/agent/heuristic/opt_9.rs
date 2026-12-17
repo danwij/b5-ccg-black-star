@@ -96,8 +96,8 @@ impl<'a> Ctx<'a> {
             };
             // Ten influence is an economy preference, not a plan to earn the reward.
             let required = conflict.at("automaticOpposition").num() + js::max(1.0, conflict.at("rewardMargin").or(1.0));
-            let base = if capacity >= required && benefit > 0.0 { 30.0 + benefit + capacity } else { -10.0 };
-            let early_income = self.own.at("influenceRating").num() < 10.0 && income_conflict && !plausible_finish && !agenda_progress;
+            let base = if capacity >= required && benefit > 0.0 { self.agent.settings.ranking.declare_base + benefit + capacity } else { -10.0 };
+            let early_income = self.own.at("influenceRating").num() < self.agent.settings.ranking.income_goal && income_conflict && !plausible_finish && !agenda_progress;
             if early_income && self.agent.influence_investment(behavior) {
                 return Some(o.result_with(
                     -100.0,

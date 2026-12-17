@@ -58,7 +58,7 @@ impl<'a> Ctx<'a> {
             let reference = definition.at("behaviorRefsByRuleset").at("published-original-v1").s();
             let rule = if reference.is_empty() { super::null() } else { self.agent.behavior_by_ref(reference) };
             let is_play = card_search.at("destination").is("play");
-            if self.own.at("influenceRating").num() < 10.0 && is_play && self.agent.influence_investment(&rule) {
+            if self.own.at("influenceRating").num() < self.agent.settings.ranking.income_goal && is_play && self.agent.influence_investment(&rule) {
                 return Some(o.result(-100.0, "Build to influence rating ten before searching an income investment directly into play"));
             }
             let duplicate = self
@@ -294,7 +294,7 @@ impl<'a> Ctx<'a> {
                         let rival = self.rivals.iter().copied().find(|f| f.at("seatId") == c.at("initiatorSeat"));
                         let initiator = capacities.iter().find(|f| f.at("seatId") == c.at("initiatorSeat"));
                         if let (Some(rival), Some(initiator)) = (rival, initiator)
-                            && rival.at("power").num() >= self.view.at("manifest").at("victoryPower").num() - super::RIVAL_THREAT_MARGIN {
+                            && rival.at("power").num() >= self.view.at("manifest").at("victoryPower").num() - self.agent.settings.ranking.rival_threat_margin {
                                 let before = q.at("beforeMargin").num() + initiator.at("supportBefore").num() - ours.at("opposeBefore").num();
                                 let after = q.at("afterMargin").num() + initiator.at("supportAfter").num() - ours.at("opposeAfter").num();
                                 for threshold in self.reward_margins(c) {

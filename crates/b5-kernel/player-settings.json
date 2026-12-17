@@ -1,0 +1,46 @@
+{
+  "actions": {},
+  "factors": {},
+  "ranking": {
+    "incomeGoal": 10,
+    "rivalThreatMargin": 4,
+    "declareBase": 30,
+    "supportReward": 110,
+    "supportAftermath": 55,
+    "denyWin": 135,
+    "denyBonus": 120,
+    "rewardInfluence": 12,
+    "rewardPower": 8,
+    "influenceCost": 3,
+    "influenceShareCost": 8,
+    "reserveCost": 10,
+    "reserveInfluence": 3,
+    "ownPower": 32,
+    "rivalPower": 28,
+    "influenceRating": 24,
+    "winning": 220
+  },
+  "plan": {
+    "power": 50,
+    "influenceRating": 32,
+    "availableInfluence": 3,
+    "conflictWon": 80,
+    "rewardInfluence": 32,
+    "rivalInfluenceLoss": 16,
+    "rewardPower": 40,
+    "treaty": 32,
+    "body": 25,
+    "otherCard": 20,
+    "ability": 2,
+    "innerCircle": 20,
+    "normalDamage": 5,
+    "severeDamage": 7,
+    "neutralized": 40
+  },
+  "search": {
+    "declarations": 4,
+    "rounds": 24,
+    "deadlineShare": 0.65,
+    "deadlineMs": 750
+  }
+}
