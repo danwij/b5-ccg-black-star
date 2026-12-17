@@ -12,7 +12,7 @@ NAMES = (
     'b5-implementation-lead', 'b5-rules-adjudicator', 'b5-ruleset-architect',
     'b5-engine-engineer', 'b5-card-engineer', 'b5-canvas-ux-designer',
     'b5-performance-engineer', 'b5-multiplayer-engineer',
-    'b5-computer-player-engineer', 'b5-validation-engineer',
+    'b5-computer-player-engineer', 'b5-game-heuristics', 'b5-validation-engineer',
 )
 
 

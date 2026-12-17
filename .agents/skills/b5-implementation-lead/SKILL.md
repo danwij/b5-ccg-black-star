@@ -27,6 +27,7 @@ Read only the applicable companion skills; their files live beside this skill:
 | Slow interaction, frame time, memory or simulations | `b5-performance-engineer` |
 | Sessions, hidden data, command ordering, persistence | `b5-multiplayer-engineer` |
 | Bot architecture, training, evaluation or automated decisions | `b5-computer-player-engineer` |
+| Bot playing strength: valuation, planning, politics, search, tuning | `b5-game-heuristics` |
 | Independent acceptance, regression and release checks | `b5-validation-engineer` |
 
 Apply routing yourself or delegate only when the environment and user authorize delegation. Do not load all specialist instructions into every task. Do not require a separate agent/model for each role.

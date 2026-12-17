@@ -1,5 +1,7 @@
 # Computer-player foundation
 
+> **Measuring today's player:** the `smoke:computer`, `diagnose:computer`, `profile:computer` and `benchmark:computer` commands below run the frozen TypeScript player, so they cannot show a change to the Rust player. Use `crates/b5-kernel/src/bin/selfplay.rs` to play games and `tools/measure/player-match.mjs` to play two versions against each other.
+
 This is a headless controller and validation harness with a first deterministic heuristic policy. It is not yet a lobby feature or a calibrated difficulty level.
 
 ## Run

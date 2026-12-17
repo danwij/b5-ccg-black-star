@@ -11,4 +11,4 @@ Derive costs, legal actions/targets, effects and explanations from the selected 
 
 Read the current project specification and relevant tests. Preserve unresolved source questions as narrow documented issues. Do not mix fan rules into original rules silently or call an imported/no-op card implemented.
 
-For cross-cutting work, read `.cursor/skills/b5-implementation-lead/SKILL.md` and route to the relevant specialist. Load only needed references; do not read all ten skills or the full baseline on every task. Verify actual behavior and measured claims; state unavailable checks honestly.
+For cross-cutting work, read `.cursor/skills/b5-implementation-lead/SKILL.md` and route to the relevant specialist. Load only needed references; do not read every skill or the full baseline on every task. Verify actual behavior and measured claims; state unavailable checks honestly.

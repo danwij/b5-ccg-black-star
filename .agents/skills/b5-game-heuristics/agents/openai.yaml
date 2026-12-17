@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Game Heuristics"
+  short_description: "Make the computer player a stronger opponent"
+  default_prompt: "Use $b5-game-heuristics to implement or review the relevant Babylon 5 CCG work."

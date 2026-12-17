@@ -1,0 +1,82 @@
+# What this project has already learned
+
+Dated findings from developing the computer player, with where the evidence is. Read the source document before relying on a number. Add an entry when a result would change what the next person tries; keep negative results.
+
+Versions up to 0.69.x were TypeScript policies. The Rust player in `crates/b5-kernel/src/agent/heuristic/` and `crates/b5-kernel/src/engine/planner.rs` is their port and the only one developed now.
+
+## Contents
+
+- Misinformation and blindness
+- Valuation
+- Planning and search
+- Learning
+- Measurement
+- Decks
+- Open problems
+
+## Misinformation and blindness
+
+**Stored totals were read as live strength (0.1.0, fixed 0.2.0).** The player compared a conflict's stored support and opposition, which the engine fills only at resolution. During the Action Round both read 0, so it kept committing characters to a conflict it had already won 23 to 0. The fix was an explicitly named live-strength estimate from the engine. Against the same passive opponent, seed 7 went from 12/12 influence/power at turn 19 to 15/17 at turn 20, with support actions falling from 12 to 3. *Lesson: before scoring on an observation field, confirm when the engine writes it and what it means mid-turn.* `docs/computer-player-diagnosis.md`, `docs/computer-player-foundation.md` ("Heuristic policy").
+
+**Offered options with no scoring lose to passing.** The first traces showed useful actions declined at nearly every opportunity with an "Unmodeled" reason: ability assistance, sponsorship discounts, a location's sustained boost, a zero-cost event granting temporary Diplomacy. None was proven a winning move; all were verified gaps. *Lesson: count declined unmodeled offers per trace and work the list from the top.* `docs/computer-player-diagnosis.md`.
+
+**Whole conflict families were never declared (fixed 2026-12-16).** In conflicts with several sides the planner had no reading of its own side against the strongest rival side, and the turn search stopped at an unrelated choice. Four conflict cards went from 0 declarations to 24, 16, 6 and 2 in a fixed set of 32 games, and rivals now contest them. Together the changes scored 0.597 (95% 0.556 to 0.640) over 188 games. *Lesson: a behavior count of zero is a blindness finding; look for card families the player never uses.* `docs/computer-player-training.md` ("Evaluation rules for every phase").
+
+**"Pass" from the search was taken literally (fixed 2026-12-16).** When the turn search answered pass, the player passed even with a modelled option scoring above passing. Taking the best such option scored 0.593 (95% 0.545 to 0.645) over 188 games. *Lesson: a search that returns "nothing" has often run out of budget or support, not found that nothing is good.*
+
+## Valuation
+
+**Flat bonuses cause pointless repetition (0.68.2).** A flat speculative value of 55 for acquiring any character or fleet made the player buy another low-impact body in preference to almost anything. It was cut to 25, leaving abilities, readiness, damage, Inner Circle value and real spending to carry the difference. `docs/computer-player-runtime.md` ("Plateau follow-up").
+
+**Undervalued conflicts make a passive player (0.69.0, 0.69.1).** Removing the penalty for declaring a conflict, opposing a rival earlier (threat margin raised from 2 to 4 Power short of victory) and valuing a won conflict at 80 instead of 45 were each needed to make the player contest the game. *Lesson: when the player is passive, suspect the relative size of action values before the search.*
+
+**Commit to the margin, then stop (0.2.0, 0.6.x).** Support aims for the margin the conflict actually rewards, considers a reachable bonus margin, prefers contributions close to the deficit and then preserves readiness. Do not stop at a one-point lead: some conflicts reward larger margins.
+
+**Proxy caps stall development.** A rule that stopped purchases at eight cards in hand, regardless of whether the hand contained anything usable, left a seat at 10 influence for nine turns. *Lesson: a cap is a guess about value; replace it with the value.* `docs/computer-player-diagnosis.md`.
+
+**Preview by native execution (0.65.0).** Contextual scoring for fourteen priority cards executes the offered command and its choices in a redacted public reconstruction and measures payments, ratings, Power, conflict opportunities, damage exposure and lost readiness. Alternatives compete for the same resources. Limits: 96 continuation nodes, depth eight, 24 completed alternatives. Unsupported continuations get no positive estimate and stay labeled unmodeled. `docs/deck-priority-computer-scoring.md`.
+
+**Temporary Power is saved for a finish.** From 0.1.0 the player holds temporary Power for a visible Standard or margin-based Major finish, and accounts for the Shadow War and agenda blocks on Standard Victory.
+
+**A losing conflict scores like a won one (open, found 2026-12-16).** For an ordinary conflict the declaration score compares the seat's own ready strength with the printed opposition only. The strongest rival's visible strength is added up in the same function and used for one income bonus, never to lower the score. The turn search does not correct it, because rivals pass there. `crates/b5-kernel/src/agent/heuristic/opt_9.rs`.
+
+## Planning and search
+
+**Budget starvation looks like bad strategy.** In five-seat games the planner repeatedly hit its branch budget before allocating support and restarted a declaration just short of a useful result. Giving first-pass branches a minimum slice and letting a support-first declaration run to a supported boundary fixed plateaus that looked like strategic passivity. *Lesson: read the planner's stop reasons before changing values.* `docs/computer-player-runtime.md`.
+
+**Deadline-bounded search makes identical seeds diverge.** Two runs of one seed followed different games (784 against 1,543 commands). A faster finished game is not a latency measurement, and a single-seed before/after is not a strength measurement.
+
+**Most time was outside the controller.** In one long game about 75% of elapsed time went to building observations and applying commands. Faster reads and a faster engine buy more search than a cleverer search does; route that work to `b5-performance-engineer`.
+
+**A decision gets slower as the game goes on (2026-12-16).** About 20 ms early, 250 to 290 ms by decision 1,000. Up to 39% of late samples recomputed facts that had not changed. *Lesson: measure speed over whole long games; a short sample hides most of the cost.*
+
+**Unused previews are nearly free (2026-12-16).** Replaying 14,070 recorded choices from 32 games: turning off the 33 previews that had changed nothing in 8 games saved about 1% and still changed 26 choices. Turning off all previews saved 38% and changed 780. *Lesson: the previews that cost time are the ones the player uses; make them cheaper instead of removing them.*
+
+## Learning
+
+**Three learned candidates showed no measurable gain over the heuristic (to 2026-11).** XGBoost on game-outcome labels: +0.03 and +0.06 at 64 pairs; paired-continuation ranker: +0.02 at 48 pairs; every interval spans zero. Likely causes: about 30 decisions share one noisy game result; few rows; and no teacher stronger than the baseline, so the model can only re-rank the same heuristic. *Lesson: more games do not fix weak labels or a weak teacher.*
+
+**The agreed plan** is search as teacher, then distil one label per decision into the fast model, then iterate, with multiplayer last and neural networks deferred. Each phase has a gate. `docs/computer-player-training.md` ("Plan after the Rust port").
+
+## Measurement
+
+- Two scales are in use. `player-match.mjs` reports a score from 0 to 1 where 0.5 is equal. The older learned-candidate results report a gain where 0 is equal. Name the scale with every number.
+- On the 0-to-1 score, 94 setups played from both seats (188 games) gave about ±0.04 (2026-12-16). The older gains had about ±0.12 at 64 pairs, and 500 to 600 pairs were estimated to reach ±0.05. Do not plan one kind of match from the other's figures.
+- Decks decide most results. Keep the deck record current with `tools/measure/deck-wins.mjs` and read win rates beside it. A fixed set of 32 games is too small to rank decks.
+- The preview-free self-play mode gives 2.8 times as many decisions per second and makes the player decide differently. Compare only like with like; the live server never uses it.
+- Results from before 2026-12-16 are from a weaker player.
+- A bounded run that stops at a decision limit is not a finished game and is never a draw or a loss.
+- Promotion rule: on fresh final-test seeds, the interval's lower bound is above equal (0 for a gain, 0.5 for a match score) against both the baseline and the previous champion, with zero rejected commands or deadlocks and p95 decision latency within budget.
+
+## Decks
+
+The 2026-11-06 review of the default decks found the same faults repeatedly: duplicate copies of Limited or ambassador-only cards that cannot coexist, redundant copies of passive agendas, and expensive cards serving a different plan from the deck's conflicts (battle fleets in a diplomacy deck; characters with none of the ability every conflict card in the deck uses). *Lesson for the player: a deck has a plan (a conflict type, the abilities that feed it, a finishing agenda). Card value should come from how a card serves the plan the seat's whole list implies, computed at decision time.* `docs/default-deck-strategy-review.md`.
+
+## Open problems
+
+- No model of what a rival may hold or do. The turn search assumes rivals pass, and an ordinary conflict is declared without weighing the strength rivals visibly have ready.
+- Multiplayer politics is a simple contextual vote preference and a leader-threat margin, not a model of who will pay to stop whom.
+- No dedicated planning toward a Major Agenda or across turns.
+- Some factions still plateau in five-seat games; in the measured seeds the same faction won each finished game.
+- The hidden-world sampler covers only ordinary action boundaries in turns 1 to 4.
+- Six-to-eight-player games did not finish within the timeout on the TypeScript engine; remeasure on Rust before planning multiplayer work.

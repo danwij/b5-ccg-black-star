@@ -1,5 +1,7 @@
 # Computer-player runtime investigation
 
+> **Measuring today's player:** the `smoke:computer`, `diagnose:computer`, `profile:computer` and `benchmark:computer` commands below run the frozen TypeScript player, so they cannot show a change to the Rust player. Use `crates/b5-kernel/src/bin/selfplay.rs` to play games and `tools/measure/player-match.mjs` to play two versions against each other.
+
 Final 0.68.2 results: Seed 11 (full-r3\seed-11, 1800-second wall allowance): finished, turn 23, 713 accepted commands, 0 rejections, 0 timeouts, winner Non-Aligned (standard), maximum controller call 663.63 ms. Peak influence/power: Human 12/15, Non-Aligned 18/20, Centauri 13/13, Narn 13/13, Minbari 16/17. Seed 19 (full-r3\seed-19, 1800-second wall allowance): wall-time-limit, turn 42, 1543 accepted commands, 0 rejections, 0 timeouts, winner none, maximum controller call 699.48 ms. Peak influence/power: Human 13/16, Non-Aligned 15/19, Centauri 11/11, Narn 19/19, Minbari 17/17. Seed 19 (full-r4\seed-19, 7200-second wall allowance): finished, turn 26, 784 accepted commands, 0 rejections, 0 timeouts, winner Non-Aligned (standard), maximum controller call 655.52 ms. Peak influence/power: Human 12/15, Non-Aligned 16/20, Centauri 12/12, Narn 15/15, Minbari 15/15. See `.b5-experiments/planner-progression-20261110/results.json` and `artifact-verification.json` for complete per-seat and retained-profile evidence.
 
 ## Seed 19 latency follow-up (2026-11-10)
