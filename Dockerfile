@@ -7,6 +7,8 @@ COPY package.json package-lock.json ./
 COPY apps ./apps
 COPY packages ./packages
 COPY tools ./tools
+# The client bundles the rulebook it shows.
+COPY rule_books ./rule_books
 COPY tsconfig.json tsconfig.base.json vitest.config.ts ./
 
 RUN npm ci

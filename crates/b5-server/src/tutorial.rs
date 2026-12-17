@@ -131,11 +131,11 @@ impl<'a> View<'a> {
             let title = parts.get(part - 1).and_then(Value::as_str).unwrap_or_default();
             let intro = list(self.text(), "partIntros").get(part - 1).and_then(Value::as_str).unwrap_or_default();
             return Some(json!({"id": format!("part-{part}"), "title": format!("Part {part} of {}: {title}", parts.len()),
-                "body": format!("{intro} Choose Exit to stop here; Learn to play can start any part.")}));
+                "body": format!("{intro} Choose Exit to stop. You can start any part from Learn to play.")}));
         }
         if curriculum >= 5 && self.read("skipped") && !self.read("routine-skips") {
             return Some(json!({"id": "routine-skips", "title": "Routine steps are now automatic",
-                "body": "To keep each lesson focused, the tutorial now repeats routine choices you have already made once: keeping your hand, declining extra cards and continuing past reactions. It just did one for you. In practice games these choices are yours."}));
+                "body": "The tutorial now makes choices you have already made once: keeping your hand, declining extra cards and not responding. In other games, you make them."}));
         }
         let stage = self.stage();
         if stage == "combat" {
@@ -143,19 +143,19 @@ impl<'a> View<'a> {
             let attack = list(&self.state, "attackHistory").iter().find(|entry| entry.get("completed") == Some(&Value::Bool(true)) && s(entry, "conflictId") == s(conflict, "id"))?;
             if !self.read("combat-damage") {
                 return Some(json!({"id": "combat-damage", "title": "Inspect Sinclair's damage", "cardRef": s(attack, "attackerId"),
-                    "body": "Both characters dealt damage using their Diplomacy before the attack. Narn Aide dealt 2. Inspect Sinclair: his 2 normal damage lowered Diplomacy from 4 to 2 and Leadership from 3 to 1."}));
+                    "body": "Both characters deal damage equal to their ability. Narn Aide dealt 2. Each point of damage lowers all abilities by 1. Sinclair's Diplomacy fell from 4 to 2 and his Leadership from 3 to 1."}));
             }
             if !self.read("combat-neutralized") {
                 return Some(json!({"id": "combat-neutralized", "title": "Inspect the neutralized Aide", "cardRef": s(attack, "targetId"),
-                    "body": "Sinclair dealt 4. The first 2 reached the Aide's highest undamaged ability and neutralized it. The other 2 became severe damage. Inspect the Aide: its abilities are now zero, so it contributes no opposition."}));
+                    "body": "Damage equal to a card's highest ability neutralizes it. Sinclair dealt 4: 2 neutralized the Aide and 2 became severe damage. The Aide now adds no opposition."}));
             }
             return None;
         }
-        // The current course teaches the conflict area, reward and power during play.
+        // The current course teaches the conflict area and reward during play.
         let lessons = self.text().get("contextualLessons").and_then(|lessons| lessons.get(&stage)).and_then(Value::as_array)?;
         lessons
             .iter()
-            .find(|lesson| !self.read(s(lesson, "id")) && !(curriculum >= 3 && ["conflict-area", "reward", "power", "special-victory"].contains(&s(lesson, "id"))))
+            .find(|lesson| !self.read(s(lesson, "id")) && !(curriculum >= 3 && ["conflict-area", "reward", "special-victory"].contains(&s(lesson, "id"))))
             .cloned()
     }
 
@@ -238,31 +238,31 @@ impl<'a> View<'a> {
         };
         let training_ref = |name: &str| self.training_card(name).and_then(|card| self.card_ref(s(card, "definitionId")));
         match stage.as_str() {
-            "sponsor-agenda" => fixed("Play A Rising Power", "An agenda guides your strategy. Sponsor A Rising Power for 0 influence. Sinclair must still rotate to sponsor it. The agenda stays beside your ambassador.", "Sponsor A Rising Power", self.card_ref(&self.printing(16))),
-            "sponsor-fleet" => fixed("Sponsor Picket Fleet", "Pay 3 available influence and rotate Sinclair. Your rating stays at 4; your budget falls to 1. The fleet enters support.", "Sponsor Picket Fleet", training_ref("Picket Fleet")),
+            "sponsor-agenda" => fixed("Play A Rising Power", "Rotate Sinclair to sponsor your agenda, A Rising Power. It costs no influence.", "Sponsor A Rising Power", self.card_ref(&self.printing(16))),
+            "sponsor-fleet" => fixed("Sponsor Picket Fleet", "Pay 3 from your influence budget and rotate Sinclair. The fleet enters play as a supporting card.", "Sponsor Picket Fleet", training_ref("Picket Fleet")),
             "develop" => {
                 let build = list(&self.own, "legalActions").iter().any(|action| s(action, "id").starts_with("build:"));
                 let second = Self::zone_of(self.susan()) == "innerCircle";
                 let title = format!("{} · {rating}/10", if second { "Build with two characters" } else { "Build influence" });
                 let body = if rating >= 10 {
-                    "You reached the building ceiling. Conflicts and card effects can raise your rating further. Finish the remaining card-type introductions before your first conflict."
+                    "You cannot build past ten. Conflicts and cards can raise your rating further. Finish the turn."
                 } else if second {
-                    "Each ready Inner Circle character can build separately. Pay 3 available influence and rotate the highlighted builder to gain 1 rating. You can build twice this turn if both are ready and you can pay."
+                    "Each ready Inner Circle character can build. Pay 3 from your influence budget and rotate the highlighted character to raise your rating by 1."
                 } else {
-                    "Pay 3 available influence and rotate Sinclair to raise your rating by 1. The new point is immediately available. Building stops at rating ten."
+                    "Pay 3 from your influence budget and rotate Sinclair to raise your rating by 1. You can spend the new point this turn. You cannot build past ten."
                 };
                 let action = if build && rating < 10 { "Use the highlighted builder" } else { "Finish the turn" };
                 with(&[("title", Some(json!(title))), ("body", Some(json!(body))), ("action", Some(json!(action)))])
             }
-            "recruit" => fixed("Recruit Susan", "Sponsor Susan for 4 influence and rotate Sinclair. She enters support. Characters in support cannot build influence; promotion will bring her into the Inner Circle.", "Sponsor Susan", self.card_ref(&self.printing(1437))),
-            "promote" => fixed("Promote Susan", "Promotion costs Susan's printed 4 plus 1 for your existing Inner Circle member: 5 influence. Sinclair rotates to promote her. Susan joins the Inner Circle ready.", "Promote Susan", self.card_ref(&self.printing(1437))),
-            "declare" => fixed("Declare Affirmation of Power", "Declare this diplomatic conflict in the Conflict round. Read its success and failure results first. Declaring it does not commit a character to support it.", "Declare the conflict", None),
-            "support" => fixed("Commit Sinclair to support", "Find Affirmation of Power in the center of the table. It starts with zero support. Rotate Sinclair to add his 4 Diplomacy. Other factions can commit eligible cards to either side.", "Support with Sinclair", None),
-            "resolve" => fixed("Pass toward resolution", "Once all factions pass, conflicts proceed toward resolution. Support must beat opposition unless the conflict says otherwise. Its printed result and any aftermath opportunities follow.", "Pass", None),
-            "combat" => fixed("Attack a conflict participant", "Watch for Narn Aide to oppose the conflict. Once it commits, Sinclair can attack it using Diplomacy.", "Use the table controls", None),
-            "victory" => fixed("Ready for practice", "In practice, your deck is shuffled and your opponent can oppose a conflict or attack a participant. Read the conflict reward before committing your characters. Open Topics for combat, protection and table politics.", "Finish tutorial", None),
-            _ if self.curriculum() >= 4 => fixed("Ready to play", "You have met all ten card types. In your last conflict, Susan provided the winning support and Sinclair removed the opposition by attacking. Keep exploring here or leave the table to start computer practice.", "Keep exploring", None),
-            _ => fixed("Ready to play", "You have met all ten card types and completed your first conflict. Open Topics for a short refresher, or keep exploring with normal legal actions. Leave the table to start computer practice.", "Keep exploring", None),
+            "recruit" => fixed("Sponsor Susan", "Pay 4 from your influence budget and rotate Sinclair. Susan enters play as a supporting character. Supporting characters cannot build influence.", "Sponsor Susan", self.card_ref(&self.printing(1437))),
+            "promote" => fixed("Promote Susan", "Rotate Sinclair and pay 5: Susan's cost of 4, plus 1 for each character already in your Inner Circle. Susan joins the Inner Circle.", "Promote Susan", self.card_ref(&self.printing(1437))),
+            "declare" => fixed("Declare Affirmation of Power", "Each player may normally declare one conflict in the Conflict round. Declare Affirmation of Power.", "Declare the conflict", None),
+            "support" => fixed("Support with Sinclair", "Rotate Sinclair to support the conflict with his 4 Diplomacy. Other players may support or oppose it.", "Support with Sinclair", None),
+            "resolve" => fixed("Pass", "When all players pass in a row, the Action round ends and conflicts resolve. You win if support is higher than opposition.", "Pass", None),
+            "combat" => fixed("Attack a conflict participant", "When Narn Aide opposes the conflict, Sinclair can attack it using Diplomacy.", "Use the table controls", None),
+            "victory" => fixed("Ready for practice", "In practice games, your deck is shuffled and your opponent can oppose and attack you. Open Topics or the rulebook to learn more.", "Finish tutorial", None),
+            _ if self.curriculum() >= 4 => fixed("Ready to play", "You have seen all ten card types and won two conflicts. Keep exploring, or leave the table to start a practice game.", "Keep exploring", None),
+            _ => fixed("Ready to play", "You have seen all ten card types and finished your first conflict. Keep exploring, or leave the table to start a practice game.", "Keep exploring", None),
         }
     }
 
@@ -301,18 +301,18 @@ impl<'a> View<'a> {
                 action = find(&|id| id == format!("support:{susan}:{taught}"));
                 if action.is_some() {
                     title = Some("Add Susan's Diplomacy");
-                    body = Some("Sinclair supplied 4 support. Susan adds 1 more. The larger reward on Affirmation of Power needs a winning margin of ten, so keep your agenda ready for the next action.");
+                    body = Some("You have 4 support. Rotate Susan to add 1. Winning by ten or more gives a bigger reward.");
                 } else {
                     action = find(&|id| id == format!("activate:{}", card_id(self.training_card("A Rising Power"))));
                     title = Some("Use your agenda for 5 more support");
-                    body = Some("Your characters supplied 5 support together. Rotate A Rising Power to add 5 more. Its ability applies because this Diplomacy conflict can give you influence.");
+                    body = Some("You have 5 support. Rotate A Rising Power to add 5. It works on Diplomacy conflicts that give you influence.");
                 }
             }
         }
         if extended && kind == "aftermath" {
             action = find(&|id| named_instance(id, "aftermath:", "Diplomatic Advantage"));
             title = Some("Play your first aftermath");
-            body = Some("You won by ten. Affirmation of Power gives you and Babylon 5 two influence each. That same margin lets you play Diplomatic Advantage on Sinclair. It will offer you a second free card in the Draw round.");
+            body = Some("You won by ten. You and Babylon 5 each gained 2 influence. Play Diplomatic Advantage on Sinclair. You may then draw 2 free cards in the Draw round instead of 1.");
         }
         if kind == "declare" && (stage == "declare" || stage == "combat") {
             action = find(&|id| named_instance(id, "declare:", "Affirmation of Power"));
@@ -320,7 +320,7 @@ impl<'a> View<'a> {
         if stage == "combat" {
             if kind == "declare" {
                 title = Some("Start a contested conflict");
-                body = Some("Declare your second Affirmation of Power. This time the Narn will oppose you. Keep Sinclair ready to attack a character once it joins the conflict.");
+                body = Some("Declare your second Affirmation of Power. This time the Narn will oppose it.");
             }
             if kind == "action" {
                 let conflict = self.combat_conflict().map(|conflict| s(conflict, "id").to_owned()).unwrap_or_else(|| "undefined".to_owned());
@@ -329,11 +329,11 @@ impl<'a> View<'a> {
                 action = find(&|id| id == format!("attack:{}:{aide}:{conflict}", self.ambassador()));
                 if action.is_some() {
                     title = Some("Attack Narn Aide with Sinclair");
-                    body = Some("Narn Aide rotated to oppose with 2 Diplomacy, making it a legal target. Attack with Sinclair's 4 Diplomacy. Both characters deal damage at the same time. Susan supplies your conflict support.");
+                    body = Some("Narn Aide opposed using Diplomacy, so you can attack it using Diplomacy. Both characters deal damage: Sinclair 4, the Aide 2.");
                 } else {
                     action = find(&|id| id == format!("support:{}:{conflict}", card_id(self.susan())));
-                    title = Some("Send Susan to support");
-                    body = Some("Commit Susan's 1 Diplomacy to the conflict. Sinclair stays ready. Once Narn Aide commits to opposition, Sinclair can attack it.");
+                    title = Some("Support with Susan");
+                    body = Some("Rotate Susan to support the conflict with 1 Diplomacy. Keep Sinclair ready to attack.");
                 }
             }
         }
@@ -353,7 +353,7 @@ impl<'a> View<'a> {
             && let Some(extra) = find(&|id| id == "free-draw:2")
         {
             return choice(vec![s(extra, "id").to_owned()], None, Some("Use your extra free draw"),
-                Some("Diplomatic Advantage is attached to Sinclair. You can now draw one or two free cards. Take two this time. Check your hand afterward to see what your conflict earned."),
+                Some("Diplomatic Advantage lets you draw 2 free cards instead of 1. Take 2."),
                 format!("Choose “{}” in the table controls.", s(extra, "label")), None);
         }
         let min = number(decision, "min");
@@ -363,7 +363,7 @@ impl<'a> View<'a> {
                 let id = s(sponsor, "id").to_owned();
                 let name = self.name_of_instance(&id).unwrap_or_else(|| s(sponsor, "label").to_owned());
                 return choice(vec![id.clone()], Some(id), Some("Choose the sponsor"),
-                    Some("Select the highlighted Inner Circle character as sponsor. This pays the cost and rotates that character. You can choose directly on the board; the choice list is also available."),
+                    Some("Choose the Inner Circle character who rotates to sponsor this card."),
                     format!("Click or tap {name}."), None);
             }
         }
@@ -376,46 +376,46 @@ impl<'a> View<'a> {
         let instruction = format!("Choose “{label}” in the table controls.");
         let plain = |title: &str, body: &str, routine: Option<&'static str>| choice(ids.clone(), None, Some(title), Some(body), instruction.clone(), routine);
         if stage == "combat" && kind == "buy" {
-            return plain("Take your new conflict into combat", "Your free draws included another Affirmation of Power. Decline the extra purchase to start the next turn with both characters ready.", None);
+            return plain("Decline extra cards", "You drew another Affirmation of Power. You do not need to buy more cards.", None);
         }
         if stage == "combat" && kind == "response" {
-            return plain("Let Narn Aide enter play", "G'Kar sponsored Narn Aide. Let that action stand. The Aide can join the conflict on a later action this round.", None);
+            return plain("Let Narn Aide enter play", "G'Kar sponsored Narn Aide. Continue without responding.", None);
         }
         if stage == "combat" && kind == "action" {
-            return plain("Resolve the contested conflict", "Inspect the totals. Susan still supplies 1 support. Narn Aide contributes 0 opposition after the attack. Pass to resolve Affirmation of Power.", None);
+            return plain("Resolve the contested conflict", "You have 1 support and 0 opposition. Pass to resolve the conflict.", None);
         }
         if kind == "declare" {
-            return plain("Decline a conflict for now", "Decline this conflict opportunity while you develop your faction. Later, you will declare a conflict from its card.", None);
+            return plain("Decline a conflict for now", "You do not have to declare a conflict. Decline for now.", None);
         }
         if kind == "action" && stage == "declare" {
-            return plain("Ten influence: finish your actions", "Your builders are rotated. Pass now to finish your actions. Next turn, declare Affirmation of Power in the Conflict round.", None);
+            return plain("Finish your actions", "Your influence rating is ten. Pass. Next turn, you will declare a conflict.", None);
         }
         if kind == "action" {
             let title = if stage == "resolve" { "Pass to resolve the conflict" } else { "Pass this action" };
             let body = if extended {
-                "You have 10 support against 0 opposition. Pass to let the conflict resolve. If everyone passes in succession, the Action round ends and the printed result takes effect."
+                "You have 10 support and 0 opposition. Pass. When all players pass in a row, the conflict resolves."
             } else {
-                "A pass gives the next faction an opportunity. You may act again if another faction takes an action. When all factions pass in succession, the Action round ends."
+                "You may act again later if another player acts. When all players pass in a row, the Action round ends."
             };
             return plain(title, body, None);
         }
         if kind == "response" {
-            return plain("Finish the reaction opportunity", "Some cards can respond to an action. Nothing responds here, so continue. In ordinary play, eligible card responses appear at this point.", Some("response"));
+            return plain("Responses", "Some cards can respond to an action. You have none to use now. Continue.", Some("response"));
         }
         if kind == "discard" {
             let body = if number(&self.state, "turn") == 1 {
-                "This is the Draw round. Keep your hand and take your free card. Next turn, Ready refreshes Sinclair and your spending budget before the Conflict and Action rounds."
+                "In the Draw round, you may discard cards from your hand. Then you draw one free card. Keep your hand for now."
             } else if extended {
-                "Keep the cards in your hand. With Diplomatic Advantage on your ambassador, you get to choose how many free cards to draw next."
+                "You do not have to discard any cards."
             } else {
-                "Keep these cards for the next turn. Ending discards moves you to your free draw."
+                "You do not have to discard any cards. Next, you draw your free card."
             };
             return plain("Keep your hand", body, if extended { None } else { Some("discard") });
         }
         if kind == "buy" {
-            return plain("Take only the free draw", "Extra cards cost 3 influence each after the free draw. Decline purchases for this lesson so new card types arrive one at a time.", Some("buy"));
+            return plain("Extra cards", "After your free card, you may buy more for 3 influence each. Decline for now.", Some("buy"));
         }
-        plain("Complete the turn's choice", "Use the indicated table control to finish this choice. Open the action prompt if its choices are collapsed.", None)
+        plain("Complete the turn's choice", "Make this choice in the action prompt.", None)
     }
 }
 

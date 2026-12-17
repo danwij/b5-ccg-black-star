@@ -2,7 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 import { menuBackdrop, menuButton, menuHover, menuPanel } from "./menu-style";
 
-export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "back" | `part${number}`;
+export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "back" | `part${number}`;
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -36,7 +36,7 @@ export class HomeScreen {
     y += shortPhone ? 40 : 48;
 
     const blurb = new Text({
-      text: settings ? "Match music is saved to your account." : tutorialParts ? "Start at the beginning, or jump to the part you want to practise." : role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
+      text: settings ? "Match music is saved to your account." : tutorialParts ? "Start at the beginning, jump to a part, or read the rules." : role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
       style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: shortPhone ? 14 : 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
@@ -67,6 +67,7 @@ export class HomeScreen {
       { id: "menu:back", label: "Back to main menu" });
     if (tutorialParts) entries.splice(0, entries.length,
       ...tutorialParts.map((title, index) => ({ id: `menu:part${index + 1}`, label: `${index + 1}. ${title}` })),
+      { id: "menu:rulebook", label: "Rulebook" },
       { id: "menu:back", label: "Back to main menu" });
     if (canReconnect && !settings && !tutorialParts) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
     const columns = landscapePhone ? 2 : 1;
@@ -133,6 +134,7 @@ export class HomeScreen {
     if (box?.id === "menu:users") return "users";
     if (box?.id === "menu:logout") return "logout";
     if (box?.id === "menu:tutorial") return "tutorial";
+    if (box?.id === "menu:rulebook") return "rulebook";
     if (box?.id.startsWith("menu:part")) return box.id.slice(5) as HomeAction;
     if (box?.id === "menu:graphics") return "graphics";
     if (box?.id === "menu:practice") return "practice";

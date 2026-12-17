@@ -27,7 +27,7 @@ export class TutorialPanel {
   private placementKey = "";
   private accessibilityRoot?: HTMLElement;
   private readonly touch: ReturnType<typeof bindTouchTaps>;
-  constructor(private readonly handlers: { advance: () => void; inspect: (ref: string) => void; exit: () => void; obstacles?: () => TutorialObstacles }) {
+  constructor(private readonly handlers: { advance: () => void; inspect: (ref: string) => void; exit: () => void; rulebook: () => void; obstacles?: () => TutorialObstacles }) {
     Object.assign(this.canvas.style, { position: "absolute", left: "12px", top: "58px", zIndex: "4", display: "none", touchAction: "none" });
     this.canvas.setAttribute("aria-hidden", "true");
     document.body.append(this.canvas);
@@ -161,7 +161,7 @@ export class TutorialPanel {
       const tools: Array<{ id: string; label: string; disabled?: boolean }> = this.topic
         ? [{ id: "topic-previous", label: "Previous topic", disabled: this.topic.group === 0 },
           { id: "topic-next", label: "Next topic", disabled: this.topic.group === tutorialTopics.length - 1 }]
-        : [{ id: "topics", label: "Topics" }, ...(view.cardRef ? [{ id: "inspect", label: waiting ? "Open card" : "Inspect card", disabled: this.busy }] : [])];
+        : [{ id: "topics", label: "Topics" }, { id: "rulebook", label: "Rulebook" }, ...(view.cardRef ? [{ id: "inspect", label: waiting ? "Open card" : "Inspect card", disabled: this.busy }] : [])];
       if (this.maxScroll) tools.push({ id: "scroll", label: this.scroll >= this.maxScroll ? "Read from top ↑" : "Read more ↓" });
       const toolWidth = (width - 32 - (tools.length - 1) * 8) / tools.length;
       tools.forEach((tool, i) => this.controls.push({ ...tool, x: 16 + i * (toolWidth + 8), y: height - 108, w: toolWidth, h: 44 }));
@@ -184,7 +184,7 @@ export class TutorialPanel {
       ctx.fillStyle = control.id === "advance" ? "#11282d" : "#f4e8c3";
       let label = control.id === "collapse" ? "Hide" : control.label;
       // A narrow guide has three tool buttons side by side; the full label stays in the a11y mirror.
-      if (width < 350) label = label.replace(/^(Open|Inspect) card$/, "Card").replace(/^Read more/, "More").replace(/^Read from top/, "Top");
+      if (width < 350) label = label.replace(/^(Open|Inspect) card$/, "Card").replace(/^Read more/, "More").replace(/^Read from top/, "Top").replace("Rulebook", "Rules");
       const full = label;
       // Keep long, effective action labels inside the button; full label is mirrored to a11y.
       while (ctx.measureText(label).width > control.w - 12 && label.length > 4) label = label.slice(0, -2);
@@ -239,6 +239,7 @@ export class TutorialPanel {
       else this.handlers.advance();
     } else if (id === "inspect" && this.view?.cardRef) this.handlers.inspect(this.view.cardRef);
     else if (id === "exit") this.handlers.exit();
+    else if (id === "rulebook") this.handlers.rulebook();
     else if (id === "collapse") {
       if ((this.collapsed || this.placement?.compact) && !this.reading) { this.reading = true; this.collapsed = false; }
       else { this.reading = false; this.collapsed = !this.collapsed; }

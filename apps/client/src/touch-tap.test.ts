@@ -65,7 +65,7 @@ describe("touch-only canvas tap binding", () => {
 afterEach(() => vi.unstubAllGlobals());
 it("scrolls the tutorial with a finger and preserves mouse and wheel controls", () => {
   const canvas = new Canvas(); vi.stubGlobal("document", { createElement: () => canvas, body: { append() {} } });
-  const panel = new TutorialPanel({ advance() {}, inspect() {}, exit() {} });
+  const panel = new TutorialPanel({ advance() {}, inspect() {}, rulebook(){},exit() {} });
   const perform = vi.fn(), draw = vi.fn();
   Object.assign(panel, { view: { revision: 1 }, controls: [{ id: "advance", x: 0, y: 0, w: 80, h: 40 }], perform, draw, maxScroll: 100 });
   send(canvas, "pointerdown"); expect(perform).not.toHaveBeenCalled(); send(canvas, "pointerup"); expect(perform).toHaveBeenCalledExactlyOnceWith("advance");

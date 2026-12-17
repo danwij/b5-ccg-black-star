@@ -19,6 +19,7 @@ import { LobbyScreen } from "./lobby-screen";
 import { playerResources, resourceDescription } from "./player-resources";
 import { requestRoomCode } from "./room-code-dialog";
 import { gameMenu } from "./game-menu";
+import { openRulebook } from "./rulebook-reader";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
 import { MatchMusic, MatchMusicCue, type MusicLevel } from "./match-music";
@@ -140,7 +141,7 @@ let joinCodePending = false;
 let lobbyDeckPickerPending = false;
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
-const tutorialPanel = new TutorialPanel({ advance: () => session?.advanceTutorial(), inspect: inspectMatchCard, exit: leaveMatch, obstacles: tutorialObstacles });
+const tutorialPanel = new TutorialPanel({ advance: () => session?.advanceTutorial(), inspect: inspectMatchCard, exit: leaveMatch, rulebook: () => showRulebook(), obstacles: tutorialObstacles });
 const tutorialHighlight = new TutorialHighlight();
 const subtitles = new MoveSubtitles(catalog, () => session?.playback.togglePause(),
   () => session?.playback.next(), card => void openInspector(matchCardFace(card, catalog)), () => session?.playback.jumpToLive());
@@ -442,10 +443,10 @@ function currentTutorial() {
   if (!lesson?.waitingForAction || !boardTargetChoice || boardTargetChoice.source !== lesson.cardRef) return lesson;
   const attack = boardTargetChoice.options.find(option => option.id.startsWith("attack:"));
   if (attack) return { ...lesson, area: "opponent" as const, cardRef: undefined, title: "Choose the attack target",
-    body: "Select Narn Aide on the opponent's side to confirm Sinclair's attack. You can also choose the attack in the decision prompt.",
+    body: "Sinclair will attack the character you select.",
     instruction: "Select Narn Aide.", action: "Choose the target" };
   return { ...lesson, area: "conflicts" as const, cardRef: undefined, title: "Choose the conflict",
-    body: "Your character is ready to commit. Select Affirmation of Power in the center of the table, or choose its support option in the decision prompt.",
+    body: "Your character will support the conflict you select.",
     instruction: "Select Affirmation of Power to confirm your support.", action: "Choose the conflict" };
 }
 
@@ -581,6 +582,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
 function disposeSession(): void {
   musicCue.stop();
   gameMenuAbort?.abort();
+  rulebookAbort?.abort();
   monitoredUI.update(undefined);
   resultOverlay.show(null);
   disposeLiveTable();
@@ -601,6 +603,17 @@ function queueSocialPaint(): void {
   });
 }
 
+let rulebookAbort: AbortController | null = null;
+function showRulebook(): void {
+  if (rulebookAbort) return;
+  const open = rulebookAbort = new AbortController();
+  void openRulebook(a11y, open.signal).catch(error => {
+    console.error("The rulebook could not be opened.", error);
+    statusMessage = "The rulebook could not be opened. Try again.";
+    void refresh();
+  }).finally(() => { rulebookAbort = null; });
+}
+
 let gameMenuAbort: AbortController | null = null;
 function leaveMatch(): void {
   liveMatchView.clear();
@@ -613,6 +626,7 @@ function leaveMatch(): void {
       gameMenuAbort = null;
       if (session !== current) return;
       if (choice === "music") toggleMatchMusic();
+      if (choice === "rulebook") showRulebook();
       if (choice === "concede") current.finishGame();
       else if (choice === "leave") leaveSavedMatch();
     });
@@ -1150,6 +1164,7 @@ function performHome(action: string): void {
     commandMenu = !commandMenu; saveCommandMenu(commandMenu); void refresh(); return;
   }
   if (action === "more") { home.page++; void refresh(); return; }
+    if (action === "rulebook") showRulebook();
     if (action === "practice") void startPractice();
     if (action === "host") void startHost();
     if (action === "join") void startJoin();

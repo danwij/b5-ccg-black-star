@@ -72,7 +72,7 @@ it.each(["admin", "user"] as const)("opens settings with role-appropriate prefer
 it("lists the tutorial parts with a way back, and reports the chosen part", () => {
   const screen = new HomeScreen();
   screen.show(1024, 900, "", true, "Full 3D", "user", false, false, true, ["First", "Second"]);
-  expect(screen.hits.map(hit => hit.id)).toEqual(["menu:part1", "menu:part2", "menu:back"]);
+  expect(screen.hits.map(hit => hit.id)).toEqual(["menu:part1", "menu:part2", "menu:rulebook", "menu:back"]);
   expect(screen.hit(screen.hits[1].x + 1, screen.hits[1].y + 1)).toBe("part2");
   screen.dispose();
 });

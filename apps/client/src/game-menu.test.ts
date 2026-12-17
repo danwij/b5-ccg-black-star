@@ -45,7 +45,7 @@ it("dismisses the menu when the table connection ends", async () => {
   expect(dialog.background.getAttribute("aria-hidden")).toBeNull();
 });
 it("offers a keyboard concession separately from leaving", async () => {
- const dialog=dialogFixture(); dialog.key("Tab"); dialog.key("Tab"); dialog.key("Enter");
+ const dialog=dialogFixture(); dialog.key("Tab"); dialog.key("Tab"); dialog.key("Tab"); dialog.key("Enter");
  expect(await dialog.result).toBe("concede");
 });
 it("exposes the match music switch to the keyboard", async () => {
@@ -53,13 +53,17 @@ it("exposes the match music switch to the keyboard", async () => {
   dialog.key("Tab"); dialog.key("Enter");
   expect(await dialog.result).toBe("music");
 });
+it("offers the rulebook", async () => {
+ const dialog=dialogFixture(); dialog.key("Tab"); dialog.key("Enter");
+ expect(await dialog.result).toBe("rulebook");
+});
 it("does not offer concession in games with other humans", async () => {
- const dialog=dialogFixture(false); dialog.key("Tab"); dialog.key("Enter");
+ const dialog=dialogFixture(false); dialog.key("Tab"); dialog.key("Tab"); dialog.key("Enter");
  expect(await dialog.result).toBe("leave");
 });
 it("ignores a touch swipe and concedes only on a completed tap", async () => {
  const dialog=dialogFixture();
- const x=195,y=491;
+ const x=195,y=516;
  dialog.pointer("pointerdown",x,y);dialog.pointer("pointermove",x+30,y);dialog.pointer("pointerup",x+30,y);
  expect(dialog.canvas.isConnected).toBe(true);
  dialog.pointer("pointerdown",x,y); expect(dialog.canvas.isConnected).toBe(true); dialog.pointer("pointerup",x,y);
