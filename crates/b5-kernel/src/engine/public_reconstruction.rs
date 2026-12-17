@@ -62,23 +62,28 @@ fn unread_world_keys() -> EngineResult<&'static HashSet<String>> {
     .ok_or(EngineError::Invariant("public-state-shapes.json has no MatchState schema"))
 }
 
-/// `serde_json::to_value` of a struct, leaving out the fields named in `skip`.
-pub(super) struct Without<'k>(pub(super) &'k HashSet<String>);
-
-pub(super) struct WithoutFields<'k> {
-    fields: <serde_json::value::Serializer as Serializer>::SerializeStruct,
-    skip: &'k HashSet<String>,
+/// `serde_json::to_value` of a struct, writing only the fields named in `names`, or all but those.
+#[derive(Clone, Copy)]
+pub(super) enum Fields<'k> {
+    Only(&'k HashSet<String>),
+    AllBut(&'k HashSet<String>),
 }
 
-impl SerializeStruct for WithoutFields<'_> {
+pub(super) struct ChosenFields<'k> {
+    fields: <serde_json::value::Serializer as Serializer>::SerializeStruct,
+    chosen: Fields<'k>,
+}
+
+impl SerializeStruct for ChosenFields<'_> {
     type Ok = Value;
     type Error = serde_json::Error;
 
     fn serialize_field<T: Serialize + ?Sized>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error> {
-        if self.skip.contains(key) {
-            return Ok(());
-        }
-        self.fields.serialize_field(key, value)
+        let written = match self.chosen {
+            Fields::Only(names) => names.contains(key),
+            Fields::AllBut(names) => !names.contains(key),
+        };
+        if written { self.fields.serialize_field(key, value) } else { Ok(()) }
     }
 
     fn end(self) -> Result<Value, Self::Error> {
@@ -97,7 +102,7 @@ macro_rules! forward {
 
 type Json = serde_json::value::Serializer;
 
-impl<'k> Serializer for Without<'k> {
+impl<'k> Serializer for Fields<'k> {
     type Ok = Value;
     type Error = serde_json::Error;
     type SerializeSeq = <Json as Serializer>::SerializeSeq;
@@ -105,7 +110,7 @@ impl<'k> Serializer for Without<'k> {
     type SerializeTupleStruct = <Json as Serializer>::SerializeTupleStruct;
     type SerializeTupleVariant = <Json as Serializer>::SerializeTupleVariant;
     type SerializeMap = <Json as Serializer>::SerializeMap;
-    type SerializeStruct = WithoutFields<'k>;
+    type SerializeStruct = ChosenFields<'k>;
     type SerializeStructVariant = <Json as Serializer>::SerializeStructVariant;
 
     forward! {
@@ -156,7 +161,7 @@ impl<'k> Serializer for Without<'k> {
     }
 
     fn serialize_struct(self, name: &'static str, len: usize) -> Result<Self::SerializeStruct, Self::Error> {
-        Ok(WithoutFields { fields: serde_json::value::Serializer.serialize_struct(name, len)?, skip: self.0 })
+        Ok(ChosenFields { fields: serde_json::value::Serializer.serialize_struct(name, len)?, chosen: self })
     }
 }
 
@@ -202,20 +207,25 @@ impl Redactor {
         found
     }
 
-    // ts: project (public-state-reconstruction.ts). `None` is JavaScript `undefined`.
-    fn project(&mut self, value: &Value, shape: &Value, path: &Path<'_>) -> EngineResult<Option<Value>> {
+    // ts: project (public-state-reconstruction.ts), in place. `false` is JavaScript `undefined`.
+    fn project(&mut self, value: &mut Value, shape: &Value, path: &Path<'_>) -> EngineResult<bool> {
         if value.is_null() {
-            return Ok(Some(Value::Null));
+            return Ok(true);
         }
         if shape == "boundary" {
-            return Ok(None);
+            return Ok(false);
         }
         if shape == "scalar" {
-            return match value {
-                Value::String(text) => Ok(Some(if self.private(text) { Value::Null } else { value.clone() })),
-                Value::Bool(_) | Value::Number(_) => Ok(Some(value.clone())),
-                Value::Null | Value::Array(_) | Value::Object(_) => reject(format!("Invalid public scalar at {path}.")),
-            };
+            match value {
+                Value::String(text) => {
+                    if self.private(text) {
+                        *value = Value::Null;
+                    }
+                }
+                Value::Bool(_) | Value::Number(_) => {}
+                Value::Null | Value::Array(_) | Value::Object(_) => return reject(format!("Invalid public scalar at {path}.")),
+            }
+            return Ok(true);
         }
         if let Some(name) = shape.get("ref").and_then(Value::as_str) {
             if name == "CardInstance"
@@ -224,80 +234,98 @@ impl Redactor {
                 && !value.get("id").and_then(Value::as_str).is_some_and(|id| visible.contains(id))
             {
                 self.unknown = true;
-                return Ok(Some(Value::Null));
+                *value = Value::Null;
+                return Ok(true);
             }
             let schema = shapes()?;
             let Some(target) = schema.get("schemas").and_then(|all| all.get(name)) else {
                 return reject("Unknown public record schema.");
             };
             let classification = schema.get("classification").and_then(|all| all.get(name));
-            return self.record(value, target, path, classification).map(Some);
+            return self.record(value, target, path, classification).map(|()| true);
         }
         if let Some(options) = shape.get("union").and_then(Value::as_array) {
             for option in options {
-                if let Ok(copied) = self.project(value, option, path) {
-                    return Ok(copied);
+                // A shape that does not fit may already have changed its copy.
+                let mut attempt = value.clone();
+                if let Ok(kept) = self.project(&mut attempt, option, path) {
+                    *value = attempt;
+                    return Ok(kept);
                 }
             }
             return reject(format!("Invalid public record at {path}."));
         }
-        self.record(value, shape, path, None).map(Some)
+        self.record(value, shape, path, None).map(|()| true)
+    }
+
+    /// [`Self::project`] where `undefined` reads as null.
+    fn project_or_null(&mut self, value: &mut Value, shape: &Value, path: &Path<'_>) -> EngineResult<()> {
+        if !self.project(value, shape, path)? {
+            *value = Value::Null;
+        }
+        Ok(())
     }
 
     // ts: projectRecord
-    fn record(&mut self, value: &Value, shape: &Value, path: &Path<'_>, classification: Option<&Value>) -> EngineResult<Value> {
+    fn record(&mut self, value: &mut Value, shape: &Value, path: &Path<'_>, classification: Option<&Value>) -> EngineResult<()> {
         if !shape.is_object() || shape.get("ref").is_some() || shape.get("union").is_some() {
-            return Ok(self.project(value, shape, path)?.unwrap_or(Value::Null));
+            return self.project_or_null(value, shape, path);
         }
         if let Some(item) = shape.get("array") {
-            let Some(list) = value.as_array() else {
+            let Some(list) = value.as_array_mut() else {
                 return reject(format!("Invalid public array at {path}."));
             };
-            let copied = list
-                .iter()
-                .enumerate()
-                .map(|(index, entry)| {
-                    Ok(self.project(entry, item, &Path::Item(path, index))?.unwrap_or(Value::Null))
-                })
-                .collect::<EngineResult<Vec<_>>>()?;
-            return Ok(Value::Array(copied));
+            for (index, entry) in list.iter_mut().enumerate() {
+                self.project_or_null(entry, item, &Path::Item(path, index))?;
+            }
+            return Ok(());
         }
-        let Some(object) = value.as_object() else {
+        let Some(object) = value.as_object_mut() else {
             return reject(format!("Invalid public object at {path}."));
         };
-        let mut result = Map::new();
-        for (key, entry) in object {
-            if matches!(key.as_str(), "__proto__" | "constructor" | "prototype") {
-                return reject("Invalid public key.");
-            }
-            let child = shape.get("map").or_else(|| shape.get("fields").and_then(|fields| fields.get(key)));
-            let Some(child) = child else {
-                let boundary = classification.and_then(|all| all.get(key)).is_some_and(|kind| kind == "boundary");
-                let omitted = shape
-                    .get("omitted")
-                    .and_then(Value::as_array)
-                    .is_some_and(|list| list.iter().any(|name| name == key));
-                if boundary || omitted {
-                    continue;
-                }
-                return reject(format!("Unreviewed public field at {path}.{key}."));
-            };
-            if self.private(key) {
-                continue;
-            }
-            if let Some(copied) = self.project(entry, child, &Path::Field(path, key))? {
-                result.insert(key.clone(), copied);
-            }
-        }
-        Ok(Value::Object(result))
+        let mut failed = None;
+        object.retain(|key, entry| {
+            failed.is_some()
+                || self.field(key, entry, shape, path, classification).unwrap_or_else(|error| {
+                    failed = Some(error);
+                    true
+                })
+        });
+        failed.map_or(Ok(()), Err)
     }
 
-    fn copy(&mut self, value: &Value, root: &str) -> EngineResult<Value> {
+    /// Whether a record keeps this field, once its private parts are gone.
+    fn field(
+        &mut self, key: &str, entry: &mut Value, shape: &Value, path: &Path<'_>, classification: Option<&Value>,
+    ) -> EngineResult<bool> {
+        if matches!(key, "__proto__" | "constructor" | "prototype") {
+            return reject("Invalid public key.");
+        }
+        let child = shape.get("map").or_else(|| shape.get("fields").and_then(|fields| fields.get(key)));
+        let Some(child) = child else {
+            let boundary = classification.and_then(|all| all.get(key)).is_some_and(|kind| kind == "boundary");
+            let omitted = shape
+                .get("omitted")
+                .and_then(Value::as_array)
+                .is_some_and(|list| list.iter().any(|name| name == key));
+            if boundary || omitted {
+                return Ok(false);
+            }
+            return reject(format!("Unreviewed public field at {path}.{key}."));
+        };
+        if self.private(key) {
+            return Ok(false);
+        }
+        self.project(entry, child, &Path::Field(path, key))
+    }
+
+    fn copy(&mut self, mut value: Value, root: &str) -> EngineResult<Value> {
         let shape = shapes()?
             .get("roots")
             .and_then(|roots| roots.get(root))
             .ok_or(EngineError::Invariant("an unknown public root shape"))?;
-        Ok(self.project(value, shape, &Path::Root(root))?.unwrap_or(Value::Null))
+        self.project_or_null(&mut value, shape, &Path::Root(root))?;
+        Ok(value)
     }
 }
 
@@ -560,13 +588,13 @@ impl Engine {
         let mut redact = Redactor { secrets, visible: Some(visible.clone()), unknown: false };
         let mut cards = Vec::new();
         for card in state.instances.values().filter(|card| visible.contains(&card.id)) {
-            cards.push(redact.copy(&to_value(card)?, "CardInstance")?);
+            cards.push(redact.copy(to_value(card)?, "CardInstance")?);
         }
         let mut conflicts = Vec::new();
         for conflict in &state.conflicts {
             let wire = to_value(conflict)?;
             if wire.get("faceDown") != Some(&Value::Bool(true)) || text(&wire, "initiatorSeat") == recipient {
-                conflicts.push(redact.copy(&wire, "ConflictState")?);
+                conflicts.push(redact.copy(wire, "ConflictState")?);
             }
         }
         let shown: HashSet<&str> = state
@@ -590,7 +618,7 @@ impl Engine {
         };
         let behaviors: HashSet<&str> = shown.iter().filter_map(|id| reference(id).map(String::as_str)).collect();
         let mut world = state
-            .serialize(Without(unread_world_keys()?))
+            .serialize(Fields::AllBut(unread_world_keys()?))
             .map_err(|error| EngineError::InvalidContent(error.to_string()))?;
         let mut history = Vec::new();
         for entry in items(&world, "/sponsoredCardHistory") {
@@ -613,7 +641,7 @@ impl Engine {
                 fields.insert("sponsoredCardHistory".into(), Value::Array(history));
             }
         }
-        let world = redact.copy(&world, "MatchState")?;
+        let world = redact.copy(world, "MatchState")?;
         let (mut identities, mut names) = (HashSet::new(), HashSet::new());
         for definition in self.content.definitions() {
             let hidden_conflict = definition.primary_type == crate::model::CardType::Conflict
@@ -630,17 +658,16 @@ impl Engine {
         let mut aftermath = Map::new();
         let effect = shapes()?.pointer("/roots/EffectOp").ok_or(EngineError::Invariant("no EffectOp shape"))?;
         for play in &state.aftermath_plays {
-            let ops: Vec<Value> = serde_json::from_str(&play.ops_json)
+            let mut ops: Vec<Value> = serde_json::from_str(&play.ops_json)
                 .map_err(|error| EngineError::InvalidContent(error.to_string()))?;
-            let mut copied = Vec::new();
-            for op in &ops {
-                copied.push(redact.project(op, effect, &Path::Root("aftermath-effect"))?.unwrap_or(Value::Null));
+            for op in &mut ops {
+                redact.project_or_null(op, effect, &Path::Root("aftermath-effect"))?;
             }
-            aftermath.insert(play.id.clone(), Value::Array(copied));
+            aftermath.insert(play.id.clone(), Value::Array(ops));
         }
         let mut factions = Vec::new();
         for seat in &state.factions {
-            factions.push(redact.copy(&to_value(seat)?, "FactionState")?);
+            factions.push(redact.copy(to_value(seat)?, "FactionState")?);
         }
         let continuation = match &state.pending {
             Some(pending)
@@ -709,23 +736,22 @@ impl Engine {
         let mut check = Redactor::default();
         let mut factions = Vec::new();
         for seat in items(packet, "/factions") {
-            factions.push(check.copy(seat, "FactionState")?);
+            factions.push(check.copy(seat.clone(), "FactionState")?);
         }
         let mut base = to_value(&self.state)?;
         let fields = base.as_object_mut().ok_or(EngineError::Invariant("a state is an object"))?;
-        if let Value::Object(world) = check.copy(packet.get("world").unwrap_or(&Value::Null), "MatchState")? {
+        if let Value::Object(world) = check.copy(packet.get("world").cloned().unwrap_or(Value::Null), "MatchState")? {
             fields.extend(world);
         }
         let effect = shapes()?.pointer("/roots/EffectOp").ok_or(EngineError::Invariant("no EffectOp shape"))?;
         if let Some(plays) = fields.get_mut("aftermathPlays").and_then(Value::as_array_mut) {
             for play in plays {
                 let saved = packet.get("aftermathEffects").and_then(|all| all.get(text(play, "id")));
-                let Some(saved) = saved.and_then(Value::as_array) else {
+                let Some(mut ops) = saved.and_then(Value::as_array).cloned() else {
                     return reject("Missing public aftermath effects.");
                 };
-                let mut ops = Vec::new();
-                for op in saved {
-                    ops.push(check.project(op, effect, &Path::Root("aftermath-effect"))?.unwrap_or(Value::Null));
+                for op in &mut ops {
+                    check.project_or_null(op, effect, &Path::Root("aftermath-effect"))?;
                 }
                 if let Some(play) = play.as_object_mut() {
                     play.insert("opsJson".into(), json!(Value::Array(ops).to_string()));
@@ -740,7 +766,7 @@ impl Engine {
         fields.insert("factions".into(), Value::Array(factions));
         let mut instances = Map::new();
         for entry in items(packet, "/cards") {
-            let mut card = check.copy(entry, "CardInstance")?;
+            let mut card = check.copy(entry.clone(), "CardInstance")?;
             let (id, zone) = (text(&card, "id").to_owned(), text(&card, "zone").to_owned());
             if self.content.definition(text(&card, "definitionId")).is_none() {
                 return reject("Unknown reconstructed card definition.");
@@ -761,7 +787,7 @@ impl Engine {
         fields.insert("instances".into(), Value::Object(instances));
         let mut conflicts = Vec::new();
         for conflict in items(packet, "/conflicts") {
-            conflicts.push(check.copy(conflict, "ConflictState")?);
+            conflicts.push(check.copy(conflict.clone(), "ConflictState")?);
         }
         fields.insert("conflicts".into(), Value::Array(conflicts));
         hydrate(&mut base);
@@ -779,12 +805,11 @@ impl Engine {
         }
         *self.state = read_reconstruction(base)?;
         self.prime_monitored_public_state_with(&sequences)?;
-        let world = to_value(&self.state)?;
-        let ids = ["/conflicts", "/sourceActions", "/operations"]
-            .iter()
-            .flat_map(|key| items(&world, key))
-            .map(|entry| text(entry, "id"))
-            .chain(self.state.instances.values().map(|card| card.id.as_str()));
+        let state = &self.state;
+        let ids = state.conflicts.iter().map(|conflict| conflict.id.as_str())
+            .chain(state.source_actions.iter().flatten().map(|action| action.id.as_str()))
+            .chain(state.operations.iter().map(|operation| operation.id.as_str()))
+            .chain(state.instances.values().map(|card| card.id.as_str()));
         self.state.next_serial = 1 + ids.map(trailing_serial).max().unwrap_or(0).max(0);
         self.state.pending = None;
         if text(packet, "continuation") == "ordinary-action"
@@ -868,7 +893,7 @@ mod tests {
     #[test]
     fn an_unreviewed_card_field_is_refused() {
         // The typed state cannot hold such a field, so no case reaches this check.
-        let copied = Redactor::default().copy(&json!({"unreviewed": "not-approved"}), "CardInstance");
+        let copied = Redactor::default().copy(json!({"unreviewed": "not-approved"}), "CardInstance");
         assert!(
             matches!(&copied, Err(EngineError::Rejected(message)) if message == "Unreviewed public field at CardInstance.unreviewed."),
             "{copied:?}"
@@ -880,10 +905,10 @@ mod tests {
         let keys = unread_world_keys()?;
         assert!(keys.contains("instances") && keys.contains("receipts") && keys.contains("events"));
         let mut empty = Redactor { secrets: HashSet::from(["x".to_owned()]), ..Redactor::default() };
-        let without = empty.copy(&json!({}), "MatchState")?;
+        let without = empty.copy(json!({}), "MatchState")?;
         for key in keys {
             let mut redact = Redactor { secrets: HashSet::from(["x".to_owned()]), ..Redactor::default() };
-            let with = redact.copy(&json!({ key.as_str(): "x" }), "MatchState")?;
+            let with = redact.copy(json!({ key.as_str(): "x" }), "MatchState")?;
             assert_eq!(with, without, "{key}");
             assert!(!redact.unknown, "{key}");
         }

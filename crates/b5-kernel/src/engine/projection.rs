@@ -279,11 +279,10 @@ impl Engine {
         let mut out = Map::new();
         out.insert("viewRef".into(), json!(if reveal { card.id.clone() } else { self.hidden_ref(card)? }));
         let definition = self.def(card)?;
-        let def_json = to_json(&*definition)?;
         if reveal {
             out.insert("definitionId".into(), json!(card.definition_id));
-            copy(&mut out, "name", &def_json);
-            copy(&mut out, "primaryType", &def_json);
+            out.insert("name".into(), json!(definition.name));
+            out.insert("primaryType".into(), to_json(&definition.primary_type)?);
             // ts: Engine.race returns `string | null`.
             out.insert("race".into(), json!(self.race(card)?));
             let loyalties: Vec<String> = self.reader().effective_loyalties(card, &definition)?.into_iter().flatten().collect();
@@ -349,8 +348,8 @@ impl Engine {
         }
         out.insert("marks".into(), if face { self.visible_applied_marks(card)? } else { json!({}) });
         out.insert("hidden".into(), json!(!reveal));
-        if reveal && let Some(seat) = to_json(card)?.get("enhancedFactionSeat") {
-            out.insert("enhancedFactionSeat".into(), seat.clone());
+        if reveal && let Some(seat) = &card.enhanced_faction_seat {
+            out.insert("enhancedFactionSeat".into(), json!(seat));
         }
         if let Some(host) = card.attached_to.as_ref().and_then(|id| self.state.instances.get(id))
             && access.visible(host)
@@ -385,9 +384,9 @@ impl Engine {
             if let Some(readout) = self.damage_protection_readout(card, &known)? {
                 out.insert("damageProtection".into(), readout);
             }
-            copy(&mut out, "printedCost", &def_json);
-            if let Some(text) = def_json.get("effectiveTextByRuleset").and_then(|texts| texts.get(rules)) {
-                out.insert("text".into(), text.clone());
+            out.insert("printedCost".into(), json!(definition.printed_cost));
+            if let Some(text) = definition.effective_text_by_ruleset.get(rules) {
+                out.insert("text".into(), json!(text));
             }
             out.insert("errata".into(), json!(card.definition_id.starts_with("published.")));
         }
@@ -897,15 +896,21 @@ impl Engine {
         self.project_with(recipient, &self.projected_state()?)
     }
 
-    /// The state as JSON without its largest parts, which `project_view` reads from the typed state instead.
+    /// The parts of the state `project_view` reads as JSON; it reads the rest from the typed state.
     fn projected_state(&self) -> EngineResult<Value> {
-        static UNREAD: std::sync::LazyLock<std::collections::HashSet<String>> = std::sync::LazyLock::new(|| {
-            ["instances", "receipts", "events", "randomLog", "conflicts", "operations", "pending", "resumeStack", "attackHistory"]
-                .map(str::to_owned)
-                .into()
+        // Every key `project_view` and `project_faction` read from their `state`.
+        static READ: std::sync::LazyLock<std::collections::HashSet<String>> = std::sync::LazyLock::new(|| {
+            [
+                "manifest", "version", "turn", "phase", "substep", "initiative", "activeSeat", "status", "winners",
+                "submittedDeckLists", "discardOrder", "discardUnknown", "readyPayments", "councilVoteEffect", "voteRound",
+                "deferredPoliticalRules", "councilVoteControls", "pairConflictRules", "civilWarRaces", "shadowInfluence",
+                "vorlonInfluence", "shadowWar", "isa",
+            ]
+            .map(str::to_owned)
+            .into()
         });
         self.state
-            .serialize(super::public_reconstruction::Without(&UNREAD))
+            .serialize(super::public_reconstruction::Fields::Only(&READ))
             .map_err(|error| EngineError::InvalidContent(error.to_string()))
     }
 

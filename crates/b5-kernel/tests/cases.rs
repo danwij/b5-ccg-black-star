@@ -696,6 +696,10 @@ fn quiet_planning_view_matches(engine: &Engine) -> Step<()> {
     }
     let chooser = pending.chooser_seat.clone();
     let Ok(projected) = engine.project_planning(&chooser) else { return Ok(()) };
+    // Views read only a few parts of the state as JSON; leaving out one they need would change them.
+    if engine.project(&chooser).ok() != engine.project_with(&chooser, &engine.state.to_value()?).ok() {
+        return failed("a view built from the parts of the state it reads differs from one built from all of it");
+    }
     let Some(derived) = engine.quiet_planning_view(&projected) else { return Ok(()) };
     let mut quiet = engine.clone();
     quiet.state.pending = None;

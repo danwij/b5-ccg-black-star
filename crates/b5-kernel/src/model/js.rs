@@ -20,6 +20,7 @@ use serde_json::Value;
 use std::cmp::Ordering;
 use std::fmt;
 use std::marker::PhantomData;
+use std::sync::Arc;
 
 // ---- Numbers -------------------------------------------------------------------------------------
 
@@ -1049,8 +1050,18 @@ pub fn is_array_index(key: &str) -> bool {
 /// A TypeScript record: insertion-ordered, keyed by strings that are never array indexes, so the
 /// insertion order is JavaScript's enumeration order. Reading is through `Deref` to the map;
 /// writing goes through [`JsRecord::insert`], which refuses array-index keys.
-#[derive(Debug, Clone, PartialEq)]
-pub struct JsRecord<V>(IndexMap<String, V>);
+///
+/// Copies share one map until one of them changes it: what-if states are copied far more often
+/// than their cards or command receipts change.
+#[derive(Debug, PartialEq)]
+pub struct JsRecord<V>(Arc<IndexMap<String, V>>);
+
+// By hand: a derive would ask for `V: Clone`, which sharing does not need.
+impl<V> Clone for JsRecord<V> {
+    fn clone(&self) -> Self {
+        Self(Arc::clone(&self.0))
+    }
+}
 
 /// The position of `value` among `map`'s own values (by identity, not equality). The values sit
 /// in one array, so the address gives the position: no key is hashed.
@@ -1087,26 +1098,13 @@ impl std::error::Error for ArrayIndexKey {}
 
 impl<V> Default for JsRecord<V> {
     fn default() -> Self {
-        Self(IndexMap::new())
+        Self(Arc::new(IndexMap::new()))
     }
 }
 
 impl<V> JsRecord<V> {
     pub fn new() -> Self {
         Self::default()
-    }
-
-    /// `record[key] = value`: an existing key keeps its position, a new one goes last.
-    pub fn insert(&mut self, key: String, value: V) -> Result<Option<V>, ArrayIndexKey> {
-        if is_array_index(&key) {
-            return Err(ArrayIndexKey(key));
-        }
-        Ok(self.0.insert(key, value))
-    }
-
-    /// `delete record[key]`: the remaining entries keep their order.
-    pub fn remove(&mut self, key: &str) -> Option<V> {
-        self.0.shift_remove(key)
     }
 
     /// `record[key]`. Under `repeat-probe` a card lookup is counted by its call site.
@@ -1123,8 +1121,8 @@ impl<V> JsRecord<V> {
         self.0.get(key)
     }
 
-    /// Whether `value` is one of this record's own values (by identity, not equality). The values
-    /// sit in one array, so the address gives the position: no key is hashed.
+    /// Whether `value` is one of this record's own values (by identity, not equality), which an unchanged
+    /// copy shares. The values sit in one array, so the address gives the position: no key is hashed.
     pub fn holds(&self, value: &V) -> bool {
         self.position(value).is_some()
     }
@@ -1133,17 +1131,33 @@ impl<V> JsRecord<V> {
     pub fn position(&self, value: &V) -> Option<usize> {
         position_of(&self.0, value)
     }
+}
+
+/// Writing: the first change to a shared map gives this record its own.
+impl<V: Clone> JsRecord<V> {
+    /// `record[key] = value`: an existing key keeps its position, a new one goes last.
+    pub fn insert(&mut self, key: String, value: V) -> Result<Option<V>, ArrayIndexKey> {
+        if is_array_index(&key) {
+            return Err(ArrayIndexKey(key));
+        }
+        Ok(Arc::make_mut(&mut self.0).insert(key, value))
+    }
+
+    /// `delete record[key]`: the remaining entries keep their order.
+    pub fn remove(&mut self, key: &str) -> Option<V> {
+        Arc::make_mut(&mut self.0).shift_remove(key)
+    }
 
     pub fn get_mut(&mut self, key: &str) -> Option<&mut V> {
-        self.0.get_mut(key)
+        Arc::make_mut(&mut self.0).get_mut(key)
     }
 
     pub fn values_mut(&mut self) -> indexmap::map::ValuesMut<'_, String, V> {
-        self.0.values_mut()
+        Arc::make_mut(&mut self.0).values_mut()
     }
 
     pub fn into_inner(self) -> IndexMap<String, V> {
-        self.0
+        Arc::unwrap_or_clone(self.0)
     }
 }
 
@@ -1161,10 +1175,10 @@ impl<V: Serialize> Serialize for JsRecord<V> {
     }
 }
 
-impl<'de, V: Deserialize<'de>> Deserialize<'de> for JsRecord<V> {
+impl<'de, V: Clone + Deserialize<'de>> Deserialize<'de> for JsRecord<V> {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         struct RecordVisitor<V>(PhantomData<V>);
-        impl<'de, V: Deserialize<'de>> Visitor<'de> for RecordVisitor<V> {
+        impl<'de, V: Clone + Deserialize<'de>> Visitor<'de> for RecordVisitor<V> {
             type Value = JsRecord<V>;
             fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
                 formatter.write_str("a record object")
@@ -1332,8 +1346,11 @@ mod tests {
         }
         let copy = record.get("c").ok_or("c")?.clone();
         assert!(!record.holds(&copy), "an equal copy is not held");
-        let other: JsRecord<String> = record.clone();
-        assert!(!record.holds(other.get("b").ok_or("b")?), "another record's value is not held");
+        let mut other: JsRecord<String> = record.clone();
+        assert!(record.holds(other.get("b").ok_or("b")?), "a copy shares its values");
+        other.insert("c".to_owned(), "changed".to_owned())?;
+        assert!(!record.holds(other.get("b").ok_or("b")?), "a changed copy has its own values");
+        assert_eq!(record.get("c").map(String::as_str), Some("value c"), "and leaves the first alone");
         Ok(())
     }
 
