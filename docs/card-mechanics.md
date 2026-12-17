@@ -38,7 +38,7 @@ flowchart TD
 
 1. **Import / normalize** — Owner rows become `OwnerCardFace` (`owner:{KeyID}`). Always `coverage: "normalized"`, `enabled: false` for browse.
 2. **Triage (advisory)** — `npm run triage:cards` classifies text into mechanism buckets and suggests waves. Heuristics never auto-enable unreviewed text.
-3. **Errata overlay** — Reviewed effective text keyed by `printingId` + expected name ([`errata-overlays.ts`](../packages/card-catalog/src/errata-overlays.ts)).
+3. **Errata overlay** — The printed text, sources and rulings references (never rulings inside the text) keyed by `printingId` + expected name ([`errata-overlays.ts`](../packages/card-catalog/src/errata-overlays.ts)).
 4. **Card definition** — Enforceable `CardDefinition` with `behaviorRefsByRuleset`, identity keys, printed abilities/marks, and `coverageByRuleset`.
 5. **Behavior** — Typed script in [`card-behaviors`](../packages/card-behaviors/src/index.ts); no `eval` of card prose.
 6. **Engine** — [`b5-kernel`](../crates/b5-kernel/src/engine) builds legal options, runs costs/targets/ops, records operations for reversal.

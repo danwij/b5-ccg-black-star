@@ -114231,7 +114231,7 @@
       "name": "Carrier Group",
       "type": "fleet",
       "behaviorId": "fleet.carrier-group",
-      "effectiveText": "This fleet may be the target of any number of each squadron enhancement. If one of your fleets participating in the same conflict as Carrier Group is neutralized, you may transfer all squadron enhancements from that fleet to the Carrier Group. The relevant fleet must participate in the same conflict.",
+      "effectiveText": "This fleet may be the target of any number of each squadron enhancement. If one of your fleets participating in the same conflict as Carrier Group is neutralized, you may transfer all squadron enhancements from that fleet to the Carrier Group.",
       "clarificationIds": [],
       "ruleFields": [
         "fleet.carrierGroup"
@@ -114261,7 +114261,7 @@
       "name": "Consultants",
       "type": "group",
       "behaviorId": "group.consultants",
-      "effectiveText": "You may play Limited, non-Unique character cards as contingencies to this group. If that character is not in play (and you could sponsor him), you may apply half the printed cost of the character to put it into play as your supporting character (not ordinary sponsorship). That character cannot attack. At the end of the Resolution Round, if he is not neutralized or discarded, return him face-down to this card.",
+      "effectiveText": "You may play Limited, non-Unique character cards as contingencies to this group. If that character is not in play (and you could sponsor him), you may apply half the printed cost of the character to put it into play as your supporting character. That character cannot attack. At the end of the Resolution Round, if he is not neutralized or discarded, return him, face-down, to this card.",
       "clarificationIds": [
         "C34"
       ],
@@ -114313,7 +114313,7 @@
       "name": "Day of the Dead",
       "type": "event",
       "behaviorId": "event.day-of-the-dead",
-      "effectiveText": "Unique. All players may return to play one character from their discard pile into their supporting row. If Limited, that character cannot currently be in play. The character may act normally. Discard all these characters at the end of the turn. Return-to-play is not a sponsorship and must not bypass entry rules.",
+      "effectiveText": "Unique. All players may return to play one character from their discard pile into their supporting row. If limited, that character cannot currently be in play. The character may act normally. Discard all these characters at the end of the turn.",
       "clarificationIds": [],
       "ruleFields": [
         "event.influenceCost",
@@ -114366,7 +114366,7 @@
       "name": "Destined to Be",
       "type": "event",
       "behaviorId": "event.destined-to-be",
-      "effectiveText": "Target a conflict. Choose a type of conflict and either won or lost. You may then play aftermath cards on the targeted conflict that match the selected conditions during this conflict's resolution. It does not reclassify the conflict for everyone.",
+      "effectiveText": "Target a conflict. Choose a type of conflict, and either won or lost. You may then play aftermath cards on the targeted conflict that matches the selected conditions during this conflict's resolution.",
       "clarificationIds": [],
       "ruleFields": [
         "event.influenceCost",
@@ -114393,7 +114393,7 @@
       "name": "Dust",
       "type": "event",
       "behaviorId": "event.dust",
-      "effectiveText": "Target a character you control. For the rest of the turn, the target gains +6 Psi (this bonus does apply to characters with 0 Psi). Characters who started the turn at 0 Psi are permanently returned to 0 Psi at the end of the turn. Neutralize the character at the end of the turn.",
+      "effectiveText": "Target a character you control. For the rest of the turn, the target character gains +6 Psi. (this bonus does apply to characters with 0 Psi.) Characters who started the turn at 0 Psi are permanently returned to 0 Psi at the end of the turn. Neutralize the character at the end of the turn.",
       "clarificationIds": [],
       "ruleFields": [
         "event.influenceCost",
@@ -114424,7 +114424,7 @@
       "name": "Non-Aligned Agent",
       "type": "character",
       "behaviorId": "character.non-aligned-agent",
-      "effectiveText": "Multiple. Hyach. Rotate Non-Aligned Agent and reduce this character's printed Intrigue by one to remove all severe damage tokens from a character with an Intrigue of 4 or more. (The character is still neutralized.) Payment changes printed Intrigue; R5 Diplomacy wording is rejected (D03).",
+      "effectiveText": "Multiple. Rotate Non-Aligned Agent and reduce this character's printed Intrigue by one to remove all severe damage tokens from a character with an Intrigue of 4 or more. (The character is still neutralized.)",
       "clarificationIds": [],
       "ruleFields": [
         "character.activated.minTargetIntrigue",
@@ -114458,7 +114458,7 @@
       "name": "Non-Aligned Aide",
       "type": "character",
       "behaviorId": "character.non-aligned-aide",
-      "effectiveText": "Multiple. Gaim. Rotate Non-Aligned Aide and reduce this character's printed Diplomacy by one to apply 10 support to a target Diplomacy conflict in which this character can participate. Payment changes printed Diplomacy.",
+      "effectiveText": "Multiple. Rotate Non-Aligned Aide and reduce this character's printed Diplomacy by one to apply 10 support to a target Diplomacy conflict in which this character can participate.",
       "clarificationIds": [],
       "ruleFields": [
         "character.activated.conflictType",
@@ -114503,7 +114503,7 @@
       "name": "Non-Aligned Captain",
       "type": "character",
       "behaviorId": "character.non-aligned-captain",
-      "effectiveText": "Multiple. Brakiri. Rotate Non-Aligned Captain and reduce this character's printed Leadership by one to place the top Non-Aligned fleet in your discard pile back into your hand. Payment changes printed Leadership.",
+      "effectiveText": "Multiple. Rotate Non-Aligned Captain and reduce this character's printed Leadership by one to place the top Non-Aligned fleet in your discard pile back into your hand.",
       "clarificationIds": [],
       "ruleFields": [
         "character.activated.ops[].op",
@@ -114541,7 +114541,7 @@
       "name": "Not Meant to Be",
       "type": "event",
       "behaviorId": "event.not-meant-to-be",
-      "effectiveText": "Reverse the printed effect text of an event played since your last act. You must apply influence equal to that applied by the event's player, plus 2 influence per mark required to play the event. Irreversibility rules apply (no snapshot undo). Unique use stays consumed (C33).",
+      "effectiveText": "Reverse the printed effect text of an event played since your last act. You must apply influence equal to that applied by the event's player, plus 2 influence per mark required to play the event.",
       "clarificationIds": [
         "C33"
       ],
@@ -115141,7 +115141,7 @@
       "name": "Tualakh Vit'lokh",
       "type": "character",
       "behaviorId": "character.tualakh-vitlokh",
-      "effectiveText": "Llort. Name one ability (Diplomacy, Intrigue or Leadership) when this character is put into play. Tualakh Vit'lokh's other printed abilities become zero. Entry trigger is put into play.",
+      "effectiveText": "Name one ability (Diplomacy, Intrigue or Leadership) when this character is put into play. Tualakh Vit'lokh's other printed abilities become zero.",
       "clarificationIds": [],
       "ruleFields": [
         "character.onPutIntoPlay"
@@ -115167,7 +115167,7 @@
       "name": "Wastelands",
       "type": "enhancement",
       "behaviorId": "enhancement.wastelands",
-      "effectiveText": "Psi Corps Enhancement. Each player may only control one copy of Wastelands. All characters you control inflict additional attack damage equal to their Conspiracy marks. Rotate, apply 7 influence, and target a character you control to give that character a Conspiracy mark.",
+      "effectiveText": "Each player may only control one copy of Wastelands. All characters you control inflict additional damage equal to their number of Conspiracy Marks during attacks. Rotate this enhancement, apply 7 influence, and target a character you control to give that character a Conspiracy Mark.",
       "clarificationIds": [],
       "ruleFields": [
         "enhancement.activated.influenceCost",

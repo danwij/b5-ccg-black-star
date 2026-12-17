@@ -10,7 +10,7 @@ export interface ErrataOverlay {
   sourceIds: readonly string[];
   decisionIds?: readonly string[];
   clarificationIds?: readonly string[];
-  /** Effective rules text after errata (owner printed text remains separate). */
+  /** Text shown on the card: the printed wording, with no rulings or notes added. */
   effectiveText: string;
   /** Why this card may stay blocked. */
   blockedReason?: string;
@@ -26,7 +26,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     sourceIds: ["R1", "R3"],
     clarificationIds: ["C34"],
     effectiveText:
-      "You may play Limited, non-Unique character cards as contingencies to this group. If that character is not in play (and you could sponsor him), you may apply half the printed cost of the character to put it into play as your supporting character (not ordinary sponsorship). That character cannot attack. At the end of the Resolution Round, if he is not neutralized or discarded, return him face-down to this card.",
+      "You may play Limited, non-Unique character cards as contingencies to this group. If that character is not in play (and you could sponsor him), you may apply half the printed cost of the character to put it into play as your supporting character. That character cannot attack. At the end of the Resolution Round, if he is not neutralized or discarded, return him, face-down, to this card.",
     enableWhenReady: true,
   },
   {
@@ -35,7 +35,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     cardId: "published.day-of-the-dead",
     sourceIds: ["R1", "R3"],
     effectiveText:
-      "Unique. All players may return to play one character from their discard pile into their supporting row. If Limited, that character cannot currently be in play. The character may act normally. Discard all these characters at the end of the turn. Return-to-play is not a sponsorship and must not bypass entry rules.",
+      "Unique. All players may return to play one character from their discard pile into their supporting row. If limited, that character cannot currently be in play. The character may act normally. Discard all these characters at the end of the turn.",
     enableWhenReady: true,
   },
   {
@@ -44,7 +44,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     cardId: "published.dust",
     sourceIds: ["R1", "R3"],
     effectiveText:
-      "Target a character you control. For the rest of the turn, the target gains +6 Psi (this bonus does apply to characters with 0 Psi). Characters who started the turn at 0 Psi are permanently returned to 0 Psi at the end of the turn. Neutralize the character at the end of the turn.",
+      "Target a character you control. For the rest of the turn, the target character gains +6 Psi. (this bonus does apply to characters with 0 Psi.) Characters who started the turn at 0 Psi are permanently returned to 0 Psi at the end of the turn. Neutralize the character at the end of the turn.",
     enableWhenReady: true,
   },
   {
@@ -54,7 +54,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     sourceIds: ["R1", "R3"],
     decisionIds: ["D03"],
     effectiveText:
-      "Multiple. Hyach. Rotate Non-Aligned Agent and reduce this character's printed Intrigue by one to remove all severe damage tokens from a character with an Intrigue of 4 or more. (The character is still neutralized.) Payment changes printed Intrigue; R5 Diplomacy wording is rejected (D03).",
+      "Multiple. Rotate Non-Aligned Agent and reduce this character's printed Intrigue by one to remove all severe damage tokens from a character with an Intrigue of 4 or more. (The character is still neutralized.)",
     enableWhenReady: true,
   },
   {
@@ -63,7 +63,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     cardId: "published.non-aligned-aide",
     sourceIds: ["R1", "R3"],
     effectiveText:
-      "Multiple. Gaim. Rotate Non-Aligned Aide and reduce this character's printed Diplomacy by one to apply 10 support to a target Diplomacy conflict in which this character can participate. Payment changes printed Diplomacy.",
+      "Multiple. Rotate Non-Aligned Aide and reduce this character's printed Diplomacy by one to apply 10 support to a target Diplomacy conflict in which this character can participate.",
     enableWhenReady: true,
   },
   {
@@ -72,7 +72,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     cardId: "published.non-aligned-captain",
     sourceIds: ["R1", "R3"],
     effectiveText:
-      "Multiple. Brakiri. Rotate Non-Aligned Captain and reduce this character's printed Leadership by one to place the top Non-Aligned fleet in your discard pile back into your hand. Payment changes printed Leadership.",
+      "Multiple. Rotate Non-Aligned Captain and reduce this character's printed Leadership by one to place the top Non-Aligned fleet in your discard pile back into your hand.",
     enableWhenReady: true,
   },
   {
@@ -81,7 +81,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     cardId: "published.destined-to-be",
     sourceIds: ["R3"],
     effectiveText:
-      "Target a conflict. Choose a type of conflict and either won or lost. You may then play aftermath cards on the targeted conflict that match the selected conditions during this conflict's resolution. It does not reclassify the conflict for everyone.",
+      "Target a conflict. Choose a type of conflict, and either won or lost. You may then play aftermath cards on the targeted conflict that matches the selected conditions during this conflict's resolution.",
     enableWhenReady: true,
   },
   {
@@ -90,7 +90,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     cardId: "published.tualakh-vitlokh",
     sourceIds: ["R1", "R3"],
     effectiveText:
-      "Llort. Name one ability (Diplomacy, Intrigue or Leadership) when this character is put into play. Tualakh Vit'lokh's other printed abilities become zero. Entry trigger is put into play.",
+      "Name one ability (Diplomacy, Intrigue or Leadership) when this character is put into play. Tualakh Vit'lokh's other printed abilities become zero.",
     enableWhenReady: true,
   },
   {
@@ -99,7 +99,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     cardId: "published.carrier-group",
     sourceIds: ["R1", "R3"],
     effectiveText:
-      "This fleet may be the target of any number of each squadron enhancement. If one of your fleets participating in the same conflict as Carrier Group is neutralized, you may transfer all squadron enhancements from that fleet to the Carrier Group. The relevant fleet must participate in the same conflict.",
+      "This fleet may be the target of any number of each squadron enhancement. If one of your fleets participating in the same conflict as Carrier Group is neutralized, you may transfer all squadron enhancements from that fleet to the Carrier Group.",
     enableWhenReady: true,
   },
   {
@@ -108,7 +108,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     cardId: "published.wastelands",
     sourceIds: ["R1", "R3"],
     effectiveText:
-      "Psi Corps Enhancement. Each player may only control one copy of Wastelands. All characters you control inflict additional attack damage equal to their Conspiracy marks. Rotate, apply 7 influence, and target a character you control to give that character a Conspiracy mark.",
+      "Each player may only control one copy of Wastelands. All characters you control inflict additional damage equal to their number of Conspiracy Marks during attacks. Rotate this enhancement, apply 7 influence, and target a character you control to give that character a Conspiracy Mark.",
     enableWhenReady: true,
   },
   {
@@ -127,7 +127,7 @@ export const ERRATA_OVERLAYS: readonly ErrataOverlay[] = [
     sourceIds: ["R4"],
     clarificationIds: ["C33"],
     effectiveText:
-      "Reverse the printed effect text of an event played since your last act. You must apply influence equal to that applied by the event's player, plus 2 influence per mark required to play the event. Irreversibility rules apply (no snapshot undo). Unique use stays consumed (C33).",
+      "Reverse the printed effect text of an event played since your last act. You must apply influence equal to that applied by the event's player, plus 2 influence per mark required to play the event.",
     enableWhenReady: true,
   },
   {
