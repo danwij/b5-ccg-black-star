@@ -234,6 +234,7 @@ impl Engine {
     // ts: Engine.warEndTargetAllowed
     /// In a civil war with three or more members, only the tensest pair may be reconciled.
     pub(super) fn war_end_target_allowed(&self, actor: &str, pair: [&str; 2]) -> EngineResult<bool> {
+        let _reads = self.share_reads();
         let race = &faction(&self.state, pair[0])?.race;
         if *race != faction(&self.state, pair[1])?.race
             || !self.state.civil_war_races.contains(race)

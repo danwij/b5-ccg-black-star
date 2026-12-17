@@ -58,6 +58,7 @@ impl Engine {
         paid_rotation: bool,
         candidate_ids: Option<&[String]>,
     ) -> EngineResult<Vec<&CardInstance>> {
+        let _reads = self.share_reads();
         // ts: Engine.characterActionSeat
         let treaty = self.defense_treaty_authority(rotation_payer, attacker)?;
         let acting = if treaty {

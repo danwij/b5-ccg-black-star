@@ -2481,6 +2481,7 @@ impl Engine {
         seat: &FactionState,
         card: &CardInstance,
     ) -> EngineResult<bool> {
+        let _reads = self.share_reads();
         let behavior = self.behavior(card)?;
         let Some(rule) = behavior.as_ref().and_then(|b| b.enhancement.as_ref()) else {
             return Ok(false);

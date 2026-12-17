@@ -209,6 +209,7 @@ impl Engine {
         recipient: &CardInstance,
         source: Option<&CardInstance>,
     ) -> EngineResult<f64> {
+        let _reads = self.share_reads();
         if packet.attack {
             // ts: Engine.copyEntryNetPreventsAttack
             for source in self.state.instances.values() {

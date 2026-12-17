@@ -673,6 +673,7 @@ impl Engine {
         excluded: &BTreeSet<String>,
         fleets: bool,
     ) -> EngineResult<Control> {
+        let _reads = self.share_reads();
         let conflicts: Vec<&ConflictState> = self
             .state
             .conflicts

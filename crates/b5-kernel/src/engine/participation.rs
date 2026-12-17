@@ -184,6 +184,7 @@ impl Engine {
         actor: &str,
         conflict: &ConflictState,
     ) -> EngineResult<Vec<(Value, String)>> {
+        let _reads = self.share_reads();
         super::repeat_probe::probed!("participation_options", self.probe_point(), (actor, &conflict.id, super::repeat_probe::address(conflict)), super::repeat_probe::out_debug, {
         let mut options = Vec::new();
         if conflict.status != ConflictStateStatus::Initiated {
@@ -543,6 +544,7 @@ impl Engine {
         rotation_payer: &str,
         override_ability: Option<(AbilityName, AbilityName)>,
     ) -> EngineResult<bool> {
+        let _reads = self.share_reads();
         super::repeat_probe::probed!("calculate_participation", self.probe_point(), (&card.id, super::repeat_probe::address(card), &conflict.id, super::repeat_probe::address(conflict), format!("{role:?}"), rotation_payer, format!("{override_ability:?}")), super::repeat_probe::out_debug, {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
@@ -2582,6 +2584,7 @@ impl Engine {
         conflict: &ConflictState,
         role: SupportOrOppose,
     ) -> EngineResult<f64> {
+        let _reads = self.share_reads();
         let mut candidates = self.contextual_participation_options(card, conflict, role)?;
         if candidates.is_empty() {
             candidates.push(self.participation_ability(card, conflict, role)?);

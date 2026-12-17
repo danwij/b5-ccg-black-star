@@ -47,6 +47,7 @@ impl Engine {
 
     // ts: Engine.neutralizationThreshold, with calculateNeutralizationThreshold
     pub(crate) fn neutralization_threshold(&self, card: &CardInstance) -> EngineResult<f64> {
+        let _reads = self.share_reads();
         let base = self.def(card)?;
         let reader = self.reader();
         // ts: greatestPreDamage (stats.ts)

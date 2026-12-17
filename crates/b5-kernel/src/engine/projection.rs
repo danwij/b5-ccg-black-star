@@ -911,6 +911,7 @@ impl Engine {
 
     /// `project` with the state already serialized, so several views share one copy.
     pub(crate) fn project_with(&self, recipient: &str, state: &Value) -> EngineResult<Value> {
+        let _reads = self.share_reads();
         let mut view = self.project_view(recipient, state, ViewParts { replay: false, deck_knowledge: true, decisions: true, log: true })?;
         let monitored = self.monitored_deal_projection((recipient != "spectator").then_some(recipient))?;
         let any = ["contexts", "drafts", "contracts"]

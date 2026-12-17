@@ -1485,6 +1485,7 @@ impl Engine {
         seat_id: &str,
         card: &CardInstance,
     ) -> EngineResult<bool> {
+        let _reads = self.share_reads();
         let behavior = self.behavior(card)?;
         let Some(event) = behavior.as_ref().and_then(|b| b.event.as_ref()) else {
             return Ok(false);

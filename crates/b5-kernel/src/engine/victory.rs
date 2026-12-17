@@ -1331,6 +1331,7 @@ impl Engine {
 
     // ts: Engine.currentVictoryCandidates
     pub(crate) fn current_victory_candidates(&self) -> EngineResult<Vec<OngoingVictoryCheckpoint>> {
+        let _reads = self.share_reads();
         if !self.context.continuity_victory
             && self
                 .continuity_sources(ContinuityCardPolicy::Heavy, false)?

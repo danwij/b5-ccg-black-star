@@ -97,6 +97,21 @@ pub(crate) struct BehaviorScope(RefCell<Option<Memo>>);
 /// A card identity, and its rule-pack behavior or none.
 type Memo = HashMap<usize, Option<&'static Box<Behavior>>>;
 
+/// The scopes one `share_reads` opened.
+pub(crate) struct SharedReads<'s> {
+    _behaviors: Option<OpenBehaviors<'s>>,
+    _reads: Option<super::blanking::OpenReads<'s>>,
+}
+
+/// An open behavior memo, closed on drop (also on panic).
+struct OpenBehaviors<'s>(&'s BehaviorScope);
+
+impl Drop for OpenBehaviors<'_> {
+    fn drop(&mut self) {
+        self.0.0.borrow_mut().take();
+    }
+}
+
 impl Clone for BehaviorScope {
     fn clone(&self) -> Self {
         Self::default()
@@ -129,18 +144,16 @@ impl BehaviorScope {
     /// Run `read` inside a scope, closing it afterwards (also on panic). A nested scope keeps
     /// the enclosing one.
     fn enter<T>(&self, read: impl FnOnce() -> T) -> T {
-        struct Close<'s>(&'s BehaviorScope);
-        impl Drop for Close<'_> {
-            fn drop(&mut self) {
-                self.0.0.borrow_mut().take();
-            }
-        }
+        let _open = self.open();
+        read()
+    }
+
+    fn open(&self) -> Option<OpenBehaviors<'_>> {
         if self.0.borrow().is_some() {
-            return read();
+            return None;
         }
         *self.0.borrow_mut() = Some(HashMap::new());
-        let _close = Close(self);
-        read()
+        Some(OpenBehaviors(self))
     }
 }
 
@@ -161,6 +174,12 @@ impl Engine {
             self.behavior_scope.keep(key, behavior.as_ref());
         }
         Ok(behavior)
+    }
+
+    /// Shares repeated facts (behaviors, agenda policies, blanked text) for the rest of a `&self` read,
+    /// which cannot change the state: `let _reads = self.share_reads();`.
+    pub(crate) fn share_reads(&self) -> SharedReads<'_> {
+        SharedReads { _behaviors: self.behavior_scope.open(), _reads: self.read_cache.open() }
     }
 
     /// Run a read with one card-behavior memo for all of it (`scopedCardBehavior` in stats.ts).

@@ -400,6 +400,7 @@ impl Engine {
 
     // ts: Engine.opportunityPowerDelta
     pub(super) fn opportunity_power_delta(&self, before: &[PowerRow]) -> EngineResult<Vec<Value>> {
+        let _reads = self.share_reads();
         let after = self.opportunity_power()?;
         before
             .iter()
@@ -1627,6 +1628,7 @@ pub(super) fn first_eligible_probabilities(
 
 /// One conflict's support and oppose capacity per active seat.
 fn seat_capacities(query: &Engine, conflict: &ConflictState) -> EngineResult<Vec<(String, f64, f64)>> {
+    let _reads = query.share_reads();
     let mut rows = Vec::new();
     for seat in active_factions(&query.state) {
         let options = query.participation_options(&seat.seat_id, conflict)?;
@@ -1650,6 +1652,7 @@ impl Engine {
         rotation_id: Option<&str>,
         conflict_id: Option<&str>,
     ) -> EngineResult<Option<Vec<Value>>> {
+        let _reads = self.share_reads();
         let rule = self.behavior(source)?;
         let id = rule.as_ref().map(|rule| rule.id.as_str());
         let (intrigues, obey) = (id == Some("event.ability-as-int-on-dip"), id == Some("event.obey"));

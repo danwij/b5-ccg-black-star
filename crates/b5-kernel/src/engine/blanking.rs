@@ -57,6 +57,15 @@ struct Reads {
     scope: u64,
 }
 
+/// An open read scope, closed on drop (also on panic).
+pub(super) struct OpenReads<'s>(&'s ReadCache);
+
+impl Drop for OpenReads<'_> {
+    fn drop(&mut self) {
+        self.0.0.borrow_mut().take();
+    }
+}
+
 impl Clone for ReadCache {
     fn clone(&self) -> Self {
         Self::default()
@@ -67,22 +76,21 @@ impl ReadCache {
     /// Run `read` inside a scope, closing it afterwards (also on panic). A nested scope keeps
     /// the enclosing one.
     pub(crate) fn enter<T>(&self, read: impl FnOnce() -> T) -> T {
-        struct Close<'s>(&'s ReadCache);
-        impl Drop for Close<'_> {
-            fn drop(&mut self) {
-                self.0.0.borrow_mut().take();
-            }
-        }
+        let _open = self.open();
+        read()
+    }
+
+    /// Opens a scope until the returned guard drops; `None` inside an open one, which stays.
+    pub(super) fn open(&self) -> Option<OpenReads<'_>> {
         if self.0.borrow().is_some() {
-            return read();
+            return None;
         }
         *self.0.borrow_mut() = Some(Reads {
             #[cfg(feature = "repeat-probe")]
             scope: super::repeat_probe::fresh_id(),
             ..Reads::default()
         });
-        let _close = Close(self);
-        read()
+        Some(OpenReads(self))
     }
 
     /// `read` of a card's final-payment kind, once per open scope for the state's own cards.
