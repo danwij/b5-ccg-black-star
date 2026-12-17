@@ -86,6 +86,10 @@ Each push to `master` builds the image with GitHub Actions ([`.github/workflows/
 | `card_text/`, `card_images/`, `card_artwork/`, `graphics/`, `data.sqlite` | Card text, images and graphics used by the game. |
 | `default-decks.sqlite` | Curated starter decks ([README](tools/default-decks/README.md)). |
 
+## AI-assisted development
+
+This project was built with assistance from AI agents operating under human direction. Human contributors wrote code, reviewed, tested, and approved AI-assisted changes, and remain responsible for the final work.
+
 ## Testing
 
 ```sh
