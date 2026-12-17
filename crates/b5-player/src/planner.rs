@@ -9,14 +9,14 @@
 // shortcut: TypeScript also samples the clock inside long reads; here one operation can overrun the
 // deadline by its own length before its result is discarded. Add checks if that is measurable.
 
-use super::{Engine, error::EngineError};
+use b5_kernel::engine::{Engine, error::EngineError, planning::{Sandbox, Sponsorship}};
 use crate::agent::{
     AgentError, AgentInput, read_own_sides,
     heuristic::{HeuristicAgent, Scored},
     settings::PlanValues,
 };
-use crate::model::{
-    CommitmentRole, ConflictState, ConflictStateStatus, MatchState, PendingChoice, PhaseName,
+use b5_kernel::model::{
+    CommitmentRole, ConflictState, ConflictStateStatus, MatchCommand, MatchState, PendingChoice, PhaseName,
     js::{self, canonical_string, locale_compare},
 };
 use serde::Serialize;
@@ -24,25 +24,6 @@ use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
-
-/// What TypeScript's `fork` patches onto a simulated engine.
-#[derive(Debug, Clone, PartialEq)]
-pub(crate) struct Sandbox {
-    /// The planning seat. Other seats show no hand, and their menus offer only a pass.
-    pub viewer: String,
-    /// The planning seat's own menu is limited to passing and joining conflicts.
-    pub participation_only: bool,
-    /// The sponsors the viewer's cards entered through.
-    pub sponsorships: Vec<Sponsorship>,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Sponsorship {
-    pub card_ref: String,
-    pub sponsor_ref: String,
-    pub influence_cost: f64,
-}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -394,26 +375,6 @@ impl Budget {
     }
 }
 
-impl Engine {
-    /// The planning view of this state without its pending choice, derived from `projected` (this
-    /// state's planning view) when the choice shows only in its `pending` field. The choice also
-    /// reaches the view through a hand inspection (which cards are inspected) and `resume.cards` (the
-    /// order of inspected table cards): then `None`, and the caller projects again.
-    pub fn quiet_planning_view(&self, projected: &Value) -> Option<Value> {
-        if let Some(pending) = &self.state.pending
-            && (pending.resume.get("flow").and_then(Value::as_str) == Some("hand-inspection")
-                || pending.resume.get("cards").is_some_and(|cards| cards.as_array().is_none_or(|cards| !cards.is_empty())))
-        {
-            return None;
-        }
-        let mut quiet = projected.clone();
-        if let Some(fields) = quiet.as_object_mut() {
-            fields.insert("pending".into(), Value::Null);
-        }
-        Some(quiet)
-    }
-}
-
 /// The reads of one simulated state.
 #[derive(Default)]
 struct Reads {
@@ -477,7 +438,7 @@ struct Known {
 /// SHA-256 of the state's JSON form.
 fn state_digest(state: &MatchState) -> Work<[u8; 32]> {
     use sha2::{Digest, Sha256};
-    let bytes = serde_json::to_vec(state).map_err(|error| Stop::Failed(error.to_string()))?;
+    let bytes = state.to_json().map_err(|error| Stop::Failed(error.to_string()))?;
     Ok(Sha256::digest(&bytes).into())
 }
 
@@ -646,7 +607,7 @@ impl Search<'_> {
             .into_iter()
             .flatten()
             .find_map(Value::as_str);
-            let options = serde_json::to_value(&pending.options)
+            let options = pending.options_value()
                 .map_err(|error| Stop::Failed(error.to_string()))?;
             for option in options.as_array().into_iter().flatten() {
                 legal.push(json!({"id": option.get("id"), "label": option.get("label"), "explanation": option.get("label")}));
@@ -856,7 +817,7 @@ impl Search<'_> {
             return failed("Planning budget or choice boundary.");
         };
         let actor = pending.chooser_seat.clone();
-        let command = serde_json::from_value(json!({
+        let command = MatchCommand::from_value(json!({
             "kind": "submitChoice",
             "args": {"decisionId": pending.decision_id, "optionIds": ids},
             "matchId": engine.state.match_id,
@@ -934,7 +895,7 @@ impl Search<'_> {
         let Some(behavior) = self.engine(behavior)? else {
             return Ok(true);
         };
-        let rule = serde_json::to_value(&*behavior).map_err(|error| Stop::Failed(error.to_string()))?;
+        let rule = behavior.to_value().map_err(|error| Stop::Failed(error.to_string()))?;
         Ok(!unknown_effect(&rule))
     }
 
@@ -1159,11 +1120,14 @@ impl Search<'_> {
     }
 
     fn conflict_rule(&mut self, behavior_id: &str) -> Work<Value> {
-        let behavior = super::content::get_behavior(Some(behavior_id));
+        let behavior = b5_kernel::engine::content::get_behavior(Some(behavior_id));
         let Some(behavior) = self.engine(behavior)? else {
             return Ok(Value::Null);
         };
-        serde_json::to_value(behavior.conflict.as_ref()).map_err(|error| Stop::Failed(error.to_string()))
+        match behavior.conflict.as_ref() {
+            Some(conflict) => conflict.to_value().map_err(|error| Stop::Failed(error.to_string())),
+            None => Ok(Value::Null),
+        }
     }
 
     /// Whether passing from here wins. `None` when an unknown transition leaves it open.
@@ -1574,66 +1538,6 @@ impl Search<'_> {
     }
 }
 
-impl Engine {
-    /// The forecast's resolution setup, and the conflicts in resolution order.
-    fn forecast_resolution_start(&mut self) -> Result<Vec<String>, EngineError> {
-        self.apply_intervention_policies()?;
-        self.reconcile_resolution_psi_departure()?;
-        self.resolution_order()
-    }
-
-    /// A conflict the planner initiated, with several sides read as its own against the strongest rival.
-    /// Multilateral outcomes score by their own rules and stay unknown.
-    fn own_conflict_strength(&self, conflict: &ConflictState) -> Result<Option<Value>, EngineError> {
-        if !conflict.multi_side {
-            return self.public_conflict_strength(conflict);
-        }
-        let rule = super::content::get_behavior(Some(&conflict.behavior_id))?;
-        if self.conflict_estimate_blocked(conflict)
-            || rule.as_ref().and_then(|b| b.conflict.as_ref()).is_none_or(|rule| rule.multilateral_outcome.is_some())
-        {
-            return Ok(None);
-        }
-        let (mut support, mut opposition) = (0.0_f64, 0.0_f64);
-        for (seat, total) in self.live_multi_side_totals(conflict)? {
-            if seat == conflict.initiator_seat {
-                support = total;
-            } else {
-                opposition = opposition.max(total);
-            }
-        }
-        Ok(Some(json!({"support": support, "opposition": opposition, "requiredMargin": 1.0})))
-    }
-
-    /// `offerFleetResolutionSupport`, `promptResolutionCharacterOpposition`, `promptIncomeVeto`.
-    fn forecast_offers(&mut self, id: &str) -> Result<bool, EngineError> {
-        if self.offer_fleet_resolution_support(id)?
-            || self.prompt_resolution_character_opposition(id)?
-        {
-            return Ok(true);
-        }
-        self.prompt_income_veto(id)
-    }
-
-    fn forecast_resolved(&mut self, id: &str) -> Result<(), EngineError> {
-        self.conflict_mut(id)?.status = ConflictStateStatus::Resolved;
-        self.apply_scheduled_conflict_marks(id)?;
-        self.cleanup_conflict(id)
-    }
-
-    fn forecast_support_strength(
-        &self,
-        card: &crate::model::CardInstance,
-        conflict: &ConflictState,
-    ) -> Result<f64, EngineError> {
-        self.eligible_public_participation_strength(
-            card,
-            conflict,
-            super::helpers::literal(json!("support"))?,
-        )
-    }
-}
-
 /// No private hands or deck order enter this search. Effects and costs run in the native rules.
 // ts: planTurn
 pub fn plan_turn(
@@ -1893,21 +1797,4 @@ pub fn plan_turn(
         best.expansions = search.budget.expansions;
         best
     })
-}
-
-impl Engine {
-    /// The observed turn position on a reconstructed state.
-    pub(super) fn planning_start(&mut self, view: &Value, recipient: &str) -> Result<(), EngineError> {
-        self.context.planning_actor = Some(recipient.to_owned());
-        let field = |key: &str| view.get(key).cloned().unwrap_or(Value::Null);
-        self.state.turn = view.get("turn").and_then(Value::as_i64).unwrap_or(self.state.turn);
-        self.state.phase = super::helpers::literal(field("phase"))?;
-        self.state.substep = field("substep").as_str().unwrap_or_default().to_owned();
-        self.state.initiative = super::helpers::literal(field("initiative"))?;
-        self.state.status = super::helpers::literal(json!("playing"))?;
-        let cursor = self.turn_order().iter().position(|seat| seat == recipient);
-        self.state.cursor = cursor.and_then(|at| i64::try_from(at).ok()).unwrap_or(-1);
-        self.state.active_seat = Some(recipient.to_owned());
-        Ok(())
-    }
 }

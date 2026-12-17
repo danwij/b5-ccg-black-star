@@ -30,7 +30,7 @@ mod pre_9;
 
 use super::settings::PlayerSettings;
 use super::{AgentError, AgentInput, DecisionAgent, LegalPassAgent, decision_command, monitored_controller_choice, monitored_negotiation_reply};
-use crate::engine::content::{Content, get_behavior};
+use b5_kernel::engine::content::{Content, get_behavior};
 use js::{Js, n};
 use serde_json::{Map, Value, json};
 use std::{
@@ -107,7 +107,7 @@ impl HeuristicAgent {
             return found.clone();
         }
         let value = match get_behavior(Some(reference)) {
-            Ok(Some(behavior)) => serde_json::to_value(&*behavior).map(Arc::new).unwrap_or_else(|_| null()),
+            Ok(Some(behavior)) => behavior.to_value().map(Arc::new).unwrap_or_else(|_| null()),
             Ok(None) | Err(_) => null(),
         };
         self.behaviors.borrow_mut().insert(reference.to_owned(), value.clone());
@@ -132,7 +132,7 @@ impl HeuristicAgent {
             return found.clone();
         }
         let Some(definition) = self.content.definition(id) else { return null() };
-        let Ok(full) = serde_json::to_value(definition) else { return null() };
+        let Ok(full) = definition.to_value() else { return null() };
         let mut out = Map::new();
         for key in ["behaviorRefsByRuleset", "printedAbilities", "printedCost", "printedRace", "primaryType", "boldTraits", "printedMarks"] {
             if let Some(value) = full.get(key) {
@@ -681,5 +681,5 @@ type Entry = (Value, Option<f64>, bool);
 
 /// A non-negative JavaScript count as an index.
 pub(crate) fn index(value: f64) -> usize {
-    crate::model::JsNumber(value.max(0.0).floor()).to_safe_integer().and_then(|n| usize::try_from(n).ok()).unwrap_or(0)
+    b5_kernel::model::JsNumber(value.max(0.0).floor()).to_safe_integer().and_then(|n| usize::try_from(n).ok()).unwrap_or(0)
 }

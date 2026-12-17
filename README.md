@@ -79,7 +79,8 @@ Each push to `master` builds the image with GitHub Actions ([`.github/workflows/
 | `packages/card-behaviors` | Card effects implemented on top of the kernel. |
 | `packages/rules-fixtures` | Rules fixtures and the per-card test matrix. |
 | `packages/protocol` | Client–server message types. |
-| `crates/b5-kernel` | The rules kernel: commands, timing, choices, damage, snapshots and computer players. Used by the server. Also the `engine-service` binary the parity tests drive ([README](crates/b5-kernel/README.md)). |
+| `crates/b5-kernel` | The rules kernel: commands, timing, choices, damage and snapshots. Used by the server ([README](crates/b5-kernel/README.md)). |
+| `crates/b5-player` | The computer player, its settings, the self-play program (`selfplay`) and the `engine-service` binary the parity tests drive. |
 | `tools/` | Card import and triage, computer-player benchmarks, engine test cases (`cases`), TypeScript/Rust parity (`kernel-parity`), the card data, practice decks and tutorial script the server reads (`server-data`), default decks, deploy scripts, memory measurements. |
 | `docs/` | Design notes, card mechanics and testing guides, rulings and plans ([index](docs/README.md)). |
 | `rule_books/` | Rulebook text used to settle rules questions ([README](rule_books/README.md)). |
@@ -97,7 +98,8 @@ npm test                  # all Vitest suites
 npm run typecheck         # TypeScript type check
 npm run test:matrix       # per-card test matrix
 cargo test --locked --manifest-path crates/b5-kernel/Cargo.toml  # rules engine tests and shared cases (first: npm run cases:bases)
-npm run lint:kernel:rust  # Clippy on the Rust kernel; any warning fails
+cargo test --locked --manifest-path crates/b5-player/Cargo.toml  # computer player tests
+npm run lint:kernel:rust  # Clippy on the rules engine and the computer player; any warning fails
 B5_SERVER_DATA=dist/server-data cargo test --manifest-path crates/b5-server/Cargo.toml  # server tests (after npm run dev:server or the export)
 ```
 

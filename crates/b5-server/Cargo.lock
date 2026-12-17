@@ -75,6 +75,16 @@ version = "0.1.0"
 dependencies = [
  "hmac 0.12.1",
  "indexmap",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "b5-player"
+version = "0.1.0"
+dependencies = [
+ "b5-kernel",
  "mimalloc",
  "serde",
  "serde_json",
@@ -87,6 +97,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "b5-kernel",
+ "b5-player",
  "flate2",
  "rand 0.10.5",
  "rusqlite",

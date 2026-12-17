@@ -47,12 +47,16 @@ print_stderr = "deny"
 
 [dependencies]
 hmac = "=0.12.1"
-# Owner-approved allocator trial (2026-12-09): set only in `selfplay` and the case harness.
-mimalloc = { version = "=0.1.52", default-features = false }
 serde = { version = "=1.0.229", features = ["derive"] }
 indexmap = { version = "=2.14.2", features = ["serde"] }
 serde_json = { version = "=1.0.151", features = ["float_roundtrip", "preserve_order", "raw_value"] }
 sha2 = "=0.10.9"
+
+[dev-dependencies]
+# The case harness also runs the computer-player cases; only tests depend on the player.
+b5-player = { path = "../b5-player" }
+# Owner-approved allocator trial (2026-12-09): set only in `selfplay` and the case harness.
+mimalloc = { version = "=0.1.52", default-features = false }
 
 # Correctness runs (case harness, clippy): quick incremental rebuilds.
 # Timing comparisons and gates use the release profile.

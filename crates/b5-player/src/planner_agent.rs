@@ -1,12 +1,9 @@
 //! The computer seat that keeps a turn plan (ts: turn-planning-agent.ts and senate-sponsorship.ts).
 //! The versioned player versions stay in TypeScript; this is `0.69.1`.
 
-use super::{
-    Engine,
-    error::EngineError,
-    planner::{
-        Diagnostics, PlanRequest, TurnPlan, board_key, packet_generations, plan_turn, rule_key,
-    },
+use b5_kernel::engine::{Engine, error::EngineError};
+use crate::planner::{
+    Diagnostics, PlanRequest, TurnPlan, board_key, packet_generations, plan_turn, rule_key,
 };
 use crate::agent::{
     AgentError, AgentInput, DecisionAgent, LegalPassAgent, decision_command,
@@ -654,13 +651,13 @@ fn conflict_income(world: &Engine, seat: &str) -> Result<f64, EngineError> {
         {
             continue;
         }
-        let Some(behavior) = super::content::get_behavior(Some(&conflict.behavior_id))? else {
+        let Some(behavior) = b5_kernel::engine::content::get_behavior(Some(&conflict.behavior_id))? else {
             continue;
         };
         let Some(rule) = behavior.conflict.as_ref() else {
             continue;
         };
-        let rule = serde_json::to_value(rule)
+        let rule = rule.to_value()
             .map_err(|_| EngineError::Unrepresentable("a conflict rule".to_owned()))?;
         let Some(strength) = world.public_conflict_strength(conflict)? else {
             continue;

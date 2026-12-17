@@ -79,6 +79,14 @@ impl Content {
         Self::from_typed_catalog(typed)
     }
 
+    /// Type a catalog straight from its file: a JSON tree of it is about 30 MB at start-up.
+    pub fn from_catalog_json(text: &[u8]) -> EngineResult<Self> {
+        let typed: IndexMap<String, CardDefinition> =
+            serde_json::from_slice(text).map_err(|error| EngineError::InvalidContent(format!("catalog: {error}")))?;
+        // A streamed parse leaves growth slack in its Vecs and Strings (about 4 MB, held all run); clones are sized exactly.
+        Self::from_typed_catalog(typed.into_iter().map(|(id, definition)| (id, definition.clone())).collect())
+    }
+
     /// Content from a catalog already typed (self-play deserializes `catalog.json` straight into it,
     /// without a JSON tree). `from_catalog` ends here too, so both build the same content.
     pub fn from_typed_catalog(typed: IndexMap<String, CardDefinition>) -> EngineResult<Self> {

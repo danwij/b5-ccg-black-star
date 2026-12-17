@@ -6,8 +6,20 @@ version = 4
 name = "b5-kernel"
 version = "0.1.0"
 dependencies = [
+ "b5-player",
  "hmac",
  "indexmap",
+ "mimalloc",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "b5-player"
+version = "0.1.0"
+dependencies = [
+ "b5-kernel",
  "mimalloc",
  "serde",
  "serde_json",

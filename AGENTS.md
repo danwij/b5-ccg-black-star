@@ -7,10 +7,10 @@
 
 # Rules engine
 
-- `crates/b5-kernel` (Rust) is the only reference for rules and computer players. The TypeScript engine in `packages/engine-kernel` is frozen; `caaed307` is the last commit where both were kept in step. Do not change it or copy Rust changes into it. The plan for removing it is `docs/typescript-engine-retirement-plan.md`.
+- `crates/b5-kernel` (Rust) is the only reference for rules, and `crates/b5-player` for computer players. The player depends on the engine, never the reverse; only the engine's tests use the player. The TypeScript engine in `packages/engine-kernel` is frozen; `caaed307` is the last commit where both were kept in step. Do not change it or copy Rust changes into it. The plan for removing it is `docs/typescript-engine-retirement-plan.md`.
 - The shared TypeScript packages (`rules-api`, `card-catalog`, `card-behaviors`, `rules-original`, `rules-variants`, `formats`, `protocol`) are not frozen.
 - A new rule test is a case file in `packages/rules-fixtures/cases` (`VOCABULARY.md`) that Rust runs. Start from a saved board in `bases/`. Take the expected result from the rules, never from what an engine returns.
-- Run one case file with `B5_CASES_ONLY=<file name> cargo test --locked --manifest-path crates/b5-kernel/Cargo.toml --test cases`. On a fresh checkout, run `npm run cases:bases` first. The gate for a rules change is all Rust cases and tests plus `npm run lint:kernel:rust`.
+- Run one case file with `B5_CASES_ONLY=<file name> cargo test --locked --manifest-path crates/b5-kernel/Cargo.toml --test cases`. On a fresh checkout, run `npm run cases:bases` first. The gate for a rules change is all Rust cases and tests plus `npm run lint:kernel:rust`. A change to the player also runs `cargo test --locked --manifest-path crates/b5-player/Cargo.toml`.
 - The TypeScript engine tests, its card matrix, `npm run cases`, `cases:verify` and `tools/kernel-parity` are no longer gates: they fail on a correct Rust-only change. Client tests still are.
 
 # Experiment storage

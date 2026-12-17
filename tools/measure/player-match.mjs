@@ -1,6 +1,6 @@
 // Plays two versions of the Rust computer player against each other and reports the new one's score.
 //   node tools/measure/player-match.mjs <old selfplay> <new selfplay> <run-dir> <out-dir> [parallel=8] [setups] [--old-settings file] [--new-settings file]
-// To compare settings, give the same selfplay twice and a settings file (crates/b5-kernel/player-settings.json lists them) for one or both.
+// To compare settings, give the same selfplay twice and a settings file (crates/b5-player/player-settings.json lists them) for one or both.
 // <run-dir> holds catalog.json and setups/*.json, as for selfplay. Every setup is played from both seats. Each version
 // decides only for its own seat (--own) and the commands are relayed, so both processes play one deterministic game.
 // Results go to <out-dir>/results.jsonl. An interrupted match continues where it stopped; a finished one is only summed up.

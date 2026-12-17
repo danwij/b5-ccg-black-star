@@ -11,7 +11,7 @@ The computer player is young: it plays legally and finishes games, but it is not
 
 Then read [what this project has already learned](references/lessons-from-this-game.md) before proposing a change: several obvious ideas have been tried and measured. Read [insights from other competitive games](references/competitive-game-insights.md) when designing something new or when a problem has no local precedent.
 
-The player lives in `crates/b5-kernel/src/agent/heuristic/` (option scoring) and `crates/b5-kernel/src/engine/planner.rs` (turn search). The TypeScript engine is frozen; change only Rust. Read [how the player thinks today](references/current-player.md) before changing either.
+The player lives in `crates/b5-player/src/agent/heuristic/` (option scoring) and `crates/b5-player/src/planner.rs` (turn search). The TypeScript engine is frozen; change only Rust. Read [how the player thinks today](references/current-player.md) before changing either.
 
 ## Start from a bad decision, not from an idea
 
@@ -78,7 +78,7 @@ A change that looks smarter is a hypothesis. Evidence, in increasing weight:
 
 Decks decide most results. Read every win rate beside the deck record, and state which decks gained: a change that helps one faction and hurts another is a matchup shift, not strength. Compare only runs with the same settings (the preview-free training mode decides differently). Once held-out seeds have guided a decision they are training seeds; reserve fresh ones for the final claim.
 
-Run strength matches with the Rust player: build `selfplay` from each version (`cargo build --locked --release --manifest-path crates/b5-kernel/Cargo.toml --bin selfplay`), copy the two programs aside, and run `node tools/measure/player-match.mjs <old> <new> <run-dir> <out-dir> [parallel] [setups]`. To compare values only, use one build with `--new-settings <file>`. Its first lines explain the folders. Do not use `smoke:computer`, `diagnose:computer`, `profile:computer` or the `benchmark:computer` commands: they run the frozen TypeScript player and cannot see a Rust change. Follow the `AGENTS.md` rules for profiling, frozen runtimes, sequential timing runs and fresh results directories; `player-match.mjs` takes no profile, so say so in the report. Read `crates/b5-kernel/src/bin/selfplay.rs` and `docs/computer-player-training.md` for current options before starting a batch.
+Run strength matches with the Rust player: build `selfplay` from each version (`cargo build --locked --release --manifest-path crates/b5-player/Cargo.toml --bin selfplay`), copy the two programs aside, and run `node tools/measure/player-match.mjs <old> <new> <run-dir> <out-dir> [parallel] [setups]`. To compare values only, use one build with `--new-settings <file>`. Its first lines explain the folders. Do not use `smoke:computer`, `diagnose:computer`, `profile:computer` or the `benchmark:computer` commands: they run the frozen TypeScript player and cannot see a Rust change. Follow the `AGENTS.md` rules for profiling, frozen runtimes, sequential timing runs and fresh results directories; `player-match.mjs` takes no profile, so say so in the report. Read `crates/b5-player/src/bin/selfplay.rs` and `docs/computer-player-training.md` for current options before starting a batch.
 
 ## Report
 

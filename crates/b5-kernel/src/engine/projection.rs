@@ -13,7 +13,7 @@ use serde::Serialize;
 use serde_json::{Map, Value, json};
 
 /// A JavaScript number as JSON: integral values as integers, as `JSON.stringify` writes them.
-pub(crate) fn num(value: f64) -> Value {
+pub fn num(value: f64) -> Value {
     match crate::model::JsNumber(value).to_safe_integer() {
         Some(integer) => json!(integer),
         None => serde_json::Number::from_f64(value).map_or(Value::Null, Value::Number),
@@ -244,7 +244,7 @@ impl Engine {
     }
 
     // ts: Engine.projectEvents
-    pub(crate) fn project_events(&self, recipient: Option<&str>) -> EngineResult<Value> {
+    pub fn project_events(&self, recipient: Option<&str>) -> EngineResult<Value> {
         let you = recipient.filter(|id| self.state.factions.iter().any(|seat| seat.seat_id == *id));
         let mut events = Vec::new();
         for event in &self.state.events {
@@ -910,7 +910,7 @@ impl Engine {
     }
 
     /// `project` with the state already serialized, so several views share one copy.
-    pub(crate) fn project_with(&self, recipient: &str, state: &Value) -> EngineResult<Value> {
+    pub fn project_with(&self, recipient: &str, state: &Value) -> EngineResult<Value> {
         let _reads = self.share_reads();
         let mut view = self.project_view(recipient, state, ViewParts { replay: false, deck_knowledge: true, decisions: true, log: true })?;
         let monitored = self.monitored_deal_projection((recipient != "spectator").then_some(recipient))?;

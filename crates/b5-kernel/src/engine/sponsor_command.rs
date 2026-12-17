@@ -716,7 +716,7 @@ impl Engine {
     }
 
     /// `finishSponsor` with its `acolytePhase`: `ask` offers the Acolyte discount.
-    pub(crate) fn finish_sponsor_phased(
+    pub fn finish_sponsor_phased(
         &mut self,
         actor: &str,
         instance_id: &str,
@@ -739,7 +739,7 @@ impl Engine {
         if held && !in_hand(self) {
             let paid = applied(self)? - before;
             if let Some(sandbox) = self.context.sandbox.as_mut() {
-                sandbox.sponsorships.push(super::planner::Sponsorship {
+                sandbox.sponsorships.push(super::planning::Sponsorship {
                     card_ref: instance_id.to_owned(),
                     sponsor_ref: sponsor_id.to_owned(),
                     influence_cost: paid.max(0) as f64,

@@ -148,8 +148,8 @@ impl<'a> Ctx<'a> {
         if free_draw.truthy() {
             let maximum = free_draw.at("maximum").num();
             let minimum = free_draw.at("minimum").num();
-            let max_id = format!("free-draw:{}", crate::model::js::number_to_string(maximum));
-            let min_id = format!("free-draw:{}", crate::model::js::number_to_string(minimum));
+            let max_id = format!("free-draw:{}", b5_kernel::model::js::number_to_string(maximum));
+            let min_id = format!("free-draw:{}", b5_kernel::model::js::number_to_string(minimum));
             let deck_count = view.at("deckCounts").at(view.at("recipient").s()).or(0.0);
             let score = if o.id == max_id.as_str() && deck_count >= maximum && view.at("hand").arr().len() < 8 {
                 50.0

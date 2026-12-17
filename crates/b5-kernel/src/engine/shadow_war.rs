@@ -114,7 +114,7 @@ impl Engine {
     // ts: Engine.checkShadowWarThreshold
     /// Start the Shadow War when an elder race reaches the threshold, unless it is banned this
     /// turn; a dormant Force Back starts it at 20 Shadow or Vorlon influence.
-    pub(crate) fn check_shadow_war_threshold(&mut self) -> EngineResult<()> {
+    pub fn check_shadow_war_threshold(&mut self) -> EngineResult<()> {
         self.record_babylon_milestone()?;
         let turn = self.state.turn;
         let banned = self

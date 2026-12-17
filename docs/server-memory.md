@@ -10,8 +10,8 @@ The image runs one configuration, chosen by the owner after measuring five candi
 | Kept | Where | Measured effect (vs. before) |
 | --- | --- | --- |
 | The server runs as one prebuilt ES module (`node dist/server/compiled/index.mjs`), bundled at image build by the esbuild that tsx installs, instead of `npx tsx` | `Dockerfile`, `tools/docker/build-server.sh` | Node peak −200 to −300 MB in every workload |
-| The planner's search keeps a SHA-256 of each state it has read instead of a copy | `crates/b5-kernel/src/engine/planner.rs` (`Known`) | engine peak −143 MB with 8 games at once, −30 MB with 1; faster |
-| `engine-service` runs on mimalloc | `crates/b5-kernel/src/bin/engine-service.rs` | engine peak −115 MB with 8 games at once; no change with 1 |
+| The planner's search keeps a SHA-256 of each state it has read instead of a copy | `crates/b5-player/src/planner.rs` (`Known`) | engine peak −143 MB with 8 games at once, −30 MB with 1; faster |
+| `engine-service` runs on mimalloc | `crates/b5-player/src/bin/engine-service.rs` | engine peak −115 MB with 8 games at once; no change with 1 |
 
 All three together: container peak 1255 → 784 MB with 8 two-seat games at once, 698 → 494 MB with one,
 864 → 668 MB on a ten-seat game (first 256 decisions). Every game decided exactly as before.

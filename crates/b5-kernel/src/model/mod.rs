@@ -188,7 +188,64 @@ pub const ABILITIES: [AbilityName; 5] = [
     AbilityName::Leadership,
 ];
 
+// serde's generated readers and writers are compiled again in every crate that calls them, and the
+// model's are most of its code. Other crates read and write the model through the functions below,
+// which are compiled here once.
+
+/// Plain (non-generic) JSON readers.
+macro_rules! json_readers {
+    ($($model:ty),+) => {$(
+        impl $model {
+            pub fn from_json(text: &str) -> Result<Self, serde_json::Error> {
+                serde_json::from_str(text)
+            }
+
+            pub fn from_value(value: Value) -> Result<Self, serde_json::Error> {
+                serde_json::from_value(value)
+            }
+        }
+    )+};
+}
+
+/// Plain (non-generic) JSON writers.
+macro_rules! json_writers {
+    ($($model:ty),+) => {$(
+        impl $model {
+            pub fn to_value(&self) -> Result<Value, serde_json::Error> {
+                serde_json::to_value(self)
+            }
+        }
+    )+};
+}
+
+json_readers!(MatchCommand);
+json_writers!(Behavior, CardDefinition, CommandResult, ConflictBehavior);
+
+impl PendingChoice {
+    /// The options as JSON.
+    pub fn options_value(&self) -> Result<Value, serde_json::Error> {
+        serde_json::to_value(&self.options)
+    }
+}
+
+impl MonitoredDealState {
+    /// Deals that hold only these contracts.
+    pub fn from_contracts(contracts: Value) -> Result<Self, serde_json::Error> {
+        Ok(Self { contexts: Vec::new(), drafts: Vec::new(), contracts: serde_json::from_value(contracts)?, processed_event_ids: Vec::new() })
+    }
+}
+
 impl MatchState {
+    /// Read a saved state's text.
+    pub fn from_json(text: &str) -> Result<Self, serde_json::Error> {
+        serde_json::from_str(text)
+    }
+
+    /// The state's JSON text, as bytes.
+    pub fn to_json(&self) -> Result<Vec<u8>, serde_json::Error> {
+        serde_json::to_vec(self)
+    }
+
     /// Read a checkpoint as produced by the TypeScript `Engine.snapshot()`.
     pub fn from_value(value: Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value(value)

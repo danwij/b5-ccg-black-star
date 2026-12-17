@@ -156,7 +156,7 @@ mod marks;
 mod match_start;
 mod minor_action_probes;
 mod minor_actions;
-pub(crate) mod monitored_contracts;
+pub mod monitored_contracts;
 mod monitored_deals;
 mod monitored_warnings;
 mod ongoing_cards;
@@ -188,7 +188,7 @@ mod post_attack;
 mod post_dispatch;
 mod promotion;
 mod projection;
-pub(crate) use projection::num;
+pub use projection::num;
 mod proj_briefing;
 mod proj_conflicts;
 mod proj_decision;
@@ -202,8 +202,7 @@ mod public_healing;
 mod public_reconstruction;
 mod public_world;
 mod sampled_continuation;
-pub mod planner;
-pub mod planner_agent;
+pub mod planning;
 pub mod probe;
 mod special_attack;
 mod pump;
@@ -278,7 +277,7 @@ pub struct Engine {
     /// Boxed: a match state is about 22 KB, and what-if reads nest many engines on the stack.
     pub state: Box<MatchState>,
     pub content: Arc<Content>,
-    pub(crate) context: CommandContext,
+    pub context: CommandContext,
     /// The performer records `actionOptions` keeps beside the state.
     pub offers: NativeOffers,
     /// Card behaviors already worked out in the `&self` read in progress, if any.
@@ -335,7 +334,7 @@ pub(crate) struct EffectApplication {
 /// state, so a snapshot never carries them, and they are empty between commands. Each field keeps
 /// its TypeScript name in snake case and gains a translation with the first method that sets it.
 #[derive(Debug, Clone, Default)]
-pub(crate) struct CommandContext {
+pub struct CommandContext {
     /// ts: Engine.spatialPreview, with the thrown SpatialPreviewTarget: `Some(None)` is armed,
     /// `Some(Some(target))` has stopped a play at its target.
     pub(crate) spatial_preview: Option<Option<Option<String>>>,
@@ -349,7 +348,7 @@ pub(crate) struct CommandContext {
     /// ts: Engine.agendaRoundImmediateQuote: a declaration is priced as an immediate one.
     pub(crate) agenda_round_immediate_quote: bool,
     /// ts: Engine.replacementPlanningActor: the seat whose what-if world this engine is.
-    pub(crate) planning_actor: Option<String>,
+    pub planning_actor: Option<String>,
     /// ts: Engine.publicConscriptionDeck: the seat whose deck a Conscription preview may read.
     pub(crate) public_conscription_deck: Option<String>,
     /// ts: Engine.planningReadyBoundary: a next-turn plan's Ready round stops before conflicts and
@@ -362,10 +361,10 @@ pub(crate) struct CommandContext {
     /// ts: Engine.priorityDraws: a priority walk counts draws instead of making them.
     pub(crate) priority_draws: Option<what_if::PriorityDraws>,
     /// The turn planner's simulation limits (TypeScript patches its forked engine instead).
-    pub(crate) sandbox: Option<planner::Sandbox>,
+    pub sandbox: Option<planning::Sandbox>,
     /// A planning command read a draw pile: TypeScript's `deck` throws there. `deck` cannot
     /// fail here, so the planner checks this after each command.
-    pub(crate) crossed_deck: Cell<bool>,
+    pub crossed_deck: Cell<bool>,
     /// ts: Engine.filteringPlanning: one scratch activation's deferred draw bundle.
     pub(crate) imperial_filtering_source: Option<String>,
     pub(crate) imperial_filtering_amounts: Option<(f64, f64)>,

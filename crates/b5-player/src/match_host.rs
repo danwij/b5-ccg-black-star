@@ -3,14 +3,15 @@
 //! catalog, and can run off the caller's thread. Each match has its own lock, and a panic poisons
 //! only that match.
 
-use crate::agent::{AgentInput, heuristic::HeuristicAgent};
-use crate::engine::{
-    Engine, NativeOffers, content::Content, error::EngineError, planner::PlanRequest,
+use crate::{
+    agent::{AgentInput, heuristic::HeuristicAgent},
+    planner::PlanRequest,
     planner_agent::TurnPlanningAgent,
 };
-use crate::model::{MatchCommand, MatchState};
+use b5_kernel::engine::{Engine, NativeOffers, content::Content, error::EngineError};
+use b5_kernel::model::{MatchCommand, MatchState};
 use serde::Deserialize;
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value, json, value::RawValue};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
@@ -66,7 +67,7 @@ pub fn open(catalog: &str, snapshot: &str) -> Result<u32, String> {
         .get(catalog)
         .cloned()
         .ok_or_else(|| "unknown resident catalog".to_owned())?;
-    let state: MatchState = serde_json::from_str(snapshot).map_err(|error| error.to_string())?;
+    let state = MatchState::from_json(snapshot).map_err(|error| error.to_string())?;
     let handle = NEXT.fetch_add(1, Ordering::Relaxed);
     let entry = Match { content, live: Some((state, NativeOffers::default())), planners: HashMap::new(), sent_views: None };
     table(&MATCHES).insert(handle, Arc::new(Mutex::new(entry)));
@@ -111,7 +112,7 @@ fn guarded(
 
 /// The engine's state as the caller saves it, and each seat's authorized view of it.
 fn state_and_views(engine: &Engine) -> Result<(Value, Value), String> {
-    let state = serde_json::to_value(&engine.state).map_err(|error| error.to_string())?;
+    let state = engine.state.to_value().map_err(|error| error.to_string())?;
     // A view the port cannot build yet is left out; the caller projects it itself.
     let views: Map<String, Value> = engine
         .state
@@ -143,7 +144,7 @@ pub fn snapshot(handle: u32) -> Value {
 /// for a caller that keeps the previous ones (from `snapshot` and the earlier changes).
 pub fn apply(handle: u32, actor: &str, command: &str, patched: bool) -> Value {
     guarded(handle, |content, (state, offers), sent_views| {
-        let command: MatchCommand = match serde_json::from_str(command) {
+        let command = match MatchCommand::from_json(command) {
             Ok(command) => command,
             Err(error) => return failed(&error),
         };
@@ -156,7 +157,7 @@ pub fn apply(handle: u32, actor: &str, command: &str, patched: bool) -> Value {
                 Some(text) => serde_json::from_str(text).map_err(|error| error.to_string()),
                 None => state_and_views(&engine).map(|(_, views)| views),
             };
-            match (serde_json::to_value(&engine.state), views) {
+            match (engine.state.to_value(), views) {
                 (Ok(state), Ok(views)) => Some((state, views)),
                 (Err(error), _) => return failed(&error),
                 (_, Err(error)) => return failed(&error),
@@ -167,7 +168,7 @@ pub fn apply(handle: u32, actor: &str, command: &str, patched: bool) -> Value {
         match engine.apply(actor, &command) {
             Ok(result) => {
                 // One serialized state serves the reply and every view.
-                let (result, (next, views)) = match (serde_json::to_value(&result), state_and_views(&engine)) {
+                let (result, (next, views)) = match (result.to_value(), state_and_views(&engine)) {
                     (Ok(result), Ok(after)) => (result, after),
                     (Err(error), _) => return failed(&error),
                     (_, Err(error)) => return failed(&error),
@@ -243,7 +244,7 @@ pub fn diff(old: &Value, new: &Value) -> Option<Value> {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct DecisionRequest {
     /// A fresh state of this match's factions: match setup stays in TypeScript.
-    baseline: MatchState,
+    baseline: Box<RawValue>,
     max_steps: f64,
     deadline_ms: f64,
     #[serde(default)]
@@ -255,6 +256,10 @@ struct DecisionRequest {
 pub fn decide(handle: u32, seat: &str, request: &str) -> Value {
     let request: DecisionRequest = match serde_json::from_str(request) {
         Ok(request) => request,
+        Err(error) => return failed(&error),
+    };
+    let baseline = match MatchState::from_json(request.baseline.get()) {
+        Ok(baseline) => baseline,
         Err(error) => return failed(&error),
     };
     let entry = match find(handle) {
@@ -293,7 +298,7 @@ pub fn decide(handle: u32, seat: &str, request: &str) -> Value {
         let decided = agent.decide(&PlanRequest {
             input: &input,
             packet: Some(&packet),
-            baseline: Some(&request.baseline),
+            baseline: Some(&baseline),
             max_steps: request.max_steps,
             deadline_ms: request.deadline_ms,
             untimed: request.untimed,

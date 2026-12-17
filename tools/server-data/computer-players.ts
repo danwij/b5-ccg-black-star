@@ -1,4 +1,4 @@
-// The computer players the server offers. The player itself is `crates/b5-kernel/src/agent`.
+// The computer players the server offers. The player itself is `crates/b5-player/src/agent`.
 export const DEFAULT_PLAYER_ID = "turn-planning-0.69.1";
 /** Removed 2026-12-12 (owner: "Delete the older versions"). A saved seat or installed artifact that
  * names one of these plays as the current player. */

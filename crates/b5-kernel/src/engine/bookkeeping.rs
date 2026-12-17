@@ -53,7 +53,7 @@ impl Engine {
     }
 
     // ts: Engine.prompt
-    pub(crate) fn prompt(&mut self, choice: PendingChoice) {
+    pub fn prompt(&mut self, choice: PendingChoice) {
         self.state.active_seat = Some(choice.chooser_seat.clone());
         self.state.pending = Some(choice);
     }
@@ -103,7 +103,7 @@ impl Engine {
     /// `resume` keeps its key order; the spread `{...resume, questionSourceId,
     /// questionSourceIdentity}` replaces existing keys in place and appends new ones, which is
     /// what an order-preserving map insert does.
-    pub(crate) fn choice(
+    pub fn choice(
         &mut self,
         partial: Value,
         mut resume: serde_json::Map<String, Value>,

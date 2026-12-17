@@ -1,14 +1,11 @@
-//! The Babylon 5 CCG rules engine. `engine-service` (src/bin) runs it as the server's child process.
+//! The Babylon 5 CCG rules engine. The computer players are in `b5-player`.
 
 #![forbid(unsafe_code)]
 
-pub mod agent;
 pub mod card_rules;
 pub mod engine;
 pub mod influence_payment;
-pub mod match_host;
 pub mod model;
-pub mod service;
 
 use serde_json::Value;
 

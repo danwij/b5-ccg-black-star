@@ -1,6 +1,6 @@
 # Heuristic player diagnosis — 31 October 2026
 
-> **Measuring today's player:** the `smoke:computer`, `diagnose:computer`, `profile:computer` and `benchmark:computer` commands below run the frozen TypeScript player, so they cannot show a change to the Rust player. Use `crates/b5-kernel/src/bin/selfplay.rs` to play games and `tools/measure/player-match.mjs` to play two versions against each other.
+> **Measuring today's player:** the `smoke:computer`, `diagnose:computer`, `profile:computer` and `benchmark:computer` commands below run the frozen TypeScript player, so they cannot show a change to the Rust player. Use `crates/b5-player/src/bin/selfplay.rs` to play games and `tools/measure/player-match.mjs` to play two versions against each other.
 
 Scope: instrumentation and diagnosis only. HeuristicAgent 0.1.0 and gameplay rules are unchanged. Both runs use the existing Human diplomacy deck against the passive synthetic Phase-2 Narn opponent. This is not a competitive benchmark.
 

@@ -857,7 +857,7 @@ impl Engine {
     }
 
     // ts: Engine.turnOrder
-    pub(crate) fn turn_order(&self) -> Vec<String> {
+    pub fn turn_order(&self) -> Vec<String> {
         let base: Vec<&String> = if self.state.initiative.is_empty() {
             self.state
                 .factions

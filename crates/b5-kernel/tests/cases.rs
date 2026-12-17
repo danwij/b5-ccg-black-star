@@ -15,11 +15,12 @@
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent, heuristic::HeuristicAgent, settings::PlayerSettings};
 use b5_kernel::engine::content::Content;
 use b5_kernel::engine::error::EngineError;
-use b5_kernel::engine::{Engine, NativeOffers, planner, planner_agent::TurnPlanningAgent, probe};
+use b5_kernel::engine::{Engine, NativeOffers, probe};
 use b5_kernel::model::{FactionState, MatchCommand, MatchState, ZoneName};
+use b5_player::agent::{self, AgentError, AgentInput, DecisionAgent, heuristic::HeuristicAgent, settings::PlayerSettings};
+use b5_player::{planner, planner_agent::TurnPlanningAgent};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::error::Error;

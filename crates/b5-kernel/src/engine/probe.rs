@@ -455,7 +455,6 @@ pub const METHODS: &[&str] = &[
     "hasMarkedFleetDuty",
     "hasTensionOppositionDuty",
     "healAnswer",
-    "heuristicRank",
     "hiddenAgentSources",
     "hiddenPressureOptions",
     "highestParticipationPreviews",
@@ -4614,16 +4613,6 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "ongoingKind" => json(engine.ongoing_kind(arguments.card(0)?)?),
         "effectiveBabylonInfluence" => json(engine.effective_babylon_influence()?),
         "project" => Ok(ProbeValue::Plain(engine.project(arguments.text(0)?)?)),
-        // The heuristic computer player's ranking for the seat that must answer.
-        "heuristicRank" => {
-            let input = crate::agent::AgentInput::new(engine.project(arguments.text(0)?)?);
-            let agent = crate::agent::heuristic::HeuristicAgent::new(engine.content.clone());
-            match agent.rank(&input) {
-                Ok(ranked) => Ok(ProbeValue::Plain(Value::Array(ranked.iter().map(|option| option.to_json()).collect()))),
-                Err(crate::agent::AgentError::Engine(error)) => Err(error.into()),
-                Err(crate::agent::AgentError::Rejected(message)) => Err(EngineError::Rejected(message).into()),
-            }
-        }
         "projectEvents" => {
             let recipient: Option<String> = arguments.parsed(0)?;
             Ok(ProbeValue::Plain(engine.project_events(recipient.as_deref())?))

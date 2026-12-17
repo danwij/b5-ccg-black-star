@@ -18,12 +18,13 @@
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-use b5_kernel::agent::{AgentInput, DecisionAgent, heuristic::HeuristicAgent, settings::PlayerSettings};
-use b5_kernel::engine::{
-    Engine, content::Content, error::EngineError, planner::PlanRequest, planner_agent::TurnPlanningAgent,
+use b5_kernel::engine::{Engine, content::Content, error::EngineError};
+use b5_player::{
+    agent::{AgentInput, DecisionAgent, heuristic::HeuristicAgent, settings::PlayerSettings},
+    planner::PlanRequest,
+    planner_agent::TurnPlanningAgent,
 };
-use b5_kernel::model::{CardDefinition, MatchCommand, MatchState};
-use indexmap::IndexMap;
+use b5_kernel::model::{MatchCommand, MatchState};
 use serde_json::{Map, Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
@@ -104,8 +105,8 @@ fn note(played: &mut Played, guard: &str, kind: &'static str, turn: Value, hits:
 }
 
 fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Played, Box<dyn Error>> {
-    let state: MatchState = serde_json::from_value(setup.get("state").cloned().unwrap_or(Value::Null))?;
-    let baseline: MatchState = serde_json::from_value(setup.get("baseline").cloned().unwrap_or(Value::Null))?;
+    let state = MatchState::from_value(setup.get("state").cloned().unwrap_or(Value::Null))?;
+    let baseline = MatchState::from_value(setup.get("baseline").cloned().unwrap_or(Value::Null))?;
     let mut engine = Engine::new(state, content.clone());
     let mut planners: HashMap<String, TurnPlanningAgent> = HashMap::new();
     let mut played = Played {
@@ -193,8 +194,8 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                     untimed: !options.timed,
                 })
                 .map_err(|error| match error {
-                    b5_kernel::agent::AgentError::Engine(error) => error,
-                    b5_kernel::agent::AgentError::Rejected(message) => EngineError::Rejected(message),
+                    b5_player::agent::AgentError::Engine(error) => error,
+                    b5_player::agent::AgentError::Rejected(message) => EngineError::Rejected(message),
                 })?;
             let mut decided = decided;
             // A plan that still names an option found untranslated: the heuristic picks among the rest.
@@ -205,8 +206,8 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                 decided.command = HeuristicAgent::with_settings(content.clone(), options.settings.clone())
                     .decide(&input)
                     .map_err(|error| match error {
-                        b5_kernel::agent::AgentError::Engine(error) => error,
-                        b5_kernel::agent::AgentError::Rejected(message) => EngineError::Rejected(message),
+                        b5_player::agent::AgentError::Engine(error) => error,
+                        b5_player::agent::AgentError::Rejected(message) => EngineError::Rejected(message),
                     })?;
             }
             // `B5_SELFPLAY_PLAN_OUT=file` with `B5_SELFPLAY_PLAN_FROM=n` appends the planner's state after
@@ -293,7 +294,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
             played.first.push(json!({"seat": seat, "kind": field(&command, "kind"), "args": field(&command, "args"), "pruned": pruned, "path": path}));
         }
         let shown = command.to_string();
-        let command: MatchCommand = serde_json::from_value(command)?;
+        let command = MatchCommand::from_value(command)?;
         let snapshot = options.discover.then(|| engine.clone());
         engine.discovery_reset();
         let events_before = engine.state.events.len();
@@ -375,7 +376,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
             ended(&mut played, "unsupported", "search guard (--strict)".to_owned());
         }
     }
-    played.winners = serde_json::to_value(&engine.state)?.get("winners").cloned().unwrap_or(Value::Null);
+    played.winners = engine.state.to_value()?.get("winners").cloned().unwrap_or(Value::Null);
     Ok(played)
 }
 
@@ -402,11 +403,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             other => return Err(format!("unknown flag {other}").into()),
         }
     }
-    // Typed straight from the file: a JSON tree of the catalog is about 30 MB at start-up.
-    let catalog: IndexMap<String, CardDefinition> = serde_json::from_slice(&fs::read(Path::new(dir).join("catalog.json"))?)?;
-    // A streamed parse leaves growth slack in its Vecs and Strings (about 4 MB, held all run); clones are sized exactly.
-    let catalog: IndexMap<String, CardDefinition> = catalog.into_iter().map(|(id, definition)| (id, definition.clone())).collect();
-    let mut content = Content::from_typed_catalog(catalog)?;
+    let mut content = Content::from_catalog_json(&fs::read(Path::new(dir).join("catalog.json"))?)?;
     content.without_previews = !options.previews;
     let content = Arc::new(content);
     let mut files: Vec<_> = fs::read_dir(Path::new(dir).join("setups"))?.collect::<Result<_, _>>()?;
@@ -426,7 +423,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             let state = field(&setup, "state");
             let seats: Vec<Value> = field(state, "factions").as_array().into_iter().flatten().cloned().collect();
             let fresh = Engine::fresh_match_state(field(state, "matchId").as_str().unwrap_or_default(), field(state, "manifest"), &seats, 1.0)?;
-            let made = serde_json::to_value(&fresh)?;
+            let made = fresh.to_value()?;
             let expected = field(&setup, "baseline");
             let keys: BTreeSet<&String> = made.as_object().into_iter().flatten().chain(expected.as_object().into_iter().flatten()).map(|(k, _)| k).collect();
             let differing: Vec<&&String> = keys.iter().filter(|k| made.get(k.as_str()) != expected.get(k.as_str())).collect();

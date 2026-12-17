@@ -132,12 +132,18 @@ pub(crate) struct BallotFact {
 /// `MonitoredFacts`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Facts {
+pub struct Facts {
     pub(crate) clock: MonitoredClock,
     pub(crate) active_seats: Vec<String>,
     pub(crate) entries: Vec<EntryFact>,
     pub(crate) conflicts: Vec<ConflictFact>,
     pub(crate) ballots: Vec<BallotFact>,
+}
+
+impl Facts {
+    pub fn from_value(value: Value) -> Result<Self, serde_json::Error> {
+        serde_json::from_value(value)
+    }
 }
 
 impl Facts {
@@ -1673,7 +1679,7 @@ fn vote_interval(clause: &ClauseParts<'_>, turn: i64) -> (f64, f64) {
 }
 
 // ts: validateMonitoredTerms
-pub(crate) fn validate_terms(
+pub fn validate_terms(
     terms: Option<&Value>,
     facts: &Facts,
     state: &MonitoredDealState,

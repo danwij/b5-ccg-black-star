@@ -9,7 +9,7 @@ use serde_json::{Map, Value, json, to_value};
 
 impl Engine {
     // ts: Engine.publicConflictStrength
-    pub(crate) fn public_conflict_strength(
+    pub fn public_conflict_strength(
         &self,
         conflict: &ConflictState,
     ) -> EngineResult<Option<Value>> {

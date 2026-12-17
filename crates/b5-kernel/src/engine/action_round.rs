@@ -434,7 +434,7 @@ impl Engine {
     }
 
     // ts: Engine.promptAction
-    pub(crate) fn prompt_action(&mut self, mercenary: bool) -> EngineResult<()> {
+    pub fn prompt_action(&mut self, mercenary: bool) -> EngineResult<()> {
         self.reconcile_defense_treaties()?;
         self.bind_favor_obligations()?;
         self.state.ongoing_consents = None;

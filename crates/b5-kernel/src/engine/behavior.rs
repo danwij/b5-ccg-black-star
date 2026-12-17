@@ -161,7 +161,7 @@ impl Engine {
     // ts: Engine.behavior
     /// The card's behavior. TypeScript also takes `undefined` (giving `undefined`); callers with an
     /// optional card map over it. The read-scope cache (`scopedCardBehavior`) is not translated.
-    pub(crate) fn behavior<'a>(
+    pub fn behavior<'a>(
         &'a self,
         card: &'a CardInstance,
     ) -> EngineResult<Option<BehaviorCow>> {

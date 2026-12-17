@@ -2,7 +2,7 @@
 
 Dated findings from developing the computer player, with where the evidence is. Read the source document before relying on a number. Add an entry when a result would change what the next person tries; keep negative results.
 
-Versions up to 0.69.x were TypeScript policies. The Rust player in `crates/b5-kernel/src/agent/heuristic/` and `crates/b5-kernel/src/engine/planner.rs` is their port and the only one developed now.
+Versions up to 0.69.x were TypeScript policies. The Rust player in `crates/b5-player/src/agent/heuristic/` and `crates/b5-player/src/planner.rs` is their port and the only one developed now.
 
 ## Contents
 
@@ -38,7 +38,7 @@ Versions up to 0.69.x were TypeScript policies. The Rust player in `crates/b5-ke
 
 **Temporary Power is saved for a finish.** From 0.1.0 the player holds temporary Power for a visible Standard or margin-based Major finish, and accounts for the Shadow War and agenda blocks on Standard Victory.
 
-**A losing conflict scores like a won one (open, found 2026-12-16).** For an ordinary conflict the declaration score compares the seat's own ready strength with the printed opposition only. The strongest rival's visible strength is added up in the same function and used for one income bonus, never to lower the score. The turn search does not correct it, because rivals pass there. `crates/b5-kernel/src/agent/heuristic/opt_9.rs`.
+**A losing conflict scores like a won one (open, found 2026-12-16).** For an ordinary conflict the declaration score compares the seat's own ready strength with the printed opposition only. The strongest rival's visible strength is added up in the same function and used for one income bonus, never to lower the score. The turn search does not correct it, because rivals pass there. `crates/b5-player/src/agent/heuristic/opt_9.rs`.
 
 ## Planning and search
 

@@ -1143,7 +1143,7 @@ impl Engine {
         }))
     }
 
-    pub(crate) fn score_conflict(&mut self, id: &str) -> EngineResult<()> {
+    pub fn score_conflict(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let has_extreme_rewards = conflict.multi_side
             && !truthy(conflict.declaration_blanked_at_reveal)

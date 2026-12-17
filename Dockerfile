@@ -25,6 +25,7 @@ RUN npx tsx tools/server-data/export.ts dist/server-data
 FROM rust:1.97-slim-bookworm AS rust-server
 WORKDIR /app
 COPY crates/b5-kernel ./crates/b5-kernel
+COPY crates/b5-player ./crates/b5-player
 COPY crates/b5-server ./crates/b5-server
 COPY packages ./packages
 RUN cargo build --locked --release --manifest-path crates/b5-server/Cargo.toml --bin b5-server

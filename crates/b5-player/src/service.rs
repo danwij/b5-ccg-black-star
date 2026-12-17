@@ -1,5 +1,5 @@
 //! The match engine as a service process for the Node server: resident matches over one shared
-//! catalog (`b5_kernel::match_host`, the same code as the Node add-on).
+//! catalog (`b5_player::match_host`, the same code as the Node add-on).
 //!
 //! Framing: each message is a 4-byte big-endian length, then that many bytes of UTF-8 JSON, on
 //! stdin (requests) and stdout (responses). Messages do not depend on the pipe, so a socket can

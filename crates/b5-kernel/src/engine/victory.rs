@@ -1130,7 +1130,7 @@ impl<'a> Reader<'a> {
 }
 
 impl Engine {
-    pub(crate) fn power_of(&self, seat: &FactionState) -> EngineResult<f64> {
+    pub fn power_of(&self, seat: &FactionState) -> EngineResult<f64> {
         super::repeat_probe::probed!("power_of", self.probe_point(), (&seat.seat_id, super::repeat_probe::address(seat)), super::repeat_probe::out_debug, {
         self.reader().power_of(seat, false)
         })
@@ -1330,7 +1330,7 @@ impl Engine {
     }
 
     // ts: Engine.currentVictoryCandidates
-    pub(crate) fn current_victory_candidates(&self) -> EngineResult<Vec<OngoingVictoryCheckpoint>> {
+    pub fn current_victory_candidates(&self) -> EngineResult<Vec<OngoingVictoryCheckpoint>> {
         let _reads = self.share_reads();
         if !self.context.continuity_victory
             && self

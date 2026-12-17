@@ -1,9 +1,9 @@
 # Rust kernel migration
 
-This crate is the Rust rules engine. The server (`crates/b5-server`) links it as a library. The `engine-service` binary (`src/bin/engine-service.rs`) runs it as a separate process that exchanges size-prefixed JSON (`tools/kernel-parity/rust-process-authority.ts`); the parity tests drive it to compare games with the TypeScript engine. `match_host.rs` holds its open matches and the registered catalogs.
+This crate is the Rust rules engine. The server (`crates/b5-server`) links it as a library. Computer players are in their own crate, `crates/b5-player`, which depends on this one; only this crate's tests use it. `src/engine/planning.rs` is what the engine offers a planner. The player's `engine-service` binary (`crates/b5-player/src/bin/engine-service.rs`) runs the engine as a separate process that exchanges size-prefixed JSON (`tools/kernel-parity/rust-process-authority.ts`); the parity tests drive it to compare games with the TypeScript engine. `match_host.rs` there holds its open matches and the registered catalogs.
 
 The crate forbids unsafe Rust.
-Run `npm run lint:kernel:rust` to check the kernel, its binaries and Rust tests; it fails on any warning (`-D warnings`). `npm run build:kernel:rust` runs this check before building `engine-service`. The lint policy is in `Cargo.toml`:
+Run `npm run lint:kernel:rust` to check the kernel, the player, their binaries and Rust tests; it fails on any warning (`-D warnings`). `npm run build:kernel:rust` runs this check before building `engine-service`. The lint policy is in `Cargo.toml`:
 - **Forbidden:** `unsafe` and `.unwrap()`, everywhere, tests included.
 - **Denied:**
   - panicking paths: `expect`, `panic!`, `todo!`, `unimplemented!`, `unreachable!`, indexing and slicing, and string slicing;
@@ -75,13 +75,13 @@ The reference source is read, never changed. Packets name the `engine.ts` SHA-25
 - **Module context.** TypeScript helpers that read context kept per state in module-level maps (the effect recipient of `withEffectRecipient`, the recursion guards `resolvingCopies` and `virtualHostReads`) are methods of `engine::blanking::Reader`, which carries that context explicitly: the recipient by value, the guards shared by every reader of one query. Object identity (`effectRecipient(state) !== card`) is pointer equality on references into the state. Strict `null`/`undefined` distinctions are spelled out (for example `HostKey` for `attachedTo === hostId`).
 - **Read-scope caches.** `withProjectionStatCache`, `scopedCardBehavior` and the other TypeScript read-scope caches only memoize within one read, so translations compute directly; caching returns only if measurement asks for it.
 - **Planning deadlines.** `checkPlanningDeadline()` bounds agent planning time in TypeScript sandboxes and is not part of authoritative rules, so translations omit it.
-- **Seat projection and computer seats.** `Engine::project(seat)` (`engine/projection.rs`, helpers in `engine/proj_*.rs`) is TypeScript's `project`: the seat observation as JSON, with untranslated option previews guarded. `src/agent.rs` holds the controllers that read only that observation (`LegalPassAgent`, `LegalRandomAgent`, `ScriptedController`, the monitored-deal replies) and `run_seat_agents`, the trusted scheduler. Both are probed (`project`, `projectEvents`) and run by the case harness (`view.<seat>`, the `agent` op). Shadow-run them with `--config tools/cases/vitest.config.ts` so the TypeScript reference is this checkout's own sources, not the main checkout behind `node_modules`.
+- **Seat projection and computer seats.** `Engine::project(seat)` (`engine/projection.rs`, helpers in `engine/proj_*.rs`) is TypeScript's `project`: the seat observation as JSON, with untranslated option previews guarded. `crates/b5-player/src/agent` holds the controllers that read only that observation (`LegalPassAgent`, `LegalRandomAgent`, `ScriptedController`, the monitored-deal replies) and `run_seat_agents`, the trusted scheduler. Both are probed (`project`, `projectEvents`) and run by the case harness (`view.<seat>`, the `agent` op). Shadow-run them with `--config tools/cases/vitest.config.ts` so the TypeScript reference is this checkout's own sources, not the main checkout behind `node_modules`.
 - **Verification.** Commands, seat views and computer-seat agents are verified by the engine case harness (`tests/cases.rs`, the case files in `packages/rules-fixtures/cases`) and, end to end, by `tools/kernel-parity/rust-process-parity.test.ts` against the TypeScript engine. The command-by-command shadow harness ran through the Node add-on, which was removed with it; `engine/probe.rs` and `tools/kernel-parity/shadow-probes.ts` remain for the case harness and `shadow.test.ts`. Release builds are the reference for timing.
 
 ## Parity check
 
 ```powershell
 npm run build:kernel:rust
-$env:B5_RUST_ENGINE_SERVICE = (Resolve-Path 'crates/b5-kernel/target/release/engine-service.exe').Path
+$env:B5_RUST_ENGINE_SERVICE = (Resolve-Path 'crates/b5-player/target/release/engine-service.exe').Path
 npx vitest run tools/kernel-parity/rust-process-parity.test.ts
 ```

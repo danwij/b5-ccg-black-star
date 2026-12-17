@@ -1,0 +1,62 @@
+[package]
+name = "b5-player"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["rlib"]
+
+[features]
+# Counts repeated reads and their cost (`engine/repeat_probe.rs`); off in every normal build.
+repeat-probe = ["b5-kernel/repeat-probe"]
+
+# Lint policy (2026-11-25). `npm run lint:kernel:rust` also denies every remaining warning.
+# `forbid` cannot be lifted; a `deny` can be lifted at one site with
+# `#[expect(lint, reason = "...")]`, never `#[allow]`.
+[lints.rust]
+unsafe_code = "forbid"
+rust_2018_idioms = { level = "deny", priority = -1 }
+unused_qualifications = "deny"
+
+[lints.clippy]
+unwrap_used = "forbid"
+# No panics: errors propagate with `?`, an untranslated path is `EngineError::Unsupported`.
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+# A faithful translation lists every enum case; JavaScript `/` is never integer division.
+wildcard_enum_match_arm = "deny"
+integer_division = "deny"
+# Casts that can silently change a value; use `try_from` with `?`.
+cast_possible_truncation = "deny"
+cast_sign_loss = "deny"
+cast_possible_wrap = "deny"
+# Exceptions say why, and `expect` reports itself once it is no longer needed.
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+# No debugging leftovers (the `src/bin` tools expect the print lints).
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+# Not denied on purpose: `float_cmp` (the port keeps JavaScript's exact `f64` equality) and
+# `cast_precision_loss` (`i64` to `f64` mirrors JavaScript numbers; safe integers are exact).
+
+[dependencies]
+b5-kernel = { path = "../b5-kernel" }
+# Owner-approved allocator trial (2026-12-09): set only in the programs in `src/bin`.
+mimalloc = { version = "=0.1.52", default-features = false }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.151", features = ["float_roundtrip", "preserve_order", "raw_value"] }
+sha2 = "=0.10.9"
+
+# Correctness runs (case harness, clippy): quick incremental rebuilds.
+# Timing comparisons and gates use the release profile.
+[profile.probe]
+inherits = "release"
+opt-level = 1
+incremental = true
+codegen-units = 256

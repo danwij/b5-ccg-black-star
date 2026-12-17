@@ -7,12 +7,12 @@
 pub mod heuristic;
 pub mod settings;
 
-use crate::engine::{
+use b5_kernel::engine::{
     Engine,
     error::EngineError,
     monitored_contracts::{Facts, validate_terms},
 };
-use crate::model::{JsNumber, MatchCommand, MonitoredDealState};
+use b5_kernel::model::{JsNumber, MatchCommand, MonitoredDealState};
 use serde_json::{Map, Value, json};
 use std::{fmt, time::Instant};
 
@@ -202,11 +202,10 @@ pub fn monitored_negotiation_reply(view: &Value) -> Result<Option<Value>, AgentE
         let authoring = projection.get("authoring").filter(|authoring| authoring.is_object());
         let valid = match authoring {
             Some(authoring) if context.get("expiresTurn") == authoring.pointer("/clock/turn") => {
-                let facts: Facts = serde_json::from_value(authoring.clone())
+                let facts = Facts::from_value(authoring.clone())
                     .map_err(|error| AgentError::Rejected(format!("Unreadable monitored facts: {error}")))?;
-                let contracts = serde_json::from_value(projection.get("contracts").cloned().unwrap_or_else(|| json!([])))
+                let state = MonitoredDealState::from_contracts(projection.get("contracts").cloned().unwrap_or_else(|| json!([])))
                     .map_err(|error| AgentError::Rejected(format!("Unreadable monitored contracts: {error}")))?;
-                let state = MonitoredDealState { contexts: Vec::new(), drafts: Vec::new(), contracts, processed_event_ids: Vec::new() };
                 validate_terms(draft.get("terms"), &facts, &state)?.is_empty()
             }
             _ => false,
@@ -373,7 +372,7 @@ impl AgentRunReport {
 }
 
 fn apply(engine: &mut Engine, seat: &str, command: Value) -> Result<(bool, String), AgentError> {
-    let command: MatchCommand = serde_json::from_value(command)
+    let command = MatchCommand::from_value(command)
         .map_err(|error| AgentError::Rejected(format!("Controller returned an unreadable command: {error}")))?;
     let result = engine.apply(seat, &command)?;
     let message = result.error.as_ref().map(|error| error.message.clone()).unwrap_or_default();

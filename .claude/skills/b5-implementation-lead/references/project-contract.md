@@ -15,7 +15,7 @@ Read only the repository specification sections needed for the task. Prefer the 
 ## Locate the current project
 
 - Specification: `Babylon5_CCG_Canvas_Rules_Implementation_Spec.md` at the repository root. The bundled `b5-implementation-lead/references/specification-baseline.md` is an older snapshot; use it only if the root file is missing.
-- Layout: an npm-workspaces monorepo (`apps/*`, `packages/*`, `tools/*`) plus the Rust kernel port in `crates/b5-kernel`. Read `package.json` scripts, `AGENTS.md`, `.claude/rules/` and the topic's `docs/*.md` before inventing a command.
+- Layout: an npm-workspaces monorepo (`apps/*`, `packages/*`, `tools/*`) plus Rust crates: the rules engine `crates/b5-kernel`, the computer player `crates/b5-player` and the server `crates/b5-server`. Read `package.json` scripts, `AGENTS.md`, `.claude/rules/` and the topic's `docs/*.md` before inventing a command.
 - Rust port status and verification: `RUST_PORT_COMPLETION_PLAN.md`, `docs/rust-kernel-migration-plan.md`, `docs/kernel-shadow-harness.md`.
 
 Useful specification sections: 2 sources/authority; 4-10 rules; 11 modularity; 12 engine; 13 canvas; 14 multiplayer; 15 card coverage; 16 clarifications; 17 tests; 18 guided interaction/bots; 19 milestones. Search headings rather than loading the whole file.

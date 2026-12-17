@@ -179,7 +179,7 @@ impl Engine {
 
     // ts: Engine.participationOptions, with labels
     /// The participation offers of one initiated conflict, each with its performing card.
-    pub(crate) fn participation_options(
+    pub fn participation_options(
         &self,
         actor: &str,
         conflict: &ConflictState,

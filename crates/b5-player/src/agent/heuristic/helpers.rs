@@ -245,8 +245,8 @@ pub(crate) fn plan_ability_payment(
             let cost = entry.readiness + readiness_cost(card_ref);
             let key = format!(
                 "{}:{}",
-                crate::model::js::number_to_string(strength),
-                crate::model::js::number_to_string(price)
+                b5_kernel::model::js::number_to_string(strength),
+                b5_kernel::model::js::number_to_string(price)
             );
             let slot = index_of.get(&key).copied();
             let improves = match slot {

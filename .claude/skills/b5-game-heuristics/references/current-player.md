@@ -5,7 +5,7 @@ Read on 2026-12-17 from the Rust source. Constants move: confirm one in the sour
 ## One decision
 
 1. `AgentInput` carries the seat's authorized view and the legal options.
-2. The turn search (`engine/planner.rs`, through `engine/planner_agent.rs`) plays out the seat's own ideas on a board rebuilt from what the seat may know. Hidden cards are left out of that board.
+2. The turn search (`crates/b5-player/src/planner.rs`, through `crates/b5-player/src/planner_agent.rs`) plays out the seat's own ideas on a board rebuilt from what the seat may know. Hidden cards are left out of that board.
 3. The heuristic ranking (`agent/heuristic/`, option families in `opt_1.rs` to `opt_9.rs`, shared valuations in `pre_*.rs`) scores every option. It is both the fallback and the guide the search follows.
 
 ## What the search can and cannot see
@@ -18,9 +18,9 @@ Read on 2026-12-17 from the Rust source. Constants move: confirm one in the sour
 
 ## The weights in use
 
-The main ones are settings: `crates/b5-kernel/player-settings.json` lists them, and `selfplay --settings <file>` or `player-match.mjs --new-settings <file>` tries other values without a rebuild. Change the defaults in `agent/settings.rs` only after a match shows the gain.
+The main ones are settings: `crates/b5-player/player-settings.json` lists them, and `selfplay --settings <file>` or `player-match.mjs --new-settings <file>` tries other values without a rebuild. Change the defaults in `crates/b5-player/src/agent/settings.rs` only after a match shows the gain.
 
-A finished line is scored in `engine/planner.rs` (`score`, `reward_value`, `assets`), as change since the start of the search:
+A finished line is scored in `crates/b5-player/src/planner.rs` (`score`, `reward_value`, `assets`), as change since the start of the search:
 
 | Item | Value |
 |---|---|

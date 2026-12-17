@@ -9,7 +9,7 @@
 //! JavaScript gives 0 for `null + 1`. The heuristic guards its optional numbers with `??`
 //! (`.or(d)`); upgrade if a probe finds a field read as a bare `null` number.
 
-use crate::model::js;
+use b5_kernel::model::js;
 use serde_json::{Map, Value};
 use std::cmp::Ordering;
 
@@ -93,7 +93,7 @@ impl Js for Value {
 /// A JavaScript number as JSON (integral values as integers, NaN and infinities as null, as
 /// `JSON.stringify` writes them).
 pub(crate) fn n(value: f64) -> Value {
-    crate::engine::num(value)
+    b5_kernel::engine::num(value)
 }
 
 /// A comparator's number as an ordering (`sort((a, b) => x)`); NaN compares equal.

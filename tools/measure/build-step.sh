@@ -26,17 +26,17 @@ sampler=$!
     echo "$(date +%s%N) $tot$line" >> "/report/rustc-$bin.log"; sleep 0.2; done ) &
 rustc_sampler=$!
 start=$(date +%s%N)
-cargo build --locked --offline --release --manifest-path crates/b5-kernel/Cargo.toml --bin "$bin"
+cargo build --locked --offline --release --manifest-path crates/b5-player/Cargo.toml --bin "$bin"
 end=$(date +%s%N)
 kill $sampler $rustc_sampler
-cp "crates/b5-kernel/target/release/$bin" /report/bin/
+cp "crates/b5-player/target/release/$bin" /report/bin/
 {
   echo "bin $bin"
   echo "codegen_units ${CODEGEN_UNITS:-default} strip ${STRIP:-default} opt_level ${OPT_LEVEL:-default} jobs ${JOBS:-default}"
   echo "wall_ms $(( (end - start) / 1000000 ))"
   echo "cgroup_memory_peak_bytes $(cat $cg/memory.peak 2>/dev/null || echo unavailable)"
   echo "sampled_memory_current_max_bytes $(cat /tmp/sampled-max 2>/dev/null || echo 0)"
-  echo "binary_bytes $(stat -c %s "crates/b5-kernel/target/release/$bin")"
+  echo "binary_bytes $(stat -c %s "crates/b5-player/target/release/$bin")"
   echo "cpus $(nproc)"
   # Highest summed rustc memory with the processes running then, and the highest single rustc.
   awk '$2>m{m=$2; at=$0} {for(i=3;i<=NF;i++){split($i,f,":"); if(f[2]>s){s=f[2]; sc=$i}}} END{sub(/^[0-9]+ /,"",at); print "rustc_total_peak_kb_and_processes " at; print "rustc_single_peak crate:kB:threads " sc}' "/report/rustc-$bin.log"
