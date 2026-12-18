@@ -33,7 +33,7 @@ pub(super) fn shapes() -> EngineResult<&'static Value> {
 /// The `MatchState` keys `Redactor::record` drops without reading: fields with no public shape
 /// that the shapes omit or classify as boundary. The packet never reads them, so the world is
 /// serialized without them (cards, receipts, events and the like are most of the state).
-fn unread_world_keys() -> EngineResult<&'static HashSet<String>> {
+pub(super) fn unread_world_keys() -> EngineResult<&'static HashSet<String>> {
     static KEYS: OnceLock<Option<HashSet<String>>> = OnceLock::new();
     KEYS.get_or_init(|| {
         let schema = shapes().ok()?;
@@ -706,36 +706,27 @@ impl Engine {
     pub fn public_rules(&self, recipient: &str, unread: &[&str]) -> EngineResult<Value> {
         self.read_cache.enter(|| {
             let visible = self.visible_cards(recipient)?;
-            let secrets = Secrets::of(&self.state, &visible);
-            let mut redact = Redactor { secrets: Some(&secrets), visible: Some(&visible), unknown: false };
             let mut left_out = unread_world_keys()?.clone();
             left_out.extend(unread.iter().map(|key| (*key).to_owned()));
-            let world = self.public_match_fields(&mut redact, &self.shown_definitions(&visible), &left_out)?;
-            Ok(json!({"world": world, "factions": self.public_factions(&mut redact)?}))
+            Ok(self.public_rules_of(&visible, &left_out)?.0)
         })
+    }
+
+    /// [`Self::public_rules`] of the cards in `visible`, and whether a redaction met an unknown reference.
+    pub(super) fn public_rules_of(&self, visible: &HashSet<&str>, unread: &HashSet<String>) -> EngineResult<(Value, bool)> {
+        let secrets = Secrets::of(&self.state, visible);
+        let mut redact = Redactor { secrets: Some(&secrets), visible: Some(visible), unknown: false };
+        let world = self.public_match_fields(&mut redact, &self.shown_definitions(visible), unread)?;
+        let factions = self.public_factions(&mut redact)?;
+        Ok((json!({"world": world, "factions": factions}), redact.unknown))
     }
 
     fn scoped_capture(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
         super::repeat_probe::probed!("capture_public_state", self.probe_point(), (recipient, view.to_string()), super::repeat_probe::out_debug, {
         let state = &self.state;
-        if view.get("recipient").and_then(Value::as_str) != Some(recipient)
-            || view.get("version").and_then(Value::as_i64) != Some(state.version)
-            || view.pointer("/manifest/manifestHash").and_then(Value::as_str) != Some(state.manifest.manifest_hash.as_str())
-            || view.pointer("/pending/decisionId").and_then(Value::as_str)
-                != state.pending.as_ref().map(|pending| pending.decision_id.as_str())
-        {
-            return reject("Stale or incompatible native reconstruction view.");
-        }
-        if !state.factions.iter().any(|seat| seat.seat_id == recipient) {
-            return reject("Unknown reconstruction recipient.");
-        }
+        check_view(state, recipient, view)?;
         let hidden = |card: &Value| card.get("hidden") == Some(&Value::Bool(true));
-        let visible: HashSet<&str> = items(view, "/cards")
-            .iter()
-            .chain(items(view, "/hand"))
-            .filter(|card| !hidden(card) && !text(card, "definitionId").is_empty())
-            .map(|card| text(card, "viewRef"))
-            .collect();
+        let visible = view_cards(view);
         let secrets = Secrets::of(state, &visible);
         let mut redact = Redactor { secrets: Some(&secrets), visible: Some(&visible), unknown: false };
         let mut cards = Vec::new();
@@ -895,24 +886,8 @@ impl Engine {
         self.prime_monitored_public_state_with(&sequences)?;
         self.state.next_serial = self.next_public_serial();
         self.state.pending = None;
-        if text(packet, "continuation") == "ordinary-action"
-            && let Some(decision) = packet.pointer("/decision/decision")
-            && text(decision, "chooserSeat") == recipient
-        {
-            let pick = |key: &str| decision.get(key).cloned().unwrap_or(Value::Null);
-            let options: Vec<Value> = items(decision, "/options")
-                .iter()
-                .map(|option| json!({"id": option.get("id"), "label": option.get("label")}))
-                .collect();
-            let pending = json!({
-                "decisionId": pick("decisionId"), "chooserSeat": recipient, "kind": pick("kind"),
-                "optional": pick("optional"), "visibility": "public", "prompt": pick("prompt"),
-                "publicPrompt": pick("prompt"), "options": options, "min": pick("min"), "max": pick("max"),
-                "resume": {"flow": "action"},
-            });
-            self.state.pending = Some(
-                serde_json::from_value(pending).map_err(|error| EngineError::InvalidContent(error.to_string()))?,
-            );
+        if text(packet, "continuation") == "ordinary-action" {
+            self.state.pending = action_choice(&recipient, packet.pointer("/decision/decision"))?;
         }
         Ok(*self.state)
     }
@@ -967,6 +942,59 @@ impl Engine {
         }
         Ok(())
     }
+}
+
+/// A view `capture_public_state_from` accepts: of `recipient`, at this state's version, manifest and decision.
+pub(super) fn check_view(state: &MatchState, recipient: &str, view: &Value) -> EngineResult<()> {
+    if view.get("recipient").and_then(Value::as_str) != Some(recipient)
+        || view.get("version").and_then(Value::as_i64) != Some(state.version)
+        || view.pointer("/manifest/manifestHash").and_then(Value::as_str) != Some(state.manifest.manifest_hash.as_str())
+        || view.pointer("/pending/decisionId").and_then(Value::as_str)
+            != state.pending.as_ref().map(|pending| pending.decision_id.as_str())
+    {
+        return reject("Stale or incompatible native reconstruction view.");
+    }
+    if !state.factions.iter().any(|seat| seat.seat_id == recipient) {
+        return reject("Unknown reconstruction recipient.");
+    }
+    Ok(())
+}
+
+/// The cards a view shows face up: those a packet carries.
+pub(super) fn view_cards(view: &Value) -> HashSet<&str> {
+    let hidden = |card: &Value| card.get("hidden") == Some(&Value::Bool(true));
+    items(view, "/cards")
+        .iter()
+        .chain(items(view, "/hand"))
+        .filter(|card| !hidden(card) && !text(card, "definitionId").is_empty())
+        .map(|card| text(card, "viewRef"))
+        .collect()
+}
+
+/// The ordinary action choice a rebuilt state keeps: `recipient`'s, from a view's `pending.decision`.
+pub(super) fn action_choice(recipient: &str, decision: Option<&Value>) -> EngineResult<Option<model::PendingChoice>> {
+    let Some(decision) = decision.filter(|decision| text(decision, "chooserSeat") == recipient) else {
+        return Ok(None);
+    };
+    let pick = |key: &str| decision.get(key).cloned().unwrap_or(Value::Null);
+    let options: Vec<Value> = items(decision, "/options")
+        .iter()
+        .map(|option| json!({"id": option.get("id"), "label": option.get("label")}))
+        .collect();
+    let pending = json!({
+        "decisionId": pick("decisionId"), "chooserSeat": recipient, "kind": pick("kind"),
+        "optional": pick("optional"), "visibility": "public", "prompt": pick("prompt"),
+        "publicPrompt": pick("prompt"), "options": options, "min": pick("min"), "max": pick("max"),
+        "resume": {"flow": "action"},
+    });
+    serde_json::from_value(pending).map(Some).map_err(|error| EngineError::InvalidContent(error.to_string()))
+}
+
+/// Whether a packet of this state for `recipient` continues an ordinary action (its `continuation`).
+pub(super) fn ordinary_action(state: &MatchState, recipient: &str) -> bool {
+    state.pending.as_ref().is_some_and(|pending| {
+        pending.chooser_seat == recipient && pending.resume.get("flow").is_some_and(|flow| flow == "action")
+    })
 }
 
 #[cfg(test)]

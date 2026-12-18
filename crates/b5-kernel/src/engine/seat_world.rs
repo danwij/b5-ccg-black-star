@@ -2,11 +2,15 @@
 //! rebuilds (`capture_public_state_from`, then `rebuild_public_state`), without writing the packet.
 //! A part with nothing to hide is taken over as it is; any other goes through the packet's redaction.
 
-use super::public_reconstruction::{Path, Redactor, Secrets, blank_omitted_keys, read_public, shapes, to_value};
+use super::public_reconstruction::{
+    Path, Redactor, Secrets, action_choice, blank_omitted_keys, check_view, ordinary_action, read_public, shapes, to_value,
+    unread_world_keys, view_cards,
+};
 use super::{Engine, error::EngineError, error::EngineResult};
 use crate::model::{self, CardInstance, ConflictState, FactionState, MatchState, ZoneName};
 use serde::ser::{Impossible, Serialize, SerializeMap, SerializeSeq, SerializeStruct, SerializeTuple, Serializer};
 use serde_json::{Value, json};
+use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
@@ -480,11 +484,30 @@ public_fields! {
     }
 }
 
+/// What a planner starts a decision from: the public state a packet would rebuild, without the packet.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SeatStart {
+    /// The rebuilt state, with the seat's ordinary action choice when it continues one.
+    pub state: MatchState,
+    /// A packet's `binding`: recipient, version, manifest hash and decision.
+    pub binding: Value,
+    /// A packet's `world` and `factions`, for the rule fingerprint.
+    pub rules: Value,
+    /// The id and entry generation of each card the seat sees, in table order.
+    pub generations: Vec<(String, f64)>,
+    /// A packet's `cards`, for a declaration decision only.
+    pub cards: Vec<Value>,
+    /// A packet's `unknown.references`: a redaction met a reference the seat cannot resolve.
+    pub unknown_references: bool,
+}
+
 /// What one seat may see, for taking parts of a match over.
 struct Public<'a> {
     shapes: &'static Shapes,
     secrets: &'a Secrets<'a>,
     visible: &'a HashSet<&'a str>,
+    /// Whether a redaction met a reference the seat cannot resolve (a packet's `unknown.references`).
+    unknown: Cell<bool>,
 }
 
 impl Public<'_> {
@@ -492,8 +515,11 @@ impl Public<'_> {
         Scan { shapes: self.shapes, secrets: self.secrets, shape, table_card }.check(value).is_ok()
     }
 
-    fn redactor(&self) -> Redactor<'_> {
-        Redactor { secrets: Some(self.secrets), visible: Some(self.visible), unknown: false }
+    fn redact<T>(&self, run: impl FnOnce(&mut Redactor<'_>) -> EngineResult<T>) -> EngineResult<T> {
+        let mut redactor = Redactor { secrets: Some(self.secrets), visible: Some(self.visible), unknown: false };
+        let result = run(&mut redactor);
+        self.unknown.set(self.unknown.get() || redactor.unknown);
+        result
     }
 
     /// The redacted JSON of a match field, or `None` when the field is public as it is.
@@ -505,7 +531,7 @@ impl Public<'_> {
     fn redact_field(&self, key: &'static str, mut value: Value) -> EngineResult<Value> {
         let shape = shapes()?.pointer("/schemas/MatchState/fields").and_then(|fields| fields.get(key));
         let shape = shape.ok_or(EngineError::Invariant("a public match field without a shape"))?;
-        self.redactor().project_or_null(&mut value, shape, &Path::Root(key))?;
+        self.redact(|redactor| redactor.project_or_null(&mut value, shape, &Path::Root(key)))?;
         blank_omitted_keys(key, &mut value);
         Ok(value)
     }
@@ -518,18 +544,26 @@ impl Public<'_> {
         if self.holds(shape, root == "CardInstance", value) {
             return Ok(value.clone());
         }
-        read_public(self.redactor().copy(to_value(value)?, root)?, model::read_redacted)
+        read_public(self.redact(|redactor| redactor.copy(to_value(value)?, root))?, model::read_redacted)
     }
 }
 
 impl Engine {
     /// A quiet match as `recipient` may see it, rebuilt for what-if reads.
     pub(super) fn seat_world(&self, recipient: &str) -> EngineResult<MatchState> {
-        let state = &self.state;
         let visible = self.visible_cards(recipient)?;
-        let secrets = Secrets::of(state, &visible);
-        let public = Public { shapes: Shapes::get()?, secrets: &secrets, visible: &visible };
-        let shown = self.shown_definitions(&visible);
+        Ok(self.seat_world_from(recipient, &visible, None)?.0)
+    }
+
+    /// [`Self::seat_world`] of the cards in `visible`, on `base` (a fresh state of the same factions) when
+    /// given, and whether it met a reference the seat cannot resolve.
+    fn seat_world_from(
+        &self, recipient: &str, visible: &HashSet<&str>, base: Option<&MatchState>,
+    ) -> EngineResult<(MatchState, bool)> {
+        let state = &self.state;
+        let secrets = Secrets::of(state, visible);
+        let public = Public { shapes: Shapes::get()?, secrets: &secrets, visible, unknown: Cell::new(false) };
+        let shown = self.shown_definitions(visible);
 
         let mut factions: Vec<FactionState> = Vec::new();
         for seat in &state.factions {
@@ -539,7 +573,10 @@ impl Engine {
             "seatId": seat.seat_id, "factionId": seat.faction_id, "race": seat.race,
             "displayName": seat.display_name, "designations": seat.designations,
         })).collect();
-        let mut world = Self::fresh_match_state("public-state-analysis", &to_value(&state.manifest)?, &seats, 1.0)?;
+        let mut world = match base {
+            Some(base) => MatchState { match_id: "public-state-analysis".to_owned(), ..base.clone() },
+            None => Self::fresh_match_state("public-state-analysis", &to_value(&state.manifest)?, &seats, 1.0)?,
+        };
         world.factions = factions;
         take_public_fields(&mut world, state, &public)?;
 
@@ -572,7 +609,7 @@ impl Engine {
         };
         let mut plays = public.redact_field("aftermathPlays", to_value(&state.aftermath_plays)?)?;
         for (play, held) in plays.as_array_mut().into_iter().flatten().zip(&state.aftermath_plays) {
-            let ops = public.redactor().aftermath_effects(held)?;
+            let ops = public.redact(|redactor| redactor.aftermath_effects(held))?;
             if let Some(play) = play.as_object_mut() {
                 play.insert("opsJson".into(), json!(Value::Array(ops).to_string()));
             }
@@ -588,7 +625,7 @@ impl Engine {
             ) {
                 card.clone()
             } else {
-                let mut redacted = public.redactor().copy(to_value(card)?, "CardInstance")?;
+                let mut redacted = public.redact(|redactor| redactor.copy(to_value(card)?, "CardInstance"))?;
                 // The reader asks for both; they are replaced below.
                 if let Some(fields) = redacted.as_object_mut() {
                     fields.insert("secretKey".into(), json!(""));
@@ -617,7 +654,50 @@ impl Engine {
         }
         let mut engine = Self::new(world, self.content.clone());
         engine.finish_seat_world(&sequences)?;
-        Ok(*engine.state)
+        Ok((*engine.state, public.unknown.get()))
+    }
+
+    /// What the planner starts from for `recipient`'s decision in `view` (this state's `project`), built
+    /// straight from the state: the same as rebuilding `baseline` from `capture_public_state_from(view)`
+    /// with `reconstruct_public_state`, the packet's binding, rule fields and card generations included.
+    pub fn seat_start(&self, recipient: &str, view: &Value, baseline: &MatchState) -> EngineResult<SeatStart> {
+        self.read_cache.enter(|| {
+            let state = &self.state;
+            check_view(state, recipient, view)?;
+            let visible = view_cards(view);
+            let (mut world, unknown) = self.seat_world_from(recipient, &visible, Some(baseline))?;
+            let (rules, rules_unknown) = self.public_rules_of(&visible, unread_world_keys()?)?;
+            if ordinary_action(state, recipient) {
+                world.pending = action_choice(recipient, view.pointer("/pending/decision"))?;
+            }
+            // The planner tells identical held declarations apart by their packet entries.
+            let mut cards = Vec::new();
+            let mut cards_unknown = false;
+            if view.pointer("/pending/decision/kind").and_then(Value::as_str) == Some("declare") {
+                let secrets = Secrets::of(state, &visible);
+                let mut redact = Redactor { secrets: Some(&secrets), visible: Some(&visible), unknown: false };
+                for card in state.instances.values().filter(|card| visible.contains(card.id.as_str())) {
+                    cards.push(redact.copy(to_value(card)?, "CardInstance")?);
+                }
+                cards_unknown = redact.unknown;
+            }
+            let generations = state.instances.values()
+                .filter(|card| visible.contains(card.id.as_str()))
+                .map(|card| (card.id.clone(), card.entry_generation as f64))
+                .collect();
+            Ok(SeatStart {
+                state: world,
+                binding: json!({
+                    "recipient": recipient, "version": view.get("version").cloned().unwrap_or(Value::Null),
+                    "manifestHash": state.manifest.manifest_hash,
+                    "decisionId": state.pending.as_ref().map(|pending| pending.decision_id.clone()),
+                }),
+                rules,
+                generations,
+                cards,
+                unknown_references: unknown || rules_unknown || cards_unknown,
+            })
+        })
     }
 }
 

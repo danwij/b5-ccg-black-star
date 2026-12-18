@@ -9,7 +9,7 @@
 // shortcut: TypeScript also samples the clock inside long reads; here one operation can overrun the
 // deadline by its own length before its result is discarded. Add checks if that is measurable.
 
-use b5_kernel::engine::{Engine, error::EngineError, planning::{Sandbox, Sponsorship}};
+use b5_kernel::engine::{Engine, SeatStart, error::EngineError, planning::{Sandbox, Sponsorship}};
 use crate::agent::{
     AgentError, AgentInput, read_own_sides,
     heuristic::{HeuristicAgent, Scored},
@@ -127,10 +127,8 @@ pub struct Diagnostics {
 /// One planning decision.
 pub struct PlanRequest<'a> {
     pub input: &'a AgentInput,
-    /// `input.planningState`.
-    pub packet: Option<&'a Value>,
-    /// A fresh state of the packet's factions, as TypeScript's reconstruction builds it.
-    pub baseline: Option<&'a MatchState>,
+    /// The public state to plan from (`Engine::seat_start`), in place of TypeScript's `input.planningState`.
+    pub start: Option<&'a SeatStart>,
     pub max_steps: f64,
     pub deadline_ms: f64,
     /// Stop on the step budget only, as TypeScript's parity tests do by freezing
@@ -223,38 +221,50 @@ pub(crate) fn board_key(view: &Value, mut generations: Vec<(String, f64)>) -> St
         .collect();
     keyed.sort_by(|a, b| compare(text(a, "id"), text(b, "id")));
     generations.sort_by(|a, b| compare(&a.0, &b.0));
-    let mut out = Map::new();
-    pick(view, &["turn", "phase", "recipient"], &mut out);
-    if let Some(hash) = view.pointer("/manifest/manifestHash") {
-        out.insert("manifest".into(), hash.clone());
+    // The canonical string of the key's object, written in its sorted key order without copying the view.
+    let mut out = String::from("{");
+    let open = |out: &mut String, key: &str| {
+        if out.len() > 1 {
+            out.push(',');
+        }
+        js::write_json_string(out, key);
+        out.push(':');
+    };
+    let picked = |out: &mut String, keys: &[&str]| {
+        for key in keys {
+            if let Some(value) = view.get(*key) {
+                open(out, key);
+                js::write_canonical(out, value);
+            }
+        }
+    };
+    open(&mut out, "cards");
+    out.push('[');
+    for (index, card) in cards.into_iter().enumerate() {
+        if index > 0 {
+            out.push(',');
+        }
+        js::write_canonical(&mut out, card);
     }
-    pick(
-        view,
-        &[
-            "factions",
-            "globals",
-            "tensions",
-            "states",
-            "deckCounts",
-            "opponentHandCounts",
-            "discardCounts",
-            "politicalEffects",
-            "diplomaticRules",
-        ],
-        &mut out,
-    );
-    out.insert("cards".into(), json!(cards));
-    out.insert("conflicts".into(), Value::Array(keyed));
-    out.insert("generations".into(), json!(generations));
-    canonical_string(&Value::Object(out))
+    out.push(']');
+    open(&mut out, "conflicts");
+    js::write_canonical(&mut out, &Value::Array(keyed));
+    picked(&mut out, &["deckCounts", "diplomaticRules", "discardCounts", "factions"]);
+    open(&mut out, "generations");
+    js::write_canonical(&mut out, &json!(generations));
+    picked(&mut out, &["globals"]);
+    if let Some(hash) = view.pointer("/manifest/manifestHash") {
+        open(&mut out, "manifest");
+        js::write_canonical(&mut out, hash);
+    }
+    picked(&mut out, &["opponentHandCounts", "phase", "politicalEffects", "recipient", "states", "tensions", "turn"]);
+    out.push('}');
+    out
 }
 
-// ts: packetGenerations
-pub(crate) fn packet_generations(packet: &Value) -> Vec<(String, f64)> {
-    list(packet, "cards")
-        .iter()
-        .map(|card| (text(card, "id").to_owned(), number(card, "entryGeneration")))
-        .collect()
+/// Whether `start` was made for the decision `expected` names, as a packet's binding is checked.
+pub(crate) fn bound_to(start: &SeatStart, expected: &Value) -> bool {
+    ["recipient", "version", "manifestHash", "decisionId"].iter().all(|key| start.binding.get(key) == expected.get(key))
 }
 
 /// The world fields [`rule_key`] leaves out.
@@ -283,23 +293,17 @@ const BOOKKEEPING: [&str; 18] = [
 
 // ts: turnRuleKey
 pub(crate) fn rule_key(packet: &Value) -> String {
-    let without = |value: &Value, keys: &[&str]| -> Value {
-        Value::Object(
-            value
-                .as_object()
-                .into_iter()
-                .flatten()
-                .filter(|(key, _)| !keys.contains(&key.as_str()))
-                .map(|(key, entry)| (key.clone(), entry.clone()))
-                .collect(),
-        )
-    };
-    let world = without(packet.get("world").unwrap_or(&Value::Null), &BOOKKEEPING);
-    let factions: Vec<Value> = list(packet, "factions")
-        .iter()
-        .map(|faction| without(faction, &["lastPassSequence", "lastSubstantiveSequence"]))
-        .collect();
-    canonical_string(&json!({"world": world, "factions": factions}))
+    let mut out = String::from("{\"factions\":[");
+    for (index, faction) in list(packet, "factions").iter().enumerate() {
+        if index > 0 {
+            out.push(',');
+        }
+        js::write_canonical_without(&mut out, faction, &["lastPassSequence", "lastSubstantiveSequence"]);
+    }
+    out.push_str("],\"world\":");
+    js::write_canonical_without(&mut out, packet.get("world").unwrap_or(&Value::Null), &BOOKKEEPING);
+    out.push('}');
+    out
 }
 
 /// The planning guard of `deck`.
@@ -1545,7 +1549,7 @@ pub fn plan_turn(
     };
     let view = &request.input.observation;
     let decision = &request.input.decision;
-    let (Some(packet), Some(baseline)) = (request.packet, request.baseline) else {
+    let Some(start) = request.start else {
         return stop("missing-planning-state");
     };
     let kind = text(decision, "kind");
@@ -1556,7 +1560,7 @@ pub fn plan_turn(
         return stop("no-budget");
     }
     // Unknown references can be mandatory rule dependencies.
-    if packet.pointer("/unknown/references") == Some(&Value::Bool(true)) {
+    if start.unknown_references {
         return stop("unknown-references");
     }
     let limit = (0..=256_u32)
@@ -1576,12 +1580,10 @@ pub fn plan_turn(
         "manifestHash": view.pointer("/manifest/manifestHash"),
     });
     let reconstructing = Instant::now();
-    let rebuilt = Engine::new(baseline.clone(), policy.content())
-        .reconstruct_public_state(packet, &expected);
-    let Ok(rebuilt) = rebuilt else {
+    if !bound_to(start, &expected) {
         return stop(if request.elapsed(started) >= deadline { "deadline" } else { "reconstruction-failed" });
-    };
-    let mut initial = Engine::new(rebuilt, policy.content());
+    }
+    let mut initial = Engine::new(start.state.clone(), policy.content());
     if initial.planning_start(view, &recipient).is_err() {
         return stop("reconstruction-failed");
     }
@@ -1593,8 +1595,8 @@ pub fn plan_turn(
         recipient: recipient.clone(),
         initial_conflicts: initial.state.conflicts.iter().map(|c| c.id.clone()).collect(),
         initial_version: initial.state.version,
-        bound_board: board_key(view, packet_generations(packet)),
-        bound_rules: rule_key(packet),
+        bound_board: board_key(view, start.generations.clone()),
+        bound_rules: rule_key(&start.rules),
         budget: Budget {
             started,
             expansions: 0,
@@ -1642,7 +1644,7 @@ pub fn plan_turn(
         }
         // Identical held copies do not need the same schedule simulated twice.
         let card = option.id.strip_prefix("declare:").and_then(|id| {
-            list(packet, "cards").iter().find(|c| text(c, "id") == id)
+            start.cards.iter().find(|c| text(c, "id") == id)
         });
         let key = match card.and_then(Value::as_object) {
             Some(card) => {
@@ -1786,4 +1788,116 @@ pub fn plan_turn(
         best.expansions = search.budget.expansions;
         best
     })
+}
+
+#[cfg(test)]
+mod key_tests {
+    use super::*;
+
+    // The JSON-building keys these replace, kept to prove the strings are the same.
+fn board_key_json(view: &Value, mut generations: Vec<(String, f64)>) -> String {
+    let conflicts = list(view, "conflicts");
+    let key = |id: &str| -> String {
+        match conflicts.iter().find(|c| text(c, "id") == id) {
+            Some(c) => c.get("cardViewRef").and_then(Value::as_str).map_or_else(
+                || format!("{}/{}/{id}", text(c, "initiatorSeat"), text(c, "type")),
+                str::to_owned,
+            ),
+            None => id.to_owned(),
+        }
+    };
+    let mut cards: Vec<&Value> = list(view, "cards")
+        .iter()
+        .chain(list(view, "hand"))
+        .collect();
+    cards.sort_by(|a, b| compare(text(a, "viewRef"), text(b, "viewRef")));
+    let mut keyed: Vec<Value> = conflicts
+        .iter()
+        .map(|conflict| {
+            let mut copy = conflict.as_object().cloned().unwrap_or_default();
+            copy.insert("id".into(), json!(key(text(conflict, "id"))));
+            match conflict.get("targetConflictId").and_then(Value::as_str) {
+                Some(target) if !target.is_empty() => {
+                    copy.insert("targetConflictId".into(), json!(key(target)));
+                }
+                _ => {
+                    copy.remove("targetConflictId");
+                }
+            }
+            Value::Object(copy)
+        })
+        .collect();
+    keyed.sort_by(|a, b| compare(text(a, "id"), text(b, "id")));
+    generations.sort_by(|a, b| compare(&a.0, &b.0));
+    let mut out = Map::new();
+    pick(view, &["turn", "phase", "recipient"], &mut out);
+    if let Some(hash) = view.pointer("/manifest/manifestHash") {
+        out.insert("manifest".into(), hash.clone());
+    }
+    pick(
+        view,
+        &[
+            "factions",
+            "globals",
+            "tensions",
+            "states",
+            "deckCounts",
+            "opponentHandCounts",
+            "discardCounts",
+            "politicalEffects",
+            "diplomaticRules",
+        ],
+        &mut out,
+    );
+    out.insert("cards".into(), json!(cards));
+    out.insert("conflicts".into(), Value::Array(keyed));
+    out.insert("generations".into(), json!(generations));
+    canonical_string(&Value::Object(out))
+}
+
+fn rule_key_json(packet: &Value) -> String {
+    let without = |value: &Value, keys: &[&str]| -> Value {
+        Value::Object(
+            value
+                .as_object()
+                .into_iter()
+                .flatten()
+                .filter(|(key, _)| !keys.contains(&key.as_str()))
+                .map(|(key, entry)| (key.clone(), entry.clone()))
+                .collect(),
+        )
+    };
+    let world = without(packet.get("world").unwrap_or(&Value::Null), &BOOKKEEPING);
+    let factions: Vec<Value> = list(packet, "factions")
+        .iter()
+        .map(|faction| without(faction, &["lastPassSequence", "lastSubstantiveSequence"]))
+        .collect();
+    canonical_string(&json!({"world": world, "factions": factions}))
+}
+
+    #[test]
+    fn keys_written_directly_equal_the_json_built_ones() {
+        let view = json!({
+            "turn": 3, "phase": "action", "recipient": "b", "manifest": {"manifestHash": "m1", "other": 1},
+            "globals": {"z": 1, "a": [2, {"y": null, "b": "t\"x"}]}, "tensions": {"a-b": 2}, "states": null,
+            "deckCounts": {"a": 30}, "opponentHandCounts": {"a": 5}, "factions": [{"seatId": "a", "power": 4.5}],
+            "politicalEffects": [], "extra": "not keyed",
+            "cards": [{"viewRef": "c2", "definitionId": "x", "zone": "table"}, {"viewRef": "c10", "hidden": true}],
+            "hand": [{"viewRef": "c1", "definitionId": "y"}],
+            "conflicts": [
+                {"id": "k2", "initiatorSeat": "a", "type": "military", "targetConflictId": "k1"},
+                {"id": "k1", "cardViewRef": "c2", "targetConflictId": ""},
+            ],
+        });
+        let generations = vec![("c2".to_owned(), 2.0), ("c1".to_owned(), 1.0), ("c10".to_owned(), 0.0)];
+        assert_eq!(board_key(&view, generations.clone()), board_key_json(&view, generations));
+        let bare = json!({"recipient": "a"});
+        assert_eq!(board_key(&bare, Vec::new()), board_key_json(&bare, Vec::new()));
+        let packet = json!({
+            "world": {"turn": 3, "actionOrdinal": 9, "changeLog": [1], "b": {"z": 1, "a": 2}, "a": "é"},
+            "factions": [{"seatId": "a", "lastPassSequence": 4, "lastSubstantiveSequence": 2, "power": 3}, "odd"],
+        });
+        assert_eq!(rule_key(&packet), rule_key_json(&packet));
+        assert_eq!(rule_key(&json!({})), rule_key_json(&json!({})));
+    }
 }

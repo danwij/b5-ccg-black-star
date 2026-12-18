@@ -203,6 +203,7 @@ mod public_reconstruction;
 mod public_world;
 mod sampled_continuation;
 mod seat_world;
+pub use seat_world::SeatStart;
 pub mod planning;
 pub mod probe;
 mod special_attack;

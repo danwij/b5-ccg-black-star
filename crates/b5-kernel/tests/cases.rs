@@ -697,6 +697,7 @@ fn seat_reads_match(engine: &Engine) -> Step<()> {
         }
     }
     let Some(pending) = &engine.state.pending else { return Ok(()) };
+    seat_start_matches_packet(engine, &pending.chooser_seat)?;
     if pending.resume.get("flow").and_then(Value::as_str) == Some("action") {
         return Ok(());
     }
@@ -723,6 +724,44 @@ fn seat_reads_match(engine: &Engine) -> Step<()> {
         ));
     }
     kept_view_reads_match(&projected, &chooser)
+}
+
+/// The planner's start, built straight from the state, must equal what its packet rebuilds on a fresh state of
+/// the same factions: state, binding, rule fields, card generations, declaration cards and unknown references.
+fn seat_start_matches_packet(engine: &Engine, chooser: &str) -> Step<()> {
+    let Ok(view) = engine.project(chooser) else { return Ok(()) };
+    let factions: Vec<Value> = engine.state.factions.iter().map(|faction| json!({
+        "seatId": faction.seat_id, "factionId": faction.faction_id, "race": faction.race,
+        "displayName": faction.display_name, "designations": faction.designations,
+    })).collect();
+    let baseline = Engine::fresh_match_state(&engine.state.match_id, &serde_json::to_value(&engine.state.manifest)?, &factions, 1.0)?;
+    let start = engine.seat_start(chooser, &view, &baseline);
+    let packet = engine.capture_public_state_from(chooser, &view);
+    let (start, packet) = match (start, packet) {
+        (Ok(start), Ok(packet)) => (start, packet),
+        // A packet also refuses an unreviewed field on a card, which only a fixture's hand-set state has.
+        (_, Err(_)) => return Ok(()),
+        (Err(error), Ok(_)) => return failed(format!("the planner's start for {chooser} fails where its packet does not: {error}")),
+    };
+    let bound = packet.get("binding").cloned().unwrap_or(Value::Null);
+    let rebuilt = Engine::new(baseline, engine.content.clone()).reconstruct_public_state(&packet, &bound);
+    let generations: Vec<(String, f64)> = packet.get("cards").and_then(Value::as_array).into_iter().flatten()
+        .map(|card| (card.get("id").and_then(Value::as_str).unwrap_or_default().to_owned(),
+            card.get("entryGeneration").and_then(Value::as_f64).unwrap_or_default()))
+        .collect();
+    let declaring = view.pointer("/pending/decision/kind").and_then(Value::as_str) == Some("declare");
+    let differs = [
+        ("state", rebuilt.as_ref().ok() != Some(&start.state)),
+        ("binding", bound != start.binding),
+        ("rules", ["world", "factions"].iter().any(|key| packet.get(*key) != start.rules.get(*key))),
+        ("generations", generations != start.generations),
+        ("cards", declaring && packet.get("cards").and_then(Value::as_array) != Some(&start.cards)),
+        ("unknown references", packet.pointer("/unknown/references") != Some(&Value::Bool(start.unknown_references))),
+    ];
+    match differs.iter().find(|(_, differs)| *differs) {
+        Some((part, _)) => failed(format!("the planner's start for {chooser} differs from its packet's in {part} ({:?})", rebuilt.err())),
+        None => Ok(()),
+    }
 }
 
 /// When the planner drops a state's view it keeps the view's conflicts and the chooser's standing
@@ -4198,21 +4237,20 @@ fn planner_choice_with(input: AgentInput, boards: Option<Value>, settings: Playe
             let mut computer = TurnPlanningAgent::new(HeuristicAgent::with_settings(content.clone(), settings));
             let read = |key: &str| boards.as_ref().and_then(|b| b.get(key)).cloned().map(MatchState::from_value).transpose();
             let (state, baseline) = (read("state")?, read("baseline")?);
-            let (input, packet) = match &state {
+            let (input, start) = match &state {
                 Some(state) => {
                     let engine = Engine::new(state.clone(), content);
                     let seat = engine.state.pending.as_ref().map(|p| p.chooser_seat.clone()).ok_or_else(|| "no decision".to_owned())?;
                     let view = engine.project(&seat)?;
-                    let packet = engine.capture_public_state_from(&seat, &view)?;
-                    (AgentInput::new(view), Some(packet))
+                    let start = baseline.as_ref().map(|baseline| engine.seat_start(&seat, &view, baseline)).transpose()?;
+                    (AgentInput::new(view), start)
                 }
                 None => (input, None),
             };
             let decided = computer
                 .decide(&planner::PlanRequest {
                     input: &input,
-                    packet: packet.as_ref(),
-                    baseline: baseline.as_ref(),
+                    start: start.as_ref(),
                     max_steps: 192.0,
                     deadline_ms: 1000.0,
                     untimed: true,

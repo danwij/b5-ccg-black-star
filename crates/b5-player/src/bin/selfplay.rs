@@ -178,7 +178,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                 let command: Value = serde_json::from_str(&line).map_err(|error| EngineError::Unrepresentable(format!("lockstep: {error}")))?;
                 return Ok((command, observation, None));
             }
-            let packet = engine.capture_public_state_from(&seat, &observation)?;
+            let start = engine.seat_start(&seat, &observation, &baseline)?;
             let mut input = AgentInput::new(observation);
             input.remembered_events = input.observation.get("log").cloned().unwrap_or_else(|| json!([]));
             let agent = planners
@@ -187,8 +187,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
             let decided = agent
                 .decide(&PlanRequest {
                     input: &input,
-                    packet: Some(&packet),
-                    baseline: Some(&baseline),
+                    start: Some(&start),
                     max_steps: 192.0,
                     deadline_ms: 1000.0,
                     untimed: !options.timed,

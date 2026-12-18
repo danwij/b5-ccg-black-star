@@ -7,7 +7,7 @@ use crate::socket::Hub;
 use crate::store::{MatchStore, Saved};
 use crate::tutorial;
 use crate::tables::{FactionSeat, LoadedDeck, Tables, assert_playable_race, normalize_designations};
-use b5_kernel::engine::{Engine, NativeOffers, content::Content, error::EngineError};
+use b5_kernel::engine::{Engine, NativeOffers, SeatStart, content::Content, error::EngineError};
 use b5_kernel::model::{MatchCommand, MatchState, PrivateRandomState, PrivateRandomStateAlgorithm, Status, TutorialStage};
 use b5_player::agent::{AgentInput, DecisionAgent, LegalPassAgent, heuristic::HeuristicAgent, monitored_negotiation_reply};
 use b5_player::{planner::PlanRequest, planner_agent::TurnPlanningAgent};
@@ -2226,8 +2226,7 @@ struct Search {
     seat: String,
     planner: Option<TurnPlanningAgent>,
     input: AgentInput,
-    packet: Value,
-    baseline: Arc<MatchState>,
+    start: SeatStart,
     version: i64,
     decision_id: Option<String>,
 }
@@ -2258,13 +2257,12 @@ async fn advance_computers(shared: &Arc<Shared>, lobby_id: &str, decisions: usiz
             }
             Next::Decided { seat, command, version, decision_id } => (seat, command, version, decision_id, None),
             Next::Search(search) => {
-                let Search { seat, planner, input, packet, baseline, version, decision_id } = *search;
+                let Search { seat, planner, input, start, version, decision_id } = *search;
                 let Some(mut planner) = planner else { return Err(internal("planner missing")) };
                 let searched = tokio::task::spawn_blocking(move || {
                     let decided = planner.decide(&PlanRequest {
                         input: &input,
-                        packet: Some(&packet),
-                        baseline: Some(&baseline),
+                        start: Some(&start),
                         max_steps: 192.0,
                         deadline_ms: 1000.0,
                         untimed,
@@ -2358,7 +2356,6 @@ impl Gateway {
             return Ok(Next::Decided { seat: seat_id, command, version, decision_id });
         }
         tables.player(seat.computer_player_id.as_deref().unwrap_or(&tables.default_player), seat.computer_player_hash.as_deref())?;
-        let packet = built.capture_public_state_from(&seat_id, &input.observation).map_err(|error| Thrown::Player(error.to_string()))?;
         let baseline = match &lobby.baseline {
             Some(baseline) => baseline.clone(),
             None => {
@@ -2378,8 +2375,9 @@ impl Gateway {
                 fresh
             }
         };
+        let start = built.seat_start(&seat_id, &input.observation, &baseline).map_err(|error| Thrown::Player(error.to_string()))?;
         let planner = lobby.planners.remove(&seat_id).unwrap_or_else(|| TurnPlanningAgent::new(HeuristicAgent::new(tables.content.clone())));
-        Ok(Next::Search(Box::new(Search { seat: seat_id, planner: Some(planner), input, packet, baseline, version, decision_id })))
+        Ok(Next::Search(Box::new(Search { seat: seat_id, planner: Some(planner), input, start, version, decision_id })))
     }
 
     /// Apply a computer's decision if the table still waits on it; `true` when it moved.

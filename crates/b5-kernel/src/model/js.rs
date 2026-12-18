@@ -1216,6 +1216,33 @@ pub fn canonical_string(value: &Value) -> String {
     out
 }
 
+/// Appends [`canonical_string`] of `value` to `out`.
+pub fn write_canonical(out: &mut String, value: &Value) {
+    write_value(out, value, true);
+}
+
+/// Appends [`canonical_string`] of `value` as an object without its keys in `skip`; `{}` when it is no object.
+pub fn write_canonical_without(out: &mut String, value: &Value, skip: &[&str]) {
+    let mut keys: Vec<(&String, &Value)> =
+        value.as_object().into_iter().flatten().filter(|(key, _)| !skip.contains(&key.as_str())).collect();
+    keys.sort_by(|a, b| compare_utf16(a.0, b.0));
+    out.push('{');
+    for (index, (key, item)) in keys.into_iter().enumerate() {
+        if index > 0 {
+            out.push(',');
+        }
+        write_string(out, key);
+        out.push(':');
+        write_value(out, item, true);
+    }
+    out.push('}');
+}
+
+/// Appends `text` as a JSON string, as [`canonical_string`] writes it.
+pub fn write_json_string(out: &mut String, text: &str) {
+    write_string(out, text);
+}
+
 /// `contentHash` from `@b5/rules-api`: 32-bit FNV-1a over the UTF-16 code units of
 /// [`canonical_string`], as eight lowercase hex digits.
 pub fn content_hash(value: &Value) -> String {

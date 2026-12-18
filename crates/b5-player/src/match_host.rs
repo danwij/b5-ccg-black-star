@@ -285,8 +285,8 @@ pub fn decide(handle: u32, seat: &str, request: &str) -> Value {
             Err(error) => return failed(&error),
         };
         let project_ms = ms();
-        let packet = match engine.capture_public_state_from(seat, &observation) {
-            Ok(packet) => packet,
+        let start = match engine.seat_start(seat, &observation, &baseline) {
+            Ok(start) => start,
             Err(error) => return failed(&error),
         };
         let mut input = AgentInput::new(observation);
@@ -297,8 +297,7 @@ pub fn decide(handle: u32, seat: &str, request: &str) -> Value {
         let capture_ms = ms() - project_ms;
         let decided = agent.decide(&PlanRequest {
             input: &input,
-            packet: Some(&packet),
-            baseline: Some(&baseline),
+            start: Some(&start),
             max_steps: request.max_steps,
             deadline_ms: request.deadline_ms,
             untimed: request.untimed,

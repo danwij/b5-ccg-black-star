@@ -3,7 +3,7 @@
 
 use b5_kernel::engine::{Engine, error::EngineError};
 use crate::planner::{
-    Diagnostics, PlanRequest, TurnPlan, board_key, packet_generations, plan_turn, rule_key,
+    Diagnostics, PlanRequest, TurnPlan, board_key, bound_to, plan_turn, rule_key,
 };
 use crate::agent::{
     AgentError, AgentInput, DecisionAgent, LegalPassAgent, decision_command,
@@ -277,16 +277,16 @@ impl TurnPlanningAgent {
         {
             return Ok(Self::answer(view, text(deeron, "id"), "quartermaster-host"));
         }
-        let packet = request.packet.filter(|packet| {
-            let bound = packet.get("binding").unwrap_or(&Value::Null);
+        let start = request.start.filter(|start| {
+            let bound = &start.binding;
             text(bound, "recipient") == recipient
                 && bound.get("version") == view.get("version")
                 && bound.get("decisionId") == decision.get("decisionId")
                 && text(bound, "manifestHash") == manifest
         });
         before(return_deadline)?;
-        let key = packet.map(|p| board_key(view, packet_generations(p)));
-        let rules = packet.map(rule_key);
+        let key = start.map(|start| board_key(view, start.generations.clone()));
+        let rules = start.map(|start| rule_key(&start.rules));
         before(return_deadline)?;
         let mut ids = self.resolve(input);
         let urgent = ranked.iter().find(|option| {
@@ -508,12 +508,12 @@ impl TurnPlanningAgent {
         let view = &request.input.observation;
         let decision = &request.input.decision;
         let seat = text(view, "recipient");
-        let (Some(packet), Some(baseline)) = (request.packet, request.baseline) else {
+        let Some(start) = request.start else {
             return Ok(None);
         };
         if text(decision, "kind") != "action"
             || text(decision, "chooserSeat") != seat
-            || packet.pointer("/unknown/references") == Some(&Value::Bool(true))
+            || start.unknown_references
         {
             return Ok(None);
         }
@@ -555,10 +555,10 @@ impl TurnPlanningAgent {
         let content = self.fallback.content();
         let evaluate = || -> Result<Option<SenateRoute>, Halt> {
             let engine_error = |error: EngineError| Halt::Agent(AgentError::Engine(error));
-            let base = Engine::new(baseline.clone(), content.clone())
-                .reconstruct_public_state(packet, &expected)
-                .map_err(engine_error)?;
-            let initial = Engine::new(base, content.clone());
+            if !bound_to(start, &expected) {
+                return Err(engine_error(EngineError::Rejected("Stale or incompatible public reconstruction.".to_owned())));
+            }
+            let initial = Engine::new(start.state.clone(), content.clone());
             let powers = |world: &Engine| -> Result<Vec<f64>, Halt> {
                 world
                     .state
