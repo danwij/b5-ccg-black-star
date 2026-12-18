@@ -5,6 +5,7 @@ use crate::model::{Behavior, CardDefinition, JsNumber};
 use indexmap::IndexMap;
 use serde::Deserialize;
 use serde_json::{Map, Value};
+use crate::model::js::FastMap;
 use std::{
     borrow::Cow,
     collections::{HashMap, HashSet},
@@ -246,15 +247,15 @@ pub type BehaviorCow = Cow<'static, Box<Behavior>>;
 
 // ts: behaviorRegistry (packages/card-behaviors/src/rule-pack.ts)
 /// Behaviors by ID and by alias, from the same pack the TypeScript build loads.
-fn registry() -> EngineResult<&'static HashMap<String, Box<Behavior>>> {
-    static REGISTRY: OnceLock<Result<HashMap<String, Box<Behavior>>, String>> = OnceLock::new();
+fn registry() -> EngineResult<&'static FastMap<String, Box<Behavior>>> {
+    static REGISTRY: OnceLock<Result<FastMap<String, Box<Behavior>>, String>> = OnceLock::new();
     REGISTRY
         .get_or_init(|| {
             let pack: WirePack = serde_json::from_str(include_str!(
                 "../../../../packages/card-behaviors/src/card-rules.v1.json"
             ))
             .map_err(|error| format!("card rule pack: {error}"))?;
-            let mut by_id = HashMap::with_capacity(pack.behaviors.len() + pack.aliases.len());
+            let mut by_id = FastMap::with_capacity_and_hasher(pack.behaviors.len() + pack.aliases.len(), Default::default());
             for behavior in pack.behaviors {
                 if behavior.id.is_empty() || by_id.contains_key(&behavior.id) {
                     return Err("Invalid or duplicate card behavior ID.".to_owned());
@@ -420,9 +421,9 @@ pub fn get_behavior(id: Option<&str>) -> EngineResult<Option<BehaviorCow>> {
     }
     // The pack is fixed for the process, so a built behavior never changes; the references come
     // from the catalog, so the kept set is bounded by its distinct printings.
-    type Built = HashMap<String, Option<&'static Box<Behavior>>>;
+    type Built = FastMap<String, Option<&'static Box<Behavior>>>;
     static BUILT: OnceLock<Mutex<Built>> = OnceLock::new();
-    let built = BUILT.get_or_init(|| Mutex::new(HashMap::new()));
+    let built = BUILT.get_or_init(|| Mutex::new(Built::default()));
     let poisoned = || EngineError::Invariant("the built behavior cache lock");
     if let Some(kept) = built.lock().map_err(|_| poisoned())?.get(id) {
         return Ok(kept.map(Cow::Borrowed));

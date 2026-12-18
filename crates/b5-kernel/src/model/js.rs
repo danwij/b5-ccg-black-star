@@ -1054,7 +1054,10 @@ pub fn is_array_index(key: &str) -> bool {
 /// Copies share one map until one of them changes it: what-if states are copied far more often
 /// than their cards or command receipts change.
 #[derive(Debug, PartialEq)]
-pub struct JsRecord<V>(Arc<IndexMap<String, V>>);
+pub struct JsRecord<V>(Arc<RecordMap<V>>);
+
+/// A record's map: its keys are card and record IDs the engine makes, so [`FastHasher`] serves.
+pub type RecordMap<V> = IndexMap<String, V, std::hash::BuildHasherDefault<FastHasher>>;
 
 // By hand: a derive would ask for `V: Clone`, which sharing does not need.
 impl<V> Clone for JsRecord<V> {
@@ -1098,7 +1101,7 @@ impl std::error::Error for ArrayIndexKey {}
 
 impl<V> Default for JsRecord<V> {
     fn default() -> Self {
-        Self(Arc::new(IndexMap::new()))
+        Self(Arc::new(RecordMap::default()))
     }
 }
 
@@ -1156,13 +1159,13 @@ impl<V: Clone> JsRecord<V> {
         Arc::make_mut(&mut self.0).values_mut()
     }
 
-    pub fn into_inner(self) -> IndexMap<String, V> {
+    pub fn into_inner(self) -> RecordMap<V> {
         Arc::unwrap_or_clone(self.0)
     }
 }
 
 impl<V> std::ops::Deref for JsRecord<V> {
-    type Target = IndexMap<String, V>;
+    type Target = RecordMap<V>;
 
     fn deref(&self) -> &Self::Target {
         &self.0
@@ -1313,6 +1316,39 @@ fn write_string(out: &mut String, text: &str) {
     }
     out.push('"');
 }
+
+/// A fast hash for keys the engine and its content make (card addresses, IDs and rule names): no
+/// outside input picks them, so the collision resistance of the default hasher buys nothing here.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct FastHasher(u64);
+
+impl std::hash::Hasher for FastHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for chunk in bytes.chunks(8) {
+            let mut word = [0u8; 8];
+            for (slot, byte) in word.iter_mut().zip(chunk) {
+                *slot = *byte;
+            }
+            self.write_u64(u64::from_le_bytes(word));
+        }
+    }
+
+    fn write_u64(&mut self, value: u64) {
+        // FxHash's step: rotate, mix in, multiply by an odd constant.
+        self.0 = (self.0.rotate_left(5) ^ value).wrapping_mul(0x51_7c_c1_b7_27_22_0a_95);
+    }
+
+    fn write_usize(&mut self, value: usize) {
+        self.write_u64(value as u64);
+    }
+}
+
+/// A map keyed by engine-made keys, with [`FastHasher`].
+pub type FastMap<K, V> = std::collections::HashMap<K, V, std::hash::BuildHasherDefault<FastHasher>>;
 
 #[cfg(test)]
 mod tests {

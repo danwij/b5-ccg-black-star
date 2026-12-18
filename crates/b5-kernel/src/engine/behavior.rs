@@ -95,7 +95,7 @@ fn printed_rule_pack_aftermath(behavior: &'static Box<Behavior>, name: &str) -> 
 pub(crate) struct BehaviorScope(RefCell<Option<Memo>>);
 
 /// A card identity, and its rule-pack behavior or none.
-type Memo = HashMap<usize, Option<&'static Box<Behavior>>>;
+type Memo = super::blanking::FastMap<usize, Option<&'static Box<Behavior>>>;
 
 /// The scopes one `share_reads` opened.
 pub(crate) struct SharedReads<'s> {
@@ -152,7 +152,7 @@ impl BehaviorScope {
         if self.0.borrow().is_some() {
             return None;
         }
-        *self.0.borrow_mut() = Some(HashMap::new());
+        *self.0.borrow_mut() = Some(Memo::default());
         Some(OpenBehaviors(self))
     }
 }

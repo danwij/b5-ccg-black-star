@@ -32,25 +32,27 @@ pub(crate) struct ReadCache(RefCell<Option<Reads>>);
 /// An `abilityModifierSources` read: the ability (or none) and the provider kind.
 pub(crate) type ModifierKey = (Option<AbilityName>, super::abilities::SourceKind);
 
+pub(crate) use crate::model::js::FastMap;
+
 #[derive(Debug, Default)]
 struct Reads {
     /// By card identity, for the state's own cards.
-    blanked: HashMap<usize, bool>,
+    blanked: FastMap<usize, bool>,
     /// The source's position in `instances`, and its effect.
     enhancements: Option<Vec<(usize, Cow<'static, EnhancementBehavior>)>>,
     /// By seat.
-    policies: HashMap<String, Vec<Cow<'static, AgendaBehavior>>>,
+    policies: FastMap<String, Vec<Cow<'static, AgendaBehavior>>>,
     /// By card and definition identity, for the state's own cards read with their catalog or
     /// copied definition.
-    traits: HashMap<(usize, usize), Vec<String>>,
+    traits: FastMap<(usize, usize), Vec<String>>,
     /// By card identity, for the state's own cards.
-    behaviors: HashMap<usize, Option<BehaviorCow>>,
+    behaviors: FastMap<usize, Option<BehaviorCow>>,
     /// By card identity, for the state's own cards: the final-payment kind of its behavior.
-    payment_kinds: HashMap<usize, Option<BehaviorFinalPaymentKind>>,
+    payment_kinds: FastMap<usize, Option<BehaviorFinalPaymentKind>>,
     /// By ability and provider kind: the positions in `instances` of `abilityModifierSources`.
-    modifier_sources: HashMap<ModifierKey, Vec<usize>>,
+    modifier_sources: FastMap<ModifierKey, Vec<usize>>,
     /// By card identity, conflict and ability: an ambassador's value once opposing.
-    opposing_abilities: HashMap<(usize, String, AbilityName), f64>,
+    opposing_abilities: FastMap<(usize, String, AbilityName), f64>,
     /// By viewer: the state `planning_world` rebuilds for what-if reads.
     planning_states: HashMap<String, Box<MatchState>>,
     #[cfg(feature = "repeat-probe")]
