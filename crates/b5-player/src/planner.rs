@@ -9,7 +9,7 @@
 // shortcut: TypeScript also samples the clock inside long reads; here one operation can overrun the
 // deadline by its own length before its result is discarded. Add checks if that is measurable.
 
-use b5_kernel::engine::{Engine, SeatStart, error::EngineError, planning::{Sandbox, Sponsorship}};
+use b5_kernel::engine::{Engine, NativeOffers, SeatStart, error::EngineError, planning::{Sandbox, Sponsorship}};
 use crate::agent::{
     AgentError, AgentInput, read_own_sides,
     heuristic::{HeuristicAgent, Scored},
@@ -110,6 +110,10 @@ pub struct Phases {
     pub score_ms: f64,
     /// Victory forecasts, their fork included.
     pub forecast_ms: f64,
+    /// Branches that started with the decision's performer records instead of listing them again.
+    pub offer_copies: u32,
+    /// With `B5_CHECK_OFFERS`, first answers whose copied records changed the outcome.
+    pub offer_mismatches: u32,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -450,11 +454,13 @@ fn state_digest(state: &MatchState) -> Work<[u8; 32]> {
 struct World {
     engine: Engine,
     known: Option<usize>,
+    /// Branched from `initial`'s action menu, its first answer not made yet: that answer may take the copied records.
+    copied_offers: bool,
 }
 
 impl World {
     fn new(engine: Engine) -> Self {
-        Self { engine, known: None }
+        Self { engine, known: None, copied_offers: false }
     }
 
     fn invalidate(&mut self) {
@@ -494,6 +500,11 @@ struct Search<'a> {
     unsupported: BTreeMap<String, u32>,
     phases: Phases,
     known: Vec<Known>,
+    /// The recipient's performer records at `initial`, listed once for every branch, and whether
+    /// listing them read a draw pile (`crossed_deck`), which a branch's own listing would have marked.
+    offers: Option<(NativeOffers, bool)>,
+    /// `B5_CHECK_OFFERS`: answer each branch's first choice again without the copied records.
+    check_offers: bool,
 }
 
 impl Search<'_> {
@@ -574,6 +585,32 @@ impl Search<'_> {
         self.phases.fork_ms += millis(started);
         self.check()?;
         Ok(World::new(engine))
+    }
+
+    /// A branch's first answer to the action menu lists every option again only to find its performer;
+    /// the records are the same in every branch from `initial`, so they are listed once and copied in
+    /// just before an answer that would list them. The participation-only menu records none.
+    fn copy_offers(&mut self, mut world: World, participation_only: bool) -> Work<World> {
+        let action_menu = world.pending().is_some_and(|p| {
+            p.chooser_seat == self.recipient && p.resume.get("flow").and_then(Value::as_str) == Some("action")
+        });
+        world.copied_offers = !participation_only && action_menu && world.engine.state.substep != "mercenary";
+        Ok(world)
+    }
+
+    /// The recipient's performer records at `initial`, listed on first use, and whether listing them
+    /// read a draw pile.
+    fn initial_offers(&mut self, engine: &Engine) -> Work<(NativeOffers, bool)> {
+        if let Some(offers) = &self.offers {
+            return Ok(offers.clone());
+        }
+        let mut probe = engine.clone();
+        probe.context.crossed_deck.set(false);
+        let recorded = probe.record_action_offers(&self.recipient);
+        self.engine(recorded)?;
+        let listed = (probe.offers, probe.context.crossed_deck.get());
+        self.offers = Some(listed.clone());
+        Ok(listed)
     }
 
     fn project(&mut self, world: &mut World) -> Work<Arc<Value>> {
@@ -805,6 +842,26 @@ impl Search<'_> {
         self.budget.expansions += 1;
         branch.world.invalidate();
         self.check()?;
+        // Answers that never read the records (`resolveAction`'s early returns) keep them unlisted, as before.
+        let copy = std::mem::take(&mut branch.world.copied_offers)
+            && ids.len() == 1
+            && !["valarius-sponsor:", "unstuck-replace:", "play:", "release-recovery:"]
+                .iter()
+                .any(|prefix| ids.first().is_some_and(|id| id.starts_with(prefix)));
+        let crossed_before = branch.world.engine.context.crossed_deck.get();
+        if copy {
+            let (offers, crossed) = self.initial_offers(&branch.world.engine)?;
+            if crossed {
+                branch.world.engine.context.crossed_deck.set(true);
+            }
+            // Only the performer records: the promotion order is built when first needed, as before.
+            let records = &mut branch.world.engine.offers;
+            records.offers = offers.offers;
+            records.non_character_offers = offers.non_character_offers;
+            records.actors = offers.actors;
+            self.phases.offer_copies += 1;
+        }
+        let check_copied = self.check_offers && copy;
         let engine = &mut branch.world.engine;
         let Some(pending) = engine.state.pending.as_ref() else {
             return failed("Planning budget or choice boundary.");
@@ -818,8 +875,30 @@ impl Search<'_> {
             "commandId": format!("turn-plan-{}-{}", engine.state.version, self.budget.expansions),
         }))
         .map_err(|error| Stop::Failed(error.to_string()))?;
+        let unchecked = check_copied.then(|| {
+            let mut twin = engine.clone();
+            twin.offers.offers.clear();
+            twin.offers.non_character_offers.clear();
+            twin.offers.actors.clear();
+            twin.context.crossed_deck.set(crossed_before);
+            let result = twin.apply(&actor, &command);
+            (twin, result)
+        });
         let started = Instant::now();
         let result = engine.apply(&actor, &command);
+        if let Some((twin, twin_result)) = unchecked {
+            let same = twin.state == engine.state
+                && twin.offers == engine.offers
+                && twin.context.crossed_deck.get() == engine.context.crossed_deck.get()
+                && match (&twin_result, &result) {
+                    (Ok(a), Ok(b)) => a.ok == b.ok,
+                    (Err(a), Err(b)) => a.to_string() == b.to_string(),
+                    _ => false,
+                };
+            if !same {
+                self.phases.offer_mismatches += 1;
+            }
+        }
         self.phases.applies += 1;
         self.phases.apply_ms += millis(started);
         known_piles(engine)?;
@@ -1614,6 +1693,8 @@ pub fn plan_turn(
             ..Phases::default()
         },
         known: Vec::new(),
+        offers: None,
+        check_offers: std::env::var_os("B5_CHECK_OFFERS").is_some(),
     };
     if request.elapsed(started) >= deadline {
         return stop("deadline");
@@ -1700,7 +1781,10 @@ pub fn plan_turn(
                 status: "searching",
                 ..Attempt::default()
             };
-            let world = match search.fork(&initial, support_first && declared) {
+            let world = match search
+                .fork(&initial, support_first && declared)
+                .and_then(|world| search.copy_offers(world, support_first && declared))
+            {
                 Ok(world) => world,
                 Err(error) => {
                     attempt.status = search.budget.exhausted();

@@ -230,6 +230,17 @@ impl Engine {
         result
     }
 
+    /// Records `actor`'s ordinary performer records as answering an action would, so a planner can
+    /// copy them into other engines in the same state instead of each listing the options again.
+    pub fn record_action_offers(&mut self, actor: &str) -> EngineResult<()> {
+        let previous = std::mem::replace(&mut self.context.offers_only, true);
+        let previous_mercenary = std::mem::replace(&mut self.context.mercenary_options, false);
+        let refreshed = self.action_options(actor);
+        self.context.mercenary_options = previous_mercenary;
+        self.context.offers_only = previous;
+        refreshed.map(|_| ())
+    }
+
     fn resolve_action_flagged(&mut self, actor: &str, option: &str, mercenary: bool) -> EngineResult<()> {
         if option.starts_with("valarius-sponsor:") {
             return self.begin_valarius_sponsorship(actor, option);
