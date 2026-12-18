@@ -104,7 +104,7 @@ pub struct Phases {
     pub project_ms: f64,
     /// `board_key` and `rule_key` text, without the reads they are made from.
     pub key_ms: f64,
-    /// The packet `rules` captures, with its own view.
+    /// The parts of the packet `rules` reads.
     pub capture_ms: f64,
     /// Plan scoring after its view.
     pub score_ms: f64,
@@ -257,30 +257,32 @@ pub(crate) fn packet_generations(packet: &Value) -> Vec<(String, f64)> {
         .collect()
 }
 
+/// The world fields [`rule_key`] leaves out.
+// Bug 12: the conflict naming its target is turn progress, like the cursor; its id is not stable
+// across a reconstructed world.
+const BOOKKEEPING: [&str; 18] = [
+    "matchId",
+    "version",
+    "status",
+    "phase",
+    "substep",
+    "initiative",
+    "sequence",
+    "readyRounds",
+    "activeSeat",
+    "passMarks",
+    "cursor",
+    "lastChanceSequence",
+    "actionOrdinal",
+    "actionChances",
+    "changeLog",
+    "resumeStack",
+    "revealedThisTrigger",
+    "initiatingConflictId",
+];
+
 // ts: turnRuleKey
 pub(crate) fn rule_key(packet: &Value) -> String {
-    // Bug 12: the conflict naming its target is turn progress, like the cursor; its id is not stable
-    // across a reconstructed world.
-    const BOOKKEEPING: [&str; 18] = [
-        "matchId",
-        "version",
-        "status",
-        "phase",
-        "substep",
-        "initiative",
-        "sequence",
-        "readyRounds",
-        "activeSeat",
-        "passMarks",
-        "cursor",
-        "lastChanceSequence",
-        "actionOrdinal",
-        "actionChances",
-        "changeLog",
-        "resumeStack",
-        "revealedThisTrigger",
-        "initiatingConflictId",
-    ];
     let without = |value: &Value, keys: &[&str]| -> Value {
         Value::Object(
             value
@@ -382,8 +384,6 @@ struct Reads {
     ranking: Option<Arc<Vec<Scored>>>,
     board: Option<String>,
     rules: Option<String>,
-    /// The planning view without the pending choice, from `project`, for `rules`.
-    rules_view: Option<Value>,
     /// A finished victory forecast and the expansions it spent.
     forecast: Option<(Option<bool>, u32)>,
     /// The view's conflicts, for `record`; kept when the view is dropped.
@@ -583,9 +583,6 @@ impl Search<'_> {
         world.engine.context.planning_actor = planning;
         let mut projected = self.engine(projected)?;
         self.check()?;
-        if self.reads(world)?.rules.is_none() {
-            self.reads(world)?.rules_view = world.engine.quiet_planning_view(&projected);
-        }
         read_own_sides(&mut projected);
         let fields = projected
             .as_object_mut()
@@ -741,17 +738,9 @@ impl Search<'_> {
         }
         self.check()?;
         let started = Instant::now();
-        let quiet = self.reads(world)?.rules_view.take();
         let pending = world.engine.state.pending.take();
         let planning = world.engine.context.planning_actor.take();
-        // The planning view: the full one stops on anytime actions the packet never reads.
-        let captured = match quiet {
-            Some(view) => world.engine.capture_public_state_from(&self.recipient, &view),
-            None => world
-                .engine
-                .project_planning(&self.recipient)
-                .and_then(|view| world.engine.capture_public_state_from(&self.recipient, &view)),
-        };
+        let captured = world.engine.public_rules(&self.recipient, &BOOKKEEPING);
         world.engine.state.pending = pending;
         world.engine.context.planning_actor = planning;
         self.phases.capture_ms += millis(started);

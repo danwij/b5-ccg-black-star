@@ -6793,6 +6793,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "public-state-reconstruction.replacementPlanningState" => {
             json(&engine.planning_world(arguments.text(0)?)?.state)
         }
+        // Whether the world built straight from the state is the one its public packet rebuilds.
+        "seatWorldMatchesPacket" => json(engine.seat_world_matches_packet(arguments.text(0)?)?),
         "captureReconstructionContract" => {
             let packet: Option<Value> = arguments.optional_parsed(1)?;
             json(super::reconstruction_contract::capture_reconstruction_contract(&arguments.parsed(0)?, packet.as_ref())?)

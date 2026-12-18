@@ -685,11 +685,17 @@ fn text_matches(pattern: &str, text: &str, flags: &str) -> Step<bool> {
     }
 }
 
-/// The planner's rules view reuses the chooser's planning view with its `pending` field cleared
-/// (`Engine::quiet_planning_view`). Rust only: it must equal a real projection without the pending
-/// choice. Checked on every stored state with a pending choice other than the action menu, which is
-/// too common to project twice.
-fn quiet_planning_view_matches(engine: &Engine) -> Step<()> {
+/// What the engine and the planner read for a seat without writing its whole packet or state as JSON must
+/// equal what those hold. Rust only. The chooser's part runs on every stored state with a pending choice
+/// other than the action menu, which is too common to project twice.
+fn seat_reads_match(engine: &Engine) -> Step<()> {
+    for seat in &engine.state.factions {
+        // The engine's what-if world skips the packet's JSON; it must still hide exactly what the packet hides.
+        match probe::call(engine, "seatWorldMatchesPacket", &[json!(seat.seat_id)]) {
+            Ok(probe::ProbeValue::Plain(Value::Bool(true))) => {}
+            _ => return failed(format!("the what-if world of {} differs from the one its public packet rebuilds", seat.seat_id)),
+        }
+    }
     let Some(pending) = &engine.state.pending else { return Ok(()) };
     if pending.resume.get("flow").and_then(Value::as_str) == Some("action") {
         return Ok(());
@@ -700,15 +706,21 @@ fn quiet_planning_view_matches(engine: &Engine) -> Step<()> {
     if engine.project(&chooser).ok() != engine.project_with(&chooser, &engine.state.to_value()?).ok() {
         return failed("a view built from the parts of the state it reads differs from one built from all of it");
     }
-    let Some(derived) = engine.quiet_planning_view(&projected) else { return Ok(()) };
     let mut quiet = engine.clone();
     quiet.state.pending = None;
-    let real = match quiet.project_planning(&chooser) {
-        Ok(real) => real,
-        Err(error) => return failed(format!("quiet planning view: {error}")),
+    let packet = quiet.project_planning(&chooser).and_then(|view| quiet.capture_public_state_from(&chooser, &view));
+    let read = quiet.public_rules(&chooser, &[]);
+    let same = match (&packet, &read) {
+        (Ok(packet), Ok(read)) => ["world", "factions"].iter().all(|key| packet.get(*key) == read.get(*key)),
+        // A packet also refuses an unreviewed field on a card, which only a fixture's hand-set state has.
+        (Err(_), _) => true,
+        (Ok(_), Err(_)) => false,
     };
-    if derived != real {
-        return failed(format!("the derived planning view without the pending choice differs from a real projection (flow {:?})", pending.resume.get("flow")));
+    if !same {
+        return failed(format!(
+            "the rules the planner reads differ from its packet's (flow {:?}; packet {:?}; read {:?})",
+            pending.resume.get("flow"), packet.err(), read.err()
+        ));
     }
     kept_view_reads_match(&projected, &chooser)
 }
@@ -1455,7 +1467,7 @@ impl Run<'_> {
     }
 
     fn store(&mut self, engine: &Engine) -> Step<()> {
-        quiet_planning_view_matches(engine)?;
+        seat_reads_match(engine)?;
         let state = serde_json::to_value(&engine.state)?;
         let slot = self.slot_mut()?;
         slot.state = state;

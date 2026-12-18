@@ -318,12 +318,7 @@ impl Engine {
             let mut quiet = Engine::new(self.state.clone(), self.content.clone());
             quiet.state.pending = None;
             quiet.state.observed_marked_plays.get_or_insert_with(Vec::new);
-            let packet = quiet.read_cache.enter(|| {
-                let view = quiet.project_reconstruction_visibility(viewer)?;
-                quiet.capture_public_state_from(viewer, &view)
-            })?;
-            let binding = packet.get("binding").cloned().unwrap_or(Value::Null);
-            self.rebuild_public_state(&packet, &binding)
+            quiet.read_cache.enter(|| quiet.seat_world(viewer))
         })?;
         let mut world = Engine::new(state, self.content.clone());
         world.context.planning_actor = Some(viewer.to_owned());

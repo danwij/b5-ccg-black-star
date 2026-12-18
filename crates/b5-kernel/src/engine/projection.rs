@@ -194,6 +194,19 @@ impl Engine {
         Ok(cards)
     }
 
+    /// The cards whose identity `recipient` knows, in a match without a pending choice.
+    pub(super) fn visible_cards(&self, recipient: &str) -> EngineResult<std::collections::HashSet<&str>> {
+        if !self.state.factions.iter().any(|seat| seat.seat_id == recipient) {
+            return Err(EngineError::Rejected("Unknown reconstruction recipient.".to_owned()));
+        }
+        let access = self.projection_access(recipient, false);
+        let table = self.state.instances.values().filter(|card| access.table_visible(card) && access.reveal(card));
+        Ok(table.chain(self.projected_hand(access.you)?)
+            .filter(|card| !card.definition_id.is_empty())
+            .map(|card| card.id.as_str())
+            .collect())
+    }
+
     // ts: Engine.projectReconstructionVisibility
     pub(crate) fn project_reconstruction_visibility(&self, recipient: &str) -> EngineResult<Value> {
         if self.state.pending.is_some() {

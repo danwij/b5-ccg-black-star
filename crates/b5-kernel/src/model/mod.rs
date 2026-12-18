@@ -62,6 +62,13 @@ pub fn read_redacted<T: serde::de::DeserializeOwned>(value: Value) -> Result<T, 
     T::deserialize(Redacted(value))
 }
 
+/// [`read_redacted`] for a field that may be missing: a redacted `null` it cannot hold reads as missing.
+pub fn read_redacted_optional<T: serde::de::DeserializeOwned>(value: Value) -> Result<Option<T>, serde_json::Error> {
+    REDACTED_NULLS.with(|flag| flag.set(true));
+    let _reset = RedactedNulls;
+    present(Redacted(value))
+}
+
 /// A redacted value, whose `null` reads as an empty string where a string is required: like
 /// TypeScript's `null` there, it is the ID of no card.
 struct Redacted(Value);

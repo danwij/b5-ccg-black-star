@@ -202,6 +202,7 @@ mod public_healing;
 mod public_reconstruction;
 mod public_world;
 mod sampled_continuation;
+mod seat_world;
 pub mod planning;
 pub mod probe;
 mod special_attack;

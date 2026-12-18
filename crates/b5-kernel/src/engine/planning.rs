@@ -26,24 +26,6 @@ pub struct Sponsorship {
 }
 
 impl Engine {
-    /// The planning view of this state without its pending choice, derived from `projected` (this
-    /// state's planning view) when the choice shows only in its `pending` field. The choice also
-    /// reaches the view through a hand inspection (which cards are inspected) and `resume.cards` (the
-    /// order of inspected table cards): then `None`, and the caller projects again.
-    pub fn quiet_planning_view(&self, projected: &Value) -> Option<Value> {
-        if let Some(pending) = &self.state.pending
-            && (pending.resume.get("flow").and_then(Value::as_str) == Some("hand-inspection")
-                || pending.resume.get("cards").is_some_and(|cards| cards.as_array().is_none_or(|cards| !cards.is_empty())))
-        {
-            return None;
-        }
-        let mut quiet = projected.clone();
-        if let Some(fields) = quiet.as_object_mut() {
-            fields.insert("pending".into(), Value::Null);
-        }
-        Some(quiet)
-    }
-
     /// The forecast's resolution setup, and the conflicts in resolution order.
     pub fn forecast_resolution_start(&mut self) -> Result<Vec<String>, EngineError> {
         self.apply_intervention_policies()?;
