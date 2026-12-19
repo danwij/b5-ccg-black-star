@@ -2113,7 +2113,7 @@ export class TablePreviewScreen {
   private buildCards(scene: Scene, canvases: Map<string, HTMLCanvasElement>, shadows: ShadowGenerator | null): void {
     const state = this.requireState();
     const edgeMat = scene.getMaterialByName("card-edge") as StandardMaterial ?? unlitColor("card-edge", scene, new Color3(0.1, 0.09, 0.08));
-    const outlineMat = scene.getMaterialByName("card-outline") as StandardMaterial ?? unlitColor("card-outline", scene, new Color3(0.96, 0.78, 0.35));
+    const outlineMat = scene.getMaterialByName("card-outline") as StandardMaterial ?? unlitColor("card-outline", scene, getCardStyle() === "Original" ? new Color3(0.96, 0.78, 0.35) : new Color3(0.93, 0.96, 1));
     const backMat = scene.getMaterialByName("card-back") as StandardMaterial ?? new StandardMaterial("card-back", scene);
     if (!backMat.diffuseTexture) {
     const backTexture = new Texture(CARD_BACK_URL, scene);
@@ -2187,7 +2187,8 @@ export class TablePreviewScreen {
       this.cardTemplates = {
         edge: MeshBuilder.CreateBox("card-template-edge", { width: CARD_WIDTH, height: CARD_THICKNESS, depth: CARD_HEIGHT, wrap: true }, scene),
         plane: MeshBuilder.CreatePlane("card-template-plane", { width: CARD_WIDTH, height: CARD_HEIGHT }, scene),
-        outline: MeshBuilder.CreatePlane("card-template-outline", { width: CARD_WIDTH + 0.07, height: CARD_HEIGHT + 0.07 }, scene),
+        // A repainted card has a coloured edge of its own, so its outline is thinner (and near-white, below) to stay a separate signal.
+        outline: MeshBuilder.CreatePlane("card-template-outline", { width: CARD_WIDTH + (getCardStyle() === "Original" ? 0.07 : 0.022), height: CARD_HEIGHT + (getCardStyle() === "Original" ? 0.07 : 0.022) }, scene),
       };
       for (const mesh of Object.values(this.cardTemplates)) { mesh.setEnabled(false); mesh.isPickable = false; }
     }

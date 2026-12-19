@@ -75,6 +75,8 @@ export function cardSkin(style: CardStyle, frameFile: string): CardSkin | null {
   const band = (plate: Graphics, scale: number, inset: number) => plate
     .rect(inset * scale, TYPE_BAR.y * scale, (CARD_FRAME_WIDTH - 2 * inset) * scale, TYPE_BAR.height * scale).fill(tone);
   const onBand = { fill: 0x0b0f15 };
+  // Thin and a shade darker than the band, so the table's outline for a playable card is the only bright edge.
+  const edgeTone = mix(tone, 0x000000, 0.25);
   if (style === "Showcase") {
     const font = "Segoe UI, Arial, sans-serif", art = { x: 0, y: 0, width: CARD_FRAME_WIDTH, height: TYPE_BAR.y };
     return {
@@ -85,7 +87,7 @@ export function cardSkin(style: CardStyle, frameFile: string): CardSkin | null {
       overlay(width, height, scale) {
         // A shade behind the name, the type band, and the frame's colour around the whole card.
         const overlay = new Graphics().rect(0, 0, width, 46 * scale).fill({ color: 0x000000, alpha: 0.62 });
-        return band(overlay, scale, 0).rect(2 * scale, 2 * scale, width - 4 * scale, height - 4 * scale).stroke({ color: tone, width: 4 * scale });
+        return band(overlay, scale, 0).rect(scale / 2, scale / 2, width - scale, height - scale).stroke({ color: edgeTone, width: scale });
       },
       ...showcaseBadge,
       badgeFont: font,
@@ -101,7 +103,7 @@ export function cardSkin(style: CardStyle, frameFile: string): CardSkin | null {
         window(plate, scale, 0x05090e, tone);
         textBox(plate, scale, 0x101c2a, 0x2f6f86);
         band(plate, scale, 8);
-        return plate.rect(2 * scale, 2 * scale, width - 4 * scale, height - 4 * scale).stroke({ color: tone, width: 4 * scale });
+        return plate.rect(scale / 2, scale / 2, width - scale, height - scale).stroke({ color: edgeTone, width: scale });
       },
       // A readout: a six-sided key for the letter, a dark bar lit along its edge in the ability's colour.
       badge(ability, x, y, s) {
