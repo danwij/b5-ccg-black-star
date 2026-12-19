@@ -269,7 +269,9 @@ export function apply(planPath,classes,{maxAgeDays=7}={}){
   }
   if(c.class==="asset-copy"){freed+=pruneIdentical(root,path,c,note);continue;}
   if(c.class==="stale-workspace"){freed+=slimWorkspace(root,path,c,refs,note);continue;}
-  removeTree(path);freed+=c.bytes;note({...c,result:"removed"});
+  // A running program (e.g. a server exe) locks its files on Windows: skip that candidate, keep going.
+  try{removeTree(path);}catch(error){if(error.code!=="EPERM"&&error.code!=="EBUSY")throw error;note({...c,result:"skipped-in-use",file:error.path});continue;}
+  freed+=c.bytes;note({...c,result:"removed"});
  }
  return {freed,log};
 }
