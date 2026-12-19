@@ -26,6 +26,30 @@ export function saveCollapsedSections(sections: ReadonlySet<string>): void {
   try { localStorage.setItem(TABLE_SECTIONS_KEY, JSON.stringify([...sections])); } catch { /* Still folded for this visit. */ }
 }
 
+/** Where a theme's panels go; each theme keeps its own. The status panel (tensions, unrest, counters) takes the side the lists do not. */
+export interface PanelPlaces { lists: "left" | "right"; news: "bottom" | "top" }
+export const TABLE_PANELS_KEY = "b5.table.panels.v1";
+function savedPanelPlaces(): Record<string, Partial<PanelPlaces> | undefined> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(TABLE_PANELS_KEY) ?? "{}");
+    return saved && typeof saved === "object" ? saved as Record<string, Partial<PanelPlaces> | undefined> : {};
+  } catch { return {}; } // Storage blocked or damaged: every theme keeps its usual places.
+}
+export function loadPanelPlaces(theme: TableTheme): PanelPlaces {
+  const saved = savedPanelPlaces()[theme];
+  return { lists: saved?.lists === "right" ? "right" : "left", news: saved?.news === "top" ? "top" : "bottom" };
+}
+export function savePanelPlaces(theme: TableTheme, places: PanelPlaces): void {
+  try { localStorage.setItem(TABLE_PANELS_KEY, JSON.stringify({ ...savedPanelPlaces(), [theme]: places })); } catch { /* Session preference still works. */ }
+}
+/** How settings names a theme's places. The table as it has always been drawn has no lists, only the status panel. */
+export const panelPlacesLabel = (theme: TableTheme, places: PanelPlaces): string => {
+  const status = places.lists === "left" ? "right" : "left";
+  return theme === "Original" ? `status ${status}` : `lists ${places.lists}, status ${status}`;
+};
+/** Only a theme that runs what changed as a strip has a strip to place. */
+export const hasNewsStrip = (theme: TableTheme): boolean => { const spec = tableThemeSpec(theme); return Boolean(spec && spec.recap !== "panel"); };
+
 export const nextTableTheme = (value: TableTheme): TableTheme => TABLE_THEMES[(TABLE_THEMES.indexOf(value) + 1) % TABLE_THEMES.length];
 
 /** Everything a themed table draws with. The new table pieces use these as they are; the game's older panels are re-tinted to match. */

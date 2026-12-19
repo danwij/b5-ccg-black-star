@@ -5,7 +5,7 @@
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { CARD_STYLES, setCardStyle } from "../card-style";
-import { TABLE_THEMES, saveTableTheme, tableThemeSpec } from "../table-theme";
+import { TABLE_THEMES, savePanelPlaces, saveTableTheme, tableThemeSpec } from "../table-theme";
 import { MultiplayerHud, matchHeaderHeight } from "../multiplayer-hud";
 import { TableChat } from "../table-chat";
 import { liveMatchView } from "./live-match-view";
@@ -14,6 +14,8 @@ import { TablePreviewScreen } from "./table-preview-screen";
 const query = new URLSearchParams(location.search);
 const theme = TABLE_THEMES.find(name => name === query.get("theme")) ?? "Original";
 saveTableTheme(theme);
+// &lists=right puts the lists on the right and the status panel on the left; &news=top runs the news strip along the top.
+savePanelPlaces(theme, { lists: query.get("lists") === "right" ? "right" : "left", news: query.get("news") === "top" ? "top" : "bottom" });
 setCardStyle(CARD_STYLES.find(style => style === query.get("cards")) ?? "Original");
 const canvas = document.querySelector<HTMLCanvasElement>("#review")!;
 Object.assign(document.body.style, { margin: "0", overflow: "hidden", background: "#05070b" });

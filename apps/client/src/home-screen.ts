@@ -2,7 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 import { menuBackdrop, menuButton, menuHover, menuPanel } from "./menu-style";
 
-export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "theme" | "cards" | "back" | `part${number}`;
+export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "theme" | "panels" | "news" | "cards" | "back" | `part${number}`;
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -15,7 +15,7 @@ export class HomeScreen {
   hits: HitBox[] = [];
   page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original"): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string): void {
     for (const child of this.root.removeChildren()) if (child !== this.focusRing && child !== this.hoverGlow) child.destroy({ children: true });
     this.root.addChild(menuBackdrop(width, height));
     this.hovered = undefined;
@@ -63,6 +63,9 @@ export class HomeScreen {
     if (settings) entries.splice(0, entries.length,
       { id: "menu:graphics", label: `Graphics: ${graphics}` },
       { id: "menu:theme", label: `Table theme: ${tableTheme}` },
+      // Each theme keeps its own places, so both rows name the theme they change; only a theme with a news strip has one to place.
+      { id: "menu:panels", label: `${tableTheme} panels: ${panels}` },
+      ...(news ? [{ id: "menu:news", label: `${tableTheme} news strip: ${news}` }] : []),
       { id: "menu:cards", label: `Card style: ${cardStyle}` },
       { id: "menu:music", label: `Match music: ${musicEnabled ? "On" : "Off"}` },
       ...(role === "admin" ? [{ id: "menu:commands", label: `Match command menu: ${commands ? "On" : "Off"}` }] : []),
@@ -132,6 +135,8 @@ export class HomeScreen {
     if (box?.id === "menu:music") return "music";
     if (box?.id === "menu:commands") return "commands";
     if (box?.id === "menu:theme") return "theme";
+    if (box?.id === "menu:panels") return "panels";
+    if (box?.id === "menu:news") return "news";
     if (box?.id === "menu:cards") return "cards";
     if (box?.id === "menu:back") return "back";
     if (box?.id === "menu:more") return "more";

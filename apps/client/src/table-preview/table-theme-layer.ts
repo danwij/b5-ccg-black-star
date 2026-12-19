@@ -1,6 +1,6 @@
 import { Color3, Color4, DynamicTexture, Layer, Mesh, MeshBuilder, StandardMaterial, Texture, TransformNode, Vector3, VertexData, type Camera, type Scene } from "@babylonjs/core";
 import { Control, Ellipse, Rectangle, StackPanel, TextBlock, TextWrapping, type AdvancedDynamicTexture, type Container } from "@babylonjs/gui";
-import { loadCollapsedSections, saveCollapsedSections, type TableThemeSpec } from "../table-theme";
+import { loadCollapsedSections, saveCollapsedSections, type PanelPlaces, type TableThemeSpec } from "../table-theme";
 import type { CrystalInfluence } from "./influence-crystals";
 import { projectToCanvas } from "./screen-projection";
 import { STORY_PHASES, type StoryConflict, type StoryEvent, type TableStory } from "./table-story";
@@ -21,7 +21,7 @@ type Kind = keyof typeof KIND;
 const RACE: Record<string, string> = { Human: "#D9A25C", Centauri: "#B884DC", Narn: "#E0694A", Minbari: "#62A4E6" };
 /** Room between a panel's border and its text. */
 const PAD = 14;
-const COLUMN = 372; // width of the lists down the left side
+const COLUMN = 372, MIN_COLUMN = 320; // width of the lists down one side, and the least they narrow to before they fold instead
 const tone = (race: string | null) => RACE[race ?? ""] ?? "#A8B3BF";
 /** Upper case marks a colour as the theme's own, so the table's re-tinting of older panels leaves it alone. */
 const own = (color: string) => color.toUpperCase();
@@ -49,7 +49,13 @@ export class TableThemeLayer {
   private readonly tags: { tag: Rectangle; anchor: TransformNode }[] = [];
   private columnBottom = 0;
   /** The lists' width: the full column, or what a narrow screen has. */
-  private get column(): number { return Math.min(COLUMN, this.width - this.left - 24); }
+  private room = Infinity;
+  /** The lists narrow to stand beside the table's far row, as far as they stay readable. */
+  private get column(): number { return Math.min(COLUMN, this.width - this.left - 24, Math.max(MIN_COLUMN, this.room - 24)); }
+  /** The lists' left edge, on the side the player chose for this theme. */
+  private get listsX(): number { return this.places.lists === "right" ? this.width - 16 - this.column : this.left + 16; }
+  /** The news strip's height when the player put it along the top, where the lists start under it. */
+  private get newsInset(): number { return this.places.news === "top" && this.spec.recap !== "panel" ? 28 : 0; }
   private readonly badges = new Map<string, Ellipse>();
   private readonly marks: Mesh[] = [];
   private readonly pins: { anchor: TransformNode; ref: string; offset: Vector3 }[] = [];
@@ -80,7 +86,7 @@ export class TableThemeLayer {
   private sweep: Mesh | null = null;
   private edge: Layer | null = null;
 
-  constructor(private readonly scene: Scene, private readonly ui: AdvancedDynamicTexture, private readonly spec: TableThemeSpec, private readonly hooks: ThemeHooks) {
+  constructor(private readonly scene: Scene, private readonly ui: AdvancedDynamicTexture, private readonly spec: TableThemeSpec, private readonly hooks: ThemeHooks, private readonly places: PanelPlaces = { lists: "left", news: "bottom" }) {
     this.fill = own(spec.panel) + Math.round(spec.panelAlpha * 255).toString(16).padStart(2, "0").toUpperCase();
     this.lightPanel = parseInt(spec.panel.slice(1, 3), 16) > 160;
     this.glowTexture = this.painted("theme-glow", 128, 128, (ctx) => {
@@ -120,11 +126,11 @@ export class TableThemeLayer {
     this.rebuild();
   }
 
-  /** `left`, `top` and `bottom` are the room the table's own chrome takes at those edges; `lists` is false while there is no room for the lists; `boardLeft` is the pixel column where the table's cards begin. */
-  layout(width: number, height: number, compact: boolean, left = 0, top = 0, bottom = 0, lists = true, boardLeft = Infinity): void {
-    const tight = compact || boardLeft < left + 16 + COLUMN;
-    if (width === this.width && height === this.height && compact === this.compact && left === this.left && top === this.top && bottom === this.bottom && lists === this.lists && tight === this.tight) return;
-    this.width = width; this.height = height; this.compact = compact; this.left = left; this.top = top; this.bottom = bottom; this.lists = lists; this.tight = tight;
+  /** `left`, `top` and `bottom` are the room the table's own chrome takes at those edges; `lists` is false while there is no room for the lists; `room` is the free width beside the table's cards on the lists' side. */
+  layout(width: number, height: number, compact: boolean, left = 0, top = 0, bottom = 0, lists = true, room = Infinity): void {
+    const tight = compact || room < 24 + MIN_COLUMN;
+    if (room === this.room && width === this.width && height === this.height && compact === this.compact && left === this.left && top === this.top && bottom === this.bottom && lists === this.lists && tight === this.tight) return;
+    this.width = width; this.height = height; this.compact = compact; this.left = left; this.top = top; this.bottom = bottom; this.lists = lists; this.tight = tight; this.room = room;
     this.rebuild();
   }
 
@@ -146,20 +152,21 @@ export class TableThemeLayer {
     for (const bundle of this.bundles) this.draw(bundle);
     // Labels are drawn over the 3D table, so one that would land on an enlarged card steps aside while the player reads it.
     // In a narrow window the lists reach over the table's edge: a label that would land on them hides too, so nothing is drawn across a list.
-    const scale = this.ui.getSize().width / this.width, margin = 14, listsRight = this.left + 16 + this.column + 6, camera = this.hooks.camera();
+    const scale = this.ui.getSize().width / this.width, margin = 14, listsLeft = this.listsX - 6, listsRight = this.listsX + this.column + 6, camera = this.hooks.camera();
     for (const { control, anchor, dx, dy } of this.labels) {
       const at = camera ? projectToCanvas(anchor.position, camera, this.width, this.height) : null;
       const x = (at?.x ?? 0) + dx, y = (at?.y ?? 0) + dy, half = control.widthInPixels / 2;
       control.leftInPixels = Math.round(x - half); control.topInPixels = Math.round(y - control.heightInPixels / 2);
       const onPreview = preview && x > preview.x - margin && x < preview.x + preview.w + margin && y > preview.y - margin && y < preview.y + preview.h + margin;
-      const onLists = x - half < listsRight && y - 14 < this.columnBottom - 10 && y + 14 > this.top;
+      const onLists = x + half > listsLeft && x - half < listsRight && y - 14 < this.columnBottom - 10 && y + 14 > this.top;
       control.alpha = !at || at.z < 0 || at.z > 1 || onPreview || onLists ? 0 : 1;
     }
     // A seat tag follows its seat on the table, but in a narrow window it stops at the lists and at the screen's edges.
     for (const { tag } of this.tags) {
       const half = tag.widthInPixels / 2, natural = tag.centerX / scale - tag.linkOffsetXInPixels;
-      const least = (tag.centerY / scale - 15 < this.columnBottom ? this.left + 16 + this.column + 10 : 8) + half;
-      tag.linkOffsetXInPixels = Math.round(Math.min(Math.max(natural, least), Math.max(least, this.width - 8 - half)) - natural);
+      const beside = tag.centerY / scale - 15 < this.columnBottom, right = this.places.lists === "right";
+      const least = (beside && !right ? this.listsX + this.column + 10 : 8) + half, most = (beside && right ? this.listsX - 10 : this.width - 8) - half;
+      tag.linkOffsetXInPixels = Math.round(Math.min(Math.max(natural, least), Math.max(least, most)) - natural);
     }
     const pulse = reducedMotion ? 0.8 : 0.55 + 0.45 * Math.sin(this.clock / 420);
     for (const mark of this.marks) if (mark.metadata?.pulse) {
@@ -237,7 +244,7 @@ export class TableThemeLayer {
     const story = this.story, spec = this.spec;
     if (!story) return;
     this.buildingPanels = true;
-    let top = this.top + 12;
+    let top = this.top + this.newsInset + 12;
     if (this.lists) {
       // A phone's match header already names the phase, and its screen has no room to say it twice.
       if (!(this.compact && this.header)) top = this.phaseStrip(story, top) + 10;
@@ -359,7 +366,7 @@ export class TableThemeLayer {
     const closed = this.closed(id), button = new Rectangle("theme-fold");
     this.shown.push(id);
     // The arrow is drawn in the 16px margin, but it answers to a 30 by 44 area around it, so a finger can find it.
-    button.widthInPixels = 30; button.heightInPixels = 44; button.leftInPixels = this.left; button.topInPixels = top - (44 - height) / 2; button.thickness = 0;
+    button.widthInPixels = 30; button.heightInPixels = 44; button.leftInPixels = this.listsX - 16; button.topInPixels = top - (44 - height) / 2; button.thickness = 0;
     button.horizontalAlignment = LEFT; button.verticalAlignment = TOP;
     this.add(button);
     button.zIndex = 1.5; // above the lists it reaches over, below what is pinned to cards
@@ -373,14 +380,18 @@ export class TableThemeLayer {
     const spec = this.spec;
     const move = this.header ? "" : story.move, phaseName = STORY_PHASES[story.phase] ?? "";
     let width = 0, height = 32;
-    const strip = this.panel(10, height, this.left + 16, top), row = this.row(strip, height);
+    const strip = this.panel(10, height, this.listsX, top), row = this.row(strip, height);
+    const natural = (label: string) => Math.max(58, Math.ceil(label.length * (spec.upper ? 8.6 : 7.6)) + 22);
+    // On the right the other side's piles stand beside the lists, so the row of phases keeps to the lists' width there.
+    const tabs = [...(this.header ? [] : [`Turn ${story.turn}`]), ...STORY_PHASES, ...(move ? [move] : [])].reduce((sum, label) => sum + natural(label), 0);
+    const fit = spec.phase === "tabs" && this.places.lists === "right" ? Math.max(0.8, Math.min(1, this.column / tabs)) : 1;
     const cell = (label: string, color: string, bold = false, back?: string) => {
-      const cellWidth = Math.max(58, Math.ceil(label.length * (spec.upper ? 8.6 : 7.6)) + 22);
+      const cellWidth = Math.floor(natural(label) * fit);
       const holder = new Rectangle("theme-cell");
       holder.widthInPixels = cellWidth; holder.heightInPixels = height; holder.thickness = 0;
       if (back) holder.background = own(back);
       this.add(holder, row);
-      this.text(holder, label, color, { bold, width: cellWidth, height, align: Control.HORIZONTAL_ALIGNMENT_CENTER });
+      this.text(holder, label, color, { bold, width: cellWidth, height, size: fit < 1 ? 12 : 13, align: Control.HORIZONTAL_ALIGNMENT_CENTER });
       width += cellWidth;
     };
     if (spec.phase === "tabs") {
@@ -398,9 +409,10 @@ export class TableThemeLayer {
       cell(move && spec.ambient !== "edge" ? `${phaseName} · ${move}` : phaseName, spec.ink);
     }
     strip.widthInPixels = width + 2 * spec.thickness;
+    if (this.places.lists === "right") strip.leftInPixels = this.listsX + this.column - strip.widthInPixels; // ends where the lists end
     if (spec.ambient !== "edge" || !story.yourMove) return top + height;
     // The quiet table says the one thing that matters in large type.
-    this.text(this.ui as unknown as Container, story.move, spec.ink, { size: 30, width: this.column, height: 40, left: this.left + 28, top: top + height + 4 });
+    this.text(this.ui as unknown as Container, story.move, spec.ink, { size: 30, width: this.column, height: 40, left: this.listsX + 12, top: top + height + 4 });
     return top + height + 44;
   }
 
@@ -415,7 +427,7 @@ export class TableThemeLayer {
   private recapPanel(events: StoryEvent[], top: number): number {
     const closed = this.fold("recap", top, 30), shown = closed ? [] : events.slice(0, 6), more = closed ? 0 : events.length - shown.length;
     const height = closed ? 30 : 46 + shown.length * 24 + (more ? 22 : 0), titleTop = closed ? 3 : 8;
-    const box = this.panel(this.column, height, this.left + 16, top);
+    const box = this.panel(this.column, height, this.listsX, top);
     box.clipChildren = true;
     if (closed) this.opens(box, "recap");
     this.text(box, this.spec.recapTitle, this.spec.ink, { bold: true, left: PAD, top: titleTop, size: 12 });
@@ -431,14 +443,14 @@ export class TableThemeLayer {
     if (!conflicts.length) return top - 10;
     if (this.fold("conflicts", top, 30)) {
       // Folded: one line that still says how many there are and how many are aimed at you.
-      const row = this.panel(this.column, 30, this.left + 16, top), against = conflicts.filter(conflict => conflict.againstYou).length;
+      const row = this.panel(this.column, 30, this.listsX, top), against = conflicts.filter(conflict => conflict.againstYou).length;
       this.text(row, `${conflicts.length} ${conflicts.length === 1 ? "conflict" : "conflicts"}`, spec.ink, { bold: true, left: PAD, top: 3, size: 12 });
       if (against) this.text(row, `${against} against you`, this.lightPanel ? "#9A2A14" : KIND.attack.color, { bold: true, left: this.column - 140 - PAD, top: 3, width: 140, size: 12, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
       this.opens(row, "conflicts");
       return top + 30;
     }
     conflicts.forEach((conflict, index) => {
-      const focused = conflict.id === this.focus, row = this.panel(this.column, 30, this.left + 16, top + index * 33);
+      const focused = conflict.id === this.focus, row = this.panel(this.column, 30, this.listsX, top + index * 33);
       if (focused) { row.thickness = 2; row.color = own(this.lightPanel ? spec.ink : spec.accent); }
       // Pointing at a row, or tapping it, brings that conflict's lines forward.
       row.isHitTestVisible = true; row.isPointerBlocker = true;
@@ -478,11 +490,13 @@ export class TableThemeLayer {
     tag.linkWithMesh(anchor);
   }
 
-  /** What changed since your last turn as a running strip along the bottom; the broadcast theme first presents each item once. */
+  /** What changed since your last turn as a running strip along the bottom, or the top if the player chose so; the broadcast theme first presents each item once. */
   private newsStrip(events: StoryEvent[]): void {
     // The badge at the left end folds the strip down to itself and back.
-    const spec = this.spec, closed = this.closed("news"), strip = this.panel(closed ? 62 : this.width - this.left, 28, this.left, -this.bottom);
-    strip.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; strip.thickness = 0; strip.cornerRadius = 0; strip.clipChildren = true;
+    const spec = this.spec, closed = this.closed("news"), above = this.newsInset > 0;
+    const strip = this.panel(closed ? 62 : this.width - this.left, 28, this.left, above ? this.top : -this.bottom);
+    if (!above) strip.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+    strip.thickness = 0; strip.cornerRadius = 0; strip.clipChildren = true;
     this.shown.push("news");
     const run = this.row(strip, 28, 70);
     if (!closed) for (const event of [...events, ...events]) { this.eventRow(run, event); this.gap(run, 46); } // twice, so the strip loops without a gap
@@ -494,8 +508,11 @@ export class TableThemeLayer {
     run.leftInPixels = 62 - this.tickerOffset; // carries on from where it was
     this.ticker = { strip, run };
     if (spec.recap !== "reel" || closed || this.compact) return; // a phone has no room for the presenter's box
-    const box = this.panel(Math.min(560, this.width - this.left - 32), 64, this.left + 16, -38 - this.bottom);
-    box.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; box.background = "#F4F6FB"; box.thickness = 0; box.isVisible = false;
+    // Under a strip along the top the box is centred, over the far edge of the table and not over a side panel; it covers the seat tag there while it shows.
+    const boxWidth = Math.min(560, this.width - this.left - 32);
+    const box = this.panel(boxWidth, 64, above ? this.left + (this.width - this.left - boxWidth) / 2 : this.left + 16, above ? this.top + 28 : -38 - this.bottom);
+    if (above) box.zIndex = 2.5; else box.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+    box.background = "#F4F6FB"; box.thickness = 0; box.isVisible = false;
     const bar = this.panel(8, 64, 0, 0, box); bar.thickness = 0; bar.background = "#C8281E";
     const who = this.text(box, "", "#C8281E", { bold: true, size: 12, left: 22, top: 7, width: 500 });
     const what = this.text(box, "", "#0B1A3A", { bold: true, size: 17, left: 22, top: 30, width: Math.min(520, this.width - this.left - 70) });

@@ -82,6 +82,15 @@ describe("board influence memory crystals", () => {
       }
     } finally { crystals.dispose(); scene.dispose(); engine.dispose(); }
   });
+  it("mirrors both grids to the right edge when the status panel takes the left, with yours higher to clear your piles", () => {
+    const camera = frameCamera("medium", 1280 / 720);
+    for (const seat of ["player", "opponent"] as const) {
+      const left = projectNdc(crystalColumnSlot(seat, camera, 1280, 720, 0).position, camera);
+      const right = projectNdc(crystalColumnSlot(seat, camera, 1280, 720, 0, true).position, camera);
+      expect(right.x).toBeCloseTo(-left.x, 6);
+      if (seat === "player") expect(right.y - left.y).toBeCloseTo(140 / 720, 6); else expect(right.y).toBeCloseTo(left.y, 6);
+    }
+  });
   it("keeps both grids in the left board column across camera angles and sizes", () => {
     for (const [width, height] of [[1280, 720], [1920, 1080], [1024, 768], [720, 960]]) {
       for (const preset of ["low", "medium", "high"] as const) {

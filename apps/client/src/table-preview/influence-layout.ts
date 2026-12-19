@@ -1,13 +1,14 @@
 import { viewPoint, type CameraFrame } from "./poses";
 
 /** A scene-based right-hand column, leaving the neutral centre for conflicts. */
-/** `floor` is the lowest pixel row the column may reach; your deck and discard pile lie under it. */
-export function influenceColumnSlot(index: number, camera: CameraFrame, width: number, height: number, tableWidth = 279, tableHeight = 192, floor = height - 20) {
+/** `floor` is the lowest pixel row the column may reach; your deck and discard pile lie under it. With `left` the column stands at the left instead, that many pixels in. */
+export function influenceColumnSlot(index: number, camera: CameraFrame, width: number, height: number, tableWidth = 279, tableHeight = 192, floor = height - 20, left?: number) {
   const viewportWidth = Math.max(1, width);
   const viewportHeight = Math.max(1, height);
   const pixelWidth = Math.min(tableWidth, 180, Math.max(120, viewportWidth * 0.14));
   const margin = 20;
-  const x = 1 - (tableWidth + margin * 2) / viewportWidth;
+  const fromEdge = (tableWidth + margin * 2) / viewportWidth;
+  const x = left === undefined ? 1 - fromEdge : -1 + fromEdge + 2 * left / viewportWidth;
   // Share the chart's centre line, with a clear gap before evenly spaced markers.
   const top = Math.min(16 + tableHeight + 16, Math.max(16, viewportHeight - 32));
   const pitch = Math.min(120, Math.max(1, (Math.min(floor, viewportHeight - 20) - top) / 3));

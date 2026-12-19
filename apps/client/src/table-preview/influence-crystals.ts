@@ -2,15 +2,17 @@ import { Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformN
 import { CARD_HEIGHT, projectNdc, viewPoint, type CameraFrame } from "./poses";
 
 /** `left` is the room taken at the screen's left edge: the open menu's width by default, less while the menu is closed. */
-export function crystalColumnSlot(seat: "player" | "opponent", camera: CameraFrame, width: number, height: number, left = 292) {
+/** With `right` the column stands at the right edge instead: the status panel has taken the left. */
+export function crystalColumnSlot(seat: "player" | "opponent", camera: CameraFrame, width: number, height: number, left = 292, right = false) {
   // Size in CSS pixels: camera distance and high-DPI screens must not shrink
   // captions below 14px. The crystals share this scale and column alignment.
   const pixelWidth = Math.min(Math.max(64, width - 324), Math.min(280, Math.max(220, (width - 312) * 0.2)));
-  const x = -1 + (left + 16 + pixelWidth / 2) * 2 / Math.max(1, width);
+  const x = (right ? -1 : 1) * (-1 + ((right ? 0 : left) + 16 + pixelWidth / 2) * 2 / Math.max(1, width));
   // Anchor the entire opponent group to the far supporting row, on the board
   // plane. This leaves room for the label below the crystals above the divider.
   const opponentAnchor = projectNdc({ x: 0, y: 0.15, z: -CARD_HEIGHT * 2.5 }, camera);
-  const y = seat === "opponent" ? opponentAnchor.y : -Math.min(0.32, 190 / Math.max(1, height));
+  // At the right your deck and discard pile lie under your group, so it stands a little higher there.
+  const y = seat === "opponent" ? opponentAnchor.y : -Math.min(0.32, 190 / Math.max(1, height)) + (right ? 140 / Math.max(1, height) : 0);
   const depth = seat === "opponent" ? opponentAnchor.depth : camera.radius * 0.7;
   return { position: viewPoint(camera, x, y, depth), scale: pixelWidth / Math.max(1, width) * 2 * depth * camera.tanX / 2.1 };
 }
@@ -171,11 +173,11 @@ export class InfluenceCrystals {
     }
   }
 
-  layout(camera: CameraFrame, width: number, height: number, left?: number): void {
+  layout(camera: CameraFrame, width: number, height: number, left?: number, right = false): void {
     for (const [seatId, group] of this.roots) {
       group.root.setEnabled(width >= 900);
       this.labels.get(seatId)?.mesh.setEnabled(width >= 900);
-      const slot = crystalColumnSlot(group.seat, camera, width, height, left);
+      const slot = crystalColumnSlot(group.seat, camera, width, height, left, right);
       group.root.position.copyFromFloats(slot.position.x, slot.position.y, slot.position.z);
       group.root.scaling.setAll(slot.scale);
       const label = this.labels.get(seatId);

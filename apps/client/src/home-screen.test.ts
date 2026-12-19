@@ -57,7 +57,8 @@ it.each(["admin", "user"] as const)("opens settings with role-appropriate prefer
   expect(screen.hit(settings.x + 1, settings.y + 1)).toBe("settings");
   screen.show(320, 568, "", true, "Reduced 3D", role, true, true);
   expect(screen.hits.map(hit => hit.id)).toEqual(role === "admin"
-    ? ["menu:graphics", "menu:theme", "menu:cards", "menu:music", "menu:commands", "menu:back"] : ["menu:graphics", "menu:theme", "menu:cards", "menu:music", "menu:back"]);
+    ? ["menu:graphics", "menu:theme", "menu:panels", "menu:cards", "menu:music", "menu:commands", "menu:back"] : ["menu:graphics", "menu:theme", "menu:panels", "menu:cards", "menu:music", "menu:back"]);
+  expect(screen.hits.find(hit => hit.id === "menu:panels")?.label).toBe("Original panels: status right");
   expect(screen.hits[0].label).toBe("Graphics: Reduced 3D");
   expect(screen.hits.find(hit => hit.id === "menu:theme")?.label).toBe("Table theme: Original");
   expect(screen.hits.find(hit => hit.id === "menu:cards")?.label).toBe("Card style: Original");
@@ -69,7 +70,11 @@ it.each(["admin", "user"] as const)("opens settings with role-appropriate prefer
   screen.show(320, 568, "", true, "Reduced 3D", role, true, true, false);
   expect(screen.hits.find(hit => hit.id === "menu:music")?.label).toBe("Match music: Off");
   screen.show(1280, 800, "", false, "Full 3D", role, true, true, true, undefined, "Holo table", "Steel");
-  expect(screen.hits.slice(1, 3).map(hit => hit.label)).toEqual(["Table theme: Holo table", "Card style: Steel"]);
+  expect(screen.hits.slice(1, 4).map(hit => hit.label)).toEqual(["Table theme: Holo table", "Holo table panels: status right", "Card style: Steel"]);
+  // A theme with a news strip gets a row to place it; both rows answer to their own action.
+  screen.show(1280, 800, "", false, "Full 3D", role, true, true, true, undefined, "ISN broadcast", "Steel", "lists right, status left", "top");
+  expect(screen.hits.slice(2, 4).map(hit => hit.label)).toEqual(["ISN broadcast panels: lists right, status left", "ISN broadcast news strip: top"]);
+  for (const id of ["panels", "news"]) { const hit = screen.hits.find(hit => hit.id === `menu:${id}`)!; expect(screen.hit(hit.x + 1, hit.y + 1)).toBe(id); }
   screen.dispose();
 });
 

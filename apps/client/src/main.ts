@@ -33,7 +33,7 @@ import { publicDiscardPile } from "./discard-pile";
 import type { ChoiceOption, SeatObservation } from "@b5/rules-api";
 import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
-import { loadTableTheme, nextTableTheme, saveTableTheme, tableThemeSpec } from "./table-theme";
+import { hasNewsStrip, loadPanelPlaces, loadTableTheme, nextTableTheme, panelPlacesLabel, savePanelPlaces, saveTableTheme, tableThemeSpec } from "./table-theme";
 import { getCardStyle, nextCardStyle, setCardStyle } from "./card-style";
 import { matchHeaderHeight, MultiplayerHud } from "./multiplayer-hud";
 import { usesChatSheet } from "./table-chat-layout";
@@ -806,7 +806,8 @@ async function refresh(): Promise<void> {
     catalogScreen.deactivate();
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
     const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.homeAction : undefined;
-    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled, tutorialMenu && mode === "home" ? TUTORIAL_PARTS : undefined, tableTheme, getCardStyle());
+    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled, tutorialMenu && mode === "home" ? TUTORIAL_PARTS : undefined, tableTheme, getCardStyle(),
+      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined);
     stage.addChild(home.root);
     a11y.replaceChildren();
     for (const hit of home.hits) {
@@ -1171,6 +1172,11 @@ function performHome(action: string): void {
   // The table reads both when it is built, so a table already on screen is rebuilt.
   if (action === "theme" && mode === "settings") {
     tableTheme = nextTableTheme(tableTheme); saveTableTheme(tableTheme); multiplayerHud.setTheme(tableThemeSpec(tableTheme)); tableChat.setTheme(tableThemeSpec(tableTheme));
+    disposeLiveTable(); void refresh(); return;
+  }
+  if ((action === "panels" || action === "news") && mode === "settings") {
+    const places = loadPanelPlaces(tableTheme);
+    savePanelPlaces(tableTheme, action === "panels" ? { ...places, lists: places.lists === "left" ? "right" : "left" } : { ...places, news: places.news === "bottom" ? "top" : "bottom" });
     disposeLiveTable(); void refresh(); return;
   }
   if (action === "cards" && mode === "settings") { setCardStyle(nextCardStyle(getCardStyle())); disposeLiveTable(); void refresh(); return; }

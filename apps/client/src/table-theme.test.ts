@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { CALL_ICON_COLORS } from "./call-icons";
-import { TABLE_THEMES, loadCollapsedSections, loadTableTheme, nextTableTheme, saveCollapsedSections, tableThemeSpec, tintColor, tintContext } from "./table-theme";
+import { TABLE_THEMES, hasNewsStrip, loadCollapsedSections, loadPanelPlaces, loadTableTheme, nextTableTheme, panelPlacesLabel, saveCollapsedSections, savePanelPlaces, tableThemeSpec, tintColor, tintContext } from "./table-theme";
 
 describe("table theme", () => {
   it("defaults to the original table and cycles through every theme", () => {
@@ -37,6 +37,26 @@ describe("table theme", () => {
       expect([...loadCollapsedSections()]).toEqual(["recap", "news"]);
       store.set("b5.table.sections.v1", "{not json");
       expect(loadCollapsedSections().size).toBe(0);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("keeps each theme's panel places apart, and falls back to the usual places", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => void store.set(key, value) });
+    try {
+      expect(loadPanelPlaces("Console")).toEqual({ lists: "left", news: "bottom" });
+      savePanelPlaces("Console", { lists: "right", news: "bottom" });
+      savePanelPlaces("ISN broadcast", { lists: "left", news: "top" });
+      expect(loadPanelPlaces("Console")).toEqual({ lists: "right", news: "bottom" });
+      expect(loadPanelPlaces("ISN broadcast")).toEqual({ lists: "left", news: "top" });
+      expect(loadPanelPlaces("Printed")).toEqual({ lists: "left", news: "bottom" });
+      expect(panelPlacesLabel("Console", loadPanelPlaces("Console"))).toBe("lists right, status left");
+      expect(panelPlacesLabel("Original", loadPanelPlaces("Original"))).toBe("status right");
+      expect(TABLE_THEMES.filter(hasNewsStrip)).toEqual(["Living scene", "ISN broadcast"]);
+      for (const damaged of ["{not json", "null", "[1]", '{"Console":{"lists":"up","news":7}}']) {
+        store.set("b5.table.panels.v1", damaged);
+        expect(loadPanelPlaces("Console")).toEqual({ lists: "left", news: "bottom" });
+      }
     } finally { vi.unstubAllGlobals(); }
   });
 

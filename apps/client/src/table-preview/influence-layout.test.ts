@@ -7,6 +7,17 @@ import { buildElderShipMarkers } from "./elder-ships";
 import { TablePreviewScreen } from "./table-preview-screen";
 
 describe("right-hand influence column", () => {
+  it("stands at the left, the same distance in, when the status panel is there", () => {
+    const camera = frameCamera("medium", 1280 / 720);
+    for (const index of [0, 1, 2]) {
+      const right = projectNdc(influenceColumnSlot(index, camera, 1280, 720).position, camera);
+      const left = projectNdc(influenceColumnSlot(index, camera, 1280, 720, undefined, undefined, undefined, 0).position, camera);
+      expect(left.x).toBeCloseTo(-right.x, 6);
+      expect(left.y).toBeCloseTo(right.y, 6);
+      // The administrator's menu tab pushes it in by its own width.
+      expect(projectNdc(influenceColumnSlot(index, camera, 1280, 720, undefined, undefined, undefined, 64).position, camera).x).toBeCloseTo(left.x + 2 * 64 / 1280, 6);
+    }
+  });
   it("keeps the column aligned, inside the right edge and clear of the central conflict area", () => {
     for (const [width, height] of [[1920,1080],[1280,720],[1024,768],[720,960]]) {
       for (const preset of ["low", "medium", "high"] as const) {
