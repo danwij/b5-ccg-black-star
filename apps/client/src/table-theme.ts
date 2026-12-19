@@ -62,7 +62,7 @@ export interface TableThemeSpec {
   phase: "tabs" | "dots"; recap: "panel" | "ticker" | "reel"; recapTitle: string;
   /** Support, opposition and attack lines between cards. The quiet table shows the numbers on the cards instead. */
   lines: boolean;
-  ambient: "none" | "seat-light" | "sweep" | "edge";
+  ambient: "none" | "seat-light" | "sweep" | "heading";
   /** The colour family the game's existing dark panels are moved into: background, borders, text, highlight. */
   chrome: { bg: string; edge: string; ink: string; accent: string };
 }
@@ -85,7 +85,7 @@ const SPECS: Record<Exclude<TableTheme, "Original">, TableThemeSpec> = {
     edge: "#c8281e", thickness: 0, radius: 0, phase: "tabs", recap: "reel", recapTitle: "ISN", lines: true, ambient: "none",
     chrome: { bg: "#0b1a3a", edge: "#5a78b8", ink: "#f2f5ff", accent: "#ffd34d" } },
   "Quiet table": { font: `Segoe UI Light, ${sans}`, upper: false, panel: "#0b0e14", panelAlpha: 0.55, ink: "#f1ead9", dim: "#a59c88", accent: "#ffd68a", onAccent: "#15120c",
-    edge: "#d9a25c", thickness: 0, radius: 12, phase: "dots", recap: "panel", recapTitle: "Since your last turn", lines: false, ambient: "edge",
+    edge: "#d9a25c", thickness: 0, radius: 12, phase: "dots", recap: "panel", recapTitle: "Since your last turn", lines: false, ambient: "heading",
     chrome: { bg: "#14161b", edge: "#8d8676", ink: "#f1ead9", accent: "#ffd68a" } },
 };
 export const tableThemeSpec = (theme: TableTheme): TableThemeSpec | null => theme === "Original" ? null : SPECS[theme];

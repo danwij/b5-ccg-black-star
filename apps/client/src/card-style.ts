@@ -87,7 +87,7 @@ export function cardSkin(style: CardStyle, frameFile: string): CardSkin | null {
       overlay(width, height, scale) {
         // A shade behind the name, the type band, and the frame's colour around the whole card.
         const overlay = new Graphics().rect(0, 0, width, 46 * scale).fill({ color: 0x000000, alpha: 0.62 });
-        return band(overlay, scale, 0).rect(scale / 2, scale / 2, width - scale, height - scale).stroke({ color: edgeTone, width: scale });
+        return band(overlay, scale, 0).rect(scale, scale, width - 2 * scale, height - 2 * scale).stroke({ color: edgeTone, width: 2 * scale });
       },
       ...showcaseBadge,
       badgeFont: font,
@@ -103,7 +103,7 @@ export function cardSkin(style: CardStyle, frameFile: string): CardSkin | null {
         window(plate, scale, 0x05090e, tone);
         textBox(plate, scale, 0x101c2a, 0x2f6f86);
         band(plate, scale, 8);
-        return plate.rect(scale / 2, scale / 2, width - scale, height - scale).stroke({ color: edgeTone, width: scale });
+        return plate.rect(scale, scale, width - 2 * scale, height - 2 * scale).stroke({ color: edgeTone, width: 2 * scale });
       },
       // A readout: a six-sided key for the letter, a dark bar lit along its edge in the ability's colour.
       badge(ability, x, y, s) {

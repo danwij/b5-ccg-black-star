@@ -1,4 +1,4 @@
-import { Color3, Color4, DynamicTexture, Layer, Mesh, MeshBuilder, StandardMaterial, Texture, TransformNode, Vector3, VertexData, type Camera, type Scene } from "@babylonjs/core";
+import { Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, Texture, TransformNode, Vector3, VertexData, type Camera, type Scene } from "@babylonjs/core";
 import { Control, Ellipse, Rectangle, StackPanel, TextBlock, TextWrapping, type AdvancedDynamicTexture, type Container } from "@babylonjs/gui";
 import { loadCollapsedSections, saveCollapsedSections, type PanelPlaces, type TableThemeSpec } from "../table-theme";
 import type { CrystalInfluence } from "./influence-crystals";
@@ -84,7 +84,6 @@ export class TableThemeLayer {
   private reelKey = ""; private reelClock = 0;
   private seatLight: Mesh | null = null;
   private sweep: Mesh | null = null;
-  private edge: Layer | null = null;
 
   constructor(private readonly scene: Scene, private readonly ui: AdvancedDynamicTexture, private readonly spec: TableThemeSpec, private readonly hooks: ThemeHooks, private readonly places: PanelPlaces = { lists: "left", news: "bottom" }) {
     this.fill = own(spec.panel) + Math.round(spec.panelAlpha * 255).toString(16).padStart(2, "0").toUpperCase();
@@ -96,18 +95,6 @@ export class TableThemeLayer {
     });
     if (spec.ambient === "seat-light") this.seatLight = this.glow("theme-seat-light", spec.accent, 10, 3.6);
     if (spec.ambient === "sweep") this.buildSweep();
-    if (spec.ambient === "edge") {
-      // A soft glow around the screen while it is your move.
-      this.edge = new Layer("theme-edge", null, scene, false);
-      this.edge.texture = this.painted("theme-edge", 256, 256, (ctx) => {
-        for (const [x0, y0, x1, y1] of [[0, 0, 0, 22], [0, 256, 0, 234], [0, 0, 14, 0], [256, 0, 242, 0]] as const) {
-          const fill = ctx.createLinearGradient(x0, y0, x1, y1);
-          fill.addColorStop(0, "rgba(255,255,255,.9)"); fill.addColorStop(1, "rgba(255,255,255,0)");
-          ctx.fillStyle = fill; ctx.fillRect(0, 0, 256, 256);
-        }
-      });
-      this.edge.color = new Color4(0, 0, 0, 0);
-    }
   }
 
   /** Show this state of the match. `header` says the match header above the table already shows the turn and whose move it is. */
@@ -180,10 +167,6 @@ export class TableThemeLayer {
       this.seatLight.visibility = reducedMotion ? 0.14 : 0.12 + 0.05 * Math.sin(this.clock / 1400);
     }
     if (this.sweep && !reducedMotion) this.sweep.rotation.y -= dt * 0.00035; // the bright edge leads and the fade trails behind it
-    if (this.edge) {
-      const glow = Color3.FromHexString(this.spec.edge);
-      this.edge.color.set(glow.r, glow.g, glow.b, story.yourMove ? (reducedMotion ? 0.3 : 0.3 + 0.12 * Math.sin(this.clock / 1500)) : 0);
-    }
     if (this.ticker) {
       // The strip steps aside while the player looks at a card in their hand.
       this.ticker.strip.isVisible = !handHover;
@@ -203,7 +186,6 @@ export class TableThemeLayer {
     for (const material of this.materials.values()) material.dispose();
     for (const pattern of this.patterns) pattern.dispose();
     this.seatLight?.dispose(false, true); this.sweep?.dispose(false, true);
-    this.edge?.texture?.dispose(); this.edge?.dispose();
     this.glowTexture.dispose();
   }
 
@@ -406,11 +388,11 @@ export class TableThemeLayer {
         if (index <= story.phase) dot.background = own(index === story.phase ? spec.accent : spec.dim);
         this.add(dot, row); this.gap(row, 9); width += size + 9;
       });
-      cell(move && spec.ambient !== "edge" ? `${phaseName} · ${move}` : phaseName, spec.ink);
+      cell(move && spec.ambient !== "heading" ? `${phaseName} · ${move}` : phaseName, spec.ink);
     }
     strip.widthInPixels = width + 2 * spec.thickness;
     if (this.places.lists === "right") strip.leftInPixels = this.listsX + this.column - strip.widthInPixels; // ends where the lists end
-    if (spec.ambient !== "edge" || !story.yourMove) return top + height;
+    if (spec.ambient !== "heading" || !story.yourMove) return top + height;
     // The quiet table says the one thing that matters in large type.
     this.text(this.ui as unknown as Container, story.move, spec.ink, { size: 30, width: this.column, height: 40, left: this.listsX + 12, top: top + height + 4 });
     return top + height + 44;
