@@ -184,11 +184,17 @@ async function openReplays(): Promise<void> {
   await replayScreen.activate();
 }
 
+let lookPlaced = false;
 function disposeLook(): void {
   lookToken++; lookKey = "";
   lookTable?.dispose(); lookTable = null;
+  if (!lookPlaced) return; // the canvas is the live table's too: undo only what the preview did to it
+  lookPlaced = false;
   previewCanvas.classList.remove("active");
-  for (const property of ["left", "top", "width", "height", "transform", "transform-origin", "pointer-events"]) previewCanvas.style.removeProperty(property);
+  for (const property of ["left", "width", "transform", "transform-origin", "pointer-events"]) previewCanvas.style.removeProperty(property);
+  // Top and height belong to the match header, which sets them only when its own height changes: put its values back.
+  const header = document.documentElement.style.getPropertyValue("--b5-table-header") || "0px";
+  previewCanvas.style.top = header; previewCanvas.style.height = `calc(100dvh - ${header})`;
 }
 
 /**
@@ -199,6 +205,7 @@ function disposeLook(): void {
 function syncLook(width: number, height: number): void {
   const area = home.previewArea, scale = Math.min(area.w / width, area.h / height);
   if (mode !== "settings" || !lookSection || graphics === "2d" || graphicsFallback || area.h < 160 || scale <= 0) { if (lookTable || lookKey) disposeLook(); return; }
+  lookPlaced = true;
   Object.assign(previewCanvas.style, { left: `${area.x + (area.w - width * scale) / 2}px`, top: `${area.y + (area.h - height * scale) / 2}px`, width: `${width}px`, height: `${height}px`,
     transform: `scale(${scale})`, transformOrigin: "0 0", pointerEvents: "none" });
   const key = JSON.stringify([tableTheme, loadPanelPlaces(tableTheme), getCardStyle(), graphics]);
