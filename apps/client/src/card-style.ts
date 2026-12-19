@@ -35,7 +35,33 @@ export interface CardSkin {
   art?: { x: number; y: number; width: number; height: number };
   /** Painted over the picture, under the card's text and badges. */
   overlay?(width: number, height: number, scale: number): Graphics;
+  /** An ability badge in this style, in the printed badge's slot at (x, y): a letter medallion and a pointed value bar, as printed. `tone` is the ability's colour. */
+  badge(tone: number, x: number, y: number, scale: number): Graphics;
+  /** The typeface of the badge's letter and number: one whose digits stand level. */
+  badgeFont: string;
+  /** Where the badge's letter and number go when not the usual places: centres in frame units from the slot's top-left, and sizes. */
+  badgeLayout?: { letterX: number; letterY: number; letterSize: number; valueX: number; valueSize: number };
 }
+/** Where a badge's letter and number are centred, in frame units from its slot's top-left corner. */
+export const BADGE = { letterX: 17, valueX: 44, centreY: 18.5 } as const;
+const mix = (from: number, to: number, share: number): number => [16, 8, 0].reduce((colour, shift) =>
+  colour | Math.round(((from >> shift) & 255) + (((to >> shift) & 255) - ((from >> shift) & 255)) * share) << shift, 0);
+/** The bar: from under the medallion to a point on the right, like the printed badge's. */
+const badgeBar = (x: number, y: number, s: number, half: number): number[] => {
+  const cy = y + BADGE.centreY * s, left = x + BADGE.letterX * s;
+  return [left, cy - half * s, x + 58 * s, cy - half * s, x + 68 * s, cy, x + 58 * s, cy + half * s, left, cy + half * s];
+};
+
+/** Showcase's badge: a flag in the ability's colour growing out of the card's left edge, the letter in a darker cell, so it reads over any picture. */
+const showcaseBadge: Pick<CardSkin, "badge" | "badgeLayout"> = {
+  // The slot starts 8 units in from the card's edge; the flag starts at the edge itself, and its letter clears the card's 4-unit border.
+  badgeLayout: { letterX: 10, letterY: 0, letterSize: 17, valueX: 39, valueSize: 23 },
+  badge(ability, x, y, s) {
+    const cy = y + BADGE.centreY * s, edge = x - 8 * s;
+    return new Graphics().poly([edge, cy - 15 * s, x + 52 * s, cy - 15 * s, x + 62 * s, cy, x + 52 * s, cy + 15 * s, edge, cy + 15 * s]).fill(ability)
+      .rect(edge, cy - 15 * s, 32 * s, 30 * s).fill({ color: 0x000000, alpha: 0.35 });
+  },
+};
 
 /** The repaint for a style, or null for the printed card. Every badge, icon and number stays where the printed card has it. */
 export function cardSkin(style: CardStyle, frameFile: string): CardSkin | null {
@@ -61,6 +87,8 @@ export function cardSkin(style: CardStyle, frameFile: string): CardSkin | null {
         const overlay = new Graphics().rect(0, 0, width, 46 * scale).fill({ color: 0x000000, alpha: 0.62 });
         return band(overlay, scale, 0).rect(2 * scale, 2 * scale, width - 4 * scale, height - 4 * scale).stroke({ color: tone, width: 4 * scale });
       },
+      ...showcaseBadge,
+      badgeFont: font,
       name: { fill: 0xffffff, fontFamily: font, stroke: { color: 0x000000, width: 3 } }, type: { ...onBand, fontFamily: font },
       body: { fill: 0xeef1f5, fontFamily: font }, flavor: { fill: 0xb9c2cf, fontFamily: font, fontStyle: "italic" },
     };
@@ -75,6 +103,15 @@ export function cardSkin(style: CardStyle, frameFile: string): CardSkin | null {
         band(plate, scale, 8);
         return plate.rect(2 * scale, 2 * scale, width - 4 * scale, height - 4 * scale).stroke({ color: tone, width: 4 * scale });
       },
+      // A readout: a six-sided key for the letter, a dark bar lit along its edge in the ability's colour.
+      badge(ability, x, y, s) {
+        const cx = x + BADGE.letterX * s, cy = y + BADGE.centreY * s, lit = mix(ability, 0xffffff, 0.45);
+        const hex = [0, 1, 2, 3, 4, 5].flatMap(i => [cx + 17 * s * Math.cos(i * Math.PI / 3), cy + 17 * s * Math.sin(i * Math.PI / 3)]);
+        return new Graphics().poly(badgeBar(x, y, s, 12)).fill(0x05090e).stroke({ color: lit, width: 1.5 * s })
+          .rect(x + 34 * s, y + (BADGE.centreY + 8.5) * s, 22 * s, 1.5 * s).fill({ color: lit, alpha: 0.7 })
+          .poly(hex).fill(ability).stroke({ color: lit, width: 2 * s });
+      },
+      badgeFont: font,
       name: { fill: 0xffffff, fontFamily: font }, type: { ...onBand, fontFamily: font },
       body: { fill: 0xd7eef5, fontFamily: font }, flavor: { fill: 0x8fc3d4, fontFamily: font, fontStyle: "italic" },
     };
@@ -89,7 +126,19 @@ export function cardSkin(style: CardStyle, frameFile: string): CardSkin | null {
       window(plate, scale, 0x0b0f15, tone);
       return band(textBox(plate, scale, 0x202936, 0x1a212c), scale, 8);
     },
-    name: { fill: 0xffe9a8, fontFamily: font, stroke: { color: 0x1a212c, width: 3 } }, type: { ...onBand, fontFamily: font, fontStyle: "italic" },
+    // Struck metal: a bevelled bar, lit from the top left like the card's own edge, and a medallion in a steel collar.
+    badge(ability, x, y, s) {
+      const cx = x + BADGE.letterX * s, cy = y + BADGE.centreY * s, top = y + (BADGE.centreY - 12) * s;
+      return new Graphics().poly(badgeBar(x, y, s, 13.5)).fill(0x1a212c)
+        .poly(badgeBar(x, y, s, 12)).fill(0x2c3646)
+        .rect(x + BADGE.letterX * s, top, 41 * s, 2 * s).fill(0x8797ad)
+        .rect(x + BADGE.letterX * s, top + 22 * s, 41 * s, 2 * s).fill(0x141a23)
+        .circle(cx, cy, 17 * s).fill(0x1a212c).circle(cx, cy, 15.5 * s).fill(0x8797ad)
+        .circle(cx, cy, 13 * s).fill(mix(ability, 0x000000, 0.25)).circle(cx, cy - s, 12 * s).fill(ability);
+    },
+    badgeFont: "Times New Roman, Georgia, serif", // Georgia's digits hang below the line, which looks broken beside capitals and in a badge
+    name: { fill: 0xffe9a8, fontFamily: font, stroke: { color: 0x1a212c, width: 3 } },
+    type: { ...onBand, fontFamily: "Times New Roman, Georgia, serif", fontStyle: "italic" },
     body: { fill: 0xefe8d6, fontFamily: font }, flavor: { fill: 0xc9c2b0, fontFamily: font, fontStyle: "italic" },
   };
 }

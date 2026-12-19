@@ -1,6 +1,6 @@
 import { MeasuredCardTextCache } from "./card-measured-text-fit";
 import {cardCopyrightLine} from "./card-copyright";
-import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
+import { Assets, CanvasTextMetrics, Container, Graphics, Sprite, Text } from "pixi.js";
 import {
   ABILITY_STACK,
   abilitySlotY,
@@ -26,7 +26,7 @@ import { pawnOverlay } from "./pawn-overlay";
 import { protectionBadge, PAWN_SEAL_OFFSET_WITH_PROTECTION } from "./damage-protection";
 import { cardMarks } from "./card-marks";
 import { cardMarkRow } from "./card-mark-row";
-import { cardSkin, getCardStyle, type CardStyle } from "./card-style";
+import { BADGE, cardSkin, getCardStyle, type CardStyle } from "./card-style";
 
 const measuredTextFits = new MeasuredCardTextCache();
 // Web fonts completing or failing can change real metrics even for identical text.
@@ -42,6 +42,25 @@ const ABILITY_ICONS = [
   ["military", "military.png"],
   ["leadership", "leadership.png"],
 ] as const;
+/** The printed badges' own colours, for the flat badge a repainted card draws in their place. */
+const ABILITY_TONES: Record<AbilityKind, number> = { diplomacy: 0x2d7b38, intrigue: 0x1e4d79, psi: 0x713673, military: 0x8b311e, leadership: 0x894727 };
+
+let inkContext: CanvasRenderingContext2D | null | undefined;
+/**
+ * How far down to move a text anchored at its middle so that its drawn glyphs, not its line box, are centred.
+ * A line box leaves room for descenders that digits and capitals do not have, by an amount that differs per typeface.
+ */
+function inkCentreShift(text: Text): number {
+  try {
+    inkContext ??= document.createElement("canvas").getContext("2d");
+    if (!inkContext) return 0;
+    const style = text.style, font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize}px ${style.fontFamily}`;
+    inkContext.font = font;
+    const glyphs = inkContext.measureText(text.text), line = CanvasTextMetrics.measureFont(font);
+    const shift = (glyphs.actualBoundingBoxAscent - glyphs.actualBoundingBoxDescent) / 2 - (line.ascent - line.descent) / 2;
+    return Number.isFinite(shift) ? shift : 0;
+  } catch { return 0; } // No canvas to measure with: the line box's middle is close.
+}
 
 async function loadSprite(url: string): Promise<Sprite | null> {
   try {
@@ -103,7 +122,7 @@ export async function composeCard(
     skin ? Promise.resolve(null) : loadSprite(`/assets/graphics/${card.frameFile}`),
     loadSprite("/assets/graphics/quote.png"),
     showCost ? loadSprite("/assets/graphics/cost.png") : Promise.resolve(null),
-    Promise.all(abilityJobs.map(([, file]) => loadSprite(`/assets/graphics/${file}`))),
+    skin ? Promise.resolve([]) : Promise.all(abilityJobs.map(([, file]) => loadSprite(`/assets/graphics/${file}`))),
     Promise.all(marks.map(({ file }) => loadSprite(`/assets/graphics/${file}`))),
   ]);
 
@@ -186,12 +205,30 @@ export async function composeCard(
   abilityJobs.forEach(([ability], index) => {
     const value = abilities[ability as AbilityKind];
     const icon = abilityIcons[index];
-    if (value === undefined || value === null || !icon) return;
+    if (value === undefined || value === null || (!icon && !skin)) return;
     const impaired = card.damageReadout?.abilities.find((entry) => entry.ability === ability);
     const reduced = impaired !== undefined && impaired.current < impaired.beforeDamage;
     const y = abilitySlotY(ability as AbilityKind, card.primaryType) * scale;
     const iconW = ABILITY_STACK.width * scale;
     const iconH = ABILITY_STACK.height * scale;
+    const valueStyle = (fontSize: number) => ({
+      fill: !reduced ? "#ffffff" : value === 0 ? "#ffb4a2" : "#ffe08a", fontSize, fontWeight: "700" as const,
+      fontFamily: skin ? skin.body.fontFamily : "Arial Black, Arial, Helvetica, sans-serif",
+    });
+    if (skin) {
+      const x = ABILITY_STACK.x * scale, tone = ABILITY_TONES[ability as AbilityKind], centreY = y + BADGE.centreY * scale;
+      root.addChild(skin.badge(tone, x, y, scale));
+      const at = skin.badgeLayout ?? { letterX: BADGE.letterX, letterY: 0, letterSize: 20, valueX: BADGE.valueX, valueSize: 23 };
+      const ink = (text: string, size: number, fill: string, centreX: number, down = 0) => {
+        const label = new Text({ text, style: { fill, fontFamily: skin.badgeFont, fontSize: size * scale, fontWeight: "700" } });
+        label.anchor.set(0.5, 0.5); label.position.set(x + centreX * scale, centreY + down * scale + inkCentreShift(label));
+        root.addChild(label);
+      };
+      ink(ability[0].toUpperCase(), at.letterSize, "#ffffff", at.letterX, at.letterY);
+      ink(String(value), String(value).length > 1 ? at.valueSize * 0.83 : at.valueSize, valueStyle(0).fill, at.valueX);
+      return;
+    }
+    if (!icon) return;
     icon.x = ABILITY_STACK.x * scale;
     icon.y = y;
     icon.width = iconW;
