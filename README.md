@@ -5,7 +5,7 @@ A browser version of the Babylon 5 collectible card game. The rules are enforced
 - **Canvas UI.** The client (`apps/client`, Vite) draws the table, cards, menus and dialogs on canvas.
 - **One authoritative server.** The Rust server (`crates/b5-server`) runs every match and sends each seat only what that seat may see. It also handles accounts, lobbies, deck libraries and replays.
 - **Computer players** take seats through the same observation and decision interface as people.
-- **Rust rules engine** (`crates/b5-kernel`), which the server runs. The older TypeScript engine (`packages/engine-kernel`) is frozen and [being removed](docs/typescript-engine-retirement-plan.md); client tests and some tools still use it.
+- **Rust rules engine** (`crates/b5-kernel`), which the server runs. The older TypeScript engine (`packages/engine-kernel`) is frozen and [being removed](docs/typescript-engine-retirement-plan.md); its own tests, the self-play setups and the case and parity tools still use it.
 - **Rules:** the published original rules (`published-original-v1`, from rulebook R1) with the *Original constructed* format. Optional modules: Crusade expansion, Interstellar Alliance, Home Factions, Psi Corps and Drakh. The descriptors are in `packages/formats` and `packages/rules-variants`.
 
 The full product and rules specification is [`Babylon5_CCG_Canvas_Rules_Implementation_Spec.md`](Babylon5_CCG_Canvas_Rules_Implementation_Spec.md).
@@ -13,8 +13,8 @@ The full product and rules specification is [`Babylon5_CCG_Canvas_Rules_Implemen
 ## Getting it running
 
 Prerequisites:
-- Node.js 24 (the version the `Dockerfile` uses) and npm, for the client, the card data the server reads, the tests and the tools.
-- A Rust toolchain (the image uses 1.97), for the server.
+- A Rust toolchain (the image uses 1.97), for the server, the rules engine and the computer player.
+- Node.js 24 (the version the `Dockerfile` uses) and npm, for the client, for writing the card data the server reads, and for the card and test tools.
 
 Install the dependencies:
 
@@ -70,17 +70,17 @@ Each push to `master` builds the image with GitHub Actions ([`.github/workflows/
 | --- | --- |
 | `apps/client` | Canvas browser client (Vite). |
 | `crates/b5-server` | Authoritative match server (Rust, axum): WebSocket gateway, accounts, lobbies, decks, replays, computer seats. |
-| `packages/engine-kernel` | Frozen TypeScript rules kernel, being removed. |
+| `crates/b5-kernel` | The rules kernel: commands, timing, choices, damage and snapshots. Used by the server ([README](crates/b5-kernel/README.md)). |
+| `crates/b5-player` | The computer player, its settings, the self-play program (`selfplay`) and the `engine-service` binary the parity tests drive. |
 | `packages/rules-api` | Shared rules types and interfaces used by the engines, server and client. |
 | `packages/rules-original` | Published original rules: sources, clarifications and decisions. |
 | `packages/rules-variants` | Optional rules modules and expansions. |
 | `packages/formats` | Format descriptors (deck minimums, dependencies). |
 | `packages/card-catalog` | Loads the card collection (text, printings, images). |
 | `packages/card-behaviors` | Card effects implemented on top of the kernel. |
-| `packages/rules-fixtures` | Rules fixtures and the per-card test matrix. |
+| `packages/rules-fixtures` | Rule test case files (`cases`) that the Rust engine runs, and the frozen TypeScript per-card matrix. |
 | `packages/protocol` | Client–server message types. |
-| `crates/b5-kernel` | The rules kernel: commands, timing, choices, damage and snapshots. Used by the server ([README](crates/b5-kernel/README.md)). |
-| `crates/b5-player` | The computer player, its settings, the self-play program (`selfplay`) and the `engine-service` binary the parity tests drive. |
+| `packages/engine-kernel` | Frozen TypeScript rules kernel, being removed. |
 | `tools/` | Card import and triage, computer-player benchmarks, engine test cases (`cases`), TypeScript/Rust parity (`kernel-parity`), the card data, practice decks and tutorial script the server reads (`server-data`), default decks, deploy scripts, memory measurements. |
 | `docs/` | Design notes, card mechanics and testing guides, rulings and plans ([index](docs/README.md)). |
 | `rule_books/` | Rulebook text used to settle rules questions ([README](rule_books/README.md)). |
@@ -93,15 +93,23 @@ This project was built with assistance from AI agents operating under human dire
 
 ## Testing
 
+Rules engine, computer player and server. A rules change must pass the engine tests and the lint; a computer player change also runs the player tests.
+
 ```sh
-npm test                  # all Vitest suites
-npm run typecheck         # TypeScript type check
-npm run test:matrix       # per-card test matrix
 cargo test --locked --manifest-path crates/b5-kernel/Cargo.toml  # rules engine tests and shared cases (first: npm run cases:bases)
 cargo test --locked --manifest-path crates/b5-player/Cargo.toml  # computer player tests
 npm run lint:kernel:rust  # Clippy on the rules engine and the computer player; any warning fails
 B5_SERVER_DATA=dist/server-data cargo test --manifest-path crates/b5-server/Cargo.toml  # server tests (after npm run dev:server or the export)
 ```
+
+Client and tools:
+
+```sh
+npx vitest run apps/client  # client tests
+npm run typecheck           # TypeScript type check
+```
+
+`npm test` and `npm run test:matrix` also run the frozen TypeScript engine's tests, which can fail on a correct Rust-only change; they are no longer a gate.
 
 [`docs/card-testing.md`](docs/card-testing.md) describes how cards are tested and what an enabled card must pass. [`docs/card-mechanics.md`](docs/card-mechanics.md) describes how card text becomes rules behavior.
 
