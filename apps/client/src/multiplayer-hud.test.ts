@@ -80,18 +80,17 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
  }finally{vi.unstubAllGlobals();}
 });
 
-it('reserves a touch-sized game menu at the right edge with or without chat and call',()=>{
+it('reserves a touch-sized game menu at the right edge with or without the call button',()=>{
  for(const width of [320,375,599,600,1280]){
   const plain=barSocialLayout(width,false),social=barSocialLayout(width,true);
-  expect(plain.chat).toBeNull();expect(plain.call).toBeNull();expect(plain.slotsEnd).toBeLessThan(plain.menu.x);
-  const chat=social.chat!,call=social.call!;
+  expect(plain.call).toBeNull();expect(plain.slotsEnd).toBeLessThan(plain.menu.x);
+  const call=social.call!;
   expect(plain.menu).toEqual(social.menu); expect(social.menu.x+social.menu.w).toBe(width);
   expect(social.menu.w).toBeGreaterThanOrEqual(44);
-  expect(social.slotsEnd).toBeLessThanOrEqual(chat.x);
-  expect(chat.x+chat.w).toBeLessThanOrEqual(call.x);
+  expect(social.slotsEnd).toBeLessThanOrEqual(call.x);
   expect(call.x+call.w).toBeLessThan(social.menu.x);
   // Touch targets: the bar is 44px tall, so width decides.
-  expect(chat.w).toBeGreaterThanOrEqual(44);expect(call.w).toBeGreaterThanOrEqual(44);
+  expect(call.w).toBeGreaterThanOrEqual(44);
   if(width>=375) expect((social.slotsEnd-social.labelWidth)/10).toBeGreaterThanOrEqual(20);
  }
  // A phone gives the caption's room to the seats; a desktop keeps it.

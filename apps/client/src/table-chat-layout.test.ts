@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tableChatLayout, wrapChatText, type ChatRect } from "./table-chat-layout";
+import { chatBubbleRect, tableChatLayout, wrapChatText, type ChatRect } from "./table-chat-layout";
 
 const inside = (rect: ChatRect, w: number, h: number) => rect.x >= 0 && rect.y >= 0 && rect.x + rect.w <= w + 0.001 && rect.y + rect.h <= h + 0.001;
 const overlap = (a: ChatRect, b: ChatRect) => a.x < b.x + b.w - 0.001 && b.x < a.x + a.w - 0.001 && a.y < b.y + b.h - 0.001 && b.y < a.y + a.h - 0.001;
@@ -64,8 +64,18 @@ describe("table chat layout", () => {
   });
 
   it("is narrower than a desktop table and full width on a phone", () => {
-    expect(tableChatLayout(1280, 800, 44, false).panel).toEqual({ x: 912, y: 132, w: 360, h: 440 });
+    expect(tableChatLayout(1280, 800, 44, false).panel).toEqual({ x: 912, y: 352, w: 360, h: 440 });
     expect(tableChatLayout(375, 812, 44, false).panel.w).toBe(359);
+  });
+});
+
+describe("chat bubble", () => {
+  it.each([[1280, 800], [375, 812], [812, 375]] as const)("is a touch-sized button in the bottom right corner at %ix%i, and the panel opens over it", (width, height) => {
+    const bubble = chatBubbleRect(width, height), { panel } = tableChatLayout(width, height, 78, false);
+    expect(inside(bubble, width, height)).toBe(true);
+    expect(Math.min(bubble.w, bubble.h)).toBeGreaterThanOrEqual(44);
+    expect(bubble.x).toBeGreaterThan(width / 2); expect(bubble.y).toBeGreaterThan(height / 2);
+    expect(overlap(bubble, panel)).toBe(true);
   });
 });
 

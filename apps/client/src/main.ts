@@ -374,7 +374,8 @@ const tableChat = new TableChat({
   leaveCall: () => { session?.leaveCall(); paintSocial(); },
   toggleMic: () => { session?.toggleMicMute(); paintSocial(); },
   toggleSound: () => { session?.toggleSoundMute(); paintSocial(); },
-  changed: () => paintSocial(),
+  // The seat details step aside for an open chat, as they did when chat opened from the bar.
+  changed: () => { if (tableChat.isOpen) multiplayerHud.collapse(); paintSocial(); },
   returnToDecision: () => {
     const first = a11y.querySelector<HTMLButtonElement>('[data-live-action="turn-prompt:show"], [data-action-id="turn-prompt:show"]')
       ?? a11y.querySelector<HTMLButtonElement>('[data-live-action^="legal:"]:not(:disabled), [data-decision-option]:not(:disabled)');
@@ -390,6 +391,7 @@ const tableChat = new TableChat({
     heading.focus({preventScroll:true});
   },
 });
+tableChat.setTheme(tableThemeSpec(tableTheme));
 
 /** Chat and call state for this seat, or null where there is nobody to talk to. */
 function socialView(): TableChatView | null {
@@ -418,9 +420,8 @@ function paintSocial(redrawBar = true): void {
   liveTable?.setChatSheetOpen(sheet,sideChat); table?.setChatSheetOpen(sheet,sideChat);
   if (sheetChanged && !sheet) syncLiveA11y();
   multiplayerHud.setSocial(view ? {
-    chatOpen: tableChat.isOpen, unread: tableChat.unread, inCall: view.call.joined, micMuted: view.call.micMuted, micBlocked: view.call.micBlocked,
+    chatOpen: tableChat.isOpen, inCall: view.call.joined, micMuted: view.call.micMuted, micBlocked: view.call.micBlocked,
     callSeats: view.call.seats, speakingSeats: view.call.speaking, mutedSeats: view.call.muted, focus: tableChat.barFocus,
-    onChat: () => { if (!tableChat.isOpen) multiplayerHud.collapse(); tableChat.toggle(); },
     onCall: () => { if (session?.inCall()) session.toggleMicMute(); else session?.joinCall(); paintSocial(); },
   } : null, redrawBar);
 }
@@ -1169,7 +1170,7 @@ function performHome(action: string): void {
   }
   // The table reads both when it is built, so a table already on screen is rebuilt.
   if (action === "theme" && mode === "settings") {
-    tableTheme = nextTableTheme(tableTheme); saveTableTheme(tableTheme); multiplayerHud.setTheme(tableThemeSpec(tableTheme));
+    tableTheme = nextTableTheme(tableTheme); saveTableTheme(tableTheme); multiplayerHud.setTheme(tableThemeSpec(tableTheme)); tableChat.setTheme(tableThemeSpec(tableTheme));
     disposeLiveTable(); void refresh(); return;
   }
   if (action === "cards" && mode === "settings") { setCardStyle(nextCardStyle(getCardStyle())); disposeLiveTable(); void refresh(); return; }

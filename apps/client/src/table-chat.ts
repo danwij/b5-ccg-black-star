@@ -1,7 +1,8 @@
 import type { ChatChannel, ChatMessageView } from "@b5/protocol";
-import { callIconFill, drawCallIcon } from "./call-icons";
+import { CALL_ICON_COLORS, callIconFill, drawCallIcon } from "./call-icons";
 import { chatLines, parseChatInput, type ChatLine, type ChatPlayer } from "./chat-command";
-import { CHAT_HEADER, tableChatLayout, usesChatSheet, wrapChatText, type CallButtonId, type ChatRect, type TableChatLayout } from "./table-chat-layout";
+import { tintContext, type TableThemeSpec } from "./table-theme";
+import { CHAT_HEADER, chatBubbleRect, tableChatLayout, usesChatSheet, wrapChatText, type CallButtonId, type ChatRect, type TableChatLayout } from "./table-chat-layout";
 
 export type TableChatCall = {
   joined: boolean;
@@ -57,11 +58,14 @@ export function callRosterText(view: Pick<TableChatView, "you" | "players" | "ca
 
 /**
  * Table chat and the voice-call controls, drawn on a 2D canvas above either table renderer.
+ * While it is closed a round chat bubble waits in the corner: it counts unread messages and shows when someone is talking.
  * Typing goes through one invisible native input so IME and mobile keyboards work.
  * Only what the server sent to this seat is ever shown or mirrored to assistive technology.
  */
 export class TableChat {
   private readonly canvas = document.createElement("canvas");
+  private readonly bubble = document.createElement("canvas");
+  private bubbleHover = false;
   private readonly input = document.createElement("input");
   private readonly bridge = document.createElement("section");
   private readonly controls = document.createElement("div");
@@ -96,7 +100,17 @@ export class TableChat {
   /** The call icon under the mouse pointer; its meaning is spelled out while it is there. */
   private hoverKey = "";
 
+  private theme: TableThemeSpec | null = null;
+  /** The table theme's colours and typeface for the panel. Text widths change with the typeface, so wrapped lines are measured again. */
+  setTheme(theme: TableThemeSpec | null): void { if (this.theme === theme) return; this.theme = theme; this.wrapCache.clear(); this.draw(); }
+
   constructor(private readonly handlers: TableChatHandlers) {
+    for (const canvas of [this.canvas, this.bubble]) { const context = canvas.getContext?.("2d"); if (context) tintContext(context, () => this.theme); }
+    Object.assign(this.bubble.style, { position: "fixed", zIndex: "9", display: "none", touchAction: "none", cursor: "pointer" });
+    this.bubble.setAttribute("aria-hidden", "true");
+    this.bubble.addEventListener("pointerdown", event => { event.preventDefault(); event.stopPropagation(); });
+    this.bubble.addEventListener("click", event => { event.stopPropagation(); this.toggle(true); });
+    for (const [type, over] of [["pointerenter", true], ["pointerleave", false]] as const) this.bubble.addEventListener(type, () => { this.bubbleHover = over; this.draw(); });
     Object.assign(this.canvas.style, { position: "fixed", zIndex: "9", display: "none", touchAction: "none" });
     this.canvas.setAttribute("aria-hidden", "true");
     Object.assign(this.input.style, {
@@ -112,7 +126,7 @@ export class TableChat {
     this.log.setAttribute("role", "log"); this.log.setAttribute("aria-live", "polite"); this.log.setAttribute("aria-label", "Chat messages");
     this.status.setAttribute("role", "status");
     this.bridge.append(this.controls, this.status, this.log);
-    document.body.append(this.canvas, this.bridge, this.input);
+    document.body.append(this.canvas, this.bubble, this.bridge, this.input);
 
     this.input.addEventListener("input", () => { if (this.notice?.error) this.notice = null; this.syncBridge(); this.draw(); });
     this.input.addEventListener("keydown", event => {
@@ -171,10 +185,14 @@ export class TableChat {
     if (this.historyPending) this.seen = new Set(ids);
     else if (this.opened && !this.obscured && !this.pickingRecipient) this.markVisibleRead();
     this.historyPending = false;
+    const unreadBefore = this.unreadCount;
     this.unreadCount = view.messages.filter(message => !this.seen.has(message.messageId) && message.fromSeatId !== view.you).length;
     this.bridge.hidden = false;
     this.syncBridge();
     this.draw();
+    // A new message makes the bubble hop twice, unless the player asked the system for less motion.
+    if (this.unreadCount > unreadBefore && !this.opened && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+      this.bubble.animate?.([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 420, iterations: 2 });
   }
 
   hide(): void {
@@ -182,7 +200,7 @@ export class TableChat {
     this.view = null; this.opened = false; this.unreadCount = 0; this.matchId = ""; this.seen.clear(); this.historyPending = true;
     this.input.value = ""; this.drafts.clear(); this.recipient = null; this.pickingRecipient = false;
     this.notice = null; this.pending = null; this.focusKey = ""; this.hits = [];
-    this.canvas.style.display = "none"; this.input.style.display = "none"; this.bridge.hidden = true;
+    this.canvas.style.display = "none"; this.bubble.style.display = "none"; this.input.style.display = "none"; this.bridge.hidden = true;
     this.controls.replaceChildren(); this.controlsKey = ""; this.log.replaceChildren(); this.logEntries.clear(); this.status.textContent = "";
   }
 
@@ -219,7 +237,7 @@ export class TableChat {
     this.hide();
     window.removeEventListener("resize", this.draw);
     window.visualViewport?.removeEventListener("resize", this.draw);
-    this.canvas.remove(); this.input.remove(); this.bridge.remove();
+    this.canvas.remove(); this.bubble.remove(); this.input.remove(); this.bridge.remove();
   }
 
   private setNotice(text: string, error: boolean): void {
@@ -437,8 +455,40 @@ export class TableChat {
     return lines;
   }
 
+  /** The closed chat: a speech bubble with the unread count, and a small call mark when someone is talking or a call is waiting. */
+  private drawBubble(): void {
+    const view = this.view;
+    if (!view || this.opened || this.obscured) { this.bubble.style.display = "none"; return; }
+    const viewport = window.visualViewport, ratio = window.devicePixelRatio || 1;
+    const rect = chatBubbleRect(Math.round(viewport?.width ?? window.innerWidth), Math.round(viewport?.height ?? window.innerHeight));
+    Object.assign(this.bubble.style, { display: "block", left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
+    const pixels = Math.round(rect.w * ratio);
+    if (this.bubble.width !== pixels) this.bubble.width = this.bubble.height = pixels;
+    const c = this.bubble.getContext("2d")!, mid = rect.w / 2, unread = this.unreadCount;
+    c.setTransform(ratio, 0, 0, ratio, 0, 0);
+    c.clearRect(0, 0, rect.w, rect.h);
+    // Unread turns the whole button to the highlight colour; the count says how many.
+    c.fillStyle = unread ? COLORS.focus : COLORS.button; c.strokeStyle = this.focusKey === "chat" || this.bubbleHover ? COLORS.focus : COLORS.border; c.lineWidth = 2;
+    c.beginPath(); c.arc(mid, mid, 22, 0, Math.PI * 2); c.fill(); c.stroke();
+    // A speech bubble with three dots, drawn so it needs no icon font.
+    c.fillStyle = unread ? COLORS.field : COLORS.text;
+    c.beginPath(); c.roundRect(mid - 12, mid - 10, 24, 16, 5); c.moveTo(mid - 7, mid + 5); c.lineTo(mid - 8, mid + 12); c.lineTo(mid, mid + 5); c.closePath(); c.fill();
+    c.fillStyle = unread ? COLORS.focus : COLORS.button;
+    for (const dx of [-5.5, 0, 5.5]) { c.beginPath(); c.arc(mid + dx, mid - 2, 1.7, 0, Math.PI * 2); c.fill(); }
+    if (unread) {
+      c.fillStyle = "#c8372d"; c.beginPath(); c.arc(rect.w - 11, 11, 10, 0, Math.PI * 2); c.fill();
+      c.font = "bold 12px Arial"; c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(unread > 9 ? "9+" : String(unread), rect.w - 11, 11.5);
+    }
+    // Voice: a loudspeaker while someone else is talking, a handset while others are in a call you have not joined.
+    const others = (seats: ReadonlySet<string>) => [...seats].some(seat => seat !== view.you);
+    const mark = others(view.call.speaking) ? "sound" : !view.call.joined && others(view.call.seats) ? "join" : null;
+    if (mark) { c.save(); c.translate(11, rect.h - 11); c.scale(0.62, 0.62); drawCallIcon(c, mark, 0, 0, CALL_ICON_COLORS.on, false, true); c.restore(); }
+  }
+
   private draw = (): void => {
     const view = this.view;
+    this.drawBubble();
     if (!view || !this.opened || this.obscured) {
       this.canvas.style.display = "none"; this.input.style.display = "none"; this.hits = []; this.layout = null;
       return;

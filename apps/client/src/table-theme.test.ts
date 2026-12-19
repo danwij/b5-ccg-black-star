@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { TABLE_THEMES, loadTableTheme, nextTableTheme, tableThemeSpec, tintColor, tintContext } from "./table-theme";
+import { describe, expect, it, vi } from "vitest";
+import { CALL_ICON_COLORS } from "./call-icons";
+import { TABLE_THEMES, loadCollapsedSections, loadTableTheme, nextTableTheme, saveCollapsedSections, tableThemeSpec, tintColor, tintContext } from "./table-theme";
 
 describe("table theme", () => {
   it("defaults to the original table and cycles through every theme", () => {
@@ -22,8 +23,21 @@ describe("table theme", () => {
     expect(tintColor("#102018cc", chrome)).toMatch(/^#[0-9a-f]{6}cc$/);
     expect(tintColor("#ef6767", chrome)).toBe("#ef6767"); // damage red
     expect(tintColor("#57ebbc", chrome)).toBe("#57ebbc"); // legal green
+    for (const colour of [CALL_ICON_COLORS.on, CALL_ICON_COLORS.off, CALL_ICON_COLORS.leave]) expect(tintColor(colour, chrome)).toBe(colour); // voice call: on, off, hang up
     expect(tintColor("#49F2D5", chrome)).toBe("#49F2D5"); // upper case: the theme's own
     expect(tintColor("rgba(0,0,0,.5)", chrome)).toBe("rgba(0,0,0,.5)");
+  });
+
+  it("remembers which sections the player folded away, and opens everything when the saved value is unusable", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => void store.set(key, value) });
+    try {
+      expect(loadCollapsedSections().size).toBe(0);
+      saveCollapsedSections(new Set(["recap", "news"]));
+      expect([...loadCollapsedSections()]).toEqual(["recap", "news"]);
+      store.set("b5.table.sections.v1", "{not json");
+      expect(loadCollapsedSections().size).toBe(0);
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it("filters a drawing context only while a theme is set", () => {

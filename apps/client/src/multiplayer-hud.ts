@@ -12,10 +12,9 @@ import type { TutorialArea } from "@b5/protocol";
 import { civilWarNotice, factionPolitics, tensionTableView } from './politics-model';
 import { conflictRoundPanel, type ConflictRoundPanel } from './conflict-initiation-view';
 
-/** Chat and voice-call state shown in the player bar. Present only at a table with two or more human players. */
+/** Voice-call state shown in the player bar; chat itself opens from its own bubble on the table. Present only at a table with two or more human players. */
 export type HudSocial = {
   chatOpen: boolean;
-  unread: number;
   inCall: boolean;
   micMuted: boolean;
   micBlocked: boolean;
@@ -24,7 +23,6 @@ export type HudSocial = {
   mutedSeats: ReadonlyMap<string, boolean>;
   /** Which bar button currently has keyboard focus through the accessibility bridge. */
   focus: "chat" | "call" | null;
-  onChat: () => void;
   /** Join the call, or toggle the microphone once in it. */
   onCall: () => void;
 };
@@ -53,12 +51,11 @@ export function actingStatus(o: SeatObservation): string {
 export function barSocialLayout(width: number, social: boolean) {
   const phone = width < 600, gap = 4, menuWidth = 44;
   const menu = { x: width - menuWidth, w: menuWidth };
-  if (!social) return { labelWidth: phone ? 42 : 76, chat: null, call: null, menu, slotsEnd: menu.x - gap };
+  if (!social) return { labelWidth: phone ? 42 : 76, call: null, menu, slotsEnd: menu.x - gap };
   // The call control is a round icon, the same one the chat panel uses, so it needs only a touch-sized slot.
-  const chatW = phone ? 60 : 88, callW = 44;
-  const callX = menu.x - gap - callW, chatX = callX - gap - chatW;
+  const callW = 44, callX = menu.x - gap - callW;
   // On a phone the seats need the room more than the "Order" caption does.
-  return { labelWidth: phone ? 0 : 76, chat: { x: chatX, w: chatW }, call: { x: callX, w: callW }, menu, slotsEnd: chatX - gap };
+  return { labelWidth: phone ? 0 : 76, call: { x: callX, w: callW }, menu, slotsEnd: callX - gap };
 }
 
 /** Shared canvas chrome: only recipient-authorized observations reach this layer. */
@@ -396,7 +393,7 @@ export class MultiplayerHud {
         return {x:(width-w)/2,y:this.height+36,w,h:30,label:"Shared influence"};
       }
       const area = barSocialLayout(width,Boolean(this.social)), w = width<600?78:112;
-      return {x:(area.chat?.x??area.menu.x)-w,y:0,w,h:44,label:"Open Players for shared influence"};
+      return {x:(area.call?.x??area.menu.x)-w,y:0,w,h:44,label:"Open Players for shared influence"};
     }
   }
   private initiativeDescription(o:SeatObservation){
@@ -415,7 +412,7 @@ export class MultiplayerHud {
     if(this.bar.height!==Math.round(headerHeight*ratio))this.bar.height=Math.round(headerHeight*ratio);
     c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle='#101d27';c.fillRect(0,0,width,headerHeight);
     const social=this.social,area=barSocialLayout(width,Boolean(social)),labelWidth=width<600?0:76;
-    const playersEnd=area.chat?.x??area.menu.x, playersX=playersEnd-(width<600?78:112);
+    const playersEnd=area.call?.x??area.menu.x, playersX=playersEnd-(width<600?78:112);
     const phase=String(o.phase??"").replaceAll("-"," ");
     c.font="bold 14px Georgia";c.fillStyle="#f4e7c5";
     c.fillText(this.labels.fit(c,`Turn ${o.turn??"—"} · ${phase.charAt(0).toUpperCase()+phase.slice(1)}${width < 600 ? "" : " phase"}`,playersX-12),8,17);
@@ -472,11 +469,13 @@ export class MultiplayerHud {
         if(muted&&!speaking)for(let dash=0;dash<w;dash+=8)c.fillRect(x+1+dash,36,Math.min(4,w-dash),3);else c.fillRect(x+1,36,w,3);
         if(speaking){c.strokeStyle='#9be28a';c.lineWidth=2;c.strokeRect(x+2,6,Math.max(1,slot-4),32);c.lineWidth=1;}
       }
-      c.fillStyle='#fff1bc';c.fillText(String(i+1),x+3,26);
-      const icon=slot>=30?18:0,iconX=x+(i>=9?18:13);
+      // Room between the cell's edge (and the speaking outline drawn on it) and its contents; a phone's narrow cells keep every pixel.
+      const pad=slot>=60?6:0;
+      c.fillStyle='#fff1bc';c.fillText(String(i+1),x+3+pad,26);
+      const icon=slot>=30?18:0,iconX=x+(i>=9?18:13)+pad;
       if(icon && !this.drawPortrait(c,card,iconX,13,icon)){c.fillStyle='#496071';c.beginPath();c.roundRect(iconX,13,icon,icon,Math.min(6,icon*.2));c.fill();}
       if(slot>=86){
-        const offset=i>=9?40:34,limit=slot-offset-4,suffix=id===o.recipient?" (you)":"";
+        const offset=(i>=9?40:34)+pad,limit=slot-offset-4-pad,suffix=id===o.recipient?" (you)":"";
         const name=(card?.name??f?.displayName??id)+suffix,short=(f?.displayName??id)+suffix;
         const label=c.measureText(name).width>limit && short.length<name.length ? short : name;
         c.fillStyle=active?'#f4dfae':'#f4f1e8';c.fillText(this.labels.fit(c,label,limit),x+offset,26);
@@ -484,14 +483,7 @@ export class MultiplayerHud {
     });
     c.setTransform(ratio,0,0,ratio,0,0);
     this.barHits=[];
-    if(social&&area.chat&&area.call){
-      const phone=width<600,button=(rect:{x:number;w:number},label:string,fill:string,focused:boolean,run:()=>void)=>{
-        c.fillStyle=fill;c.beginPath();c.roundRect(rect.x,5,rect.w,34,6);c.fill();
-        if(focused){c.strokeStyle='#f6db82';c.lineWidth=2;c.strokeRect(rect.x+2,7,rect.w-4,30);c.lineWidth=1;}
-        c.font='bold 13px sans-serif';c.fillStyle='#f4f1e8';c.textAlign='center';c.fillText(this.labels.fit(c,label,rect.w-6),rect.x+rect.w/2,27);c.textAlign='left';c.font='12px sans-serif';
-        this.barHits.push({x:rect.x,w:rect.w,run});
-      };
-      button(area.chat,social.unread?(phone?`Chat ${social.unread}`:`Chat (${social.unread})`):'Chat',social.unread?'#285479':social.chatOpen?'#3d5c74':'#2d4557',social.focus==='chat',social.onChat);
+    if(social&&area.call){
       // Call: a telephone to join; once in the call, the microphone, slashed while it is off or unavailable.
       const callId=social.inCall?'mic':'join',callState={micMuted:social.micMuted,micBlocked:social.micBlocked,soundMuted:false};
       drawCallIcon(c,callId,area.call.x+area.call.w/2,22,callIconFill(callId,callState),social.inCall&&(social.micMuted||social.micBlocked));

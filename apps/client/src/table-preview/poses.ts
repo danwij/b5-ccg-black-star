@@ -63,6 +63,8 @@ const FOV_Y = 0.8;
 /** One seat's area, matching the printed playing field. Each seat stays on its own half of the table. */
 const CIRCLE_Z = CARD_HEIGHT * 1.45;
 const SUPPORT_Z = CIRCLE_Z + CARD_HEIGHT * 1.05;
+/** Each seat's deck and discard pile lie along its own edge of the board, clear of the rows of cards and of the panel beside them. */
+export const PILE_Z = SUPPORT_Z + CARD_HEIGHT * 1.15;
 const AGENDA_X = -CARD_WIDTH * 3.25;
 const AMBASSADOR_X = -CARD_WIDTH * 1.95;
 const CIRCLE_X0 = -CARD_WIDTH * 0.2;
@@ -222,12 +224,12 @@ export function discardPosition(order: number, shown: number): Vec3 {
 
 /** `order` 0 is the top of the deck (next draw), so it sits highest. */
 export function deckPosition(order: number, deckCount: number): Vec3 {
-  const right = AGENDA_X - CARD_WIDTH * 1.2;
+  const right = AGENDA_X; // the discard pile lies on its outer side; further out would run off a narrow screen
   const stacked = Math.max(deckCount - 1 - order, 0);
   return {
     x: right,
     y: CARD_THICKNESS / 2 + stacked * (CARD_THICKNESS + 0.004),
-    z: SUPPORT_Z,
+    z: PILE_Z,
   };
 }
 
@@ -634,8 +636,10 @@ function layoutCorners(): Vec3[] {
     { x: SUPPORT_X0, y: 0, z: SUPPORT_Z },
     { x: SUPPORT_X0 + 4 * CARD_WIDTH, y: 0, z: SUPPORT_Z },
     tableDivider().position,
-    deckPosition(0, 8),
-    discardPosition(0, 1),
+    // The view still frames the two columns beside the supporting row where the piles used to lie,
+    // so moving the piles to the board's edge did not change the table's size on screen.
+    { x: AGENDA_X - CARD_WIDTH * 1.2, y: 0, z: SUPPORT_Z },
+    { x: AGENDA_X - CARD_WIDTH * 2.4, y: 0, z: SUPPORT_Z },
   ];
   for (const center of [...centers]) centers.push({ x: -center.x, y: center.y, z: -center.z });
   const corners: Vec3[] = [];

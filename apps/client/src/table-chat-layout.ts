@@ -21,8 +21,14 @@ export const CHAT_HEADER = 44;
 export const DESKTOP_CHAT_WIDTH = 360;
 export const usesChatSheet = (width: number): boolean => width < 1040;
 
+/** Where the closed chat waits: a round button in the bottom right corner, clear of the hand in the middle. The panel opens from there. */
+export function chatBubbleRect(width: number, height: number): ChatRect {
+  const size = 56, margin = 12;
+  return { x: width - size - margin, y: height - size - margin, w: size, h: size };
+}
+
 /**
- * A right drawer on desktop and a bottom sheet above the phone keyboard.
+ * A panel that opens from the chat bubble in the bottom right corner on desktop, and a bottom sheet above the phone keyboard.
  * `height` is the visible viewport height, so an on-screen keyboard shortens the panel
  * and the message box stays above it.
  */
@@ -46,7 +52,7 @@ export function tableChatLayout(width: number, height: number, top: number, inCa
   const recipient = {x: pad, y: notice.y - 36, w: inner, h: 36};
   const messages = { x: pad, y: messagesY, w: inner, h: Math.max(0, recipient.y - 4 - messagesY) };
   return {
-    panel: { x: width - w - margin, y: compact ? height - h - margin : top + margin + Math.min(80, Math.max(0, height - top - h - margin * 2)), w, h },
+    panel: { x: width - w - margin, y: height - h - margin, w, h },
     recipient, returnToDecision,
     close: { x: w - CHAT_HEADER, y: 0, w: CHAT_HEADER, h: CHAT_HEADER },
     callButtons, roster, messages, notice, compose, send,

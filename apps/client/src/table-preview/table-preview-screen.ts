@@ -111,6 +111,7 @@ import {
   inspectPose,
   tableDivider,
   motionDuration,
+  PILE_Z,
   pileExtraHeight,
   projectNdc,
   sampleCardMotion,
@@ -1453,6 +1454,7 @@ export class TablePreviewScreen {
       const open = piles.find(pile => pile.seatId === this.discardBrowserSeat);
       return [
         ...(!this.live.transport && !this.chromeLayout().compact ? [{id:"politics",label:this.statusWidget?.collapsed ? "Expand politics and tension" : "Collapse politics",disabled:false}] : []),
+        ...(this.themeLayer?.foldActions() ?? []),
         ...(this.sideAttachments?.isVisible && this.sideAttachmentRef ? [{ id: "preview:attachments", label: this.sideAttachments.textBlock?.text ?? "View attached cards", disabled: false }] : []),
         ...(this.live.boardChoiceActions?.filter(action => !this.live!.actions.some(other => other.id === action.id)) ?? []),
         ...[...this.turnPromptButtons].filter(([id]) => id !== "turn-prompt:hide" && id.startsWith("turn-prompt:"))
@@ -1554,6 +1556,7 @@ export class TablePreviewScreen {
   }
 
   perform(id: string): void {
+    if (id.startsWith("fold:")) { this.themeLayer?.toggleFold(id.slice(5)); this.handlers.onAccessibility(); return; }
     if (id === "politics" && this.live && !this.live.transport && !this.chromeLayout().compact) {
       this.politicsExpanded = this.statusWidget?.collapsed ?? false; this.fitStatusWidget(); this.syncTurnPrompt(); this.handlers.onAccessibility(); return;
     }
@@ -2721,7 +2724,8 @@ export class TablePreviewScreen {
     if (chrome.compact) this.paintDestinations(chrome);
     this.layoutDamageBadges();
     this.themeLayer?.frame(Math.min(dt, 64), this.state.reducedMotion, this.hoverId,
-      Boolean(this.hoverId && this.state.cards.find(card => card.instanceId === this.hoverId)?.zone === "hand"));
+      Boolean(this.hoverId && this.state.cards.find(card => card.instanceId === this.hoverId)?.zone === "hand"),
+      this.state.inspectingId ? { x: 0, y: 0, w: Infinity, h: Infinity } : this.hoverCopy?.isEnabled() ? this.screenRectOf(this.hoverCopy, 1) : null);
     this.updateInfluenceCounters(chrome.compact);
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();
@@ -3277,7 +3281,10 @@ export class TablePreviewScreen {
         this.state, this.influenceStyle === "plaques", this.live?.presentation.resourcePlayers, adaptive && this.politicsExpanded === false, space);
       table.isVisible = !compact;
       const transport = this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0;
-      const scale = Math.min(1, Math.max(1, (this.canvas.clientHeight || 800) - table.topInPixels - 16 - transport) / table.heightInPixels);
+      // Your deck and discard pile lie along the near edge in this panel's column, so the panel ends above them.
+      const height = this.canvas.clientHeight || 800;
+      const piles = (1 - projectNdc({ x: 0, y: 0, z: PILE_Z - CARD_HEIGHT / 2 }, this.cameraFrame).y) / 2 * height;
+      const scale = Math.min(1, Math.max(1, Math.min(height - 16 - transport, piles - 8) - table.topInPixels) / table.heightInPixels);
       table.transformCenterX = 1; table.transformCenterY = 0;
       table.scaleX = table.scaleY = scale;
       if (oldSize !== `${table.widthInPixels}:${table.heightInPixels}`) this.layoutInfluenceColumn();
@@ -3399,11 +3406,17 @@ export class TablePreviewScreen {
     });
   }
 
+  /** Room taken at the left edge beside the influence and power block: the open menu, or only its tab, so the block stays clear of the cards. */
+  private crystalLeft(): number | undefined {
+    const layout = this.chromeLayout();
+    return layout.compact ? undefined : layout.board.x || (this.commandMenuVisible() ? layout.tab.w : 0);
+  }
+
   private layoutInfluenceColumn(): void {
     if (!this.engine) return;
     const width = this.canvas.clientWidth || this.engine.getRenderWidth();
     const height = this.canvas.clientHeight || this.engine.getRenderHeight();
-    this.influenceCrystals?.layout(this.cameraFrame, width, height);
+    this.influenceCrystals?.layout(this.cameraFrame, width, height, this.crystalLeft());
     const order: InfluenceKey[] = ["vorlonInfluence", "shadowInfluence", "babylon5Influence"];
     for (const [index, key] of order.entries()) {
       const slot = influenceColumnSlot(index, this.cameraFrame, width, height,
@@ -3452,7 +3465,7 @@ export class TablePreviewScreen {
     }
     this.influenceCrystals?.sync(this.crystalValues(), this.state?.reducedMotion ?? true);
     if (this.engine) this.influenceCrystals?.layout(this.cameraFrame,
-      this.canvas.clientWidth || this.engine.getRenderWidth(), this.canvas.clientHeight || this.engine.getRenderHeight());
+      this.canvas.clientWidth || this.engine.getRenderWidth(), this.canvas.clientHeight || this.engine.getRenderHeight(), this.crystalLeft());
     if (this.live) { this.refreshPlacement(); this.updateInfluenceCounters(); this.syncLiveControls(); return; }
     this.refreshPlacement();
     const state = this.state;

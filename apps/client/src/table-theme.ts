@@ -14,6 +14,18 @@ export function saveTableTheme(value: TableTheme): void {
   try { localStorage.setItem(TABLE_THEME_KEY, value); } catch { /* Session preference still works. */ }
 }
 
+/** Sections of a themed table the player has folded away ("recap", "conflicts", "news"); remembered like the theme. */
+export const TABLE_SECTIONS_KEY = "b5.table.sections.v1";
+export function loadCollapsedSections(): Set<string> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(TABLE_SECTIONS_KEY) ?? "[]");
+    return new Set(Array.isArray(saved) ? saved.filter((item): item is string => typeof item === "string") : []);
+  } catch { return new Set(); } // Storage blocked or damaged: everything starts open.
+}
+export function saveCollapsedSections(sections: ReadonlySet<string>): void {
+  try { localStorage.setItem(TABLE_SECTIONS_KEY, JSON.stringify([...sections])); } catch { /* Still folded for this visit. */ }
+}
+
 export const nextTableTheme = (value: TableTheme): TableTheme => TABLE_THEMES[(TABLE_THEMES.indexOf(value) + 1) % TABLE_THEMES.length];
 
 /** Everything a themed table draws with. The new table pieces use these as they are; the game's older panels are re-tinted to match. */
@@ -54,7 +66,11 @@ const SPECS: Record<Exclude<TableTheme, "Original">, TableThemeSpec> = {
 };
 export const tableThemeSpec = (theme: TableTheme): TableThemeSpec | null => theme === "Original" ? null : SPECS[theme];
 
+import { CALL_ICON_COLORS } from "./call-icons";
+
 const HEX = /^#[0-9a-f]{6}([0-9a-f]{2})?$/;
+// The call buttons are a dull green and red, too dull for the hue test below; they must still read as on, off and hang up.
+const KEPT = new Set<string>([CALL_ICON_COLORS.on, CALL_ICON_COLORS.off, CALL_ICON_COLORS.leave]);
 function hsl(hex: string): [number, number, number] {
   const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number];
   const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
@@ -72,7 +88,7 @@ function hex(h: number, s: number, l: number): string {
  * shortcut: roles are guessed from lightness and hue, not named per colour; name them where a theme needs an exact colour.
  */
 export function tintColor(color: string, chrome: TableThemeSpec["chrome"]): string {
-  if (!HEX.test(color)) return color;
+  if (!HEX.test(color) || KEPT.has(color)) return color;
   const [h, s, l] = hsl(color);
   if (s > 0.4 && l > 0.3 && (h < 20 || h > 340 || (h > 85 && h < 175))) return color;
   const [roleHue, roleSaturation] = hsl(l < 0.3 ? chrome.bg : l < 0.66 ? chrome.edge : s > 0.45 && h > 25 && h < 62 ? chrome.accent : chrome.ink);

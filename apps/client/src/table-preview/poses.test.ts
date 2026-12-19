@@ -114,7 +114,8 @@ describe("table preview poses", () => {
     const support:FieldCard={instanceId:"support",name:"Support",primaryType:"Fleet",ambassador:false};
     const empty=fieldPosition(support,[support]);
     const deck=deckPosition(0,1);
-    expect(empty.x-CARD_WIDTH/2).toBeGreaterThan(deck.x+CARD_WIDTH/2);
+    // The deck lies along the board's near edge, below the supporting row, so the row cannot run into it.
+    expect(deck.z-CARD_HEIGHT/2).toBeGreaterThan(empty.z+CARD_HEIGHT/2);
     expect(empty.x).toBeLessThan(-CARD_WIDTH*2);
     const aftermath:FieldCard={instanceId:"aftermath",name:"Aftermath",primaryType:"Aftermath",ambassador:false,footprint:{left:CARD_WIDTH/2,right:2}};
     const occupied=fieldPosition(support,[support,aftermath]);
