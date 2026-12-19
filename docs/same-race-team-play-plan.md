@@ -144,6 +144,7 @@ Measured with probe-profile self-play (`.b5-experiments/race-teams-player`), fou
   | 40 | 2 Standard, 2 Major | 2 Standard, 2 last race left | 1 Standard, 1 Standard and Secret Masters together, 2 last race left | 44-59 turns, 950-1,729 decisions |
 
   At 40 with a lead of 15 or 20, half the games end only when a race is eliminated. The Babylon 5 route never won, in this grid or in the 44 strength games. Two races can win at once (R1 allows simultaneous victories); it happened once. Four games per cell is a small sample.
+- Defense (2026-12-19): a computer now opposes a rival's conflict aimed at itself, its card or location, or its partner's, when the strength it has on offer makes the conflict fail (`ranking.defend`, 90; 0 turns it off). Before, it opposed only to stop a near-win or for an agenda, and the seat view did not show a conflict's target; revealed conflicts now show it, as R1 declares it publicly. Defending against not defending, both race-aware, 22 setups: 0.545 ± 0.061; it decided 1 setup, for defending. Defenders opposed 1,884 times against 560 and supported 1,650 against 2,879. Untimed; memory not recorded.
 - Not measured yet: influence gained from conflicts against a partner.
 
 Computers fill most seats, so this is part of the first release. Before this step a computer treated its partner as a rival: it opposed the partner's conflicts and ignored the partner's power.

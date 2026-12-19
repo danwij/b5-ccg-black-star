@@ -851,6 +851,10 @@ impl Engine {
         }
         if !hidden {
             copy(&mut out, "elderTarget", &c);
+            // Declared publicly when the conflict is revealed (R1, Reveal and Initiate Conflicts).
+            for key in ["targetFactionSeat", "targetCardId", "targetLocationId"] {
+                copy(&mut out, key, &c);
+            }
         }
         copy(&mut out, "status", &c);
         copy(&mut out, "resolveFirst", &c);

@@ -163,6 +163,28 @@ impl<'a> Ctx<'a> {
                 }
             }
 
+            // Our side: us and, playing for the race, the partner (marked by race_input).
+            let ours = |seat: &str| {
+                !seat.is_empty()
+                    && (seat == recipient.s()
+                        || view.at("factions").arr().iter().any(|f| f.at("seatId").is(seat) && f.at("partner").truthy()))
+            };
+            let controller = |key: &str| self.card(conflict.at(key).s()).map_or("", |card| card.at("controllerSeat").s());
+            let aimed_at_us = ours(conflict.at("targetFactionSeat").s()) || ours(controller("targetCardId")) || ours(controller("targetLocationId"));
+            if action == "oppose" && initiated_by_rival && rival_active && aimed_at_us && strength > 0.0 && self.agent.settings.ranking.defend > 0.0 {
+                // A conflict fails once support no longer beats opposition by its required margin.
+                let needed = standing - current.at("requiredMargin").num() + 1.0;
+                let available = offered_strength(conflict);
+                if needed > 0.0 && available >= needed {
+                    let defense = self.agent.settings.ranking.defend * js::min(1.0, strength / needed);
+                    let excess = -js::max(0.0, strength - needed) / 10.0;
+                    let own_opportunity = if self.useful_support(card.at("viewRef").s()) { -30.0 } else { 0.0 };
+                    let score = defense + excess + own_opportunity;
+                    let factors = js::factors(&[("defense", defense), ("excessCommitment", excess), ("ownConflictOpportunity", own_opportunity)]);
+                    return Some(o.result_with(score, "Stop a reachable rival conflict aimed at our side", Some(factors), None));
+                }
+            }
+
             if action == "oppose" && initiated_by_rival && rival_active && rival_power >= view.at("manifest").at("victoryPower").num() - self.agent.settings.ranking.rival_threat_margin {
                 let available = offered_strength(conflict);
                 // Integer strength must move strictly below the reward threshold. Prefer denying the

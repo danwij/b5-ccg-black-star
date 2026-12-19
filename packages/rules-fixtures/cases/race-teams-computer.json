@@ -1023,6 +1023,770 @@
      ]
     }
    ]
+  },
+  {
+   "name": "race against race computer > opposes a rival conflict aimed at itself",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view"
+    },
+    {
+     "op": "bind",
+     "path": "$view.cards[0]",
+     "as": "p"
+    },
+    {
+     "op": "set",
+     "path": "$p.viewRef",
+     "value": "p"
+    },
+    {
+     "op": "set",
+     "path": "$p.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "$p.abilities",
+     "value": {
+      "diplomacy": 4
+     }
+    },
+    {
+     "op": "push",
+     "path": "$view.cards",
+     "value": "${p}"
+    },
+    {
+     "op": "push",
+     "path": "$view.factions",
+     "value": {
+      "seatId": "seat-m1",
+      "factionId": "minbari-seat-m1",
+      "race": "Minbari",
+      "displayName": "Minbari",
+      "power": 10,
+      "influenceRating": 5,
+      "eliminated": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "$view.conflicts",
+     "value": [
+      {
+       "id": "conflict",
+       "initiatorSeat": "seat-m1",
+       "type": "diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "support": 3,
+       "opposition": 0,
+       "sides": {},
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "currentStrength": {
+        "basis": "current-phase",
+        "support": 3,
+        "opposition": 0,
+        "requiredMargin": 1
+       },
+       "targetFactionSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "$view.raceTeams",
+     "value": [
+      {
+       "race": "Human",
+       "seatIds": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "power": 33,
+       "target": 36,
+       "lead": 15
+      },
+      {
+       "race": "Minbari",
+       "seatIds": [
+        "seat-m1",
+        "seat-m2"
+       ],
+       "power": 10,
+       "target": 36,
+       "lead": 15
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "$view.pending",
+     "value": {
+      "decisionId": "heuristic-test",
+      "chooserSeat": "seat-human",
+      "youAreChooser": true,
+      "publicPrompt": "Choose",
+      "decision": {
+       "decisionId": "heuristic-test",
+       "chooserSeat": "seat-human",
+       "kind": "action",
+       "min": 1,
+       "max": 1,
+       "optional": false,
+       "prompt": "Choose",
+       "options": [
+        {
+         "id": "support:p:conflict",
+         "label": "Labels are not policy inputs"
+        },
+        {
+         "id": "pass",
+         "label": "Labels are not policy inputs"
+        },
+        {
+         "id": "oppose:p:conflict",
+         "label": "Labels are not policy inputs"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "oppose:p:conflict"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "race against race computer > opposes a rival conflict aimed at its partner",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view"
+    },
+    {
+     "op": "bind",
+     "path": "$view.cards[0]",
+     "as": "p"
+    },
+    {
+     "op": "set",
+     "path": "$p.viewRef",
+     "value": "p"
+    },
+    {
+     "op": "set",
+     "path": "$p.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "$p.abilities",
+     "value": {
+      "diplomacy": 4
+     }
+    },
+    {
+     "op": "push",
+     "path": "$view.cards",
+     "value": "${p}"
+    },
+    {
+     "op": "push",
+     "path": "$view.factions",
+     "value": {
+      "seatId": "seat-m1",
+      "factionId": "minbari-seat-m1",
+      "race": "Minbari",
+      "displayName": "Minbari",
+      "power": 10,
+      "influenceRating": 5,
+      "eliminated": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "$view.conflicts",
+     "value": [
+      {
+       "id": "conflict",
+       "initiatorSeat": "seat-m1",
+       "type": "diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "support": 3,
+       "opposition": 0,
+       "sides": {},
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "currentStrength": {
+        "basis": "current-phase",
+        "support": 3,
+        "opposition": 0,
+        "requiredMargin": 1
+       },
+       "targetFactionSeat": "seat-narn"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "$view.raceTeams",
+     "value": [
+      {
+       "race": "Human",
+       "seatIds": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "power": 33,
+       "target": 36,
+       "lead": 15
+      },
+      {
+       "race": "Minbari",
+       "seatIds": [
+        "seat-m1",
+        "seat-m2"
+       ],
+       "power": 10,
+       "target": 36,
+       "lead": 15
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "$view.pending",
+     "value": {
+      "decisionId": "heuristic-test",
+      "chooserSeat": "seat-human",
+      "youAreChooser": true,
+      "publicPrompt": "Choose",
+      "decision": {
+       "decisionId": "heuristic-test",
+       "chooserSeat": "seat-human",
+       "kind": "action",
+       "min": 1,
+       "max": 1,
+       "optional": false,
+       "prompt": "Choose",
+       "options": [
+        {
+         "id": "support:p:conflict",
+         "label": "Labels are not policy inputs"
+        },
+        {
+         "id": "pass",
+         "label": "Labels are not policy inputs"
+        },
+        {
+         "id": "oppose:p:conflict",
+         "label": "Labels are not policy inputs"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "oppose:p:conflict"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "race against race computer > without race teams, a conflict aimed at the same player is not its concern",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view"
+    },
+    {
+     "op": "bind",
+     "path": "$view.cards[0]",
+     "as": "p"
+    },
+    {
+     "op": "set",
+     "path": "$p.viewRef",
+     "value": "p"
+    },
+    {
+     "op": "set",
+     "path": "$p.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "$p.abilities",
+     "value": {
+      "diplomacy": 4
+     }
+    },
+    {
+     "op": "push",
+     "path": "$view.cards",
+     "value": "${p}"
+    },
+    {
+     "op": "push",
+     "path": "$view.factions",
+     "value": {
+      "seatId": "seat-m1",
+      "factionId": "minbari-seat-m1",
+      "race": "Minbari",
+      "displayName": "Minbari",
+      "power": 10,
+      "influenceRating": 5,
+      "eliminated": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "$view.conflicts",
+     "value": [
+      {
+       "id": "conflict",
+       "initiatorSeat": "seat-m1",
+       "type": "diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "support": 3,
+       "opposition": 0,
+       "sides": {},
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "currentStrength": {
+        "basis": "current-phase",
+        "support": 3,
+        "opposition": 0,
+        "requiredMargin": 1
+       },
+       "targetFactionSeat": "seat-narn"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "$view.pending",
+     "value": {
+      "decisionId": "heuristic-test",
+      "chooserSeat": "seat-human",
+      "youAreChooser": true,
+      "publicPrompt": "Choose",
+      "decision": {
+       "decisionId": "heuristic-test",
+       "chooserSeat": "seat-human",
+       "kind": "action",
+       "min": 1,
+       "max": 1,
+       "optional": false,
+       "prompt": "Choose",
+       "options": [
+        {
+         "id": "support:p:conflict",
+         "label": "Labels are not policy inputs"
+        },
+        {
+         "id": "pass",
+         "label": "Labels are not policy inputs"
+        },
+        {
+         "id": "oppose:p:conflict",
+         "label": "Labels are not policy inputs"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "pass"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "race against race computer > does not oppose a rival conflict aimed at another rival",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view"
+    },
+    {
+     "op": "bind",
+     "path": "$view.cards[0]",
+     "as": "p"
+    },
+    {
+     "op": "set",
+     "path": "$p.viewRef",
+     "value": "p"
+    },
+    {
+     "op": "set",
+     "path": "$p.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "$p.abilities",
+     "value": {
+      "diplomacy": 4
+     }
+    },
+    {
+     "op": "push",
+     "path": "$view.cards",
+     "value": "${p}"
+    },
+    {
+     "op": "push",
+     "path": "$view.factions",
+     "value": {
+      "seatId": "seat-m1",
+      "factionId": "minbari-seat-m1",
+      "race": "Minbari",
+      "displayName": "Minbari",
+      "power": 10,
+      "influenceRating": 5,
+      "eliminated": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "$view.conflicts",
+     "value": [
+      {
+       "id": "conflict",
+       "initiatorSeat": "seat-m1",
+       "type": "diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "support": 3,
+       "opposition": 0,
+       "sides": {},
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "currentStrength": {
+        "basis": "current-phase",
+        "support": 3,
+        "opposition": 0,
+        "requiredMargin": 1
+       },
+       "targetFactionSeat": "seat-m2"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "$view.raceTeams",
+     "value": [
+      {
+       "race": "Human",
+       "seatIds": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "power": 33,
+       "target": 36,
+       "lead": 15
+      },
+      {
+       "race": "Minbari",
+       "seatIds": [
+        "seat-m1",
+        "seat-m2"
+       ],
+       "power": 10,
+       "target": 36,
+       "lead": 15
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "$view.pending",
+     "value": {
+      "decisionId": "heuristic-test",
+      "chooserSeat": "seat-human",
+      "youAreChooser": true,
+      "publicPrompt": "Choose",
+      "decision": {
+       "decisionId": "heuristic-test",
+       "chooserSeat": "seat-human",
+       "kind": "action",
+       "min": 1,
+       "max": 1,
+       "optional": false,
+       "prompt": "Choose",
+       "options": [
+        {
+         "id": "support:p:conflict",
+         "label": "Labels are not policy inputs"
+        },
+        {
+         "id": "pass",
+         "label": "Labels are not policy inputs"
+        },
+        {
+         "id": "oppose:p:conflict",
+         "label": "Labels are not policy inputs"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "pass"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "race against race computer > does not oppose a conflict aimed at it that it cannot stop",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view"
+    },
+    {
+     "op": "bind",
+     "path": "$view.cards[0]",
+     "as": "p"
+    },
+    {
+     "op": "set",
+     "path": "$p.viewRef",
+     "value": "p"
+    },
+    {
+     "op": "set",
+     "path": "$p.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "$p.abilities",
+     "value": {
+      "diplomacy": 4
+     }
+    },
+    {
+     "op": "push",
+     "path": "$view.cards",
+     "value": "${p}"
+    },
+    {
+     "op": "push",
+     "path": "$view.factions",
+     "value": {
+      "seatId": "seat-m1",
+      "factionId": "minbari-seat-m1",
+      "race": "Minbari",
+      "displayName": "Minbari",
+      "power": 10,
+      "influenceRating": 5,
+      "eliminated": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "$view.conflicts",
+     "value": [
+      {
+       "id": "conflict",
+       "initiatorSeat": "seat-m1",
+       "type": "diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "support": 6,
+       "opposition": 0,
+       "sides": {},
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "currentStrength": {
+        "basis": "current-phase",
+        "support": 6,
+        "opposition": 0,
+        "requiredMargin": 1
+       },
+       "targetFactionSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "$view.raceTeams",
+     "value": [
+      {
+       "race": "Human",
+       "seatIds": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "power": 33,
+       "target": 36,
+       "lead": 15
+      },
+      {
+       "race": "Minbari",
+       "seatIds": [
+        "seat-m1",
+        "seat-m2"
+       ],
+       "power": 10,
+       "target": 36,
+       "lead": 15
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "$view.pending",
+     "value": {
+      "decisionId": "heuristic-test",
+      "chooserSeat": "seat-human",
+      "youAreChooser": true,
+      "publicPrompt": "Choose",
+      "decision": {
+       "decisionId": "heuristic-test",
+       "chooserSeat": "seat-human",
+       "kind": "action",
+       "min": 1,
+       "max": 1,
+       "optional": false,
+       "prompt": "Choose",
+       "options": [
+        {
+         "id": "support:p:conflict",
+         "label": "Labels are not policy inputs"
+        },
+        {
+         "id": "pass",
+         "label": "Labels are not policy inputs"
+        },
+        {
+         "id": "oppose:p:conflict",
+         "label": "Labels are not policy inputs"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "pass"
+     ]
+    }
+   ]
   }
  ]
 }
