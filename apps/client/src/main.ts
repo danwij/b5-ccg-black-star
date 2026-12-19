@@ -49,6 +49,11 @@ import type { ComputerPlayerSummary, PracticeDeckSummary } from "@b5/protocol";
 
 /** Home is showing the tutorial's part picker. */
 let tutorialMenu = false;
+/** The "Table look" section of settings is open, with a preview of the table beside it. */
+let lookSection = false;
+let lookTable: TablePreviewScreen | null = null;
+let lookKey = "";
+let lookToken = 0;
 type AppMode = "settings" | "home" | "practice" | "catalog" | "lab" | "lobby" | "table" | "preview" | "replay";
 
 interface PreviewScreen {
@@ -177,6 +182,44 @@ function inspectRecordedCard(card: import("@b5/rules-api").PublicCard, cards: re
 async function openReplays(): Promise<void> {
   await setMode("replay");
   await replayScreen.activate();
+}
+
+function disposeLook(): void {
+  lookToken++; lookKey = "";
+  lookTable?.dispose(); lookTable = null;
+  previewCanvas.classList.remove("active");
+  for (const property of ["left", "top", "width", "height", "transform", "transform-origin", "pointer-events"]) previewCanvas.style.removeProperty(property);
+}
+
+/**
+ * Keeps the preview in the "Table look" section showing the table as the player has set it up: the real table, fed a sample match.
+ * It is drawn at the window's own size and scaled down, so it lays itself out as the player's table will; it takes no input.
+ * The table reads its look when it is built, so a change of look builds it again.
+ */
+function syncLook(width: number, height: number): void {
+  const area = home.previewArea, scale = Math.min(area.w / width, area.h / height);
+  if (mode !== "settings" || !lookSection || graphics === "2d" || graphicsFallback || area.h < 160 || scale <= 0) { if (lookTable || lookKey) disposeLook(); return; }
+  Object.assign(previewCanvas.style, { left: `${area.x + (area.w - width * scale) / 2}px`, top: `${area.y + (area.h - height * scale) / 2}px`, width: `${width}px`, height: `${height}px`,
+    transform: `scale(${scale})`, transformOrigin: "0 0", pointerEvents: "none" });
+  const key = JSON.stringify([tableTheme, loadPanelPlaces(tableTheme), getCardStyle(), graphics]);
+  if (key === lookKey) { lookTable?.resize(width, height); return; }
+  lookTable?.dispose(); lookTable = null; lookKey = key;
+  previewCanvas.classList.remove("active");
+  const token = ++lookToken, quality = graphics;
+  void (async () => {
+    try {
+      const [{ TablePreviewScreen }, { sampleMatch }] = await Promise.all([import("./table-preview/table-preview-screen"), import("./table-preview/sample-match")]);
+      const { before, now } = sampleMatch(catalog);
+      // As in a match, the header above the table shows the turn and your own numbers, so the table leaves them out.
+      const sampleView = createLiveMatchView(); // its own, so a sample match never mixes with a real one's remembered view
+      const view = (observation: SeatObservation) => ({ ...sampleView(observation, catalog, "", quality, null, "other", () => {}, () => {}), matchHeaderVisible: true });
+      const screen = await TablePreviewScreen.createLive(previewCanvas, { onExit() {}, onAccessibility() {}, onContextLost: () => { if (token === lookToken) disposeLook(); } }, view(before), quality);
+      if (token !== lookToken) { screen.dispose(); return; }
+      lookTable = screen; screen.activate();
+      await screen.updateLive(view(now));
+      if (token === lookToken) previewCanvas.classList.add("active");
+    } catch { if (token === lookToken) disposeLook(); } // No preview; the settings still work.
+  })();
 }
 
 function disposeLiveTable(): void {
@@ -807,8 +850,9 @@ async function refresh(): Promise<void> {
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
     const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.homeAction : undefined;
     home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled, tutorialMenu && mode === "home" ? TUTORIAL_PARTS : undefined, tableTheme, getCardStyle(),
-      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined);
+      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined, lookSection);
     stage.addChild(home.root);
+    syncLook(width, height);
     a11y.replaceChildren();
     for (const hit of home.hits) {
       const button = document.createElement("button"); button.textContent = hit.label ?? "";
@@ -1082,6 +1126,7 @@ async function setMode(next: AppMode): Promise<void> {
     app.renderer.resize(size.width, size.height);
   }
   mode = next;
+  if (next !== "settings") { lookSection = false; disposeLook(); }
   if(next!=="table"){
     multiplayerHud.hide();
     const size=readViewportSize();app.renderer.resize(size.width,size.height);
@@ -1162,6 +1207,8 @@ function bindSessionListeners(): MatchSession {
 function performHome(action: string): void {
   if (!home.hits.some(hit => hit.id === `menu:${action}`)) return;
   if (action === "settings") { home.page = 0; void setMode("settings"); return; }
+  if (action === "look" && mode === "settings") { home.page = 0; lookSection = true; void refresh(); return; }
+  if (action === "back" && lookSection) { home.page = 0; lookSection = false; void refresh(); return; }
   if (action === "back") { home.page = 0; tutorialMenu = false; void setMode("home"); return; }
   if (action === "tutorial") { home.page = 0; tutorialMenu = true; void refresh(); return; }
   if (action.startsWith("part")) { tutorialMenu = false; void startTutorial(Number(action.slice(4))); return; }

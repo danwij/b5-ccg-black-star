@@ -2,7 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 import { menuBackdrop, menuButton, menuHover, menuPanel } from "./menu-style";
 
-export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "theme" | "panels" | "news" | "cards" | "back" | `part${number}`;
+export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "look" | "theme" | "panels" | "news" | "cards" | "back" | `part${number}`;
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -15,7 +15,7 @@ export class HomeScreen {
   hits: HitBox[] = [];
   page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string, look = false): void {
     for (const child of this.root.removeChildren()) if (child !== this.focusRing && child !== this.hoverGlow) child.destroy({ children: true });
     this.root.addChild(menuBackdrop(width, height));
     this.hovered = undefined;
@@ -27,7 +27,7 @@ export class HomeScreen {
     let y = shortPhone ? 16 : phone ? 48 : 64;
 
     const title = new Text({
-      text: settings ? "Settings" : tutorialParts ? "Learn to play" : "Babylon 5 CCG",
+      text: settings && look ? "Table look" : settings ? "Settings" : tutorialParts ? "Learn to play" : "Babylon 5 CCG",
       style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: phone ? 28 : 36 },
     });
     title.x = x;
@@ -36,7 +36,7 @@ export class HomeScreen {
     y += shortPhone ? 40 : 48;
 
     const blurb = new Text({
-      text: settings ? "Match music is saved to your account." : tutorialParts ? "Start at the beginning, jump to a part, or read the rules." : role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
+      text: settings && look ? "The preview shows a sample match with your choices. Each theme keeps its own panel places." : settings ? "Match music is saved to your account." : tutorialParts ? "Start at the beginning, jump to a part, or read the rules." : role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
       style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: shortPhone ? 14 : 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
@@ -62,14 +62,18 @@ export class HomeScreen {
     entries.push({ id: "menu:logout", label: "Log out" });
     if (settings) entries.splice(0, entries.length,
       { id: "menu:graphics", label: `Graphics: ${graphics}` },
+      { id: "menu:look", label: `Table look: ${tableTheme}, ${cardStyle} cards` },
+      { id: "menu:music", label: `Match music: ${musicEnabled ? "On" : "Off"}` },
+      ...(role === "admin" ? [{ id: "menu:commands", label: `Match command menu: ${commands ? "On" : "Off"}` }] : []),
+      { id: "menu:back", label: "Back to main menu" });
+    // The table's look has a section of its own, shown beside a preview of the table.
+    if (settings && look) entries.splice(0, entries.length,
       { id: "menu:theme", label: `Table theme: ${tableTheme}` },
       // Each theme keeps its own places, so both rows name the theme they change; only a theme with a news strip has one to place.
       { id: "menu:panels", label: `${tableTheme} panels: ${panels}` },
       ...(news ? [{ id: "menu:news", label: `${tableTheme} news strip: ${news}` }] : []),
       { id: "menu:cards", label: `Card style: ${cardStyle}` },
-      { id: "menu:music", label: `Match music: ${musicEnabled ? "On" : "Off"}` },
-      ...(role === "admin" ? [{ id: "menu:commands", label: `Match command menu: ${commands ? "On" : "Off"}` }] : []),
-      { id: "menu:back", label: "Back to main menu" });
+      { id: "menu:back", label: "Back to settings" });
     if (tutorialParts) entries.splice(0, entries.length,
       ...tutorialParts.map((title, index) => ({ id: `menu:part${index + 1}`, label: `${index + 1}. ${title}` })),
       { id: "menu:rulebook", label: "Rulebook" },
@@ -112,7 +116,11 @@ export class HomeScreen {
       this.root.addChild(note);
     }
     this.root.addChild(this.hoverGlow.clear(), this.focusRing.clear());
+    // Where a preview of the table fits: beside the menu, or under it on a narrow screen.
+    const under = (last ? last.y + last.h : y) + 16;
+    this.previewArea = phone ? { x: 24, y: under, w: width - 48, h: height - under - 16 } : { x: x + panelW + 48, y: 40, w: width - x - panelW - 72, h: height - 80 };
   }
+  previewArea = { x: 0, y: 0, w: 0, h: 0 };
 
   /** Highlights the button under the pointer; true when the highlight changed. */
   hover(x: number, y: number): boolean {
@@ -134,6 +142,7 @@ export class HomeScreen {
     if (box?.id === "menu:settings") return "settings";
     if (box?.id === "menu:music") return "music";
     if (box?.id === "menu:commands") return "commands";
+    if (box?.id === "menu:look") return "look";
     if (box?.id === "menu:theme") return "theme";
     if (box?.id === "menu:panels") return "panels";
     if (box?.id === "menu:news") return "news";
