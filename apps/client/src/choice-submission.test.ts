@@ -53,7 +53,7 @@ describe("choice connection recovery", () => {
   it.each(["silent", "receipt only", "updated projection"] as const)("handles %s after sending a choice", async reply => {
     vi.useFakeTimers();
     const setItem = vi.fn(), removeItem = vi.fn();
-    vi.stubGlobal("sessionStorage", { setItem, removeItem });
+    vi.stubGlobal("sessionStorage", { setItem, removeItem, getItem: () => null });
     vi.stubGlobal("document", { querySelectorAll: () => [] });
     try {
       const { session, observation, project, onReconnectRequired, send, choose } = setup();
@@ -66,8 +66,11 @@ describe("choice connection recovery", () => {
       expect(choiceSubmission(session.choiceObservation()!)).toBeDefined();
       if (reply === "updated projection") project(observation.version + 1);
       vi.advanceTimersByTime(15_000);
-      expect(onReconnectRequired).toHaveBeenCalledTimes(reply === "updated projection" ? 0 : 1);
+      // With no answer the choice is cleared at once and the table is rejoined quietly; the player is asked only when that fails.
+      expect(onReconnectRequired).not.toHaveBeenCalled();
       expect(choiceSubmission(session.choiceObservation()!)).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(500);
+      expect(onReconnectRequired).toHaveBeenCalledTimes(reply === "updated projection" ? 0 : 1);
       expect(send).toHaveBeenCalledOnce();
       expect(setItem).toHaveBeenCalledWith("b5.session.matchId", "test");
       expect(removeItem).not.toHaveBeenCalled();
@@ -79,17 +82,21 @@ describe("choice connection recovery", () => {
   });
 
   it("recovers immediately when the socket can no longer send the choice", async () => {
-    vi.stubGlobal("sessionStorage", { setItem: vi.fn() });
+    vi.useFakeTimers();
+    vi.stubGlobal("sessionStorage", { setItem: vi.fn(), getItem: () => null });
     vi.stubGlobal("document", { querySelectorAll: () => [] });
     try {
       const { session, onReconnectRequired, send, choose } = setup();
       session["socket"] = null;
       await choose();
       expect(send).not.toHaveBeenCalled();
-      expect(onReconnectRequired).toHaveBeenCalledOnce();
       expect(choiceSubmission(session.choiceObservation()!)).toBeUndefined();
+      expect(onReconnectRequired).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(500); // nothing saved to rejoin: only now is the player asked
+      expect(onReconnectRequired).toHaveBeenCalledOnce();
       session.dispose();
     } finally {
+      vi.useRealTimers();
       vi.unstubAllGlobals();
     }
   });

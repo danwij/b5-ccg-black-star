@@ -353,7 +353,8 @@ export class MatchSession {
       commandId,
       version: observation.version,
       recipient: observation.recipient,
-      timer: setTimeout(() => this.requireReconnect("The table did not update after your selection."), CHOICE_UPDATE_TIMEOUT_MS),
+      // No answer usually means the connection died without saying so (a deploy behind a proxy): rejoin quietly, as for a closed one.
+      timer: setTimeout(() => void this.recover("The table did not update after your selection."), CHOICE_UPDATE_TIMEOUT_MS),
     };
     // Publish intent locally before waiting for native apply, persistence or bots.
     if (!this.listeners.onChoiceSubmitted?.(this.choiceSelection.view(this.observation), optionIds))
@@ -370,7 +371,7 @@ export class MatchSession {
         },
       }, true);
     } catch {
-      this.requireReconnect("Your selection could not be sent to the table.");
+      void this.recover("Your selection could not be sent to the table.");
     }
   }
 
@@ -383,6 +384,8 @@ export class MatchSession {
   private async recover(message: string): Promise<void> {
     if (this.recovering) return;
     this.recovering = true;
+    // A connection that went quiet may still look open: drop it, so the new one is the only one heard.
+    const stale = this.socket; this.socket = null; stale?.close();
     this.clearPendingChoice();
     this.choiceSelection.retry();
     try {
