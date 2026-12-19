@@ -33,6 +33,8 @@ import { publicDiscardPile } from "./discard-pile";
 import type { ChoiceOption, SeatObservation } from "@b5/rules-api";
 import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
+import { loadTableTheme, nextTableTheme, saveTableTheme, tableThemeSpec } from "./table-theme";
+import { getCardStyle, nextCardStyle, setCardStyle } from "./card-style";
 import { matchHeaderHeight, MultiplayerHud } from "./multiplayer-hud";
 import { usesChatSheet } from "./table-chat-layout";
 import { TableChat, type TableChatView } from "./table-chat";
@@ -149,6 +151,7 @@ const resultOverlay = new MatchResultOverlay(() => {
   void refresh().then(() => a11y.querySelector<HTMLButtonElement>("button")?.focus());
 }, leaveMatch);
 let graphics = loadTableGraphics();
+let tableTheme = loadTableTheme();
 let commandMenu = loadCommandMenu();
 let liveTable: TablePreviewScreen | null = null;
 let liveLoading = false;
@@ -162,6 +165,7 @@ let displayedActor: string | undefined;
 let opponentMatchId: string | null=null;
 function rememberOpponent(seat:string){opponentSeat=seat;const id=session?.lobby?.matchId;if(id)localStorage.setItem(`b5.opponent:${id}`,seat);}
 const multiplayerHud = new MultiplayerHud(catalog, seat => { rememberOpponent(seat);followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }, () => {followActive=!followActive;localStorage.setItem("b5.followActive",followActive?"on":"off");void refresh();}, inspectMatchCard, leaveMatch);
+multiplayerHud.setTheme(tableThemeSpec(tableTheme));
 const replayScreen = new ReplayScreen(catalog, previewCanvas, a11y, () => graphics, setPreviewVisible, paint,
   () => void setMode("home"), (card, cards) => inspectRecordedCard(card, cards ?? []));
 
@@ -801,7 +805,7 @@ async function refresh(): Promise<void> {
     catalogScreen.deactivate();
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
     const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.homeAction : undefined;
-    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled, tutorialMenu && mode === "home" ? TUTORIAL_PARTS : undefined);
+    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled, tutorialMenu && mode === "home" ? TUTORIAL_PARTS : undefined, tableTheme, getCardStyle());
     stage.addChild(home.root);
     a11y.replaceChildren();
     for (const hit of home.hits) {
@@ -1163,6 +1167,12 @@ function performHome(action: string): void {
   if (action === "commands" && mode === "settings" && account.role === "admin") {
     commandMenu = !commandMenu; saveCommandMenu(commandMenu); void refresh(); return;
   }
+  // The table reads both when it is built, so a table already on screen is rebuilt.
+  if (action === "theme" && mode === "settings") {
+    tableTheme = nextTableTheme(tableTheme); saveTableTheme(tableTheme); multiplayerHud.setTheme(tableThemeSpec(tableTheme));
+    disposeLiveTable(); void refresh(); return;
+  }
+  if (action === "cards" && mode === "settings") { setCardStyle(nextCardStyle(getCardStyle())); disposeLiveTable(); void refresh(); return; }
   if (action === "more") { home.page++; void refresh(); return; }
     if (action === "rulebook") showRulebook();
     if (action === "practice") void startPractice();

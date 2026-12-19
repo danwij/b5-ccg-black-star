@@ -2,7 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 import { menuBackdrop, menuButton, menuHover, menuPanel } from "./menu-style";
 
-export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "back" | `part${number}`;
+export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "theme" | "cards" | "back" | `part${number}`;
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -15,7 +15,7 @@ export class HomeScreen {
   hits: HitBox[] = [];
   page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[]): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original"): void {
     for (const child of this.root.removeChildren()) if (child !== this.focusRing && child !== this.hoverGlow) child.destroy({ children: true });
     this.root.addChild(menuBackdrop(width, height));
     this.hovered = undefined;
@@ -62,6 +62,8 @@ export class HomeScreen {
     entries.push({ id: "menu:logout", label: "Log out" });
     if (settings) entries.splice(0, entries.length,
       { id: "menu:graphics", label: `Graphics: ${graphics}` },
+      { id: "menu:theme", label: `Table theme: ${tableTheme}` },
+      { id: "menu:cards", label: `Card style: ${cardStyle}` },
       { id: "menu:music", label: `Match music: ${musicEnabled ? "On" : "Off"}` },
       ...(role === "admin" ? [{ id: "menu:commands", label: `Match command menu: ${commands ? "On" : "Off"}` }] : []),
       { id: "menu:back", label: "Back to main menu" });
@@ -129,6 +131,8 @@ export class HomeScreen {
     if (box?.id === "menu:settings") return "settings";
     if (box?.id === "menu:music") return "music";
     if (box?.id === "menu:commands") return "commands";
+    if (box?.id === "menu:theme") return "theme";
+    if (box?.id === "menu:cards") return "cards";
     if (box?.id === "menu:back") return "back";
     if (box?.id === "menu:more") return "more";
     if (box?.id === "menu:users") return "users";

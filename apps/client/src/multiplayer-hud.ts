@@ -1,3 +1,4 @@
+import { tintContext, type TableThemeSpec } from "./table-theme";
 import { CanvasLabelCache } from "./canvas-label-cache";
 import { callIconFill, drawCallIcon } from "./call-icons";
 import { ambassadorIconUrl } from './ambassador-icon';
@@ -37,7 +38,7 @@ const metricValues = (seat: Faction) => [seat.availableInfluence, seat.influence
 const sharedTotals = (o: SeatObservation) => o.globals
   ? `Babylon 5  ${o.globals.babylon5Influence}     Shadow  ${o.globals.shadowInfluence}     Vorlon  ${o.globals.vorlonInfluence}` : "";
 
-function actingStatus(o: SeatObservation): string {
+export function actingStatus(o: SeatObservation): string {
   const actor = o.factions.find(f => f.seatId === o.activeSeat);
   const ambassador = actor?.ambassadorViewRef && o.cards.find(card => card.viewRef === actor.ambassadorViewRef && !card.hidden);
   const name = ambassador && ambassador.name || actor?.displayName;
@@ -74,6 +75,9 @@ export class MultiplayerHud {
   private social:HudSocial|null=null;
   private barHits:Array<{x:number;w:number;run:()=>void}>=[];
   height=0;
+  private theme:TableThemeSpec|null=null;
+  /** Draws the header in a table theme's colours and typeface; null is the original look. */
+  setTheme(theme:TableThemeSpec|null){if(this.theme===theme)return;this.theme=theme;if(this.observation)this.draw(false);}
   private reserve(height:number){if(this.height===height)return;this.height=height;document.documentElement.style.setProperty("--b5-table-header",`${height}px`);for(const id of ["table","table-preview"]){const target=document.getElementById(id);if(target){target.style.top=`${height}px`;target.style.height=`calc(100dvh - ${height}px)`;}}window.dispatchEvent(new Event("resize"));}
   private observation:SeatObservation|null=null;
   private rosterPage=0;
@@ -90,6 +94,7 @@ export class MultiplayerHud {
     Object.assign(this.bar.style,{position:'absolute',top:'0',left:'0',zIndex:'7',display:'none',touchAction:'manipulation',cursor:'pointer'});
     Object.assign(this.canvas.style,{position:'absolute',top:'44px',left:'0',zIndex:'6',display:'none',touchAction:'manipulation'});
     Object.assign(this.bridge.style,{position:'absolute',width:'1px',height:'1px',overflow:'hidden',clipPath:'inset(50%)'});
+    for(const canvas of [this.bar,this.canvas]){const context=canvas.getContext?.('2d');if(context)tintContext(context,()=>this.theme);}
     // Keep the native input over its canvas label so focus survives HUD repaints and closing the dialog.
     this.menuButton.type='button'; this.menuButton.textContent='Game menu'; this.menuButton.hidden=true;
     this.menuButton.setAttribute('aria-haspopup','dialog');

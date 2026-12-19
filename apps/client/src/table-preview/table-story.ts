@@ -1,0 +1,115 @@
+import type { PublicCard, SeatObservation } from "@b5/rules-api";
+import { tensionTableView, type TensionTableView } from "../politics-model";
+
+/** What a themed table shows about the match, taken only from what this seat may see. */
+export interface StoryPart { ref: string; amount: number | null }
+export interface StoryConflict {
+  id: string; ref: string | null; name: string; seat: string; owner: string; race: string; yours: boolean; againstYou: boolean; target: string;
+  /** Null while the numbers are concealed from this seat. */
+  support: number | null; opposition: number | null;
+  supportParts: StoryPart[]; opposeParts: StoryPart[]; attackParts: StoryPart[];
+}
+export interface StoryEvent { race: string | null; who: string; what: string; ref: string | null; mark: string | null; hurt?: boolean }
+export interface StoryFaction { seat: string; name: string; race: string; you: boolean; available: number; rating: number; power: number; unrest: number }
+export interface TableStory {
+  turn: number; phase: number; yourMove: boolean; move: string;
+  factions: StoryFaction[]; counters: { name: string; value: number; tone: string }[]; tension: TensionTableView;
+  conflicts: StoryConflict[]; events: StoryEvent[];
+}
+
+export const STORY_PHASES = ["Ready", "Conflict", "Action", "Resolution", "Draw"] as const;
+const PHASE_IDS = ["ready", "conflict", "action", "resolution", "draw"];
+const COUNTERS = [["Babylon 5", "babylon5Influence", "#e0c070"], ["Shadow", "shadowInfluence", "#a585d6"], ["Vorlon", "vorlonInfluence", "#7fc47a"]] as const;
+type Conflict = SeatObservation["conflicts"][number];
+const ongoing = (conflict: Conflict) => conflict.status !== "resolved" && conflict.status !== "canceled";
+const factionOf = (o: SeatObservation, seat: string | undefined) => o.factions.find(faction => faction.seatId === seat);
+const visibleCards = (o: SeatObservation) => new Map(o.cards.filter(card => !card.hidden).map(card => [card.viewRef, card]));
+
+function parts(conflict: Conflict, role: "support" | "oppose" | "attack"): StoryPart[] {
+  // One entry per card: a card can contribute through more than one record.
+  const byCard = new Map<string, number | null>();
+  for (const entry of conflict.briefing?.participants ?? []) if (entry.role === role)
+    byCard.set(entry.viewRef, entry.amount === undefined ? byCard.get(entry.viewRef) ?? null : (byCard.get(entry.viewRef) ?? 0) + entry.amount);
+  return [...byCard].map(([ref, amount]) => ({ ref, amount }));
+}
+
+function storyConflict(o: SeatObservation, conflict: Conflict): StoryConflict {
+  const owner = factionOf(o, conflict.initiatorSeat), you = factionOf(o, o.recipient), standing = conflict.briefing?.standing;
+  const open = standing && !standing.concealed ? standing : undefined;
+  const target = conflict.briefing?.targetLabel ?? "";
+  const targetCard = conflict.targetCharacterRef ? o.cards.find(card => card.viewRef === conflict.targetCharacterRef) : undefined;
+  return { id: conflict.id, ref: conflict.cardViewRef ?? conflict.tokenCard?.viewRef ?? null, name: conflict.name ?? "Hidden conflict",
+    seat: conflict.initiatorSeat, owner: owner?.displayName ?? conflict.initiatorSeat, race: owner?.race ?? "", yours: conflict.initiatorSeat === o.recipient,
+    againstYou: conflict.initiatorSeat !== o.recipient && (targetCard?.controllerSeat === o.recipient || Boolean(you && target.includes(you.displayName))), target,
+    support: open?.support ?? conflict.currentStrength?.support ?? null, opposition: open?.opposition ?? conflict.currentStrength?.opposition ?? null,
+    supportParts: parts(conflict, "support"), opposeParts: parts(conflict, "oppose"), attackParts: parts(conflict, "attack") };
+}
+
+const change = (before: number, now: number) => `${now > before ? "rose" : "fell"} to ${now}`;
+const damage = (card: PublicCard) => card.normalDamage + card.severeDamage;
+
+/** What changed on the table between two of this seat's observations, leaving out what the seat did itself. */
+export function storyEvents(before: SeatObservation, now: SeatObservation): StoryEvent[] {
+  if (before === now) return [];
+  const events: StoryEvent[] = [], you = now.recipient;
+  const say = (seat: string | undefined, what: string, ref: string | null = null, mark: string | null = null) => {
+    const faction = factionOf(now, seat);
+    events.push({ race: faction?.race ?? null, who: seat === you ? "Your" : faction?.displayName ?? "", what, ref, mark });
+  };
+  const earlier = new Map(before.conflicts.filter(ongoing).map(conflict => [conflict.id, conflict]));
+  for (const conflict of now.conflicts.filter(ongoing)) if (!earlier.has(conflict.id) && conflict.initiatorSeat !== you) {
+    const story = storyConflict(now, conflict);
+    say(conflict.initiatorSeat, `started ${story.name}${story.againstYou ? " against you" : story.target ? ` against ${story.target}` : ""}`, story.ref, "New");
+  }
+  for (const conflict of now.conflicts) if (earlier.has(conflict.id) && !ongoing(conflict))
+    say(conflict.initiatorSeat, `${conflict.name ?? "A conflict"} ${conflict.status === "canceled" ? "was canceled" : conflict.won === true ? "succeeded" : conflict.won === false ? "failed" : "ended"}`);
+  const cardsBefore = visibleCards(before), conflictCards = new Set(now.conflicts.map(conflict => conflict.cardViewRef));
+  for (const card of visibleCards(now).values()) {
+    const old = cardsBefore.get(card.viewRef);
+    if (!old) { if (card.controllerSeat !== you && card.name && !conflictCards.has(card.viewRef)) say(card.controllerSeat, `brought ${card.name} into play`, card.viewRef, "New"); continue; }
+    // These are about the card, so it is named first: "Your Bester took 1 damage".
+    const hits = damage(card) - damage(old), named = `${card.controllerSeat === you ? "Your " : ""}${card.name ?? "A card"}`;
+    const about = (what: string, mark: string) => events.push({ race: factionOf(now, card.controllerSeat)?.race ?? null, who: named, what, ref: card.viewRef, mark, hurt: true });
+    if (hits > 0) about(`took ${hits} damage`, `−${hits}`);
+    else if (card.neutralized && !old.neutralized) about("was neutralized", "Out");
+  }
+  const tensionBefore = tensionTableView(before), tension = tensionTableView(now);
+  tension.races.forEach((from, row) => tension.races.forEach((to, column) => {
+    const was = Number(tensionBefore.cells[tensionBefore.races.indexOf(from)]?.[tensionBefore.races.indexOf(to)]), value = Number(tension.cells[row]![column]);
+    if (Number.isFinite(was) && Number.isFinite(value) && was !== value) events.push({ race: from, who: from, what: `tension toward ${to} ${change(was, value)}`, ref: null, mark: null });
+  }));
+  for (const faction of now.factions) {
+    const old = factionOf(before, faction.seatId);
+    if (!old) continue;
+    const gained = faction.influenceRating - old.influenceRating;
+    if (gained && faction.seatId !== you) say(faction.seatId, `${gained > 0 ? "gained" : "lost"} ${Math.abs(gained)} influence`);
+    if (faction.power !== old.power && faction.seatId !== you) say(faction.seatId, `power ${change(old.power, faction.power)}`);
+    if (faction.unrest !== old.unrest) say(faction.seatId, `unrest ${change(old.unrest, faction.unrest)}`);
+  }
+  for (const [name, key] of COUNTERS) if (now.globals[key] !== before.globals[key])
+    events.push({ race: null, who: name, what: `influence ${change(before.globals[key], now.globals[key])}`, ref: null, mark: null });
+  return events;
+}
+
+/**
+ * Remembers the table as it stood when this seat last finished acting, and lists what changed since.
+ * shortcut: the memory is this page's only, so the list starts empty after a reload; keep it with the match record if that matters.
+ */
+export function createTurnRecap(): (observation: SeatObservation) => StoryEvent[] {
+  let baseline: SeatObservation | undefined, wasMine = false;
+  return observation => {
+    // Your turn is while you are the acting seat; answering a question during someone else's action does not end it.
+    const mine = observation.activeSeat === observation.recipient;
+    if (!baseline || baseline.recipient !== observation.recipient || (wasMine && !mine)) baseline = observation;
+    wasMine = mine;
+    return storyEvents(baseline, observation);
+  };
+}
+
+export function tableStory(o: SeatObservation, events: StoryEvent[], move: string): TableStory {
+  return { turn: o.turn, phase: PHASE_IDS.indexOf(o.phase), yourMove: Boolean(o.pending?.youAreChooser), move,
+    factions: o.factions.filter(faction => !faction.eliminated).map(faction => ({ seat: faction.seatId, name: faction.displayName, race: faction.race, you: faction.seatId === o.recipient,
+      available: faction.availableInfluence, rating: faction.influenceRating, power: faction.power, unrest: faction.unrest })),
+    counters: COUNTERS.map(([name, key, tone]) => ({ name, value: o.globals[key], tone })), tension: tensionTableView(o),
+    conflicts: o.conflicts.filter(ongoing).map(conflict => storyConflict(o, conflict)), events };
+}

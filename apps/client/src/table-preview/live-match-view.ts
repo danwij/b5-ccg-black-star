@@ -50,7 +50,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   const summary = [lines[0], observation.pending?.youAreChooser && commandPrompt ? "" :
     observation.pending?.decision?.prompt ?? lines[1],
     ...conflicts.map(conflict => `${conflict.text.split("\n")[0]} · ${conflict.initiator}\n${conflict.tally}`)].filter(Boolean).join("\n\n");
-  return { presentation, summary, status: lines.filter(Boolean).join("\n\n"), actions,
+  return { observation, presentation, summary, status: lines.filter(Boolean).join("\n\n"), actions,
     turnPrompt: commandPrompt,
     boardChoiceActions: observation.legalActions.map(action => ({ id: `legal:${action.id}`, label: action.label, disabled: false })),
     discardPiles: discardPileViews(observation),

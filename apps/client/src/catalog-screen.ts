@@ -1,3 +1,4 @@
+import { getCardStyle } from "./card-style";
 import { Application, Container, Graphics, Text } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector, type CardInspectorHandle } from "./card-inspector";
@@ -505,7 +506,7 @@ export class CatalogScreen {
   }
 
   private faceKey(cardId: string, width: number): string {
-    return `${cardId}@${Math.round(width)}`;
+    return `${cardId}@${Math.round(width)}@${getCardStyle()}`;
   }
 
   private touchFaceCache(key: string, face: Container): void {

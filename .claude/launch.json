@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "table-visual-review",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["tsx", "tools/testing/serve-table-visual-review.ts"],
+      "port": 5176
+    },
+    {
+      "name": "table-design-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["tsx", "tools/testing/serve-table-design-preview.ts"],
+      "port": 5177
+    }
+  ]
+}

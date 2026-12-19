@@ -1,3 +1,4 @@
+import { getCardStyle } from "../card-style";
 import { describe, expect, it, vi } from "vitest";
 import {getCardTextOutline} from "../card-text-outline";
 import {getCardTextTexture} from "../card-text-texture";
@@ -89,7 +90,7 @@ describe("live match presentation", () => {
       for(const face of initial.faces){Reflect.get(screen,"faces").set(face.id,face);Reflect.get(screen,"faceCanvases").set(face.id,{});}
       Reflect.set(screen,"applyPose",vi.fn());Reflect.set(screen,"syncView",vi.fn());
       const face=next.faces.find(face=>face.id==="third")!,canvas={width:768,height:1100} as HTMLCanvasElement;
-      Reflect.get(screen,"inactiveFaces").park(face.id,JSON.stringify([face,getCardTextOutline(),getCardTextTexture()]),canvas);
+      Reflect.get(screen,"inactiveFaces").park(face.id,JSON.stringify([face,getCardTextOutline(),getCardTextTexture(),getCardStyle()]),canvas);
       const build=vi.fn(()=>expect(Reflect.get(screen,"faceCanvases").get("third")).toBe(canvas));Reflect.set(screen,"buildCards",build);
       const live=(presentation:typeof initial)=>({presentation,status:"",actions:[],onAction(){},onCard(){}});
       await screen.updateLive(live(next));expect(build).toHaveBeenCalledOnce();expect(render).not.toHaveBeenCalled();

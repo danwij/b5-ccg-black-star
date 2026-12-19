@@ -14,7 +14,7 @@ import { DESKTOP_CHAT_WIDTH } from "../table-chat-layout";
 import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, SUSTAIN_CHECKBOX_INSET, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
-import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
+import type { CardPlacementPreview, SeatObservation, VisualPlacementRequest } from "@b5/rules-api";
 import { createVisualCardPoseResolver, placementPose, placementTargetGeometry, visualCardPose } from "./placement-geometry";
 import type { MatchPresentation } from "./match-presentation";
 import type { LivePlacement } from "./live-placement";
@@ -74,6 +74,11 @@ import { damageLesson, damageLessonText, layoutDamageBadge } from "../damage-les
 import { projectToCanvas } from "./screen-projection";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
 import { cycleCardTextTexture, getCardTextTexture } from "../card-text-texture";
+import { getCardStyle } from "../card-style";
+import { loadTableTheme, tableThemeSpec, tintContext } from "../table-theme";
+import { TableThemeLayer } from "./table-theme-layer";
+import { createTurnRecap, tableStory } from "./table-story";
+import { actingStatus } from "../multiplayer-hud";
 import { randomPreviewDecks } from "./demo-deck";
 import {
   actionAvailability,
@@ -132,6 +137,8 @@ export interface LiveTableView {
   turnPrompt?: TurnActionPrompt | null;
   boardChoiceActions?: PreviewAction[];
   presentation: MatchPresentation;
+  /** The seat's own view of the match; a themed table reads its conflicts and what changed from it. */
+  observation?: SeatObservation;
   status: string;
   summary?: string;
   decisionFocus?: { prompt: string; refs: ReadonlySet<string> };
@@ -200,6 +207,10 @@ export class TablePreviewScreen {
   private influenceCrystals: InfluenceCrystals | null = null;
   private liveScores: TextBlock | null = null;
   private liveScorePanel: Rectangle | null = null;
+  private readonly tableTheme = tableThemeSpec(loadTableTheme());
+  private themeLayer: TableThemeLayer | null = null;
+  private readonly turnRecap = createTurnRecap();
+  private themedObservation: SeatObservation | undefined;
   private liveActions: StackPanel | null = null;
   private turnPromptPanel: Rectangle | null = null;
   private turnPromptAttention: Button | null = null;
@@ -328,14 +339,14 @@ export class TablePreviewScreen {
         nodes.root.dispose(); this.nodes.delete(id); this.displayed.delete(id); this.liveTweens.delete(id);
       }
     }
-    const faceOutline = getCardTextOutline(), faceTextTexture = getCardTextTexture();
+    const faceOutline = getCardTextOutline(), faceTextTexture = getCardTextTexture(), faceStyle = getCardStyle();
     for (const face of live.presentation.faces) {
       if (this.faceCanvases.has(face.id)) continue;
-      const stamp = JSON.stringify([face, faceOutline, faceTextTexture]);
+      const stamp = JSON.stringify([face, faceOutline, faceTextTexture, faceStyle]);
       const canvas = this.inactiveFaces.take(face.id, stamp);
       if (canvas) { this.faceCanvases.set(face.id, canvas); this.cachedFaces.set(face.id, stamp); }
     }
-    const changedFaces = live.presentation.faces.filter(face => JSON.stringify([face,faceOutline,faceTextTexture]) !== (this.cachedFaces.get(face.id) ?? (this.faces.has(face.id) ? JSON.stringify([this.faces.get(face.id),faceOutline,faceTextTexture]) : undefined)));
+    const changedFaces = live.presentation.faces.filter(face => JSON.stringify([face, faceOutline, faceTextTexture, faceStyle]) !== (this.cachedFaces.get(face.id) ?? (this.faces.has(face.id) ? JSON.stringify([this.faces.get(face.id),faceOutline,faceTextTexture,faceStyle]) : undefined)));
     // Apply the acknowledged board immediately. New cards get a readable fallback
     // while artwork loads; overlapping live updates must not starve their meshes.
     this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
@@ -373,7 +384,7 @@ export class TablePreviewScreen {
       }
       if (face) {
         this.faces.set(id, face);
-        this.cachedFaces.delete(id); this.cachedFaces.set(id, JSON.stringify([face, faceOutline, faceTextTexture]));
+        this.cachedFaces.delete(id); this.cachedFaces.set(id, JSON.stringify([face, faceOutline, faceTextTexture, faceStyle]));
       }
       published.add(id);
     };
@@ -409,8 +420,18 @@ export class TablePreviewScreen {
     if (canvases.size) { this.handKey = ""; this.syncView(); }
   }
 
+  private syncTheme(): void {
+    const observation = this.live?.observation;
+    if (!this.themeLayer || !observation) return;
+    this.themeLayer.layout(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800, this.chromeLayout().compact);
+    if (observation === this.themedObservation) return;
+    this.themedObservation = observation;
+    this.themeLayer.update(tableStory(observation, this.turnRecap(observation), actingStatus(observation)), this.crystalValues(), Boolean(this.live?.matchHeaderVisible));
+  }
+
   private syncLiveControls(): void {
     if (!this.live) return;
+    this.syncTheme();
     this.syncControlPanel();
     if (this.liveStatus) this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
     if (this.liveScores && this.liveScorePanel) {
@@ -1345,6 +1366,7 @@ export class TablePreviewScreen {
     this.discardBrowser = null;
     this.cardLayoutCache = undefined;
     this.liveActionControls = undefined;
+    this.themeLayer?.dispose();
     this.ui?.dispose();
     this.influenceCrystals?.dispose();
     this.influenceCrystals = null;
@@ -1726,7 +1748,7 @@ export class TablePreviewScreen {
     for (const [id, canvas] of canvases) {
       this.faceCanvases.set(id, canvas);
       const face = this.faces.get(id);
-      if (face) this.cachedFaces.set(id, JSON.stringify([face, getCardTextOutline(), getCardTextTexture()]));
+      if (face) this.cachedFaces.set(id, JSON.stringify([face, getCardTextOutline(), getCardTextTexture(), getCardStyle()]));
     }
     if (this.closing) throw new Error("The 3D preview closed before it finished loading.");
 
@@ -1774,7 +1796,8 @@ export class TablePreviewScreen {
     if (this.shadowMap) this.shadowMap.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
 
     this.buildTable(scene);
-    this.influenceCrystals = new InfluenceCrystals(scene, this.quality === "reduced" ? "reduced" : "full");
+    // A themed table shows each seat's influence and power on its own seat tag instead of crystals.
+    this.influenceCrystals = this.tableTheme && this.live ? null : new InfluenceCrystals(scene, this.quality === "reduced" ? "reduced" : "full");
     if (this.quality !== "reduced") this.starAmbience = new StarAmbience(scene);
     this.buildCards(scene, canvases, shadows);
     this.buildDivider(scene);
@@ -2328,6 +2351,14 @@ export class TablePreviewScreen {
     ui.addControl(this.statusWidget.panel);
     this.ui = ui;
     fitGuiResolution(ui,this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,scene.getEngine().getRenderWidth());
+    const theme = this.tableTheme;
+    if (theme && this.live) {
+      tintContext(ui.getContext(), () => theme);
+      this.themeLayer = new TableThemeLayer(scene, ui, theme, { node: ref => this.nodes.get(ref)?.root, power: seatId => {
+        const value = this.allPlayerValues().find(entry => entry.seatId === seatId);
+        if (value) this.showPowerDetails(value, true);
+      } });
+    }
 
     for (const [key, anchor] of this.influenceAnchors) {
       const color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
@@ -2689,6 +2720,8 @@ export class TablePreviewScreen {
     const chrome = this.chromeLayout();
     if (chrome.compact) this.paintDestinations(chrome);
     this.layoutDamageBadges();
+    this.themeLayer?.frame(Math.min(dt, 64), this.state.reducedMotion, this.hoverId,
+      Boolean(this.hoverId && this.state.cards.find(card => card.instanceId === this.hoverId)?.zone === "hand"));
     this.updateInfluenceCounters(chrome.compact);
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();

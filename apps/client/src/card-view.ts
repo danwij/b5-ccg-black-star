@@ -26,6 +26,7 @@ import { pawnOverlay } from "./pawn-overlay";
 import { protectionBadge, PAWN_SEAL_OFFSET_WITH_PROTECTION } from "./damage-protection";
 import { cardMarks } from "./card-marks";
 import { cardMarkRow } from "./card-mark-row";
+import { cardSkin, getCardStyle, type CardStyle } from "./card-style";
 
 const measuredTextFits = new MeasuredCardTextCache();
 // Web fonts completing or failing can change real metrics even for identical text.
@@ -61,6 +62,8 @@ export type ComposeCardOptions = {
   awaitArtwork?: boolean;
   textOutline?: CardTextOutline;
   textTexture?: CardTextTexture;
+  /** The card look; defaults to the player's setting. */
+  style?: CardStyle;
 };
 
 /**
@@ -92,16 +95,19 @@ export async function composeCard(
     return value !== undefined && value !== null;
   });
   const marks = cardMarks(card.marks);
+  const skin = cardSkin(options?.style ?? getCardStyle(), card.frameFile);
+  const plate = skin?.plate(width, height, scale);
 
   // Shared chrome only — not card_images/.
   const [frame, quote, costIcon, abilityIcons, markIcons] = await Promise.all([
-    loadSprite(`/assets/graphics/${card.frameFile}`),
+    skin ? Promise.resolve(null) : loadSprite(`/assets/graphics/${card.frameFile}`),
     loadSprite("/assets/graphics/quote.png"),
     showCost ? loadSprite("/assets/graphics/cost.png") : Promise.resolve(null),
     Promise.all(abilityJobs.map(([, file]) => loadSprite(`/assets/graphics/${file}`))),
     Promise.all(marks.map(({ file }) => loadSprite(`/assets/graphics/${file}`))),
   ]);
 
+  if (plate) root.addChild(plate);
   if (frame) {
     frame.texture = readableFrameTexture(frame.texture, options?.textTexture ?? getCardTextTexture());
     frame.width = width;
@@ -122,7 +128,7 @@ export async function composeCard(
       mask.rect(art.x, art.y, art.width, art.height).fill(0xffffff);
       art.mask = mask;
       // Sit above the frame fill but under name/type/text overlays.
-      const insertAt = frame && frame.parent === root ? 1 : 0;
+      const insertAt = (plate ?? frame)?.parent === root ? 1 : 0;
       root.addChildAt(mask, insertAt);
       root.addChildAt(art, insertAt + 1);
       onArtLoaded?.();
@@ -156,8 +162,9 @@ export async function composeCard(
   const name = new Text({
     text: card.name,
     style: {
-      fill: "#111111",
-      fontFamily: "Arial, Helvetica, sans-serif",
+      fill: skin?.name.fill ?? "#111111",
+      fontFamily: skin?.name.fontFamily ?? "Arial, Helvetica, sans-serif",
+      ...(skin?.name.stroke ? { stroke: { ...skin.name.stroke, width: skin.name.stroke.width * scale } } : {}),
       fontSize: Math.max(13, 17 * scale),
       fontWeight: "700",
       align: "center",
@@ -214,8 +221,9 @@ export async function composeCard(
   const type = new Text({
     text: typeLine(card),
     style: {
-      fill: "#ffffff",
-      fontFamily: "Arial, Helvetica, sans-serif",
+      fill: skin?.type.fill ?? "#ffffff",
+      fontFamily: skin?.type.fontFamily ?? "Arial, Helvetica, sans-serif",
+      fontStyle: skin?.type.fontStyle ?? "normal",
       fontSize: Math.max(11, 13 * scale),
       fontWeight: "700",
       align: "center",
@@ -245,8 +253,8 @@ export async function composeCard(
     ? new Text({
         text: card.boldText.trim(),
         style: {
-          fill: "#111111",
-          fontFamily: "Arial, Helvetica, sans-serif",
+          fill: skin?.body.fill ?? "#111111",
+          fontFamily: skin?.body.fontFamily ?? "Arial, Helvetica, sans-serif",
           fontSize: 12,
           fontWeight: "700",
           align: "center",
@@ -259,8 +267,8 @@ export async function composeCard(
     ? new Text({
         text: card.rulesText.trim(),
         style: {
-          fill: "#111111",
-          fontFamily: "Arial, Helvetica, sans-serif",
+          fill: skin?.body.fill ?? "#111111",
+          fontFamily: skin?.body.fontFamily ?? "Arial, Helvetica, sans-serif",
           fontSize: 12,
           align: "center",
           wordWrap: true,
@@ -272,8 +280,8 @@ export async function composeCard(
     ? new Text({
         text: card.flavorText.trim(),
         style: {
-          fill: "#222222",
-          fontFamily: "Georgia, Times New Roman, serif",
+          fill: skin?.flavor.fill ?? "#222222",
+          fontFamily: skin?.flavor.fontFamily ?? "Georgia, Times New Roman, serif",
           fontSize: 11,
           fontStyle: "italic",
           align: "center",
@@ -321,7 +329,7 @@ export async function composeCard(
 
   measuredTextFits.fit(
     JSON.stringify([card.boldText, card.rulesText, card.flavorText, textMaxWidth,
-      "Arial, Helvetica, sans-serif", "Georgia, Times New Roman, serif"]),
+      skin?.body.fontFamily ?? "Arial, Helvetica, sans-serif", skin?.flavor.fontFamily ?? "Georgia, Times New Roman, serif"]),
     { body: bodyFont, flavor: flavorFont, minBody, minFlavor, maxBody, maxFlavor, scale, height: textMaxHeight },
     (body, flavor) => { bodyFont = body; flavorFont = flavor; return layoutText(); },
   );
@@ -331,7 +339,7 @@ export async function composeCard(
   if (flavorNode) textLayer.addChild(flavorNode);
 
   // Apply after fitting so the halo never changes font sizes or line spacing.
-  const outline = cardTextOutlineStroke(scale, options?.textOutline ?? getCardTextOutline());
+  const outline = skin ? null : cardTextOutlineStroke(scale, options?.textOutline ?? getCardTextOutline()); // the halo is tuned for the printed frames
   if (outline) {
     for (const node of [name, boldNode, rulesNode, flavorNode]) {
       if (node) {

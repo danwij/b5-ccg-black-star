@@ -1,3 +1,4 @@
+import { getCardStyle } from "../card-style";
 import type {OwnerCardFace} from "@b5/card-catalog/face";
 import type {CardTextOutline} from "../card-text-outline";
 import type {CardTextTexture} from "../card-text-texture";
@@ -15,7 +16,7 @@ export class InspectionFaces {
   get(id:string){return this.active?.id===id?this.active.canvas:undefined;}
   request(face:OwnerCardFace,outline:CardTextOutline,texture:CardTextTexture,ready:Request["ready"]):void {
     if(this.closed)return;
-    const stamp=JSON.stringify([face,outline,texture]),token=++this.token;
+    const stamp=JSON.stringify([face,outline,texture,getCardStyle()]),token=++this.token;
     this.queued=null;
     if(this.active?.id===face.id&&this.active.stamp===stamp){ready(this.active.canvas);return;}
     this.queued={face,outline,texture,stamp,token,ready};void this.pump();
