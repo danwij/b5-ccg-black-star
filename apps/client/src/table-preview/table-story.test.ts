@@ -24,6 +24,13 @@ describe("table story", () => {
     expect(story.counters.map(counter => [counter.name, counter.value])).toEqual([["Babylon 5", 5], ["Shadow", 3], ["Vorlon", 2]]);
   });
 
+  it("groups the attacks made in a conflict by the card attacked, with the damage they dealt in all", () => {
+    const story = tableStory(observe({ conflicts: [conflict("c1", "narn", { briefing: { participants: [], attacks: [
+      { attackerRef: "gkar", targetRef: "bester", damage: 2 }, { attackerRef: "fleet", targetRef: "bester", damage: 3 }, { attackerRef: "gkar", targetRef: "bester", damage: 1 },
+      { attackerRef: "bester", targetRef: "gkar", damage: 4 }] } }), conflict("c2", "you")] }), [], "");
+    expect(story.conflicts.map(entry => entry.attacks)).toEqual([[{ to: "bester", from: ["gkar", "fleet"], damage: 6 }, { to: "gkar", from: ["bester"], damage: 4 }], []]);
+  });
+
   it("shows no numbers while a conflict's strength is concealed, and leaves out finished conflicts", () => {
     const story = tableStory(observe({ conflicts: [conflict("c1", "you", { briefing: { standing: { concealed: true }, participants: [{ viewRef: "bester", role: "support", sideSeat: null, kind: "commitment" }] } }),
       conflict("c2", "narn", { status: "resolved" })] }), [], "");
@@ -51,5 +58,22 @@ describe("table story", () => {
     expect(recap(observe({ activeSeat: "narn", pending: { youAreChooser: true }, ...hurt }))).toHaveLength(1); // asked to respond
     expect(recap(observe({ activeSeat: "you", ...hurt }))).toHaveLength(1); // still shown during your next action
     expect(recap(observe({ activeSeat: "narn", ...hurt }))).toEqual([]); // and cleared once that action ends
+  });
+
+  it("still knows what changed after a reload, and ignores a saved table that is another seat's or from later", () => {
+    let kept: SeatObservation | undefined;
+    const store = { load: () => kept, save: (observation: SeatObservation) => { kept = observation; } };
+    const hurt = { cards: [card("bester", "you", "Bester", { normalDamage: 1 }), card("gkar", "narn", "G'Kar")] };
+    const first = createTurnRecap(store);
+    first(observe({ activeSeat: "you", version: 4 }));
+    first(observe({ activeSeat: "narn", version: 5 })); // your action ended: this table is saved
+    expect(kept?.version).toBe(5);
+    // The page reloads: a new recap starts from the saved table, in either player's action.
+    expect(createTurnRecap(store)(observe({ activeSeat: "narn", version: 7, ...hurt }))).toHaveLength(1);
+    expect(createTurnRecap(store)(observe({ activeSeat: "you", version: 8, ...hurt }))).toHaveLength(1);
+    expect(kept?.version).toBe(5);
+    expect(createTurnRecap(store)(observe({ activeSeat: "narn", version: 3, ...hurt }))).toEqual([]); // saved table is from later: another match
+    kept = observe({ activeSeat: "narn", version: 5, recipient: "narn" });
+    expect(createTurnRecap(store)(observe({ activeSeat: "narn", version: 7, ...hurt }))).toEqual([]); // another seat's
   });
 });

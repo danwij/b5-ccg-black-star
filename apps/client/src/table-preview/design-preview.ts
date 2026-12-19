@@ -47,18 +47,19 @@ const globals = { babylon5Influence: 5, shadowInfluence: 3, vorlonInfluence: 2 }
 // Each lists what every card on the board adds (a merged line shows the sum of the cards it merges); `away` is what cards off this view add.
 type Parts = readonly (readonly [string, number])[];
 const sum = (parts: Parts) => parts.reduce((total, [, amount]) => total + amount, 0);
-const CONFLICTS: { ref: string; face: OwnerCardFace; seat: string; target?: string; support: Parts; oppose: Parts; attack?: Parts; away?: readonly [number, number] }[] = [
+const CONFLICTS: { ref: string; face: OwnerCardFace; seat: string; target?: string; support: Parts; oppose: Parts; attack?: Parts; hits?: readonly (readonly [string, string, number])[]; away?: readonly [number, number] }[] = [
   { ref: "review-70", face: raid, seat: "other", target: "Earth Alliance", support: [["review-60", 2], ["review-61", 2]], oppose: [["review-52", 1], ["review-53", 1]] },
   { ref: "review-71", face: otherConflicts[0]!, seat: "you", support: [["review-50", 2], ["review-4", 1]], oppose: [["review-63", 2]] },
   { ref: "review-72", face: otherConflicts[1]!, seat: "seat-2", support: [["review-51", 1]], oppose: [["review-62", 1]], away: [2, 1] },
   { ref: "review-73", face: otherConflicts[2]!, seat: "seat-3", support: [], oppose: [["review-20", 1]], away: [3, 0] },
-  { ref: "review-74", face: otherConflicts[3]!, seat: "other", support: [["review-65", 2]], oppose: [], attack: [["review-64", 1]], away: [0, 1] }, // Narn's extra conflict
+  { ref: "review-74", face: otherConflicts[3]!, seat: "other", support: [["review-65", 2]], oppose: [], attack: [["review-64", 1]], hits: [["review-64", "review-3", 1]], away: [0, 1] }, // Narn's extra conflict, in which one of their cards has attacked one of yours
 ];
 const side = (role: "support" | "oppose" | "attack", parts: Parts = []) => parts.map(([viewRef, amount]) => ({ viewRef, role, amount, sideSeat: null, kind: "commitment" as const }));
 const conflicts = CONFLICTS.map((entry, index) => {
   const support = sum(entry.support) + (entry.away?.[0] ?? 0), opposition = sum(entry.oppose) + (entry.away?.[1] ?? 0);
   return { id: `conflict-${index + 1}`, initiatorSeat: entry.seat, type: "military", faceDown: false, name: entry.face.name, status: "declared", resolveFirst: false, support, opposition,
-    briefing: { targetLabel: entry.target, standing: { concealed: false, support, opposition }, participants: [...side("support", entry.support), ...side("oppose", entry.oppose), ...side("attack", entry.attack)] },
+    briefing: { targetLabel: entry.target, standing: { concealed: false, support, opposition }, participants: [...side("support", entry.support), ...side("oppose", entry.oppose), ...side("attack", entry.attack)],
+      attacks: entry.hits?.map(([attackerRef, targetRef, damage]) => ({ attackerRef, targetRef, damage })) },
     cardViewRef: entry.ref, appliedStrength: [], sides: {}, won: null, rewardThresholdMet: null, contested: null };
 });
 const base = { recipient: "you", version: 1, turn: 4, phase: "action", substep: "action", initiative: ["you", "other"], hand,

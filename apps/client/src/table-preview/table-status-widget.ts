@@ -45,7 +45,7 @@ export class TableStatusWidget {
   }
 
   update(tension: TensionTableView, values: GlobalInfluenceValues, showPlaques = true,
-    factions: readonly PlayerResources[] = [], summary = false, space?: { width: number; height: number }): void {
+    factions: readonly PlayerResources[] = [], summary = false, space?: { width: number; height: number }, maxHeight = Infinity): void {
     this.tension.update(tension);
     const factionLabel = (f: PlayerResources) => `${f.seat === "player" ? "You · " : ""}${f.race ? f.race + " · " : ""}${f.name}`;
     const labelWidth = Math.min(300, Math.max(0, ...factions.map(f => Math.ceil(factionLabel(f).length * 6.8) + 76)));
@@ -93,7 +93,9 @@ export class TableStatusWidget {
       }
     });
     const top = gridBottom + (factions.length ? 32 + factions.length * 24 : 0);
-    const plaqueWidth = summary ? 96 : Math.min(240, width - 24), plaqueHeight = plaqueWidth * 248 / 660;
+    // Short of room, the three counters give way first, down to 150 wide, so the text above them keeps its size.
+    const fitted = ((maxHeight - top - 4) / order.length - 8) * 660 / 248;
+    const plaqueWidth = summary ? 96 : Math.min(240, width - 24, Math.max(150, fitted)), plaqueHeight = plaqueWidth * 248 / 660;
     const pitch = plaqueHeight + 8;
     this.panel.widthInPixels = width;
     this.panel.heightInPixels = summary ? (showPlaques ? 66 : 44) : top + (showPlaques ? order.length * pitch : 0) + 4;

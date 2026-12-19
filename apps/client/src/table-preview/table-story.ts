@@ -8,6 +8,8 @@ export interface StoryConflict {
   /** Null while the numbers are concealed from this seat. */
   support: number | null; opposition: number | null;
   supportParts: StoryPart[]; opposeParts: StoryPart[]; attackParts: StoryPart[];
+  /** Attacks made in this conflict: one entry per target, with the cards that attacked it and the damage they dealt in all. */
+  attacks: { to: string; from: string[]; damage: number }[];
 }
 export interface StoryEvent { race: string | null; who: string; what: string; ref: string | null; mark: string | null; hurt?: boolean }
 export interface StoryFaction { seat: string; name: string; race: string; you: boolean; available: number; rating: number; power: number; unrest: number }
@@ -33,6 +35,17 @@ function parts(conflict: Conflict, role: "support" | "oppose" | "attack"): Story
   return [...byCard].map(([ref, amount]) => ({ ref, amount }));
 }
 
+function attacksByTarget(conflict: Conflict): StoryConflict["attacks"] {
+  const byTarget = new Map<string, { to: string; from: string[]; damage: number }>();
+  for (const attack of conflict.briefing?.attacks ?? []) {
+    const entry = byTarget.get(attack.targetRef) ?? { to: attack.targetRef, from: [], damage: 0 };
+    if (!entry.from.includes(attack.attackerRef)) entry.from.push(attack.attackerRef);
+    entry.damage += attack.damage;
+    byTarget.set(attack.targetRef, entry);
+  }
+  return [...byTarget.values()];
+}
+
 function storyConflict(o: SeatObservation, conflict: Conflict): StoryConflict {
   const owner = factionOf(o, conflict.initiatorSeat), you = factionOf(o, o.recipient), standing = conflict.briefing?.standing;
   const open = standing && !standing.concealed ? standing : undefined;
@@ -42,7 +55,7 @@ function storyConflict(o: SeatObservation, conflict: Conflict): StoryConflict {
     seat: conflict.initiatorSeat, owner: owner?.displayName ?? conflict.initiatorSeat, race: owner?.race ?? "", yours: conflict.initiatorSeat === o.recipient,
     againstYou: conflict.initiatorSeat !== o.recipient && (targetCard?.controllerSeat === o.recipient || Boolean(you && target.includes(you.displayName))), target,
     support: open?.support ?? conflict.currentStrength?.support ?? null, opposition: open?.opposition ?? conflict.currentStrength?.opposition ?? null,
-    supportParts: parts(conflict, "support"), opposeParts: parts(conflict, "oppose"), attackParts: parts(conflict, "attack") };
+    supportParts: parts(conflict, "support"), opposeParts: parts(conflict, "oppose"), attackParts: parts(conflict, "attack"), attacks: attacksByTarget(conflict) };
 }
 
 const change = (before: number, now: number) => `${now > before ? "rose" : "fell"} to ${now}`;
@@ -91,16 +104,33 @@ export function storyEvents(before: SeatObservation, now: SeatObservation): Stor
   return events;
 }
 
+export interface RecapStore { load(): SeatObservation | undefined; save(observation: SeatObservation): void }
+
 /**
- * Remembers the table as it stood when this seat last finished acting, and lists what changed since.
- * shortcut: the memory is this page's only, so the list starts empty after a reload; keep it with the match record if that matters.
+ * Keeps the table to compare with in this browser tab, under the match the session is in, so a reload still knows what changed.
+ * It holds only what this seat was already shown.
+ * shortcut: it lasts as long as the tab, like the session itself; keep it with the match record if it should follow the player to another device.
  */
-export function createTurnRecap(): (observation: SeatObservation) => StoryEvent[] {
+export function sessionRecapStore(): RecapStore {
+  const key = () => { const match = sessionStorage.getItem("b5.session.matchId"); return match ? `b5.recap:${match}` : null; }; // the session's own entry (match-session.ts)
+  return {
+    load() { try { const saved = sessionStorage.getItem(key() ?? ""); return saved ? JSON.parse(saved) as SeatObservation : undefined; } catch { return undefined; } }, // blocked or damaged: start from now
+    save(observation) { try { const name = key(); if (name) sessionStorage.setItem(name, JSON.stringify(observation)); } catch { /* Full or blocked: remembered for this page only. */ } },
+  };
+}
+
+/** Remembers the table as it stood when this seat last finished acting, and lists what changed since. */
+export function createTurnRecap(store?: RecapStore): (observation: SeatObservation) => StoryEvent[] {
   let baseline: SeatObservation | undefined, wasMine = false;
   return observation => {
     // Your turn is while you are the acting seat; answering a question during someone else's action does not end it.
     const mine = observation.activeSeat === observation.recipient;
-    if (!baseline || baseline.recipient !== observation.recipient || (wasMine && !mine)) baseline = observation;
+    if (!baseline) {
+      // After a reload: the saved table is used only if it is this seat's, from no later than now.
+      const saved = store?.load();
+      if (saved && saved.recipient === observation.recipient && saved.version <= observation.version) baseline = saved;
+    }
+    if (!baseline || baseline.recipient !== observation.recipient || (wasMine && !mine)) { baseline = observation; store?.save(observation); }
     wasMine = mine;
     return storyEvents(baseline, observation);
   };

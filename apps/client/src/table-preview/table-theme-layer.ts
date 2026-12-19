@@ -35,8 +35,18 @@ export class TableThemeLayer {
   private readonly panels: Control[] = [];
   private buildingPanels = false;
   private tickerOffset = 0;
-  /** Room the open menu takes at the left edge; the lists start beside it. */
-  private left = 0;
+  /** Room taken at the screen's edges by the table's own chrome: the lists start inside it. */
+  private left = 0; private top = 0; private bottom = 0;
+  /** False while the administrator's menu is open: it lists the same things and leaves no room beside it. */
+  private lists = true;
+  /** True when the lists would reach over the table, on a phone or in a narrow window: every section then starts folded and one opens at a time. */
+  private tight = false;
+  /** What the player opened while the lists are tight; it stays open only for this visit. */
+  private readonly phoneOpen = new Set<string>();
+  private readonly tags: { tag: Rectangle; anchor: TransformNode }[] = [];
+  private columnBottom = 0;
+  /** The lists' width: the full column, or what a narrow screen has. */
+  private get column(): number { return Math.min(COLUMN, this.width - this.left - 24); }
   private readonly badges = new Map<string, Ellipse>();
   private readonly marks: Mesh[] = [];
   private readonly pins: { anchor: TransformNode; ref: string; offset: Vector3 }[] = [];
@@ -107,9 +117,11 @@ export class TableThemeLayer {
     this.rebuild();
   }
 
-  layout(width: number, height: number, compact: boolean, left = 0): void {
-    if (width === this.width && height === this.height && compact === this.compact && left === this.left) return;
-    this.width = width; this.height = height; this.compact = compact; this.left = left;
+  /** `left`, `top` and `bottom` are the room the table's own chrome takes at those edges; `lists` is false while there is no room for the lists; `boardLeft` is the pixel column where the table's cards begin. */
+  layout(width: number, height: number, compact: boolean, left = 0, top = 0, bottom = 0, lists = true, boardLeft = Infinity): void {
+    const tight = compact || boardLeft < left + 16 + COLUMN;
+    if (width === this.width && height === this.height && compact === this.compact && left === this.left && top === this.top && bottom === this.bottom && lists === this.lists && tight === this.tight) return;
+    this.width = width; this.height = height; this.compact = compact; this.left = left; this.top = top; this.bottom = bottom; this.lists = lists; this.tight = tight;
     this.rebuild();
   }
 
@@ -130,10 +142,19 @@ export class TableThemeLayer {
     }
     for (const bundle of this.bundles) this.draw(bundle);
     // Labels are drawn over the 3D table, so one that would land on an enlarged card steps aside while the player reads it.
-    const scale = this.ui.getSize().width / this.width, margin = 14;
+    // In a narrow window the lists reach over the table's edge: a label that would land on them hides too, so nothing is drawn across a list.
+    const scale = this.ui.getSize().width / this.width, margin = 14, listsRight = this.left + 16 + this.column + 6;
     for (const label of this.labels) {
-      const x = label.centerX / scale, y = label.centerY / scale;
-      label.alpha = preview && x > preview.x - margin && x < preview.x + preview.w + margin && y > preview.y - margin && y < preview.y + preview.h + margin ? 0 : 1;
+      const x = label.centerX / scale, y = label.centerY / scale, half = label.widthInPixels / 2;
+      const onPreview = preview && x > preview.x - margin && x < preview.x + preview.w + margin && y > preview.y - margin && y < preview.y + preview.h + margin;
+      const onLists = x - half < listsRight && y - 14 < this.columnBottom - 10 && y + 14 > this.top;
+      label.alpha = onPreview || onLists ? 0 : 1;
+    }
+    // A seat tag follows its seat on the table, but in a narrow window it stops at the lists and at the screen's edges.
+    for (const { tag } of this.tags) {
+      const half = tag.widthInPixels / 2, natural = tag.centerX / scale - tag.linkOffsetXInPixels;
+      const least = (tag.centerY / scale - 15 < this.columnBottom ? this.left + 16 + this.column + 10 : 8) + half;
+      tag.linkOffsetXInPixels = Math.round(Math.min(Math.max(natural, least), Math.max(least, this.width - 8 - half)) - natural);
     }
     const pulse = reducedMotion ? 0.8 : 0.55 + 0.45 * Math.sin(this.clock / 420);
     for (const mark of this.marks) if (mark.metadata?.pulse) {
@@ -191,7 +212,8 @@ export class TableThemeLayer {
 
   private clearPanels(): void {
     for (const control of this.panels) control.dispose();
-    this.panels.length = 0; this.ticker = null; this.reel = null; this.shown = [];
+    for (const { anchor } of this.tags) anchor.dispose();
+    this.panels.length = this.tags.length = 0; this.ticker = null; this.reel = null; this.shown = []; this.columnBottom = 0;
   }
 
   private clear(): void {
@@ -210,15 +232,17 @@ export class TableThemeLayer {
     const story = this.story, spec = this.spec;
     if (!story) return;
     this.buildingPanels = true;
-    let top = 12;
-    if (!this.compact) { // shortcut: a phone shows only the lines and the marks on cards; give it its own sheet if players ask for the lists there.
-      top = this.phaseStrip(story, top) + 10;
+    let top = this.top + 12;
+    if (this.lists) {
+      // A phone's match header already names the phase, and its screen has no room to say it twice.
+      if (!(this.compact && this.header)) top = this.phaseStrip(story, top) + 10;
       if (spec.recap === "panel" && story.events.length) top = this.recapPanel(story.events, top) + 10;
-      if (spec.lines) this.conflictList(conflicts, top);
-      if (spec.recap !== "panel" && story.events.length) this.newsStrip(story.events);
-      // The match header already shows your own influence and power, so only the other seat gets a tag under it.
-      for (const seat of this.seats) if (!(this.header && seat.seat === "player")) this.seatTag(seat, story);
+      if (spec.lines) top = this.conflictList(conflicts, top) + 10;
+      this.columnBottom = top;
     }
+    if (spec.recap !== "panel" && story.events.length) this.newsStrip(story.events);
+    // The match header already shows your own influence and power, so only the other seat gets a tag under it.
+    if (!this.compact) for (const seat of this.seats) if (!(this.header && seat.seat === "player")) this.seatTag(seat, story);
     this.buildingPanels = false;
   }
 
@@ -298,25 +322,45 @@ export class TableThemeLayer {
   /** The same folding as the arrows, for the keyboard and screen readers. */
   foldActions(): { id: string; label: string; disabled: false }[] {
     const names: Record<string, string> = { recap: "what changed since your last turn", conflicts: "the conflict list", news: "the news row" };
-    return this.shown.map(id => ({ id: `fold:${id}`, label: `${this.folded.has(id) ? "Expand" : "Collapse"} ${names[id] ?? id}`, disabled: false }));
+    return this.shown.map(id => ({ id: `fold:${id}`, label: `${this.closed(id) ? "Expand" : "Collapse"} ${names[id] ?? id}`, disabled: false }));
+  }
+
+  private closed(id: string): boolean {
+    return this.tight ? !this.phoneOpen.has(id) : this.folded.has(id);
   }
 
   toggleFold(id: string): void {
-    if (!this.folded.delete(id)) this.folded.add(id);
-    saveCollapsedSections(this.folded);
+    if (this.tight) {
+      // One open section at a time: there is room for no more over the table.
+      const open = this.phoneOpen.has(id);
+      this.phoneOpen.clear();
+      if (!open) this.phoneOpen.add(id);
+    } else {
+      const saved = loadCollapsedSections(); // read again: the right-hand panel keeps its own entry here
+      if (this.folded.delete(id)) saved.delete(id); else { this.folded.add(id); saved.add(id); }
+      saveCollapsedSections(saved);
+    }
     this.rebuildPanels(this.conflictOrder());
+  }
+
+  /** Makes a folded section's whole line a button that opens it: a larger target than the arrow, for touch. */
+  private opens(bar: Rectangle, id: string): void {
+    bar.isHitTestVisible = true; bar.isPointerBlocker = true; bar.hoverCursor = "pointer";
+    bar.onPointerClickObservable.add(() => this.toggleFold(id));
   }
 
   /** A small arrow in the margin beside a section's first line folds the section to that line and back, so folding costs the section no room. */
   private fold(id: string, top: number, height: number): boolean {
-    const closed = this.folded.has(id), button = new Rectangle("theme-fold");
+    const closed = this.closed(id), button = new Rectangle("theme-fold");
     this.shown.push(id);
-    button.widthInPixels = 16; button.heightInPixels = height; button.leftInPixels = this.left; button.topInPixels = top; button.thickness = 0;
+    // The arrow is drawn in the 16px margin, but it answers to a 30 by 44 area around it, so a finger can find it.
+    button.widthInPixels = 30; button.heightInPixels = 44; button.leftInPixels = this.left; button.topInPixels = top - (44 - height) / 2; button.thickness = 0;
     button.horizontalAlignment = LEFT; button.verticalAlignment = TOP;
     this.add(button);
+    button.zIndex = 1.5; // above the lists it reaches over, below what is pinned to cards
     button.isHitTestVisible = true; button.isPointerBlocker = true; button.hoverCursor = "pointer";
     button.onPointerClickObservable.add(() => this.toggleFold(id));
-    this.text(button, closed ? "▸" : "▾", "#EEF3F7", { size: 17, height }); // no fixed width: a narrow cell would cut the arrow to an ellipsis
+    this.text(button, closed ? "▸" : "▾", "#EEF3F7", { size: 17, height }).leftInPixels = -7; // drawn in the margin, left of the area's centre; no fixed width: a narrow cell would cut the arrow to an ellipsis
     return closed;
   }
 
@@ -351,7 +395,7 @@ export class TableThemeLayer {
     strip.widthInPixels = width + 2 * spec.thickness;
     if (spec.ambient !== "edge" || !story.yourMove) return top + height;
     // The quiet table says the one thing that matters in large type.
-    this.text(this.ui as unknown as Container, story.move, spec.ink, { size: 30, width: COLUMN, height: 40, left: this.left + 28, top: top + height + 4 });
+    this.text(this.ui as unknown as Container, story.move, spec.ink, { size: 30, width: this.column, height: 40, left: this.left + 28, top: top + height + 4 });
     return top + height + 44;
   }
 
@@ -366,41 +410,46 @@ export class TableThemeLayer {
   private recapPanel(events: StoryEvent[], top: number): number {
     const closed = this.fold("recap", top, 30), shown = closed ? [] : events.slice(0, 6), more = closed ? 0 : events.length - shown.length;
     const height = closed ? 30 : 46 + shown.length * 24 + (more ? 22 : 0), titleTop = closed ? 3 : 8;
-    const box = this.panel(COLUMN, height, this.left + 16, top);
+    const box = this.panel(this.column, height, this.left + 16, top);
     box.clipChildren = true;
+    if (closed) this.opens(box, "recap");
     this.text(box, this.spec.recapTitle, this.spec.ink, { bold: true, left: PAD, top: titleTop, size: 12 });
-    this.text(box, `${events.length} ${events.length === 1 ? "change" : "changes"}`, this.spec.dim, { left: COLUMN - 86 - PAD, top: titleTop, width: 86, size: 12, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
+    this.text(box, `${events.length} ${events.length === 1 ? "change" : "changes"}`, this.spec.dim, { left: this.column - 86 - PAD, top: titleTop, width: 86, size: 12, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
     shown.forEach((event, index) => this.eventRow(this.row(box, 24, PAD, 34 + index * 24), event));
     if (more) this.text(box, `and ${more} more`, this.spec.dim, { left: PAD, top: 34 + shown.length * 24, size: 12 });
     return top + height;
   }
 
-  private conflictList(conflicts: StoryConflict[], top: number): void {
+  /** Returns where the list ends. */
+  private conflictList(conflicts: StoryConflict[], top: number): number {
     const spec = this.spec, good = this.lightPanel ? "#0F6B45" : KIND.support.color, bad = this.lightPanel ? "#8A4B00" : KIND.oppose.color;
-    if (!conflicts.length) return;
+    if (!conflicts.length) return top - 10;
     if (this.fold("conflicts", top, 30)) {
       // Folded: one line that still says how many there are and how many are aimed at you.
-      const row = this.panel(COLUMN, 30, this.left + 16, top), against = conflicts.filter(conflict => conflict.againstYou).length;
+      const row = this.panel(this.column, 30, this.left + 16, top), against = conflicts.filter(conflict => conflict.againstYou).length;
       this.text(row, `${conflicts.length} ${conflicts.length === 1 ? "conflict" : "conflicts"}`, spec.ink, { bold: true, left: PAD, top: 3, size: 12 });
-      if (against) this.text(row, `${against} against you`, this.lightPanel ? "#9A2A14" : KIND.attack.color, { bold: true, left: COLUMN - 140 - PAD, top: 3, width: 140, size: 12, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
-      return;
+      if (against) this.text(row, `${against} against you`, this.lightPanel ? "#9A2A14" : KIND.attack.color, { bold: true, left: this.column - 140 - PAD, top: 3, width: 140, size: 12, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
+      this.opens(row, "conflicts");
+      return top + 30;
     }
     conflicts.forEach((conflict, index) => {
-      const focused = conflict.id === this.focus, row = this.panel(COLUMN, 30, this.left + 16, top + index * 33);
+      const focused = conflict.id === this.focus, row = this.panel(this.column, 30, this.left + 16, top + index * 33);
       if (focused) { row.thickness = 2; row.color = own(this.lightPanel ? spec.ink : spec.accent); }
-      // Pointing at a row brings that conflict's lines forward.
+      // Pointing at a row, or tapping it, brings that conflict's lines forward.
       row.isHitTestVisible = true; row.isPointerBlocker = true;
       row.onPointerEnterObservable.add(() => this.setFocus(conflict.id));
+      row.onPointerClickObservable.add(() => this.setFocus(conflict.id));
       const number = this.dot(String(index + 1), focused, row);
       number.horizontalAlignment = LEFT; number.leftInPixels = 8;
       this.text(row, conflict.yours ? "You" : conflict.race || conflict.owner, this.lightPanel ? spec.ink : tone(conflict.race), { left: 40, top: 3, width: 68, bold: conflict.againstYou });
-      this.text(row, conflict.name, spec.ink, { left: 110, top: 3, width: COLUMN - 230, italic: true });
-      this.text(row, String(conflict.support ?? "?"), good, { left: COLUMN - 114, top: 3, width: 24, bold: true, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
-      const total = (conflict.support ?? 0) + (conflict.opposition ?? 0), tug = this.panel(44, 6, COLUMN - 84, 12, row);
+      this.text(row, conflict.name, spec.ink, { left: 110, top: 3, width: this.column - 230, italic: true });
+      this.text(row, String(conflict.support ?? "?"), good, { left: this.column - 114, top: 3, width: 24, bold: true, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
+      const total = (conflict.support ?? 0) + (conflict.opposition ?? 0), tug = this.panel(44, 6, this.column - 84, 12, row);
       tug.thickness = 0; tug.cornerRadius = 3; tug.background = total ? bad : own(spec.dim);
       if (total) { const part = this.panel(Math.round(44 * (conflict.support ?? 0) / total), 6, 0, 0, tug); part.thickness = 0; part.cornerRadius = 0; part.background = good; }
-      this.text(row, String(conflict.opposition ?? "?"), bad, { left: COLUMN - 34, top: 3, width: 24, bold: true });
+      this.text(row, String(conflict.opposition ?? "?"), bad, { left: this.column - 34, top: 3, width: 24, bold: true });
     });
+    return top + conflicts.length * 33 - 3;
   }
 
   private seatTag(seat: CrystalInfluence, story: TableStory): void {
@@ -420,14 +469,14 @@ export class TableThemeLayer {
     this.text(row, "power", spec.dim); this.gap(row, PAD);
     const anchor = new TransformNode("theme-seat-anchor", this.scene);
     anchor.position.copyFrom(SEAT_ANCHOR[seat.seat]);
-    this.anchors.push(anchor);
+    this.tags.push({ tag, anchor });
     tag.linkWithMesh(anchor);
   }
 
   /** What changed since your last turn as a running strip along the bottom; the broadcast theme first presents each item once. */
   private newsStrip(events: StoryEvent[]): void {
     // The badge at the left end folds the strip down to itself and back.
-    const spec = this.spec, closed = this.folded.has("news"), strip = this.panel(closed ? 62 : this.width - this.left, 28, this.left, 0);
+    const spec = this.spec, closed = this.closed("news"), strip = this.panel(closed ? 62 : this.width - this.left, 28, this.left, -this.bottom);
     strip.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; strip.thickness = 0; strip.cornerRadius = 0; strip.clipChildren = true;
     this.shown.push("news");
     const run = this.row(strip, 28, 70);
@@ -439,8 +488,8 @@ export class TableThemeLayer {
     this.text(badge, `${spec.recapTitle} ${closed ? "▸" : "▾"}`, spec.recap === "reel" ? "#FFFFFF" : spec.onAccent, { bold: true, size: 12, height: 28 });
     run.leftInPixels = 62 - this.tickerOffset; // carries on from where it was
     this.ticker = { strip, run };
-    if (spec.recap !== "reel" || closed) return;
-    const box = this.panel(Math.min(560, this.width - this.left - 32), 64, this.left + 16, -38);
+    if (spec.recap !== "reel" || closed || this.compact) return; // a phone has no room for the presenter's box
+    const box = this.panel(Math.min(560, this.width - this.left - 32), 64, this.left + 16, -38 - this.bottom);
     box.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; box.background = "#F4F6FB"; box.thickness = 0; box.isVisible = false;
     const bar = this.panel(8, 64, 0, 0, box); bar.thickness = 0; bar.background = "#C8281E";
     const who = this.text(box, "", "#C8281E", { bold: true, size: 12, left: 22, top: 7, width: 500 });
@@ -483,16 +532,24 @@ export class TableThemeLayer {
 
   // ---- Lines between cards ----
   private bundle(conflict: StoryConflict, kind: Kind): void {
-    const parts = (kind === "support" ? conflict.supportParts : kind === "oppose" ? conflict.opposeParts : conflict.attackParts).filter(part => part.ref !== conflict.ref);
+    // A card that has attacked points at the card it attacked; one still only committed to attack points at the conflict.
+    const attacked = new Set(kind === "attack" ? conflict.attacks.flatMap(attack => attack.from) : []);
+    if (kind === "attack") for (const attack of conflict.attacks)
+      this.line(conflict, kind, attack.from, attack.to, attack.damage ? `−${attack.damage} damage` : KIND.attack.word);
+    const parts = (kind === "support" ? conflict.supportParts : kind === "oppose" ? conflict.opposeParts : conflict.attackParts).filter(part => part.ref !== conflict.ref && !attacked.has(part.ref));
     if (!parts.length || !conflict.ref) return;
     // Several cards acting on one conflict share a trunk, and the label beside it is their total.
     const total = parts.every(part => part.amount !== null) ? parts.reduce((sum, part) => sum + (part.amount ?? 0), 0) : null;
-    const chip = this.pill(total === null ? KIND[kind].word : `${KIND[kind].sign}${total} ${KIND[kind].word}`, "#FFFFFF", "#0B1016E6", KIND[kind].color);
+    this.line(conflict, kind, parts.map(part => part.ref), conflict.ref, total === null ? KIND[kind].word : `${KIND[kind].sign}${total} ${KIND[kind].word}`);
+  }
+
+  private line(conflict: StoryConflict, kind: Kind, refs: string[], to: string, label: string): void {
+    const chip = this.pill(label, "#FFFFFF", "#0B1016E6", KIND[kind].color);
     // An attack often comes from the same row as support, so its label sits one row up.
     chip.linkOffsetXInPixels = 64; chip.linkOffsetYInPixels = kind === "attack" ? -26 : 0; chip.isVisible = false;
     const anchor = new TransformNode("theme-chip-anchor", this.scene);
     this.anchors.push(anchor); chip.linkWithMesh(anchor); this.labels.push(chip);
-    this.bundles.push({ conflict: conflict.id, kind, refs: parts.map(part => part.ref), to: conflict.ref, chip, anchor, meshes: [], key: "" });
+    this.bundles.push({ conflict: conflict.id, kind, refs, to, chip, anchor, meshes: [], key: "" });
   }
 
   private draw(bundle: Bundle): void {

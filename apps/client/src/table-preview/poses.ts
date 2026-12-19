@@ -66,6 +66,8 @@ const SUPPORT_Z = CIRCLE_Z + CARD_HEIGHT * 1.05;
 /** Each seat's deck and discard pile lie along its own edge of the board, clear of the rows of cards and of the panel beside them. */
 export const PILE_Z = SUPPORT_Z + CARD_HEIGHT * 1.15;
 const AGENDA_X = -CARD_WIDTH * 3.25;
+/** The far-left corner of the other side's row: the first card that a list down the screen's left edge would reach. */
+export const BOARD_FAR_LEFT: Vec3 = { x: CARD_WIDTH / 2 - AGENDA_X, y: 0, z: -CIRCLE_Z };
 const AMBASSADOR_X = -CARD_WIDTH * 1.95;
 const CIRCLE_X0 = -CARD_WIDTH * 0.2;
 const CIRCLE_PITCH = CARD_WIDTH * 1.14;
@@ -130,9 +132,12 @@ function playerHandPose(index: number, count: number, camera: CameraFrame): Card
   // Screen anchoring alone can put a hand below the table, especially at low
   // elevation. Keep it in the foreground and scale to preserve its screen size.
   const depth = Math.min(sizeDepth, camera.radius * 0.38);
-  const pitch = safeCount <= 1 ? 0 : Math.min(width * 0.62, 0.94 / (safeCount - 1));
+  // A full hand stops short of your deck: it moves aside toward the free side first, and only then packs tighter.
+  const deckEdge = projectNdc({ x: AGENDA_X + CARD_WIDTH / 2, y: 0, z: PILE_Z + CARD_HEIGHT / 2 }, camera).x;
+  const most = deckEdge - 0.02 - width / 2, least = -1 + 0.02 + width / 2;
+  const pitch = safeCount <= 1 ? 0 : Math.min(width * 0.62, 0.94 / (safeCount - 1), Math.max(0.02, most - least) / (safeCount - 1));
   const normalized = center > 0 ? offset / center : 0;
-  const anchor = projectNdc({ x: 0, y: 0, z: 0 }, camera).x;
+  const anchor = Math.max(least + center * pitch, Math.min(projectNdc({ x: 0, y: 0, z: 0 }, camera).x, most - center * pitch));
   const layerGap = (CARD_THICKNESS + 0.012) * depth / sizeDepth + 0.002;
   const cardDepth = depth - index * layerGap;
   // Compose pitch followed by a LOCAL Y turn: this fans the printed face in

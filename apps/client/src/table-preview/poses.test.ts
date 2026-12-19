@@ -55,6 +55,20 @@ describe("table preview poses", () => {
     }
   });
 
+  it("keeps a full hand clear of your deck by moving it aside, and leaves a small hand centred", () => {
+    for (const aspect of [16 / 10, 16 / 9, 4 / 3]) {
+      const camera = frameCamera("medium", aspect);
+      const x = (order: number, handCount: number) => projectNdc(layoutPose({ zone: "hand", order, handCount, deckCount: 16, camera }).position, camera).x;
+      const deck = layoutPose({ zone: "deck", order: 0, handCount: 12, deckCount: 16, camera }).position;
+      const deckEdge = projectNdc({ x: deck.x + CARD_WIDTH / 2, y: 0, z: deck.z + CARD_HEIGHT / 2 }, camera).x;
+      const half = Math.min(0.22, 0.32 / aspect) / 2;
+      expect(x(11, 12) + half).toBeLessThan(deckEdge);
+      expect(x(0, 12) - half).toBeGreaterThan(-1);
+      expect(x(1, 12) - x(0, 12)).toBeGreaterThan(0.05); // still fanned, not stacked
+      expect((x(0, 3) + x(2, 3)) / 2).toBeCloseTo(projectNdc({ x: 0, y: 0, z: 0 }, camera).x, 5);
+    }
+  });
+
   it("spaces the hand on X and keeps table slots in a stable grid", () => {
     const camera = frameCamera("medium", 16 / 9);
     const left = projectNdc(handPosition(0, 5), camera);

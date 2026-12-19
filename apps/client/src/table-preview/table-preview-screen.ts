@@ -75,9 +75,9 @@ import { projectToCanvas } from "./screen-projection";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
 import { cycleCardTextTexture, getCardTextTexture } from "../card-text-texture";
 import { getCardStyle } from "../card-style";
-import { loadTableTheme, tableThemeSpec, tintContext } from "../table-theme";
+import { loadCollapsedSections, loadTableTheme, saveCollapsedSections, tableThemeSpec, tintContext } from "../table-theme";
 import { TableThemeLayer } from "./table-theme-layer";
-import { createTurnRecap, tableStory } from "./table-story";
+import { createTurnRecap, sessionRecapStore, tableStory } from "./table-story";
 import { actingStatus } from "../multiplayer-hud";
 import { randomPreviewDecks } from "./demo-deck";
 import {
@@ -113,6 +113,8 @@ import {
   motionDuration,
   PILE_Z,
   pileExtraHeight,
+  BOARD_FAR_LEFT,
+  discardPosition,
   projectNdc,
   sampleCardMotion,
   sampleHoverMotion,
@@ -210,7 +212,7 @@ export class TablePreviewScreen {
   private liveScorePanel: Rectangle | null = null;
   private readonly tableTheme = tableThemeSpec(loadTableTheme());
   private themeLayer: TableThemeLayer | null = null;
-  private readonly turnRecap = createTurnRecap();
+  private readonly turnRecap = createTurnRecap(sessionRecapStore());
   private themedObservation: SeatObservation | undefined;
   private liveActions: StackPanel | null = null;
   private turnPromptPanel: Rectangle | null = null;
@@ -424,7 +426,11 @@ export class TablePreviewScreen {
   private syncTheme(): void {
     const observation = this.live?.observation;
     if (!this.themeLayer || !observation) return;
-    this.themeLayer.layout(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800, this.chromeLayout().compact, this.leftTaken() ?? 0);
+    const chrome = this.chromeLayout();
+    // A phone's lists sit between its status strip and its bottom bar, and step aside for an open sheet; the administrator's open menu lists the same things itself.
+    this.themeLayer.layout(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800, chrome.compact, this.leftTaken() ?? 0,
+      chrome.compact ? chrome.board.y : 0, chrome.compact ? chrome.panel.h : 0, chrome.compact ? !this.drawerExpanded : !chrome.board.x,
+      (projectNdc(BOARD_FAR_LEFT, this.cameraFrame).x + 1) / 2 * (this.canvas.clientWidth || 1280));
     if (observation === this.themedObservation) return;
     this.themedObservation = observation;
     this.themeLayer.update(tableStory(observation, this.turnRecap(observation), actingStatus(observation)), this.crystalValues(), Boolean(this.live?.matchHeaderVisible));
@@ -1001,7 +1007,8 @@ export class TablePreviewScreen {
   private guiCamera: FreeCamera | null = null;
   private ui: AdvancedDynamicTexture | null = null;
   private statusWidget: TableStatusWidget | null = null;
-  private politicsExpanded?: boolean;
+  /** The player's own choice for the right-hand panel, kept between visits; undefined lets the panel fold itself when room is short. */
+  private politicsExpanded?: boolean = (saved => saved.has("politics") ? false : saved.has("politics-open") ? true : undefined)(loadCollapsedSections());
   private phoneStatusWidget: TableStatusWidget | null = null;
   private tutorialArea?: TutorialArea;
   private tutorialAreaCompact?: boolean;
@@ -1329,6 +1336,8 @@ export class TablePreviewScreen {
     this.applyCamera();
     this.snapAll();
     this.syncView();
+    // Both are placed against where the new view puts the table's edge and the piles.
+    this.fitStatusWidget(); this.syncTheme();
     this.handlers.onAccessibility();
   }
 
@@ -1558,7 +1567,11 @@ export class TablePreviewScreen {
   perform(id: string): void {
     if (id.startsWith("fold:")) { this.themeLayer?.toggleFold(id.slice(5)); this.handlers.onAccessibility(); return; }
     if (id === "politics" && this.live && !this.live.transport && !this.chromeLayout().compact) {
-      this.politicsExpanded = this.statusWidget?.collapsed ?? false; this.fitStatusWidget(); this.syncTurnPrompt(); this.handlers.onAccessibility(); return;
+      this.politicsExpanded = this.statusWidget?.collapsed ?? false;
+      const saved = loadCollapsedSections();
+      saved.delete("politics"); saved.delete("politics-open"); saved.add(this.politicsExpanded ? "politics-open" : "politics");
+      saveCollapsedSections(saved);
+      this.fitStatusWidget(); this.syncTurnPrompt(); this.handlers.onAccessibility(); return;
     }
     if (id === "preview:attachments") {
       const ref = this.sideAttachmentRef;
@@ -3273,23 +3286,32 @@ export class TablePreviewScreen {
       table.topInPixels = 16 + (this.live?.transport ? REPLAY_HEADER_HEIGHT : 0);
       const interactive = Boolean(this.live && !this.live.transport && !compact);
       const adaptive = interactive && this.tutorialArea !== "tensions" && this.tutorialArea !== "sharedInfluence";
+      // The other side's deck and discard pile lie in this panel's column at the far edge: a panel too wide to stand beside them folds itself.
+      const far = discardPosition(0, 1), canvasWidth = this.canvas.clientWidth || 1280;
+      const beside = canvasWidth - 28 - (projectNdc({ x: far.x - CARD_WIDTH / 2, y: 0, z: CARD_HEIGHT / 2 - far.z }, this.cameraFrame).x + 1) / 2 * canvasWidth;
       const space = adaptive && this.politicsExpanded === undefined ? {
-        width:this.chromeLayout().board.w - 600,
+        width:Math.min(this.chromeLayout().board.w - 600, beside),
         height:(this.canvas.clientHeight || 800) - table.topInPixels - 16,
       } : undefined;
       table.isHitTestVisible = interactive; table.isPointerBlocker = interactive;
-      this.statusWidget.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces),
-        this.state, this.influenceStyle === "plaques", this.live?.presentation.resourcePlayers, adaptive && this.politicsExpanded === false, space);
-      table.isVisible = !compact;
       const transport = this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0;
       // Your deck and discard pile lie along the near edge in this panel's column, so the panel ends above them.
       const height = this.canvas.clientHeight || 800;
-      const piles = (1 - projectNdc({ x: 0, y: 0, z: PILE_Z - CARD_HEIGHT / 2 }, this.cameraFrame).y) / 2 * height;
-      const scale = Math.min(1, Math.max(1, Math.min(height - 16 - transport, piles - 8) - table.topInPixels) / table.heightInPixels);
+      const room = Math.max(1, Math.min(height - 16 - transport, this.pilesTop(height) - 8) - table.topInPixels);
+      this.statusWidget.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces),
+        this.state, this.influenceStyle === "plaques", this.live?.presentation.resourcePlayers, adaptive && this.politicsExpanded === false, space, room);
+      table.isVisible = !compact;
+      // The counters have already given what they can; only then does the whole panel shrink.
+      const scale = Math.min(1, room / table.heightInPixels);
       table.transformCenterX = 1; table.transformCenterY = 0;
       table.scaleX = table.scaleY = scale;
       if (oldSize !== `${table.widthInPixels}:${table.heightInPixels}`) this.layoutInfluenceColumn();
     }
+  }
+
+  /** The pixel row where your deck and discard pile begin: the right-hand column ends above it. */
+  private pilesTop(height: number): number {
+    return (1 - projectNdc({ x: 0, y: 0, z: PILE_Z - CARD_HEIGHT / 2 }, this.cameraFrame).y) / 2 * height;
   }
 
   private addPhoneTensionTable(stack: StackPanel): void {
@@ -3421,7 +3443,7 @@ export class TablePreviewScreen {
     const order: InfluenceKey[] = ["vorlonInfluence", "shadowInfluence", "babylon5Influence"];
     for (const [index, key] of order.entries()) {
       const slot = influenceColumnSlot(index, this.cameraFrame, width, height,
-        this.statusWidget?.panel.widthInPixels, this.statusWidget?.panel.heightInPixels);
+        this.statusWidget?.panel.widthInPixels, this.statusWidget?.panel.heightInPixels, this.pilesTop(height) - 8);
       const anchor = this.influenceAnchors.get(key);
       const root = anchor?.parent;
       const modelWidth = this.influenceModelWidths.get(key);
