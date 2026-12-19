@@ -3,6 +3,7 @@
 //! the helpers `practice-decks.ts`, `faction-seating.ts`, `races.ts` and `computer-players.ts` build on them.
 
 use b5_kernel::engine::content::Content;
+use b5_kernel::model::js::content_hash;
 use crate::replay::{Maintenance, ReplayStore};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
@@ -24,6 +25,7 @@ pub struct Player {
 pub struct Tables {
     pub content: Arc<Content>,
     pub manifest: Value,
+    race_manifest: Value,
     bundled: Vec<Value>,
     printings: Map<String, Value>,
     cards: Map<String, Value>,
@@ -117,6 +119,7 @@ impl Tables {
             _ => Vec::new(),
         };
         let manifest = take("manifest")?;
+        let race_manifest = take("raceManifest")?;
         let bundled = array(take("bundledDecks")?);
         let printings = object(take("printings")?);
         let cards = object(take("cards")?);
@@ -146,7 +149,7 @@ impl Tables {
             .map(|(id, summary)| (id, Value::Object(keep.iter().filter_map(|key| summary.get(*key).map(|value| ((*key).to_owned(), value.clone()))).collect())))
             .collect();
         let mut tables = Self {
-            content, manifest, bundled, printings, cards, default_decks, default_player, retired,
+            content, manifest, race_manifest, bundled, printings, cards, default_decks, default_player, retired,
             players: Vec::new(), deck_summaries, unavailable_presets, library, known_printings, deck_options,
             default_selection, phase3_selection, validation_manifests, lab_cards, visual_manifest, tutorial, replays: replays.clone(), maintenance: Maintenance::new(replays), mechanics,
         };
@@ -199,6 +202,19 @@ impl Tables {
         let hash = Sha256::digest(value.to_string().as_bytes()).iter().map(|byte| format!("{byte:02x}")).collect();
         self.players.push(Player { definition: value, hash });
         Ok(())
+    }
+
+    /// The rules a table plays by: the Phase 3 selection, or race against race with the host's two values.
+    pub fn table_manifest(&self, race_teams: Option<RaceTeams>) -> Value {
+        let Some(RaceTeams { power, lead }) = race_teams else { return self.manifest.clone() };
+        let mut manifest = self.race_manifest.clone();
+        if let Value::Object(fields) = &mut manifest {
+            fields.insert("victoryPower".to_owned(), json!(power));
+            fields.insert("majorMargin".to_owned(), json!(lead));
+            let hash = manifest_hash(fields);
+            fields.insert("manifestHash".to_owned(), json!(hash));
+        }
+        manifest
     }
 
     /// `ComputerPlayerRegistry.get`.
@@ -458,6 +474,27 @@ impl Tables {
         }
         Ok(())
     }
+}
+
+/// Race against race (docs/same-race-team-play-plan.md): the host's power target and Major Victory lead.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RaceTeams {
+    pub power: i64,
+    pub lead: i64,
+}
+
+/// `resolvePackages`'s manifest hash (packages/rules-original/src/compose.ts).
+fn manifest_hash(manifest: &Map<String, Value>) -> String {
+    let keys = [
+        "rulesetId", "rulesetVersion", "formatId", "packages", "decisionsHash", "cardSemanticsHash", "phaseGraphHash",
+        "schemaVersion", "engineApi", "deckMinimum", "victoryPower", "majorMargin",
+    ];
+    let mut hashed: Map<String, Value> =
+        keys.iter().filter_map(|key| manifest.get(*key).map(|value| ((*key).to_owned(), value.clone()))).collect();
+    if let Some(owners) = manifest.get("mechanismOwners") {
+        hashed.insert("owners".to_owned(), owners.clone());
+    }
+    content_hash(&Value::Object(hashed))
 }
 
 /// `resolveContextualDeck` (packages/protocol/src/contextual-decks.mjs).

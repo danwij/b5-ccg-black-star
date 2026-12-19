@@ -8,6 +8,7 @@ import {
   MODULE_HOME_FACTIONS,
   MODULE_ISA,
   MODULE_PSI_CORPS,
+  RACE_TEAMS,
   TOURNAMENT_FORMAT,
 } from "@b5/rules-variants";
 import { originalBasePackage } from "./compose";
@@ -42,6 +43,7 @@ export const PRODUCT_REGISTRY: readonly RulesPackageDescriptor[] = [
   MODULE_HOME_FACTIONS,
   MODULE_PSI_CORPS,
   MODULE_DRAKH,
+  RACE_TEAMS,
 ];
 
 export const DEFAULT_SELECTION = ["published-original-v1", "original-constructed", "sample-card-pool"] as const;

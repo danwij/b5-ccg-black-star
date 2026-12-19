@@ -289,6 +289,7 @@ impl TurnPlanningAgent {
         let rules = start.map(|start| rule_key(&start.rules));
         before(return_deadline)?;
         let mut ids = self.resolve(input);
+        let race_aware = self.fallback.settings.ranking.race_aware;
         let urgent = ranked.iter().find(|option| {
             if option.score <= 0.0 {
                 return false;
@@ -303,7 +304,8 @@ impl TurnPlanningAgent {
                         .iter()
                         .find(|f| text(f, "seatId") == text(c, "initiatorSeat"))
                     && text(rival, "seatId") != recipient
-                    && number(rival, "power")
+                    && !(race_aware && Some(text(rival, "seatId")) == crate::agent::race::partner(view))
+                    && race_aware.then(|| crate::agent::race::power(view, text(rival, "seatId"))).flatten().unwrap_or_else(|| number(rival, "power"))
                         >= view
                             .pointer("/manifest/victoryPower")
                             .and_then(Value::as_f64)

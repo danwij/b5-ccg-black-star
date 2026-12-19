@@ -18,7 +18,8 @@
     "ownPower": 32,
     "rivalPower": 28,
     "influenceRating": 24,
-    "winning": 220
+    "winning": 220,
+    "raceAware": true
   },
   "plan": {
     "power": 50,

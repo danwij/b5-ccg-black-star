@@ -101,6 +101,20 @@ per seat ("Sending too quickly. Wait a moment."), last 100 kept; DM target human
 "Finish the private call before joining table voice.". ICE servers from `B5_ICE_SERVERS`, default
 Google STUN. Last socket of a token closing ends its calls and leaves the table call.
 
+## Race against race (2026-12-17, Rust only)
+
+Not in the Node server. House rules: [Race against race](same-race-team-play-plan.md).
+
+- `configureLobby` takes two more changes, host only. `raceTeams: {power, lead}` turns the mode on (30-40 and 10-20,
+  checked here) and raises the capacity to an even number of at least 4; `null` turns it off. `fillComputers: true`
+  gives every race but the host's two computer factions, or changes nothing and says why.
+- With the mode on, capacity is 4, 6, 8 or 10, no race may take a third seat, and `startMatch` refuses until every race has
+  exactly two. The lobby view carries `raceTeams: {power, lead, problem}`.
+- `joinLobby` without a deck or race, in either mode, seats the player on the first saved deck that fits: the host's partner
+  first in race against race. The client then opens the deck chooser.
+- The match manifest is `raceManifest` from the exported data with the two values put in and its hash recomputed. A resumed
+  match reads the mode and values from its saved manifest.
+
 ## Match setup (`ensureEngine`)
 
 Skip with an engine, < 2 seats, or manualStart without rosterLocked. Faction check per seat; decks

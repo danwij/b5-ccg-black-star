@@ -13,7 +13,7 @@ use b5_kernel::engine::{Engine, NativeOffers, SeatStart, error::EngineError, pla
 use crate::agent::{
     AgentError, AgentInput, read_own_sides,
     heuristic::{HeuristicAgent, Scored},
-    settings::PlanValues,
+    settings::{PlanValues, PlayerSettings},
 };
 use b5_kernel::model::{
     CommitmentRole, ConflictState, ConflictStateStatus, MatchCommand, MatchState, PendingChoice, PhaseName,
@@ -431,6 +431,17 @@ pub fn standing(view: &Value, recipient: &str, worth: &PlanValues) -> (Value, f6
     (faction, Search::assets(view, recipient, worth))
 }
 
+/// `standing` for a player that plays for its race: the power is the race's, so power the partner
+/// gains counts too.
+fn race_standing(view: &Value, recipient: &str, settings: &PlayerSettings) -> (Value, f64) {
+    let (mut faction, assets) = standing(view, recipient, &settings.plan);
+    let race = settings.ranking.race_aware.then(|| crate::agent::race::power(view, recipient)).flatten();
+    if let (Some(power), Some(entry)) = (race, faction.as_object_mut()) {
+        entry.insert("power".to_owned(), json!(power));
+    }
+    (faction, assets)
+}
+
 /// A state this search has read. Branches that reach the same state share its reads.
 /// It keeps a SHA-256 of the state instead of a copy, to save memory. Equal states serialize
 /// alike, so a lookup finds the same entry; two equal states whose maps hold keys in another
@@ -707,7 +718,7 @@ impl Search<'_> {
         }
         if let Some(view) = reads.view.take() {
             reads.conflicts.get_or_insert_with(|| conflict_refs(&view));
-            reads.standing.get_or_insert_with(|| standing(&view, &recipient, &policy.settings.plan));
+            reads.standing.get_or_insert_with(|| race_standing(&view, &recipient, &policy.settings));
         }
         Ok(())
     }
@@ -725,7 +736,7 @@ impl Search<'_> {
         if let Some(standing) = &self.reads(world)?.standing {
             return Ok(standing.clone());
         }
-        let standing = standing(&*self.project(world)?, &self.recipient, &self.policy.settings.plan);
+        let standing = race_standing(&*self.project(world)?, &self.recipient, &self.policy.settings);
         self.reads(world)?.standing = Some(standing.clone());
         Ok(standing)
     }
@@ -971,13 +982,18 @@ impl Search<'_> {
         Ok(!unknown_effect(&rule))
     }
 
+    /// Open conflicts whose win is ours: our own and, playing for the race, the partner's.
     fn open_conflicts(&self, engine: &Engine) -> Vec<ConflictState> {
-        engine
-            .state
+        let state = &engine.state;
+        let race = |seat: &str| state.factions.iter().find(|f| f.seat_id == seat).map(|f| f.race.as_str());
+        let raced = self.policy.settings.ranking.race_aware && state.manifest.mechanism_owners.victories == "race-teams";
+        state
             .conflicts
             .iter()
             .filter(|c| {
-                c.status == ConflictStateStatus::Initiated && c.initiator_seat == self.recipient
+                c.status == ConflictStateStatus::Initiated
+                    && (c.initiator_seat == self.recipient
+                        || raced && race(&c.initiator_seat).is_some() && race(&c.initiator_seat) == race(&self.recipient))
             })
             .cloned()
             .collect()
@@ -1312,7 +1328,7 @@ impl Search<'_> {
         let (now, assets) = self.standing(world)?;
         let started = Instant::now();
         let worth = &self.policy.settings.plan;
-        let (before, held) = standing(self.view, &self.recipient, worth);
+        let (before, held) = race_standing(self.view, &self.recipient, &self.policy.settings);
         let delta = |key: &str| number(&now, key) - number(&before, key);
         let reward = self.reward_value(&world.engine)?;
         self.phases.score_ms += millis(started);

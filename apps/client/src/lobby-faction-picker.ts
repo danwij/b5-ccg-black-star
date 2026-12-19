@@ -4,13 +4,13 @@ import { deckButton as button, deckFace, deckField as field, deckGroup as group,
 
 /** The same deck chooser serves practice, private-table seats and new tables. */
 export function requestLobbyFaction(background: HTMLElement, decks: PracticeDeckSummary[], catalog: readonly OwnerCardFace[],
-  options: { title?: string; selected?: string; unavailable?: (deck: PracticeDeckSummary) => string | undefined } = {}): Promise<PracticeDeckSummary | null> {
+  options: { title?: string; selected?: string; race?: string; unavailable?: (deck: PracticeDeckSummary) => string | undefined } = {}): Promise<PracticeDeckSummary | null> {
   return new Promise(resolve => {
     const title = options.title ?? "Choose your deck";
     const dialog = openDeckDialog(background, title, () => close(null));
     const faces = new Map(catalog.map(card => [card.printingId, card]));
     const races = [...new Set(decks.map(deck => deck.race))].sort();
-    let query = "", race = "", selected = decks.find(deck => deck.id === options.selected), detail = Boolean(selected), list = false;
+    let query = "", race = options.race ?? "", selected = decks.find(deck => deck.id === options.selected), detail = Boolean(selected), list = false;
     let page = 0, pageSize = 20;
     const reason = (deck: PracticeDeckSummary) => options.unavailable?.(deck) || deck.unavailableReason;
     function close(deck: PracticeDeckSummary | null) { dialog.close(); resolve(deck); }

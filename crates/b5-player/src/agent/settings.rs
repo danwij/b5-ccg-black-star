@@ -50,6 +50,9 @@ pub struct Ranking {
     pub rival_power: f64,
     pub influence_rating: f64,
     pub winning: f64,
+    /// Race against race: play for the race (partner an ally, race totals and targets). Off plays
+    /// as before step 4, for measuring the difference.
+    pub race_aware: bool,
 }
 
 impl Default for Ranking {
@@ -72,6 +75,7 @@ impl Default for Ranking {
             rival_power: 28.0,
             influence_rating: 24.0,
             winning: 220.0,
+            race_aware: true,
         }
     }
 }

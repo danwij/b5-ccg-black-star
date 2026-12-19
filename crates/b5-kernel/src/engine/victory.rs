@@ -10,6 +10,7 @@ use super::{
     blanking::Reader,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction},
+    projection::num,
     sponsor_costs::tension_key,
 };
 use crate::model::{
@@ -1270,7 +1271,7 @@ impl Engine {
             self.state.vorlon_influence as f64,
         );
         for other in active_factions(&self.state) {
-            if other.seat_id != actor {
+            if !self.allied(&other.seat_id, actor) {
                 highest = js::max(highest, self.reader().effective_influence_rating(other)?);
             }
         }
@@ -1387,107 +1388,65 @@ impl Engine {
             ignore_rules.iter().any(|effect| {
                 effect.actor_seat.as_deref() == Some(actor)
                     && effect.target_seat.as_deref() == Some(target)
-            }) || (actor != target && power_supreme.iter().any(|seat| seat == target))
+            }) || (actor != target
+                && power_supreme.iter().any(|seat| seat == target)
+                && !self.allied(actor, target))
         };
-        let rivals = |seat: &FactionState| -> Vec<&FactionState> {
-            active
-                .iter()
-                .filter(|other| {
-                    other.seat_id != seat.seat_id && !ignored(&seat.seat_id, &other.seat_id)
-                })
-                .copied()
-                .collect()
+        let sides = self.victory_sides(&active);
+        // A side's power as `viewer` counts it; `None` when every one of its seats is ignored.
+        let counted = |viewer: &[&FactionState], side: &[&FactionState]| -> EngineResult<Option<f64>> {
+            let mut total = None;
+            for &seat in side {
+                if !viewer.iter().any(|actor| ignored(&actor.seat_id, &seat.seat_id)) {
+                    total = Some(total.unwrap_or(0.0) + self.power_of(seat)?);
+                }
+            }
+            Ok(total)
         };
-        let power = |seat: &FactionState| self.power_of(seat);
-        let majority_margin = state.manifest.major_margin as f64;
-        for &seat in &active {
-            if !seat.standard_victory_eligible
-                || self.victory_check_blocked(seat)?
-                || ignored(&seat.seat_id, &seat.seat_id)
-            {
+        let rivals = |index: usize, side: &[&FactionState]| -> EngineResult<Vec<f64>> {
+            let mut totals = Vec::new();
+            for (other, seats) in sides.iter().enumerate() {
+                if other != index {
+                    totals.extend(counted(side, seats)?);
+                }
+            }
+            Ok(totals)
+        };
+        for (index, side) in sides.iter().enumerate() {
+            if self.power_victory_blocked(side)? {
                 continue;
             }
-            let own = power(seat)?;
-            let mut thresholds = Vec::new();
-            for card in controlled(&state.instances, &seat.seat_id) {
-                if self.in_play(card)
-                    && !self.host_text_blanked(card)?
-                    && let Some(values) = self.behavior(card)?.and_then(|b| {
-                        b.character
-                            .as_ref()
-                            .and_then(|c| c.victory_thresholds.as_ref())
-                            .map(|t| (t.standard.0, t.major.0, t.margin.0))
-                    })
-                {
-                    thresholds.push(values);
-                }
-            }
-            let reduction = seat.threshold_reduction as f64;
-            let minimum = thresholds
-                .iter()
-                .map(|values| values.0)
-                .reduce(js::min)
-                .unwrap_or(state.manifest.victory_power as f64 - reduction);
-            let mut ahead = true;
-            for other in rivals(seat) {
-                if !exceeds(own, power(other)? - reduction) {
-                    ahead = false;
-                    break;
-                }
-            }
-            if own >= minimum && ahead {
-                let mut major = false;
-                if thresholds.is_empty() {
-                    major = true;
-                    for other in rivals(seat) {
-                        if !reaches(own, power(other)? + majority_margin) {
-                            major = false;
-                            break;
-                        }
-                    }
-                } else {
-                    'thresholds: for (_, needed, margin) in &thresholds {
-                        if own >= *needed {
-                            for other in rivals(seat) {
-                                if !reaches(own, power(other)? + margin) {
-                                    continue 'thresholds;
-                                }
-                            }
-                            major = true;
-                            break;
-                        }
-                    }
-                }
+            let Some(own) = counted(side, side)? else {
+                continue;
+            };
+            let others = rivals(index, side)?;
+            let goal = self.power_goal(side)?;
+            if own >= goal.standard && others.iter().all(|other| exceeds(own, other - goal.reduction)) {
+                let major = goal.major.iter().any(|(needed, margin)| {
+                    own >= *needed && others.iter().all(|other| reaches(own, other + margin))
+                });
                 // R1 p. 5: the Shadow War bars Standard Victory only.
-                if major || !state.shadow_war && !self.standard_victory_blocked(seat)? {
-                    winners.push(winner(
-                        &seat.seat_id,
-                        if major { "major-margin" } else { "standard" },
-                    ));
+                if major || !state.shadow_war && !self.side_standard_blocked(side)? {
+                    let method = if major { "major-margin" } else { "standard" };
+                    winners.extend(side.iter().map(|seat| winner(&seat.seat_id, method)));
                 }
             }
         }
         let babylon = self.effective_babylon_influence()?.0;
         if babylon >= 20.0 && !state.shadow_war {
-            for &seat in &active {
-                if ignored(&seat.seat_id, &seat.seat_id) {
+            for (index, side) in sides.iter().enumerate() {
+                let Some(own) = counted(side, side)? else {
                     continue;
-                }
-                let own = power(seat)?;
-                let mut ahead = true;
-                for other in rivals(seat) {
-                    if !exceeds(own, power(other)?) {
-                        ahead = false;
-                        break;
-                    }
-                }
-                if ahead
-                    && seat.standard_victory_eligible
-                    && !self.victory_check_blocked(seat)?
-                    && !self.standard_victory_blocked(seat)?
-                    && !winners.iter().any(|w| w.seat_id == seat.seat_id)
+                };
+                if rivals(index, side)?.iter().all(|other| exceeds(own, *other))
+                    && !self.power_victory_blocked(side)?
+                    && !self.side_standard_blocked(side)?
                 {
-                    winners.push(winner(&seat.seat_id, "babylon-5"));
+                    for seat in side {
+                        if !winners.iter().any(|w| w.seat_id == seat.seat_id) {
+                            winners.push(winner(&seat.seat_id, "babylon-5"));
+                        }
+                    }
                 }
             }
         }
@@ -1508,8 +1467,10 @@ impl Engine {
             if entry.method != "standard" && entry.method != "babylon-5" {
                 continue;
             }
-            for source in controlled(&state.instances, &entry.seat_id) {
-                if self.in_play(source)
+            for source in state.instances.values() {
+                if source.uncontrolled_global != Some(true)
+                    && self.allied(&source.controller_seat, &entry.seat_id)
+                    && self.in_play(source)
                     && !self.host_text_blanked(source)?
                     && self.behavior(source)?.is_some_and(|b| {
                         b.character
@@ -1522,7 +1483,147 @@ impl Engine {
                 }
             }
         }
+        // Race against race: partners win together, an eliminated one included.
+        if self.race_teams() {
+            for seat in &state.factions {
+                if !winners.iter().any(|w| w.seat_id == seat.seat_id)
+                    && winners.iter().any(|w| self.allied(&w.seat_id, &seat.seat_id))
+                {
+                    winners.push(winner(&seat.seat_id, "race-partner"));
+                }
+            }
+        }
         Ok(winners)
+    }
+
+    /// Race against race (docs/same-race-team-play-plan.md): the factions of one race win together.
+    pub(crate) fn race_teams(&self) -> bool {
+        self.state.manifest.mechanism_owners.victories == "race-teams"
+    }
+
+    /// The same seat, or partners of one race in race against race.
+    fn allied(&self, left: &str, right: &str) -> bool {
+        let race = |id: &str| self.state.factions.iter().find(|seat| seat.seat_id == id).map(|seat| &seat.race);
+        left == right || self.race_teams() && race(left).is_some() && race(left) == race(right)
+    }
+
+    /// Who wins on power together: each seat alone, or each race in race against race.
+    fn victory_sides<'a>(&self, active: &[&'a FactionState]) -> Vec<Vec<&'a FactionState>> {
+        let mut sides: Vec<Vec<&FactionState>> = Vec::new();
+        for &seat in active {
+            match sides.iter_mut().find(|side| side.iter().any(|other| self.allied(&other.seat_id, &seat.seat_id))) {
+                Some(side) => side.push(seat),
+                None => sides.push(vec![seat]),
+            }
+        }
+        sides
+    }
+
+    fn side_power(&self, side: &[&FactionState]) -> EngineResult<f64> {
+        side.iter().try_fold(0.0, |total, seat| Ok(total + self.power_of(seat)?))
+    }
+
+    /// No power victory at all: one seat of the side may not check for victory, or is Drakh.
+    fn power_victory_blocked(&self, side: &[&FactionState]) -> EngineResult<bool> {
+        for seat in side {
+            if !seat.standard_victory_eligible || self.victory_check_blocked(seat)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    fn side_standard_blocked(&self, side: &[&FactionState]) -> EngineResult<bool> {
+        for seat in side {
+            if self.standard_victory_blocked(seat)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// What a side needs to win on power. In race against race a card that changes one partner's
+    /// printed 20 power or lead of 10 changes the race's target or lead by as much.
+    fn power_goal(&self, side: &[&FactionState]) -> EngineResult<PowerGoal> {
+        let (target, lead) = (self.state.manifest.victory_power as f64, self.state.manifest.major_margin as f64);
+        let race = self.race_teams();
+        let mut goal = PowerGoal { standard: target, major: vec![(f64::NEG_INFINITY, lead)], reduction: 0.0 };
+        for seat in side {
+            let mut thresholds = Vec::new();
+            for card in controlled(&self.state.instances, &seat.seat_id) {
+                if self.in_play(card)
+                    && !self.host_text_blanked(card)?
+                    && let Some(values) = self.behavior(card)?.and_then(|b| {
+                        b.character
+                            .as_ref()
+                            .and_then(|c| c.victory_thresholds.as_ref())
+                            .map(|t| (t.standard.0, t.major.0, t.margin.0))
+                    })
+                {
+                    thresholds.push(values);
+                }
+            }
+            let reduction = seat.threshold_reduction as f64;
+            goal.reduction += reduction;
+            match thresholds.iter().map(|values| values.0).reduce(js::min) {
+                None => goal.standard -= reduction,
+                Some(standard) if race => {
+                    goal.standard += standard - 20.0;
+                    let lead = thresholds.iter().map(|values| values.2).fold(10.0, js::min) - 10.0;
+                    goal.major.iter_mut().for_each(|(_, margin)| *margin += lead);
+                }
+                Some(standard) => {
+                    goal.standard = standard;
+                    goal.major = thresholds.iter().map(|values| (values.1, values.2)).collect();
+                }
+            }
+        }
+        Ok(goal)
+    }
+
+    /// Race against race: each race's combined power against its target and lead, in seat order.
+    /// Eliminated partners add nothing, as in the victory check.
+    pub(crate) fn race_standings(&self) -> EngineResult<Vec<Value>> {
+        let mut races: Vec<&str> = Vec::new();
+        for seat in &self.state.factions {
+            if !races.contains(&seat.race.as_str()) {
+                races.push(&seat.race);
+            }
+        }
+        let mut out = Vec::new();
+        for race in races {
+            let side: Vec<&FactionState> = active_factions(&self.state).filter(|seat| seat.race == race).collect();
+            let goal = self.power_goal(&side)?;
+            let lead = goal.major.first().map_or(self.state.manifest.major_margin as f64, |(_, margin)| *margin);
+            let seats: Vec<&str> = self.state.factions.iter().filter(|seat| seat.race == race).map(|seat| seat.seat_id.as_str()).collect();
+            out.push(json!({"race": race, "seatIds": seats, "power": num(self.side_power(&side)?), "target": num(goal.standard), "lead": num(lead)}));
+        }
+        Ok(out)
+    }
+
+    /// Race against race: the last race with a faction left wins. True when the match ended.
+    pub(crate) fn check_last_race(&mut self) -> EngineResult<bool> {
+        if !self.race_teams() || self.state.status != Status::Playing {
+            return Ok(false);
+        }
+        let Some(race) = active_factions(&self.state).map(|seat| seat.race.clone()).next() else {
+            return Ok(false);
+        };
+        if active_factions(&self.state).any(|seat| seat.race != race) {
+            return Ok(false);
+        }
+        self.state.winners = self
+            .state
+            .factions
+            .iter()
+            .filter(|seat| seat.race == race)
+            .map(|seat| winner(&seat.seat_id, "last-race"))
+            .collect();
+        self.state.status = Status::Finished;
+        self.state.phase = PhaseName::Finished;
+        self.state.pending = None;
+        self.log("public", &format!("Victory: {race} (last-race)."), None)?;
+        Ok(true)
     }
 
     // ts: secretMastersVictory (packages/engine-kernel/src/engine.ts:4023)
@@ -1531,7 +1632,7 @@ impl Engine {
         if self.power_of(faction(state, actor)?)? < 15.0 {
             return Ok(false);
         }
-        for f in active_factions(state).filter(|f| f.seat_id != actor) {
+        for f in active_factions(state).filter(|f| !self.allied(&f.seat_id, actor)) {
             let mut total = 0usize;
             let mut live = 0usize;
             for c in controlled(&state.instances, &f.seat_id) {
@@ -1591,7 +1692,7 @@ impl Engine {
                 let own = self.power_of(seat)?;
                 let mut ahead = true;
                 for &other in active {
-                    if other.seat_id != id
+                    if !self.allied(&other.seat_id, id)
                         && !ignored(id, &other.seat_id)
                         && !exceeds(own, self.power_of(other)?)
                     {
@@ -1621,7 +1722,7 @@ impl Engine {
                     let own = self.power_of(seat)?;
                     let mut all = true;
                     for &other in active {
-                        if other.seat_id != id
+                        if !self.allied(&other.seat_id, id)
                             && !(exceeds(own, self.power_of(other)?)
                                 && self.faction_mark_total(other, MarkName::Destiny)? == 0.0)
                         {
@@ -1644,7 +1745,7 @@ impl Engine {
                         && self.power_of(seat)? >= 15.0
                         && active
                             .iter()
-                            .all(|other| other.seat_id == id || other.unrest == 5)
+                            .all(|other| self.allied(&other.seat_id, id) || other.unrest == 5)
                     {
                         special = Some("major-discord");
                     }
@@ -1667,7 +1768,7 @@ impl Engine {
                 if all {
                     let own = self.reader().effective_influence_rating(seat)?;
                     for &other in active {
-                        if other.seat_id != id
+                        if !self.allied(&other.seat_id, id)
                             && !exceeds(own, self.reader().effective_influence_rating(other)?)
                         {
                             all = false;
@@ -1725,7 +1826,9 @@ impl Engine {
             .filter(|(_, total)| *total == maximum)
             .map(|(seat, _)| *seat)
             .collect();
-        if let [leader] = leaders.as_slice()
+        // The single most marks; partners do not block each other by tying.
+        if let Some((leader, tied)) = leaders.split_first()
+            && tied.iter().all(|other| self.allied(&leader.seat_id, &other.seat_id))
             && !self.victory_check_blocked(leader)?
         {
             set_method(winners, &leader.seat_id, "major-elder-races");
@@ -1739,6 +1842,7 @@ impl Engine {
         active: &[&FactionState],
     ) -> EngineResult<Vec<OngoingVictoryCheckpoint>> {
         let state = &self.state;
+        let sides = self.victory_sides(active);
         let mut found = Vec::new();
         for &seat in active {
             if self.victory_check_blocked(seat)? {
@@ -1768,7 +1872,7 @@ impl Engine {
                     }
                 }
                 let mut others_locationless = true;
-                for &other in active.iter().filter(|other| other.seat_id != seat.seat_id) {
+                for &other in active.iter().filter(|other| !self.allied(&other.seat_id, &seat.seat_id)) {
                     for card in controlled(&state.instances, &other.seat_id) {
                         if self.in_play(card) && self.def(card)?.primary_type == CardType::Location {
                             others_locationless = false;
@@ -1780,8 +1884,9 @@ impl Engine {
                 }
             }
             if !state.shadow_war
-                && seat.standard_victory_eligible
-                && !self.standard_victory_blocked(seat)?
+                && let Some(side) = sides.iter().find(|side| side.iter().any(|ally| ally.seat_id == seat.seat_id))
+                && !self.power_victory_blocked(side)?
+                && !self.side_standard_blocked(side)?
                 && state.conflicts.iter().any(|conflict| {
                     conflict.status == ConflictStateStatus::Resolved
                         && conflict.won == Some(true)
@@ -1791,10 +1896,10 @@ impl Engine {
                             .is_some_and(|win| win.actor == seat.seat_id && win.turn == state.turn)
                 })
             {
-                let own = self.power_of(seat)?;
+                let own = self.side_power(side)?;
                 let mut ahead = true;
-                for &other in active {
-                    if other.seat_id != seat.seat_id && !exceeds(own, self.power_of(other)?) {
+                for rival in sides.iter().filter(|rival| !rival.iter().any(|ally| ally.seat_id == seat.seat_id)) {
+                    if !exceeds(own, self.side_power(rival)?) {
                         ahead = false;
                         break;
                     }
@@ -1901,7 +2006,7 @@ impl Engine {
     pub(crate) fn check_victory(&mut self) -> EngineResult<()> {
         // ts: Engine.recurringThirdspaceEliminations
         self.recurring_thirdspace_eliminations()?;
-        if self.state.status == Status::Finished {
+        if self.state.status == Status::Finished || self.check_last_race()? {
             return Ok(());
         }
         if self.offer_paid_recovery_returns()? {
@@ -1987,6 +2092,13 @@ fn set_method(winners: &mut Vec<OngoingVictoryCheckpoint>, seat_id: &str, method
     }
 }
 
+/// The power, then `(power, lead)` pairs for a Major Victory, and what comes off every rival's power.
+struct PowerGoal {
+    standard: f64,
+    major: Vec<(f64, f64)>,
+    reduction: f64,
+}
+
 impl Engine {
     // ts: Engine.forceMajeureVictory
     /// Twice the other players' fleet military and 20 more, after a war won this turn that the
@@ -2004,7 +2116,7 @@ impl Engine {
         let own = total(seat)?;
         let mut others = 0.0;
         for faction in active_factions(&self.state) {
-            if faction.seat_id != seat {
+            if !self.allied(&faction.seat_id, seat) {
                 others += total(&faction.seat_id)?;
             }
         }
@@ -2040,6 +2152,7 @@ impl Engine {
     /// Power Supreme's major victory, then Steal Babylon 4's victory with its Won aftermaths.
     fn response_victories(&self, active: &[&FactionState], winners: &mut Vec<OngoingVictoryCheckpoint>) -> EngineResult<()> {
         let power = |seat_id: &str| -> EngineResult<f64> { self.power_of(faction(&self.state, seat_id)?) };
+        let sides = self.victory_sides(active);
         let initial: Vec<String> = winners.iter().map(|w| w.seat_id.clone()).collect();
         for source in self.response_sources(ResponseCardPolicy::PowerSupreme)? {
             let actor = source.controller_seat.as_str();
@@ -2047,7 +2160,7 @@ impl Engine {
                 continue;
             }
             let mut highest: f64 = 0.0;
-            for other in active.iter().filter(|other| other.seat_id != actor) {
+            for other in active.iter().filter(|other| !self.allied(&other.seat_id, actor)) {
                 highest = js::max(highest, power(&other.seat_id)?);
             }
             let threshold = js::max(15.0, 2.0 * highest) + self.response_victory_penalty(actor);
@@ -2062,42 +2175,36 @@ impl Engine {
             .collect();
         for source in self.response_sources(ResponseCardPolicy::StealB4)? {
             let actor = source.controller_seat.as_str();
-            let seat = faction(&self.state, actor)?;
+            let Some(side) = sides.iter().find(|side| side.iter().any(|seat| seat.seat_id == actor)) else {
+                continue;
+            };
             if self.state.shadow_war
-                || !seat.standard_victory_eligible
-                || self.victory_check_blocked(seat)?
-                || !initial.iter().any(|id| id != actor)
-                || winners.iter().any(|w| w.seat_id == actor)
+                || self.power_victory_blocked(side)?
+                || !initial.iter().any(|id| !self.allied(id, actor))
+                || winners.iter().any(|w| self.allied(&w.seat_id, actor))
             {
                 continue;
             }
             let discount = self.response_steal_count(actor)?;
-            let effective = power(actor)? + discount;
-            let others: Vec<&FactionState> = active
-                .iter()
-                .filter(|other| other.seat_id != actor && !supreme.contains(&other.seat_id))
-                .copied()
-                .collect();
-            let threshold = self.state.manifest.victory_power as f64 - seat.threshold_reduction as f64
-                + self.response_victory_penalty(actor);
-            let mut beaten = false;
-            for other in &others {
-                if effective <= power(&other.seat_id)? {
-                    beaten = true;
-                    break;
+            let effective = self.side_power(side)? + discount;
+            let mut others = Vec::new();
+            for rival in sides.iter().filter(|rival| !rival.iter().any(|seat| seat.seat_id == actor)) {
+                let counted: Vec<&FactionState> =
+                    rival.iter().filter(|seat| !supreme.contains(&seat.seat_id)).copied().collect();
+                if !counted.is_empty() {
+                    others.push(self.side_power(&counted)?);
                 }
             }
-            if discount == 0.0 || effective < threshold || beaten {
+            let mut threshold = self.state.manifest.victory_power as f64 + self.response_victory_penalty(actor);
+            for seat in side {
+                threshold -= seat.threshold_reduction as f64;
+            }
+            if discount == 0.0 || effective < threshold || others.iter().any(|other| effective <= *other) {
                 continue;
             }
-            let mut major = true;
-            for other in &others {
-                if effective < power(&other.seat_id)? + self.state.manifest.major_margin as f64 {
-                    major = false;
-                    break;
-                }
-            }
-            if major || !self.standard_victory_blocked(seat)? {
+            let lead = self.state.manifest.major_margin as f64;
+            let major = others.iter().all(|other| reaches(effective, other + lead));
+            if major || !self.side_standard_blocked(side)? {
                 winners.push(winner(actor, if major { "major-steal-babylon4" } else { "standard" }));
             }
         }

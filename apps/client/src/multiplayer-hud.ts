@@ -10,6 +10,7 @@ import { playerResources, resourceDescription } from "./player-resources";
 import type { TutorialArea } from "@b5/protocol";
 import { civilWarNotice, factionPolitics, tensionTableView } from './politics-model';
 import { conflictRoundPanel, type ConflictRoundPanel } from './conflict-initiation-view';
+import { byRace, partnerOf, raceOf, raceTotal } from './race-teams';
 
 /** Chat and voice-call state shown in the player bar. Present only at a table with two or more human players. */
 export type HudSocial = {
@@ -158,7 +159,8 @@ export class MultiplayerHud {
     const pages = Math.max(1,Math.ceil(o.factions.length/rosterSize));
     this.rosterPage=(this.rosterPage||0)%pages;
     const ranks=new Map((o.initiative??[]).map((id,i)=>[id,i]));
-    const roster=[...o.factions].sort((a,b)=>(ranks.get(a.seatId)??Infinity)-(ranks.get(b.seatId)??Infinity)).slice(this.rosterPage*rosterSize,(this.rosterPage+1)*rosterSize);
+    const partner=partnerOf(o);
+    const roster=byRace(o,[...o.factions].sort((a,b)=>(ranks.get(a.seatId)??Infinity)-(ranks.get(b.seatId)??Infinity))).slice(this.rosterPage*rosterSize,(this.rosterPage+1)*rosterSize);
     const rowCount = Math.ceil(rosterSize / groups);
     const rosterBottom = 88 + rowCount * 44;
     const top = rosterBottom + 44;
@@ -211,7 +213,9 @@ export class MultiplayerHud {
       const own = f.seatId === o.recipient;
       const ambassador = f.ambassadorViewRef ? cards.get(f.ambassadorViewRef)?.name : undefined;
       const voice = !this.social?.callSeats.has(f.seatId) ? "" : this.social.speakingSeats.has(f.seatId) ? "Speaking" : this.social.mutedSeats.get(f.seatId) ? "Muted" : "In call";
-      const status = [own ? "You" : "",f.seatId===o.activeSeat ? "Acting" : "",f.seatId===this.viewed ? "Viewing" : "",voice,f.temporaryInfluence ? `+${f.temporaryInfluence} temp` : "", f.race].filter(Boolean).join(" · ");
+      // The race total comes early so a narrow row still shows it.
+      const team = raceOf(o,f.seatId), ours = own || f.seatId===partner;
+      const status = [own ? "You" : f.seatId===partner ? "Partner" : "",team ? ours ? `race ${raceTotal(team)}` : `${team.race} ${raceTotal(team)}` : f.race,f.seatId===o.activeSeat ? "Acting" : "",f.seatId===this.viewed ? "Viewing" : "",voice,f.temporaryInfluence ? `+${f.temporaryInfluence} temp` : ""].filter(Boolean).join(" · ");
       c.fillStyle=own ? "#21323c" : "#142430"; c.fillRect(x,y,groupWidth-1,43);
       if (own) { c.fillStyle="#c5a267"; c.fillRect(x,y,2,43); }
       portrait(f.seatId,x+10,y+6);
@@ -396,7 +400,7 @@ export class MultiplayerHud {
   }
   private initiativeDescription(o:SeatObservation){
     const own=playerResources(o).find(seat=>seat.seat==="player");
-    return `Turn ${o.turn}, ${o.phase} phase. ${actingStatus(o)}. Initiative, first to last: ${(o.initiative??[]).map((id,i)=>`${i+1}. ${o.factions.find(f=>f.seatId===id)?.displayName??id}${id===o.activeSeat?' (active)':''}`).join(' → ')}. ${own?resourceDescription(own):""} Expand for player details, conflicts and politics.`;}
+    return `Turn ${o.turn}, ${o.phase} phase. ${actingStatus(o)}. Initiative, first to last: ${(o.initiative??[]).map((id,i)=>`${i+1}. ${o.factions.find(f=>f.seatId===id)?.displayName??id}${id===o.activeSeat?' (active)':''}`).join(' → ')}. ${own?resourceDescription(own):""}${o.raceTeams?` Races, power against target: ${o.raceTeams.map(race=>`${race.race} ${race.power} of ${race.target}`).join(", ")}.`:""}${partnerOf(o)?` Your partner: ${o.factions.find(f=>f.seatId===partnerOf(o))?.displayName}.`:""} Expand for player details, conflicts and politics.`;}
   private addDetailsToggle(open:boolean,refocus=false){
     const b=document.createElement('button');b.textContent=open?'Close players and turn order':'Open players and turn order';b.dataset.multiplayerKey='hud-details';b.setAttribute?.('aria-expanded',String(open));
     b.onfocus=()=>{this.focusKey='hud-details';this.draw(false);};
@@ -434,10 +438,12 @@ export class MultiplayerHud {
         c.fillStyle=i===0 ? "#f2d79c" : "#f1f4f5"; c.font="bold 16px Arial";
         const number = String(value??"—");
         c.fillText(number,at+7,y+32);
-        if (i===0 && own.temporaryInfluence) {
+        const race = i===2 ? raceOf(o,own.seatId) : undefined;
+        const extra = i===0 && own.temporaryInfluence ? `+${own.temporaryInfluence} temp` : race ? `race ${raceTotal(race)}` : "";
+        if (extra) {
           const suffix = at+10+c.measureText(number).width;
           c.font="10px Arial"; c.fillStyle="#d9c496";
-          c.fillText(this.labels.fit(c,`+${own.temporaryInfluence} temp`,at+cell-suffix-2),suffix,y+32);
+          c.fillText(this.labels.fit(c,extra,at+cell-suffix-2),suffix,y+32);
         }
       });
     }
@@ -454,7 +460,7 @@ export class MultiplayerHud {
     c.font="bold 13px sans-serif";c.fillStyle="#dcebf4";c.fillText(`Players (${o.factions.length}) ${open?'▴':'▾'}`,playersX+4,27,playersEnd-playersX-7);
     c.setTransform(ratio,0,0,ratio,0,39*ratio);c.font='12px sans-serif';
     if(labelWidth)c.fillText("Initiative",8,25);
-    const order=(o.initiative?.length?o.initiative:o.factions.map(f=>f.seatId)),slot=(width-labelWidth)/Math.max(1,order.length),cards=new Map(o.cards.map(card=>[card.viewRef,card]));
+    const partner=partnerOf(o),order=(o.initiative?.length?o.initiative:o.factions.map(f=>f.seatId)),slot=(width-labelWidth)/Math.max(1,order.length),cards=new Map(o.cards.map(card=>[card.viewRef,card]));
     order.forEach((id,i)=>{
       const f=o.factions.find(f=>f.seatId===id),card=f?.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined,x=labelWidth+i*slot;
       const active = id === o.activeSeat;
@@ -471,7 +477,7 @@ export class MultiplayerHud {
       const icon=slot>=30?18:0,iconX=x+(i>=9?18:13);
       if(icon && !this.drawPortrait(c,card,iconX,13,icon)){c.fillStyle='#496071';c.beginPath();c.roundRect(iconX,13,icon,icon,Math.min(6,icon*.2));c.fill();}
       if(slot>=86){
-        const offset=i>=9?40:34,limit=slot-offset-4,suffix=id===o.recipient?" (you)":"";
+        const offset=i>=9?40:34,limit=slot-offset-4,suffix=id===o.recipient?" (you)":id===partner?" (partner)":"";
         const name=(card?.name??f?.displayName??id)+suffix,short=(f?.displayName??id)+suffix;
         const label=c.measureText(name).width>limit && short.length<name.length ? short : name;
         c.fillStyle=active?'#f4dfae':'#f4f1e8';c.fillText(this.labels.fit(c,label,limit),x+offset,26);

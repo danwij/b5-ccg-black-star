@@ -81,6 +81,26 @@ export const ALTERNATE_FACTION_POWER: RulesPackageDescriptor = {
   productPreset: true,
 };
 
+/** House format: two factions per race win together. The host may set the target (30-40) and lead (10-20) per match. */
+export const RACE_TEAMS: RulesPackageDescriptor = {
+  id: "race-teams",
+  version: "1.0.0",
+  title: "Race against race",
+  kind: "module",
+  releaseStatus: "reviewed",
+  engineApi: ENGINE_API_VERSION,
+  schemaVersion: STATE_SCHEMA_VERSION,
+  dependsOn: ["published-original-v1"],
+  conflictsWith: [],
+  replaces: ["victories"],
+  providesBase: false,
+  victoryPower: 40,
+  majorMargin: 20,
+  clientCapabilities: [],
+  sourceIds: [],
+  productPreset: true,
+};
+
 /** Test-only victory replacements. Not product presets. */
 export function testVictoryPackage(power: number): RulesPackageDescriptor {
   return {

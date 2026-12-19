@@ -1036,6 +1036,9 @@ impl Engine {
             factions.push(self.project_faction(seat, state)?);
         }
         view.insert("factions".into(), Value::Array(factions));
+        if self.race_teams() {
+            view.insert("raceTeams".into(), Value::Array(self.race_standings()?));
+        }
 
         let order: Vec<String> = pending
             .and_then(|pending| pending.resume.get("cards"))

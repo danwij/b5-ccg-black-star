@@ -6,7 +6,7 @@ use crate::social::{Call, Human, Social};
 use crate::socket::Hub;
 use crate::store::{MatchStore, Saved};
 use crate::tutorial;
-use crate::tables::{FactionSeat, LoadedDeck, Tables, assert_playable_race, normalize_designations};
+use crate::tables::{FactionSeat, LoadedDeck, RaceTeams, Tables, assert_playable_race, normalize_designations};
 use b5_kernel::engine::{Engine, NativeOffers, SeatStart, content::Content, error::EngineError};
 use b5_kernel::model::{MatchCommand, MatchState, PrivateRandomState, PrivateRandomStateAlgorithm, Status, TutorialStage};
 use b5_player::agent::{AgentInput, DecisionAgent, LegalPassAgent, heuristic::HeuristicAgent, monitored_negotiation_reply};
@@ -342,6 +342,8 @@ pub struct Lobby {
     pub lab: bool,
     pub social: Social,
     pub capacity: Option<i64>,
+    /// Race against race, with the host's values; `None` is every faction for itself.
+    race_teams: Option<RaceTeams>,
     pub manual_start: bool,
     pub roster_locked: bool,
     pub last_active: Option<u64>,
@@ -356,7 +358,7 @@ impl Lobby {
     fn new(id: String, seats: Vec<Seat>) -> Self {
         Self {
             id, seats, engine: None, match_id: None, private_code: None, practice: false, lab: false,
-            social: Social::default(), capacity: None, manual_start: false, roster_locked: false, last_active: None,
+            social: Social::default(), capacity: None, race_teams: None, manual_start: false, roster_locked: false, last_active: None,
             computer_run: None, planners: HashMap::new(), baseline: None,
         }
     }
@@ -383,8 +385,76 @@ impl Lobby {
     fn others(&self, index: usize) -> Vec<FactionSeat<'_>> {
         self.seats.iter().enumerate().filter(|(other, _)| *other != index).map(|(_, seat)| seat.faction()).collect()
     }
+    /// The opponents' races. In race against race the partner is not an opponent.
     fn other_races(&self, index: usize) -> Vec<&str> {
-        self.seats.iter().enumerate().filter(|(other, _)| *other != index).map(|(_, seat)| seat.race.as_str()).collect()
+        let own = self.seats.get(index).filter(|_| self.race_teams.is_some()).map(|seat| seat.race.as_str());
+        self.seats.iter().enumerate().filter(|(other, _)| *other != index).map(|(_, seat)| seat.race.as_str()).filter(|race| Some(*race) != own).collect()
+    }
+    /// Switch between every faction for itself (`null`) and race against race with `{power, lead}`.
+    fn set_race_teams(&mut self, settings: &Value) -> Result<(), String> {
+        if settings.is_null() {
+            self.race_teams = None;
+            return Ok(());
+        }
+        let chosen = |key: &str, low: i64, high: i64| settings.get(key).and_then(Value::as_i64).filter(|value| (low..=high).contains(value));
+        let power = chosen("power", 30, 40).ok_or_else(|| "Choose a power target from 30 to 40.".to_owned())?;
+        let lead = chosen("lead", 10, 20).ok_or_else(|| "Choose a Major Victory lead from 10 to 20.".to_owned())?;
+        if let Some(seat) = self.seats.iter().find(|seat| self.seats_of(&seat.race) > 2) {
+            return Err(format!("Race against race allows two factions per race, and {} has more.", seat.race));
+        }
+        let seats = self.capacity.unwrap_or(2).max(4);
+        self.capacity = Some(seats + seats % 2);
+        self.race_teams = Some(RaceTeams { power, lead });
+        Ok(())
+    }
+    fn seats_of(&self, race: &str) -> usize {
+        self.seats.iter().filter(|seat| seat.race == race).count()
+    }
+    /// Race against race: refuse a third faction of one race. `except` is the seat that changes its deck.
+    fn assert_race_room(&self, race: &str, except: Option<usize>) -> Result<(), String> {
+        let taken = self.seats.iter().enumerate().filter(|(index, seat)| Some(*index) != except && seat.race == race).count();
+        if self.race_teams.is_some() && taken >= 2 {
+            return Err(format!("Race against race allows two factions per race, and {race} already has two."));
+        }
+        Ok(())
+    }
+    /// Why this line-up cannot play race against race yet; open seats are reported separately.
+    fn race_problem(&self) -> Option<String> {
+        self.race_teams?;
+        let mut single: Vec<&str> = Vec::new();
+        for seat in &self.seats {
+            if self.seats_of(&seat.race) != 2 && !single.contains(&seat.race.as_str()) {
+                single.push(&seat.race);
+            }
+        }
+        (!single.is_empty()).then(|| format!("Each race needs exactly two factions. Find a partner for {}.", single.join(", ")))
+    }
+    /// The first saved deck that fits an open seat. In race against race a race that lacks a partner comes
+    /// first, then a new race with two decks that can play together. `skip` leaves one race out.
+    fn free_deck(&self, tables: &Tables, skip: Option<&str>) -> Option<String> {
+        let others: Vec<FactionSeat<'_>> = self.seats.iter().map(Seat::faction).collect();
+        let decks = tables.deck_choices();
+        let fits = |id: &str, others: &[FactionSeat<'_>]| {
+            tables.deck_faction_claim(id, false).is_ok_and(|claim| {
+                tables.assert_faction_seat(&FactionSeat { race: &claim.race, designations: &claim.designations, deck_id: Some(id) }, others).is_ok()
+            })
+        };
+        let choice = |wanted: &dyn Fn(&str, &str) -> bool| {
+            decks.iter().find(|(id, _, race)| skip != Some(race.as_str()) && wanted(id, race) && fits(id, &others)).map(|(id, _, _)| id.clone())
+        };
+        if self.race_teams.is_none() {
+            return choice(&|_, _| true);
+        }
+        let has_pair = |id: &str, race: &str| {
+            let first = [FactionSeat { race, designations: &[], deck_id: Some(id) }];
+            decks.iter().any(|(other, _, other_race)| other_race == race && fits(other, &first))
+        };
+        // In seat order, so the host's partner is offered before anyone else's.
+        self.seats
+            .iter()
+            .filter(|seat| self.seats_of(&seat.race) == 1)
+            .find_map(|seat| choice(&|_, race| race == seat.race))
+            .or_else(|| choice(&|id, race| self.seats_of(race) == 0 && has_pair(id, race)))
     }
 }
 
@@ -534,8 +604,8 @@ pub(crate) fn saved_opening(engine: &Live, seat: &str, selected: &LoadedDeck) ->
 }
 
 /// The fresh state a table starts from (`new Engine(matchId, manifest, setups, seed)`).
-fn fresh_state(tables: &Tables, match_id: &str, setups: &[Value], seed: f64) -> Result<MatchState, Thrown> {
-    Engine::fresh_match_state(match_id, &tables.manifest, setups, seed).map_err(|error| Thrown::Player(error.to_string()))
+fn fresh_state(manifest: &Value, match_id: &str, setups: &[Value], seed: f64) -> Result<MatchState, Thrown> {
+    Engine::fresh_match_state(match_id, manifest, setups, seed).map_err(|error| Thrown::Player(error.to_string()))
 }
 
 /// `createPracticeEngine`'s result.
@@ -675,6 +745,39 @@ fn setups(seats: &[Seat]) -> Vec<Value> {
         .collect()
 }
 
+/// A computer seat for this lobby's next number, on a race's starter or on a saved deck.
+fn computer_seat(tables: &Tables, lobby: &Lobby, race_choice: Option<&str>, deck_choice: Option<&str>, player: Option<&str>) -> Result<Seat, String> {
+    let claim = deck_choice.map(|id| tables.deck_faction_claim(id, false)).transpose()?;
+    let race = match &claim {
+        Some(claim) => claim.race.clone(),
+        None => assert_playable_race(race_choice.unwrap_or_default())?,
+    };
+    let player = tables.player(player.unwrap_or(&tables.default_player), None)?;
+    let number = lobby.seats.iter().filter_map(Seat::number).max().unwrap_or(0) + 1;
+    let seat = Seat {
+        token: format!("computer-{}", uuid()),
+        seat_id: format!("seat-{number}"),
+        display_name: format!("Computer · {}", claim.as_ref().map_or(race.as_str(), |claim| claim.faction_label.as_str())),
+        designations: claim.as_ref().map(|claim| claim.designations.clone()).unwrap_or_default(),
+        computer: true,
+        acknowledged: true,
+        deck: if deck_choice.is_some() { None } else { Some(tables.default_deck(&race)) },
+        human_deck_id: None,
+        computer_deck_id: deck_choice.map(str::to_owned),
+        opening_recipe: None,
+        computer_policy: Some("heuristic".to_owned()),
+        computer_player_id: player.definition.get("id").and_then(Value::as_str).map(str::to_owned),
+        computer_player_hash: Some(player.hash.clone()),
+        deck_name: deck_choice.and_then(|id| tables.deck(id, false)).and_then(|deck| deck.get("title").and_then(Value::as_str).map(str::to_owned)),
+        deck_selection_id: None,
+        race,
+    };
+    let others: Vec<FactionSeat<'_>> = lobby.seats.iter().map(Seat::faction).collect();
+    lobby.assert_race_room(&seat.race, None)?;
+    tables.assert_faction_seat(&seat.faction(), &others)?;
+    Ok(seat)
+}
+
 /// `shortCode`: six hex digits of a fresh UUID, upper case.
 fn short_code() -> String {
     uuid::Uuid::new_v4().simple().to_string().chars().take(6).collect::<String>().to_uppercase()
@@ -807,7 +910,10 @@ impl Gateway {
         view.insert("status".to_owned(), json!(status));
         view.insert("matchId".to_owned(), json!(lobby.match_id));
         view.insert("manifestHash".to_owned(), engine.map_or(Value::Null, |engine| json!(engine.state.manifest.manifest_hash)));
-        let title = if engine.is_some_and(|engine| engine.state.tutorial.is_some()) {
+        let race_title = lobby.race_teams.map(|RaceTeams { power, lead }| format!("Race against race · {power} power to win · Major Victory lead {lead}"));
+        let title = if let Some(title) = &race_title {
+            title.as_str()
+        } else if engine.is_some_and(|engine| engine.state.tutorial.is_some()) {
             "Published original · guided tutorial"
         } else if lobby.seats.iter().any(|seat| seat.computer_policy.as_deref() == Some("heuristic")) {
             "Published original · saved deck modules"
@@ -815,6 +921,9 @@ impl Gateway {
             "Published original + Phase 3 politics modules"
         };
         view.insert("rulesTitle".to_owned(), json!(title));
+        if let Some(RaceTeams { power, lead }) = lobby.race_teams {
+            view.insert("raceTeams".to_owned(), json!({"power": power, "lead": lead, "problem": lobby.race_problem()}));
+        }
         view.insert("privateCode".to_owned(), json!(lobby.private_code));
         view.insert("practice".to_owned(), json!(lobby.practice));
         view.insert("lab".to_owned(), json!(lobby.lab));
@@ -1000,6 +1109,9 @@ impl Gateway {
         lobby.private_code = saved.private_code.clone();
         lobby.practice = saved.private_code.is_none() && lobby.seats.iter().any(|seat| seat.computer);
         lobby.lab = state.lab == Some(true);
+        // The saved rules decide, not today's.
+        lobby.race_teams = (state.manifest.mechanism_owners.victories == "race-teams")
+            .then_some(RaceTeams { power: state.manifest.victory_power, lead: state.manifest.major_margin });
         let mut live = Live::new(state);
         record(&self.tables, &mut live, RecordSeat::from_seats(&lobby.seats))?;
         let version = live.state.version;
@@ -1039,6 +1151,7 @@ impl Gateway {
             designations: &claim.designations,
             deck_id: if computer { seat.human_deck_id.as_deref().or(Some(id)) } else { Some(id) },
         };
+        lobby.assert_race_room(&claim.race, Some(seat_index))?;
         tables.assert_faction_seat(&candidate, &lobby.others(seat_index))?;
         let seat = lobby.seats.get_mut(seat_index).ok_or("seat disappeared")?;
         seat.race = claim.race.clone();
@@ -1068,15 +1181,19 @@ impl Gateway {
                 tables.assert_faction_seat(&seat.faction(), &lobby.others(seat_index))?;
             }
         }
+        if let Some(problem) = lobby.race_problem() {
+            return Err(Thrown::Player(problem));
+        }
+        let manifest = tables.table_manifest(lobby.race_teams);
         let mut selected: Vec<(usize, LoadedDeck)> = Vec::new();
         for (seat_index, seat) in lobby.seats.iter().enumerate() {
             if let Some(id) = seat.computer_deck_id.as_ref().or(seat.human_deck_id.as_ref()) {
                 selected.push((seat_index, tables.load_deck(id, &lobby.other_races(seat_index), true)?));
             }
         }
-        // shortcut: one manifest (the Phase 3 selection, which holds every bundled deck's packages);
+        // shortcut: one package selection (the Phase 3 selection, which holds every bundled deck's packages);
         // a library deck needing another package is refused until package resolution moves to Rust.
-        let packages: Vec<&str> = tables.manifest.get("packages").and_then(Value::as_array).into_iter().flatten().filter_map(|package| text(package, "id")).collect();
+        let packages: Vec<&str> = manifest.get("packages").and_then(Value::as_array).into_iter().flatten().filter_map(|package| text(package, "id")).collect();
         for (_, deck) in &selected {
             let required = deck.saved.get("requiredPackages").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str);
             if required.into_iter().any(|id| !packages.contains(&id)) {
@@ -1086,7 +1203,7 @@ impl Gateway {
         let setups = setups(&lobby.seats);
         let match_id = uuid();
         if selected.iter().any(|(_, deck)| !is_bundled(&tables, &deck.saved)) {
-            let mut preview = Live::new(fresh_state(&tables, &match_id, &setups, 11.0)?);
+            let mut preview = Live::new(fresh_state(&manifest, &match_id, &setups, 11.0)?);
             for (seat_index, deck) in &selected {
                 let seat_id = lobby.seats.get(*seat_index).map(|seat| seat.seat_id.clone()).unwrap_or_default();
                 let title = deck.saved.get("title").and_then(Value::as_str).unwrap_or_default().to_owned();
@@ -1127,7 +1244,7 @@ impl Gateway {
         }
         // Production tables get private entropy; the state keeps its own random sequence afterwards.
         let seed = f64::from(rand::random::<u32>());
-        let mut state = fresh_state(&tables, &match_id, &setups, seed)?;
+        let mut state = fresh_state(&manifest, &match_id, &setups, seed)?;
         let key: [u8; 32] = rand::random();
         state.private_random = Some(PrivateRandomState {
             algorithm: PrivateRandomStateAlgorithm::HmacSha256CounterV1,
@@ -1451,7 +1568,8 @@ impl Gateway {
             }
             _ => {}
         }
-        Ok(Step::Tail { direct, first, lobby_updates: kind == "joinLobby" })
+        // Everyone at an unstarted table sees its seats and rules change.
+        Ok(Step::Tail { direct, first, lobby_updates: matches!(kind, "joinLobby" | "configureLobby") })
     }
 
     /// `createPractice`: a started two-seat table against a computer player on saved decks.
@@ -1647,7 +1765,7 @@ impl Gateway {
         };
         let seats = vec![seat("seat-1", &race1), seat("seat-2", &race2)];
         let match_id = uuid();
-        let mut state = fresh_state(&tables, &match_id, &setups(&seats), 11.0)?;
+        let mut state = fresh_state(&tables.manifest, &match_id, &setups(&seats), 11.0)?;
         state.lab = Some(true);
         // `installLab` refuses a missing or fractional amount with its own message.
         let Some(extra) = message.get("extraInfluence").filter(|extra| extra.is_number()) else {
@@ -1728,7 +1846,8 @@ impl Gateway {
     fn configure(&mut self, index: usize, token: &str, message: &Value) -> Result<(), Thrown> {
         let tables = self.tables.clone();
         let has = |key: &str| text(message, key).is_some();
-        let changes = [message.get("capacity").is_some(), has("addComputerRace") || has("addComputerDeckId"), has("removeComputerSeat"), has("updateComputerSeat"), has("humanDeckId")];
+        let changes = [message.get("capacity").is_some(), has("addComputerRace") || has("addComputerDeckId"), has("removeComputerSeat"), has("updateComputerSeat"), has("humanDeckId"),
+            message.get("raceTeams").is_some(), message.get("fillComputers") == Some(&Value::Bool(true))];
         if changes.iter().filter(|change| **change).count() != 1 {
             return Err(Thrown::Player("Make one lobby configuration change at a time.".to_owned()));
         }
@@ -1753,9 +1872,18 @@ impl Gateway {
             let lobby = self.lobby(index)?;
             let minimum = i64::try_from(lobby.seats.len()).unwrap_or(i64::MAX).max(2);
             match message.get("capacity").and_then(Value::as_i64).filter(|capacity| (minimum..=MAX_PLAYERS).contains(capacity)) {
+                Some(capacity) if lobby.race_teams.is_some() && (capacity < 4 || capacity % 2 != 0) => {
+                    return Err(Thrown::Player("Race against race needs 4, 6, 8 or 10 seats.".to_owned()));
+                }
                 Some(capacity) => lobby.capacity = Some(capacity),
                 None => return Err(Thrown::Player(format!("Capacity must fit all seats and be between 2 and {MAX_PLAYERS}."))),
             }
+        }
+        if let Some(settings) = message.get("raceTeams") {
+            self.lobby(index)?.set_race_teams(settings)?;
+        }
+        if message.get("fillComputers") == Some(&Value::Bool(true)) {
+            self.fill_races(index, message)?;
         }
         if let Some(seat_id) = text(message, "removeComputerSeat") {
             let lobby = self.lobby(index)?;
@@ -1773,37 +1901,39 @@ impl Gateway {
             if i64::try_from(lobby.seats.len()).unwrap_or(i64::MAX) >= lobby.capacity.unwrap_or(2) {
                 return Err(Thrown::Player("This table is full.".to_owned()));
             }
-            let claim = deck_choice.map(|id| tables.deck_faction_claim(id, false)).transpose()?;
-            let race = match &claim {
-                Some(claim) => claim.race.clone(),
-                None => assert_playable_race(race_choice.unwrap_or_default())?,
-            };
-            let player = tables.player(text(message, "computerPlayerId").unwrap_or(&tables.default_player), None)?;
-            let number = lobby.seats.iter().filter_map(Seat::number).max().unwrap_or(0) + 1;
-            let seat = Seat {
-                token: format!("computer-{}", uuid()),
-                seat_id: format!("seat-{number}"),
-                display_name: format!("Computer · {}", claim.as_ref().map_or(race.as_str(), |claim| claim.faction_label.as_str())),
-                designations: claim.as_ref().map(|claim| claim.designations.clone()).unwrap_or_default(),
-                computer: true,
-                acknowledged: true,
-                deck: if deck_choice.is_some() { None } else { Some(tables.default_deck(&race)) },
-                human_deck_id: None,
-                computer_deck_id: deck_choice.map(str::to_owned),
-                opening_recipe: None,
-                computer_policy: Some("heuristic".to_owned()),
-                computer_player_id: player.definition.get("id").and_then(Value::as_str).map(str::to_owned),
-                computer_player_hash: Some(player.hash.clone()),
-                deck_name: deck_choice.and_then(|id| tables.deck(id, false)).and_then(|deck| deck.get("title").and_then(Value::as_str).map(str::to_owned)),
-                deck_selection_id: None,
-                race,
-            };
-            let others: Vec<FactionSeat<'_>> = lobby.seats.iter().map(Seat::faction).collect();
-            tables.assert_faction_seat(&seat.faction(), &others)?;
+            let seat = computer_seat(&tables, lobby, race_choice, deck_choice, text(message, "computerPlayerId"))?;
             let (token, lobby_id) = (seat.token.clone(), lobby.id.clone());
             lobby.seats.push(seat);
             self.token_lobby.insert(token, lobby_id);
         }
+        Ok(())
+    }
+
+    /// Give every race but the host's two computer factions, up to the table's size. Changes nothing when it cannot.
+    fn fill_races(&mut self, index: usize, message: &Value) -> Result<(), Thrown> {
+        let tables = self.tables.clone();
+        let lobby = self.lobby(index)?;
+        let host = lobby.seats.first().filter(|_| lobby.race_teams.is_some()).map(|seat| seat.race.clone());
+        let host = host.ok_or_else(|| "Only race against race fills the other races.".to_owned())?;
+        let wanted = usize::try_from(lobby.capacity.unwrap_or(2)).unwrap_or(0).saturating_sub(2);
+        let seated = lobby.seats.len();
+        let filled = (|| -> Result<(), String> {
+            while lobby.seats.len() - lobby.seats_of(&host) < wanted {
+                let deck = lobby.free_deck(&tables, Some(&host)).ok_or("Not enough races have two different faction decks for this many opponents. Choose fewer races, or save another faction deck.")?;
+                lobby.seats.push(computer_seat(&tables, lobby, None, Some(&deck), text(message, "computerPlayerId"))?);
+            }
+            match lobby.seats.iter().find(|seat| seat.race != host && lobby.seats_of(&seat.race) != 2) {
+                Some(seat) => Err(format!("{} has no second faction here. Change or remove that seat, then fill again.", seat.race)),
+                None => Ok(()),
+            }
+        })();
+        if let Err(problem) = filled {
+            lobby.seats.truncate(seated);
+            return Err(Thrown::Player(problem));
+        }
+        let id = lobby.id.clone();
+        let tokens: Vec<String> = lobby.seats.iter().skip(seated).map(|seat| seat.token.clone()).collect();
+        self.token_lobby.extend(tokens.into_iter().map(|token| (token, id.clone())));
         Ok(())
     }
 
@@ -1841,7 +1971,16 @@ impl Gateway {
         if i64::try_from(lobby.seats.len()).unwrap_or(i64::MAX) >= lobby.capacity.unwrap_or(2) {
             return refuse("This table is full.");
         }
-        let deck_id = text(message, "humanDeckId");
+        // Without a choice the player gets a faction that fits, in race against race the host's partner if free.
+        let offered = if text(message, "humanDeckId").is_none() && text(message, "race").is_none() {
+            match lobby.free_deck(&tables, None) {
+                Some(deck) => Some(deck),
+                None => return refuse("No saved faction deck fits this table. Ask the host to change a seat."),
+            }
+        } else {
+            None
+        };
+        let deck_id = text(message, "humanDeckId").or(offered.as_deref());
         let joined = (|| -> Result<Seat, String> {
             let races: Vec<&str> = lobby.seats.iter().map(|seat| seat.race.as_str()).collect();
             let selected = deck_id.map(|id| tables.load_deck(id, &races, false)).transpose()?;
@@ -1854,6 +1993,7 @@ impl Gateway {
                 Some(selected) => selected.saved.get("designations"),
                 None => message.get("designations"),
             })?;
+            lobby.assert_race_room(&race, None)?;
             let others: Vec<FactionSeat<'_>> = lobby.seats.iter().map(Seat::faction).collect();
             tables.assert_faction_seat(&FactionSeat { race: &race, designations: &designations, deck_id }, &others)?;
             let number = lobby.seats.iter().map(|seat| seat.number().unwrap_or(0)).max().unwrap_or(0).max(0) + 1;
@@ -2484,9 +2624,162 @@ mod tests {
         let tables = Tables::load(&folder, std::path::PathBuf::from(":memory:"), &folder.join("none"), std::path::Path::new(":memory:"))?;
         let setups = check.get("setups").and_then(Value::as_array).cloned().unwrap_or_default();
         let seed = check.get("seed").and_then(Value::as_f64).unwrap_or_default();
-        let state = fresh_state(&tables, "00000000-0000-4000-8000-000000000000", &setups, seed).map_err(|error| format!("{error:?}"))?;
+        let state = fresh_state(&tables.manifest, "00000000-0000-4000-8000-000000000000", &setups, seed).map_err(|error| format!("{error:?}"))?;
         let ours = serde_json::to_value(&state).map_err(|error| error.to_string())?;
         assert_eq!(Some(&ours), check.get("state"));
+        Ok(())
+    }
+
+    fn race_gateway() -> Result<Option<Gateway>, String> {
+        let Some(folder) = std::env::var_os("B5_SERVER_DATA") else { return Ok(None) };
+        let folder = std::path::PathBuf::from(folder);
+        let tables = Tables::load(&folder, std::path::PathBuf::from(":memory:"), &folder.join("none"), std::path::Path::new(":memory:"))?;
+        let store = MatchStore::open(std::path::Path::new(":memory:")).map_err(|error| error.to_string())?;
+        let mut gateway = Gateway::new(Arc::new(tables), Arc::new(store));
+        for token in ["ann", "ben", "cat"] {
+            gateway.open_session(token, token);
+        }
+        Ok(Some(gateway))
+    }
+
+    /// Sends one message; `Err` holds the refusal the player reads.
+    fn send(gateway: &mut Gateway, token: &str, message: Value) -> Result<(), String> {
+        let reason = |failure: Thrown| match failure {
+            Thrown::Player(text) | Thrown::Internal(text) => text,
+        };
+        let direct = match gateway.handle_sync(token, &message, false).map_err(reason)? {
+            Step::Done(answer) => answer.direct,
+            Step::Tail { direct, .. } => direct,
+        };
+        match direct.iter().find(|reply| text(reply, "type") == Some("error")) {
+            Some(refused) => Err(text(refused, "message").unwrap_or_default().to_owned()),
+            None => Ok(()),
+        }
+    }
+
+    fn table(gateway: &Gateway, token: &str) -> Result<Value, String> {
+        let index = gateway.lobby_for(token).ok_or("no table")?;
+        gateway.lobby_view(index, token).map_err(|error| format!("{error:?}"))
+    }
+
+    fn races(view: &Value) -> Vec<String> {
+        view.get("seats").and_then(Value::as_array).into_iter().flatten().filter_map(|seat| text(seat, "race")).map(str::to_owned).collect()
+    }
+
+    /// Ann hosts a race-against-race table on the Human Babylon 5 deck. Returns its id and join code.
+    fn host_races(gateway: &mut Gateway, settings: Value) -> Result<(String, String), String> {
+        send(gateway, "ann", json!({"type": "createLobby", "race": "Human", "humanDeckId": "human-diplomacy", "capacity": 4, "privateRoom": true}))?;
+        let view = table(gateway, "ann")?;
+        let id = text(&view, "lobbyId").ok_or("no id")?.to_owned();
+        send(gateway, "ann", json!({"type": "configureLobby", "lobbyId": id, "raceTeams": settings}))?;
+        Ok((id, text(&view, "privateCode").ok_or("no code")?.to_owned()))
+    }
+
+    /// Two people create, join, fill, start, save and resume a race-against-race table.
+    #[test]
+    fn race_against_race_table_plays_from_setup_to_resume() -> Result<(), String> {
+        let Some(mut gateway) = race_gateway()? else { return Ok(()) };
+        let (id, code) = host_races(&mut gateway, json!({"power": 36, "lead": 12}))?;
+        send(&mut gateway, "ben", json!({"type": "joinLobby", "privateCode": code}))?;
+        let view = table(&gateway, "ben")?;
+        assert_eq!(races(&view), ["Human", "Human"]);
+        assert_eq!(view.get("raceTeams"), Some(&json!({"power": 36, "lead": 12, "problem": null})));
+        // Ben sees the host's changes.
+        let step = gateway.handle_sync("ann", &json!({"type": "configureLobby", "lobbyId": id, "raceTeams": {"power": 36, "lead": 12}}), false);
+        assert!(matches!(step, Ok(Step::Tail { lobby_updates: true, .. })));
+        send(&mut gateway, "ann", json!({"type": "configureLobby", "lobbyId": id, "fillComputers": true}))?;
+        let view = table(&gateway, "ann")?;
+        let seated = races(&view);
+        assert_eq!(seated.len(), 4);
+        assert_eq!(seated.get(2), seated.get(3));
+        assert_ne!(seated.first(), seated.get(2));
+        send(&mut gateway, "ann", json!({"type": "startMatch", "lobbyId": id}))?;
+
+        let index = gateway.lobby_for("ann").ok_or("no table")?;
+        let state = &gateway.lobbies.get(index).and_then(|lobby| lobby.engine.as_ref()).ok_or("not started")?.state;
+        let (match_id, hash) = (state.match_id.clone(), state.manifest.manifest_hash.clone());
+        assert_eq!((state.manifest.victory_power, state.manifest.major_margin), (36, 12));
+        assert_eq!(state.manifest.mechanism_owners.victories, "race-teams");
+
+        // A restarted server has only the save.
+        let mut restarted = Gateway::new(gateway.tables.clone(), gateway.store.clone());
+        assert!(restarted.resume(&match_id).map_err(|error| format!("{error:?}"))?);
+        let view = table(&restarted, "ben")?;
+        assert_eq!(view.get("raceTeams"), Some(&json!({"power": 36, "lead": 12, "problem": null})));
+        assert_eq!(text(&view, "manifestHash"), Some(hash.as_str()));
+        Ok(())
+    }
+
+    #[test]
+    fn race_against_race_refuses_bad_settings_and_line_ups() -> Result<(), String> {
+        let Some(mut gateway) = race_gateway()? else { return Ok(()) };
+        let (id, code) = host_races(&mut gateway, json!({"power": 40, "lead": 20}))?;
+        let configure = |change: Value| {
+            let mut message = json!({"type": "configureLobby", "lobbyId": id});
+            if let (Some(fields), Value::Object(change)) = (message.as_object_mut(), change) {
+                fields.extend(change);
+            }
+            message
+        };
+        let refused = |gateway: &mut Gateway, token: &str, message: Value, part: &str| {
+            let answer = send(gateway, token, message);
+            assert!(answer.as_ref().is_err_and(|text| text.contains(part)), "expected {part:?}, got {answer:?}");
+        };
+        for power in [json!(29), json!(41), json!(35.5), json!("40")] {
+            refused(&mut gateway, "ann", configure(json!({"raceTeams": {"power": power, "lead": 20}})), "30 to 40");
+        }
+        for lead in [json!(9), json!(21), Value::Null] {
+            refused(&mut gateway, "ann", configure(json!({"raceTeams": {"power": 40, "lead": lead}})), "10 to 20");
+        }
+        refused(&mut gateway, "ann", configure(json!({"capacity": 5})), "4, 6, 8 or 10");
+        refused(&mut gateway, "ann", configure(json!({"capacity": 2})), "4, 6, 8 or 10");
+        send(&mut gateway, "ann", configure(json!({"addComputerDeckId": "psi-corps-control"})))?;
+        refused(&mut gateway, "ann", configure(json!({"addComputerDeckId": "human-home-politics"})), "Human already has two");
+        refused(&mut gateway, "ben", json!({"type": "joinLobby", "privateCode": code, "humanDeckId": "human-home-politics"}), "Human already has two");
+        send(&mut gateway, "ben", json!({"type": "joinLobby", "privateCode": code, "humanDeckId": "narn-war"}))?;
+        refused(&mut gateway, "ben", configure(json!({"humanDeckId": "human-home-politics"})), "Human already has two");
+        refused(&mut gateway, "ben", configure(json!({"raceTeams": null})), "Only the host");
+        send(&mut gateway, "ann", configure(json!({"addComputerDeckId": "minbari-fleets"})))?;
+        refused(&mut gateway, "ann", json!({"type": "startMatch", "lobbyId": id}), "Find a partner for Narn, Minbari");
+        // Minbari goes; filling then gives Narn its second faction.
+        send(&mut gateway, "ann", configure(json!({"removeComputerSeat": "seat-4"})))?;
+        send(&mut gateway, "ann", configure(json!({"fillComputers": true})))?;
+        assert_eq!(races(&table(&gateway, "ann")?), ["Human", "Human", "Narn", "Narn"]);
+        // Four opposing races need more paired decks than are bundled; nothing is added.
+        send(&mut gateway, "ann", configure(json!({"capacity": 10})))?;
+        refused(&mut gateway, "ann", configure(json!({"fillComputers": true})), "Not enough races");
+        assert_eq!(races(&table(&gateway, "ann")?).len(), 4);
+        // Back in a free-for-all the limits no longer apply.
+        send(&mut gateway, "ann", configure(json!({"raceTeams": null})))?;
+        send(&mut gateway, "ann", configure(json!({"addComputerDeckId": "human-home-politics"})))?;
+        refused(&mut gateway, "ann", configure(json!({"raceTeams": {"power": 40, "lead": 20}})), "Human has more");
+        Ok(())
+    }
+
+    /// A player who joins without a choice is the host's partner even when another race also lacks one.
+    #[test]
+    fn joining_fills_the_hosts_race_first() -> Result<(), String> {
+        let Some(mut gateway) = race_gateway()? else { return Ok(()) };
+        let (id, code) = host_races(&mut gateway, json!({"power": 30, "lead": 10}))?;
+        send(&mut gateway, "ann", json!({"type": "configureLobby", "lobbyId": id, "humanDeckId": "narn-home-peace"}))?;
+        send(&mut gateway, "ann", json!({"type": "configureLobby", "lobbyId": id, "addComputerDeckId": "human-diplomacy"}))?;
+        for token in ["ben", "cat"] {
+            send(&mut gateway, token, json!({"type": "joinLobby", "privateCode": code}))?;
+        }
+        assert_eq!(races(&table(&gateway, "ann")?), ["Narn", "Human", "Narn", "Human"]);
+        Ok(())
+    }
+
+    /// The server's hash matches `resolvePackages`, so changed values are hashed the same way.
+    #[test]
+    fn race_manifest_hash_follows_its_values() -> Result<(), String> {
+        let Some(gateway) = race_gateway()? else { return Ok(()) };
+        let hash = |power, lead| gateway.tables.table_manifest(Some(RaceTeams { power, lead })).get("manifestHash").cloned();
+        let folder = std::path::PathBuf::from(std::env::var_os("B5_SERVER_DATA").ok_or("no data")?);
+        let data: Value = serde_json::from_str(&std::fs::read_to_string(folder.join("tables.json")).map_err(|error| error.to_string())?).map_err(|error| error.to_string())?;
+        assert_eq!(hash(40, 20).as_ref(), data.pointer("/raceManifest/manifestHash"));
+        assert_ne!(hash(39, 20), hash(40, 20));
+        assert_ne!(hash(40, 19), hash(40, 20));
         Ok(())
     }
 

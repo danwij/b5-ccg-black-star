@@ -243,6 +243,7 @@ impl Engine {
         self.check_shadow_war_threshold()?;
         self.discard_service_process()?;
         self.pump()?;
+        self.check_last_race()?;
         self.reconcile_recovery_constraints()?;
         self.check_shadow_war_threshold()?;
         self.reconcile_attached_mark_purges()?;

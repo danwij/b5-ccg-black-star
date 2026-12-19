@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { coverageReport, getCard, isEnabled } from "@b5/card-catalog";
 import { TEST_DECK_MINIMUM_60 } from "@b5/formats";
-import { CompositionError, DECISIONS, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
+import { CompositionError, DECISIONS, PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { ENGINE_EDITION, testVictoryPackage } from "@b5/rules-variants";
 import { HUMAN, NARN, cards, command, factionOf, must, newEngine, play, productManifest, startAction } from "./helpers";
 import { captureFixture } from "../../../tools/kernel-parity/fixture";
@@ -30,6 +30,8 @@ describe("phase 0 contracts", () => {
     expect(() =>
       resolvePackages(["published-original-v1", "original-constructed", "sample-card-pool", "test-victory-20", "test-victory-30"], registry, { allowNonProduct: true }),
     ).toThrow(/both replace/i);
+    const race = resolvePackages([...PHASE3_SELECTION, "race-teams"], PRODUCT_REGISTRY);
+    expect([race.mechanismOwners.victories, race.victoryPower, race.majorMargin]).toEqual(["race-teams", 40, 20]);
     const sixty = resolvePackages(["published-original-v1", "test-format-deck-60", "sample-card-pool"], registry, { allowNonProduct: true });
     expect(sixty.deckMinimum).toBe(60);
   });

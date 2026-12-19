@@ -102,7 +102,8 @@ export function accountPanel(title: string, note: string, fields: Field[], actio
       if (closed) return;
       const width = window.visualViewport?.width ?? innerWidth, height = window.visualViewport?.height ?? innerHeight, dpr = devicePixelRatio || 1;
       canvas.width = width * dpr; canvas.height = height * dpr; canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
-      const ctx = canvas.getContext("2d")!; ctx.scale(dpr, dpr); menuBackdrop2d(ctx, width, height);
+      // Software canvas: Firefox's accelerated 2D path left this full-screen canvas blank on some GPUs.
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })!; ctx.scale(dpr, dpr); menuBackdrop2d(ctx, width, height);
       const w = Math.min(460, width - 32), x = (width - w) / 2;
       let y = 32 - bridge.scrollTop;
       const text = (value: string, size = 16, color = "#f4e7c5") => { ctx.font = `${size}px Arial`; ctx.fillStyle = color; ctx.fillText(value, x + 12, y, w - 24); };
@@ -197,6 +198,15 @@ export async function manageSignupCodes(): Promise<void> {
   }
 }
 export async function manageUsers(): Promise<void> {
+  // Each panel closes before the next request finishes; this backdrop keeps the menu behind from flashing through.
+  const backdrop = document.createElement("canvas"), width = innerWidth, height = innerHeight;
+  backdrop.setAttribute("aria-hidden", "true"); backdrop.width = width; backdrop.height = height;
+  Object.assign(backdrop.style, { position: "fixed", inset: "0", width: "100%", height: "100%", zIndex: "39", pointerEvents: "none", background: "#102018" });
+  const ctx = backdrop.getContext("2d"); if (ctx) menuBackdrop2d(ctx, width, height);
+  document.body.append(backdrop);
+  try { await userPanels(); } finally { backdrop.remove(); }
+}
+async function userPanels(): Promise<void> {
   let page = 0, notice = "Manage roles and account access. Signup codes can be used once.";
   for (;;) {
     try {

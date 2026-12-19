@@ -1,5 +1,5 @@
 import { Container, Graphics, Text } from "pixi.js";
-import { availableFactionDecks, MULTIPLAYER_PLAYER_COUNTS, type LobbyView } from "@b5/protocol";
+import { availableFactionDecks, MULTIPLAYER_PLAYER_COUNTS, RACE_TEAM_LIMITS, RACE_TEAM_START, type LobbyView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
 import { hitTest, type HitBox } from "./layout";
 import { menuBackdrop, menuButton, menuButtonBox, menuPanel } from "./menu-style";
@@ -16,17 +16,35 @@ export function lobbyMobileLayout(width: number, height: number, actionCount = 0
       y: height - footerH + Math.floor(index / columns) * 76, w: (panelW - (columns - 1) * 12) / columns, h: 64 })) };
 }
 
+/** Two factions for the host's race and for each of one to four others. */
+const raceTableSize = (players: number) => players >= 4 && players % 2 === 0;
+
+/** The host's mode switch, the two race-against-race values and the one-step fill. */
+function raceActions(lobby: LobbyView): Array<{ id: string; label: string }> {
+  const rules=lobby.raceTeams;
+  if(!rules)return [{id:`race:${RACE_TEAM_START.power}:${RACE_TEAM_START.lead}`,label:"Play race against race"}];
+  const host=lobby.seats.find(seat=>seat.seatId===lobby.hostSeatId);
+  const step=(value:number,[low,high]:readonly [number,number],id:(next:number)=>string,name:string)=>[
+    ...(value>low?[{id:id(value-1),label:`Lower the ${name} to ${value-1}`}]:[]),
+    ...(value<high?[{id:id(value+1),label:`Raise the ${name} to ${value+1}`}]:[])];
+  return [{id:"mode:free",label:"Play every faction for itself"},
+    ...step(rules.power,RACE_TEAM_LIMITS.power,next=>`race:${next}:${rules.lead}`,"power target"),
+    ...step(rules.lead,RACE_TEAM_LIMITS.lead,next=>`race:${rules.power}:${next}`,"Major Victory lead"),
+    ...(lobby.seats.filter(seat=>seat.race!==host?.race).length<(lobby.capacity??2)-2?[{id:"fill",label:"Fill the other races with computers"}]:[])];
+}
+
 export function lobbySetupActions(lobby: LobbyView | null, observation: SeatObservation | null) {
   const own=lobby?.seats.find(s=>s.seatId===lobby.you);
   const deckChoice=own?.controller==='human'?[{id:'human-deck',label:`Your deck: ${own.deckTitle??lobby?.computerDecks?.find(d=>d.id===own.humanDeckId)?.title??own.race+' starter'} · Change`}]:[];
   if(lobby && lobby.status==='open' && !lobby.matchId && lobby.capacity!==undefined && lobby.hostSeatId!==lobby.you)return deckChoice;
   if(lobby && lobby.status === "open" && !lobby.matchId && lobby.hostSeatId===lobby.you) return [
     ...deckChoice,
-    ...MULTIPLAYER_PLAYER_COUNTS.filter(n=>n>=lobby.seats.length && n!==lobby.capacity).map(n=>({id:`capacity:${n}`,label:`Set ${n} players`})),
+    ...raceActions(lobby),
+    ...MULTIPLAYER_PLAYER_COUNTS.filter(n=>n>=lobby.seats.length && n!==lobby.capacity && (!lobby.raceTeams || raceTableSize(n))).map(n=>({id:`capacity:${n}`,label:`Set ${n} players`})),
     ...(lobby.seats.length<(lobby.capacity??2)&&availableFactionDecks(lobby).length?[{id:"add-computer",label:"Add computer player"}]:[]),
     ...lobby.seats.filter(s=>s.controller==="computer").flatMap(s=>[{id:`profile:${s.seatId}`,label:`${s.race} bot: ${s.computerPlayerTitle??"Default"} · Change`},{id:`deck:${s.seatId}`,label:`${s.race} deck: ${lobby.computerDecks?.find(deck=>deck.id===s.computerDeckId)?.title??s.deckTitle??"Starter"} · Change`}]),
     ...lobby.seats.filter(s=>s.controller==="computer").map(s=>({id:`remove:${s.seatId}`,label:`Remove ${s.displayName}`})),
-    ...(lobby.seats.length===lobby.capacity?[{id:"start",label:"Start setup (locks roster)"}]:[])
+    ...(lobby.seats.length===lobby.capacity&&!lobby.raceTeams?.problem?[{id:"start",label:"Start setup (locks roster)"}]:[])
   ];
   if (!lobby || !lobby.matchId && lobby.capacity !== undefined || lobby.status !== "open" || observation && observation.status !== "setup"
     || lobby.capacity === undefined && lobby.practice === false && lobby.seats.filter(seat => seat.controller === "human").length < 2) return [];
@@ -178,12 +196,15 @@ export class LobbyScreen {
     const code=lobby.privateCode?`JOIN CODE  ${lobby.privateCode}`:"Private invitation table";
     label(this.root,code,short?x+w-220:(width<1000?x:x+w-340),short?70:(width<1000?92:72),short?220:(width<1000?w:340),14,"#f5cf72");
     const countY=short?96:148;
-    label(this.root,"PLAYERS",x,countY-26,w,13,"#9ebcb8");
-    const countColumns=phone?5:MULTIPLAYER_PLAYER_COUNTS.length;
+    const race=lobby.raceTeams;
+    label(this.root,race?"OPPOSING RACES":"PLAYERS",x,countY-26,w,13,"#9ebcb8");
+    const counts=race?MULTIPLAYER_PLAYER_COUNTS.filter(raceTableSize):MULTIPLAYER_PLAYER_COUNTS;
+    const countColumns=phone&&!race?5:counts.length;
     const countW=Math.min(90,(w-8*(countColumns-1))/countColumns);
-    MULTIPLAYER_PLAYER_COUNTS.forEach((count,index)=>button(this.root,`capacity:${count}`,`${count} players${count===lobby.capacity?" · selected":""}`,
-      x+index%countColumns*(countW+8),countY+Math.floor(index/countColumns)*56,countW,48,!host||count<lobby.seats.length,count===lobby.capacity,false,String(count)));
-    const bodyY=countY+Math.ceil(MULTIPLAYER_PLAYER_COUNTS.length/countColumns)*56+12,footerHeight=phone?94:80,bodyH=Math.max(1,height-bodyY-footerHeight);
+    const countName=(count:number)=>race?`${count/2-1} opposing ${count===4?"race":"races"}`:`${count} players`;
+    counts.forEach((count,index)=>button(this.root,`capacity:${count}`,`${countName(count)}${count===lobby.capacity?" · selected":""}`,
+      x+index%countColumns*(countW+8),countY+Math.floor(index/countColumns)*56,countW,48,!host||count<lobby.seats.length,count===lobby.capacity,false,String(race?count/2-1:count)));
+    const bodyY=countY+Math.ceil(counts.length/countColumns)*56+12,footerHeight=phone?94:80,bodyH=Math.max(1,height-bodyY-footerHeight);
     const bounds={x,y:bodyY,w,h:bodyH};this.bodyBounds=bounds;this.configurationBounds=bounds;
     const content=new Container();this.body=content;this.root.addChild(content);
     const mask=new Graphics().rect(x,bodyY,w,bodyH).fill(0xffffff);this.root.addChild(mask);content.mask=mask;
@@ -191,12 +212,39 @@ export class LobbyScreen {
     let cy=0;
     const rules=label(content,lobby.rulesTitle??"Published original rules",0,cy,w,13,"#91aaa6");cy+=rules.height+18;
     if(status && !status.startsWith("Lobby open")) {const note=label(content,status,0,cy,w,14,"#f5cf72");cy+=note.height+18;}
+    const modeStart=cy,modeBack=content.children.length;
+    label(content,"GAME",18,cy+14,w-36,13,"#9ebcb8");cy+=40;
+    if(host){
+      const half=(w-36-10)/2,wide=phone?w-36:half;
+      button(content,"mode:free",`Every faction for itself${race?"":" · selected"}`,18,cy,wide,48,false,!race,true);
+      if(phone)cy+=58;
+      button(content,race?`race:${race.power}:${race.lead}`:`race:${RACE_TEAM_START.power}:${RACE_TEAM_START.lead}`,
+        `Race against race${race?" · selected":""}`,phone?18:18+half+10,cy,wide,48,false,Boolean(race),true);
+      cy+=60;
+    }
+    const note=label(content,race?"Two factions share each race and win together on their combined power. Either partner completing a Major Agenda wins for both.":
+      host?"":"Every faction for itself.",18,cy,w-36,14);if(race||!host)cy+=note.height+12;
+    if(race)for(const [name,value,limits,id] of [
+      ["Power to win",race.power,RACE_TEAM_LIMITS.power,(next:number)=>`race:${next}:${race.lead}`],
+      ["Major Victory lead",race.lead,RACE_TEAM_LIMITS.lead,(next:number)=>`race:${race.power}:${next}`]] as const){
+      label(content,`${name}: ${value}`,18,cy+13,w-36-120,17,"#f4e7c5");
+      if(host){
+        button(content,id(value-1),`${name} ${value-1}`,w-18-108,cy,50,48,value<=limits[0],false,true,"−");
+        button(content,id(value+1),`${name} ${value+1}`,w-18-50,cy,50,48,value>=limits[1],false,true,"+");
+      }
+      cy+=host?58:44;
+    }
+    content.addChildAt(menuPanel(0,modeStart,w,cy-modeStart+6),modeBack);cy+=24;
+    // In race against race partners sit side by side.
+    const order=[...new Set(lobby.seats.map(seat=>seat.race))];
+    const seats=race?[...lobby.seats].sort((a,b)=>order.indexOf(a.race)-order.indexOf(b.race)):lobby.seats;
+    const yourRace=lobby.seats.find(seat=>seat.seatId===lobby.you)?.race;
     const columns=w>=860?2:1,gap=18,cardW=(w-gap*(columns-1))/columns;
-    for(let index=0;index<lobby.seats.length;index+=columns){
-      const rowHeights=lobby.seats.slice(index,index+columns).map((seat,column)=>{
+    for(let index=0;index<seats.length;index+=columns){
+      const rowHeights=seats.slice(index,index+columns).map((seat,column)=>{
         const sx=column*(cardW+gap),panel=new Container();content.addChild(panel);
         const backgroundIndex=panel.children.length;let sy=cy+18;
-        label(panel,`SEAT ${index+column+1}  ·  ${seat.controller==="human"?"HUMAN PLAYER":"COMPUTER PLAYER"}${seat.seatId===lobby.you?"  ·  YOU":""}`,sx+18,sy,cardW-36,12,"#a7c6be");sy+=26;
+        label(panel,`SEAT ${index+column+1}  ·  ${seat.controller==="human"?"HUMAN PLAYER":"COMPUTER PLAYER"}${seat.seatId===lobby.you?"  ·  YOU":race&&seat.race===yourRace?"  ·  YOUR PARTNER":""}`,sx+18,sy,cardW-36,12,"#a7c6be");sy+=26;
         const name=label(panel,seat.displayName,sx+18,sy,cardW-36,20,"#f4e7c5");sy+=name.height+8;
         label(panel,seat.factionLabel??seat.race,sx+18,sy,cardW-36,13,"#a7c6be");sy+=30;
         const deckId=seat.controller==="human"?"human-deck":`deck:${seat.seatId}`;
@@ -224,8 +272,8 @@ export class LobbyScreen {
       label(content,`${open} open ${open===1?"seat":"seats"}`,18,cy+18,w-36,20,"#f4e7c5");cy+=52;
       const invite=label(content,host?`Invite friends with ${lobby.privateCode??"the join code"}, or add a computer below.`:"The host can invite more players or add computers.",18,cy,w-36,14);cy+=invite.height+18;
       if(host){
-        const additions=[...actions].filter(([id])=>id==="add-computer");
-        const addColumns=phone?1:Math.min(4,Math.max(1,Math.floor((w-36)/190))),bw=(w-36-10*(addColumns-1))/addColumns;
+        const additions=[...actions].filter(([id])=>id==="fill"||id==="add-computer");
+        const addColumns=phone?1:Math.min(4,Math.max(1,Math.floor((w-36)/(race?300:190)))),bw=(w-36-10*(addColumns-1))/addColumns;
         additions.forEach(([id,title],i)=>button(content,id,title,18+i%addColumns*(bw+10),cy+Math.floor(i/addColumns)*58,bw,48,false,false,true));
         cy+=Math.ceil(additions.length/addColumns)*58;
       }
@@ -237,9 +285,10 @@ export class LobbyScreen {
     content.position.set(x,bodyY-this.scroll);
     this.scrollBar=new Graphics();this.root.addChild(this.scrollBar);
     const footerY=height-footerHeight+12,bw=phone?w:Math.min(390,w*0.47);
-    const hint=host?(open?`Fill ${open} more ${open===1?"seat":"seats"} to start.`:"Everyone is here. Start when ready."):"Waiting for the host to start.";
+    const problem=race?.problem;
+    const hint=problem&&!open?problem:host?(open?`Fill ${open} more ${open===1?"seat":"seats"} to start.`:"Everyone is here. Start when ready."):"Waiting for the host to start.";
     label(this.root,hint,x,phone?footerY:footerY+14,phone?w:w-bw-20,13,"#a7c6be");
-    button(this.root,"start",host?"Lock roster and start setup":"Waiting for host",x+w-bw,phone?footerY+24:footerY,bw,48,!host||open>0);
+    button(this.root,"start",host?"Lock roster and start setup":"Waiting for host",x+w-bw,phone?footerY+24:footerY,bw,48,!host||open>0||Boolean(problem));
     this.updateConfigurationHits();
   }
 

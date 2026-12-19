@@ -18,6 +18,8 @@ export type TableChatView = {
   matchId: string;
   you: string;
   players: readonly ChatPlayer[];
+  /** Race against race: the partner's seat, offered first as "Message partner". */
+  partner?: string;
   messages: readonly ChatMessageView[];
   returnLabel?: string;
   call: TableChatCall;
@@ -267,6 +269,11 @@ export class TableChat {
     this.markVisibleRead(); this.syncBridge(); this.draw(); this.handlers.changed();
   }
 
+  /** Other people at the table, the partner first. */
+  private privateRecipients(view: TableChatView): ChatPlayer[] {
+    return view.players.filter(p => p.human && p.seatId !== view.you).sort((a, b) => Number(b.seatId === view.partner) - Number(a.seatId === view.partner));
+  }
+
   private recipientName(): string {
     return this.view?.players.find(player => player.seatId === this.recipient)?.displayName ?? "unavailable player";
   }
@@ -375,8 +382,8 @@ export class TableChat {
       buttons.push({key: "recipient", label: `${this.recipientLabel()}. Choose recipient`, expanded: this.pickingRecipient, run: () => this.toggleRecipients()});
       if (this.pickingRecipient) {
         buttons.push({key: "all", label: "Everyone", run: () => this.selectRecipient(null)});
-        for (const player of view.players.filter(p => p.human && p.seatId !== view.you))
-          buttons.push({key: `dm:${player.seatId}`, label: `Private to ${player.displayName}`, run: () => this.selectRecipient(player.seatId)});
+        for (const player of this.privateRecipients(view))
+          buttons.push({key: `dm:${player.seatId}`, label: player.seatId === view.partner ? `Message partner, ${player.displayName}` : `Private to ${player.displayName}`, run: () => this.selectRecipient(player.seatId)});
       }
       if (!this.pickingRecipient) buttons.push({ key: "send", label: "Send message", run: () => this.submit() });
     }
@@ -511,7 +518,7 @@ export class TableChat {
     button("recipient", this.recipientLabel() + "  ▾", layout.recipient, "#203e53", () => this.toggleRecipients());
     if (this.pickingRecipient) {
       this.input.style.display = "none";
-      const recipients = [{seatId: null, displayName: "Everyone"}, ...view.players.filter(p => p.human && p.seatId !== view.you)];
+      const recipients = [{seatId: null, displayName: "Everyone"}, ...this.privateRecipients(view).map(p => p.seatId === view.partner ? {...p, displayName: `Message partner · ${p.displayName}`} : p)];
       const top = layout.messages.y, bottom = layout.recipient.y - 4;
       const rowHeight = Math.min(44, Math.max(24, (bottom - top) / 2));
       const slots = Math.max(1, Math.floor((bottom - top) / rowHeight));

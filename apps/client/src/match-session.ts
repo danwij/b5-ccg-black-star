@@ -1,3 +1,4 @@
+import { markPartnerTargets } from "./race-teams";
 import type {
   ChatChannel,
   ChatMessageView,
@@ -145,9 +146,9 @@ export class MatchSession {
     this.send({ type: "setLabSeat", seatId });
   }
 
-  async joinPrivate(privateCode: string, displayName = "Player", race = "Narn", humanDeckId?: string): Promise<void> {
+  async joinPrivate(privateCode: string, displayName = "Player"): Promise<void> {
     await this.beginSession(displayName);
-    this.send({ type: "joinLobby", privateCode: privateCode.trim().toUpperCase(), displayName, race, humanDeckId });
+    this.send({ type: "joinLobby", privateCode: privateCode.trim().toUpperCase(), displayName });
   }
 
   /** Restore after reload using the last token + match id. */
@@ -177,7 +178,7 @@ export class MatchSession {
     return true;
   }
 
-  configureLobby(change: {capacity?:number;addComputerRace?:string;addComputerDeckId?:string;removeComputerSeat?:string;updateComputerSeat?:string;humanDeckId?:string;computerDeckId?:string;computerPlayerId?:string}): void { if(this.lobby) this.send({type:"configureLobby",lobbyId:this.lobby.lobbyId,...change}); }
+  configureLobby(change: {capacity?:number;addComputerRace?:string;addComputerDeckId?:string;removeComputerSeat?:string;updateComputerSeat?:string;humanDeckId?:string;computerDeckId?:string;computerPlayerId?:string;raceTeams?:{power:number;lead:number}|null;fillComputers?:boolean}): void { if(this.lobby) this.send({type:"configureLobby",lobbyId:this.lobby.lobbyId,...change}); }
 
   startLobby():void { if(this.lobby)this.send({type:"startMatch",lobbyId:this.lobby.lobbyId}); }
 
@@ -416,7 +417,7 @@ export class MatchSession {
     if (this.playback.active) return { ...this.observation, legalActions: [],
       pending: this.observation.pending ? { ...this.observation.pending, youAreChooser: false, decision: null,
         publicPrompt: "Watching moves · Pause (P) or Next (N)" } : null };
-    return this.choiceSelection.view(this.observation);
+    return markPartnerTargets(this.choiceSelection.view(this.observation));
   }
 
   async advancePracticeSetup(): Promise<void> {

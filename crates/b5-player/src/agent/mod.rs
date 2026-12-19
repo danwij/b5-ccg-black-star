@@ -5,6 +5,7 @@
 //! validates the answer and applies it.
 
 pub mod heuristic;
+pub mod race;
 pub mod settings;
 
 use b5_kernel::engine::{

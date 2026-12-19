@@ -3567,3 +3567,7 @@ See [the twenty-card batch record](remaining-twenty-20261118b.md) and its three 
 ## Race limit on enhancements (16 December 2026)
 
 `raceRestricted` also covers enhancements. Sponsor and host must be of the printed race (R1 "Enhancement Cards", "Sponsoring Cards with a Race Type"; R2:p37:e5/e9, p95:e13); the player's own race does not matter. A faction enhancement needs a faction of that race: `race_allows_faction` in `sponsor_legality.rs`, also used for Valarius. Enhancements already in play in saved games stay where they are. Cases: `race-enhancements.json`.
+
+## Victory by race (17 December 2026)
+
+With the `race-teams` rules package, `victory.rs` checks power by side (`victory_sides`): one seat in a normal game, both factions of a race in race against race. A new victory check that compares players must use `allied` to leave the partner out. A new effect that blocks a victory or changes its target belongs in `standard_victory_blocked`, `victory_check_blocked` or `power_goal`, which apply it to the whole race. `check_last_race` ends the match once one race is left. House rules: [Race against race](same-race-team-play-plan.md). Cases: `race-teams.json`.

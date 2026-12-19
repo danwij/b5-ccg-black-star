@@ -17,6 +17,7 @@ import { commandMenuAllowed, loadCommandMenu, saveCommandMenu } from "./command-
 import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
 import { playerResources, resourceDescription } from "./player-resources";
+import { partnerOf } from "./race-teams";
 import { requestRoomCode } from "./room-code-dialog";
 import { gameMenu } from "./game-menu";
 import { openRulebook } from "./rulebook-reader";
@@ -139,6 +140,8 @@ const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home
 const lobby = new LobbyScreen();
 let joinCodePending = false;
 let lobbyDeckPickerPending = false;
+/** A player who joined by code chooses a deck once the table is known. */
+let chooseDeckOnJoin = false;
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
 const tutorialPanel = new TutorialPanel({ advance: () => session?.advanceTutorial(), inspect: inspectMatchCard, exit: leaveMatch, rulebook: () => showRulebook(), obstacles: tutorialObstacles });
@@ -327,6 +330,9 @@ function handleLobbyConfiguration(id:string):boolean {
  }
  if(id==="start"){session?.startLobby();return true;}
  if(id.startsWith("capacity:")){session?.configureLobby({capacity:Number(id.slice(9))});return true;}
+ if(id==="mode:free"){session?.configureLobby({raceTeams:null});return true;}
+ if(id.startsWith("race:")){const [,power,lead]=id.split(":");session?.configureLobby({raceTeams:{power:Number(power),lead:Number(lead)}});return true;}
+ if(id==="fill"){session?.configureLobby({fillComputers:true});return true;}
  if(id==="add-computer"){void addLobbyComputer();return true;}
  if(id.startsWith("computer:")){session?.configureLobby({addComputerRace:id.slice(9)});return true;}
  if(id.startsWith("remove:")){session?.configureLobby({removeComputerSeat:id.slice(7)});return true;}
@@ -395,6 +401,7 @@ function socialView(): TableChatView | null {
     matchId: lobby.matchId, you: observation.recipient,
     returnLabel: pendingChatReturnLabel,
     players: lobby.seats.map(seat => ({ seatId: seat.seatId, displayName: seat.displayName, human: seat.controller === "human" })),
+    partner: partnerOf(observation),
     messages: current.chatMessages,
     call: {
       joined: current.inCall(), micMuted: current.isMicMuted(), micBlocked: current.micBlocked(), soundMuted: current.isSoundMuted(),
@@ -580,6 +587,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
 }
 
 function disposeSession(): void {
+  chooseDeckOnJoin = false;
   musicCue.stop();
   gameMenuAbort?.abort();
   rulebookAbort?.abort();
@@ -1124,7 +1132,12 @@ function bindSessionListeners(): MatchSession {
       void refresh();
     },
     onLobby: () => {
-      if(session?.lobby?.status==="open" && (!session.observation || session.observation.status==="setup"))void setMode("lobby");
+      if(session?.lobby?.status==="open" && (!session.observation || session.observation.status==="setup"))void setMode("lobby").then(()=>{
+        const lobby=session?.lobby;
+        if(!chooseDeckOnJoin||!lobby?.you)return;
+        chooseDeckOnJoin=false;
+        if(!lobby.matchId)void changeLobbyDeck(lobby.you);
+      });
       void session?.advancePracticeSetup();
       void refresh();
     },
@@ -1276,6 +1289,7 @@ async function changeLobbyDeck(seatId: string): Promise<void> {
     const deck = await chooseLobbyFaction(choices, isCurrent, {
       title: seat.controller === "computer" ? `Choose the deck for ${seat.displayName}` : "Choose your deck",
       selected: seat.computerDeckId ?? seat.humanDeckId,
+      race: original.raceTeams ? seat.race : undefined,
     });
     if (!deck || !isCurrent()) return;
     owner.configureLobby(seat.controller === "computer"
@@ -1326,13 +1340,13 @@ async function startJoin(): Promise<void> {
   let code: string | null;
   try { code = await requestRoomCode(a11y); } finally { joinCodePending = false; }
   if (!code) return;
-  const faction=await chooseLobbyFaction();if(!faction)return;
   disposeSession();
+  chooseDeckOnJoin = true;
   statusMessage = "Joining private table…";
   await setMode("lobby");
   session = bindSessionListeners();
   try {
-    await session.joinPrivate(code, "Guest", faction.race, faction.id);
+    await session.joinPrivate(code, "Guest");
   } catch (error) {
     statusMessage = error instanceof Error ? error.message : "Could not join table.";
     disposeSession();
