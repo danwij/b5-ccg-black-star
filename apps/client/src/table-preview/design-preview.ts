@@ -92,7 +92,7 @@ if (query.has("header")) {
   }
   header.show(now, "other", true, false);
 }
-const view = (observation: SeatObservation) => ({ ...liveMatchView(observation, catalog, "", "full", null, "other", () => {}, () => {}), matchHeaderVisible: query.has("header") });
+const view = (observation: SeatObservation) => ({ ...liveMatchView(observation, catalog, "", "full", null, "other", () => {}, () => {}), matchHeaderVisible: query.has("header"), showCommandMenu: query.has("menu") });
 const screen = await TablePreviewScreen.createLive(canvas, { onExit() {}, onAccessibility() {}, onContextLost() {} }, view(before), "full");
 screen.activate();
 await screen.updateLive(view(now));

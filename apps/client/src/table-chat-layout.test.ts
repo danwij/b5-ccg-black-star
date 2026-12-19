@@ -77,6 +77,11 @@ describe("chat bubble", () => {
     expect(bubble.x).toBeGreaterThan(width / 2); expect(bubble.y).toBeGreaterThan(height / 2);
     expect(overlap(bubble, panel)).toBe(true);
   });
+
+  it("waits above the table's bottom bar on a small screen, and in the corner on a large one", () => {
+    for (const [width, height] of [[375, 812], [800, 900]] as const) { const bubble = chatBubbleRect(width, height); expect(bubble.y + bubble.h).toBeLessThanOrEqual(height - 52); }
+    expect(chatBubbleRect(1280, 800)).toEqual({ x: 1212, y: 732, w: 56, h: 56 });
+  });
 });
 
 describe("chat text wrapping", () => {

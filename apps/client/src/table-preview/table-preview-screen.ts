@@ -424,7 +424,7 @@ export class TablePreviewScreen {
   private syncTheme(): void {
     const observation = this.live?.observation;
     if (!this.themeLayer || !observation) return;
-    this.themeLayer.layout(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800, this.chromeLayout().compact);
+    this.themeLayer.layout(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800, this.chromeLayout().compact, this.leftTaken() ?? 0);
     if (observation === this.themedObservation) return;
     this.themedObservation = observation;
     this.themeLayer.update(tableStory(observation, this.turnRecap(observation), actingStatus(observation)), this.crystalValues(), Boolean(this.live?.matchHeaderVisible));
@@ -3018,6 +3018,7 @@ export class TablePreviewScreen {
     if (this.state && this.camera) {
       this.dismissHover(); this.cameraFrame = this.framedCamera(this.state.camera); this.applyCamera(); this.snapAll();
     }
+    this.syncTheme(); // the lists move beside the open menu
     this.handlers.onAccessibility();
   }
 
@@ -3406,8 +3407,8 @@ export class TablePreviewScreen {
     });
   }
 
-  /** Room taken at the left edge beside the influence and power block: the open menu, or only its tab, so the block stays clear of the cards. */
-  private crystalLeft(): number | undefined {
+  /** Room taken at the screen's left edge by the administrator's menu, or only by its tab: the influence block and a theme's lists start beside it. */
+  private leftTaken(): number | undefined {
     const layout = this.chromeLayout();
     return layout.compact ? undefined : layout.board.x || (this.commandMenuVisible() ? layout.tab.w : 0);
   }
@@ -3416,7 +3417,7 @@ export class TablePreviewScreen {
     if (!this.engine) return;
     const width = this.canvas.clientWidth || this.engine.getRenderWidth();
     const height = this.canvas.clientHeight || this.engine.getRenderHeight();
-    this.influenceCrystals?.layout(this.cameraFrame, width, height, this.crystalLeft());
+    this.influenceCrystals?.layout(this.cameraFrame, width, height, this.leftTaken());
     const order: InfluenceKey[] = ["vorlonInfluence", "shadowInfluence", "babylon5Influence"];
     for (const [index, key] of order.entries()) {
       const slot = influenceColumnSlot(index, this.cameraFrame, width, height,
@@ -3465,7 +3466,7 @@ export class TablePreviewScreen {
     }
     this.influenceCrystals?.sync(this.crystalValues(), this.state?.reducedMotion ?? true);
     if (this.engine) this.influenceCrystals?.layout(this.cameraFrame,
-      this.canvas.clientWidth || this.engine.getRenderWidth(), this.canvas.clientHeight || this.engine.getRenderHeight(), this.crystalLeft());
+      this.canvas.clientWidth || this.engine.getRenderWidth(), this.canvas.clientHeight || this.engine.getRenderHeight(), this.leftTaken());
     if (this.live) { this.refreshPlacement(); this.updateInfluenceCounters(); this.syncLiveControls(); return; }
     this.refreshPlacement();
     const state = this.state;

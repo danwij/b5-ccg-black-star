@@ -35,6 +35,9 @@ export class TableThemeLayer {
   private readonly panels: Control[] = [];
   private buildingPanels = false;
   private tickerOffset = 0;
+  /** Room the open menu takes at the left edge; the lists start beside it. */
+  private left = 0;
+  private readonly badges = new Map<string, Ellipse>();
   private readonly marks: Mesh[] = [];
   private readonly pins: { anchor: TransformNode; ref: string; offset: Vector3 }[] = [];
   /** Everything pinned to a card: number badges, marks and line totals. */
@@ -104,9 +107,9 @@ export class TableThemeLayer {
     this.rebuild();
   }
 
-  layout(width: number, height: number, compact: boolean): void {
-    if (width === this.width && height === this.height && compact === this.compact) return;
-    this.width = width; this.height = height; this.compact = compact;
+  layout(width: number, height: number, compact: boolean, left = 0): void {
+    if (width === this.width && height === this.height && compact === this.compact && left === this.left) return;
+    this.width = width; this.height = height; this.compact = compact; this.left = left;
     this.rebuild();
   }
 
@@ -174,7 +177,10 @@ export class TableThemeLayer {
   private setFocus(id: string): void {
     if (id === this.focus) return;
     this.focus = id;
-    this.rebuild();
+    // Only what shows the focus changes: the list, the numbers on the cards and the pads under them. The two affected lines redraw themselves.
+    this.rebuildPanels(this.conflictOrder());
+    for (const [conflict, badge] of this.badges) this.paintDot(badge, conflict === id);
+    for (const mark of this.marks) if (mark.metadata?.conflict) mark.metadata.pulse = mark.metadata.conflict === id ? 0.5 : 0.22;
   }
 
   /** Conflicts in the table's own left-to-right order, so the numbers on the cards read in order. */
@@ -195,7 +201,7 @@ export class TableThemeLayer {
     for (const bundle of this.bundles) for (const mesh of bundle.meshes) mesh.dispose();
     for (const anchor of this.anchors) anchor.dispose();
     this.controls.length = this.marks.length = this.pins.length = this.anchors.length = this.labels.length = 0;
-    this.bundles = [];
+    this.bundles = []; this.badges.clear();
   }
 
   /** The lists and strips only: nothing pinned to a card is touched, so the lines and marks on the table do not blink. */
@@ -228,6 +234,7 @@ export class TableThemeLayer {
       const focused = conflict.id === this.focus;
       if (spec.lines) {
         const badge = this.dot(String(index + 1), focused);
+        this.badges.set(conflict.id, badge);
         this.pinTo(badge, conflict.ref, CORNER.left);
         for (const kind of ["support", "oppose", "attack"] as const) this.bundle(conflict, kind);
       } else {
@@ -235,7 +242,7 @@ export class TableThemeLayer {
         const pill = this.pill(`${conflict.support ?? "?"} – ${conflict.opposition ?? "?"}`, spec.ink, "#0B0E14E6", spec.accent);
         this.pinTo(pill, conflict.ref, CORNER.top);
       }
-      if (spec.ambient === "sweep") this.marks.push(Object.assign(this.glow("theme-pad", spec.accent, 2.6, 3.2), { metadata: { ref: conflict.ref, pulse: focused ? 0.5 : 0.22 } }));
+      if (spec.ambient === "sweep") this.marks.push(Object.assign(this.glow("theme-pad", spec.accent, 2.6, 3.2), { metadata: { ref: conflict.ref, conflict: conflict.id, pulse: focused ? 0.5 : 0.22 } }));
     });
     for (const event of story.events) if (event.ref) {
       this.marks.push(Object.assign(this.glow("theme-changed", event.hurt ? "#FF6A4D" : spec.accent === "#0d0d0f" ? "#F0C869" : spec.accent, 2.3, 2.9), { metadata: { ref: event.ref, pulse: 0.8 } }));
@@ -304,7 +311,7 @@ export class TableThemeLayer {
   private fold(id: string, top: number, height: number): boolean {
     const closed = this.folded.has(id), button = new Rectangle("theme-fold");
     this.shown.push(id);
-    button.widthInPixels = 16; button.heightInPixels = height; button.leftInPixels = 0; button.topInPixels = top; button.thickness = 0;
+    button.widthInPixels = 16; button.heightInPixels = height; button.leftInPixels = this.left; button.topInPixels = top; button.thickness = 0;
     button.horizontalAlignment = LEFT; button.verticalAlignment = TOP;
     this.add(button);
     button.isHitTestVisible = true; button.isPointerBlocker = true; button.hoverCursor = "pointer";
@@ -317,7 +324,7 @@ export class TableThemeLayer {
     const spec = this.spec;
     const move = this.header ? "" : story.move, phaseName = STORY_PHASES[story.phase] ?? "";
     let width = 0, height = 32;
-    const strip = this.panel(10, height, 16, top), row = this.row(strip, height);
+    const strip = this.panel(10, height, this.left + 16, top), row = this.row(strip, height);
     const cell = (label: string, color: string, bold = false, back?: string) => {
       const cellWidth = Math.max(58, Math.ceil(label.length * (spec.upper ? 8.6 : 7.6)) + 22);
       const holder = new Rectangle("theme-cell");
@@ -344,7 +351,7 @@ export class TableThemeLayer {
     strip.widthInPixels = width + 2 * spec.thickness;
     if (spec.ambient !== "edge" || !story.yourMove) return top + height;
     // The quiet table says the one thing that matters in large type.
-    this.text(this.ui as unknown as Container, story.move, spec.ink, { size: 30, width: COLUMN, height: 40, left: 28, top: top + height + 4 });
+    this.text(this.ui as unknown as Container, story.move, spec.ink, { size: 30, width: COLUMN, height: 40, left: this.left + 28, top: top + height + 4 });
     return top + height + 44;
   }
 
@@ -359,7 +366,7 @@ export class TableThemeLayer {
   private recapPanel(events: StoryEvent[], top: number): number {
     const closed = this.fold("recap", top, 30), shown = closed ? [] : events.slice(0, 6), more = closed ? 0 : events.length - shown.length;
     const height = closed ? 30 : 46 + shown.length * 24 + (more ? 22 : 0), titleTop = closed ? 3 : 8;
-    const box = this.panel(COLUMN, height, 16, top);
+    const box = this.panel(COLUMN, height, this.left + 16, top);
     box.clipChildren = true;
     this.text(box, this.spec.recapTitle, this.spec.ink, { bold: true, left: PAD, top: titleTop, size: 12 });
     this.text(box, `${events.length} ${events.length === 1 ? "change" : "changes"}`, this.spec.dim, { left: COLUMN - 86 - PAD, top: titleTop, width: 86, size: 12, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
@@ -373,13 +380,13 @@ export class TableThemeLayer {
     if (!conflicts.length) return;
     if (this.fold("conflicts", top, 30)) {
       // Folded: one line that still says how many there are and how many are aimed at you.
-      const row = this.panel(COLUMN, 30, 16, top), against = conflicts.filter(conflict => conflict.againstYou).length;
+      const row = this.panel(COLUMN, 30, this.left + 16, top), against = conflicts.filter(conflict => conflict.againstYou).length;
       this.text(row, `${conflicts.length} ${conflicts.length === 1 ? "conflict" : "conflicts"}`, spec.ink, { bold: true, left: PAD, top: 3, size: 12 });
       if (against) this.text(row, `${against} against you`, this.lightPanel ? "#9A2A14" : KIND.attack.color, { bold: true, left: COLUMN - 140 - PAD, top: 3, width: 140, size: 12, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
       return;
     }
     conflicts.forEach((conflict, index) => {
-      const focused = conflict.id === this.focus, row = this.panel(COLUMN, 30, 16, top + index * 33);
+      const focused = conflict.id === this.focus, row = this.panel(COLUMN, 30, this.left + 16, top + index * 33);
       if (focused) { row.thickness = 2; row.color = own(this.lightPanel ? spec.ink : spec.accent); }
       // Pointing at a row brings that conflict's lines forward.
       row.isHitTestVisible = true; row.isPointerBlocker = true;
@@ -420,7 +427,7 @@ export class TableThemeLayer {
   /** What changed since your last turn as a running strip along the bottom; the broadcast theme first presents each item once. */
   private newsStrip(events: StoryEvent[]): void {
     // The badge at the left end folds the strip down to itself and back.
-    const spec = this.spec, closed = this.folded.has("news"), strip = this.panel(closed ? 62 : this.width, 28, 0, 0);
+    const spec = this.spec, closed = this.folded.has("news"), strip = this.panel(closed ? 62 : this.width - this.left, 28, this.left, 0);
     strip.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; strip.thickness = 0; strip.cornerRadius = 0; strip.clipChildren = true;
     this.shown.push("news");
     const run = this.row(strip, 28, 70);
@@ -433,11 +440,11 @@ export class TableThemeLayer {
     run.leftInPixels = 62 - this.tickerOffset; // carries on from where it was
     this.ticker = { strip, run };
     if (spec.recap !== "reel" || closed) return;
-    const box = this.panel(Math.min(560, this.width - 32), 64, 16, -38);
+    const box = this.panel(Math.min(560, this.width - this.left - 32), 64, this.left + 16, -38);
     box.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; box.background = "#F4F6FB"; box.thickness = 0; box.isVisible = false;
     const bar = this.panel(8, 64, 0, 0, box); bar.thickness = 0; bar.background = "#C8281E";
     const who = this.text(box, "", "#C8281E", { bold: true, size: 12, left: 22, top: 7, width: 500 });
-    const what = this.text(box, "", "#0B1A3A", { bold: true, size: 17, left: 22, top: 30, width: Math.min(520, this.width - 70) });
+    const what = this.text(box, "", "#0B1A3A", { bold: true, size: 17, left: 22, top: 30, width: Math.min(520, this.width - this.left - 70) });
     this.reel = { box, who, what, events };
   }
 
@@ -446,10 +453,15 @@ export class TableThemeLayer {
     const dot = new Ellipse("theme-number");
     dot.widthInPixels = dot.heightInPixels = 22; dot.thickness = 1.5;
     dot.color = own(this.lightPanel ? this.spec.ink : this.spec.accent);
-    dot.background = focused ? own(this.lightPanel ? this.spec.onAccent : this.spec.accent) : "#0B1016E6";
     this.add(dot, parent);
-    this.text(dot, label, focused ? (this.lightPanel ? this.spec.accent : this.spec.onAccent) : "#FFFFFF", { bold: true, size: 12, width: 22, height: 22, align: Control.HORIZONTAL_ALIGNMENT_CENTER });
+    this.text(dot, label, "#FFFFFF", { bold: true, size: 12, width: 22, height: 22, align: Control.HORIZONTAL_ALIGNMENT_CENTER });
+    this.paintDot(dot, focused);
     return dot;
+  }
+
+  private paintDot(dot: Ellipse, focused: boolean): void {
+    dot.background = focused ? own(this.lightPanel ? this.spec.onAccent : this.spec.accent) : "#0B1016E6";
+    (dot.children[0] as TextBlock).color = own(focused ? (this.lightPanel ? this.spec.accent : this.spec.onAccent) : "#FFFFFF");
   }
 
   private pill(label: string, color: string, back: string, edge: string): Rectangle {

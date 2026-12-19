@@ -1,3 +1,5 @@
+import { tableChromeLayout } from "./table-preview/table-chrome-layout";
+
 export type ChatRect = { x: number; y: number; w: number; h: number };
 export type CallButtonId = "join" | "mic" | "sound" | "leave";
 
@@ -23,8 +25,11 @@ export const usesChatSheet = (width: number): boolean => width < 1040;
 
 /** Where the closed chat waits: a round button in the bottom right corner, clear of the hand in the middle. The panel opens from there. */
 export function chatBubbleRect(width: number, height: number): ChatRect {
-  const size = 56, margin = 12;
-  return { x: width - size - margin, y: height - size - margin, w: size, h: size };
+  const size = 56, margin = 12, chrome = tableChromeLayout(width, height);
+  // A small screen has the table's Hand / Actions / More bar along the bottom: the bubble waits above it.
+  // shortcut: it assumes the bar at its closed height; if an open sheet ever hides the bubble's corner, hide the bubble while the sheet is open.
+  const bar = chrome.compact ? chrome.panel.h : 0;
+  return { x: width - size - margin, y: height - size - margin - bar, w: size, h: size };
 }
 
 /**
