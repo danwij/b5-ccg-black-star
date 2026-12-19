@@ -505,6 +505,19 @@ impl<'a> Reader<'a> {
         checking: &[String],
     ) -> EngineResult<f64> {
         let ability = ability.into();
+        if checking.is_empty() {
+            return self.kept_ability(card, definition, ability.0, || self.read_pre_damage_ability(card, definition, ability, checking));
+        }
+        self.read_pre_damage_ability(card, definition, ability, checking)
+    }
+
+    fn read_pre_damage_ability(
+        &self,
+        card: &'a CardInstance,
+        definition: &CardDefinition,
+        ability: StatAbility,
+        checking: &[String],
+    ) -> EngineResult<f64> {
         super::repeat_probe::probed!("pre_damage_ability", self.probe_point(), (&card.id, super::repeat_probe::address(card), &definition.id, super::repeat_probe::address(definition), format!("{ability:?}"), checking), super::repeat_probe::out_debug, {
         let abandoned = self
             .state

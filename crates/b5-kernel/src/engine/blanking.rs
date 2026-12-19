@@ -53,6 +53,9 @@ struct Reads {
     modifier_sources: FastMap<ModifierKey, Vec<usize>>,
     /// By card identity, conflict and ability: an ambassador's value once opposing.
     opposing_abilities: FastMap<(usize, String, AbilityName), f64>,
+    /// By card and definition identity (as for `traits`), ability and `heavy_victory`:
+    /// `preDamageAbility` with nothing being checked.
+    abilities: FastMap<(usize, usize, Option<AbilityName>, bool), f64>,
     /// By viewer: the state `planning_world` rebuilds for what-if reads.
     planning_states: HashMap<String, Box<MatchState>>,
     #[cfg(feature = "repeat-probe")]
@@ -616,19 +619,9 @@ impl<'a> Reader<'a> {
         definition: &CardDefinition,
         read: impl FnOnce() -> EngineResult<Vec<String>>,
     ) -> EngineResult<Vec<String>> {
-        let Some(cache) = self.cacheable() else {
+        let Some((cache, key)) = self.kept_key(card, definition) else {
             return read();
         };
-        let own = own_instance(self.state, card);
-        let lasting = self
-            .content
-            .definition(&card.definition_id)
-            .is_some_and(|catalog| std::ptr::eq(catalog, definition))
-            || card.copied_card.as_ref().is_some_and(|copy| std::ptr::eq(&copy.definition, definition));
-        if !own || !lasting {
-            return read();
-        }
-        let key = (std::ptr::from_ref(card) as usize, std::ptr::from_ref(definition) as usize);
         let kept = cache.0.borrow().as_ref().and_then(|reads| reads.traits.get(&key).cloned());
         if let Some(kept) = kept {
             return Ok(kept);
@@ -638,6 +631,54 @@ impl<'a> Reader<'a> {
             reads.traits.insert(key, traits.clone());
         }
         Ok(traits)
+    }
+
+    /// The scope's cache and the card and definition identities, when a read of `card` with
+    /// `definition` depends on the state alone: the state's own card, read with a definition that
+    /// lives as long as the scope (its catalog or copied definition).
+    fn kept_key(&self, card: &CardInstance, definition: &CardDefinition) -> Option<(&'a ReadCache, (usize, usize))> {
+        let cache = self.cacheable()?;
+        let lasting = self
+            .content
+            .definition(&card.definition_id)
+            .is_some_and(|catalog| std::ptr::eq(catalog, definition))
+            || card.copied_card.as_ref().is_some_and(|copy| std::ptr::eq(&copy.definition, definition));
+        (own_instance(self.state, card) && lasting)
+            .then(|| (cache, (std::ptr::from_ref(card) as usize, std::ptr::from_ref(definition) as usize)))
+    }
+
+    /// `read` of `preDamageAbility` (stats.ts) with nothing being checked, once per read scope
+    /// under the terms of `kept_traits`.
+    pub(crate) fn kept_ability(
+        &self,
+        card: &'a CardInstance,
+        definition: &CardDefinition,
+        ability: Option<AbilityName>,
+        read: impl Fn() -> EngineResult<f64>,
+    ) -> EngineResult<f64> {
+        let Some((cache, (card_key, definition_key))) = self.kept_key(card, definition) else {
+            return read();
+        };
+        let key = (card_key, definition_key, ability, self.heavy_victory);
+        let kept = cache.0.borrow().as_ref().and_then(|reads| reads.abilities.get(&key).copied());
+        if let Some(kept) = kept {
+            if check_abilities() {
+                let fresh = read()?;
+                if fresh.to_bits() != kept.to_bits() {
+                    return Err(super::error::EngineError::Invariant("B5_CHECK_ABILITIES: a kept ability value differs from a fresh read"));
+                }
+                let checks = ABILITY_CHECKS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                if checks.is_multiple_of(100_000) {
+                    report_ability_checks(checks);
+                }
+            }
+            return Ok(kept);
+        }
+        let value = read()?;
+        if let Some(reads) = cache.0.borrow_mut().as_mut() {
+            reads.abilities.insert(key, value);
+        }
+        Ok(value)
     }
 
     // ts: tableEnhancements (stats.ts)
@@ -1650,6 +1691,19 @@ fn js_length(length: usize) -> i64 {
     i64::try_from(length).unwrap_or(i64::MAX)
 }
 
+static ABILITY_CHECKS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Whether `B5_CHECK_ABILITIES` asks every kept ability value to be recomputed and compared.
+fn check_abilities() -> bool {
+    static CHECK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *CHECK.get_or_init(|| std::env::var_os("B5_CHECK_ABILITIES").is_some())
+}
+
+#[expect(clippy::print_stderr, reason = "the B5_CHECK_ABILITIES progress report")]
+fn report_ability_checks(checks: u64) {
+    eprintln!("ability-check: {checks} kept values recomputed, none differed");
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1673,3 +1727,4 @@ mod tests {
         assert!(after.resolving_copies.borrow().is_empty());
     }
 }
+
