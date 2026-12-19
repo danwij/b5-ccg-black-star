@@ -108,6 +108,9 @@ export async function composeCard(
   ]);
 
   if (plate) root.addChild(plate);
+  // Added before the picture arrives; the picture is slotted in under it.
+  const overlay = skin?.overlay?.(width, height, scale);
+  if (overlay) root.addChild(overlay);
   if (frame) {
     frame.texture = readableFrameTexture(frame.texture, options?.textTexture ?? getCardTextTexture());
     frame.width = width;
@@ -120,12 +123,15 @@ export async function composeCard(
     const attachArt = async (): Promise<void> => {
       const art = await loadSprite(artUrl);
       if (!art || root.destroyed) return;
-      art.x = ART_WINDOW.x * scale;
-      art.y = ART_WINDOW.y * scale;
-      art.width = ART_WINDOW.width * scale;
-      art.height = ART_WINDOW.height * scale;
+      const box = skin?.art ?? ART_WINDOW;
+      // The printed window has the picture's own shape; any other is filled by cropping, never by stretching.
+      const fill = skin?.art ? Math.max(box.width * scale / art.texture.width, box.height * scale / art.texture.height) : null;
+      art.width = fill ? art.texture.width * fill : box.width * scale;
+      art.height = fill ? art.texture.height * fill : box.height * scale;
+      art.x = box.x * scale + (box.width * scale - art.width) / 2;
+      art.y = box.y * scale + (box.height * scale - art.height) / 2;
       const mask = new Graphics();
-      mask.rect(art.x, art.y, art.width, art.height).fill(0xffffff);
+      mask.rect(box.x * scale, box.y * scale, box.width * scale, box.height * scale).fill(0xffffff);
       art.mask = mask;
       // Sit above the frame fill but under name/type/text overlays.
       const insertAt = (plate ?? frame)?.parent === root ? 1 : 0;
@@ -219,16 +225,19 @@ export async function composeCard(
   }
 
   const type = new Text({
-    text: typeLine(card),
+    // A repaint has no frame artwork to say the type, so its type line is as large as its band allows.
+    text: skin ? typeLine(card).toUpperCase() : typeLine(card),
     style: {
+      ...(skin ? { letterSpacing: 1.5 * scale } : {}),
       fill: skin?.type.fill ?? "#ffffff",
       fontFamily: skin?.type.fontFamily ?? "Arial, Helvetica, sans-serif",
       fontStyle: skin?.type.fontStyle ?? "normal",
-      fontSize: Math.max(11, 13 * scale),
+      fontSize: Math.max(11, (skin ? 19 : 13) * scale),
       fontWeight: "700",
       align: "center",
     },
   });
+  if (skin) type.scale.set(Math.min(1, (width - 60 * scale) / type.width)); // a long type line shrinks to stay on the band
   type.anchor.set(0.5, 0.5);
   type.x = width / 2;
   type.y = (TYPE_BAR.y + TYPE_BAR.height / 2) * scale;
