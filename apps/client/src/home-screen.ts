@@ -2,7 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 import { menuBackdrop, menuButton, menuHover, menuPanel } from "./menu-style";
 
-export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "look" | "theme" | "panels" | "news" | "cards" | "back" | `part${number}`;
+export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "look" | "theme" | "panels" | "news" | "cards" | "size" | "back" | `part${number}`;
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -15,7 +15,7 @@ export class HomeScreen {
   hits: HitBox[] = [];
   page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string, look = false): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string, look = false, cardSize = "0%"): void {
     for (const child of this.root.removeChildren()) if (child !== this.focusRing && child !== this.hoverGlow) child.destroy({ children: true });
     this.root.addChild(menuBackdrop(width, height));
     this.hovered = undefined;
@@ -73,6 +73,7 @@ export class HomeScreen {
       { id: "menu:panels", label: `${tableTheme} panels: ${panels}` },
       ...(news ? [{ id: "menu:news", label: `${tableTheme} news strip: ${news}` }] : []),
       { id: "menu:cards", label: `Card style: ${cardStyle}` },
+      { id: "menu:size", label: `Card size: ${cardSize}` },
       { id: "menu:back", label: "Back to settings" });
     if (tutorialParts) entries.splice(0, entries.length,
       ...tutorialParts.map((title, index) => ({ id: `menu:part${index + 1}`, label: `${index + 1}. ${title}` })),
@@ -147,6 +148,7 @@ export class HomeScreen {
     if (box?.id === "menu:panels") return "panels";
     if (box?.id === "menu:news") return "news";
     if (box?.id === "menu:cards") return "cards";
+    if (box?.id === "menu:size") return "size";
     if (box?.id === "menu:back") return "back";
     if (box?.id === "menu:more") return "more";
     if (box?.id === "menu:users") return "users";

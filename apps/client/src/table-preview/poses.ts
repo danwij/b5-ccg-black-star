@@ -1,5 +1,6 @@
 /** Visual layout for the table preview. Pure math; no Babylon or Pixi types. */
 import { pileDepth } from "../pile-depth";
+import { cardSizeFactor as S } from "../card-size";
 
 export type CameraPreset = "low" | "medium" | "high";
 
@@ -61,13 +62,14 @@ const TABLE_COLS = 4;
 const FOV_Y = 0.8;
 
 /** One seat's area, matching the printed playing field. Each seat stays on its own half of the table. */
-const CIRCLE_Z = CARD_HEIGHT * 1.45;
-const SUPPORT_Z = CIRCLE_Z + CARD_HEIGHT * 1.05;
+// The rows lie as far apart as the player's card size needs; the view then frames the deeper or shallower board.
+const circleZ = () => CARD_HEIGHT * 1.45 * S();
+const supportZ = () => circleZ() + CARD_HEIGHT * 1.05 * S();
 /** Each seat's deck and discard pile lie along its own edge of the board, clear of the rows of cards and of the panel beside them. */
-export const PILE_Z = SUPPORT_Z + CARD_HEIGHT * 1.15;
+export const pileZ = () => supportZ() + CARD_HEIGHT * 1.15 * S();
 const AGENDA_X = -CARD_WIDTH * 3.25;
 /** The far-left corner of the other side's row: the first card that a list down the screen's left edge would reach. */
-export const BOARD_FAR_LEFT: Vec3 = { x: CARD_WIDTH / 2 - AGENDA_X, y: 0, z: -CIRCLE_Z };
+export const boardFarLeft = (): Vec3 => ({ x: CARD_WIDTH / 2 - AGENDA_X, y: 0, z: -circleZ() });
 const AMBASSADOR_X = -CARD_WIDTH * 1.95;
 const CIRCLE_X0 = -CARD_WIDTH * 0.2;
 const CIRCLE_PITCH = CARD_WIDTH * 1.14;
@@ -75,7 +77,7 @@ const SUPPORT_X0 = CIRCLE_X0;
 const OVERLAP_X = CARD_WIDTH * 0.28;
 const OVERLAP_Z = -CARD_HEIGHT * 0.05;
 /** Outer edge of a seat's supporting row, toward that seat's hand. */
-const BOARD_EDGE_Z = SUPPORT_Z + CARD_HEIGHT * 0.5;
+const boardEdgeZ = () => supportZ() + CARD_HEIGHT * 0.5 * S();
 /** Screen band for the board. The near edge sits just above the player's hand. */
 const BOARD_NEAR_Y = -0.52;
 const BOARD_FAR_Y = 0.78;
@@ -127,13 +129,13 @@ function playerHandPose(index: number, count: number, camera: CameraFrame): Card
   const safeCount = Math.max(count, 1);
   const center = (safeCount - 1) / 2;
   const offset = index - center;
-  const width = Math.min(0.22, 0.32 / (camera.tanX / camera.tanY));
+  const width = Math.min(0.22, 0.32 / (camera.tanX / camera.tanY)) * S(); // the fan's spacing follows from this width
   const sizeDepth = CARD_WIDTH / (width * camera.tanX);
   // Screen anchoring alone can put a hand below the table, especially at low
   // elevation. Keep it in the foreground and scale to preserve its screen size.
   const depth = Math.min(sizeDepth, camera.radius * 0.38);
   // A full hand stops short of your deck: it moves aside toward the free side first, and only then packs tighter.
-  const deckEdge = projectNdc({ x: AGENDA_X + CARD_WIDTH / 2, y: 0, z: PILE_Z + CARD_HEIGHT / 2 }, camera).x;
+  const deckEdge = projectNdc({ x: AGENDA_X + CARD_WIDTH / 2, y: 0, z: pileZ() + CARD_HEIGHT * S() / 2 }, camera).x;
   const most = deckEdge - 0.02 - width / 2, least = -1 + 0.02 + width / 2;
   const pitch = safeCount <= 1 ? 0 : Math.min(width * 0.62, 0.94 / (safeCount - 1), Math.max(0.02, most - least) / (safeCount - 1));
   const normalized = center > 0 ? offset / center : 0;
@@ -188,7 +190,7 @@ function opponentHandPose(index: number, count: number, camera: CameraFrame): Ca
   const safeCount = Math.max(count, 1);
   const center = (safeCount - 1) / 2;
   const offset = index - center;
-  const ndcWidth = 0.105;
+  const ndcWidth = 0.105 * S();
   const elev = (camera.elevationDeg * Math.PI) / 180;
   const sizeDepth = CARD_WIDTH / (ndcWidth * camera.tanX);
   const depth = Math.min(sizeDepth, camera.radius * 0.38);
@@ -221,7 +223,7 @@ export function discardPosition(order: number, shown: number): Vec3 {
   const depth = Math.max(1, shown);
   const stacked = Math.max(depth - 1 - Math.max(0, order), 0);
   return {
-    x: deck.x - CARD_WIDTH * 1.2,
+    x: deck.x - CARD_WIDTH * 1.2 * S(),
     y: CARD_THICKNESS / 2 + CARD_WIDTH * pileDepth(stacked + 1),
     z: deck.z,
   };
@@ -234,7 +236,7 @@ export function deckPosition(order: number, deckCount: number): Vec3 {
   return {
     x: right,
     y: CARD_THICKNESS / 2 + stacked * (CARD_THICKNESS + 0.004),
-    z: PILE_Z,
+    z: pileZ(),
   };
 }
 
@@ -310,20 +312,20 @@ export function fieldRegion(card: FieldCard): FieldRegion {
 /** Playing-field position for one card already in play. Supporting cards share a column per type. */
 export function fieldPosition(card: FieldCard, tableCards: readonly FieldCard[]): Vec3 {
   const region = fieldRegion(card);
-  if (region === "agenda") return pilePosition(card, tableCards, region, AGENDA_X, CIRCLE_Z);
-  if (region === "ambassador") return pilePosition(card, tableCards, region, AMBASSADOR_X, CIRCLE_Z);
-  if (region === "aftermath") return pilePosition(card, tableCards, region, AMBASSADOR_X, SUPPORT_Z);
+  if (region === "agenda") return pilePosition(card, tableCards, region, AGENDA_X, circleZ());
+  if (region === "ambassador") return pilePosition(card, tableCards, region, ambassadorX(), circleZ());
+  if (region === "aftermath") return pilePosition(card, tableCards, region, ambassadorX(), supportZ());
   if (region === "inner-circle") {
     const row = sortedRegion(tableCards, "inner-circle");
     const index = Math.max(0, row.findIndex((entry) => entry.instanceId === card.instanceId));
     const ambassador = sortedRegion(tableCards, "ambassador");
     const left = Math.max(CIRCLE_X0 - CARD_WIDTH / 2, ...ambassador.map((entry, i) =>
-      AMBASSADOR_X + i * OVERLAP_X + rightExtent(entry) + CARD_WIDTH * 0.22));
+      ambassadorX() + i * OVERLAP_X * S() + rightExtent(entry) + CARD_WIDTH * 0.22 * S()));
     const layout = spreadFieldRow(row, left, CIRCLE_X0 + CARD_WIDTH * 3.92, CARD_WIDTH * 0.5);
     return {
       x: layout.x[index]!,
       y: CARD_THICKNESS / 2 + (layout.compressed ? index * (CARD_THICKNESS + 0.012) : 0),
-      z: CIRCLE_Z,
+      z: circleZ(),
     };
   }
   return supportingPosition(card, tableCards);
@@ -343,7 +345,7 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
   // footprint actually occupied by aftermaths, including their attachments.
   const aftermaths = sortedRegion(tableCards, "aftermath");
   const left = Math.max(AGENDA_X - CARD_WIDTH / 2, ...aftermaths.map((entry, index) =>
-    AMBASSADOR_X + index * OVERLAP_X + rightExtent(entry) + CARD_WIDTH * 0.22));
+    ambassadorX() + index * OVERLAP_X * S() + rightExtent(entry) + CARD_WIDTH * 0.22 * S()));
   const layout = spreadFieldRow(row, left, SUPPORT_X0 + CARD_WIDTH * 4.5, CARD_WIDTH * 0.22, CARD_WIDTH * 0.4);
   if (layout.compressed) {
     // A long type-wide staircase hides nearly every face. Break it into short
@@ -357,22 +359,22 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
       return result;
     };
     const baseWidth = (entries:FieldCard[]) => Math.max(...entries.map(leftExtent))+Math.max(...entries.map(rightExtent));
-    const gaps = (piles:FieldCard[][]) => piles.slice(1).reduce((sum,entries,index)=>sum+CARD_WIDTH*(entries[0].primaryType===piles[index][0].primaryType?0.14:0.22),0);
+    const gaps = (piles:FieldCard[][]) => piles.slice(1).reduce((sum,entries,index)=>sum+CARD_WIDTH*S()*(entries[0].primaryType===piles[index][0].primaryType?0.14:0.22),0);
     const available=SUPPORT_X0+CARD_WIDTH*4.5-left;
     let piles=chunks(4);
     if(piles.reduce((sum,entries)=>sum+baseWidth(entries),0)+gaps(piles)>available)piles=chunks(6);
     const fanSteps=piles.reduce((sum,entries)=>sum+entries.length-1,0);
-    const fanStep=Math.min(CARD_WIDTH*0.12,Math.max(0,(available-piles.reduce((sum,entries)=>sum+baseWidth(entries),0)-gaps(piles))/Math.max(1,fanSteps)));
+    const fanStep=Math.min(CARD_WIDTH*0.12*S(),Math.max(0,(available-piles.reduce((sum,entries)=>sum+baseWidth(entries),0)-gaps(piles))/Math.max(1,fanSteps)));
     const footprints = piles.map(entries => ({ ...entries[0], footprint: {
-      left: Math.max(...entries.map((entry,index)=>leftExtent(entry)-index*fanStep)),
-      right: Math.max(...entries.map((entry,index)=>rightExtent(entry)+index*fanStep)),
+      left: Math.max(...entries.map((entry,index)=>leftExtent(entry)-index*fanStep)) / S(), // a footprint is in standard-size units
+      right: Math.max(...entries.map((entry,index)=>rightExtent(entry)+index*fanStep)) / S(),
     } }));
     const packed = spreadFieldRow(footprints,left,SUPPORT_X0+CARD_WIDTH*4.5,CARD_WIDTH*0.14,CARD_WIDTH*0.22);
     const pileIndex = piles.findIndex(entries=>entries.some(entry=>entry.instanceId===card.instanceId));
     if (pileIndex >= 0) {
       const index = piles[pileIndex].findIndex(entry=>entry.instanceId===card.instanceId);
       return { x:packed.x[pileIndex]+index*fanStep,
-        y:CARD_THICKNESS/2+index*(CARD_THICKNESS+0.012),z:SUPPORT_Z+index*OVERLAP_Z };
+        y:CARD_THICKNESS/2+index*(CARD_THICKNESS+0.012),z:supportZ()+index*OVERLAP_Z*S() };
     }
   }
   for (const type of [...groups.keys()].sort((a, b) => a.localeCompare(b))) {
@@ -381,17 +383,21 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
     if (index >= 0) return {
       x: layout.x[row.indexOf(card)]!,
       y: CARD_THICKNESS / 2 + (layout.compressed ? index * (CARD_THICKNESS + 0.012) : 0),
-      z: SUPPORT_Z + (layout.compressed ? index * OVERLAP_Z : 0),
+      z: supportZ() + (layout.compressed ? index * OVERLAP_Z * S() : 0),
     };
   }
-  return overlapped(SUPPORT_X0, SUPPORT_Z, 0);
+  return overlapped(SUPPORT_X0, supportZ(), 0);
 }
 
-const leftExtent = (card: FieldCard) => card.footprint?.left ?? CARD_WIDTH / 2;
-const rightExtent = (card: FieldCard) => card.footprint?.right ?? CARD_WIDTH / 2;
+// The player's card size: cards and their stacks take that much more or less room, inside the same edges of the board.
+const leftExtent = (card: FieldCard) => (card.footprint?.left ?? CARD_WIDTH / 2) * S();
+const rightExtent = (card: FieldCard) => (card.footprint?.right ?? CARD_WIDTH / 2) * S();
+/** Larger cards push the ambassador's pile aside so it clears the agenda beside it. */
+const ambassadorX = () => Math.max(AMBASSADOR_X, AGENDA_X + CARD_WIDTH * 1.13 * S());
 
 /** Compress distances only after the full stacks and their preferred gaps no longer fit. */
-function spreadFieldRow(row: readonly FieldCard[], left: number, right: number, gap: number, typeGap = 0) {
+function spreadFieldRow(row: readonly FieldCard[], left: number, right: number, standardGap: number, standardTypeGap = 0) {
+  const gap = standardGap * S(), typeGap = standardTypeGap * S();
   const steps = row.slice(1).map((card, i) => {
     const boundary = typeGap > 0 && card.primaryType !== row[i]!.primaryType;
     return { boundary, width: rightExtent(row[i]!) + (boundary ? typeGap : gap) + leftExtent(card) };
@@ -422,9 +428,9 @@ function sortedRegion(tableCards: readonly FieldCard[], region: FieldRegion): Fi
 /** Same-type cards step right and slightly away, with the later name on top, like the aftermath fan. */
 function overlapped(x: number, z: number, index: number): Vec3 {
   return {
-    x: x + index * OVERLAP_X,
+    x: x + index * OVERLAP_X * S(),
     y: CARD_THICKNESS / 2 + index * (CARD_THICKNESS + 0.012),
-    z: z + index * OVERLAP_Z,
+    z: z + index * OVERLAP_Z * S(),
   };
 }
 
@@ -567,8 +573,8 @@ export function frameCamera(preset: CameraPreset, aspect: number, leftInsetFract
     targetX = aimX(radius, targetZ);
     const target = { x: targetX, y: 0, z: targetZ };
     const frame = assembleCamera(preset, target, radius, tanX, tanY);
-    const nearY = projectNdc({ x: 0, y: 0, z: BOARD_EDGE_Z }, frame).y;
-    const farY = projectNdc({ x: 0, y: 0, z: -BOARD_EDGE_Z }, frame).y;
+    const nearY = projectNdc({ x: 0, y: 0, z: boardEdgeZ() }, frame).y;
+    const farY = projectNdc({ x: 0, y: 0, z: -boardEdgeZ() }, frame).y;
     const span = farY - nearY;
     const desiredSpan = BOARD_FAR_Y - BOARD_NEAR_Y;
     const mid = (nearY + farY) / 2;
@@ -578,7 +584,7 @@ export function frameCamera(preset: CameraPreset, aspect: number, leftInsetFract
     const radiusScale = Math.max(span / Math.max(desiredSpan, 0.05), maxAbsX / 0.9);
     const probe = assembleCamera(preset, { x: targetX, y: 0, z: targetZ + 0.25 }, radius, tanX, tanY);
     const probeMid =
-      (projectNdc({ x: 0, y: 0, z: BOARD_EDGE_Z }, probe).y + projectNdc({ x: 0, y: 0, z: -BOARD_EDGE_Z }, probe).y) / 2;
+      (projectNdc({ x: 0, y: 0, z: boardEdgeZ() }, probe).y + projectNdc({ x: 0, y: 0, z: -boardEdgeZ() }, probe).y) / 2;
     const slope = (probeMid - mid) / 0.25;
     const nextRadius = clamp(radius * (Number.isFinite(radiusScale) && radiusScale > 0 ? radiusScale : 1), 4, 80);
     const nextZ = Math.abs(slope) > 1e-4 ? targetZ + (desiredMid - mid) / slope : targetZ;
@@ -636,24 +642,24 @@ export function distance(a: Vec3, b: Vec3): number {
 
 function layoutCorners(): Vec3[] {
   const centers: Vec3[] = [
-    { x: AGENDA_X, y: 0, z: CIRCLE_Z },
-    { x: CIRCLE_X0 + 3 * CIRCLE_PITCH, y: 0, z: CIRCLE_Z },
-    { x: SUPPORT_X0, y: 0, z: SUPPORT_Z },
-    { x: SUPPORT_X0 + 4 * CARD_WIDTH, y: 0, z: SUPPORT_Z },
+    { x: AGENDA_X, y: 0, z: circleZ() },
+    { x: CIRCLE_X0 + 3 * CIRCLE_PITCH, y: 0, z: circleZ() },
+    { x: SUPPORT_X0, y: 0, z: supportZ() },
+    { x: SUPPORT_X0 + 4 * CARD_WIDTH, y: 0, z: supportZ() },
     tableDivider().position,
     // The view still frames the two columns beside the supporting row where the piles used to lie,
     // so moving the piles to the board's edge did not change the table's size on screen.
-    { x: AGENDA_X - CARD_WIDTH * 1.2, y: 0, z: SUPPORT_Z },
-    { x: AGENDA_X - CARD_WIDTH * 2.4, y: 0, z: SUPPORT_Z },
+    { x: AGENDA_X - CARD_WIDTH * 1.2, y: 0, z: supportZ() },
+    { x: AGENDA_X - CARD_WIDTH * 2.4, y: 0, z: supportZ() },
   ];
   for (const center of [...centers]) centers.push({ x: -center.x, y: center.y, z: -center.z });
   const corners: Vec3[] = [];
   for (const center of centers) {
     corners.push(
-      { x: center.x - CARD_WIDTH / 2, y: 0, z: center.z - CARD_HEIGHT / 2 },
-      { x: center.x + CARD_WIDTH / 2, y: 0, z: center.z - CARD_HEIGHT / 2 },
-      { x: center.x - CARD_WIDTH / 2, y: 0, z: center.z + CARD_HEIGHT / 2 },
-      { x: center.x + CARD_WIDTH / 2, y: 0, z: center.z + CARD_HEIGHT / 2 },
+      { x: center.x - CARD_WIDTH / 2, y: 0, z: center.z - CARD_HEIGHT * S() / 2 },
+      { x: center.x + CARD_WIDTH / 2, y: 0, z: center.z - CARD_HEIGHT * S() / 2 },
+      { x: center.x - CARD_WIDTH / 2, y: 0, z: center.z + CARD_HEIGHT * S() / 2 },
+      { x: center.x + CARD_WIDTH / 2, y: 0, z: center.z + CARD_HEIGHT * S() / 2 },
     );
   }
   return corners;

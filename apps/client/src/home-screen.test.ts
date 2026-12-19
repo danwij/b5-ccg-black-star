@@ -73,10 +73,10 @@ it.each(["admin", "user"] as const)("opens settings with role-appropriate prefer
 it("gives the table's look a section of its own, with room for a preview beside or under it", () => {
   const screen = new HomeScreen();
   screen.show(1280, 800, "", false, "Full 3D", "user", true, false, true, undefined, "Holo table", "Steel", "lists left, status right", undefined, true);
-  expect(screen.hits.map(hit => hit.label)).toEqual(["Table theme: Holo table", "Holo table panels: lists left, status right", "Card style: Steel", "Back to settings"]);
+  expect(screen.hits.map(hit => hit.label)).toEqual(["Table theme: Holo table", "Holo table panels: lists left, status right", "Card style: Steel", "Card size: 0%", "Back to settings"]);
   // A theme with a news strip gets a row to place it; every row answers to its own action.
-  screen.show(1280, 800, "", false, "Full 3D", "user", true, false, true, undefined, "ISN broadcast", "Steel", "lists right, status left", "top", true);
-  expect(screen.hits.map(hit => hit.label)).toEqual(["Table theme: ISN broadcast", "ISN broadcast panels: lists right, status left", "ISN broadcast news strip: top", "Card style: Steel", "Back to settings"]);
+  screen.show(1280, 800, "", false, "Full 3D", "user", true, false, true, undefined, "ISN broadcast", "Steel", "lists right, status left", "top", true, "+20%");
+  expect(screen.hits.map(hit => hit.label)).toEqual(["Table theme: ISN broadcast", "ISN broadcast panels: lists right, status left", "ISN broadcast news strip: top", "Card style: Steel", "Card size: +20%", "Back to settings"]);
   for (const hit of screen.hits) expect(screen.hit(hit.x + 1, hit.y + 1)).toBe(hit.id.slice(5));
   // Beside the menu on a wide screen: clear of every row, inside the window.
   let area = screen.previewArea;

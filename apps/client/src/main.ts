@@ -35,6 +35,7 @@ import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
 import { hasNewsStrip, loadPanelPlaces, loadTableTheme, nextTableTheme, panelPlacesLabel, savePanelPlaces, saveTableTheme, tableThemeSpec } from "./table-theme";
 import { getCardStyle, nextCardStyle, setCardStyle } from "./card-style";
+import { cardSizeLabel, getCardSize, nextCardSize, setCardSize } from "./card-size";
 import { matchHeaderHeight, MultiplayerHud } from "./multiplayer-hud";
 import { usesChatSheet } from "./table-chat-layout";
 import { TableChat, type TableChatView } from "./table-chat";
@@ -208,7 +209,7 @@ function syncLook(width: number, height: number): void {
   lookPlaced = true;
   Object.assign(previewCanvas.style, { left: `${area.x + (area.w - width * scale) / 2}px`, top: `${area.y + (area.h - height * scale) / 2}px`, width: `${width}px`, height: `${height}px`,
     transform: `scale(${scale})`, transformOrigin: "0 0", pointerEvents: "none" });
-  const key = JSON.stringify([tableTheme, loadPanelPlaces(tableTheme), getCardStyle(), graphics]);
+  const key = JSON.stringify([tableTheme, loadPanelPlaces(tableTheme), getCardStyle(), getCardSize(), graphics]);
   if (key === lookKey) { lookTable?.resize(width, height); return; }
   lookTable?.dispose(); lookTable = null; lookKey = key;
   previewCanvas.classList.remove("active");
@@ -857,7 +858,7 @@ async function refresh(): Promise<void> {
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
     const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.homeAction : undefined;
     home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled, tutorialMenu && mode === "home" ? TUTORIAL_PARTS : undefined, tableTheme, getCardStyle(),
-      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined, lookSection);
+      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined, lookSection, cardSizeLabel(getCardSize()));
     stage.addChild(home.root);
     syncLook(width, height);
     a11y.replaceChildren();
@@ -1234,6 +1235,7 @@ function performHome(action: string): void {
     disposeLiveTable(); void refresh(); return;
   }
   if (action === "cards" && mode === "settings") { setCardStyle(nextCardStyle(getCardStyle())); disposeLiveTable(); void refresh(); return; }
+  if (action === "size" && mode === "settings") { setCardSize(nextCardSize(getCardSize())); disposeLiveTable(); void refresh(); return; }
   if (action === "more") { home.page++; void refresh(); return; }
     if (action === "rulebook") showRulebook();
     if (action === "practice") void startPractice();

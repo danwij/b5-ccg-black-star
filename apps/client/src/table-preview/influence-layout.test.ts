@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { influenceColumnSlot } from "./influence-layout";
-import { CARD_HEIGHT, frameCamera, PILE_Z, projectNdc } from "./poses";
+import { CARD_HEIGHT, frameCamera, pileZ, projectNdc } from "./poses";
 import { NullEngine, Scene } from "@babylonjs/core";
 import { buildBabylonStation } from "./babylon-station";
 import { buildElderShipMarkers } from "./elder-ships";
@@ -63,7 +63,7 @@ describe("right-hand influence column", () => {
         Reflect.get(screen, "layoutInfluenceColumn").call(screen);
         for (const [index, [, marker]] of markers.entries()) {
           // Your deck and discard pile lie under the column, so it ends 8px above them.
-          const piles = (1 - projectNdc({ x: 0, y: 0, z: PILE_Z - CARD_HEIGHT / 2 }, camera).y) / 2 * height;
+          const piles = (1 - projectNdc({ x: 0, y: 0, z: pileZ() - CARD_HEIGHT / 2 }, camera).y) / 2 * height;
           const slot = influenceColumnSlot(index, camera, width, height, undefined, undefined, piles - 8);
           const centre = projectNdc(slot.position, camera);
           expect((1 - (centre.y - slot.halfHeightNdc)) / 2 * height).toBeLessThanOrEqual(Math.min(piles - 8, height - 20) + 0.5);

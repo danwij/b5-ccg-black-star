@@ -1,6 +1,7 @@
 import type { CardPlacementPreview } from "@b5/rules-api";
 import type { DemoCard, DemoState } from "./demo-state";
 import { CARD_WIDTH, CARD_HEIGHT, CARD_THICKNESS, layoutPose, pileExtraHeight, tableDivider, type CameraFrame, type CardPose } from "./poses";
+import { cardSizeFactor } from "../card-size";
 import { ATTACHMENT_STEP_X, ATTACHMENT_STEP_Z, cardFootprints } from "./card-footprints";
 
 /** Shared table space halfway between the two seats, independent of the camera. */
@@ -71,18 +72,21 @@ export function createVisualCardPoseResolver(cards: readonly DemoCard[], camera:
     if (host?.zone === "table") {
       const pose = resolve(host.instanceId);
       const index = Math.max(0, attachments.get(host.instanceId)!.findIndex(entry => entry.instanceId === card.instanceId));
-      const x=ATTACHMENT_STEP_X*(index+1),z=ATTACHMENT_STEP_Z*(index+1),angle=pose.rotation.y;
+      const x=ATTACHMENT_STEP_X*(index+1)*cardSizeFactor(),z=ATTACHMENT_STEP_Z*(index+1)*cardSizeFactor(),angle=pose.rotation.y;
       return { ...pose, position: { x: pose.position.x+x*Math.cos(angle)+z*Math.sin(angle), y: pose.position.y-(CARD_THICKNESS+0.02)*(index+1), z: pose.position.z-x*Math.sin(angle)+z*Math.cos(angle) } };
     }
   }
   const lift = card.zone === "discard" && card.pileCount === undefined ? discardBaseHeight.get(card.seat) ?? 0 : 0;
-  const raised = (pose: CardPose): CardPose => ({...pose, position: {...pose.position,
+  // The player's card size changes how large a card is drawn where it lies; the places themselves stay.
+  const size = cardSizeFactor();
+  // Hands take their size from the screen and already follow it.
+  const raised = (pose: CardPose): CardPose => ({...pose, ...(size === 1 || card.zone === "hand" ? {} : { scale: (pose.scale ?? 1) * size }), position: {...pose.position,
     y: pose.position.y + lift + (footprints.get(card.instanceId)?.layers ?? 0) * (CARD_THICKNESS + 0.02)}});
   if (card.zone === "table" && card.placementArea === "event")
     return raised({ position: { x: 2, y: CARD_THICKNESS, z: 0 }, rotation: { x: 0, y: 0, z: 0 } });
   if (card.zone === "table" && card.placementArea === "conflict") {
     const index = Math.max(0, conflicts.findIndex(entry => entry.instanceId === card.instanceId));
-    const span = 1.35;
+    const span = 1.35 * size;
     const origin = -((conflicts.length - 1) * span) / 2;
     const center = conflictRowCenter();
     return raised({ position: { x: center.x + origin + index * span, y: CARD_THICKNESS, z: center.z }, rotation: { x: 0, y: 0, z: 0 } });

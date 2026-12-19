@@ -1,4 +1,5 @@
 import {CardSurfaceBatches} from "./card-surface-batches";
+import { cardSizeFactor } from "../card-size";
 import { freezeWorldMatrices, thawWorldMatrices } from "./stationary-transforms";
 import { freezeStaticTableMaterial } from "./static-material";
 import { InspectionFaces } from "./inspection-faces";
@@ -111,9 +112,9 @@ import {
   inspectPose,
   tableDivider,
   motionDuration,
-  PILE_Z,
+  pileZ,
   pileExtraHeight,
-  BOARD_FAR_LEFT,
+  boardFarLeft,
   discardPosition,
   projectNdc,
   sampleCardMotion,
@@ -3341,12 +3342,12 @@ export class TablePreviewScreen {
   private roomBeside(side: "left" | "right"): number {
     const width = this.canvas.clientWidth || 1280, far = discardPosition(0, 1);
     const column = (point: Parameters<typeof projectNdc>[0]) => (projectNdc(point, this.cameraFrame).x + 1) / 2 * width;
-    return side === "left" ? column(BOARD_FAR_LEFT) - (this.leftTaken() ?? 0) : width - column({ x: far.x - CARD_WIDTH / 2, y: 0, z: CARD_HEIGHT / 2 - far.z });
+    return side === "left" ? column(boardFarLeft()) - (this.leftTaken() ?? 0) : width - column({ x: far.x - CARD_WIDTH / 2, y: 0, z: CARD_HEIGHT / 2 - far.z });
   }
 
   /** The pixel row where your deck and discard pile begin: the right-hand column ends above it. */
   private pilesTop(height: number): number {
-    return (1 - projectNdc({ x: 0, y: 0, z: PILE_Z - CARD_HEIGHT / 2 }, this.cameraFrame).y) / 2 * height;
+    return (1 - projectNdc({ x: 0, y: 0, z: pileZ() - CARD_HEIGHT * cardSizeFactor() / 2 }, this.cameraFrame).y) / 2 * height;
   }
 
   private addPhoneTensionTable(stack: StackPanel): void {
