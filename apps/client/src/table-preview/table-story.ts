@@ -119,18 +119,22 @@ export function sessionRecapStore(): RecapStore {
   };
 }
 
-/** Remembers the table as it stood when this seat last finished acting, and lists what changed since. */
+/** Remembers the table as it stood when this seat last finished acting in an earlier game turn, and lists what changed since. */
 export function createTurnRecap(store?: RecapStore): (observation: SeatObservation) => StoryEvent[] {
-  let baseline: SeatObservation | undefined, wasMine = false;
+  let baseline: SeatObservation | undefined, last: SeatObservation | undefined, turn = -1, wasMine = false;
   return observation => {
-    // Your turn is while you are the acting seat; answering a question during someone else's action does not end it.
+    // You are acting while you are the acting seat; answering a question during someone else's action does not end it.
     const mine = observation.activeSeat === observation.recipient;
     if (!baseline) {
       // After a reload: the saved table is used only if it is this seat's, from no later than now.
       const saved = store?.load();
-      if (saved && saved.recipient === observation.recipient && saved.version <= observation.version) baseline = saved;
+      if (saved && saved.recipient === observation.recipient && saved.version <= observation.version) { baseline = last = saved; turn = observation.turn; }
     }
-    if (!baseline || baseline.recipient !== observation.recipient || (wasMine && !mine)) { baseline = observation; store?.save(observation); }
+    if (wasMine && !mine) last = observation;
+    // Players act many times in a game turn, and one action by another player seldom changes anything listed: comparing with
+    // your last action left the list empty nearly always. So it holds for the whole game turn, from where you left the one before.
+    if (!baseline || baseline.recipient !== observation.recipient) { baseline = last = observation; turn = observation.turn; store?.save(baseline); }
+    else if (observation.turn !== turn) { baseline = last ?? baseline; turn = observation.turn; store?.save(baseline); }
     wasMine = mine;
     return storyEvents(baseline, observation);
   };

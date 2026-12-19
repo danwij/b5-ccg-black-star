@@ -210,6 +210,7 @@ export class TablePreviewScreen {
   private influenceCrystals: InfluenceCrystals | null = null;
   private liveScores: TextBlock | null = null;
   private liveScorePanel: Rectangle | null = null;
+  private liveScoreRect: { x: number; y: number; w: number; h: number } | null = null;
   private readonly tableTheme = tableThemeSpec(loadTableTheme());
   /** Where the player put this theme's panels. The table is rebuilt when settings change, so reading once is enough. */
   private readonly panelPlaces = loadPanelPlaces(loadTableTheme());
@@ -454,11 +455,19 @@ export class TablePreviewScreen {
       this.liveScores.text = text;
       this.liveScorePanel.isVisible = Boolean(text) && !this.chromeLayout().compact;
       this.liveScorePanel.color = prompt ? "#f5cf72" : "#8aa0b4";
-      const width = Math.max(100, (this.canvas.clientWidth || 1280) - 312);
+      // The strip takes the room between the lists and the relations panel, so it lies under neither.
+      const canvasWidth = this.canvas.clientWidth || 1280;
+      let from = 16, to = canvasWidth - 16;
+      for (const taken of [this.themeLayer?.listsRect, this.statusWidgetRect()]) if (taken && taken.y < 140) {
+        if (taken.x + taken.w / 2 < canvasWidth / 2) from = Math.max(from, taken.x + taken.w + 12); else to = Math.min(to, taken.x - 12);
+      }
+      const width = Math.max(100, Math.min(to - from, canvasWidth - 312));
+      this.liveScorePanel.leftInPixels = to - canvasWidth;
       const charsPerLine = Math.max(8, Math.floor((width - 24) / 9));
       const lines = text.split("\n").reduce((count, line) => count + Math.max(1, Math.ceil(line.length / charsPerLine)), 0);
       this.liveScorePanel.height = `${24 + lines * 24}px`;
       this.liveScorePanel.width = `${width}px`;
+      this.liveScoreRect = this.liveScorePanel.isVisible ? { x: to - width, y: 12, w: width, h: 24 + lines * 24 } : null;
     }
     if (!this.liveActions || !this.liveStatus) {
       this.syncTransport(); this.syncDiscardBrowser(); this.fitControlPanel(); this.paintFocus();
@@ -565,8 +574,11 @@ export class TablePreviewScreen {
     this.turnPromptRect = null; this.turnPromptButtons.clear();
     if (!visible) return;
     if (collapsed) {
-      const rect = prompt.sponsorSheet ? layoutTurnActionPrompt(board, 1, 124, layout.compact, centerX) :
-        this.decisionDock.place(prompt.key, board, [...this.getCardScreenRects(), ...(status ? [status] : [])], prompt.commit ? 320 : 200);
+      // Folded, a decision waits in a free corner: in the middle it lay over the cards the player is choosing among.
+      const lists = this.themeLayer?.listsRect;
+      const rect = prompt.sponsorSheet && layout.compact ? layoutTurnActionPrompt(board, 1, 124, layout.compact, centerX) :
+        this.decisionDock.place(prompt.key, board, [...this.getCardScreenRects(), ...(status ? [status] : []), ...(lists ? [lists] : []), ...(this.liveScoreRect ? [this.liveScoreRect] : [])],
+          prompt.sponsorSheet ? 360 : prompt.commit ? 320 : 200, prompt.sponsorSheet ? 124 : 44);
       const dock = new Rectangle("target-decision-dock");
       dock.thickness = 0; dock.widthInPixels = rect.w; dock.heightInPixels = rect.h;
       dock.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; dock.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
@@ -1411,6 +1423,11 @@ export class TablePreviewScreen {
     this.faceCanvases.clear();
     this.faceUrls.clear();
     this.displayed.clear();
+  }
+
+  /** Whether Escape has something of the table's to close or cancel; when it has not, the key is free to open the game menu. */
+  escapeCancels(): boolean {
+    return Boolean(this.pileLabel?.isVisible || this.powerDetails || this.discardBrowserSeat || this.drag || this.state?.selectedId || this.state?.placement);
   }
 
   handleKey(event: KeyboardEvent): void {
@@ -3176,7 +3193,7 @@ export class TablePreviewScreen {
     const panel = this.statusWidget?.panel;
     if (!panel?.isVisible || this.chromeLayout().compact) return null;
     const w = panel.widthInPixels * panel.scaleX, h = panel.heightInPixels * panel.scaleY;
-    return { x: (this.canvas.clientWidth || 1280) - 20 - w, y: panel.topInPixels, w, h };
+    return { x: this.statusLeft ? panel.leftInPixels : (this.canvas.clientWidth || 1280) - 20 - w, y: panel.topInPixels, w, h };
   }
 
   private syncHandTray(): void {
@@ -3726,16 +3743,21 @@ export class TablePreviewScreen {
     if (!chrome) return;
     for (const [id, { mesh, label }] of this.destinations) {
       label.isPointerBlocker = chrome.compact;
+      // The label is as tall as its text needs at this width: a fixed height cut a long sentence off mid-line.
+      const fit = (width: number): number => {
+        const text = label.children.find(child => child instanceof TextBlock) as TextBlock | undefined;
+        const lines = Math.ceil((text?.text.length ?? 0) / Math.max(1, Math.floor((width - 16) / 7.5)));
+        const height = Math.max(44, lines * 18 + 12);
+        label.width = `${width}px`; label.height = `${height}px`;
+        if (text) { text.paddingLeft = "8px"; text.paddingRight = "8px"; }
+        return height;
+      };
       if (this.camera && this.ui) {
         if (chrome.compact) {
           label.linkWithMesh(null);
           const board = chrome.board;
           const width = Math.min(280, Math.max(1, board.w - 24));
-          const text = label.children.find(child => child instanceof TextBlock) as TextBlock | undefined;
-          const lines = Math.ceil((text?.text.length ?? 0) / Math.max(1, Math.floor((width - 16) / 7.5)));
-          const height = Math.min(board.h, Math.max(44, lines * 18 + 12));
-          label.width = `${width}px`; label.height = `${height}px`;
-          if (text) { text.paddingLeft = "8px"; text.paddingRight = "8px"; }
+          const height = Math.min(board.h, fit(width));
           const point = projectToCanvas(mesh.getAbsolutePosition(), this.camera, this.canvas.clientWidth, this.canvas.clientHeight);
           label.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
           label.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
@@ -3743,9 +3765,8 @@ export class TablePreviewScreen {
           label.leftInPixels = Math.max(12, Math.min(board.w - width - 12, point.x - width / 2));
           label.topInPixels = Math.max(board.y, Math.min(board.y + board.h - height, point.y - height - 40));
         } else {
-          label.width = "180px"; label.height = "44px";
-          for (const child of label.children) if (child instanceof TextBlock) { child.paddingLeft = "0px"; child.paddingRight = "0px"; }
           label.linkWithMesh(mesh);
+          label.linkOffsetY = -40 - fit(260) / 2; // its bottom edge stays 40px above the area's middle however tall it grows
         }
       }
       const active = id === this.hoveredDestination || this.focused === `target:${id}`;

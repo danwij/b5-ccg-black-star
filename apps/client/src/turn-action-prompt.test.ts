@@ -251,10 +251,14 @@ describe("nonmodal match command prompts", () => {
     expect(Reflect.get(f.view,"turnPromptButtons").has("legal:pay")).toBe(true);
     expect(f.onAction).not.toHaveBeenCalled();
   });
-  it("opens the action menu with available groups, keeps Pass separate, and retains each legal move", () => {
+  it("starts the action menu folded, opens it with available groups, keeps Pass separate, and retains each legal move", () => {
     const input = observation();
     input.pending = {decisionId:"action",youAreChooser:true,chooserSeat:"you",publicPrompt:"Your action",decision:{decisionId:"action",kind:"action",chooserSeat:"you",options:[],min:1,max:1,optional:false,prompt:"Take an action or pass."}};
     const f = setup(); f.live.turnPrompt = turnActionPrompt(input); f.sync();
+    // Folded: the table stays in view, with a button that opens the list and Pass beside it.
+    expect(Reflect.get(f.view,"turnPromptButtons").has("turn-prompt:show")).toBe(true);
+    expect(Reflect.get(f.view,"turnPromptButtons").has("legal:pass")).toBe(true);
+    f.view.perform("turn-prompt:show");
     expect(Reflect.get(f.view,"turnPromptButtons").has("turn-prompt:show")).toBe(false);
     expect(Reflect.get(f.view,"turnPromptButtons").has("legal:pass")).toBe(true);
     input.hand=[{viewRef:"card",zone:"hand",name:"Vir Cotto",hidden:false}] as SeatObservation["hand"];

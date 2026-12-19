@@ -103,9 +103,8 @@ it.each([false,true])("animates only the minimized local action menu and cleans 
     pending:{decisionId:"action",youAreChooser:true,chooserSeat:"you",publicPrompt:"Your action",decision:{kind:"action",prompt:"Your action",options:[],min:1,max:1,optional:false}}} as unknown as SeatObservation;
   const draw = () => Reflect.get(screen,"drawTurnPrompt").call(screen,390,844,input);
   draw();
-  expect(screen.isTurnPromptVisible()).toBe(true);
-  screen.hideTurnPrompt(); draw();
-  expect(screen.isTurnPromptVisible()).toBe(false);
+  expect(screen.isTurnPromptVisible()).toBe(false); // your action starts folded, with the table in view
+  screen.hideTurnPrompt(); // redraws, as any change to the view does
   expect(render).toHaveBeenCalled();
   if(reduced) expect(request).not.toHaveBeenCalled();
   else {expect(request).toHaveBeenCalledOnce(); callback!(performance.now()+900); expect(request).toHaveBeenCalledTimes(2);}

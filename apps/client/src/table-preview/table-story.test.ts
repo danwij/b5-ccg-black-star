@@ -51,13 +51,16 @@ describe("table story", () => {
       ["card-c1", "New", false], ["bester", "−1", true], ["gkar", "Out", true], ["fleet", "New", false]]);
   });
 
-  it("counts changes from the moment your own action ended, through answers you give during other players' actions", () => {
+  it("counts changes from where you left the game turn before, through every action of this one", () => {
     const recap = createTurnRecap(), hurt = { cards: [card("bester", "you", "Bester", { normalDamage: 1 }), card("gkar", "narn", "G'Kar")] };
     expect(recap(observe({ activeSeat: "you" }))).toEqual([]);
     expect(recap(observe({ activeSeat: "narn" }))).toEqual([]); // your action just ended: this is the table to compare with
     expect(recap(observe({ activeSeat: "narn", pending: { youAreChooser: true }, ...hurt }))).toHaveLength(1); // asked to respond
     expect(recap(observe({ activeSeat: "you", ...hurt }))).toHaveLength(1); // still shown during your next action
-    expect(recap(observe({ activeSeat: "narn", ...hurt }))).toEqual([]); // and cleared once that action ends
+    expect(recap(observe({ activeSeat: "narn", ...hurt }))).toHaveLength(1); // and after it: one action does not clear the game turn's list
+    expect(recap(observe({ activeSeat: "narn", turn: 99, ...hurt }))).toEqual([]); // a new game turn compares with where you last finished acting
+    const worse = { cards: [card("bester", "you", "Bester", { normalDamage: 2 }), card("gkar", "narn", "G'Kar")] };
+    expect(recap(observe({ activeSeat: "you", turn: 99, ...worse }))).toHaveLength(1);
   });
 
   it("still knows what changed after a reload, and ignores a saved table that is another seat's or from later", () => {
@@ -66,11 +69,13 @@ describe("table story", () => {
     const hurt = { cards: [card("bester", "you", "Bester", { normalDamage: 1 }), card("gkar", "narn", "G'Kar")] };
     const first = createTurnRecap(store);
     first(observe({ activeSeat: "you", version: 4 }));
-    first(observe({ activeSeat: "narn", version: 5 })); // your action ended: this table is saved
+    first(observe({ activeSeat: "narn", version: 5 })); // your action ended: the table the next game turn compares with
+    expect(kept?.version).toBe(4);
+    first(observe({ activeSeat: "narn", version: 6, turn: 99 })); // the game turn changes: that table is saved
     expect(kept?.version).toBe(5);
     // The page reloads: a new recap starts from the saved table, in either player's action.
-    expect(createTurnRecap(store)(observe({ activeSeat: "narn", version: 7, ...hurt }))).toHaveLength(1);
-    expect(createTurnRecap(store)(observe({ activeSeat: "you", version: 8, ...hurt }))).toHaveLength(1);
+    expect(createTurnRecap(store)(observe({ activeSeat: "narn", version: 7, turn: 99, ...hurt }))).toHaveLength(1);
+    expect(createTurnRecap(store)(observe({ activeSeat: "you", version: 8, turn: 99, ...hurt }))).toHaveLength(1);
     expect(kept?.version).toBe(5);
     expect(createTurnRecap(store)(observe({ activeSeat: "narn", version: 3, ...hurt }))).toEqual([]); // saved table is from later: another match
     kept = observe({ activeSeat: "narn", version: 5, recipient: "narn" });

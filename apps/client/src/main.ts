@@ -1569,6 +1569,11 @@ window.addEventListener("keydown", (event) => {
   if (mode === "table" && event.key === "Escape" && boardTargetChoice && !inspectFace) {
     event.preventDefault(); chooseMatchAction("local:targets:back"); return;
   }
+  // Escape closes or cancels what is open first; with nothing open it brings up the game menu, which Escape also closes.
+  if (mode === "table" && liveTable && !inspectFace && event.key === "Escape" && !event.isComposing && !liveTable.escapeCancels()
+      && session?.observation && session.observation.status !== "finished") {
+    event.preventDefault(); leaveMatch(); return;
+  }
   if (mode === "table" && liveTable && !inspectFace) liveTable.handleKey(event);
   if (mode === "table" && !liveTable && !inspectFace) table?.handleKey(event);
   if (mode === "practice" && event.key === "Escape" && !inspectFace) { practiceSetup.clearHover(); practiceSetup.closeDeck(); }

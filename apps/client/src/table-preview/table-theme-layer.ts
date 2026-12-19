@@ -53,6 +53,10 @@ export class TableThemeLayer {
   /** The lists narrow to stand beside the table's far row, as far as they stay readable. */
   private get column(): number { return Math.min(COLUMN, this.width - this.left - 24, Math.max(MIN_COLUMN, this.room - 24)); }
   /** The lists' left edge, on the side the player chose for this theme. */
+  /** Where the phase row and the lists under it stand, so other panels can keep off them. */
+  get listsRect(): { x: number; y: number; w: number; h: number } | null {
+    return this.columnBottom ? { x: this.listsX, y: this.top, w: this.column, h: this.columnBottom - this.top } : null;
+  }
   private get listsX(): number { return this.places.lists === "right" ? this.width - 16 - this.column : this.left + 16; }
   /** The news strip's height when the player put it along the top, where the lists start under it. */
   private get newsInset(): number { return this.places.news === "top" && this.spec.recap !== "panel" ? 28 : 0; }

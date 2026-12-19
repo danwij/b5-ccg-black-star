@@ -79,7 +79,7 @@ function actionPhasePrompt(o: ActionObservation, mercenary: boolean): TurnAction
   const question = [`Turn ${o.turn}`, seat && `${seat.availableInfluence} influence available`].filter(Boolean).join("   ·   ");
   return { key: JSON.stringify([o.recipient, o.pending?.decisionId ?? o.version]),
     label: active && selected ? actionGroups[selected] : mercenary ? "Mercenary action" : "Action phase",
-    question, actions, actionPhase:{player:seat?.displayName ?? "Your turn", portrait:seat?.ambassadorViewRef ?? undefined, turn:o.turn, influence:seat?.availableInfluence, group:active && selected || undefined}, compact:true, startCollapsed:false, attention:true,
+    question, actions, actionPhase:{player:seat?.displayName ?? "Your turn", portrait:seat?.ambassadorViewRef ?? undefined, turn:o.turn, influence:seat?.availableInfluence, group:active && selected || undefined}, compact:true, startCollapsed:true, attention:true, // the table stays in view: the folded button opens the list
     commit:pass && {id:pass.id,label:pass.label === "Pass" ? "Pass this action" : pass.label,disabled:false},
     contentKey:JSON.stringify([question, actions, pass, selected, mercenary]) };
 }

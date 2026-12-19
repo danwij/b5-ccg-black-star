@@ -64,8 +64,12 @@ it("places phone target labels inside the board viewport after unlinking from th
     expect(label.heightInPixels).toBeGreaterThan(44);
     Object.assign(Reflect.get(view,"canvas"),{clientWidth:1280,clientHeight:800});
     Reflect.get(view,"paintDestinations").call(view);
-    expect(label.widthInPixels).toBe(180); expect(label.heightInPixels).toBe(44);
-    expect(label.isPointerBlocker).toBe(false); expect(text.paddingLeftInPixels).toBe(0);
+    // On a desktop the label is wider and still as tall as its sentence needs: two lines here, never cut off.
+    expect(label.widthInPixels).toBe(260); expect(label.heightInPixels).toBe(48);
+    expect(label.isPointerBlocker).toBe(false); expect(text.paddingLeftInPixels).toBe(8);
+    text.text = "✓ Sponsor First Battle Fleet for 8 influence. Sponsor rotates. Your ambassador must be ready.";
+    Reflect.get(view,"paintDestinations").call(view);
+    expect(label.heightInPixels).toBe(66); expect(label.linkOffsetYInPixels).toBe(-73);
     label.dispose();
   } finally {scene.dispose();engine.dispose();}
 });
