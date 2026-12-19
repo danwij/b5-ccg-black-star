@@ -1,13 +1,16 @@
-import { Color3, Color4, DynamicTexture, Layer, Mesh, MeshBuilder, StandardMaterial, Texture, TransformNode, Vector3, VertexData, type Scene } from "@babylonjs/core";
+import { Color3, Color4, DynamicTexture, Layer, Mesh, MeshBuilder, StandardMaterial, Texture, TransformNode, Vector3, VertexData, type Camera, type Scene } from "@babylonjs/core";
 import { Control, Ellipse, Rectangle, StackPanel, TextBlock, TextWrapping, type AdvancedDynamicTexture, type Container } from "@babylonjs/gui";
 import { loadCollapsedSections, saveCollapsedSections, type TableThemeSpec } from "../table-theme";
 import type { CrystalInfluence } from "./influence-crystals";
+import { projectToCanvas } from "./screen-projection";
 import { STORY_PHASES, type StoryConflict, type StoryEvent, type TableStory } from "./table-story";
 
 /** What a themed table adds to the board: lines between cards, the conflict list, what changed since your last turn, seat tags and marks on cards. */
 export interface ThemeHooks {
   /** The card's node on the table, if it is on this view of the table. */
   node(ref: string): TransformNode | null | undefined;
+  /** The camera that draws the table. On a phone the interface has a camera of its own, so labels on cards are placed through this one. */
+  camera(): Camera | null | undefined;
   /** The player asked how a seat's power is worked out. */
   power(seatId: string): void;
 }
@@ -50,8 +53,8 @@ export class TableThemeLayer {
   private readonly badges = new Map<string, Ellipse>();
   private readonly marks: Mesh[] = [];
   private readonly pins: { anchor: TransformNode; ref: string; offset: Vector3 }[] = [];
-  /** Everything pinned to a card: number badges, marks and line totals. */
-  private readonly labels: Control[] = [];
+  /** Everything pinned to a card: number badges, marks and line totals, each drawn `dx`, `dy` pixels from where its anchor shows on screen. */
+  private readonly labels: { control: Control; anchor: TransformNode; dx: number; dy: number }[] = [];
   private readonly anchors: TransformNode[] = [];
   private readonly materials = new Map<string, StandardMaterial>();
   private readonly patterns: Texture[] = [];
@@ -143,12 +146,14 @@ export class TableThemeLayer {
     for (const bundle of this.bundles) this.draw(bundle);
     // Labels are drawn over the 3D table, so one that would land on an enlarged card steps aside while the player reads it.
     // In a narrow window the lists reach over the table's edge: a label that would land on them hides too, so nothing is drawn across a list.
-    const scale = this.ui.getSize().width / this.width, margin = 14, listsRight = this.left + 16 + this.column + 6;
-    for (const label of this.labels) {
-      const x = label.centerX / scale, y = label.centerY / scale, half = label.widthInPixels / 2;
+    const scale = this.ui.getSize().width / this.width, margin = 14, listsRight = this.left + 16 + this.column + 6, camera = this.hooks.camera();
+    for (const { control, anchor, dx, dy } of this.labels) {
+      const at = camera ? projectToCanvas(anchor.position, camera, this.width, this.height) : null;
+      const x = (at?.x ?? 0) + dx, y = (at?.y ?? 0) + dy, half = control.widthInPixels / 2;
+      control.leftInPixels = Math.round(x - half); control.topInPixels = Math.round(y - control.heightInPixels / 2);
       const onPreview = preview && x > preview.x - margin && x < preview.x + preview.w + margin && y > preview.y - margin && y < preview.y + preview.h + margin;
       const onLists = x - half < listsRight && y - 14 < this.columnBottom - 10 && y + 14 > this.top;
-      label.alpha = onPreview || onLists ? 0 : 1;
+      control.alpha = !at || at.z < 0 || at.z > 1 || onPreview || onLists ? 0 : 1;
     }
     // A seat tag follows its seat on the table, but in a narrow window it stops at the lists and at the screen's edges.
     for (const { tag } of this.tags) {
@@ -270,7 +275,7 @@ export class TableThemeLayer {
     });
     for (const event of story.events) if (event.ref) {
       this.marks.push(Object.assign(this.glow("theme-changed", event.hurt ? "#FF6A4D" : spec.accent === "#0d0d0f" ? "#F0C869" : spec.accent, 2.3, 2.9), { metadata: { ref: event.ref, pulse: 0.8 } }));
-      if (event.mark) this.pinTo(event.hurt ? this.pill(event.mark, "#FFFFFF", "#B3261E", "#FFD0C4") : this.pill(event.mark, spec.onAccent, own(spec.accent), spec.onAccent), event.ref, spec.lines ? CORNER.edge : CORNER.left);
+      if (event.mark) this.pinTo(event.hurt ? this.pill(event.mark, "#FFFFFF", "#B3261E", "#FFD0C4") : this.pill(event.mark, spec.onAccent, own(spec.accent), spec.onAccent), event.ref, spec.lines ? CORNER.edge : CORNER.left, this.compact ? -14 : 0); // a phone's cards are small: lift the mark clear of the number badge
     }
   }
 
@@ -523,11 +528,16 @@ export class TableThemeLayer {
     return pill;
   }
 
-  private pinTo(control: Control, ref: string, offset: Vector3): void {
+  private pinTo(control: Control, ref: string, offset: Vector3, dy = 0): void {
     const anchor = new TransformNode("theme-pin", this.scene), node = this.hooks.node(ref);
     if (node) anchor.position.copyFrom(node.getAbsolutePosition()).addInPlace(offset);
-    this.anchors.push(anchor); this.pins.push({ anchor, ref, offset }); this.labels.push(control);
-    control.linkWithMesh(anchor);
+    this.pins.push({ anchor, ref, offset }); this.place(control, anchor, 0, dy);
+  }
+
+  /** Keeps a label where its anchor shows on screen. Not Babylon's own mesh link: on a phone that would project it through the interface's camera. */
+  private place(control: Control, anchor: TransformNode, dx = 0, dy = 0): void {
+    control.horizontalAlignment = LEFT; control.verticalAlignment = TOP;
+    this.anchors.push(anchor); this.labels.push({ control, anchor, dx, dy });
   }
 
   // ---- Lines between cards ----
@@ -546,9 +556,9 @@ export class TableThemeLayer {
   private line(conflict: StoryConflict, kind: Kind, refs: string[], to: string, label: string): void {
     const chip = this.pill(label, "#FFFFFF", "#0B1016E6", KIND[kind].color);
     // An attack often comes from the same row as support, so its label sits one row up.
-    chip.linkOffsetXInPixels = 64; chip.linkOffsetYInPixels = kind === "attack" ? -26 : 0; chip.isVisible = false;
+    chip.isVisible = false;
     const anchor = new TransformNode("theme-chip-anchor", this.scene);
-    this.anchors.push(anchor); chip.linkWithMesh(anchor); this.labels.push(chip);
+    this.place(chip, anchor, this.compact ? 86 : 64, kind === "attack" ? -26 : 0); // further out on a phone, clear of the lifted mark
     this.bundles.push({ conflict: conflict.id, kind, refs, to, chip, anchor, meshes: [], key: "" });
   }
 
@@ -590,7 +600,7 @@ export class TableThemeLayer {
       const ring = MeshBuilder.CreateTorus("theme-ring", { diameter: 0.22, thickness: 0.045, tessellation: 18 }, this.scene);
       ring.position.copyFrom(point); put(ring, solid);
     }
-    bundle.anchor.position.copyFrom(chipAt); bundle.chip.isVisible = focused && !this.compact;
+    bundle.anchor.position.copyFrom(chipAt); bundle.chip.isVisible = focused;
   }
 
   private ribbon(points: Vector3[], width: number): Mesh {

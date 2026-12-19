@@ -2370,7 +2370,7 @@ export class TablePreviewScreen {
     const theme = this.tableTheme;
     if (theme && this.live) {
       tintContext(ui.getContext(), () => theme);
-      this.themeLayer = new TableThemeLayer(scene, ui, theme, { node: ref => this.nodes.get(ref)?.root, power: seatId => {
+      this.themeLayer = new TableThemeLayer(scene, ui, theme, { node: ref => this.nodes.get(ref)?.root, camera: () => this.camera, power: seatId => {
         const value = this.allPlayerValues().find(entry => entry.seatId === seatId);
         if (value) this.showPowerDetails(value, true);
       } });
