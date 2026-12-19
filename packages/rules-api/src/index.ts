@@ -571,6 +571,8 @@ export interface ConflictBriefing {
     requiredMargin?: number;
   };
   participants: ConflictBriefingParticipant[];
+  /** Attacks made in this conflict so far, in order. Refs are concealed as a participant's are; a card that left play since is left out. */
+  attacks?: { attackerRef: string; targetRef: string; damage: number }[];
 }
 
 /**

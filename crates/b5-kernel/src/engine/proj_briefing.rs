@@ -76,6 +76,26 @@ impl Engine {
         if let Some(label) = target_label {
             briefing.insert("targetLabel".to_owned(), json!(label));
         }
+        // Attacks are declared in the open: who attacked whom in this conflict, in order, and the damage dealt.
+        // A card that has since left play and come back is another entry, so its old attacks are left out.
+        let mut attacks = Vec::new();
+        for attack in self.state.attack_history.iter().flatten() {
+            if attack.conflict_id.as_deref() != Some(conflict.id.as_str()) {
+                continue;
+            }
+            let attacker = self.state.instances.get(&attack.attacker_id).filter(|card| card.entry_generation == attack.attacker_generation);
+            let target = self.state.instances.get(&attack.target_id).filter(|card| card.entry_generation == attack.target_generation);
+            let (Some(attacker), Some(target)) = (
+                self.participant_identity(attacker, you, reveal_all)?,
+                self.participant_identity(target, you, reveal_all)?,
+            ) else {
+                continue;
+            };
+            attacks.push(json!({ "attackerRef": attacker.view_ref, "targetRef": target.view_ref, "damage": attack.damage }));
+        }
+        if !attacks.is_empty() {
+            briefing.insert("attacks".to_owned(), Value::Array(attacks));
+        }
         if conflict.status != ConflictStateStatus::Initiated {
             briefing.insert("participants".to_owned(), Value::Array(participants));
             return Ok(Value::Object(briefing));

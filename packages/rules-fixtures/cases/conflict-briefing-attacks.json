@@ -1,0 +1,330 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "hand-written; R1 attacks are declared openly (attacker, then target)",
+  "tests": [
+    {
+      "name": "conflict briefing / R1 attack declaration > lists an attack made in the conflict to both seats and a spectator: attacker, target and damage dealt",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.intrigue",
+          "value": 2
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${human}.printedDelta.intrigue",
+          "value": 30
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "briefing-attack-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${human}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "printed",
+          "path": "catalog[\"fixture.narn.diplomat\"].printedAbilities.intrigue",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflictId}].briefing.attacks",
+          "absent": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${human}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${human}.normalDamage",
+          "equals": {
+            "$add": [
+              2,
+              "${printed}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflictId}].briefing.attacks",
+          "equals": [
+            {
+              "attackerRef": "${attacker}",
+              "targetRef": "${human}",
+              "damage": {
+                "$add": [
+                  2,
+                  "${printed}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflictId}].briefing.attacks",
+          "equals": [
+            {
+              "attackerRef": "${attacker}",
+              "targetRef": "${human}",
+              "damage": {
+                "$add": [
+                  2,
+                  "${printed}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${conflictId}].briefing.attacks",
+          "equals": [
+            {
+              "attackerRef": "${attacker}",
+              "targetRef": "${human}",
+              "damage": {
+                "$add": [
+                  2,
+                  "${printed}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conflict briefing / R1 attack declaration > leaves out an attack made outside the conflict, and one by a card that has since left play and returned",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.intrigue",
+          "value": 2
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${human}.printedDelta.intrigue",
+          "value": 30
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "briefing-attack-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${human}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "printed",
+          "path": "catalog[\"fixture.narn.diplomat\"].printedAbilities.intrigue",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${human}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflictId}].briefing.attacks",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.attackHistory[-1].conflictId",
+          "value": "another-conflict"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflictId}].briefing.attacks",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.attackHistory[-1].conflictId",
+          "value": "${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflictId}].briefing.attacks",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "as": "generation",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.entryGeneration",
+          "value": {
+            "$add": [
+              "${generation}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflictId}].briefing.attacks",
+          "absent": true
+        }
+      ]
+    }
+  ]
+}
