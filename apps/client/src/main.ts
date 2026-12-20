@@ -172,11 +172,15 @@ let liveGeneration = 0;
 let liveRefresh = 0;
 let graphicsFallback = false;
 let opponentSeat: string | undefined;
-let followActive = localStorage.getItem("b5.followActive") !== "off";
+/** Settings: whether each match starts with the board following the active player. Picking a seat stops following for that match only. */
+// New key: the old one was also set to "off" just by picking a seat.
+const FOLLOW_KEY = "b5.settings.followActive.v1";
+let followSetting = (() => { try { return localStorage.getItem(FOLLOW_KEY) !== "off"; } catch { return true; } })();
+let followActive = followSetting;
 let displayedActor: string | undefined;
 let opponentMatchId: string | null=null;
 function rememberOpponent(seat:string){opponentSeat=seat;const id=session?.lobby?.matchId;if(id)localStorage.setItem(`b5.opponent:${id}`,seat);}
-const multiplayerHud = new MultiplayerHud(catalog, seat => { rememberOpponent(seat);followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }, () => {followActive=!followActive;localStorage.setItem("b5.followActive",followActive?"on":"off");void refresh();}, inspectMatchCard, leaveMatch);
+const multiplayerHud = new MultiplayerHud(catalog, seat => { rememberOpponent(seat);followActive=false;void refresh(); }, () => {followActive=!followActive;void refresh();}, inspectMatchCard, leaveMatch);
 multiplayerHud.setTheme(tableThemeSpec(tableTheme));
 const replayScreen = new ReplayScreen(catalog, previewCanvas, a11y, () => graphics, setPreviewVisible, paint,
   () => void setMode("home"), (card, cards) => inspectRecordedCard(card, cards ?? []));
@@ -401,7 +405,7 @@ function performLiveAction(id: string): void {
   else if (id.startsWith("legal:")) chooseMatchAction(id.slice(6));
   else if (id.startsWith("inspect:")) inspectMatchCard(id.slice(8));
   else if (id.startsWith("lab:")) session?.setLabSeat(id.slice(4));
-  else if (id.startsWith("opponent:")) { rememberOpponent(id.slice(9)); followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }
+  else if (id.startsWith("opponent:")) { rememberOpponent(id.slice(9)); followActive=false;void refresh(); }
 }
 
 function syncLiveA11y(): void {
@@ -896,7 +900,7 @@ async function refresh(): Promise<void> {
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
     const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.homeAction : undefined;
     home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled, tutorialMenu && mode === "home" ? TUTORIAL_PARTS : undefined, tableTheme, getCardStyle(),
-      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined, lookSection, cardSizeLabel(getCardSize()), matchMusic.score, musicPreview === null ? "Off" : MUSIC_LEVEL_NAMES[musicPreview], presence);
+      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined, lookSection, cardSizeLabel(getCardSize()), matchMusic.score, musicPreview === null ? "Off" : MUSIC_LEVEL_NAMES[musicPreview], presence, followSetting);
     stage.addChild(home.root);
     syncLook(width, height);
     a11y.replaceChildren();
@@ -1212,6 +1216,7 @@ function paintChoiceSubmission(observation: SeatObservation, optionIds: readonly
 }
 
 function bindSessionListeners(): MatchSession {
+  followActive = followSetting;
   return new MatchSession({
     onChoiceSubmitted: paintChoiceSubmission,
     onReconnectRequired: leaveSavedMatch,
@@ -1275,6 +1280,11 @@ function performHome(action: string): void {
   if (action === "listen" && mode === "settings") {
     musicPreview = musicPreview === null ? 0 : musicPreview === 2 ? null : musicPreview + 1 as MusicLevel;
     matchMusic.unlock(); syncMusic(); void refresh(); return;
+  }
+  if (action === "follow" && mode === "settings") {
+    followSetting = !followSetting; followActive = followSetting;
+    try { localStorage.setItem(FOLLOW_KEY, followSetting ? "on" : "off"); } catch { /* Keep it for this visit. */ }
+    void refresh(); return;
   }
   if (action === "commands" && mode === "settings" && account.role === "admin") {
     commandMenu = !commandMenu; saveCommandMenu(commandMenu); void refresh(); return;

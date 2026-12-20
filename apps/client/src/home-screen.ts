@@ -3,7 +3,7 @@ import { hitTest, type HitBox } from "./layout";
 import { menuBackdrop, menuButton, menuHover, menuPanel } from "./menu-style";
 import { activityLabel, type PresenceView } from "./presence";
 
-export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "score" | "listen" | "commands" | "look" | "theme" | "panels" | "news" | "cards" | "size" | "back" | `part${number}` | `invite:${string}`;
+export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "score" | "listen" | "commands" | "follow" | "look" | "theme" | "panels" | "news" | "cards" | "size" | "back" | `part${number}` | `invite:${string}`;
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -16,7 +16,7 @@ export class HomeScreen {
   hits: HitBox[] = [];
   page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string, look = false, cardSize = "0%", musicScore = "Long Watch", listening = "Off", presence?: PresenceView): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string, look = false, cardSize = "0%", musicScore = "Long Watch", listening = "Off", presence?: PresenceView, follow = true): void {
     for (const child of this.root.removeChildren()) if (child !== this.focusRing && child !== this.hoverGlow) child.destroy({ children: true });
     this.root.addChild(menuBackdrop(width, height));
     this.hovered = undefined;
@@ -67,6 +67,7 @@ export class HomeScreen {
       { id: "menu:music", label: `Match music: ${musicEnabled ? "On" : "Off"}` },
       { id: "menu:score", label: `Music score: ${musicScore}` },
       { id: "menu:listen", label: `Listen to score: ${listening}` },
+      { id: "menu:follow", label: `Follow active player: ${follow ? "On" : "Off"}` },
       ...(role === "admin" ? [{ id: "menu:commands", label: `Match command menu: ${commands ? "On" : "Off"}` }] : []),
       { id: "menu:back", label: "Back to main menu" });
     // The table's look has a section of its own, shown beside a preview of the table.
@@ -167,6 +168,7 @@ export class HomeScreen {
     if (box?.id === "menu:score") return "score";
     if (box?.id === "menu:listen") return "listen";
     if (box?.id === "menu:commands") return "commands";
+    if (box?.id === "menu:follow") return "follow";
     if (box?.id === "menu:look") return "look";
     if (box?.id === "menu:theme") return "theme";
     if (box?.id === "menu:panels") return "panels";
