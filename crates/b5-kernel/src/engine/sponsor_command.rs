@@ -1506,6 +1506,8 @@ impl Engine {
             self.complete_sponsor_action_event(actor, instance_id, receipt)?;
         }
         if !free_entry {
+            // Sponsoring is an act: "since your last act" windows close here.
+            self.note_chance(actor, true)?;
             self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)?;
         }
         if self.state.pending.as_ref().and_then(|p| p.flow()) == Some("group-effect-race") {

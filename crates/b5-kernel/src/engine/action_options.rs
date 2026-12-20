@@ -2165,7 +2165,18 @@ impl Engine {
         };
         let target_refs = self.event_target_refs(actor, card, &behavior.id, event, seat)?;
         let definition = self.def(card)?;
-        let label = if event.variable_influence.is_some() {
+        // A sole reversible play is reversed without a prompt, so the offer names it.
+        let sole_reversal = if reversible {
+            match self.reversal_choices(actor, card)?.as_slice() {
+                [only] => self.content.definition(&only.definition_id).map(|found| found.name.clone()),
+                _ => None,
+            }
+        } else {
+            None
+        };
+        let label = if let Some(reversed) = sole_reversal {
+            format!("Play {}. Reverses {reversed}. Influence {price}.", definition.name)
+        } else if event.variable_influence.is_some() {
             format!("Play {}. Choose influence to apply.", definition.name)
         } else if selection.is_empty() {
             format!("Play {}. Influence {price}.", definition.name)

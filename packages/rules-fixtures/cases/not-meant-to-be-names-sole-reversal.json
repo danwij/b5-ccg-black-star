@@ -1,0 +1,286 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "hand-written (Rust only): owner:1016 Not Meant to Be card text. It reverses an event played since your last act; its influence is what the event's player applied (owner:797 prints 1) plus 2 per required mark (none).",
+ "tests": [
+  {
+   "name": "Not Meant to Be / owner:1016 vs owner:797 > the offer names the only event it can reverse, and playing it reverses that event",
+   "steps": [
+    {
+     "op": "base",
+     "base": "fixture/participation-policy-five-fixtures/participantSetup/baed84c95dde1af4"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${character}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 80
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptionsUncached",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "offers"
+    },
+    {
+     "op": "expect",
+     "path": "$offers.$map:label",
+     "contains": "Play Not Meant to Be. Reverses Level the Playing Field. Influence 1."
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Not Meant to Be / owner:1016 vs two owner:797 > with two reversible events the offer names neither and the player picks one",
+   "steps": [
+    {
+     "op": "base",
+     "base": "fixture/participation-policy-five-fixtures/participantSetup/baed84c95dde1af4"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 80
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${character}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cid}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${second}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${fleet}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cid}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${second}].id",
+     "as": "secondPlay"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 80
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptionsUncached",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "offers"
+    },
+    {
+     "op": "expect",
+     "path": "$offers.$map:label",
+     "contains": "Play Not Meant to Be. Influence 1."
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.prompt",
+     "equals": "Choose an event play to reverse."
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "length": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${secondPlay}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${second}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Not Meant to Be / owner:1016 card text \"since your last act\" > sponsoring a card is an act, so an event played before it is no longer offered",
+   "steps": [
+    {
+     "op": "base",
+     "base": "fixture/participation-policy-five-fixtures/participantSetup/baed84c95dde1af4"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${character}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "sponsor:inst-93"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-93.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptionsUncached",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "offers"
+    },
+    {
+     "op": "expect",
+     "path": "$offers.$map:id",
+     "notContains": "play:${counter}"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}
