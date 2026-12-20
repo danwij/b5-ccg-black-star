@@ -4398,3 +4398,7 @@ impl Engine {
         })
     }
 }
+
+#[cfg(test)]
+#[path = "conflict_order_tests.rs"]
+mod conflict_order_tests;

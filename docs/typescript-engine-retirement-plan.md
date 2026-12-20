@@ -234,6 +234,18 @@ Left in this group: the 5 tests the case format can't express yet.
 Breaking each part makes its tests fail: no penalty on a confirmed breach (1 test), unknown fields allowed in a public
 snapshot (2), the computer accepting a deal that binds it (2).
 
+**Small rule functions, 2026-12-20.** All 27 are now Rust unit tests in `crates/b5-kernel/src/engine`:
+
+| TypeScript tests | Rust | How |
+|---|---|---|
+| Conflict order, `phase4-conflict-order-foundation` (16) | `conflict_order_tests.rs` | The engine's own ordering, on a saved board with the conflicts set |
+| Power, `phase4-power-basis-foundation` (6) | `power_basis_tests.rs` | Rust has no separate function, so the tests read `power_of` with real cards: Power Supreme for agenda power, Guerillas for the penalty, an influence-only binding for the restriction |
+| Private references, `private-reference-matcher` (3) | `private_reference_matcher_tests.rs` | `Secrets::match_text` |
+| Influence payment, `influence-payment` (2) | `payments_influence_tests.rs` | `apply_influence`; the error texts match word for word |
+
+Breaking each part makes its tests fail: ignoring resolve-first (1 of 13), ignoring the influence-only restriction
+(3 of 6), dropping exact matches of a private reference (3 of 3), paying from the wrong influence pool (2 of 2).
+
 ### 5. Self-play setups and old tools
 
 1. Let the Rust self-play program create its own starting positions with the server's setup code. Today a TypeScript

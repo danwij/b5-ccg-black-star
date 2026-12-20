@@ -466,3 +466,7 @@ impl Engine {
             .unwrap_or(0.0)
     }
 }
+
+#[cfg(test)]
+#[path = "payments_influence_tests.rs"]
+mod influence_tests;

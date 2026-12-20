@@ -555,3 +555,7 @@ impl Engine {
         repeat_probe::Point { version: self.probe.version(), scope: self.read_cache.probe_scope() }
     }
 }
+
+#[cfg(test)]
+#[path = "private_reference_matcher_tests.rs"]
+mod private_reference_matcher_tests;
