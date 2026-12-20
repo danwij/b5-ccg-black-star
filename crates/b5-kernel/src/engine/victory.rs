@@ -2104,3 +2104,7 @@ impl Engine {
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[path = "power_basis_tests.rs"]
+mod power_basis_tests;

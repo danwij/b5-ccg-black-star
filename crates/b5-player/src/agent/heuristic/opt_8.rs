@@ -312,14 +312,17 @@ impl<'a> Ctx<'a> {
                 }
             }
 
-            // A bit of spite: deny a seat that has been hitting us its win when we can, at the usual cost of readiness.
+            // Deny a rival its win when we can: always worth `deny_any`, and more against a seat that has been hitting us (a bit of spite).
             let spite = self.agent.grudge(conflict.at("initiatorSeat").s(), self.agent.settings.relations.oppose);
-            if action == "oppose" && initiated_by_rival && rival_active && strength > 0.0 && standing > 0.0 && offered_strength(conflict) >= standing && spite > 8.0 {
+            let treaty = self.bh(self.card(conflict.at("cardViewRef").s())).at("conflict").at("racialTreaty").truthy();
+            let denial = (self.agent.settings.ranking.deny_any + spite) * js::min(1.0, strength / js::max(1.0, standing));
+            if action == "oppose" && initiated_by_rival && rival_active && !treaty && strength > 0.0 && standing > 0.0 && offered_strength(conflict) >= standing && denial > 8.0 {
+                let excess = -js::max(0.0, strength - standing) / 10.0;
                 let own_opportunity = if self.useful_support(card.at("viewRef").s()) { -30.0 } else { 0.0 };
                 return Some(o.result_with(
-                    spite - 8.0 + own_opportunity,
-                    "Answer a seat that has been hitting us by denying its conflict",
-                    Some(js::factors(&[("relations", spite), ("readinessCost", -8.0), ("ownConflictOpportunity", own_opportunity)])),
+                    denial + excess - 8.0 + own_opportunity,
+                    "Deny a rival's conflict that our opposition can stop",
+                    Some(js::factors(&[("winDenial", denial), ("excessCommitment", excess), ("readinessCost", -8.0), ("ownConflictOpportunity", own_opportunity)])),
                     None,
                 ));
             }

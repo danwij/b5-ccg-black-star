@@ -63,6 +63,8 @@ pub struct Ranking {
     /// Denying a threatening rival's win, or its bonus.
     pub deny_win: f64,
     pub deny_bonus: f64,
+    /// Stopping any rival's conflict we can stop, however far that rival is from winning.
+    pub deny_any: f64,
     /// A conflict's influence and power rewards, per point.
     pub reward_influence: f64,
     pub reward_power: f64,
@@ -88,6 +90,7 @@ impl Default for Ranking {
             support_aftermath: 55.0,
             deny_win: 135.0,
             deny_bonus: 120.0,
+            deny_any: 12.0,
             reward_influence: 12.0,
             reward_power: 8.0,
             influence_cost: 3.0,

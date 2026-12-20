@@ -551,3 +551,219 @@ mod tests {
         assert_eq!(agent.random(), 1_015_568_748.0 / 4_294_967_296.0);
     }
 }
+
+#[cfg(test)]
+mod monitored_controller_tests {
+    // ts: packages/engine-kernel/src/monitored-controller.test.ts
+    use super::*;
+    use b5_kernel::engine::content::Content;
+    use b5_kernel::model::MatchState;
+    use std::{error::Error, path::Path, sync::Arc};
+
+    type Fallible = Result<(), Box<dyn Error>>;
+
+    fn setup() -> Value {
+        let clock = json!({"turn": 3, "sequence": 20, "phase": "action"});
+        json!({"recipient": "bot", "version": 8, "manifest": {"manifestHash": "manifest"}, "monitoredDeals": {
+            "contexts": [{"id": "ctx", "proposerSeat": "other", "status": "drafting", "createdAt": clock, "expiresTurn": 3,
+                "source": {"sourceId": "event", "sourceGeneration": 1, "sourcePlayId": "play", "monitor": {"id": "monitor", "generation": 1}, "rotationSequence": 1}}],
+            "drafts": [{"id": "d", "contextId": "ctx", "revision": 4, "fingerprint": "exact-reviewed", "authorSeat": "other", "acceptedBy": [], "audience": ["other", "bot"],
+                "terms": {"parties": ["other", "bot"], "clauses": [{"id": "peace", "kind": "no-war", "obligatedSeat": "other", "beneficiarySeat": "bot", "until": {"kind": "turn", "turn": 137}}]}}],
+            "contracts": [], "acceptanceOpen": true,
+            "authoring": {"clock": clock, "activeSeats": ["bot", "other"], "entries": [], "conflicts": [], "ballots": []},
+        }})
+    }
+
+    fn at<'a>(view: &'a mut Value, path: &str) -> Result<&'a mut Value, Box<dyn Error>> {
+        view.pointer_mut(path).ok_or_else(|| format!("no {path}").into())
+    }
+
+    fn reply(view: &Value) -> Result<Option<Value>, AgentError> {
+        monitored_negotiation_reply(view)
+    }
+
+    #[test]
+    // ts: conservative monitored controller decisions > accepts a lawful no-liability benefit using the exact revision without inspecting hands
+    fn accepts_lawful_benefit_with_exact_revision() -> Fallible {
+        // The view has no hand; a Value cannot trap a read the way the TS getter does.
+        let command = reply(&setup())?.ok_or("no reply")?;
+        assert_eq!(command.get("kind"), Some(&json!("monitoredDeal")));
+        assert_eq!(command.get("expectedVersion"), Some(&json!(8)));
+        assert_eq!(command.pointer("/args/op"), Some(&json!("accept")));
+        assert_eq!(command.pointer("/args/revision"), Some(&json!(4)));
+        assert_eq!(command.pointer("/args/fingerprint"), Some(&json!("exact-reviewed")));
+        Ok(())
+    }
+
+    #[test]
+    // ts: conservative monitored controller decisions > declines a future liability rather than clamping a freely proposed amount to current strength
+    fn declines_future_liability() -> Fallible {
+        let mut view = setup();
+        *at(&mut view, "/monitoredDeals/drafts/0/terms/clauses")? = json!([{"id": "future", "kind": "support", "obligatedSeat": "bot", "beneficiarySeat": "other",
+            "until": {"kind": "turn", "turn": 137}, "conflict": {"kind": "next", "initiatorSeat": "other"}, "minimum": 137, "existingContributions": false}]);
+        let command = reply(&view)?.ok_or("no reply")?;
+        assert_eq!(command.get("args"), Some(&json!({"op": "reject", "contextId": "ctx", "expectedRevision": 4})));
+        assert_eq!(view.pointer("/monitoredDeals/drafts/0/terms/clauses/0/minimum"), Some(&json!(137)));
+        Ok(())
+    }
+
+    #[test]
+    // ts: conservative monitored controller decisions > waits for a stable acceptance boundary and ignores nonrecipient or previously accepted drafts
+    fn waits_for_boundary_and_ignores_foreign_or_accepted_drafts() -> Fallible {
+        let mut view = setup();
+        *at(&mut view, "/monitoredDeals/acceptanceOpen")? = json!(false);
+        assert_eq!(reply(&view)?, None);
+        *at(&mut view, "/monitoredDeals/acceptanceOpen")? = json!(true);
+        *at(&mut view, "/monitoredDeals/drafts/0/acceptedBy")? = json!(["bot"]);
+        assert_eq!(reply(&view)?, None);
+        *at(&mut view, "/monitoredDeals/drafts/0/acceptedBy")? = json!([]);
+        *at(&mut view, "/monitoredDeals/drafts/0/audience")? = json!(["other", "third"]);
+        assert_eq!(reply(&view)?, None);
+        Ok(())
+    }
+
+    #[test]
+    // ts: conservative monitored controller decisions > declines composer authoring and resolves an already-selected warned action through explicit native confirmation
+    fn declines_authoring_and_confirms_warned_action() -> Fallible {
+        let mut view = setup();
+        view["pending"] = json!({"decisionId": "p", "decision": {"decisionId": "p", "chooserSeat": "bot", "kind": "list", "min": 1, "max": 1, "optional": false,
+            "prompt": "Propose now?", "monitoredOpening": true, "options": [{"id": "no", "label": "No"}, {"id": "yes", "label": "Yes"}]}});
+        let command = monitored_controller_choice(&view).ok_or("no choice")?;
+        assert_eq!(command.get("args"), Some(&json!({"decisionId": "p", "optionIds": ["no"]})));
+        let decision = at(&mut view, "/pending/decision")?.as_object_mut().ok_or("decision")?;
+        decision.remove("monitoredOpening");
+        decision.insert("options".into(), json!([{"id": "cancel", "label": "Change action"}, {"id": "confirm", "label": "Confirm breach"}]));
+        view["monitoredDeals"]["warning"] = json!({"kind": "requires-confirmation", "actor": "bot", "key": "semantic-key", "warning": "Lose 2 and end the pact",
+            "matches": [{"contractId": "c", "clauseIds": ["peace"]}]});
+        let command = monitored_controller_choice(&view).ok_or("no choice")?;
+        assert_eq!(command.pointer("/args/optionIds"), Some(&json!(["confirm"])));
+        Ok(())
+    }
+
+    #[test]
+    // ts: monitored controller integration > waits on suspended benefit-only offers while still allowing rejection of liability
+    fn suspended_offers_wait_but_liability_is_rejected() -> Fallible {
+        let mut view = setup();
+        *at(&mut view, "/monitoredDeals/contexts/0/status")? = json!("reversed");
+        assert_eq!(reply(&view)?, None);
+        *at(&mut view, "/monitoredDeals/drafts/0/terms/clauses/0/obligatedSeat")? = json!("bot");
+        *at(&mut view, "/monitoredDeals/drafts/0/terms/clauses/0/beneficiarySeat")? = json!("other");
+        assert_eq!(reply(&view)?.and_then(|command| command.pointer("/args/op").cloned()), Some(json!("reject")));
+        Ok(())
+    }
+
+    /// The real board of phase4-monitored-negotiation-replay.json: seat-human plays a monitored
+    /// event (owner:936, monitor owner:846), leaving its own "Propose now?" opening pending.
+    fn opening_engine() -> Result<Engine, Box<dyn Error>> {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/rules-fixtures/cases");
+        let read = |file: &str| -> Result<Value, Box<dyn Error>> {
+            let text = std::fs::read_to_string(dir.join(file)).map_err(|error| format!("{file}: {error} (run `npm run cases:bases`)"))?;
+            Ok(serde_json::from_str(&text)?)
+        };
+        let base = read("bases/monitored/owner-1128.json")?;
+        let mut catalog: Map<String, Value> = serde_json::from_value(read("generated/catalog.json")?)?;
+        catalog.extend(base.get("catalogPatches").and_then(Value::as_object).cloned().unwrap_or_default());
+        let mut state = base.get("state").cloned().ok_or("base has no state")?;
+        let mut serial = state.get("nextSerial").and_then(Value::as_u64).ok_or("no nextSerial")?;
+        let mut inject = |definition: &str, zone: &str| -> Result<String, Box<dyn Error>> {
+            let id = format!("matrix-{}-{serial}", definition.replace(':', "-"));
+            let hidden = zone == "hand";
+            let card = json!({
+                "id": id, "definitionId": definition, "ownerSeat": "seat-human", "controllerSeat": "seat-human", "zone": zone,
+                "rotated": false, "neutralized": false, "neutralizedAtTurn": null, "normalDamage": 0, "severeDamage": 0, "marks": {}, "entryGeneration": 1,
+                "secretKey": format!("matrix-{serial}"), "faceDown": hidden, "attachedTo": null, "linkedInstanceId": null,
+                "freeReplaceWithName": null, "suppressedBoldTraits": [], "leaderOf": null, "sustainLeadership": false,
+                "continuous": [], "printedDelta": {}, "zeroed": false, "resolutionDouble": false, "chaos": 0, "suppressed": false,
+                "capturedFromSeat": null, "captureMethod": null, "controlUntilEotPriorSeat": null, "suppressionClearedUntilEot": false,
+                "suppressedUntilTurn": null, "temporaryUntilEndOfTurn": false, "dustNeutralizeAtEot": false, "dustStartedZeroPsi": false,
+                "storedInstanceIds": [], "storedOnInstanceId": null, "lastEntryMethod": if hidden { Value::Null } else { json!("putIntoPlay") },
+            });
+            state["instances"].as_object_mut().ok_or("no instances")?.insert(id.clone(), card);
+            serial += 1;
+            Ok(id)
+        };
+        inject("owner:846", "support")?;
+        let subject = inject("owner:936", "hand")?;
+        let decision = format!("service-action-{serial}");
+        state["nextSerial"] = json!(serial + 1);
+        state["pending"] = json!({"decisionId": decision, "chooserSeat": "seat-human", "kind": "action", "optional": false, "visibility": "public",
+            "prompt": "Action", "publicPrompt": "Action", "options": [{"id": format!("play:{subject}"), "label": "play"}], "min": 1, "max": 1, "resume": {"flow": "action"}});
+        let mut engine = Engine::new(MatchState::from_value(state)?, Arc::new(Content::from_catalog(&catalog)?));
+        command(&mut engine, "seat-human", "submitChoice", json!({"decisionId": decision, "optionIds": [format!("play:{subject}")]}))?;
+        assert_eq!(serde_json::to_value(&engine.state.pending)?.pointer("/resume/flow"), Some(&json!("monitored-deal-start")));
+        Ok(engine)
+    }
+
+    fn command(engine: &mut Engine, seat: &str, kind: &str, args: Value) -> Fallible {
+        let command = json!({"matchId": engine.state.match_id, "commandId": format!("test-{}", engine.state.version), "expectedVersion": engine.state.version, "kind": kind, "args": args});
+        let result = engine.apply(seat, &MatchCommand::from_value(command)?)?;
+        if result.ok { Ok(()) } else { Err(format!("{kind} rejected: {:?}", result.error.map(|error| error.message)).into()) }
+    }
+
+    /// The debug build's projection needs more than a test thread's default stack.
+    fn on_big_stack(test: fn() -> Fallible) -> Fallible {
+        let worker = std::thread::Builder::new().stack_size(256 << 20).spawn(move || test().map_err(|error| error.to_string()))?;
+        worker.join().map_err(|_| "test thread panicked")?.map_err(Into::into)
+    }
+
+    struct NoNativeOpportunity;
+
+    impl DecisionAgent for NoNativeOpportunity {
+        fn agent_type(&self) -> &str {
+            "legal-pass"
+        }
+
+        fn decide(&mut self, _: &AgentInput) -> Result<Value, AgentError> {
+            rejected("No native bot opportunity")
+        }
+    }
+
+    #[test]
+    // ts: monitored controller integration > sends an exact private bot reply while human gameplay remains pending and never calls the ordinary policy
+    fn bot_replies_privately_while_human_decision_pends() -> Fallible {
+        on_big_stack(|| {
+            let mut engine = opening_engine()?;
+            let pending = serde_json::to_value(&engine.state.pending)?;
+            command(&mut engine, "seat-human", "submitChoice", json!({"decisionId": pending["decisionId"], "optionIds": ["yes"]}))?;
+            let context = engine.state.monitored_deals.as_ref().and_then(|deals| deals.contexts.first()).map(|context| context.id.clone()).ok_or("no context")?;
+            command(&mut engine, "seat-human", "monitoredDeal", json!({"op": "propose", "contextId": context, "terms": {"parties": ["seat-human", "seat-narn"],
+                "clauses": [{"id": "peace", "kind": "no-war", "obligatedSeat": "seat-human", "beneficiarySeat": "seat-narn", "until": {"kind": "match"}}]}}))?;
+            let draft = engine.state.monitored_deals.as_ref().and_then(|deals| deals.drafts.first()).cloned().ok_or("no draft")?;
+            // seat-narn acts next; its pass hands the gameplay decision back to the human seat.
+            let narn = serde_json::to_value(&engine.state.pending)?;
+            command(&mut engine, "seat-narn", "submitChoice", json!({"decisionId": narn["decisionId"], "optionIds": ["pass"]}))?;
+            let pending = serde_json::to_value(&engine.state.pending)?;
+            assert_eq!(pending["chooserSeat"], json!("seat-human"));
+            let mut agents: Vec<(String, Box<dyn DecisionAgent>)> = vec![("seat-narn".into(), Box::new(NoNativeOpportunity))];
+            let report = run_seat_agents(&mut engine, &mut agents, 1000.0, 4)?;
+            // The accept carried the exact revision and fingerprint, or the engine would have refused it.
+            let accepted = engine.state.monitored_deals.as_ref().and_then(|deals| deals.drafts.first()).map(|draft| draft.accepted_by.clone());
+            let contracted = engine.state.monitored_deals.as_ref().is_some_and(|deals| !deals.contracts.is_empty());
+            assert!(contracted || accepted.is_some_and(|seats| seats.contains(&"seat-narn".to_owned())), "seat-narn did not accept revision {}", draft.revision);
+            assert_eq!(serde_json::to_value(&engine.state.pending)?, pending);
+            assert_eq!(report.to_json(), json!({"reason": "human-decision", "decisions": 1, "decisionKinds": {"monitored-negotiation": 1}}));
+            Ok(())
+        })
+    }
+
+    #[test]
+    // ts: monitored controller integration > the driver preserves a scripted native Yes instead of replacing it with conservative No
+    fn driver_keeps_scripted_yes() -> Fallible {
+        on_big_stack(|| {
+            let mut engine = opening_engine()?;
+            let mut agents: Vec<(String, Box<dyn DecisionAgent>)> = vec![("seat-human".into(), Box::new(ScriptedController::new(vec![vec!["yes".into()]])))];
+            let report = run_seat_agents(&mut engine, &mut agents, 1000.0, 1)?;
+            assert_eq!(report.decisions, 1);
+            // Yes opens the context for proposals; No does not.
+            let status = engine.state.monitored_deals.as_ref().and_then(|deals| deals.contexts.first()).map(|context| serde_json::to_value(context.status)).transpose()?;
+            assert_eq!(status, Some(json!("available")));
+            // Contrast: the conservative policy's No leaves the opening unused.
+            let mut engine = opening_engine()?;
+            let mut agents: Vec<(String, Box<dyn DecisionAgent>)> = vec![("seat-human".into(), Box::new(LegalPassAgent))];
+            run_seat_agents(&mut engine, &mut agents, 1000.0, 1)?;
+            let status = engine.state.monitored_deals.as_ref().and_then(|deals| deals.contexts.first()).map(|context| serde_json::to_value(context.status)).transpose()?;
+            assert_ne!(status, Some(json!("available")));
+            Ok(())
+        })
+    }
+}

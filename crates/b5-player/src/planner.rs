@@ -1179,16 +1179,137 @@ impl Search<'_> {
                 })
             };
             let treaty = truthy("racialTreaty") || truthy("racialFleetSkirmish");
-            value += worth.conflict_won
-                + (total("gainInfluence")
-                    + number(&rule, "rewardUniqueLeadingSideInfluence")
-                    + rule.get("rewardSupportExtremes").map_or(0.0, |extremes| number(extremes, "gain")))
-                    * worth.reward_influence
+            let estimate = (total("gainInfluence")
+                + number(&rule, "rewardUniqueLeadingSideInfluence")
+                + rule.get("rewardSupportExtremes").map_or(0.0, |extremes| number(extremes, "gain")))
+                * worth.reward_influence
                 + number(&rule, "rewardNonLeadingSidesLoseInfluence") * worth.rival_influence_loss
                 + total("powerBonus") * worth.reward_power
                 + if treaty { worth.treaty } else { 0.0 };
+            // The tuned estimate stays where it sees a reward; any other outcome is played through.
+            let outcome = if estimate == 0.0 { self.resolved_outcome(engine, &conflict.id, true)? } else { None };
+            value += worth.conflict_won + outcome.unwrap_or(estimate);
+        }
+        // A rival's conflict that wins as it stands costs us what its resolution does to us, so opposing it can pay.
+        let ids: Vec<String> = engine.state.conflicts.iter().map(|c| c.id.clone()).collect();
+        for id in ids {
+            value += self.rival_outcome(engine, &id)?;
         }
         Ok(value)
+    }
+
+    /// What a rival's face-up conflict does to us if it resolves as it stands: 0 when it would not win
+    /// or its outcome is unknown.
+    fn rival_outcome(&mut self, engine: &Engine, id: &str) -> Work<f64> {
+        let Some(conflict) = engine.state.conflicts.iter().find(|c| {
+            c.id == id && c.status == ConflictStateStatus::Initiated && c.initiator_seat != self.recipient && !c.face_down
+        }) else {
+            return Ok(0.0);
+        };
+        let strength = engine.own_conflict_strength(conflict);
+        let Some(strength) = self.engine(strength)? else {
+            return Ok(0.0);
+        };
+        if number(&strength, "support") - number(&strength, "opposition") < number(&strength, "requiredMargin") {
+            return Ok(0.0);
+        }
+        Ok(self.resolved_outcome(engine, id, false)?.unwrap_or(0.0))
+    }
+
+    /// The oppose offer whose saving on a rival's conflict, plus the ranking's own score for it (its
+    /// readiness cost), most exceeds `bar`. The greedy schedule otherwise never opposes what the
+    /// ranking scores below zero.
+    fn defense(&mut self, world: &mut World, bar: f64) -> Work<Option<String>> {
+        let ranking = self.ranking(world)?;
+        let Some(pending) = world.pending() else {
+            return Ok(None);
+        };
+        let (decision, actor) = (pending.decision_id.clone(), pending.chooser_seat.clone());
+        let mut best: Option<(f64, String)> = None;
+        for offer in ranking.iter().filter(|o| o.id.starts_with("oppose:") && o.coverage != Some("unmodeled")) {
+            let conflict = offer.id.rsplit(':').next().unwrap_or_default();
+            let now = self.rival_outcome(&world.engine, conflict)?;
+            if now >= 0.0 {
+                continue;
+            }
+            let mut opposed = world.engine.clone();
+            let command = MatchCommand::from_value(json!({
+                "kind": "submitChoice",
+                "args": {"decisionId": decision, "optionIds": [offer.id]},
+                "matchId": opposed.state.match_id,
+                "expectedVersion": opposed.state.version,
+                "commandId": format!("turn-plan-defense-{}", opposed.state.version),
+            }))
+            .map_err(|error| Stop::Failed(error.to_string()))?;
+            let random = opposed.state.random_log.len();
+            if !opposed.apply(&actor, &command).is_ok_and(|r| r.ok) || opposed.state.random_log.len() != random {
+                continue;
+            }
+            let value = self.rival_outcome(&opposed, conflict)? - now + offer.score;
+            if value > best.as_ref().map_or(bar, |(v, _)| *v) {
+                best = Some((value, offer.id.clone()));
+            }
+        }
+        Ok(best.map(|(_, id)| id))
+    }
+
+    /// What resolving one conflict as it stands changes: our standing, and for our own conflict also the
+    /// rivals' losses at `rival_influence_loss`'s share of an own gain. `None` when the resolution asks a
+    /// question, draws randomness, reads a hidden pile or reaches an engine guard: the outcome is unknown.
+    fn resolved_outcome(&mut self, engine: &Engine, id: &str, ours: bool) -> Work<Option<f64>> {
+        let mut future = self.fork(engine, false)?.engine;
+        future.state.pending = None;
+        future.state.phase = PhaseName::Resolution;
+        let (random, count) = (future.state.random_state, future.state.random_log.len());
+        // Projected without the planning actor, as `project` does.
+        let view = |future: &mut Engine| {
+            let planning = future.context.planning_actor.take();
+            let projected = future.project_planning(&self.recipient);
+            future.context.planning_actor = planning;
+            projected
+        };
+        let resolve = |future: &mut Engine| -> Result<Option<(Value, Value)>, EngineError> {
+            future.forecast_resolution_start()?;
+            let before = view(future)?;
+            future.state.resolving_conflict_id = Some(id.to_owned());
+            if future.forecast_offers(id)? {
+                return Ok(None);
+            }
+            future.score_conflict(id)?;
+            future.forecast_resolved(id)?;
+            let moved = future.state.pending.is_some()
+                || future.state.random_state != random
+                || future.state.random_log.len() != count;
+            if moved || future.context.crossed_deck.get() {
+                return Ok(None);
+            }
+            Ok(Some((before, view(future)?)))
+        };
+        let resolved = resolve(&mut future);
+        self.check()?;
+        let Ok(Some((before, after))) = resolved else {
+            return Ok(None);
+        };
+        let worth = &self.policy.settings.plan;
+        let seat_worth = |view: &Value, seat: &str| {
+            let (faction, assets) = standing(view, seat, worth);
+            number(&faction, "power") * worth.power
+                + number(&faction, "influenceRating") * worth.influence_rating
+                + number(&faction, "availableInfluence") * worth.available_influence
+                + assets
+        };
+        let change = |seat: &str| seat_worth(&after, seat) - seat_worth(&before, seat);
+        let mut outcome = change(&self.recipient);
+        if ours {
+            let share = worth.rival_influence_loss / worth.reward_influence.max(1.0);
+            for faction in list(&after, "factions") {
+                let seat = text(faction, "seatId");
+                if seat != self.recipient {
+                    outcome -= share * change(seat);
+                }
+            }
+        }
+        Ok(Some(outcome))
     }
 
     fn conflict_rule(&mut self, behavior_id: &str) -> Work<Value> {
@@ -1591,7 +1712,12 @@ impl Search<'_> {
                 self.record(branch, &[id])?;
                 break;
             }
+            let defense = match immediate {
+                Some(_) => None,
+                None => self.defense(&mut branch.world, ranked.first().map_or(0.0, |o| o.score))?,
+            };
             let id = immediate
+                .or(defense)
                 .or_else(|| ranked.first().map(|o| o.id.clone()))
                 .unwrap_or_else(|| "pass".to_owned());
             if !branch.world.offers(&id) {

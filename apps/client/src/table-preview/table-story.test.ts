@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SeatObservation } from "@b5/rules-api";
-import { createTurnRecap, storyEvents, tableStory } from "./table-story";
+import { createTurnRecap, storyEvents, strengthLabel, tableStory } from "./table-story";
 
 const faction = (seatId: string, displayName: string, race: string, extra = {}) => ({ seatId, factionId: seatId, displayName, race, unrest: 1,
   influenceRating: 8, availableInfluence: 5, appliedInfluence: 3, temporaryInfluence: 0, power: 10, ...extra });
@@ -51,6 +51,14 @@ describe("table story", () => {
       ["card-c1", "New", false], ["bester", "−1", true], ["gkar", "Out", true], ["fleet", "New", false]]);
   });
 
+  it("says when the others passed since the table it compares with, but not when you did", () => {
+    const pass = (sequence: number, summary: string) => ({ sequence, type: "public", summary });
+    const before = observe({ log: [pass(3, "Narn Regime passes.")] });
+    const now = observe({ log: [pass(3, "Narn Regime passes."), pass(4, "Earth Alliance passes."), pass(5, "Narn Regime passes."), pass(6, "The measure passes."), pass(7, "Narn Regime passes.")] });
+    expect(storyEvents(before, now).map(event => `${event.who} ${event.what}`)).toEqual(["Narn Regime passed 2 times"]);
+    expect(storyEvents(before, observe({ log: [pass(3, "Narn Regime passes."), pass(4, "Narn Regime passes.")] })).map(event => `${event.who} ${event.what}`)).toEqual(["Narn Regime passed"]);
+  });
+
   it("drops what it said about a card once the card has left play, and does not call a discarded card brought into play", () => {
     const before = observe(), hurt = card("bester", "you", "Bester", { normalDamage: 4 });
     expect(storyEvents(before, observe({ cards: [hurt, card("gkar", "narn", "G'Kar")] })).map(event => event.mark)).toEqual(["−4"]);
@@ -89,5 +97,13 @@ describe("table story", () => {
     expect(createTurnRecap(store)(observe({ activeSeat: "narn", version: 3, ...hurt }))).toEqual([]); // saved table is from later: another match
     kept = observe({ activeSeat: "narn", version: 5, recipient: "narn" });
     expect(createTurnRecap(store)(observe({ activeSeat: "narn", version: 7, ...hurt }))).toEqual([]); // another seat's
+  });
+
+  it("puts the strength a conflict would have at resolution in brackets", () => {
+    const story = tableStory(observe({ conflicts: [conflict("c1", "narn", { currentStrength: { basis: "current-phase", support: 6, opposition: 2, requiredMargin: 1, resolutionSupport: 8, resolutionOpposition: 2 } })] }) as unknown as SeatObservation, [], "");
+    expect(story.conflicts[0]).toMatchObject({ support: 6, resolutionSupport: 8 });
+    expect(strengthLabel(6, 8)).toBe("6 (8)");
+    expect(strengthLabel(2, 2)).toBe("2");
+    expect(strengthLabel(2, null)).toBe("2");
   });
 });

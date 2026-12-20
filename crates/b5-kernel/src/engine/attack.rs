@@ -73,6 +73,11 @@ impl Engine {
             || conflict.status != ConflictStateStatus::Initiated
             || (!paid_rotation && !self.can_rotate_to_attack(attacker, Some(&conflict.id), rotation_payer)?)
             || self.cannot_declare_attack(attacker, Some(conflict))?
+            || self.participation_limits_block(
+                attacker,
+                conflict,
+                self.participation_ignores_race(attacker, conflict)?,
+            )?
         {
             return Ok(Vec::new());
         }
@@ -324,6 +329,11 @@ impl Engine {
         card: &CardInstance,
         conflict: Option<&ConflictState>,
     ) -> EngineResult<bool> {
+        // R1 p. 16: a location may only use its Military to oppose conflicts targeting it, and no
+        // location's text lets it attack.
+        if self.def(card)?.primary_type == CardType::Location {
+            return Ok(true);
+        }
         let controller = card.controller_seat.as_str();
         if let Some(conflict) = conflict
             && conflict.declaration_blanked_at_reveal != Some(true)

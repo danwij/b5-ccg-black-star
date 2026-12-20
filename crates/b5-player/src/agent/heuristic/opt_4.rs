@@ -20,6 +20,17 @@ impl<'a> Ctx<'a> {
         {
             return Some(o.result(self.control_target_value(&control_source, target_ref), "Choose an offered rival target by its visible control value"));
         }
+        // Euphrates Treaty pays its target race if it succeeds: aim it at our own race, else at the race furthest behind.
+        if kind == "list" && self.agent.behavior(self.decision.at("sourceCard")).at("conflict").at("civicOutcome").is("euphrates") {
+            let endpoint = serde_json::from_str::<Vec<String>>(o.id).ok().and_then(|e| e.into_iter().next()).unwrap_or_default();
+            let names = |f: &Value| f.at("race").is(&endpoint) || f.at("factionId").is(&endpoint);
+            let score = if names(self.own) {
+                200.0
+            } else {
+                100.0 - self.rivals.iter().filter(|f| names(f)).fold(0.0, |most, f| js::max(most, f.at("power").num()))
+            };
+            return Some(o.result(score, "Aim Euphrates Treaty at the race it should reward"));
+        }
         let faction_target = self.rivals.iter().copied().find(|f| {
             let seat = f.at("seatId").s();
             o.id == format!("faction-target:{seat}") || o.id == format!("seat:{seat}") || f.at("ambassadorViewRef").is(o.id)

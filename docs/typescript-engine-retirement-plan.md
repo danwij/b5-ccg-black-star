@@ -191,6 +191,61 @@ The counts by group come from file names and the recorded reasons. Sorting each 
 
 **Done when:** every one of the 267 and 119 tests is listed as covered, moved or not needed, with a reason.
 
+**Turn planner, 2026-12-20.** The case runner has a `turn-planning` controller (`agent` in `VOCABULARY.md`). It plans
+from the engine as the server does, can be inspected, and can be seated in a `run`. The planner tests that were out of
+scope only because no case could run the planner are now cases:
+
+| File | Now cases | Still out of scope, and why |
+|---|---|---|
+| `turn-planning-agent` | 20 of 25 | 5: a clock moved in the middle of a search (1), cancelling a TypeScript engine call (1), object aliasing in JavaScript (1), a timer firing during an asynchronous decision (1), the TypeScript player registry (1) |
+| `turn-planning-progression` | 14 of 16 | 2: a clock moved in the middle of a search (1), a spy on a TypeScript engine method; its result is another case (1) |
+| `turn-planning-bound-input` | 0 of 1 | Not needed: the planned declaration is in `turn-planning-agent`, and the board and rule keys in `keys_written_directly_equal_the_json_built_ones` (`planner.rs`) |
+| `planning-deadline` | 0 of 3 | Not needed: TypeScript's deadline scopes and cloning. The Rust planner checks its deadline between steps |
+| `public-action-sandbox` | 45 already | 4 not needed: `NativePlanningAgent` (2), which Rust doesn't have and the server doesn't use, and two tests that only work with a stubbed ranking |
+
+- The progression cases start from the five-seat council board (`council/table-5`) instead of five starter decks.
+- Where the original stubbed the clock to run out, the case gives a budget of 0 ms. Where it stubbed the ranking, the
+  case changes the board so the planner's own ranking makes the same choice. Each such change has a note in the case.
+- Taking out the planner makes 17 of the 20 and all 14 fail. The other 3 expect the pass answer. Counting every complete
+  plan as a win makes the three victory-rule cases fail.
+
+**Heuristic player, 2026-12-20.** All 46 `heuristic-*` test files already had case files, which Rust runs. 41 tests
+were left out of them. Three are now covered: the two tests of `planAbilityPayment` are Rust unit tests in
+`crates/b5-player/src/agent/heuristic/helpers.rs`, and the three-fleet Coordinated Fire test is a case. The other 38:
+
+| Why it is still out | Tests | Files |
+|---|---|---|
+| Not needed: JavaScript details (object identity of a preview scope, copy-on-read, `Object.create` probes, catalog mutation) | 15 | `heuristic-agent` 1, `heuristic-ambassador-offers` 6, `heuristic-ready-characters` 8 |
+| Not needed: a spy rebuilds `readyActionMeasures` to compare it with the TypeScript read cache, which Rust doesn't have | 10 | `heuristic-ready-characters` |
+| Not reachable without a stub: an action forecast must refuse an action that uses random numbers or leaves an unknown choice. The test makes `afterAction` do that, because no real card does. Rust has the same checks (`random_state` and `random_log` in `opportunity.rs`) | 8 | `heuristic-lead-control` 2, `heuristic-lennan-sheridan` 2, `heuristic-mary-valo` 4 |
+| The case format can't express them yet | 5 | `heuristic-complex-replacements` 1 (finding a plan by its selection in any order), `heuristic-deck-v4` 1 (a controller answer replaced by a command that was not offered), `heuristic-participant-aftermaths` 3 (deck-list counts and a spy on `beginReady`) |
+
+Left in this group: the 5 tests the case format can't express yet.
+
+**Monitored Deal, 2026-12-20.** The 61 are the tests in three TypeScript files that build no engine. All the other
+`monitored-*` tests were already cases. The 61 are now Rust unit tests, except one that has nothing to test in Rust:
+
+| TypeScript file | Rust tests | Notes |
+|---|---|---|
+| `monitored-contracts` (39) | 39 in `crates/b5-kernel/src/engine/monitored_contracts_tests.rs` | The TypeScript reducer let mandatory and reversal actions through itself. Rust does that in `Engine::monitored_check`, so those few checks are not in the unit tests, and no Rust test covers that check yet |
+| `monitored-public-state` (15) | 14, as 6 tests in `monitored_public_state_tests.rs` | Not ported: a named property on the contracts array, which JSON can't hold |
+| `monitored-controller` (7) | 7 in `crates/b5-player/src/agent/mod.rs` | The two driver tests use a real board (`monitored/owner-1128`) instead of a fake engine, and check the game state instead of recorded commands |
+
+Breaking each part makes its tests fail: no penalty on a confirmed breach (1 test), unknown fields allowed in a public
+snapshot (2), the computer accepting a deal that binds it (2).
+
+**Small rule functions, 2026-12-20.** All 27 are now Rust unit tests in `crates/b5-kernel/src/engine`:
+
+| TypeScript tests | Rust | How |
+|---|---|---|
+| Conflict order, `phase4-conflict-order-foundation` (16) | `conflict_order_tests.rs` | The engine's own ordering, on a saved board with the conflicts set |
+| Power, `phase4-power-basis-foundation` (6) | `power_basis_tests.rs` | Rust has no separate function, so the tests read `power_of` with real cards: Power Supreme for agenda power, Guerillas for the penalty, an influence-only binding for the restriction |
+| Private references, `private-reference-matcher` (3) | `private_reference_matcher_tests.rs` | `Secrets::match_text` |
+| Influence payment, `influence-payment` (2) | `payments_influence_tests.rs` | `apply_influence`; the error texts match word for word |
+
+Breaking each part makes its tests fail: ignoring resolve-first (1 of 13), ignoring the influence-only restriction
+(3 of 6), dropping exact matches of a private reference (3 of 3), paying from the wrong influence pool (2 of 2).
+
 ### 5. Self-play setups and old tools
 
 1. Let the Rust self-play program create its own starting positions with the server's setup code. Today a TypeScript

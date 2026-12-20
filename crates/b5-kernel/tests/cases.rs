@@ -878,6 +878,8 @@ struct Run<'s> {
     expectations: Vec<(usize, Option<String>)>,
     /// Named computer seat controllers (`agent` `create`).
     agents: HashMap<String, Box<dyn DecisionAgent>>,
+    /// Named `turn-planning` controllers: they plan from the engine, so they are kept apart.
+    planners: HashMap<String, TurnPlanningAgent>,
 }
 
 impl Run<'_> {
@@ -1418,7 +1420,17 @@ impl Run<'_> {
                 // Before any `base` there is no catalog: an empty one (`new HeuristicAgent([])`).
                 Some("heuristic") => {
                     let content = if self.slots.contains_key(&self.current) { self.content()? } else { Arc::new(Content::default()) };
-                    Box::new(HeuristicAgent::new(content))
+                    // `settings`: values that differ from the released player, to test one rule alone.
+                    let settings = match PlayerSettings::parse(&step.get("settings").cloned().unwrap_or(json!({})).to_string()) {
+                        Ok(settings) => settings,
+                        Err(error) => return failed(format!("agent: {error}")),
+                    };
+                    Box::new(HeuristicAgent::with_settings(content, settings))
+                }
+                Some("turn-planning") => {
+                    let content = self.content()?;
+                    self.planners.insert(name, TurnPlanningAgent::new(HeuristicAgent::new(content)));
+                    return Ok(());
                 }
                 other => return failed(format!("agent: unknown kind {other:?}")),
             };
@@ -1443,7 +1455,25 @@ impl Run<'_> {
                 Err(error) => failed(format!("agent apply: {error}")),
             };
         }
-        let outcome: Step<Result<Value, AgentError>> = if let Some(name) = text("decide") {
+        // `inspect`: a planner's current plan and counters, as TypeScript's `inspectPlan()`.
+        if let Some(name) = text("inspect") {
+            let Some(planner) = self.planners.get(&name) else { return failed(format!("agent: no planner {name}")) };
+            let value = json!({
+                "plan": serde_json::to_value(planner.plan())?, "diagnostics": serde_json::to_value(&planner.diagnostics)?,
+                "revisions": planner.revisions, "priorityChecks": planner.priority_checks,
+            });
+            self.bind_value(text("as").unwrap_or_default(), value);
+            return Ok(());
+        }
+        let planned = |name: &Option<String>| name.as_ref().is_some_and(|name| self.planners.contains_key(name));
+        let planner_seated = step.get("run").and_then(Value::as_object).is_some_and(|seats| seats.values().any(|name| planned(&Some(as_text(name)))));
+        let outcome: Step<Result<Value, AgentError>> = if planned(&text("decide")) {
+            let observation = self.value(&text("observation").unwrap_or_default())?;
+            let engine = self.engine()?;
+            Ok(self.planned(&text("decide").unwrap_or_default(), &engine, observation, step)?)
+        } else if planner_seated {
+            Ok(self.run_with_planners(step)?)
+        } else if let Some(name) = text("decide") {
             let observation = self.value(&text("observation").unwrap_or_default())?;
             let Some(controller) = self.agents.get_mut(&name) else { return failed(format!("agent: no controller {name}")) };
             Ok(controller.decide(&AgentInput::new(observation)).map(|command| json!({"command": command})))
@@ -1503,6 +1533,98 @@ impl Run<'_> {
             }
             (Err(error), None) => failed(format!("agent: {error}")),
         }
+    }
+
+    /// A `turn-planning` controller's answer, planned from `engine` as the server plans it (`gateway.rs`):
+    /// from a fresh state of the same factions. Untimed unless `timed`, so only `maxSteps` stops the search.
+    fn planned(&mut self, name: &str, engine: &Engine, observation: Value, step: &Value) -> Step<Result<Value, AgentError>> {
+        let number = |run: &Self, key: &str, default: f64| -> Step<f64> {
+            Ok(run.substitute(&step.get(key).cloned().unwrap_or(json!(default)))?.as_f64().unwrap_or(default))
+        };
+        let (max_steps, deadline_ms) = (number(self, "maxSteps", 192.0)?, number(self, "deadlineMs", 5000.0)?);
+        let seat = observation.get("recipient").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let factions: Vec<Value> = engine.state.factions.iter().map(|faction| {
+            json!({"seatId": faction.seat_id, "factionId": faction.faction_id, "race": faction.race,
+                "displayName": faction.display_name, "designations": faction.designations})
+        }).collect();
+        let manifest = serde_json::to_value(&engine.state.manifest)?;
+        let baseline = match Engine::fresh_match_state(&engine.state.match_id, &manifest, &factions, 1.0) {
+            Ok(baseline) => baseline,
+            Err(error) => return Ok(Err(AgentError::Engine(error))),
+        };
+        let start = match engine.seat_start(&seat, &observation, &baseline) {
+            Ok(start) => start,
+            Err(error) => return Ok(Err(AgentError::Engine(error))),
+        };
+        let input = AgentInput::new(observation);
+        let Some(planner) = self.planners.get_mut(name) else { return failed(format!("agent: no planner {name}")) };
+        let request = planner::PlanRequest { input: &input, start: Some(&start), max_steps, deadline_ms, untimed: step.get("timed") != Some(&Value::Bool(true)) };
+        Ok(match planner.decide(&request) {
+            Ok(decided) => Ok(json!({
+                "command": decided.command, "path": decided.path, "plan": serde_json::to_value(planner.plan())?,
+                "diagnostics": serde_json::to_value(&planner.diagnostics)?, "revisions": planner.revisions, "priorityChecks": planner.priority_checks,
+            })),
+            Err(error) => Err(error),
+        })
+    }
+
+    /// `run` with a `turn-planning` seat: each pending chooser's controller answers in turn, until `limit`
+    /// decisions, a finished match, no decision, a seat without a controller, or the `until` expectation holds.
+    fn run_with_planners(&mut self, step: &Value) -> Step<Result<Value, AgentError>> {
+        let seats = self.substitute(step.get("run").unwrap_or(&Value::Null))?;
+        let limit = self.substitute(&step.get("limit").cloned().unwrap_or(json!(400)))?.as_u64().unwrap_or(400);
+        let until = step.get("until").cloned();
+        let mut engine = self.engine()?;
+        let (mut decisions, mut reason) = (0_u64, "decision-limit");
+        while decisions < limit {
+            if serde_json::to_value(engine.state.status)? == json!("finished") {
+                reason = "finished";
+                break;
+            }
+            let Some(seat) = engine.state.pending.as_ref().map(|pending| pending.chooser_seat.clone()) else {
+                reason = "no-decision";
+                break;
+            };
+            let Some(name) = seats.get(&seat).map(as_text) else {
+                reason = "unseated";
+                break;
+            };
+            let observation = match engine.project(&seat) {
+                Ok(observation) => observation,
+                Err(error) => return Ok(Err(AgentError::Engine(error))),
+            };
+            let answer = if self.planners.contains_key(&name) {
+                self.planned(&name, &engine, observation, step)?.map(|planned| planned.get("command").cloned().unwrap_or_default())
+            } else {
+                let Some(controller) = self.agents.get_mut(&name) else { return failed(format!("agent: no controller {name}")) };
+                controller.decide(&AgentInput::new(observation))
+            };
+            let mut command = match answer {
+                Ok(command) => command,
+                Err(error) => return Ok(Err(error)),
+            };
+            self.serial += 1;
+            if let Some(fields) = command.as_object_mut() {
+                fields.insert("matchId".into(), json!(engine.state.match_id));
+                fields.insert("commandId".into(), json!(format!("case-run-{}", self.serial)));
+            }
+            let result = match engine.apply(&seat, &MatchCommand::from_value(command)?) {
+                Ok(result) => result,
+                Err(error) => return Ok(Err(AgentError::Engine(error))),
+            };
+            if !result.ok {
+                self.store(&engine)?;
+                return Ok(Err(AgentError::Rejected(result.error.map(|error| error.message).unwrap_or_default())));
+            }
+            decisions += 1;
+            self.store(&engine)?;
+            if let Some(until) = &until && self.check(until)?.is_none() {
+                reason = "until";
+                break;
+            }
+        }
+        self.store(&engine)?;
+        Ok(Ok(json!({"reason": reason, "decisions": decisions})))
     }
 
     fn store(&mut self, engine: &Engine) -> Step<()> {
@@ -4023,7 +4145,7 @@ fn run_file(shared: &mut Shared, name: &str, case: &Value, mut targets: Option<&
         }
         let mut run = Run {
             shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(), live_entries: HashMap::new(), live_hands: HashMap::new(), live_behaviors: HashSet::new(), recorders: HashSet::new(), engine_names: HashSet::new(),
-            saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
+            saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(), planners: HashMap::new(),
         };
         let mut stop = None;
         for (index, step) in test.get("steps").and_then(Value::as_array).into_iter().flatten().enumerate() {
@@ -4342,9 +4464,26 @@ fn a_settings_file_changes_what_the_player_does() -> Fallible<()> {
 
 #[test]
 fn a_seat_that_was_just_attacked_denies_the_attacker_its_conflict() -> Fallible<()> {
-    // Ghost Ship is aimed at us and changes no influence, so the released player keeps its character ready.
+    // Without the general denial, Ghost Ship changes no influence and our character stays ready.
     // With relations on, being its target is a grudge, and our 3 Intrigue is enough to stop its 2 support.
-    let view = |target: &str| {
+    let view = |target: &str| ghost_ship_view(target, 3);
+    let grudges = |relations: bool| PlayerSettings::parse(&format!(r#"{{"ranking": {{"denyAny": 0}}, "relations": {{"enabled": {relations}}}}}"#));
+    assert_eq!(planner_choice_with(AgentInput::new(view("Two")), None, grudges(false)?)?.1, json!(["pass"]), "no grudge");
+    assert_eq!(planner_choice_with(AgentInput::new(view("Two")), None, grudges(true)?)?.1, json!(["oppose:a:c1"]), "attacked");
+    assert_eq!(planner_choice_with(AgentInput::new(view("Three")), None, grudges(true)?)?.1, json!(["pass"]), "aimed at someone else");
+    Ok(())
+}
+
+#[test]
+fn the_released_player_denies_a_rival_conflict_it_can_stop() -> Fallible<()> {
+    // A rival's conflict that fails gives it nothing; 3 Intrigue beats its 2 support, 1 does not.
+    assert_eq!(planner_choice(AgentInput::new(ghost_ship_view("Three", 3)), None)?.1, json!(["oppose:a:c1"]), "can stop it");
+    assert_eq!(planner_choice(AgentInput::new(ghost_ship_view("Three", 1)), None)?.1, json!(["pass"]), "cannot stop it");
+    Ok(())
+}
+
+fn ghost_ship_view(target: &str, strength: u32) -> Value {
+    {
         json!({
             "recipient": "seat-2", "stateVersion": 1, "turn": 5, "phase": "Action", "manifest": {"rulesetId": "published-original-v1", "victoryPower": 20},
             "factions": [{"seatId": "seat-1", "displayName": "One", "influenceRating": 10, "power": 10}, {"seatId": "seat-2", "displayName": "Two", "influenceRating": 10, "power": 10}],
@@ -4356,14 +4495,30 @@ fn a_seat_that_was_just_attacked_denies_the_attacker_its_conflict() -> Fallible<
                 "currentStrength": {"basis": "current-phase", "support": 2, "opposition": 0, "requiredMargin": 1}, "briefing": {"targetLabel": target, "participants": []}}],
             "pending": {"decisionId": "d1", "chooserSeat": "seat-2", "decision": {
                 "decisionId": "d1", "chooserSeat": "seat-2", "kind": "action", "min": 1, "max": 1,
-                "options": [{"id": "pass", "label": "Pass"}, {"id": "oppose:a:c1", "label": "A", "participationStrength": 3}],
+                "options": [{"id": "pass", "label": "Pass"}, {"id": "oppose:a:c1", "label": "A", "participationStrength": strength}],
             }},
         })
-    };
-    let grudges = || PlayerSettings::parse(r#"{"relations": {"enabled": true}}"#);
-    assert_eq!(planner_choice(AgentInput::new(view("Two")), None)?.1, json!(["pass"]), "released player");
-    assert_eq!(planner_choice_with(AgentInput::new(view("Two")), None, grudges()?)?.1, json!(["oppose:a:c1"]), "attacked");
-    assert_eq!(planner_choice_with(AgentInput::new(view("Three")), None, grudges()?)?.1, json!(["pass"]), "aimed at someone else");
+    }
+}
+
+#[test]
+fn euphrates_treaty_targets_the_race_it_should_reward() -> Fallible<()> {
+    // owner:462: "If successful, the target race gains +1 influence"; the Centauri option is listed first.
+    let view = |me: &str, my_race: &str| json!({
+        "recipient": me, "stateVersion": 1, "manifest": {"rulesetId": "published-original-v1"}, "cards": [],
+        "factions": [
+            {"seatId": "seat-1", "race": "Centauri", "factionId": "Centauri", "power": 12},
+            {"seatId": "seat-2", "race": my_race, "factionId": my_race, "power": 4},
+            {"seatId": "seat-3", "race": "Narn", "factionId": "Narn", "power": 2},
+        ],
+        "pending": {"decisionId": "d1", "chooserSeat": me, "decision": {
+            "decisionId": "d1", "chooserSeat": me, "kind": "list", "min": 1, "max": 1,
+            "sourceCard": {"definitionId": "owner:462"},
+            "options": [{"id": "[\"Centauri\"]", "label": "Centauri"}, {"id": "[\"Narn\"]", "label": "Narn"}],
+        }},
+    });
+    assert_eq!(planner_choice(AgentInput::new(view("seat-1", "Human")), None)?.1, json!(["[\"Centauri\"]"]), "own race, though ahead");
+    assert_eq!(planner_choice(AgentInput::new(view("seat-2", "Human")), None)?.1, json!(["[\"Narn\"]"]), "race furthest behind");
     Ok(())
 }
 

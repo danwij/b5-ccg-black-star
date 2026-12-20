@@ -3791,12 +3791,122 @@
           "lessThan": "${before}"
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "native contextual Coordinated Fire scoring > chooses an entire supported pair when three fleets offer overlapping alternatives",
-      "reason": "needs a nested predicate: some plan whose selectionRefs are all in the decided optionIds, over the flattened coordinatedFire lists of the options (no flatten form, no membership test on a nested list)"
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": [
+            [
+              4,
+              3,
+              6
+            ],
+            [
+              true,
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.definitionId",
+          "as": "aDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${aDef}",
+          "zone": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order1"
+        },
+        {
+          "op": "bind",
+          "path": "$order1.$indexOf:seat-human",
+          "as": "cursor1"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor1}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view2",
+          "as": "chosen"
+        },
+        {
+          "op": "expect",
+          "path": "$chosen.command.args.optionIds",
+          "length": 2
+        },
+        {
+          "op": "bind",
+          "path": "$chosen.command.args.optionIds.0",
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "$chosen.command.args.optionIds.1",
+          "as": "second"
+        },
+        {
+          "op": "expect",
+          "path": "$view2.pending.decision.options",
+          "some": {
+            "coordinatedFire": {
+              "$some": {
+                "selectionRefs": {
+                  "$length": 2,
+                  "$all": [
+                    {
+                      "$some": "${first}"
+                    },
+                    {
+                      "$some": "${second}"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "notes": [
+        "The original finds some plan whose selectionRefs all lie in the two chosen ids; with exactly two chosen, the case asks for an offered plan of exactly that pair."
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

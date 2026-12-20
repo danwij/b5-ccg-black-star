@@ -1707,7 +1707,7 @@
         {
           "op": "agent",
           "create": "h",
-          "kind": "heuristic"
+          "kind": "heuristic", "settings": {"ranking": {"denyAny": 0}}
         },
         {
           "op": "bind",

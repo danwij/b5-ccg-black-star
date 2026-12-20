@@ -148,6 +148,118 @@ impl Engine {
             && effect.limited_strike != Some(true))
     }
 
+    /// "Can only participate in conflicts targeting you": true when this card may not become a
+    /// participant in `conflict` by supporting, opposing or attacking (R1 p. 21: an attacker must
+    /// be eligible to become a participant).
+    pub(super) fn home_defense_blocks(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if self.host_text_blanked(card)? {
+            return Ok(false);
+        }
+        let behavior = self.behavior(card)?;
+        let Some(fleet) = behavior.as_ref().and_then(|b| b.fleet.as_deref()) else {
+            return Ok(false);
+        };
+        if !truthy(fleet.home_defense_only) {
+            return Ok(false);
+        }
+        if truthy(fleet.home_defense_unless_at_war) && self.at_war(&card.controller_seat) {
+            return Ok(false);
+        }
+        let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
+        let onslaught = card.controller_seat != conflict.initiator_seat
+            && !truthy(conflict.declaration_blanked_at_reveal)
+            && conflict_part(&conflict_behavior).is_some_and(|r| {
+                r.continuity_policy == Some(ContinuityCardPolicy::OnslaughtConflict)
+            });
+        if onslaught
+            || self
+                .active_host_enhancements(card)?
+                .iter()
+                .any(|effect| truthy(effect.lift_home_defense_restriction))
+        {
+            return Ok(false);
+        }
+        Ok(!self.conflict_targets_controller(conflict, &card.controller_seat)?)
+    }
+
+    /// The limits on joining a conflict at all, whatever the role: true when `card` may not
+    /// support, oppose or attack in it (R1 p. 21: an attacker must be eligible to become a
+    /// participant). Card text such as "cannot participate in any conflict" (Lamentations),
+    /// "... initiated by his controller" (Pariah), Warleader's Fleet, home defense, a leader lent
+    /// through Officer Exchange, and the conflict's own limits ("Only Rangers may participate",
+    /// With an Iron Fist).
+    pub(super) fn participation_limits_block(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        ignore_race: bool,
+    ) -> EngineResult<bool> {
+        if self.host_has_aftermath_flag(card, AftermathFlag::HostCannotParticipate)?
+            || (conflict.initiator_seat == card.controller_seat
+                && self.host_has_aftermath_flag(
+                    card,
+                    AftermathFlag::HostCannotParticipateInControllerInitiated,
+                )?)
+            || self.home_defense_blocks(card, conflict)?
+            || (self.def(card)?.primary_type == CardType::Fleet
+                && self.warleader_ready_lock_blocks(card)?)
+        {
+            return Ok(true);
+        }
+        // A character lent through Officer Exchange must itself be able to join (as leader).
+        if self.def(card)?.primary_type == CardType::Fleet {
+            for leader in leaders_for_fleet(&self.state, &card.id) {
+                if leader.controller_seat != card.controller_seat
+                    && self.officer_exchange_between(&leader.controller_seat, &card.controller_seat)?
+                    && !self.participation_text_allows(leader, conflict, true)?
+                {
+                    return Ok(true);
+                }
+            }
+        }
+        let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
+        let rule = conflict_part(&conflict_behavior);
+        if let Some(needed) = rule
+            .and_then(|r| r.participation_require_bold_trait.as_deref())
+            .filter(|t| !t.is_empty())
+        {
+            let needed = needed.to_lowercase();
+            if !self
+                .effective_bold_traits(card)?
+                .iter()
+                .any(|t| t.to_lowercase().contains(&needed))
+            {
+                return Ok(true);
+            }
+        }
+        if rule.is_some_and(|r| truthy(r.participation_require_actor_race_fleets)) {
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Fleet {
+                return Ok(true);
+            }
+            let race = &faction(&self.state, &conflict.initiator_seat)?.race;
+            if !ignore_race && definition.printed_race.as_deref() != Some(race.as_str()) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Effects that let a card join a conflict whatever its race limits say.
+    pub(super) fn participation_ignores_race(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        Ok(self.master_permission(card, conflict)? || self.mobilization_president(card, conflict)?
+            || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race()
+            || self.allow_modifier_admits(conflict, &card.controller_seat))
+    }
+
     pub(super) fn council_entry_banned(&self) -> bool {
         self.active_participation_effects()
             .any(|effect| effect.kind == ParticipationEffectKind::GlobalEntryBan)
@@ -623,10 +735,7 @@ impl Engine {
                 }
             }
         }
-        let ignore_race =
-            self.master_permission(card, conflict)? || self.mobilization_president(card, conflict)?
-                || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race()
-                || self.allow_modifier_admits(conflict, &card.controller_seat);
+        let ignore_race = self.participation_ignores_race(card, conflict)?;
         if !ignore_race
             && declared
             && rule.is_some_and(|r| truthy(r.limited_strike))
@@ -655,16 +764,6 @@ impl Engine {
             return Ok(false);
         }
         let definition = self.def(card)?;
-        if definition.primary_type == CardType::Fleet {
-            for leader in leaders_for_fleet(&self.state, &card.id) {
-                if leader.controller_seat != card.controller_seat
-                    && self.officer_exchange_between(&leader.controller_seat, &card.controller_seat)?
-                    && !self.participation_text_allows(leader, conflict, true)?
-                {
-                    return Ok(false);
-                }
-            }
-        }
         if !blanked {
             if self.psi_corps_avoided(card, conflict, role)? {
                 return Ok(false);
@@ -724,60 +823,7 @@ impl Engine {
         {
             return Ok(false);
         }
-        if self.host_has_aftermath_flag(card, AftermathFlag::HostCannotParticipate)? {
-            return Ok(false);
-        }
-        if conflict.initiator_seat == card.controller_seat
-            && self.host_has_aftermath_flag(
-                card,
-                AftermathFlag::HostCannotParticipateInControllerInitiated,
-            )?
-        {
-            return Ok(false);
-        }
-        if let Some(needed) = rule
-            .and_then(|r| r.participation_require_bold_trait.as_deref())
-            .filter(|t| !t.is_empty())
-        {
-            let needed = needed.to_lowercase();
-            if !self
-                .effective_bold_traits(card)?
-                .iter()
-                .any(|t| t.to_lowercase().contains(&needed))
-            {
-                return Ok(false);
-            }
-        }
-        if rule.is_some_and(|r| truthy(r.participation_require_actor_race_fleets)) {
-            if definition.primary_type != CardType::Fleet {
-                return Ok(false);
-            }
-            let race = &faction(&self.state, &conflict.initiator_seat)?.race;
-            if !ignore_race && definition.printed_race.as_deref() != Some(race.as_str()) {
-                return Ok(false);
-            }
-        }
-        if !blanked && fleet.is_some_and(|f| truthy(f.home_defense_only)) {
-            let at_war = fleet.is_some_and(|f| truthy(f.home_defense_unless_at_war))
-                && self.at_war(&card.controller_seat);
-            let onslaught = card.controller_seat != conflict.initiator_seat
-                && declared
-                && rule.is_some_and(|r| {
-                    r.continuity_policy == Some(ContinuityCardPolicy::OnslaughtConflict)
-                });
-            let lifted = self
-                .active_host_enhancements(card)?
-                .iter()
-                .any(|effect| truthy(effect.lift_home_defense_restriction));
-            if !at_war
-                && !lifted
-                && !onslaught
-                && !self.conflict_targets_controller(conflict, &card.controller_seat)?
-            {
-                return Ok(false);
-            }
-        }
-        if definition.primary_type == CardType::Fleet && self.warleader_ready_lock_blocks(card)? {
+        if self.participation_limits_block(card, conflict, ignore_race)? {
             return Ok(false);
         }
         if definition.primary_type == CardType::Fleet
@@ -1225,10 +1271,7 @@ impl Engine {
             }
             _ => {}
         }
-        let ignore_race =
-            self.master_permission(card, conflict)? || self.mobilization_president(card, conflict)?
-                || self.ongoing_mothership_grant(card, conflict)? || self.grant_ignores_race()
-                || self.allow_modifier_admits(conflict, &card.controller_seat);
+        let ignore_race = self.participation_ignores_race(card, conflict)?;
         if !truthy(conflict.declaration_blanked_at_reveal)
             && rule.is_some_and(|rule| truthy(rule.original_race_characters_only))
         {

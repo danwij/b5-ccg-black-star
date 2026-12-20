@@ -609,3 +609,58 @@ impl HeuristicAgent {
             - if quote.at("heldAlternative").truthy() { 70.0 } else { 0.0 }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::plan_ability_payment;
+    use serde_json::{Value, json};
+
+    fn preview(required: f64, available: f64, candidates: Value) -> Value {
+        json!({"sourceRef": "agenda", "ability": "diplomacy", "required": required, "selectedRefs": [],
+            "selectedAbility": 0, "selectedInfluenceCost": 0, "availableInfluence": available, "candidates": candidates})
+    }
+
+    #[test]
+    fn a_complete_group_beats_the_cheapest_cards_one_by_one() {
+        let costs = |card: &str| match card { "eight" | "seven" => 3.0, _ => 1.0 };
+        let mut asked = preview(15.0, 2.0, json!([
+            {"cardRef": "tiny", "ability": 1, "influenceCost": 0}, {"cardRef": "eight", "ability": 8, "influenceCost": 1},
+            {"cardRef": "seven", "ability": 7, "influenceCost": 1}, {"cardRef": "large", "ability": 15, "influenceCost": 3}]));
+        assert_eq!(plan_ability_payment(&asked, &costs, &|price| price * 4.0)["refs"], json!(["eight", "seven"]));
+        // With "eight" already chosen, only the rest of the group is still wanted.
+        asked["selectedRefs"] = json!(["eight"]);
+        asked["selectedAbility"] = json!(8);
+        asked["selectedInfluenceCost"] = json!(1);
+        asked["candidates"] = json!([{"cardRef": "tiny", "ability": 1, "influenceCost": 0},
+            {"cardRef": "seven", "ability": 7, "influenceCost": 1}, {"cardRef": "large", "ability": 15, "influenceCost": 3}]);
+        assert_eq!(plan_ability_payment(&asked, &costs, &|price| price * 4.0)["refs"], json!(["seven"]));
+    }
+
+    #[test]
+    fn the_plan_costs_what_the_cheapest_affordable_group_costs() {
+        for seed in 1..=24_u32 {
+            let cards: Vec<(f64, f64)> =
+                (0..6_u32).map(|i| (f64::from(1 + (seed * (i + 3)) % 10), f64::from((seed + i) % 3))).collect();
+            let readiness = |card: &str| f64::from(1 + (card.parse::<u32>().unwrap_or(0) * 7 + seed) % 11);
+            let candidates: Vec<Value> = cards.iter().enumerate()
+                .map(|(i, (ability, price))| json!({"cardRef": i.to_string(), "ability": ability, "influenceCost": price}))
+                .collect();
+            // Every subset of the six cards, paying at most 5 influence for 15 ability.
+            let mut best = f64::INFINITY;
+            for mask in 0..64_usize {
+                let group: Vec<usize> = (0..6).filter(|i| mask & (1 << i) != 0).collect();
+                let price: f64 = group.iter().filter_map(|i| cards.get(*i)).map(|card| card.1).sum();
+                let ability: f64 = group.iter().filter_map(|i| cards.get(*i)).map(|card| card.0).sum();
+                if price <= 5.0 && ability >= 15.0 {
+                    best = best.min(group.iter().map(|i| readiness(&i.to_string())).sum::<f64>() + price * 4.0);
+                }
+            }
+            let plan = plan_ability_payment(&preview(15.0, 5.0, Value::Array(candidates)), &readiness, &|price| price * 4.0);
+            let cost = match (plan["readinessCost"].as_f64(), plan["influenceCost"].as_f64()) {
+                (Some(readiness), Some(influence)) => readiness + influence * 4.0,
+                _ => f64::INFINITY,
+            };
+            assert!((cost - best).abs() < 1e-9 || cost == best, "seed {seed}: plan {cost}, cheapest {best}");
+        }
+    }
+}

@@ -64,7 +64,7 @@ export function damageLesson(readout: DamageReadout): DamageLesson {
         detail: [
           "A neutralized card has no usable abilities.",
           readout.severeDamage > 0
-            ? `Severe damage ${readout.severeDamage} is healed first, 1 per heal action, before the card can recover. Severe damage does not lower abilities further.`
+            ? `Severe damage ${readout.severeDamage} is healed first, 1 per heal action, before the card can recover.`
             : "No severe damage remains. Recovering is a separate step from clearing damage.",
           readout.normalDamage > 0
             ? `Normal damage ${readout.normalDamage} on a neutralized card does not change its abilities.`

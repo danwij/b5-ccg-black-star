@@ -1,0 +1,3051 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "R1 p. 21 (an attacker must be eligible to become a participant); R2 Expeditionary Fleet 2000-05-15; owner:578, owner:1699, owner:350, owner:775, owner:1066, owner:1661, owner:973, owner:1180, owner:43 text; R1 p. 16 (locations only oppose conflicts targeting them)",
+  "tests": [
+    {
+      "name": "Home-defense attacks > a fleet that can only participate in conflicts targeting you cannot attack in a conflict that does not target you",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:578.printedText",
+          "equals": "Multiple. Can only participate in conflicts targeting you."
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "garrison",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "plainFleet",
+          "index": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${garrison}.definitionId",
+          "value": "owner:578"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${garrison}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${garrison}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${garrison}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${plainFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${plainFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${plainFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-hd-attack-no",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${plainFleet}:${humanFleet}:conflict-hd-attack-no"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "none": {
+            "id": "attack:${garrison}:${humanFleet}:conflict-hd-attack-no"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${garrison}:${humanFleet}:conflict-hd-attack-no",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=conflict-hd-attack-no].commitments",
+          "none": {
+            "instanceId": "${garrison}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${garrison}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Home-defense attacks > a fleet that can only participate in conflicts targeting you may attack in a conflict targeting its faction",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:578.printedText",
+          "equals": "Multiple. Can only participate in conflicts targeting you."
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "garrison",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "plainFleet",
+          "index": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${garrison}.definitionId",
+          "value": "owner:578"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${garrison}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${garrison}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${garrison}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${plainFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${plainFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${plainFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-hd-attack-yes",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${garrison}:${humanFleet}:conflict-hd-attack-yes"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${garrison}:${humanFleet}:conflict-hd-attack-yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=conflict-hd-attack-yes].commitments",
+          "some": {
+            "instanceId": "${garrison}",
+            "role": "attack"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${garrison}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:578.printedAbilities.military",
+          "as": "garrisonMil"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military",
+          "as": "humanMil"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${humanFleet}.normalDamageTaken.amount",
+          "equals": "${garrisonMil}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${garrison}.normalDamage",
+          "equals": "${humanMil}"
+        }
+      ]
+    },
+    {
+      "name": "Participation limit attacks > With an Iron Fist: a fleet not loyal to the initiator's race cannot attack its participants",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1699.behaviorRefsByRuleset.published-original-v1",
+          "equals": "conflict.with-an-iron-fist"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-plain-mil",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${narnFleet}:${humanFleet}:conflict-plain-mil"
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1699.behaviorRefsByRuleset.published-original-v1",
+          "equals": "conflict.with-an-iron-fist"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-iron-fist",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.with-an-iron-fist",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "none": {
+            "id": "attack:${narnFleet}:${humanFleet}:conflict-iron-fist"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${narnFleet}:${humanFleet}:conflict-iron-fist",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnFleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${humanFleet}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation limit attacks > Den'sha: a character who is not a Ranger cannot attack its participants",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:350.behaviorRefsByRuleset.published-original-v1",
+          "equals": "conflict.densha"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "humanAgent",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "narnAgent",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAgent}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAgent}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAgent}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAgent}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAgent}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAgent}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAgent}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAgent}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAgent}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-plain-int",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanAgent}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${narnAgent}:${humanAgent}:conflict-plain-int"
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:350.behaviorRefsByRuleset.published-original-v1",
+          "equals": "conflict.densha"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "humanAgent",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "narnAgent",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAgent}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAgent}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAgent}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAgent}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAgent}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAgent}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAgent}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAgent}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAgent}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-densha",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.densha",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanAgent}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "none": {
+            "id": "attack:${narnAgent}:${humanAgent}:conflict-densha"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${narnAgent}:${humanAgent}:conflict-densha",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAgent}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation limit attacks > Lamentations: an ambassador who cannot participate in any conflict cannot attack",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "defender",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "attacker",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-lament-control",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${defender}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:775.printedText",
+          "contains": "cannot participate in any conflict"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${attacker}:${defender}:conflict-lament-control"
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "defender",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "attacker",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-lament",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${defender}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:775",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${attacker}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "none": {
+            "id": "attack:${attacker}:${defender}:conflict-lament"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${defender}:conflict-lament",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation limit attacks > Pariah: a character cannot attack in a conflict its controller initiated",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "defender",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "attacker",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-pariah-control",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${defender}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1066.printedText",
+          "contains": "cannot participate in conflicts initiated by his controller"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${attacker}:${defender}:conflict-pariah-control"
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "defender",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "attacker",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-pariah",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${defender}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1066",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${attacker}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "none": {
+            "id": "attack:${attacker}:${defender}:conflict-pariah"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${defender}:conflict-pariah",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "defender",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "attacker",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-pariah-other",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${defender}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1066",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${attacker}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${attacker}:${defender}:conflict-pariah-other"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Participation limit attacks > Warleader's Fleet: another Minbari fleet of yours cannot attack while the Warleader's Fleet is ready",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1661.behaviorRefsByRuleset.published-original-v1",
+          "equals": "fleet.warleader-ready-lock"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "defender",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "attacker",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "warleader",
+          "index": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.definitionId",
+          "value": "owner:330"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warleader}.definitionId",
+          "value": "owner:1661"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warleader}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warleader}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warleader}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warleader}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-warleader-rotated",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${defender}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${attacker}:${defender}:conflict-warleader-rotated"
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1661.behaviorRefsByRuleset.published-original-v1",
+          "equals": "fleet.warleader-ready-lock"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "defender",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "attacker",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "warleader",
+          "index": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.definitionId",
+          "value": "owner:330"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warleader}.definitionId",
+          "value": "owner:1661"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warleader}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warleader}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warleader}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defender}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warleader}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-warleader-ready",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${defender}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "none": {
+            "id": "attack:${attacker}:${defender}:conflict-warleader-ready"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${defender}:conflict-warleader-ready",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation limit attacks > a location may oppose a conflict targeting it but cannot attack in it",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:973.printedText",
+          "contains": "Military may only be used to oppose conflicts targeting this location"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet",
+          "index": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:973",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${location}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${location}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${location}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-location",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${location}",
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "oppose:${location}:conflict-location"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${narnFleet}:${humanFleet}:conflict-location"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "none": {
+            "id": "attack:${location}:${humanFleet}:conflict-location"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${location}:${humanFleet}:conflict-location",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${humanFleet}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation limit attacks > Officer Exchange: a fleet cannot attack when its lent leader cannot participate",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1180.printedText",
+          "contains": "cannot attack or participate in conflicts"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "lentLeader",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.leaderOf",
+          "value": "${narnFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": [
+            {
+              "id": "relation-oe",
+              "kind": "officer-exchange",
+              "parties": [
+                "seat-human",
+                "seat-narn"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "officerExchangeBetween",
+          "args": [
+            "seat-human",
+            "seat-narn"
+          ],
+          "as": "exchanged"
+        },
+        {
+          "op": "expect",
+          "path": "$exchanged",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-oe-control",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${narnFleet}:${humanFleet}:conflict-oe-control"
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1180.printedText",
+          "contains": "cannot attack or participate in conflicts"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "lentLeader",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.leaderOf",
+          "value": "${narnFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": [
+            {
+              "id": "relation-oe",
+              "kind": "officer-exchange",
+              "parties": [
+                "seat-human",
+                "seat-narn"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "officerExchangeBetween",
+          "args": [
+            "seat-human",
+            "seat-narn"
+          ],
+          "as": "exchanged"
+        },
+        {
+          "op": "expect",
+          "path": "$exchanged",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1180",
+          "zone": "support",
+          "as": "quarantine"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${quarantine}.attachedTo",
+          "value": "${lentLeader}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-oe",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "none": {
+            "id": "attack:${narnFleet}:${humanFleet}:conflict-oe"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${narnFleet}:${humanFleet}:conflict-oe",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnFleet}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation limit attacks > Agamemnon: a fleet cannot attack when its second, lent leader cannot participate",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1180.printedText",
+          "contains": "cannot attack or participate in conflicts"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "lentLeader",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.rotated",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:43.printedText",
+          "contains": "Two leaders may lead the target fleet at the same time"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:43",
+          "zone": "support",
+          "as": "agamemnon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agamemnon}.attachedTo",
+          "value": "${narnFleet}"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "ownLeader",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownLeader}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownLeader}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownLeader}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownLeader}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownLeader}.leaderOf",
+          "value": "${narnFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.leaderOf",
+          "value": "${narnFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": [
+            {
+              "id": "relation-oe",
+              "kind": "officer-exchange",
+              "parties": [
+                "seat-human",
+                "seat-narn"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "officerExchangeBetween",
+          "args": [
+            "seat-human",
+            "seat-narn"
+          ],
+          "as": "exchanged"
+        },
+        {
+          "op": "expect",
+          "path": "$exchanged",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-flagship-control",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "some": {
+            "id": "attack:${narnFleet}:${humanFleet}:conflict-flagship-control"
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1180.printedText",
+          "contains": "cannot attack or participate in conflicts"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet",
+          "index": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "lentLeader",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanFleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.rotated",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:43.printedText",
+          "contains": "Two leaders may lead the target fleet at the same time"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:43",
+          "zone": "support",
+          "as": "agamemnon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agamemnon}.attachedTo",
+          "value": "${narnFleet}"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "ownLeader",
+          "index": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownLeader}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownLeader}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownLeader}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownLeader}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownLeader}.leaderOf",
+          "value": "${narnFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lentLeader}.leaderOf",
+          "value": "${narnFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": [
+            {
+              "id": "relation-oe",
+              "kind": "officer-exchange",
+              "parties": [
+                "seat-human",
+                "seat-narn"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "officerExchangeBetween",
+          "args": [
+            "seat-human",
+            "seat-narn"
+          ],
+          "as": "exchanged"
+        },
+        {
+          "op": "expect",
+          "path": "$exchanged",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1180",
+          "zone": "support",
+          "as": "quarantine"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${quarantine}.attachedTo",
+          "value": "${lentLeader}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-flagship",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${humanFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "menu"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownLeader}.leaderOf",
+          "equals": "${narnFleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lentLeader}.leaderOf",
+          "equals": "${narnFleet}"
+        },
+        {
+          "op": "expect",
+          "path": "$menu",
+          "none": {
+            "id": "attack:${narnFleet}:${humanFleet}:conflict-flagship"
+          }
+        }
+      ]
+    }
+  ]
+}

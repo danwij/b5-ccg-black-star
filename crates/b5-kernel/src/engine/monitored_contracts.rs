@@ -2122,3 +2122,7 @@ pub(super) fn string_to_number(text: &str) -> f64 {
     }
     rest.parse::<f64>().map_or(f64::NAN, |value| sign * value)
 }
+
+#[cfg(test)]
+#[path = "monitored_contracts_tests.rs"]
+mod tests;
