@@ -74,6 +74,8 @@ pub struct Live {
     offers: NativeOffers,
     /// `recordGame`: set when this match is archived; every accepted change adds a frame.
     recorder: Option<Recorder>,
+    /// Each computer seat's saved `Relations`, by seat: kept with the match and shown in its replay.
+    pub(crate) grudges: std::collections::BTreeMap<String, Value>,
 }
 
 /// One seat's recording details (`recordGame`'s `seats` option).
@@ -192,6 +194,11 @@ fn save_frame(tables: &Tables, live: &Live, recorder: &mut Recorder, actor: Opti
     if let Some(fields) = observation.as_object_mut() {
         fields.insert("legalActions".to_owned(), json!([]));
         fields.insert("pending".to_owned(), Value::Null);
+        // What each computer seat holds against each rival, for analysis; below zero is a grudge.
+        let relations: Map<String, Value> = live.grudges.iter().filter_map(|(seat, saved)| Some((seat.clone(), saved.get("standing").filter(|standing| standing.as_object().is_some_and(|all| !all.is_empty()))?.clone()))).collect();
+        if !relations.is_empty() {
+            fields.insert("relations".to_owned(), Value::Object(relations));
+        }
     }
     let recorded_at = crate::decks::iso_now();
     let submitted = serde_json::to_value(&live.state.submitted_deck_lists).map_err(|error| error.to_string())?;
@@ -287,7 +294,7 @@ fn action_label(live: &Live, command: &Value) -> String {
 
 impl Live {
     pub(crate) fn new(state: MatchState) -> Self {
-        Self { state, offers: NativeOffers::default(), recorder: None }
+        Self { state, offers: NativeOffers::default(), recorder: None, grudges: Default::default() }
     }
     pub(crate) fn engine(&self, content: &Arc<Content>) -> Engine {
         let mut engine = Engine::new(self.state.clone(), content.clone());
@@ -979,6 +986,7 @@ impl Gateway {
                     ("deckSelectionId", seat.deck_selection_id.as_ref().map(|value| json!(value))),
                     ("deckName", seat.deck_name.as_ref().map(|value| json!(value))),
                     ("resolvedDeck", seat.deck_selection_id.as_ref().and(seat.deck.clone())),
+                    ("relations", engine.grudges.get(&seat.seat_id).cloned()),
                 ];
                 for (key, value) in optional {
                     if let Some(value) = value {
@@ -1034,7 +1042,8 @@ impl Gateway {
         let state: MatchState = serde_json::from_str(&saved.snapshot).map_err(internal)?;
         let snapshot: Value = serde_json::from_str(&saved.snapshot).map_err(internal)?;
         let owned = |seat: &Value, key: &str| text(seat, key).map(str::to_owned);
-        let seats: Vec<Seat> = seats
+        let saved_seats = seats;
+        let seats: Vec<Seat> = saved_seats
             .iter()
             .map(|seat| {
                 let seat_id = owned(seat, "seatId").unwrap_or_default();
@@ -1065,6 +1074,7 @@ impl Gateway {
         lobby.practice = saved.private_code.is_none() && lobby.seats.iter().any(|seat| seat.computer);
         lobby.lab = state.lab == Some(true);
         let mut live = Live::new(state);
+        live.grudges = saved_seats.iter().filter_map(|seat| Some((text(seat, "seatId")?.to_owned(), seat.get("relations")?.clone()))).collect();
         record(&self.tables, &mut live, RecordSeat::from_seats(&lobby.seats))?;
         let version = live.state.version;
         lobby.engine = Some(live);
@@ -2442,7 +2452,15 @@ impl Gateway {
             }
         };
         let start = built.seat_start(&seat_id, &input.observation, &baseline).map_err(|error| Thrown::Player(error.to_string()))?;
-        let planner = lobby.planners.remove(&seat_id).unwrap_or_else(|| TurnPlanningAgent::new(HeuristicAgent::with_settings(tables.content.clone(), settings)));
+        // After a restart the seat's planner is new: give it back the standings saved with the match.
+        let remembered = engine.grudges.get(&seat_id).and_then(|saved| serde_json::from_value(saved.clone()).ok());
+        let planner = lobby.planners.remove(&seat_id).unwrap_or_else(|| {
+            let mut planner = TurnPlanningAgent::new(HeuristicAgent::with_settings(tables.content.clone(), settings));
+            if let Some(relations) = remembered {
+                planner.restore_relations(relations);
+            }
+            planner
+        });
         Ok(Next::Search(Box::new(Search { seat: seat_id, planner: Some(planner), input, start, version, decision_id })))
     }
 
@@ -2451,10 +2469,17 @@ impl Gateway {
         let tables = self.tables.clone();
         let Some(index) = self.lobby_index(lobby_id) else { return Ok(false) };
         let lobby = self.lobby(index)?;
+        let mut relations = None;
         if let Some(planner) = planner {
+            if !planner.relations().is_empty() {
+                relations = Some(serde_json::to_value(planner.relations()).map_err(internal)?);
+            }
             lobby.planners.insert(seat.to_owned(), planner);
         }
         let Some(engine) = lobby.engine.as_mut() else { return Ok(false) };
+        if let Some(relations) = relations {
+            engine.grudges.insert(seat.to_owned(), relations);
+        }
         // Another seat's command may have run while this one searched.
         if decision_stamp(engine) != stamp {
             return Ok(false);
@@ -2573,8 +2598,12 @@ mod tests {
         let option = decision.pointer("/options/0/id").cloned().ok_or("no option")?;
         let command = json!({"matchId": saved.match_id, "commandId": "test-1", "expectedVersion": saved.version, "kind": "submitChoice",
             "args": {"decisionId": decision.get("decisionId"), "optionIds": [option]}});
+        // A computer seat's standings are written into the frames that follow.
+        practice.live.grudges.insert("seat-2".to_owned(), json!({"turn": 1.0, "standing": {"seat-1": -4.0}, "counted": []}));
         assert!(result_ok(&run_command(&tables, &mut practice.live, "seat-1", &command).map_err(fail)?));
         let last = |tables: &Tables| tables.replays.summary(&saved.match_id).ok().flatten().and_then(|summary| summary.get("lastSequence").and_then(Value::as_i64));
+        let newest = tables.replays.frames(&saved.match_id, last(&tables).unwrap_or_default() - 1, 1)?;
+        assert_eq!(newest.first().and_then(|frame| frame.pointer("/observation/relations/seat-2/seat-1")), Some(&json!(-4.0)));
         let frames = last(&tables);
         let mut resumed = Live::new(saved.clone());
         record(&tables, &mut resumed, Vec::new()).map_err(fail)?;

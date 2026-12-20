@@ -79,6 +79,16 @@ fn before(deadline: Option<Instant>) -> Result<(), Halt> {
 }
 
 impl TurnPlanningAgent {
+    /// This seat's standing with each rival, for a host to save.
+    pub fn relations(&self) -> &crate::agent::relations::Relations {
+        &self.fallback.relations
+    }
+
+    /// Puts back the standings a host saved.
+    pub fn restore_relations(&mut self, relations: crate::agent::relations::Relations) {
+        self.fallback.relations = relations;
+    }
+
     pub fn new(fallback: HeuristicAgent) -> Self {
         Self {
             fallback,

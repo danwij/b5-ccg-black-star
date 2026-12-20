@@ -1,13 +1,15 @@
 //! How a computer seat feels about each rival, from what it has publicly seen them do to it.
 //!
 //! Kept by the seat's own agent between decisions. Zero is neutral; below zero is a grudge.
-// shortcut: a restarted server starts every seat neutral again; move this into the engine's public record if that matters.
+//! The server saves it with the match and writes the standings into each replay frame.
 
 use super::settings::RelationValues;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Relations {
     turn: f64,
     standing: BTreeMap<String, f64>,
@@ -16,6 +18,11 @@ pub struct Relations {
 }
 
 impl Relations {
+    /// Nothing seen yet, so nothing worth saving.
+    pub fn is_empty(&self) -> bool {
+        self.standing.is_empty() && self.counted.is_empty()
+    }
+
     /// Our standing with a rival seat.
     pub fn with(&self, seat: &str) -> f64 {
         self.standing.get(seat).copied().unwrap_or(0.0)
@@ -101,6 +108,8 @@ mod tests {
         assert_eq!(relations.with("e"), -values.attacked, "a military attack on us, not the one on b");
         relations.observe(&view(2), &values, |card| card == "pact");
         assert_eq!(relations.with("e"), -values.attacked + values.recovery, "the same attack is not counted again next turn");
+        let saved = serde_json::to_value(&relations).and_then(serde_json::from_value::<Relations>);
+        assert_eq!(saved.ok(), Some(relations), "a save gives the same standings back");
         let mut relations = { let mut fresh = Relations::default(); fresh.observe(&view(1), &values, |card| card == "pact"); fresh };
         relations.observe(&json!({"recipient": "a", "turn": 3, "factions": [], "conflicts": []}), &values, |_| false);
         assert_eq!(relations.with("c"), -values.attacked + 2.0 * values.recovery);
