@@ -258,6 +258,15 @@ export function openDeckDialog(background: HTMLElement, title: string, escape: (
   function focus(id: string) { body.querySelector<HTMLElement>(`[data-control="${CSS.escape(id)}"]`)?.focus(); }
   return {
     focus, redraw, width: () => root.clientWidth,
+    /** Steps aside so the full-screen card inspector behind it can take input. */
+    hide(away: boolean) {
+      root.hidden = away;
+      background.inert = away ? inert : true;
+      if (!away) background.setAttribute("aria-hidden", "true");
+      else if (hidden === null) background.removeAttribute("aria-hidden");
+      else background.setAttribute("aria-hidden", hidden);
+      if (!away) redraw();
+    },
     render(...nodes: Node[]) {
       const active = document.activeElement as HTMLElement | null;
       const id = active?.dataset.control;
