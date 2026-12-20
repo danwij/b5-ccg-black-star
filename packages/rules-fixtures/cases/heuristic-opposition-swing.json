@@ -1,0 +1,922 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "hand-written; printed text of Affirmation of Power (owner:39), Trade Pact (owner:1553) and Test Their Mettle (owner:1473); computer-player opposition decisions from a recorded Human-Narn game",
+  "tests": [
+    {
+      "name": "heuristic opposition swing > opposes a far-from-victory rival to push Affirmation of Power below its 10 margin bonus",
+      "notes": [
+        "R1 card text: Affirmation of Power gives the initiator 1 influence if successful and 1 more if it succeeds by 10 or more. At support 12, opposition 3 leaves a margin of 9, denying the extra influence; the rival is far from victory, so only the influence swing argues for opposing."
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-narn].power",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            {
+              "viewRef": "aop",
+              "definitionId": "owner:39",
+              "controllerSeat": "seat-narn",
+              "ownerSeat": "seat-narn",
+              "primaryType": "conflict",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {}
+            },
+            {
+              "viewRef": "small",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 3
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "c",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "cardViewRef": "aop",
+              "briefing": {
+                "participants": []
+              },
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 12,
+                "opposition": 0,
+                "requiredMargin": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-human",
+              "kind": "action",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "oppose:small:c",
+                  "participationStrength": 3
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "pass"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "oppose:small:c"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=oppose:small:c].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "heuristic opposition swing > keeps participants ready when opposition cannot cross any Affirmation of Power margin",
+      "notes": [
+        "At support 21 the offered 5 opposition leaves 16: still won and still at least 10, so the outcome is unchanged."
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-narn].power",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            {
+              "viewRef": "aop",
+              "definitionId": "owner:39",
+              "controllerSeat": "seat-narn",
+              "ownerSeat": "seat-narn",
+              "primaryType": "conflict",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {}
+            },
+            {
+              "viewRef": "small",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 5
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "c",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "cardViewRef": "aop",
+              "briefing": {
+                "participants": []
+              },
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 21,
+                "opposition": 0,
+                "requiredMargin": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-human",
+              "kind": "action",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "oppose:small:c",
+                  "participationStrength": 5
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "pass"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=oppose:small:c].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "heuristic opposition swing > lets a mutual Trade Pact through",
+      "notes": [
+        "R1 card text: Trade Pact gives factions of both races +1 influence rating while Free Trade lasts. Stopping it changes no difference between the two seats, so the player keeps its character ready."
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-narn].power",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            {
+              "viewRef": "tp",
+              "definitionId": "owner:1553",
+              "controllerSeat": "seat-narn",
+              "ownerSeat": "seat-narn",
+              "primaryType": "conflict",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {}
+            },
+            {
+              "viewRef": "big",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 10
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "c",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "cardViewRef": "tp",
+              "briefing": {
+                "participants": []
+              },
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 8,
+                "opposition": 0,
+                "requiredMargin": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-human",
+              "kind": "action",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "oppose:big:c",
+                  "participationStrength": 10
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "pass"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "heuristic opposition swing > opposes Test Their Mettle that targets us to keep the margin under 5",
+      "notes": [
+        "R1 card text: if Test Their Mettle succeeds the initiator gains 1 and, at a margin of 5 or more, the target loses 1. At support 23 our 20 doubled Diplomacy leaves 3, saving our influence. The turn 16 position of the analysed game."
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-narn].power",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            {
+              "viewRef": "ttm",
+              "definitionId": "owner:1473",
+              "controllerSeat": "seat-narn",
+              "ownerSeat": "seat-narn",
+              "primaryType": "conflict",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {}
+            },
+            {
+              "viewRef": "gkar",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 5
+              }
+            },
+            {
+              "viewRef": "natoth",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 3
+              }
+            },
+            {
+              "viewRef": "nakal",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 2
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "c",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "cardViewRef": "ttm",
+              "briefing": {
+                "participants": []
+              },
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 23,
+                "opposition": 0,
+                "requiredMargin": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-human",
+              "kind": "action",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "oppose:gkar:c",
+                  "participationStrength": 10
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "oppose:natoth:c",
+                  "participationStrength": 6
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "oppose:nakal:c",
+                  "participationStrength": 4
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "pass"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "oppose:gkar:c"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "heuristic opposition swing > allows Military into Test Their Mettle when our ready fleets outweigh the initiator's",
+      "notes": [
+        "R1 card text: the target may allow Military to support or oppose. Our ready fleets (5 + 7) outweigh the initiator's 8, so allowing Military adds more to our opposition than to their support."
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-narn].power",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            {
+              "viewRef": "ttm",
+              "definitionId": "owner:1473",
+              "controllerSeat": "seat-narn",
+              "ownerSeat": "seat-narn",
+              "primaryType": "conflict",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {}
+            },
+            {
+              "viewRef": "own-fleet-0",
+              "definitionId": "owner:1413",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "fleet",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "military": 5
+              }
+            },
+            {
+              "viewRef": "own-fleet-1",
+              "definitionId": "owner:1413",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "fleet",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "military": 7
+              }
+            },
+            {
+              "viewRef": "rival-fleet-0",
+              "definitionId": "owner:511",
+              "controllerSeat": "seat-narn",
+              "ownerSeat": "seat-narn",
+              "primaryType": "fleet",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "military": 8
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "c",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "cardViewRef": "ttm",
+              "briefing": {
+                "participants": []
+              },
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 0,
+                "opposition": 0,
+                "requiredMargin": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-human",
+              "kind": "list",
+              "min": 1,
+              "max": 1,
+              "optional": true,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "decline"
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "military"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "military"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "heuristic opposition swing > keeps Test Their Mettle Diplomacy only when the initiator's fleets are stronger",
+      "notes": [
+        "Our 5 against the initiator's 8: Military would help the initiator more than us."
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-narn].power",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            {
+              "viewRef": "ttm",
+              "definitionId": "owner:1473",
+              "controllerSeat": "seat-narn",
+              "ownerSeat": "seat-narn",
+              "primaryType": "conflict",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {}
+            },
+            {
+              "viewRef": "own-fleet-0",
+              "definitionId": "owner:1413",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "fleet",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "military": 5
+              }
+            },
+            {
+              "viewRef": "rival-fleet-0",
+              "definitionId": "owner:511",
+              "controllerSeat": "seat-narn",
+              "ownerSeat": "seat-narn",
+              "primaryType": "fleet",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "military": 8
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "c",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "cardViewRef": "ttm",
+              "briefing": {
+                "participants": []
+              },
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 0,
+                "opposition": 0,
+                "requiredMargin": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-human",
+              "kind": "list",
+              "min": 1,
+              "max": 1,
+              "optional": true,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "decline"
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "military"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "decline"
+          ]
+        }
+      ]
+    }
+  ]
+}

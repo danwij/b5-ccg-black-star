@@ -9,9 +9,88 @@ fn is_oppose_offer(option: &Value, conflict_id: &str) -> bool {
     id.starts_with("oppose:") && id.ends_with(&format!(":{conflict_id}"))
 }
 
+/// The influence a list of conflict ops gives its initiator. `None` when an op is not one this
+/// estimate understands. `lose_counts`: the list is `onLose`, where `loseInfluence` falls on the initiator.
+fn initiator_influence(ops: &Value, lose_counts: bool) -> Option<f64> {
+    ops.arr().iter().try_fold(0.0, |sum, op| match op.at("op").s() {
+        "gainInfluence" if !op.at("who").has() => Some(sum + op.at("amount").num()),
+        "loseInfluence" if lose_counts && (!op.at("who").has() || op.at("who").is("actor")) => Some(sum - op.at("amount").num()),
+        "gainBabylonInfluence" | "loseBabylonInfluence" => Some(sum),
+        _ => None,
+    })
+}
+
 impl<'a> Ctx<'a> {
+    /// Our influence minus the initiator's, from a rival's conflict resolving at `margin` (support minus
+    /// opposition), as the engine scores it: won above 0, rewarded from the required margin. Covers
+    /// influence from `onWin`, `onLose`, `winMarginOps`, `bonusGainInfluenceIfWonBy` and
+    /// `exchangeOutcomeInfluence`. `None` when the conflict does anything else to influence, or nothing.
+    pub(crate) fn rival_conflict_net(&self, conflict: &Value, rule: &Value, margin: f64) -> Option<f64> {
+        let win = initiator_influence(rule.at("onWin"), false)?;
+        let lose = initiator_influence(rule.at("onLose"), true)?;
+        let bonus_ops = rule.at("winMarginOps");
+        let bonus = initiator_influence(bonus_ops.at("ops"), false)?;
+        let exchange = rule.at("exchangeOutcomeInfluence").truthy();
+        if win == 0.0 && lose == 0.0 && bonus == 0.0 && !rule.at("bonusGainInfluenceIfWonBy").has() && !exchange {
+            return None;
+        }
+        let won = margin > 0.0;
+        let rewarded = won && margin >= conflict.at("currentStrength").at("requiredMargin").or(1.0);
+        let mut initiator = if rewarded { win } else if won { 0.0 } else { lose };
+        if won && bonus_ops.has() && margin >= bonus_ops.at("atLeast").num() {
+            initiator += bonus;
+        }
+        if won && rule.at("bonusGainInfluenceIfWonBy").has() && margin >= rule.at("bonusGainInfluenceIfWonBy").num() {
+            initiator += 1.0;
+        }
+        let mut ours = 0.0;
+        if exchange {
+            // conflict_rewards: the winner side gains 1; the other loses 1 at a margin of 5 or more.
+            let targeted = self.rivals.len() == 1
+                || conflict.at("briefing").at("targetLabel") == self.own.at("displayName");
+            let (gain, loss) = (1.0, if margin.abs() >= 5.0 { 1.0 } else { 0.0 });
+            if won {
+                initiator += gain;
+                ours -= if targeted { loss } else { 0.0 };
+            } else {
+                initiator -= loss;
+                ours += if targeted { gain } else { 0.0 };
+            }
+        }
+        Some(ours - initiator)
+    }
+
+    /// The target of a Test Their Mettle style conflict chooses whether Military may support or oppose.
+    /// Allow it when our ready fleets outweigh the initiator's.
+    fn military_allowance(&self, o: &Opt<'a>) -> Option<Scored> {
+        let offers = self.decision.at("options").arr();
+        if !self.decision.at("kind").is("list")
+            || o.id != "military"
+            || offers.len() != 2
+            || !offers.iter().any(|offer| offer.at("id").is("decline"))
+        {
+            return None;
+        }
+        let recipient = self.view.at("recipient");
+        let initiators = self.view.at("conflicts").arr().iter().filter(|conflict| {
+            conflict.at("status").is("initiated")
+                && conflict.at("initiatorSeat") != recipient
+                && self.bh(self.card(conflict.at("cardViewRef").s())).at("conflict").at("targetChoosesMilitary").truthy()
+        });
+        // shortcut: fleets only, without leaders' bonuses; upgrade if traces show close calls going wrong.
+        let edge = js::min_of(initiators.map(|conflict| self.our_military - self.fleet_strength(conflict.at("initiatorSeat").s())));
+        if !edge.is_finite() {
+            return None;
+        }
+        let score = if edge > 0.0 { 10.0 + edge } else { -10.0 };
+        Some(o.result(score, "Allow Military when our ready fleets outweigh the initiator's"))
+    }
+
     // ts: rank's per-option scorer, lines 1448-1543 (inside the action branch opened at line 1270)
     pub(crate) fn options_8(&self, o: &Opt<'a>) -> Option<Scored> {
+        if let Some(scored) = self.military_allowance(o) {
+            return Some(scored);
+        }
         let kind = self.decision.at("kind");
         if !(kind.is("action") || kind.is("mercenary-action")) {
             return None;
@@ -193,6 +272,43 @@ impl<'a> Ctx<'a> {
                         Some(factors),
                         None,
                     ));
+                }
+            }
+
+            if action == "oppose" && initiated_by_rival && rival_active && strength > 0.0 {
+                let rule = self.bh(self.card(conflict.at("cardViewRef").s()));
+                let rule = rule.at("conflict");
+                let available = offered_strength(conflict);
+                if let Some(now) = self.rival_conflict_net(conflict, rule, standing) {
+                    // The least opposition reaching the best outcome the offered roster can reach.
+                    let mut best = (0.0, 0.0);
+                    let mut needed = 1.0;
+                    while needed <= available {
+                        let gain = self.rival_conflict_net(conflict, rule, standing - needed).unwrap_or(now) - now;
+                        if gain > best.0 {
+                            best = (gain, needed);
+                        }
+                        needed += 1.0;
+                    }
+                    let (gain, needed) = best;
+                    if gain > 0.0 {
+                        let denial = gain * self.agent.settings.ranking.rival_power * js::min(1.0, strength / needed);
+                        let excess = -js::max(0.0, strength - needed) / 10.0;
+                        let own_opportunity = if self.useful_support(card.at("viewRef").s()) { -30.0 } else { 0.0 };
+                        let readiness = -8.0;
+                        let factors = js::factors(&[
+                            ("influenceSwing", denial),
+                            ("excessCommitment", excess),
+                            ("ownConflictOpportunity", own_opportunity),
+                            ("readinessCost", readiness),
+                        ]);
+                        return Some(o.result_with(
+                            denial + excess + own_opportunity + readiness,
+                            "Oppose to cross a margin that shifts influence between us and the initiator",
+                            Some(factors),
+                            None,
+                        ));
+                    }
                 }
             }
 
