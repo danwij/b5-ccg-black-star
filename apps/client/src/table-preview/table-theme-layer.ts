@@ -23,6 +23,7 @@ const RACE: Record<string, string> = { Human: "#D9A25C", Centauri: "#B884DC", Na
 const PAD = 14;
 const COLUMN = 372, MIN_COLUMN = 320; // width of the lists down one side, and the least they narrow to before they fold instead
 const tone = (race: string | null) => RACE[race ?? ""] ?? "#A8B3BF";
+export const raceTone = tone;
 /** Upper case marks a colour as the theme's own, so the table's re-tinting of older panels leaves it alone. */
 const own = (color: string) => color.toUpperCase();
 const LIFT = 0.06, PATTERN = 0.7, LEFT = Control.HORIZONTAL_ALIGNMENT_LEFT, TOP = Control.VERTICAL_ALIGNMENT_TOP;

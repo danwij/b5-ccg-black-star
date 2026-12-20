@@ -122,6 +122,8 @@ import {
   type CameraFrame,
   type CardPose,
 } from "./poses";
+import { HANDOFF_ARRIVE_MS, HANDOFF_BANNER_MS, HANDOFF_LEAVE_MS, HANDOFF_SHIFT, handoffAside, type OpponentHandoff } from "./opponent-handoff";
+import { raceTone } from "./table-theme-layer";
 
 export interface TablePreviewHandlers {
   showCommandMenu?: boolean;
@@ -159,6 +161,8 @@ export interface LiveTableView {
   placements?: ReadonlyMap<string, LivePlacement[]>;
   /** Read-only film bar. Absent during a live match. */
   transport?: ReplayTransportState;
+  /** Set on the one update where following the acting player turned the table to another opponent. */
+  handoff?: OpponentHandoff;
 }
 
 export interface PreviewAction {
@@ -278,7 +282,11 @@ export class TablePreviewScreen {
   private transportSlider: Slider | null = null;
   private transportSync = false;
   private readonly frontMaterials = new Map<string, StandardMaterial>();
-  private readonly liveTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
+  /** `elapsed` starts below zero for a delayed tween; `ms` overrides the usual 450 ms. */
+  private readonly liveTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number; ms?: number }>();
+  /** The previous opponent's cards sliding off the table, disposed when they are gone. */
+  private leavingCards: { nodes: CardNodes; x: number; scale: [number, number, number]; side: number; elapsed: number }[] = [];
+  private handoffBanner: { control: Rectangle; elapsed: number } | null = null;
   private shadows: ShadowGenerator | null = null;
   private cardTemplates: Record<"edge" | "plane" | "outline", import("@babylonjs/core").Mesh> | null = null;
   private liveUpdateToken = 0;
@@ -341,13 +349,21 @@ export class TablePreviewScreen {
     const pilePointer = this.pileHover?.event;
     this.dismissHover();
     const nextCards = new Map(live.presentation.state.cards.map(card => [card.instanceId, card]));
+    const handoff = live.handoff && !this.state.reducedMotion ? live.handoff : undefined;
+    // A newer handoff replaces one still running rather than queueing behind it.
+    if (handoff) this.finishHandoff();
     // Withdraw departed or newly concealed faces immediately; keep every other card visible while artwork loads.
     for (const [id, nodes] of this.nodes) {
       const next = nextCards.get(id);
       const old = this.state.cards.find(card => card.instanceId === id);
       if (!next || next.definitionId === "hidden" && old?.definitionId !== "hidden") {
         this.shadows?.removeShadowCaster(nodes.edge);
-        nodes.root.dispose(); this.nodes.delete(id); this.displayed.delete(id); this.liveTweens.delete(id);
+        if (handoff && !next && old?.seat === "opponent") {
+          for (const mesh of nodes.pickable) mesh.isPickable = false;
+          const s = nodes.root.scaling;
+          this.leavingCards.push({ nodes, x: nodes.root.position.x, scale: [s.x, s.y, s.z], side: handoff.direction, elapsed: 0 });
+        } else nodes.root.dispose();
+        this.nodes.delete(id); this.displayed.delete(id); this.liveTweens.delete(id);
       }
     }
     const faceOutline = getCardTextOutline(), faceTextTexture = getCardTextTexture(), faceStyle = getCardStyle();
@@ -364,7 +380,12 @@ export class TablePreviewScreen {
     this.buildCards(this.scene, this.faceCanvases, this.shadows);
     for (const card of this.state.cards) {
       const to = this.poseOf(card.instanceId), from = this.displayed.get(card.instanceId);
-      if (!from || this.state.reducedMotion) {
+      if (handoff && !from && card.seat === "opponent") {
+        // The new opponent's cards wait off the far side until the old ones have cleared.
+        const aside = handoffAside(to, -handoff.direction);
+        this.applyPose(card.instanceId, aside, true);
+        this.liveTweens.set(card.instanceId, { from: aside, to, elapsed: -HANDOFF_LEAVE_MS, ms: HANDOFF_ARRIVE_MS });
+      } else if (!from || this.state.reducedMotion) {
         this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to);
       } else if (JSON.stringify(this.liveTweens.get(card.instanceId)?.to) !== JSON.stringify(to)) {
         if (JSON.stringify(from) !== JSON.stringify({ ...to, scale: to.scale ?? 1 }))
@@ -375,6 +396,7 @@ export class TablePreviewScreen {
     // The hand tray already keys its content and layout; opponent switches
     // must not recreate unchanged GUI images or reset hand navigation.
     this.syncView();
+    if (live.handoff) this.showHandoffBanner(live.handoff);
     if (pilePointer) this.onCanvasMove(pilePointer);
     const paintedFaces = new Map(changedFaces.map(face => [face.id, face]));
     const published = new Set<string>();
@@ -2754,6 +2776,7 @@ export class TablePreviewScreen {
     }
     this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
     this.advanceLive(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
+    this.advanceHandoffBanner(Math.min(dt, 64));
     this.station?.update(dt, this.state.reducedMotion);
     this.influenceCrystals?.update(dt, this.state.reducedMotion);
     this.pulsePreviewBorder(dt);
@@ -2803,10 +2826,58 @@ export class TablePreviewScreen {
   private advanceLive(step: number): void {
     for (const [id, tween] of this.liveTweens) {
       tween.elapsed += step;
-      const t = Math.min(1, tween.elapsed / 450);
+      const t = Math.min(1, tween.elapsed / (tween.ms ?? 450));
       this.applyPose(id, sampleHoverMotion(tween.from, tween.to, t), t < 1);
       if (t >= 1) this.liveTweens.delete(id);
     }
+    for (const card of this.leavingCards) {
+      card.elapsed += step;
+      const t = Math.min(1, card.elapsed / HANDOFF_LEAVE_MS), ease = t * t; // accelerate away
+      const root = card.nodes.root, shrink = 1 - 0.15 * ease;
+      thawWorldMatrices([root, ...card.nodes.pickable, card.nodes.outline]);
+      root.position.x = card.x + card.side * HANDOFF_SHIFT * ease;
+      root.scaling.set(card.scale[0] * shrink, card.scale[1] * shrink, card.scale[2] * shrink);
+      if (t >= 1) root.dispose();
+    }
+    if (this.leavingCards.length) {
+      this.leavingCards = this.leavingCards.filter(card => card.elapsed < HANDOFF_LEAVE_MS);
+      this.shadowMap?.resetRefreshCounter();
+    }
+  }
+
+  /** Ends a running handoff at once: the old cards go, the arriving ones are left to their tweens. */
+  private finishHandoff(): void {
+    for (const card of this.leavingCards) card.nodes.root.dispose();
+    this.leavingCards = [];
+  }
+
+  /** "Now: <player>" in the new opponent's faction colour above their side of the table. */
+  private showHandoffBanner(handoff: OpponentHandoff): void {
+    if (!this.ui) return;
+    this.handoffBanner?.control.dispose();
+    const banner = new Rectangle("opponent-handoff");
+    banner.adaptWidthToChildren = true; banner.heightInPixels = 34; banner.cornerRadius = 6;
+    banner.thickness = 2; banner.color = raceTone(handoff.race); banner.background = "#0B1620E6";
+    banner.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    banner.topInPixels = Math.max(this.chromeLayout().board.y, this.resourceHud().height) + 12;
+    banner.isHitTestVisible = false; banner.zIndex = 30;
+    const text = new TextBlock("opponent-handoff-text", `▸ Now: ${handoff.name}`);
+    text.resizeToFit = true; text.color = "#F7F3EA"; text.fontFamily = "Georgia, serif"; text.fontSize = 17;
+    text.paddingLeft = "14px"; text.paddingRight = "14px";
+    banner.addControl(text);
+    this.ui.addControl(banner);
+    this.handoffBanner = { control: banner, elapsed: 0 };
+  }
+
+  /** Real time, even with reduced motion, so the banner stays long enough to read. */
+  private advanceHandoffBanner(dt: number): void {
+    const banner = this.handoffBanner;
+    if (!banner) return;
+    banner.elapsed += dt;
+    const fade = 300, left = HANDOFF_BANNER_MS - banner.elapsed;
+    banner.control.alpha = this.state?.reducedMotion ? 1 : Math.max(0, Math.min(1, banner.elapsed / 120, left / fade));
+    if (left <= 0) { banner.control.dispose(); this.handoffBanner = null; }
+    else this.requestRender();
   }
 
   private commit(result: CommandResult): void {

@@ -41,6 +41,7 @@ import { matchHeaderHeight, MultiplayerHud } from "./multiplayer-hud";
 import { usesChatSheet } from "./table-chat-layout";
 import { TableChat, type TableChatView } from "./table-chat";
 import { createLiveMatchView } from "./table-preview/live-match-view";
+import { handoffDirection } from "./table-preview/opponent-handoff";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { PracticeSetupScreen } from "./practice-setup-screen";
 import { TutorialPanel } from "./tutorial-panel";
@@ -956,9 +957,11 @@ async function refresh(): Promise<void> {
     const choiceObservation = tableObservation()!;
     const matchId=session.lobby?.matchId??null;
     if(matchId!==opponentMatchId){opponentMatchId=matchId;opponentSeat=matchId?localStorage.getItem(`b5.opponent:${matchId}`)??undefined:undefined;}
+    const shownOpponent=opponentSeat;
+    let followed=false;
     if(followActive && !inspectFace && !boardTargetChoice && !choiceObservation.pending?.youAreChooser) {
       const actor=displayedActor ?? choiceObservation.activeSeat;
-      if(actor && actor!==choiceObservation.recipient && choiceObservation.factions.some(s=>s.seatId===actor)) opponentSeat=actor;
+      if(actor && actor!==choiceObservation.recipient && choiceObservation.factions.some(s=>s.seatId===actor)) {opponentSeat=actor;followed=true;}
     }
     opponentSeat=choiceObservation.factions.find(s=>s.seatId===opponentSeat && s.seatId!==choiceObservation.recipient)?.seatId ?? choiceObservation.factions.find(s=>s.seatId!==choiceObservation.recipient)?.seatId;
     const pending = choiceObservation.pending?.youAreChooser && choiceObservation.pending.decision;
@@ -973,6 +976,9 @@ async function refresh(): Promise<void> {
       opponentSeat, performLiveAction, inspectMatchCard);
       // Keep the card the tutorial points at visible; the prompt stays one click away.
       if (view.turnPrompt && session.tutorial?.waitingForAction && session.tutorial.cardRef) view.turnPrompt = { ...view.turnPrompt, startCollapsed: true };
+      // Only a switch made by following gets the handoff; one the player picked themself is instant.
+      const arriving=followed && shownOpponent && opponentSeat!==shownOpponent ? choiceObservation.factions.find(s=>s.seatId===opponentSeat) : undefined;
+      if(arriving && shownOpponent) view.handoff={direction:handoffDirection(choiceObservation.factions.map(s=>s.seatId),shownOpponent,arriving.seatId),name:arriving.displayName,race:arriving.race};
       view.matchHeaderVisible = true;
       view.showCommandMenu = commandMenuAllowed(account.role, commandMenu);
       if (boardTargetChoice && app.screen.width < 900) view.actions.unshift({ id: "cancel-target", label: "Cancel target selection", disabled: false });
