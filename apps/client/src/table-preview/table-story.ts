@@ -103,6 +103,13 @@ export function storyEvents(before: SeatObservation, now: SeatObservation): Stor
   }
   for (const [name, key] of COUNTERS) if (now.globals[key] !== before.globals[key])
     events.push({ race: null, who: name, what: `influence ${change(before.globals[key], now.globals[key])}`, ref: null, mark: null });
+  // A pass changes nothing on the table, so it is read from the public log: the engine writes "<faction> passes." for each one.
+  const seen = before.log?.at(-1)?.sequence ?? 0, passes = new Map<string, number>();
+  for (const event of now.log ?? []) if (event.sequence > seen) {
+    const seat = now.factions.find(faction => event.summary === `${faction.displayName} passes.`)?.seatId;
+    if (seat && seat !== you) passes.set(seat, (passes.get(seat) ?? 0) + 1);
+  }
+  for (const [seat, count] of passes) say(seat, count === 1 ? "passed" : `passed ${count} times`);
   return events;
 }
 
