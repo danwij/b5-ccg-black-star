@@ -1,0 +1,71 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/turn-planning-conflict-outcomes.test.ts",
+  "tests": [
+    {
+      "name": "turn planner values a conflict by its resolved outcome > partly opposes a rival's Kidnapping of our character to lower the damage",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 10 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 10 },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id", "as": "held" },
+        { "op": "for", "over": { "c": "$held" }, "steps": [
+          { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${c}" }, "discard"] }
+        ] },
+        { "op": "bind", "path": "state.instances[*zone=innerCircle||zone=support].$map:id", "as": "ready" },
+        { "op": "for", "over": { "c": "$ready" }, "steps": [
+          { "op": "set", "path": "state.instances.${c}.rotated", "value": true }
+        ] },
+        { "op": "defineCard", "id": "kidnap-guard", "from": "fixture.human.diplomat", "set": {
+          "name": "kidnap-guard", "identityKey": "kidnap-guard", "personalityKey": "kidnap-guard",
+          "printedCost": 2, "printedAbilities": { "intrigue": 3 }, "behaviorRefsByRuleset": {}
+        } },
+        { "op": "defineCard", "id": "kidnap-victim", "from": "fixture.human.diplomat", "set": {
+          "name": "kidnap-victim", "identityKey": "kidnap-victim", "personalityKey": "kidnap-victim",
+          "printedCost": 2, "printedAbilities": { "diplomacy": 1 }, "behaviorRefsByRuleset": {}
+        } },
+        { "op": "inject", "seat": "seat-human", "definition": "kidnap-guard", "zone": "innerCircle", "as": "guard" },
+        { "op": "inject", "seat": "seat-human", "definition": "kidnap-victim", "zone": "support", "as": "victim" },
+        { "op": "set", "path": "state.instances.${victim}.rotated", "value": true },
+        { "op": "bind", "path": "state.instances[*controllerSeat=seat-narn&zone=innerCircle][0].id", "as": "enemy" },
+        { "op": "bind", "path": "state.instances.${enemy}.definitionId", "as": "enemyDefinition" },
+        { "op": "bind", "path": "catalog.${enemyDefinition}.printedAbilities.intrigue", "default": 0, "as": "printed" },
+        { "op": "set", "path": "state.instances.${enemy}.printedDelta.intrigue", "value": { "$add": [6, { "$mul": ["${printed}", -1] }] } },
+        { "op": "bind", "path": "state.instances.${victim}.entryGeneration", "as": "victimGeneration" },
+        { "op": "inject", "seat": "seat-narn", "definition": "owner:752", "zone": "support", "as": "kidnapping" },
+        { "op": "serial", "as": "n" },
+        { "op": "set", "path": "state.conflicts", "value": [
+          {
+            "id": "kidnap-conflict-${n}", "origin": "card", "initiatorSeat": "seat-narn", "type": "intrigue",
+            "cardInstanceId": "${kidnapping}", "revealedCardId": null, "behaviorId": "conflict.kidnapping",
+            "faceDown": false, "status": "initiated", "resolveFirst": false, "rewardMargin": null,
+            "multiSide": false, "war": false, "automaticOpposition": 0,
+            "targetLocationId": null, "targetFactionSeat": null, "targetCardId": "${victim}", "targetCardGeneration": "${victimGeneration}",
+            "alternateParticipationAbilities": [], "participantHalfDamageSeats": [],
+            "commitments": [
+              { "instanceId": "${enemy}", "seatId": "seat-narn", "sideSeat": "seat-narn", "role": "support", "sourceAbility": "intrigue", "asAbility": "intrigue" }
+            ],
+            "won": null, "rewardThresholdMet": null, "contested": null, "support": 0, "opposition": 0, "sides": {},
+            "declarationOrder": 0, "immediateAftermaths": [], "selectedFilter": null,
+            "locationsCapturedIds": [], "locationsNeutralizedIds": []
+          }
+        ] },
+        { "op": "bind", "path": "state.version", "as": "v" },
+        { "op": "set", "path": "state.version", "value": { "$add": ["${v}", 1] } },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "agent", "create": "tp", "kind": "turn-planning" },
+        { "op": "bind", "path": "view.seat-human", "as": "rView" },
+        { "op": "agent", "decide": "tp", "observation": "$rView", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["oppose:${guard}:kidnap-conflict-${n}"] }
+      ],
+      "notes": [
+        "R1 conflicts: Kidnapping deals damage equal to the winning margin, so 3 points of opposition against support 6 lower the damage from 6 to 3 without stopping the win. The rival is far from victory, so only the resolved outcome makes opposing worth a ready character."
+      ]
+    }
+  ],
+  "outOfScope": []
+}
