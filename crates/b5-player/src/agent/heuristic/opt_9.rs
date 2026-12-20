@@ -183,14 +183,21 @@ impl<'a> Ctx<'a> {
             } else {
                 0.0
             };
+            // Spite makes a conflict aimed at a faction a little more attractive while a rival has been hitting us.
+            let grudge = if base > 0.0 && outmatched == 0.0 && conflict.at("targetFaction").truthy() && !conflict.at("racialTreaty").truthy() {
+                js::max(0.0, js::max_of(self.rivals.iter().map(|r| self.agent.grudge(r.at("seatId").s(), self.agent.settings.relations.declare))))
+            } else {
+                0.0
+            };
             let factors = js::factors(&[
+                ("relations", grudge),
                 ("declarationValue", base),
                 ("earlyIncomeConservation", early_conservation),
                 ("outmatched", outmatched),
                 ("warPreparation", war_preparation),
                 ("sustainableIncomeTempo", sustainable_tempo),
             ]);
-            let score = 0.0 + base + early_conservation + outmatched + war_preparation + sustainable_tempo;
+            let score = 0.0 + base + early_conservation + outmatched + war_preparation + sustainable_tempo + grudge;
             let reason = if war_preparation > 0.0 {
                 "Spend a conflict to prepare a favorable war and pressure a rival"
             } else if sustainable_tempo > 0.0 {

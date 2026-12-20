@@ -295,7 +295,7 @@ impl<'a> Ctx<'a> {
                         let denial = gain * self.agent.settings.ranking.rival_power * js::min(1.0, strength / needed);
                         let excess = -js::max(0.0, strength - needed) / 10.0;
                         let own_opportunity = if self.useful_support(card.at("viewRef").s()) { -30.0 } else { 0.0 };
-                        let readiness = -8.0;
+                        let readiness = -8.0 + self.agent.grudge(conflict.at("initiatorSeat").s(), self.agent.settings.relations.oppose);
                         let factors = js::factors(&[
                             ("influenceSwing", denial),
                             ("excessCommitment", excess),
@@ -312,6 +312,17 @@ impl<'a> Ctx<'a> {
                 }
             }
 
+            // A bit of spite: deny a seat that has been hitting us its win when we can, at the usual cost of readiness.
+            let spite = self.agent.grudge(conflict.at("initiatorSeat").s(), self.agent.settings.relations.oppose);
+            if action == "oppose" && initiated_by_rival && rival_active && strength > 0.0 && standing > 0.0 && offered_strength(conflict) >= standing && spite > 8.0 {
+                let own_opportunity = if self.useful_support(card.at("viewRef").s()) { -30.0 } else { 0.0 };
+                return Some(o.result_with(
+                    spite - 8.0 + own_opportunity,
+                    "Answer a seat that has been hitting us by denying its conflict",
+                    Some(js::factors(&[("relations", spite), ("readinessCost", -8.0), ("ownConflictOpportunity", own_opportunity)])),
+                    None,
+                ));
+            }
             return Some(o.result(-10.0, "Keep unused participants ready"));
         }
 

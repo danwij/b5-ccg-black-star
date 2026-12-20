@@ -2410,6 +2410,8 @@ impl Gateway {
         let Some(pending) = engine.state.pending.as_ref() else { return Ok(Next::Stop) };
         let Some(seat) = lobby.seats.iter().find(|seat| seat.seat_id == pending.chooser_seat && seat.computer) else { return Ok(Next::Stop) };
         let seat_id = seat.seat_id.clone();
+        // A version that is no longer installed plays with the released player's values.
+        let settings = seat.computer_player_id.as_deref().and_then(|id| tables.player(id, None).ok()).map(|player| player.settings.clone()).unwrap_or_default();
         let built = engine.engine(&tables.content);
         let observation = built.project(&seat_id).map_err(|error| Thrown::Player(error.to_string()))?;
         let (version, decision_id) = decision_stamp(engine);
@@ -2440,7 +2442,7 @@ impl Gateway {
             }
         };
         let start = built.seat_start(&seat_id, &input.observation, &baseline).map_err(|error| Thrown::Player(error.to_string()))?;
-        let planner = lobby.planners.remove(&seat_id).unwrap_or_else(|| TurnPlanningAgent::new(HeuristicAgent::new(tables.content.clone())));
+        let planner = lobby.planners.remove(&seat_id).unwrap_or_else(|| TurnPlanningAgent::new(HeuristicAgent::with_settings(tables.content.clone(), settings)));
         Ok(Next::Search(Box::new(Search { seat: seat_id, planner: Some(planner), input, start, version, decision_id })))
     }
 

@@ -4341,6 +4341,33 @@ fn a_settings_file_changes_what_the_player_does() -> Fallible<()> {
 }
 
 #[test]
+fn a_seat_that_was_just_attacked_denies_the_attacker_its_conflict() -> Fallible<()> {
+    // Ghost Ship is aimed at us and changes no influence, so the released player keeps its character ready.
+    // With relations on, being its target is a grudge, and our 3 Intrigue is enough to stop its 2 support.
+    let view = |target: &str| {
+        json!({
+            "recipient": "seat-2", "stateVersion": 1, "turn": 5, "phase": "Action", "manifest": {"rulesetId": "published-original-v1", "victoryPower": 20},
+            "factions": [{"seatId": "seat-1", "displayName": "One", "influenceRating": 10, "power": 10}, {"seatId": "seat-2", "displayName": "Two", "influenceRating": 10, "power": 10}],
+            "cards": [
+                {"viewRef": "ghost", "definitionId": "owner:588", "primaryType": "conflict", "controllerSeat": "seat-1", "zone": "support"},
+                {"viewRef": "a", "definitionId": "owner:332", "primaryType": "character", "controllerSeat": "seat-2", "zone": "support"},
+            ],
+            "conflicts": [{"id": "c1", "initiatorSeat": "seat-1", "status": "initiated", "type": "intrigue", "cardViewRef": "ghost",
+                "currentStrength": {"basis": "current-phase", "support": 2, "opposition": 0, "requiredMargin": 1}, "briefing": {"targetLabel": target, "participants": []}}],
+            "pending": {"decisionId": "d1", "chooserSeat": "seat-2", "decision": {
+                "decisionId": "d1", "chooserSeat": "seat-2", "kind": "action", "min": 1, "max": 1,
+                "options": [{"id": "pass", "label": "Pass"}, {"id": "oppose:a:c1", "label": "A", "participationStrength": 3}],
+            }},
+        })
+    };
+    let grudges = || PlayerSettings::parse(r#"{"relations": {"enabled": true}}"#);
+    assert_eq!(planner_choice(AgentInput::new(view("Two")), None)?.1, json!(["pass"]), "released player");
+    assert_eq!(planner_choice_with(AgentInput::new(view("Two")), None, grudges()?)?.1, json!(["oppose:a:c1"]), "attacked");
+    assert_eq!(planner_choice_with(AgentInput::new(view("Three")), None, grudges()?)?.1, json!(["pass"]), "aimed at someone else");
+    Ok(())
+}
+
+#[test]
 fn the_planner_supports_its_own_side() -> Fallible<()> {
     // The other seat is listed first.
     let view = json!({

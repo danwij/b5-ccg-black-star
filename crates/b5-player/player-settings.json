@@ -42,5 +42,16 @@
     "rounds": 24,
     "deadlineShare": 0.65,
     "deadlineMs": 750
+  },
+  "relations": {
+    "enabled": false,
+    "opposed": 1,
+    "attacked": 4,
+    "treaty": 1,
+    "recovery": 0.5,
+    "limit": 8,
+    "target": 0.5,
+    "oppose": 3,
+    "declare": 2
   }
 }

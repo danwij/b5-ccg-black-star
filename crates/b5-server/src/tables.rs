@@ -19,6 +19,8 @@ const DESIGNATIONS: [&str; 3] = ["home-faction", "psi-corps", "drakh"];
 pub struct Player {
     pub definition: Value,
     pub hash: String,
+    /// The version's own values; the released player's where its definition names none.
+    pub settings: b5_player::agent::settings::PlayerSettings,
 }
 
 pub struct Tables {
@@ -196,8 +198,12 @@ impl Tables {
         if self.players.iter().any(|player| text(&player.definition, "id") == id) {
             return Err(format!("Duplicate computer player: {id}"));
         }
+        let settings = match value.get("settings") {
+            Some(settings) => b5_player::agent::settings::PlayerSettings::parse(&settings.to_string()).map_err(|error| format!("Computer player {id}: {error}"))?,
+            None => b5_player::agent::settings::PlayerSettings::default(),
+        };
         let hash = Sha256::digest(value.to_string().as_bytes()).iter().map(|byte| format!("{byte:02x}")).collect();
-        self.players.push(Player { definition: value, hash });
+        self.players.push(Player { definition: value, hash, settings });
         Ok(())
     }
 

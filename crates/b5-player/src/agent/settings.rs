@@ -19,6 +19,32 @@ pub struct PlayerSettings {
     pub ranking: Ranking,
     pub plan: PlanValues,
     pub search: SearchLimits,
+    pub relations: RelationValues,
+}
+
+/// How a seat's standing with a rival moves and what it changes.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields, default)]
+pub struct RelationValues {
+    pub enabled: bool,
+    /// Lost when a rival opposes our conflict, and when it aims a conflict at us.
+    pub opposed: f64,
+    pub attacked: f64,
+    /// Gained when a rival offers us a treaty.
+    pub treaty: f64,
+    /// Moved back toward neutral each turn, and the furthest a relation goes either way.
+    pub recovery: f64,
+    pub limit: f64,
+    /// Score per point of grudge: choosing a target, opposing its conflict, declaring a conflict at it.
+    pub target: f64,
+    pub oppose: f64,
+    pub declare: f64,
+}
+
+impl Default for RelationValues {
+    fn default() -> Self {
+        Self { enabled: false, opposed: 1.0, attacked: 4.0, treaty: 1.0, recovery: 0.5, limit: 8.0, target: 0.5, oppose: 3.0, declare: 2.0 }
+    }
 }
 
 /// Values the option ranking uses.

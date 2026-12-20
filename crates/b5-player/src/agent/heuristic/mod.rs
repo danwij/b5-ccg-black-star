@@ -87,6 +87,8 @@ pub struct HeuristicAgent {
     deck: RefCell<Option<(Value, Arc<Vec<Value>>)>>,
     /// The last deck entries and remaining counts, and the entries still in the deck.
     remaining: RefCell<Option<Remaining>>,
+    /// This seat's standing with each rival; neutral until `observe` is given the views it is shown.
+    pub(crate) relations: super::relations::Relations,
 }
 
 type Remaining = (Arc<Vec<Value>>, Value, Arc<Value>);
@@ -98,7 +100,26 @@ impl HeuristicAgent {
     }
 
     pub fn with_settings(content: Arc<Content>, settings: PlayerSettings) -> Self {
-        Self { content, settings, behaviors: RefCell::new(HashMap::new()), definitions: RefCell::new(HashMap::new()), fallback: RefCell::new(LegalPassAgent), deck: RefCell::new(None), remaining: RefCell::new(None) }
+        Self { content, settings, behaviors: RefCell::new(HashMap::new()), definitions: RefCell::new(HashMap::new()), fallback: RefCell::new(LegalPassAgent), deck: RefCell::new(None), remaining: RefCell::new(None), relations: super::relations::Relations::default() }
+    }
+
+    /// Notes what a view shows rivals doing to this seat. Call once per real decision, never from a search.
+    pub fn observe(&mut self, view: &Value) {
+        if !self.settings.relations.enabled {
+            return;
+        }
+        let mut relations = std::mem::take(&mut self.relations);
+        let cards = view.get("cards").and_then(Value::as_array);
+        relations.observe(view, &self.settings.relations, |card| {
+            let shown = cards.and_then(|all| all.iter().find(|entry| entry.get("viewRef").and_then(Value::as_str) == Some(card)));
+            shown.is_some_and(|entry| self.behavior(entry).at("conflict").at("racialTreaty").truthy())
+        });
+        self.relations = relations;
+    }
+
+    /// How much this seat holds against a rival, times a weight; zero when relations are off or good.
+    pub(crate) fn grudge(&self, seat: &str, weight: f64) -> f64 {
+        if self.settings.relations.enabled { (-self.relations.with(seat)).max(0.0) * weight } else { 0.0 }
     }
 
     /// The behavior a behavior reference names, as JSON (null when none).

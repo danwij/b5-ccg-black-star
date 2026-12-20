@@ -156,6 +156,7 @@ impl TurnPlanningAgent {
 
     pub fn decide(&mut self, request: &PlanRequest<'_>) -> Result<Decided, AgentError> {
         let started = Instant::now();
+        self.fallback.observe(&request.input.observation);
         let budget = request.deadline_ms.max(0.0);
         let ms = |value: f64| Duration::from_secs_f64(value.clamp(0.0, 86_400_000.0) / 1000.0);
         let return_deadline = started + ms(budget - (budget * 0.1).min(50.0));

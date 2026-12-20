@@ -56,7 +56,7 @@ impl<'a> Ctx<'a> {
                 let score = if conflict.at("racialTreaty").truthy() {
                     100.0 - power
                 } else if self.conflict_capacity(conflict) > defense {
-                    100.0 + power
+                    100.0 + power + self.agent.grudge(faction.at("seatId").s(), self.agent.settings.relations.target)
                 } else {
                     -defense
                 };
