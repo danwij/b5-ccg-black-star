@@ -60,6 +60,18 @@ describe("preview shadow invalidation", () => {
       expect(resetRefreshCounter).toHaveBeenCalledTimes(3);
       call("applyCamera");
       expect(resetRefreshCounter).toHaveBeenCalledTimes(4);
+
+      // A hand floats above the board: its cards cast no shadow, cards in play do.
+      const addShadowCaster = vi.fn(), removeShadowCaster = vi.fn();
+      Reflect.set(screen, "shadows", { addShadowCaster, removeShadowCaster });
+      const pose = { position: { x: 2, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
+      call("applyPose", card.instanceId, pose);
+      expect(addShadowCaster).toHaveBeenCalledWith(edge, false);
+      expect(removeShadowCaster).not.toHaveBeenCalled();
+      card.zone = "hand";
+      call("applyPose", card.instanceId, pose);
+      expect(removeShadowCaster).toHaveBeenCalledWith(edge, false);
+      expect(addShadowCaster).toHaveBeenCalledTimes(1);
     } finally { scene.dispose(); engine.dispose(); }
   });
 });

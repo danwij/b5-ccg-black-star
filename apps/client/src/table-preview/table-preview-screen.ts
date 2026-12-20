@@ -2898,6 +2898,9 @@ export class TablePreviewScreen {
       nodes.back = this.cardSurfaceBatches.group(nodes.back, surfaceGroup);
       nodes.pickable = [nodes.edge, nodes.front, nodes.back];
     }
+    // A hand floats between the sun and the table, so its shadow would land in the middle of the board.
+    if (card.zone === "hand") this.shadows?.removeShadowCaster(nodes.edge, false);
+    else this.shadows?.addShadowCaster(nodes.edge, false);
     const transforms = [nodes.root, ...nodes.pickable, nodes.outline];
     const size = pose.scale ?? 1;
     const extraHeight = pileExtraHeight(card);
