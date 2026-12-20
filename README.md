@@ -12,6 +12,45 @@ The full product and rules specification is [`Babylon5_CCG_Canvas_Rules_Implemen
 
 ## Getting it running
 
+There are two ways: run the published Docker image (quickest, needs only Docker), or build it yourself, either as a Docker image or from source for development.
+
+### Quick start: run the published image
+
+Each push to `master` publishes a ready-made image at `ghcr.io/danwij/b5-server`. With only Docker installed, run:
+
+```sh
+docker run -d --name b5 -p 8787:8787 -v b5-data:/data -e B5_TRUST_PROXY=0 ghcr.io/danwij/b5-server:latest
+```
+
+Open http://localhost:8787 and create the first (admin) account with the sign-up code the server wrote into the volume:
+
+```sh
+docker exec b5 cat /data/initial-signup-code.txt
+```
+
+- `-v b5-data:/data` keeps accounts, decks, saved games and replays in a named volume. Without it every new container starts empty.
+- `-e B5_TRUST_PROXY=0` is needed when the port is published directly rather than behind a reverse proxy, since otherwise login limits trust a forgeable `X-Forwarded-For` header.
+- Pass your own sign-up code with `-e AUTH_INITIAL_SIGNUP_CODE=...`. Any [environment variable](#environment-variables) can be set with `-e`.
+- The image marks login cookies `Secure`: they work on `http://localhost`, but other machines must reach the server over HTTPS (a reverse proxy) to sign in.
+- The image is built for `linux/amd64`. On an ARM machine (such as an Apple Silicon Mac), add `--platform linux/amd64`.
+
+Stop and start it with `docker stop b5` / `docker start b5`. To update, `docker pull ghcr.io/danwij/b5-server:latest`, then `docker rm -f b5` and run it again with the same volume; the data in `b5-data` is kept. To pin a version, use a short commit hash as the tag (such as `:32bee23b`) instead of `:latest`.
+
+### Build it yourself
+
+#### Docker image
+
+The [`Dockerfile`](Dockerfile) builds the client, exports the card data and compiles the Rust server. The image keeps its databases in `/data`, listens on port 8787 and has a `/health` check. From the repository root (the first build takes several minutes):
+
+```sh
+docker build -t b5-server .
+docker run -d --name b5 -p 8787:8787 -v b5-data:/data -e B5_TRUST_PROXY=0 b5-server
+```
+
+Everything in the quick start above (sign-up code, volume, stopping, updating) applies the same way; to update, rebuild instead of pulling.
+
+#### From source (development)
+
 Prerequisites:
 - A Rust toolchain (the image uses 1.97), for the server, the rules engine and the computer player.
 - Node.js 24 (the version the `Dockerfile` uses) and npm, for the client, for writing the card data the server reads, and for the card and test tools.
@@ -22,7 +61,7 @@ Install the dependencies:
 npm ci
 ```
 
-Start the server (port 8787). It is the Rust crate [`crates/b5-server`](crates/b5-server); the script first writes the card data it serves to `dist/server-data`, then builds and runs it (needs a Rust toolchain):
+Start the server (port 8787). It is the Rust crate [`crates/b5-server`](crates/b5-server); the script first writes the card data it serves to `dist/server-data`, then builds and runs it:
 
 ```sh
 npm run dev:server
@@ -36,7 +75,7 @@ npm run dev:client
 
 ### First sign-in
 
-Every feature needs an account, and creating one needs a sign-up code. On first start the server creates the account database and writes a single-use code to `initial-signup-code.txt` next to it (by default `.b5-auth/initial-signup-code.txt`). You can also set your own in `AUTH_INITIAL_SIGNUP_CODE`. The first account created becomes the admin, who can then issue codes for other players. See [`docs/accounts.md`](docs/accounts.md).
+Every feature needs an account, and creating one needs a sign-up code. On first start the server creates the account database and writes a single-use code to `initial-signup-code.txt` next to it (by default `.b5-auth/initial-signup-code.txt`; `/data/initial-signup-code.txt` in Docker). You can also set your own in `AUTH_INITIAL_SIGNUP_CODE`. The first account created becomes the admin, who can then issue codes for other players. See [`docs/accounts.md`](docs/accounts.md).
 
 ### Environment variables
 
@@ -50,36 +89,13 @@ Every feature needs an account, and creating one needs a sign-up code. On first 
 | `DECK_DB_PATH` | `.b5-decks/decks.sqlite` | Player deck libraries. |
 | `CLIENT_DIST` | `apps/client/dist` | Built client served by the server. |
 | `B5_SERVER_DATA` | `dist/server-data` | Card data written by `tools/server-data/export.ts`. |
+| `B5_TRUST_PROXY` | unset (`1` in the image) | `1`: take the client address from `X-Forwarded-For`, for running behind a reverse proxy. |
 
-Paths are relative to the directory the server starts in. Card art is read from `card_images/` and `graphics/` there.
+Paths are relative to the directory the server starts in. Card art is read from `card_images/` and `graphics/` there. The Docker image puts all databases in `/data`.
 
-### Docker
+### Deployment
 
-The [`Dockerfile`](Dockerfile) builds the client, exports the card data and compiles the Rust server. The image keeps its databases in `/data`, listens on port 8787 and has a `/health` check. Mount persistent storage at `/data` (a named volume, or in Coolify a Persistent Storage entry): without it every new container starts with empty databases, losing accounts, decks, saved games and replays.
-
-You only need Docker for this, not Node.js or Rust. From the repository root, build the image (the first build compiles the client and the Rust server and takes several minutes):
-
-```sh
-docker build -t b5-server .
-```
-
-Run it with a named volume for the databases. `B5_TRUST_PROXY=0` is needed when the port is published directly rather than behind a reverse proxy, since otherwise login limits trust a forgeable `X-Forwarded-For` header:
-
-```sh
-docker run -d --name b5 -p 8787:8787 -v b5-data:/data -e B5_TRUST_PROXY=0 b5-server
-```
-
-Open http://localhost:8787. The client is served by the same server, so there is no separate dev server. On first start the server writes the sign-up code for the first (admin) account into the volume; read it with:
-
-```sh
-docker exec b5 cat /data/initial-signup-code.txt
-```
-
-Or pass your own with `-e AUTH_INITIAL_SIGNUP_CODE=...`. Any variable from the table above can be overridden with `-e`. The image sets `NODE_ENV=production`, which marks login cookies `Secure`: they work on `http://localhost`, but other machines must reach the server over HTTPS (a reverse proxy) to sign in.
-
-Stop and start it with `docker stop b5` / `docker start b5`. To update, rebuild the image, then `docker rm -f b5` and run it again with the same volume; the data in `b5-data` is kept.
-
-Each push to `master` builds the image with GitHub Actions ([`.github/workflows/server-image.yml`](.github/workflows/server-image.yml)), pushes `ghcr.io/danwij/b5-server:<commit>` and `:latest`, and asks Coolify to redeploy (repository secrets `COOLIFY_WEBHOOK` and `COOLIFY_TOKEN`). Players in a match reconnect on their own after a redeploy. [`tools/deploy/push-server-image.sh`](tools/deploy/push-server-image.sh) does the same by hand from a clean checkout of one commit (default `origin/master`).
+Each push to `master` builds the image with GitHub Actions ([`.github/workflows/server-image.yml`](.github/workflows/server-image.yml)), pushes `ghcr.io/danwij/b5-server:<commit>` and `:latest`, and asks Coolify to redeploy (repository secrets `COOLIFY_WEBHOOK` and `COOLIFY_TOKEN`). In Coolify, mount a Persistent Storage entry at `/data`. Players in a match reconnect on their own after a redeploy. [`tools/deploy/push-server-image.sh`](tools/deploy/push-server-image.sh) does the same by hand from a clean checkout of one commit (default `origin/master`).
 
 ## What it contains
 
