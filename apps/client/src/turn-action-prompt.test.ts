@@ -471,17 +471,17 @@ describe("edge decision dock", () => {
 });
 
  describe("decision placement clear of public status", () => {
-  it("left-aligns an expanded desktop decision while keeping its collapsed control at an edge", () => {
+  it("left-aligns an expanded desktop decision while keeping its collapsed control at the top of the table", () => {
     const f=setup(1280,800);
     f.live.turnPrompt={key:"compact",compact:true,startCollapsed:true,label:"Your action",question:"Choose an action.",actions:[{id:"pass",label:"Pass"}]};
     f.sync();
     const dock=Reflect.get(f.view,"turnPromptRect");
-    expect(dock.y).toBeGreaterThan(650);
+    expect(dock.y).toBeLessThan(150);
     f.view.perform("turn-prompt:show");
     const expanded=Reflect.get(f.view,"turnPromptRect");
     expect(expanded.x + expanded.w/2).toBe(640);
     expect(expanded.y+expanded.h/2).toBe((800+Reflect.get(f.view,"resourceHud").call(f.view).height)/2);
-    expect(expanded.y).toBeLessThan(dock.y);
+    expect(expanded.y).toBeGreaterThan(dock.y);
   });
   it("anchors a decision beside open board space", () => {
     const board = {x: 292, y: 100, w: 900, h: 650};

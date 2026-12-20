@@ -575,10 +575,11 @@ export class TablePreviewScreen {
     this.turnPromptRect = null; this.turnPromptButtons.clear();
     if (!visible) return;
     if (collapsed) {
-      // Folded, a decision waits in a free corner: in the middle it lay over the cards the player is choosing among.
+      // Folded, a decision waits at the top of the table, under the header, on the side with more room: in the middle it lay over the cards
+      // the player is choosing among, and a corner picked by free space moved whenever the hand grew. A phone keeps its free corner.
       const lists = this.themeLayer?.listsRect;
       const rect = prompt.sponsorSheet && layout.compact ? layoutTurnActionPrompt(board, 1, 124, layout.compact, centerX) :
-        this.decisionDock.place(prompt.key, board, [...this.getCardScreenRects(), ...(status ? [status] : []), ...(lists ? [lists] : []), ...(this.liveScoreRect ? [this.liveScoreRect] : [])],
+        this.decisionDock.place(prompt.key, layout.compact ? board : { ...board, h: Math.min(board.h, (prompt.sponsorSheet ? 124 : 44) + 16) }, [...this.getCardScreenRects(), ...(status ? [status] : []), ...(lists ? [lists] : []), ...(this.liveScoreRect ? [this.liveScoreRect] : [])],
           prompt.sponsorSheet ? 360 : prompt.commit ? 320 : 200, prompt.sponsorSheet ? 124 : 44);
       const dock = new Rectangle("target-decision-dock");
       dock.thickness = 0; dock.widthInPixels = rect.w; dock.heightInPixels = rect.h;
