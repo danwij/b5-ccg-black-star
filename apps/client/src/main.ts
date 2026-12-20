@@ -567,7 +567,11 @@ function clearInspectorBridge(): void {
   bridgeField = null;
 }
 
-function closeInspector(refreshTable = true): void {
+/** Cards a deck dialog handed to the inspector, and how to give the dialog back. */
+let dialogInspection: { cards: readonly OwnerCardFace[]; last: OwnerCardFace; done: (last: OwnerCardFace) => void } | null = null;
+function closeInspector(refreshTable = true, replacing = false): void {
+  const dialog = replacing ? null : dialogInspection;
+  if (dialog) dialogInspection = null;
   inspectorToken += 1;
   inspector?.dispose();
   inspector = null;
@@ -581,12 +585,34 @@ function closeInspector(refreshTable = true): void {
   if (mode === "table" && liveTable) { setPreviewVisible(true); syncLiveA11y(); }
   paint();
   if (refreshTable && (mode === "table" || mode === "practice" || mode === "replay")) void refresh();
+  if (dialog) { dialog.done(dialog.last); void refresh(); }
+}
+
+/** Inspects a card from a deck dialog; resolves with the last card shown once the player closes the inspector. */
+function inspectFromDialog(face: OwnerCardFace, cards: readonly OwnerCardFace[]): Promise<OwnerCardFace> {
+  return new Promise(resolve => {
+    dialogInspection = { cards, last: face, done: resolve };
+    void openInspector(face).catch(() => closeInspector(false));
+  });
+}
+
+/** Previous/next through the practice deck browser or the deck dialog that opened the inspector. */
+function inspectorNavigation(card: OwnerCardFace) {
+  if (mode === "practice") { const navigation = practiceSetup.inspectorNavigation(card); if (navigation) return navigation; }
+  const cards = dialogInspection?.cards ?? [], index = cards.indexOf(card);
+  if (index < 0 || cards.length < 2) return undefined;
+  const move = (direction: number) => {
+    const next = cards[(index + direction + cards.length) % cards.length]!;
+    if (dialogInspection) dialogInspection.last = next;
+    void openInspector(next);
+  };
+  return { label: `${index + 1} / ${cards.length}`, previous: () => move(-1), next: () => move(1) };
 }
 
 let inspectorActions: Array<{ label: string; invoke: () => void }> = [];
 async function openInspector(card: OwnerCardFace, actions: typeof inspectorActions = []): Promise<void> {
   const focusedNavigation = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.inspectorNavigation : undefined;
-  closeInspector(false);
+  closeInspector(false, true);
   if (mode === "replay") { replayScreen.pause(); setPreviewVisible(false); }
   if (liveTable) setPreviewVisible(false);
   inspectFace = card;
@@ -595,7 +621,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
   tableChat.setObscured(true);
   multiplayerHud.setNoticeObscured(true);
   inspectorActions = actions;
-  const navigation = mode === "practice" ? practiceSetup.inspectorNavigation(card) : undefined;
+  const navigation = inspectorNavigation(card);
   const token = ++inspectorToken;
   const handle = await buildCardInspector(
     card,
@@ -1396,7 +1422,7 @@ async function chooseLobbyFaction(allowedDeckIds?: ReadonlySet<string>, isCurren
     if (!isCurrent()) return null;
     if (!allowedDeckIds && mode === "practice") practiceSetup.setDecks(decks);
     return await requestLobbyFaction(a11y, decks, catalog, {
-      ...options,
+      ...options, inspect: inspectFromDialog,
       unavailable: deck => options?.unavailable?.(deck) ?? (allowedDeckIds && !allowedDeckIds.has(deck.id)
         ? "This faction or deck is unavailable for this table seat." : undefined),
     });
@@ -1606,10 +1632,10 @@ window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !event.isComposing) { event.preventDefault(); tableChat.toggle(false); }
     return;
   }
-  if (mode === "practice" && inspectFace && !event.isComposing &&
+  if (inspectFace && !event.isComposing &&
     !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLElement && event.target.isContentEditable) &&
     (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-    const navigation = practiceSetup.inspectorNavigation(inspectFace);
+    const navigation = inspectorNavigation(inspectFace);
     if (navigation) { event.preventDefault(); if (event.key === "ArrowLeft") navigation.previous(); else navigation.next(); return; }
   }
   if (mode === "replay" && !inspectFace) replayScreen.key(event);
