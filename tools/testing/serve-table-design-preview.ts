@@ -7,7 +7,7 @@ import { loadOwnerCatalog } from "@b5/card-catalog/owner";
 
 const root = process.cwd();
 const catalog = loadOwnerCatalog(resolve(root,"data.sqlite"),resolve(root,"card_images")).cards;
-const server = await createServer({root:resolve(root,"apps/client"),configFile:false,server:{host:"127.0.0.1",port:5177,strictPort:true},plugins:[{
+const server = await createServer({root:resolve(root,"apps/client"),configFile:false,server:{host:"127.0.0.1",port:Number(process.env.PORT)||5177,strictPort:true},plugins:[{
   name:"table-design-preview-assets",
   configureServer(server) {
     server.middlewares.use((req,res,next)=>{
