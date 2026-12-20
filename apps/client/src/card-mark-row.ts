@@ -1,4 +1,4 @@
-import { Container, Graphics, Text, type Sprite } from "pixi.js";
+import { ColorMatrixFilter, Container, Graphics, Sprite, Text } from "pixi.js";
 import { COST_ANCHOR, MARK_ANCHOR } from "@b5/card-catalog/face";
 import type { cardMarks } from "./card-marks";
 import { chaosSymbol, chaosSymbolLayout } from "./chaos-symbol";
@@ -24,7 +24,21 @@ function markCountBadge(total: number, scale: number): Container {
   return badge;
 }
 
-export function cardMarkRow(marks: ReturnType<typeof cardMarks>, icons: (Sprite | null)[], chaosTokens: number | undefined, scale: number): Container {
+/** The marks are dark prints made for a light card: on a dark card each gets a thin light edge in its own shape. */
+function lightEdge(icon: Sprite, scale: number): Container {
+  const edge = new Container(), paint = new ColorMatrixFilter(), reach = 1.5 * scale;
+  paint.matrix = [0, 0, 0, 0, 0.93, 0, 0, 0, 0, 0.88, 0, 0, 0, 0, 0.78, 0, 0, 0, 1, 0]; // every drawn pixel becomes the same pale tone
+  for (let turn = 0; turn < 8; turn++) {
+    const copy = new Sprite(icon.texture);
+    copy.width = icon.width; copy.height = icon.height;
+    copy.position.set(icon.x + Math.cos(turn * Math.PI / 4) * reach, icon.y + Math.sin(turn * Math.PI / 4) * reach);
+    edge.addChild(copy);
+  }
+  edge.filters = [paint];
+  return edge;
+}
+
+export function cardMarkRow(marks: ReturnType<typeof cardMarks>, icons: (Sprite | null)[], chaosTokens: number | undefined, scale: number, backed = false): Container {
   const row = new Container();
   row.eventMode = "none";
   const markY = MARK_ANCHOR.y - MARK_SIZE / 2;
@@ -41,6 +55,7 @@ export function cardMarkRow(marks: ReturnType<typeof cardMarks>, icons: (Sprite 
     icon.width = MARK_SIZE * scale;
     icon.height = MARK_SIZE * scale;
     icon.position.set(markX * scale, markY * scale);
+    if (backed) row.addChild(lightEdge(icon, scale));
     row.addChild(icon);
     if (count > 1) addMarkBadge(count);
     markX += count > 1 ? COUNTED_MARK_STEP : MARK_STEP;

@@ -398,7 +398,7 @@ export async function composeCard(
   // R1 Boldface: bold traits cannot be blanked. Strike only the effect text.
   if(card.textBlanked && rulesNode)textLayer.addChild(cardTextStrikes(rulesNode,[card.blankedRulesText??card.rulesText]));
 
-  if (marks.length || card.chaosTokens) root.addChild(cardMarkRow(marks, markIcons, card.chaosTokens, scale));
+  if (marks.length || card.chaosTokens) root.addChild(cardMarkRow(marks, markIcons, card.chaosTokens, scale, Boolean(skin)));
 
   if (showCost) {
     if (costIcon) {

@@ -158,6 +158,9 @@ export class TableThemeLayer {
       const beside = tag.centerY / scale - 15 < this.columnBottom, right = this.places.lists === "right";
       const least = (beside && !right ? this.listsX + this.column + 10 : 8) + half, most = (beside && right ? this.listsX - 10 : this.width - 8) - half;
       tag.linkOffsetXInPixels = Math.round(Math.min(Math.max(natural, least), Math.max(least, most)) - natural);
+      // Like the labels, a tag that would lie across an enlarged card steps aside while the player reads it.
+      const x = tag.centerX / scale, y = tag.centerY / scale, tall = tag.heightInPixels / 2;
+      tag.alpha = preview && x + half > preview.x && x - half < preview.x + preview.w && y + tall > preview.y && y - tall < preview.y + preview.h ? 0 : 1;
     }
     const pulse = reducedMotion ? 0.8 : 0.55 + 0.45 * Math.sin(this.clock / 420);
     for (const mark of this.marks) if (mark.metadata?.pulse) {
