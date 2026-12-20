@@ -55,7 +55,7 @@ export class LobbyScreen {
   private configurationBounds: {x:number;y:number;w:number;h:number} | null = null;
   private scrollBar: Graphics | null = null;
 
-  show(width: number, height: number, lobby: LobbyView | null, observation: SeatObservation | null, status: string): void {
+  show(width: number, height: number, lobby: LobbyView | null, observation: SeatObservation | null, status: string, invitable: readonly string[] = []): void {
     for (const child of this.root.removeChildren()) child.destroy({ children: true });
     this.root.addChild(menuBackdrop(width, height));
     this.body = null; this.bodyBounds = null;
@@ -63,7 +63,7 @@ export class LobbyScreen {
     this.disabledActions.clear();this.selectedActions.clear();
     this.statusText = [status, lobby?.rulesTitle, lobby?.privateCode ? `Join code: ${lobby.privateCode}` : "",
       ...(lobby?.seats.map(seat => `${seat.displayName} · ${seat.race} · ${seat.controller}${seat.deckReady ? " · deck ready" : ""}${seat.acknowledged ? " · acknowledged" : ""}`) ?? [])].filter(Boolean).join("\n");
-    if (lobby?.capacity !== undefined && !lobby.matchId) {this.showConfiguration(width,height,lobby,status);return;}
+    if (lobby?.capacity !== undefined && !lobby.matchId) {this.showConfiguration(width,height,lobby,status,invitable);return;}
     if (lobbyMobileLayout(width,height).compact) { this.showMobile(width,height,lobby,observation,status); return; }
     const phone = width < 900;
     const x = phone ? 24 : 48;
@@ -154,7 +154,7 @@ export class LobbyScreen {
     for (const hit of this.hits) this.root.addChild(menuButton(hit, hit.id === "menu:home" ? "quiet" : "primary", 14));
   }
 
-  private showConfiguration(width:number,height:number,lobby:LobbyView,status:string):void {
+  private showConfiguration(width:number,height:number,lobby:LobbyView,status:string,invitable:readonly string[]):void {
     const margin=width<600?20:40,w=Math.min(1280,width-margin*2),x=(width-w)/2;
     const short=height<500,phone=width<600,host=lobby.hostSeatId===lobby.you;
     const label=(parent:Container,value:string,lx:number,ly:number,lw:number,size=15,color="#d3ded8")=>{
@@ -222,9 +222,9 @@ export class LobbyScreen {
     if(open>0){
       const start=cy,bgIndex=content.children.length;
       label(content,`${open} open ${open===1?"seat":"seats"}`,18,cy+18,w-36,20,"#f4e7c5");cy+=52;
-      const invite=label(content,host?`Invite friends with ${lobby.privateCode??"the join code"}, or add a computer below.`:"The host can invite more players or add computers.",18,cy,w-36,14);cy+=invite.height+18;
+      const invite=label(content,host?`Invite friends with ${lobby.privateCode??"the join code"}${invitable.length?", invite a player who is online":""}, or add a computer below.`:"The host can invite more players or add computers.",18,cy,w-36,14);cy+=invite.height+18;
       if(host){
-        const additions=[...actions].filter(([id])=>id==="add-computer");
+        const additions=[...[...actions].filter(([id])=>id==="add-computer"),...invitable.map(name=>[`invite:${name}`,`Invite ${name}`] as [string,string])];
         const addColumns=phone?1:Math.min(4,Math.max(1,Math.floor((w-36)/190))),bw=(w-36-10*(addColumns-1))/addColumns;
         additions.forEach(([id,title],i)=>button(content,id,title,18+i%addColumns*(bw+10),cy+Math.floor(i/addColumns)*58,bw,48,false,false,true));
         cy+=Math.ceil(additions.length/addColumns)*58;

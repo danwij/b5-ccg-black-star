@@ -2,6 +2,7 @@
 //! sessions, lobbies, seats, match setup, commands, computer seats, chat and voice, saves.
 //! Matches run on the engine in this process; computer searches run off the async threads.
 
+use crate::presence::{self, Presence};
 use crate::social::{Call, Human, Social};
 use crate::socket::Hub;
 use crate::store::{MatchStore, Saved};
@@ -397,6 +398,7 @@ pub struct Gateway {
     lobbies: Vec<Lobby>,
     token_lobby: HashMap<String, String>,
     code_lobby: HashMap<String, String>,
+    presence: Presence,
 }
 
 pub struct Shared {
@@ -683,7 +685,7 @@ fn short_code() -> String {
 impl Gateway {
     pub fn new(tables: Arc<Tables>, store: Arc<MatchStore>) -> Self {
         let ice = crate::social::ice_servers(std::env::var("B5_ICE_SERVERS").ok().as_deref());
-        Self { tables, store, ice, sessions: HashMap::new(), lobbies: Vec::new(), token_lobby: HashMap::new(), code_lobby: HashMap::new() }
+        Self { tables, store, ice, sessions: HashMap::new(), lobbies: Vec::new(), token_lobby: HashMap::new(), code_lobby: HashMap::new(), presence: Presence::default() }
     }
 
     /// `openSession` with the account's game token.
@@ -719,6 +721,68 @@ impl Gateway {
 
     pub fn ensure_session(&mut self, token: &str, display_name: &str) {
         self.sessions.entry(token.to_owned()).or_insert_with(|| display_name.to_owned());
+    }
+
+    /// The private table a join with `code` would seat a new player at: not started and not full.
+    fn open_table(&self, code: &str) -> Option<&Lobby> {
+        let lobby = self.code_lobby.get(code).and_then(|id| self.lobby_index(id)).and_then(|index| self.lobbies.get(index))?;
+        let open = !lobby.practice
+            && !lobby.lab
+            && !lobby.roster_locked
+            && matches!(lobby.status(), None | Some(Status::Setup))
+            && i64::try_from(lobby.seats.len()).unwrap_or(i64::MAX) < lobby.capacity.unwrap_or(2);
+        open.then_some(lobby)
+    }
+
+    /// A player away from the table socket is in the menu, whatever seat they keep.
+    fn activity(&self, token: &str, connected: bool) -> &'static str {
+        let lobby = self.lobby_for(token).and_then(|index| self.lobbies.get(index)).filter(|_| connected);
+        presence::activity(lobby.map(|lobby| (lobby.status(), lobby.humans().len(), lobby.private_code.is_some())))
+    }
+
+    /// `POST /presence`: marks the caller active in the menu; answers the other active players
+    /// and the invitations waiting for the caller.
+    pub fn presence(&mut self, token: &str, name: &str, connected: &dyn Fn(&str) -> bool) -> Value {
+        let now = now_ms();
+        self.ensure_session(token, name);
+        self.presence.seen(token, now);
+        let mut users: Vec<(String, &'static str)> = self
+            .sessions
+            .iter()
+            .filter(|(other, _)| other.as_str() != token)
+            .filter_map(|(other, name)| {
+                let at_table = connected(other);
+                self.presence.active(other, at_table, now).then(|| (name.clone(), self.activity(other, at_table)))
+            })
+            .collect();
+        users.sort();
+        let mut waiting = std::mem::take(&mut self.presence);
+        let invites = waiting.invites_for(token, now, &|code| self.open_table(code).is_some_and(|lobby| lobby.seat_index(token).is_none()));
+        self.presence = waiting;
+        let users: Vec<Value> = users.into_iter().map(|(name, activity)| json!({"name": name, "activity": activity})).collect();
+        json!({"users": users, "invites": invites})
+    }
+
+    /// `POST /presence/invite`: invite a player who is in the menu to the caller's open private table.
+    pub fn invite(&mut self, token: &str, to: &str, connected: &dyn Fn(&str) -> bool) -> Result<(), String> {
+        let now = now_ms();
+        let code = self
+            .lobby_for(token)
+            .and_then(|index| self.lobbies.get(index))
+            .filter(|lobby| connected(token) && lobby.seat_index(token).is_some())
+            .and_then(|lobby| lobby.private_code.clone())
+            .filter(|code| self.open_table(code).is_some())
+            .ok_or("Invite players from an open private table.")?;
+        let target = self
+            .sessions
+            .iter()
+            .find(|(other, name)| name.as_str() == to && other.as_str() != token)
+            .map(|(other, _)| other.clone())
+            .filter(|other| self.presence.active(other, false, now) && self.activity(other, connected(other)) == "menu")
+            .ok_or("That player is no longer in the menu.")?;
+        let from = self.sessions.get(token).cloned().unwrap_or_default();
+        self.presence.invite(&target, &from, &code, now);
+        Ok(())
     }
 
     fn lobby_index(&self, id: &str) -> Option<usize> {

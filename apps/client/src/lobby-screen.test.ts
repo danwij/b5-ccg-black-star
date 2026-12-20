@@ -70,3 +70,15 @@ it("keeps all ten seats' controls accessible in one scrolling setup and protects
  expect(screen.hit(count.x+count.w/2,count.y+count.h/2)).toBeNull();
  screen.dispose();
 });
+
+it("lets the host invite each online player in the menu to an open seat, and no one else",()=>{
+ const lobby=room();lobby.capacity=3;lobby.hostSeatId=lobby.you!;
+ const host=new LobbyScreen();host.show(1280,800,lobby,null,"Lobby open",["Alice","Bob"]);
+ expect(host.getActions().filter(action=>action.id.startsWith("invite:")).map(action=>[action.id,action.label])).toEqual([["invite:Alice","Invite Alice"],["invite:Bob","Invite Bob"]]);
+ const button=host.hits.find(hit=>hit.id==="menu:invite:Bob")!;
+ expect(host.hit(button.x+1,button.y+1)).toBe("invite:Bob");host.dispose();
+ const guest=new LobbyScreen();guest.show(1280,800,{...lobby,you:"guest"},null,"Lobby open",["Alice"]);
+ expect(guest.getActions().some(action=>action.id.startsWith("invite:"))).toBe(false);guest.dispose();
+ const full=new LobbyScreen();full.show(1280,800,{...lobby,capacity:2},null,"Lobby open",["Alice"]);
+ expect(full.getActions().some(action=>action.id.startsWith("invite:"))).toBe(false);full.dispose();
+});

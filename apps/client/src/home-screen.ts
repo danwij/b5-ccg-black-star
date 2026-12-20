@@ -1,8 +1,9 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 import { menuBackdrop, menuButton, menuHover, menuPanel } from "./menu-style";
+import { activityLabel, type PresenceView } from "./presence";
 
-export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "score" | "listen" | "commands" | "look" | "theme" | "panels" | "news" | "cards" | "size" | "back" | `part${number}`;
+export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "score" | "listen" | "commands" | "look" | "theme" | "panels" | "news" | "cards" | "size" | "back" | `part${number}` | `invite:${string}`;
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -15,7 +16,7 @@ export class HomeScreen {
   hits: HitBox[] = [];
   page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string, look = false, cardSize = "0%", musicScore = "Long Watch", listening = "Off"): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string, look = false, cardSize = "0%", musicScore = "Long Watch", listening = "Off", presence?: PresenceView): void {
     for (const child of this.root.removeChildren()) if (child !== this.focusRing && child !== this.hoverGlow) child.destroy({ children: true });
     this.root.addChild(menuBackdrop(width, height));
     this.hovered = undefined;
@@ -81,6 +82,7 @@ export class HomeScreen {
       ...tutorialParts.map((title, index) => ({ id: `menu:part${index + 1}`, label: `${index + 1}. ${title}` })),
       { id: "menu:rulebook", label: "Rulebook" },
       { id: "menu:back", label: "Back to main menu" });
+    if (!settings && !tutorialParts) entries.unshift(...(presence?.invites ?? []).map(invite => ({ id: `menu:invite:${invite.code}`, label: `Join ${invite.from}'s table` })));
     if (canReconnect && !settings && !tutorialParts) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
     const columns = landscapePhone ? 2 : 1;
     const maxRows = Math.max(2, Math.floor((height - y - 16) / (phone ? 48 : 56)));
@@ -104,7 +106,7 @@ export class HomeScreen {
     }));
     const play = new Set(["menu:reconnect", "menu:tutorial", "menu:practice", "menu:host", "menu:join", "menu:part1"]);
     const quiet = new Set(["menu:logout", "menu:back", "menu:more"]);
-    for (const hit of this.hits) this.root.addChild(menuButton(hit, play.has(hit.id) ? "primary" : quiet.has(hit.id) ? "quiet" : "normal"));
+    for (const hit of this.hits) this.root.addChild(menuButton(hit, play.has(hit.id) || hit.id.startsWith("menu:invite:") ? "primary" : quiet.has(hit.id) ? "quiet" : "normal"));
 
     const last = this.hits[this.hits.length - 1];
     if (!phone && last) this.root.addChildAt(menuPanel(x - 24, 40, panelW + 48, Math.min(height - 48, last.y + last.h + (status ? 64 : 24) - 40)), 1);
@@ -122,6 +124,24 @@ export class HomeScreen {
     // Where a preview of the table fits: beside the menu, or under it on a narrow screen.
     const under = (last ? last.y + last.h : y) + 16;
     this.previewArea = phone ? { x: 24, y: under, w: width - 48, h: height - under - 16 } : { x: x + panelW + 48, y: 40, w: width - x - panelW - 72, h: height - 80 };
+    if (presence && !settings && !tutorialParts) this.showPlayers(presence, phone && status ? { ...this.previewArea, y: this.previewArea.y + 40, h: this.previewArea.h - 40 } : this.previewArea);
+  }
+
+  /** Who else is signed in and what each is doing, in as many lines as fit. */
+  private showPlayers(presence: PresenceView, area: { x: number; y: number; w: number; h: number }): void {
+    const w = Math.min(area.w, 360), lineH = 24, rows = Math.floor((area.h - 64) / lineH);
+    if (w < 200 || rows < 1) return;
+    const lines = presence.users.length ? presence.users.map(activityLabel) : ["No one else is online."];
+    const shown = lines.length > rows ? [...lines.slice(0, rows - 1), `and ${lines.length - rows + 1} more`] : lines;
+    this.root.addChildAt(menuPanel(area.x, area.y, w, 56 + shown.length * lineH), 1);
+    const heading = new Text({ text: "PLAYERS ONLINE", style: { fill: "#9ebcb8", fontFamily: "Georgia, serif", fontSize: 13 } });
+    heading.position.set(area.x + 18, area.y + 16);
+    this.root.addChild(heading);
+    shown.forEach((line, index) => {
+      const text = new Text({ text: line, style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 15, wordWrap: true, wordWrapWidth: w - 36 } });
+      text.position.set(area.x + 18, area.y + 42 + index * lineH);
+      this.root.addChild(text);
+    });
   }
   previewArea = { x: 0, y: 0, w: 0, h: 0 };
 
@@ -159,7 +179,7 @@ export class HomeScreen {
     if (box?.id === "menu:logout") return "logout";
     if (box?.id === "menu:tutorial") return "tutorial";
     if (box?.id === "menu:rulebook") return "rulebook";
-    if (box?.id.startsWith("menu:part")) return box.id.slice(5) as HomeAction;
+    if (box?.id.startsWith("menu:part") || box?.id.startsWith("menu:invite:")) return box.id.slice(5) as HomeAction;
     if (box?.id === "menu:graphics") return "graphics";
     if (box?.id === "menu:practice") return "practice";
     if (box?.id === "menu:replay") return "replay";

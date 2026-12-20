@@ -3,9 +3,9 @@ import { HomeScreen } from "./home-screen";
 vi.mock("pixi.js", async original => {
   const pixi = await original<typeof import("pixi.js")>();
   return { ...pixi, Text: class extends pixi.Container {
-    measuredHeight: number;
+    measuredHeight: number; text: string;
     constructor(options: {text:string;style:{fontSize:number;wordWrapWidth?:number}}) {
-      super(); this.measuredHeight = Math.ceil(options.text.length * options.style.fontSize * 0.5 / (options.style.wordWrapWidth ?? 10000)) * options.style.fontSize * 1.2;
+      super(); this.text = options.text; this.measuredHeight = Math.ceil(options.text.length * options.style.fontSize * 0.5 / (options.style.wordWrapWidth ?? 10000)) * options.style.fontSize * 1.2;
     }
     get height() { return this.measuredHeight; }
   } };
@@ -97,5 +97,19 @@ it("lists the tutorial parts with a way back, and reports the chosen part", () =
   screen.show(1024, 900, "", true, "Full 3D", "user", false, false, true, ["First", "Second"]);
   expect(screen.hits.map(hit => hit.id)).toEqual(["menu:part1", "menu:part2", "menu:rulebook", "menu:back"]);
   expect(screen.hit(screen.hits[1].x + 1, screen.hits[1].y + 1)).toBe("part2");
+  screen.dispose();
+});
+
+it("offers each invitation as a join button and lists who is online and what they are doing", () => {
+  const screen = new HomeScreen();
+  const presence = { users: [{ name: "Alice", activity: "human" as const }, { name: "Bob", activity: "menu" as const }], invites: [{ from: "Carol", code: "ABC123" }] };
+  screen.show(1280, 800, "", true, "Full 3D", "user", false, false, true, undefined, "Original", "Original", "status right", undefined, false, "0%", "Long Watch", "Off", presence);
+  expect(screen.hits.slice(0, 2).map(hit => [hit.id, hit.label])).toEqual([["menu:reconnect", "Reconnect to match"], ["menu:invite:ABC123", "Join Carol's table"]]);
+  expect(screen.hit(screen.hits[1].x + 1, screen.hits[1].y + 1)).toBe("invite:ABC123");
+  const texts = (screen.root.children as Array<{ text?: unknown }>).map(child => child.text).filter(Boolean);
+  expect(texts).toEqual(expect.arrayContaining(["Alice · playing another player", "Bob · in the menu"]));
+  // Settings show neither.
+  screen.show(1280, 800, "", false, "Full 3D", "user", true, false, true, undefined, "Original", "Original", "status right", undefined, false, "0%", "Long Watch", "Off", presence);
+  expect(screen.hits.some(hit => hit.id.startsWith("menu:invite:"))).toBe(false);
   screen.dispose();
 });

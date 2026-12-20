@@ -18,6 +18,7 @@ import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
 import { playerResources, resourceDescription } from "./player-resources";
 import { requestRoomCode } from "./room-code-dialog";
+import { activityLabel, invitable, invitePlayer, pollPresence, type PresenceView } from "./presence";
 import { gameMenu } from "./game-menu";
 import { openRulebook } from "./rulebook-reader";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
@@ -101,6 +102,8 @@ let previewGateRetry = false;
 let previewGateHits: import("./layout").HitBox[] = [];
 let previewGateRoot: Container | null = null;
 let statusMessage = "";
+/** Other signed-in players and invitations to their tables, polled every 10 s. */
+let presence: PresenceView = { users: [], invites: [] };
 let inspector: CardInspectorHandle | null = null;
 let inspectorToken = 0;
 let bridgeField: HTMLTextAreaElement | null = null;
@@ -385,6 +388,7 @@ function handleLobbyConfiguration(id:string):boolean {
  if(id==="start"){session?.startLobby();return true;}
  if(id.startsWith("capacity:")){session?.configureLobby({capacity:Number(id.slice(9))});return true;}
  if(id==="add-computer"){void addLobbyComputer();return true;}
+ if(id.startsWith("invite:")){void sendInvite(id.slice(7));return true;}
  if(id.startsWith("computer:")){session?.configureLobby({addComputerRace:id.slice(9)});return true;}
  if(id.startsWith("remove:")){session?.configureLobby({removeComputerSeat:id.slice(7)});return true;}
  return false;
@@ -865,7 +869,7 @@ async function refresh(): Promise<void> {
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
     const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.homeAction : undefined;
     home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled, tutorialMenu && mode === "home" ? TUTORIAL_PARTS : undefined, tableTheme, getCardStyle(),
-      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined, lookSection, cardSizeLabel(getCardSize()), matchMusic.score, musicPreview === null ? "Off" : MUSIC_LEVEL_NAMES[musicPreview]);
+      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined, lookSection, cardSizeLabel(getCardSize()), matchMusic.score, musicPreview === null ? "Off" : MUSIC_LEVEL_NAMES[musicPreview], presence);
     stage.addChild(home.root);
     syncLook(width, height);
     a11y.replaceChildren();
@@ -878,6 +882,11 @@ async function refresh(): Promise<void> {
       button.addEventListener("click", () => performHome(hit.id.replace("menu:", "")));
       a11y.append(button);
       if (focused === hit.id) button.focus({ preventScroll: true });
+    }
+    if (mode === "home" && !tutorialMenu) {
+      const players = document.createElement("p");
+      players.textContent = `Players online: ${presence.users.map(activityLabel).join("; ") || "no one else"}.`;
+      a11y.append(players);
     }
     paint();
     return;
@@ -923,7 +932,7 @@ async function refresh(): Promise<void> {
   if (String(mode)!=="table") multiplayerHud.hide();
 
   if (mode === "lobby") {
-    lobby.show(width, height, session?.lobby ?? null, session?.observation ?? null, statusMessage);
+    lobby.show(width, height, session?.lobby ?? null, session?.observation ?? null, statusMessage, invitable(presence));
     stage.addChild(lobby.root);
     a11y.replaceChildren();
     const description = document.createElement("p"); description.textContent = lobby.getStatusText(); a11y.append(description);
@@ -1251,6 +1260,7 @@ function performHome(action: string): void {
   if (action === "cards" && mode === "settings") { setCardStyle(nextCardStyle(getCardStyle())); disposeLiveTable(); void refresh(); return; }
   if (action === "size" && mode === "settings") { setCardSize(nextCardSize(getCardSize())); disposeLiveTable(); void refresh(); return; }
   if (action === "more") { home.page++; void refresh(); return; }
+  if (action.startsWith("invite:")) { void startJoin(action.slice(7)); return; }
     if (action === "rulebook") showRulebook();
     if (action === "practice") void startPractice();
     if (action === "host") void startHost();
@@ -1407,11 +1417,12 @@ async function startHost(): Promise<void> {
   }
 }
 
-async function startJoin(): Promise<void> {
+/** Joins with a typed code, or with the code of an invitation. */
+async function startJoin(invited?: string): Promise<void> {
   if (joinCodePending) return;
   joinCodePending = true;
   let code: string | null;
-  try { code = await requestRoomCode(a11y); } finally { joinCodePending = false; }
+  try { code = invited ?? await requestRoomCode(a11y); } finally { joinCodePending = false; }
   if (!code) return;
   const faction=await chooseLobbyFaction();if(!faction)return;
   disposeSession();
@@ -1425,6 +1436,20 @@ async function startJoin(): Promise<void> {
     disposeSession();
     await setMode("home");
   }
+}
+
+async function sendInvite(name: string): Promise<void> {
+  const refusal = await invitePlayer(name);
+  statusMessage = refusal ?? `Invited ${name}. They can join from their main menu for the next two minutes.`;
+  if (mode === "lobby") await refresh();
+}
+
+async function syncPresence(): Promise<void> {
+  if (document.hidden) return;
+  const next = await pollPresence();
+  if (!next || JSON.stringify(next) === JSON.stringify(presence)) return;
+  presence = next;
+  if (mode === "home" || mode === "lobby") await refresh();
 }
 
 async function startReconnect(): Promise<void> {
@@ -1677,5 +1702,7 @@ viewportObserver.observe(canvas);
 
 await applyViewportSync(true);
 await setMode("home");
+void syncPresence();
+window.setInterval(() => void syncPresence(), 10_000);
 // Reloaded onto a new client build mid-match (client-version.ts): return to the table.
 if (takeResumeAfterUpdate()) void startReconnect();

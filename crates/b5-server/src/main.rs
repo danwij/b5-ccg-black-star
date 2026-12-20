@@ -10,6 +10,7 @@ mod decks;
 mod files;
 mod gateway;
 mod lab;
+mod presence;
 mod replay;
 mod social;
 mod socket;
@@ -314,6 +315,22 @@ async fn logged_in_route(server: &Server, request: &Parts, body: &[u8], client: 
     }
     if request.method == Method::GET && url == "/practice/decks" {
         return raw_json(StatusCode::OK, server.table.gateway().practice_decks().to_string(), Some("no-store"));
+    }
+    if request.method == Method::POST && (url == "/presence" || url == "/presence/invite") {
+        let Some(account) = account else { return json(StatusCode::UNAUTHORIZED, &json!({"error": "Please log in."})) };
+        let table = &server.table;
+        let connected = |token: &str| table.hub.connected(token);
+        if url == "/presence" {
+            return json(StatusCode::OK, &table.gateway().presence(&account.game_token, &account.username, &connected));
+        }
+        let parsed = if body.len() > 1024 { None } else { serde_json::from_slice::<Value>(body).ok() };
+        let Some(to) = parsed.as_ref().and_then(|body| body.get("to")).and_then(Value::as_str).filter(|to| !to.is_empty()) else {
+            return json(StatusCode::BAD_REQUEST, &json!({"error": "Choose a player to invite."}));
+        };
+        return match table.gateway().invite(&account.game_token, to, &connected) {
+            Ok(()) => json(StatusCode::OK, &json!({})),
+            Err(error) => json(StatusCode::CONFLICT, &json!({"error": error})),
+        };
     }
     if url == "/health" {
         return raw_json(StatusCode::OK, r#"{"ok":true}"#.to_owned(), None);
