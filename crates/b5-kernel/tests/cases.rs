@@ -1420,7 +1420,12 @@ impl Run<'_> {
                 // Before any `base` there is no catalog: an empty one (`new HeuristicAgent([])`).
                 Some("heuristic") => {
                     let content = if self.slots.contains_key(&self.current) { self.content()? } else { Arc::new(Content::default()) };
-                    Box::new(HeuristicAgent::new(content))
+                    // `settings`: values that differ from the released player, to test one rule alone.
+                    let settings = match PlayerSettings::parse(&step.get("settings").cloned().unwrap_or(json!({})).to_string()) {
+                        Ok(settings) => settings,
+                        Err(error) => return failed(format!("agent: {error}")),
+                    };
+                    Box::new(HeuristicAgent::with_settings(content, settings))
                 }
                 Some("turn-planning") => {
                     let content = self.content()?;
@@ -4459,9 +4464,26 @@ fn a_settings_file_changes_what_the_player_does() -> Fallible<()> {
 
 #[test]
 fn a_seat_that_was_just_attacked_denies_the_attacker_its_conflict() -> Fallible<()> {
-    // Ghost Ship is aimed at us and changes no influence, so the released player keeps its character ready.
+    // Without the general denial, Ghost Ship changes no influence and our character stays ready.
     // With relations on, being its target is a grudge, and our 3 Intrigue is enough to stop its 2 support.
-    let view = |target: &str| {
+    let view = |target: &str| ghost_ship_view(target, 3);
+    let grudges = |relations: bool| PlayerSettings::parse(&format!(r#"{{"ranking": {{"denyAny": 0}}, "relations": {{"enabled": {relations}}}}}"#));
+    assert_eq!(planner_choice_with(AgentInput::new(view("Two")), None, grudges(false)?)?.1, json!(["pass"]), "no grudge");
+    assert_eq!(planner_choice_with(AgentInput::new(view("Two")), None, grudges(true)?)?.1, json!(["oppose:a:c1"]), "attacked");
+    assert_eq!(planner_choice_with(AgentInput::new(view("Three")), None, grudges(true)?)?.1, json!(["pass"]), "aimed at someone else");
+    Ok(())
+}
+
+#[test]
+fn the_released_player_denies_a_rival_conflict_it_can_stop() -> Fallible<()> {
+    // A rival's conflict that fails gives it nothing; 3 Intrigue beats its 2 support, 1 does not.
+    assert_eq!(planner_choice(AgentInput::new(ghost_ship_view("Three", 3)), None)?.1, json!(["oppose:a:c1"]), "can stop it");
+    assert_eq!(planner_choice(AgentInput::new(ghost_ship_view("Three", 1)), None)?.1, json!(["pass"]), "cannot stop it");
+    Ok(())
+}
+
+fn ghost_ship_view(target: &str, strength: u32) -> Value {
+    {
         json!({
             "recipient": "seat-2", "stateVersion": 1, "turn": 5, "phase": "Action", "manifest": {"rulesetId": "published-original-v1", "victoryPower": 20},
             "factions": [{"seatId": "seat-1", "displayName": "One", "influenceRating": 10, "power": 10}, {"seatId": "seat-2", "displayName": "Two", "influenceRating": 10, "power": 10}],
@@ -4473,15 +4495,10 @@ fn a_seat_that_was_just_attacked_denies_the_attacker_its_conflict() -> Fallible<
                 "currentStrength": {"basis": "current-phase", "support": 2, "opposition": 0, "requiredMargin": 1}, "briefing": {"targetLabel": target, "participants": []}}],
             "pending": {"decisionId": "d1", "chooserSeat": "seat-2", "decision": {
                 "decisionId": "d1", "chooserSeat": "seat-2", "kind": "action", "min": 1, "max": 1,
-                "options": [{"id": "pass", "label": "Pass"}, {"id": "oppose:a:c1", "label": "A", "participationStrength": 3}],
+                "options": [{"id": "pass", "label": "Pass"}, {"id": "oppose:a:c1", "label": "A", "participationStrength": strength}],
             }},
         })
-    };
-    let grudges = || PlayerSettings::parse(r#"{"relations": {"enabled": true}}"#);
-    assert_eq!(planner_choice(AgentInput::new(view("Two")), None)?.1, json!(["pass"]), "released player");
-    assert_eq!(planner_choice_with(AgentInput::new(view("Two")), None, grudges()?)?.1, json!(["oppose:a:c1"]), "attacked");
-    assert_eq!(planner_choice_with(AgentInput::new(view("Three")), None, grudges()?)?.1, json!(["pass"]), "aimed at someone else");
-    Ok(())
+    }
 }
 
 #[test]

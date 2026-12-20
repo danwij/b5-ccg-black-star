@@ -9,6 +9,7 @@
     "supportAftermath": 55,
     "denyWin": 135,
     "denyBonus": 120,
+    "denyAny": 12,
     "rewardInfluence": 12,
     "rewardPower": 8,
     "influenceCost": 3,

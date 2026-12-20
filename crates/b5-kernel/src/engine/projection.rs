@@ -1009,7 +1009,13 @@ impl Engine {
         if let Some(history) = self.state.attack_history.as_ref().filter(|history| !history.is_empty()) {
             let active = self.state.attack_context.is_some()
                 || self.state.coordinated_attack.as_ref().is_some_and(|attack| !attack.contexts.is_empty());
+            // Who attacked whom is public; computer seats read it to remember being attacked.
+            let list: Vec<Value> = history
+                .iter()
+                .map(|attack| json!({"id": attack.id, "turn": attack.turn, "attackerSeat": attack.attacker_seat, "targetSeat": attack.target_seat}))
+                .collect();
             view.insert("attacks".into(), json!({ "count": history.len(), "active": active }));
+            view.insert("attackHistory".into(), Value::Array(list));
         }
         if let Some(list) = you.and_then(|you| state.get("submittedDeckLists").and_then(|lists| lists.get(you))) {
             view.insert("ownDeckList".into(), list.clone());

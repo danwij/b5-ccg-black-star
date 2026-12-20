@@ -1,8 +1,7 @@
 //! How a computer seat feels about each rival, from what it has publicly seen them do to it.
 //!
 //! Kept by the seat's own agent between decisions. Zero is neutral; below zero is a grudge.
-// shortcut: a restarted server starts every seat neutral again, and military attacks are not counted
-// because the view names no attacker and target seat; move this into the engine's public record when either matters.
+// shortcut: a restarted server starts every seat neutral again; move this into the engine's public record if that matters.
 
 use super::settings::RelationValues;
 use serde_json::Value;
@@ -34,7 +33,8 @@ impl Relations {
                 *standing -= standing.signum() * fade.min(standing.abs());
             }
             self.turn = turn;
-            self.counted.clear();
+            // An attack stays in the view's history, so its key is kept for good.
+            self.counted.retain(|key| key.starts_with("attack:"));
         }
         let factions = view.get("factions").and_then(Value::as_array);
         let my_name = factions
@@ -56,6 +56,12 @@ impl Relations {
                 acts.push((format!("{id}:aimed"), initiator, change));
             }
         }
+        for attack in view.get("attackHistory").and_then(Value::as_array).into_iter().flatten() {
+            let attacker = text(attack, "attackerSeat");
+            if text(attack, "targetSeat") == me && attacker != me {
+                acts.push((format!("attack:{}", text(attack, "id")), attacker, -values.attacked));
+            }
+        }
         for (key, seat, change) in acts {
             if !seat.is_empty() && self.counted.insert(key) {
                 let standing = self.standing.entry(seat).or_insert(0.0);
@@ -75,7 +81,9 @@ mod tests {
     fn an_attack_costs_more_than_opposition_and_both_fade() {
         let values = RelationValues::default();
         let view = |turn: u32| {
-            json!({"recipient": "a", "turn": turn, "factions": [{"seatId": "a", "displayName": "A"}], "conflicts": [
+            json!({"recipient": "a", "turn": turn, "factions": [{"seatId": "a", "displayName": "A"}],
+                "attackHistory": [{"id": "k1", "turn": 1, "attackerSeat": "e", "targetSeat": "a"}, {"id": "k2", "turn": 1, "attackerSeat": "e", "targetSeat": "b"}],
+                "conflicts": [
                 {"id": "c1", "initiatorSeat": "a", "currentStrength": {"oppositionBySeat": {"b": 3, "c": 0}}},
                 {"id": "c2", "initiatorSeat": "c", "cardViewRef": "hostile", "briefing": {"targetLabel": "A"}},
                 {"id": "c3", "initiatorSeat": "d", "cardViewRef": "pact", "briefing": {"targetLabel": "A"}},
@@ -90,6 +98,10 @@ mod tests {
         assert_eq!(relations.with("c"), -values.attacked);
         assert!(values.attacked >= 3.0 * values.opposed, "an attack is much worse than opposing");
         assert_eq!(relations.with("d"), values.treaty);
+        assert_eq!(relations.with("e"), -values.attacked, "a military attack on us, not the one on b");
+        relations.observe(&view(2), &values, |card| card == "pact");
+        assert_eq!(relations.with("e"), -values.attacked + values.recovery, "the same attack is not counted again next turn");
+        let mut relations = { let mut fresh = Relations::default(); fresh.observe(&view(1), &values, |card| card == "pact"); fresh };
         relations.observe(&json!({"recipient": "a", "turn": 3, "factions": [], "conflicts": []}), &values, |_| false);
         assert_eq!(relations.with("c"), -values.attacked + 2.0 * values.recovery);
         relations.observe(&json!({"recipient": "a", "turn": 60, "factions": [], "conflicts": []}), &values, |_| false);
