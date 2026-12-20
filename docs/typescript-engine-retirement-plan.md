@@ -222,6 +222,18 @@ were left out of them. Three are now covered: the two tests of `planAbilityPayme
 
 Left in this group: the 5 tests the case format can't express yet.
 
+**Monitored Deal, 2026-12-20.** The 61 are the tests in three TypeScript files that build no engine. All the other
+`monitored-*` tests were already cases. The 61 are now Rust unit tests, except one that has nothing to test in Rust:
+
+| TypeScript file | Rust tests | Notes |
+|---|---|---|
+| `monitored-contracts` (39) | 39 in `crates/b5-kernel/src/engine/monitored_contracts_tests.rs` | The TypeScript reducer let mandatory and reversal actions through itself. Rust does that in `Engine::monitored_check`, so those few checks are not in the unit tests, and no Rust test covers that check yet |
+| `monitored-public-state` (15) | 14, as 6 tests in `monitored_public_state_tests.rs` | Not ported: a named property on the contracts array, which JSON can't hold |
+| `monitored-controller` (7) | 7 in `crates/b5-player/src/agent/mod.rs` | The two driver tests use a real board (`monitored/owner-1128`) instead of a fake engine, and check the game state instead of recorded commands |
+
+Breaking each part makes its tests fail: no penalty on a confirmed breach (1 test), unknown fields allowed in a public
+snapshot (2), the computer accepting a deal that binds it (2).
+
 ### 5. Self-play setups and old tools
 
 1. Let the Rust self-play program create its own starting positions with the server's setup code. Today a TypeScript

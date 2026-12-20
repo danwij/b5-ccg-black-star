@@ -1099,3 +1099,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "monitored_public_state_tests.rs"]
+mod monitored_public_state_tests;
