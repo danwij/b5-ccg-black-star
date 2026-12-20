@@ -2,7 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 import { menuBackdrop, menuButton, menuHover, menuPanel } from "./menu-style";
 
-export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "commands" | "look" | "theme" | "panels" | "news" | "cards" | "size" | "back" | `part${number}`;
+export type HomeAction = "tutorial" | "rulebook" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "music" | "score" | "listen" | "commands" | "look" | "theme" | "panels" | "news" | "cards" | "size" | "back" | `part${number}`;
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -15,7 +15,7 @@ export class HomeScreen {
   hits: HitBox[] = [];
   page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string, look = false, cardSize = "0%"): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false, musicEnabled = true, tutorialParts?: readonly string[], tableTheme = "Original", cardStyle = "Original", panels = "status right", news?: string, look = false, cardSize = "0%", musicScore = "Long Watch", listening = "Off"): void {
     for (const child of this.root.removeChildren()) if (child !== this.focusRing && child !== this.hoverGlow) child.destroy({ children: true });
     this.root.addChild(menuBackdrop(width, height));
     this.hovered = undefined;
@@ -64,6 +64,8 @@ export class HomeScreen {
       { id: "menu:graphics", label: `Graphics: ${graphics}` },
       { id: "menu:look", label: `Table look: ${tableTheme}, ${cardStyle} cards` },
       { id: "menu:music", label: `Match music: ${musicEnabled ? "On" : "Off"}` },
+      { id: "menu:score", label: `Music score: ${musicScore}` },
+      { id: "menu:listen", label: `Listen to score: ${listening}` },
       ...(role === "admin" ? [{ id: "menu:commands", label: `Match command menu: ${commands ? "On" : "Off"}` }] : []),
       { id: "menu:back", label: "Back to main menu" });
     // The table's look has a section of its own, shown beside a preview of the table.
@@ -142,6 +144,8 @@ export class HomeScreen {
     const box = hitTest(this.hits, x, y);
     if (box?.id === "menu:settings") return "settings";
     if (box?.id === "menu:music") return "music";
+    if (box?.id === "menu:score") return "score";
+    if (box?.id === "menu:listen") return "listen";
     if (box?.id === "menu:commands") return "commands";
     if (box?.id === "menu:look") return "look";
     if (box?.id === "menu:theme") return "theme";

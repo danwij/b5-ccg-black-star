@@ -22,7 +22,7 @@ import { gameMenu } from "./game-menu";
 import { openRulebook } from "./rulebook-reader";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
-import { MatchMusic, MatchMusicCue, type MusicLevel } from "./match-music";
+import { MatchMusic, MatchMusicCue, MUSIC_LEVEL_NAMES, type MusicLevel } from "./match-music";
 import { MoveSubtitles } from "./move-subtitles";
 import { matchResult } from "./match-result";
 import { MatchResultOverlay } from "./match-result-overlay";
@@ -113,7 +113,9 @@ let musicSave = Promise.resolve();
 let musicRevision = 0;
 const musicSaveError = "Could not save match music to your account. Please try again.";
 let musicLevel: MusicLevel | null = null;
-function syncMusic(): void { matchMusic.setLevel(musicEnabled ? musicLevel : null); }
+/** The level being listened to in settings; it plays even with match music off. */
+let musicPreview: MusicLevel | null = null;
+function syncMusic(): void { matchMusic.setLevel(musicPreview ?? (musicEnabled ? musicLevel : null)); }
 const musicCue = new MatchMusicCue(level => { musicLevel = level; syncMusic(); });
 const unlockMusic = () => { if (musicEnabled) matchMusic.unlock(); };
 function toggleMatchMusic(): void {
@@ -678,10 +680,11 @@ function leaveMatch(): void {
     const current = session;
     const menu = new AbortController();
     gameMenuAbort = menu;
-    void gameMenu(a11y, current.canFinishGame(), menu.signal, musicEnabled).then(choice => {
+    void gameMenu(a11y, current.canFinishGame(), menu.signal, musicEnabled, matchMusic.score).then(choice => {
       gameMenuAbort = null;
       if (session !== current) return;
       if (choice === "music") toggleMatchMusic();
+      if (choice === "score") matchMusic.nextScore();
       if (choice === "rulebook") showRulebook();
       if (choice === "concede") current.finishGame();
       else if (choice === "leave") leaveSavedMatch();
@@ -858,7 +861,7 @@ async function refresh(): Promise<void> {
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
     const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.homeAction : undefined;
     home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled, tutorialMenu && mode === "home" ? TUTORIAL_PARTS : undefined, tableTheme, getCardStyle(),
-      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined, lookSection, cardSizeLabel(getCardSize()));
+      panelPlacesLabel(tableTheme, loadPanelPlaces(tableTheme)), hasNewsStrip(tableTheme) ? loadPanelPlaces(tableTheme).news : undefined, lookSection, cardSizeLabel(getCardSize()), matchMusic.score, musicPreview === null ? "Off" : MUSIC_LEVEL_NAMES[musicPreview]);
     stage.addChild(home.root);
     syncLook(width, height);
     a11y.replaceChildren();
@@ -1134,7 +1137,7 @@ async function setMode(next: AppMode): Promise<void> {
     app.renderer.resize(size.width, size.height);
   }
   mode = next;
-  if (next !== "settings") { lookSection = false; disposeLook(); }
+  if (next !== "settings") { lookSection = false; disposeLook(); musicPreview = null; syncMusic(); }
   if(next!=="table"){
     multiplayerHud.hide();
     const size=readViewportSize();app.renderer.resize(size.width,size.height);
@@ -1221,6 +1224,11 @@ function performHome(action: string): void {
   if (action === "tutorial") { home.page = 0; tutorialMenu = true; void refresh(); return; }
   if (action.startsWith("part")) { tutorialMenu = false; void startTutorial(Number(action.slice(4))); return; }
   if (action === "music" && mode === "settings") { toggleMatchMusic(); void refresh(); return; }
+  if (action === "score" && mode === "settings") { matchMusic.nextScore(); void refresh(); return; }
+  if (action === "listen" && mode === "settings") {
+    musicPreview = musicPreview === null ? 0 : musicPreview === 2 ? null : musicPreview + 1 as MusicLevel;
+    matchMusic.unlock(); syncMusic(); void refresh(); return;
+  }
   if (action === "commands" && mode === "settings" && account.role === "admin") {
     commandMenu = !commandMenu; saveCommandMenu(commandMenu); void refresh(); return;
   }

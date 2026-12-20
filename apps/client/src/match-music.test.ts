@@ -97,6 +97,28 @@ it("silences background playback and restores the current cue when the game rega
   expect(fetch).toHaveBeenCalledTimes(3);
 });
 
+it("restarts a playing match on the next score and remembers the choice", async () => {
+  const { sources } = mockAudio();
+  const saved = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => saved.set(key, value) });
+  const music = new MatchMusic();
+  expect(music.score).toBe("Long Watch");
+  music.unlock();
+  music.setLevel(1);
+  await vi.waitFor(() => expect(sources).toHaveBeenCalledTimes(3));
+  music.nextScore();
+  expect(music.score).toBe("Cold Horizon");
+  for (const { value } of sources.mock.results) expect(value.stop).toHaveBeenCalled();
+  await vi.waitFor(() => expect(sources).toHaveBeenCalledTimes(6));
+  expect(vi.mocked(fetch).mock.calls.slice(3).map(([url]) => url)).toEqual(["/audio/cold-horizon.ogg", "/audio/cold-horizon-contested.ogg", "/audio/cold-horizon-attack.ogg"]);
+  expect(new MatchMusic().score).toBe("Cold Horizon");
+  music.nextScore();
+  expect(music.score).toBe("Night Transmission");
+  music.nextScore();
+  expect(music.score).toBe("Long Watch");
+  music.setLevel(null);
+});
+
 it("follows the displayed fight and returns to the latest standing after a fast attack", () => {
   vi.useFakeTimers();
   const play = vi.fn(), cue = new MatchMusicCue(play);

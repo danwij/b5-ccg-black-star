@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { gameMenu } from "./game-menu";
 afterEach(() => vi.unstubAllGlobals());
-function dialogFixture(canConcede = true, signal?: AbortSignal, musicEnabled?: boolean){
+function dialogFixture(canConcede = true, signal?: AbortSignal, musicEnabled?: boolean, musicScore?: string){
   let active: Element | null=null;
   const context=new Proxy({measureText:(text:string)=>({width:text.length*7})},{get(target,key){return key in target?Reflect.get(target,key):()=>{};}});
   class Element extends EventTarget {
@@ -20,7 +20,7 @@ function dialogFixture(canConcede = true, signal?: AbortSignal, musicEnabled?: b
   const windowTarget=Object.assign(new EventTarget(),{innerWidth:390,innerHeight:844,devicePixelRatio:1});
   vi.stubGlobal("HTMLElement",Element);vi.stubGlobal("window",windowTarget);
   vi.stubGlobal("document",{body,get activeElement(){return active;},createElement(tag:string){const node=new Element(tag);created.push(node);return node;}});
-  const result=gameMenu(background as unknown as HTMLElement, canConcede, signal, musicEnabled);
+  const result=gameMenu(background as unknown as HTMLElement, canConcede, signal, musicEnabled, musicScore);
   const canvas=created.find(node=>node.tag==="canvas")!;
   const key=(value:string,composing=false)=>windowTarget.dispatchEvent(Object.assign(new Event("keydown",{cancelable:true}),{key:value,isComposing:composing,shiftKey:false}));
   const pointer=(type:string,x:number,y:number)=>{
@@ -52,6 +52,14 @@ it("exposes the match music switch to the keyboard", async () => {
   const dialog=dialogFixture(true,undefined,true);
   dialog.key("Tab"); dialog.key("Enter");
   expect(await dialog.result).toBe("music");
+});
+it("offers the score choice after the music switch, only while music is on", async () => {
+  const dialog=dialogFixture(true,undefined,true,"Long Watch");
+  dialog.key("Tab"); dialog.key("Tab"); dialog.key("Enter");
+  expect(await dialog.result).toBe("score");
+  const off=dialogFixture(true,undefined,false,"Long Watch");
+  off.key("Tab"); off.key("Tab"); off.key("Enter");
+  expect(await off.result).toBe("rulebook");
 });
 it("offers the rulebook", async () => {
  const dialog=dialogFixture(); dialog.key("Tab"); dialog.key("Enter");

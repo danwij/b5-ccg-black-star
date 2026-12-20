@@ -57,10 +57,12 @@ it.each(["admin", "user"] as const)("opens settings with role-appropriate prefer
   expect(screen.hit(settings.x + 1, settings.y + 1)).toBe("settings");
   screen.show(320, 568, "", true, "Reduced 3D", role, true, true);
   expect(screen.hits.map(hit => hit.id)).toEqual(role === "admin"
-    ? ["menu:graphics", "menu:look", "menu:music", "menu:commands", "menu:back"] : ["menu:graphics", "menu:look", "menu:music", "menu:back"]);
+    ? ["menu:graphics", "menu:look", "menu:music", "menu:score", "menu:listen", "menu:commands", "menu:back"] : ["menu:graphics", "menu:look", "menu:music", "menu:score", "menu:listen", "menu:back"]);
   expect(screen.hits[0].label).toBe("Graphics: Reduced 3D");
   expect(screen.hits.find(hit => hit.id === "menu:look")?.label).toBe("Table look: Original, Original cards");
   expect(screen.hits.find(hit => hit.id === "menu:music")?.label).toBe("Match music: On");
+  expect(screen.hits.find(hit => hit.id === "menu:score")?.label).toBe("Music score: Long Watch");
+  expect(screen.hits.find(hit => hit.id === "menu:listen")?.label).toBe("Listen to score: Off");
   for (const hit of screen.hits) {
     expect(hit.y + hit.h).toBeLessThanOrEqual(568);
     expect(screen.hit(hit.x + 1, hit.y + 1)).toBe(hit.id.slice(5));

@@ -1,6 +1,20 @@
 import type { SeatObservation } from "@b5/rules-api";
 
 export type MusicLevel = 0 | 1 | 2;
+export const MUSIC_LEVEL_NAMES = ["Calm", "Contested", "Attack"] as const;
+
+/** Scores a player can choose in settings; the first is the default. Each is three loops played in step: calm, contested and attack. */
+export const MUSIC_SCORES = ["Long Watch", "Cold Horizon", "Night Transmission"] as const;
+export type MusicScore = (typeof MUSIC_SCORES)[number];
+const SCORE_FILES: Record<MusicScore, string> = { "Long Watch": "long-watch", "Cold Horizon": "cold-horizon", "Night Transmission": "night-transmission-quick-orbit" };
+const MUSIC_SCORE_KEY = "b5.music.score.v1";
+
+function loadScore(): MusicScore {
+  try {
+    const saved = localStorage.getItem(MUSIC_SCORE_KEY);
+    return MUSIC_SCORES.find(value => value === saved) ?? MUSIC_SCORES[0];
+  } catch { return MUSIC_SCORES[0]; }
+}
 
 const beatSeconds = 60 / 96;
 const attackHoldMs = 8 * beatSeconds * 1000;
@@ -45,6 +59,16 @@ export class MatchMusic {
   private foreground = true;
   private loopStart = 0;
   private releaseAccent?: () => void;
+  score = loadScore();
+
+  /** Changes to the next score and remembers it; a match that is playing carries on in the new one. */
+  nextScore(): void {
+    const level = this.level;
+    this.setLevel(null);
+    this.score = MUSIC_SCORES[(MUSIC_SCORES.indexOf(this.score) + 1) % MUSIC_SCORES.length];
+    try { localStorage.setItem(MUSIC_SCORE_KEY, this.score); } catch { /* The current visit still keeps the choice. */ }
+    if (level !== null) this.setLevel(level);
+  }
 
   /** Resume in the original user gesture, even when the server opens the match later. */
   unlock(): void {
@@ -146,7 +170,7 @@ export class MatchMusic {
 
   private async load(context: AudioContext, request: AbortController): Promise<void> {
     const buffers = await Promise.all(["", "-contested", "-attack"].map(async suffix => {
-      const response = await fetch(`/audio/night-transmission-quick-orbit${suffix}.ogg`, { signal: request.signal });
+      const response = await fetch(`/audio/${SCORE_FILES[this.score]}${suffix}.ogg`, { signal: request.signal });
       if (!response.ok) throw new Error(`Music download failed (${response.status})`);
       return context.decodeAudioData(await response.arrayBuffer());
     }));
