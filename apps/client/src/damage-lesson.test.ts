@@ -42,18 +42,23 @@ describe("damage lesson", () => {
   });
 
   it("separates neutralization and severe damage from ability loss", () => {
-    const lesson = damageLesson(readout({
+    const neutralized = readout({
       kind: "neutralized",
       neutralized: true,
       severeDamage: 2,
       abilities: [{ ability: "intrigue", beforeDamage: 4, current: 0 }],
-    }));
-    expect(lesson.title).toBe("Neutralized — abilities are 0");
+    });
+    const lesson = damageLesson(neutralized);
+    expect(lesson.title).toBe("Neutralized — severe 2");
+    // A resting card has room for the title only, so the severe damage must be in it.
+    expect(layoutDamageBadge({ ...neutralized, abilities: [
+      { ability: "diplomacy", beforeDamage: 4, current: 0 }, { ability: "intrigue", beforeDamage: 4, current: 0 },
+      { ability: "psi", beforeDamage: 4, current: 0 }, { ability: "leadership", beforeDamage: 4, current: 0 },
+    ] }, 96, 52).text).toBe("Neutralized — severe 2");
     expect(lesson.detail).toContain("no usable abilities");
     expect(lesson.detail).toContain("Severe damage 2");
     expect(lesson.detail).toContain("does not lower abilities");
     expect(lesson.lines).toEqual(["Intrigue 4 → 0"]);
-    expect(lesson.glanceLines[0]).toContain("Severe 2");
   });
 
   it("says severe damage alone leaves abilities intact", () => {

@@ -2662,10 +2662,18 @@ impl Engine {
         } else {
             format!(" ({} influence)", number(healing)?)
         };
+        // R1 p. 22: a neutralized card's heal removes one severe token, or flips it once none remain.
+        let outcome = if severe {
+            format!(": removes 1 of {} severe damage, stays neutralized", card.severe_damage)
+        } else if card.neutralized {
+            ": recovers from neutralization".to_owned()
+        } else {
+            String::new()
+        };
         let option = json!({
             "id": format!("heal:{}", card.id),
             "recoveryChoices": [preview],
-            "label": format!("Heal {}{cost}.", self.def(card)?.name),
+            "label": format!("Heal {}{cost}{outcome}.", self.def(card)?.name),
         });
         self.character_action_offer(
             collected,

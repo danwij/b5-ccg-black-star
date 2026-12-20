@@ -203,24 +203,28 @@ impl Engine {
             "a normal damage floor",
         )?;
         let card = self.instance_mut(instance_id)?;
-        if !card.neutralized {
+        let outcome = if !card.neutralized {
+            let removed = card.normal_damage - floor;
             card.normal_damage = floor;
+            if removed > 0 { format!(": {removed} damage removed") } else { String::new() }
         } else if card.severe_damage > 0 {
             card.severe_damage -= 1;
+            format!(": 1 severe damage removed, {} left, still neutralized", card.severe_damage)
         } else {
             card.neutralized = false;
             card.face_down = false;
             card.normal_damage = floor;
             card.location_character_healing_generation = None;
             card.location_healing_grants = None;
-        }
+            ": recovers from neutralization".to_owned()
+        };
         self.reconcile_recovery_constraints()?;
         let index = self.seat_index(actor)?;
         super::helpers::at_mut(&mut self.state.factions, index, "factions")?
             .heal_rotations
             .push(instance_id.to_owned());
         let summary = format!(
-            "{} heals {}.",
+            "{} heals {}{outcome}.",
             self.name(actor),
             self.def(self.instance(instance_id)?)?.name
         );

@@ -57,21 +57,21 @@ export function damageLesson(readout: DamageReadout): DamageLesson {
       };
     case "neutralized":
       return {
-        title: "Neutralized — abilities are 0",
+        // The title is all a resting card has room for, so the severe damage goes there.
+        title: readout.severeDamage > 0
+          ? `Neutralized — severe ${readout.severeDamage}`
+          : "Neutralized — abilities are 0",
         detail: [
           "A neutralized card has no usable abilities.",
           readout.severeDamage > 0
-            ? `Severe damage ${readout.severeDamage} is healed before the card can recover. Severe damage does not lower abilities further.`
+            ? `Severe damage ${readout.severeDamage} is healed first, 1 per heal action, before the card can recover. Severe damage does not lower abilities further.`
             : "No severe damage remains. Recovering is a separate step from clearing damage.",
           readout.normalDamage > 0
             ? `Normal damage ${readout.normalDamage} on a neutralized card does not change its abilities.`
             : "",
         ].filter(Boolean).join(" "),
         lines,
-        glanceLines: [
-          ...(readout.severeDamage > 0 ? [`Severe ${readout.severeDamage} — heal before recovery`] : []),
-          ...glanceLines,
-        ],
+        glanceLines,
       };
     case "severe":
       return {

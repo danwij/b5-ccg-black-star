@@ -1,0 +1,49 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "hand-written (Rust only): R1 p. 22, ACTION: Heal a Character. A neutralized Inner Circle card rotates to remove one severe damage token, or to flip face-up when none remain.",
+ "tests": [
+  {
+   "name": "R1 p. 22 heal > a neutralized Inner Circle character with a severe damage token removes that token, stays neutralized, and the offer says so",
+   "steps": [
+    {"op": "base", "base": "action/human-narn"},
+    {"op": "merge", "path": "state.instances.inst-1", "value": {"neutralized": true, "severeDamage": 2}},
+    {"op": "invoke", "method": "actionOptions", "args": ["seat-human"], "as": "offers"},
+    {"op": "expect", "path": "$offers[id=heal:inst-1].label", "matches": "removes 1 of 2 severe damage, stays neutralized"},
+    {"op": "action", "actor": "seat-human", "option": "heal:inst-1"},
+    {"op": "expect", "path": "state.instances.inst-1.severeDamage", "equals": 1},
+    {"op": "expect", "path": "state.events[-1].summary", "matches": "1 severe damage removed, 1 left, still neutralized"},
+    {"op": "expect", "path": "state.instances.inst-1.neutralized", "equals": true},
+    {"op": "expect", "path": "state.instances.inst-1.rotated", "equals": true},
+    {"op": "expect", "path": "view.seat-human.cards[viewRef=inst-1].abilities.diplomacy", "equals": 0}
+   ]
+  },
+  {
+   "name": "R1 p. 22 heal > a neutralized Inner Circle character with no severe damage is flipped face-up, loses its normal damage and has its abilities back",
+   "steps": [
+    {"op": "base", "base": "action/human-narn"},
+    {"op": "bind", "path": "catalog[\"fixture.human.ambassador\"].printedAbilities.diplomacy", "as": "printed"},
+    {"op": "expect", "path": "$printed", "greaterThan": 0},
+    {"op": "merge", "path": "state.instances.inst-1", "value": {"neutralized": true, "severeDamage": 0, "normalDamage": 1}},
+    {"op": "expect", "path": "view.seat-human.cards[viewRef=inst-1].abilities.diplomacy", "equals": 0},
+    {"op": "invoke", "method": "actionOptions", "args": ["seat-human"], "as": "offers"},
+    {"op": "expect", "path": "$offers[id=heal:inst-1].label", "matches": "recovers from neutralization"},
+    {"op": "action", "actor": "seat-human", "option": "heal:inst-1"},
+    {"op": "expect", "path": "state.instances.inst-1.neutralized", "equals": false},
+    {"op": "expect", "path": "state.events[-1].summary", "matches": "recovers from neutralization"},
+    {"op": "expect", "path": "state.instances.inst-1.normalDamage", "equals": 0},
+    {"op": "expect", "path": "view.seat-human.cards[viewRef=inst-1].abilities.diplomacy", "equals": "${printed}"}
+   ]
+  },
+  {
+   "name": "R1 p. 22 heal > a face-up damaged character's offer keeps its plain wording",
+   "steps": [
+    {"op": "base", "base": "action/human-narn"},
+    {"op": "set", "path": "state.instances.inst-1.normalDamage", "value": 1},
+    {"op": "bind", "path": "catalog[\"fixture.human.ambassador\"].name", "as": "name"},
+    {"op": "invoke", "method": "actionOptions", "args": ["seat-human"], "as": "offers"},
+    {"op": "expect", "path": "$offers[id=heal:inst-1].label", "equals": "Heal ${name}."}
+   ]
+  }
+ ],
+ "outOfScope": []
+}
