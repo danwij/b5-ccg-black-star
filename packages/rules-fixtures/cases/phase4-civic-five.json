@@ -5068,6 +5068,26 @@
           "equals": 30
         },
         {
+          "op": "invoke",
+          "method": "publicConflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "shown"
+        },
+        {
+          "op": "expect",
+          "path": "$shown.support",
+          "equals": 30
+        },
+        {
+          "op": "expect",
+          "path": "$shown.resolutionSupport",
+          "equals": 32
+        },
+        {
           "op": "set",
           "path": "state.pending",
           "value": null

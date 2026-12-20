@@ -67,6 +67,17 @@ impl Engine {
         if let Some(bonus) = bonus_margin {
             strength.insert("bonusMargin".to_owned(), json!(bonus));
         }
+        // Bonuses that count only while the conflict resolves (Euphrates Treaty, R2:p38:e10) show beside the current numbers.
+        if self.state.resolving_conflict_id.as_deref() != Some(conflict.id.as_str()) {
+            let mut preview = Self::new(self.state.clone(), self.content.clone());
+            preview.state.phase = crate::model::PhaseName::Resolution;
+            preview.state.resolving_conflict_id = Some(conflict.id.clone());
+            let resolving = preview.conflict_strength(preview.conflict(&conflict.id)?)?;
+            if resolving != (support, opposition) {
+                strength.insert("resolutionSupport".to_owned(), json!(resolving.0));
+                strength.insert("resolutionOpposition".to_owned(), json!(resolving.1));
+            }
+        }
         Ok(Some(Value::Object(strength)))
     }
 

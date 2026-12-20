@@ -8,6 +8,8 @@ export interface StoryConflict {
   id: string; ref: string | null; name: string; seat: string; owner: string; race: string; yours: boolean; againstYou: boolean; target: string;
   /** Null while the numbers are concealed from this seat. */
   support: number | null; opposition: number | null;
+  /** The numbers the conflict would have at resolution, when they differ; null otherwise. */
+  resolutionSupport: number | null; resolutionOpposition: number | null;
   supportParts: StoryPart[]; opposeParts: StoryPart[]; attackParts: StoryPart[];
   /** Attacks made in this conflict: one entry per target, with the cards that attacked it and the damage they dealt in all. */
   attacks: { to: string; from: string[]; damage: number }[];
@@ -57,8 +59,13 @@ function storyConflict(o: SeatObservation, conflict: Conflict): StoryConflict {
     seat: conflict.initiatorSeat, owner: owner?.displayName ?? conflict.initiatorSeat, race: owner?.race ?? "", yours: conflict.initiatorSeat === o.recipient,
     againstYou: conflict.initiatorSeat !== o.recipient && (targetCard?.controllerSeat === o.recipient || Boolean(you && target.includes(you.displayName))), target,
     support: open?.support ?? conflict.currentStrength?.support ?? null, opposition: open?.opposition ?? conflict.currentStrength?.opposition ?? null,
+    resolutionSupport: conflict.currentStrength?.resolutionSupport ?? null, resolutionOpposition: conflict.currentStrength?.resolutionOpposition ?? null,
     supportParts: parts(conflict, "support"), opposeParts: parts(conflict, "oppose"), attackParts: parts(conflict, "attack"), attacks: attacksByTarget(conflict) };
 }
+
+/** A conflict number, with the number it would have at resolution in brackets when that differs. */
+export const strengthLabel = (now: number | null, atResolution: number | null) =>
+  atResolution === null || atResolution === now ? String(now ?? "?") : `${now ?? "?"} (${atResolution})`;
 
 const change = (before: number, now: number) => `${now > before ? "rose" : "fell"} to ${now}`;
 const damage = (card: PublicCard) => card.normalDamage + card.severeDamage;

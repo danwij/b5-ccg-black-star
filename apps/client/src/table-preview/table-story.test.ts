@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SeatObservation } from "@b5/rules-api";
-import { createTurnRecap, storyEvents, tableStory } from "./table-story";
+import { createTurnRecap, storyEvents, strengthLabel, tableStory } from "./table-story";
 
 const faction = (seatId: string, displayName: string, race: string, extra = {}) => ({ seatId, factionId: seatId, displayName, race, unrest: 1,
   influenceRating: 8, availableInfluence: 5, appliedInfluence: 3, temporaryInfluence: 0, power: 10, ...extra });
@@ -97,5 +97,13 @@ describe("table story", () => {
     expect(createTurnRecap(store)(observe({ activeSeat: "narn", version: 3, ...hurt }))).toEqual([]); // saved table is from later: another match
     kept = observe({ activeSeat: "narn", version: 5, recipient: "narn" });
     expect(createTurnRecap(store)(observe({ activeSeat: "narn", version: 7, ...hurt }))).toEqual([]); // another seat's
+  });
+
+  it("puts the strength a conflict would have at resolution in brackets", () => {
+    const story = tableStory(observe({ conflicts: [conflict("c1", "narn", { currentStrength: { basis: "current-phase", support: 6, opposition: 2, requiredMargin: 1, resolutionSupport: 8, resolutionOpposition: 2 } })] }) as unknown as SeatObservation, [], "");
+    expect(story.conflicts[0]).toMatchObject({ support: 6, resolutionSupport: 8 });
+    expect(strengthLabel(6, 8)).toBe("6 (8)");
+    expect(strengthLabel(2, 2)).toBe("2");
+    expect(strengthLabel(2, null)).toBe("2");
   });
 });

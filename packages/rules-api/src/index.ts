@@ -747,7 +747,9 @@ export interface SeatObservation {
      * Absent for concealed sources, hidden/multiside or non-initiated conflicts.
      * Stored support/opposition below remain resolved totals.
      * Multi-side totals and participant roles live on `briefing`. */
-    currentStrength?: { basis: "current-phase"; support: number; opposition: number; oppositionBySeat?: Record<string, number>; oppositionPowerSeats?: string[]; requiredMargin: number; bonusMargin?: number };
+    currentStrength?: { basis: "current-phase"; support: number; opposition: number; oppositionBySeat?: Record<string, number>; oppositionPowerSeats?: string[]; requiredMargin: number; bonusMargin?: number;
+      /** Set when the strength would differ once the conflict resolves: bonuses that count only then (Euphrates Treaty, R2:p38:e10). */
+      resolutionSupport?: number; resolutionOpposition?: number };
     /** Public target, live sides, and visible participants. Numbers follow the same concealment gate as current strength. */
     briefing?: ConflictBriefing;
     /** Temporary display card for a conflict generated without a normal conflict card. */

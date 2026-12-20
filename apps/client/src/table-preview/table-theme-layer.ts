@@ -3,7 +3,7 @@ import { Control, Ellipse, Rectangle, StackPanel, TextBlock, TextWrapping, type 
 import { loadCollapsedSections, saveCollapsedSections, type PanelPlaces, type TableThemeSpec } from "../table-theme";
 import type { CrystalInfluence } from "./influence-crystals";
 import { projectToCanvas } from "./screen-projection";
-import { STORY_PHASES, type StoryConflict, type StoryEvent, type TableStory } from "./table-story";
+import { STORY_PHASES, strengthLabel, type StoryConflict, type StoryEvent, type TableStory } from "./table-story";
 
 /** What a themed table adds to the board: lines between cards, the conflict list, what changed since your last turn, seat tags and marks on cards. */
 export interface ThemeHooks {
@@ -267,7 +267,7 @@ export class TableThemeLayer {
         for (const kind of ["support", "oppose", "attack"] as const) this.bundle(conflict, kind);
       } else {
         // No lines on the quiet table: each conflict card carries its own standing.
-        const pill = this.pill(`${conflict.support ?? "?"} – ${conflict.opposition ?? "?"}`, spec.ink, "#0B0E14E6", spec.accent);
+        const pill = this.pill(`${strengthLabel(conflict.support, conflict.resolutionSupport)} – ${strengthLabel(conflict.opposition, conflict.resolutionOpposition)}`, spec.ink, "#0B0E14E6", spec.accent);
         this.pinTo(pill, conflict.ref, CORNER.top);
       }
       if (spec.ambient === "sweep") this.marks.push(Object.assign(this.glow("theme-pad", spec.accent, 2.6, 3.2), { metadata: { ref: conflict.ref, conflict: conflict.id, pulse: focused ? 0.5 : 0.22 } }));
@@ -486,12 +486,12 @@ export class TableThemeLayer {
       const number = this.dot(String(index + 1), focused, row);
       number.horizontalAlignment = LEFT; number.leftInPixels = 8; number.verticalAlignment = TOP; number.topInPixels = 4;
       this.text(row, conflict.yours ? "You" : conflict.race || conflict.owner, this.lightPanel ? spec.ink : tone(conflict.race), { left: 40, top: 3, width: 68, bold: conflict.againstYou });
-      this.text(row, conflict.name, spec.ink, { left: 110, top: 3, width: this.column - 230, italic: true });
-      this.text(row, String(conflict.support ?? "?"), good, { left: this.column - 114, top: 3, width: 24, bold: true, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
-      const total = (conflict.support ?? 0) + (conflict.opposition ?? 0), tug = this.panel(44, 6, this.column - 84, 12, row);
+      this.text(row, conflict.name, spec.ink, { left: 110, top: 3, width: this.column - 290, italic: true });
+      this.text(row, strengthLabel(conflict.support, conflict.resolutionSupport), good, { left: this.column - 174, top: 3, width: 64, bold: true, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
+      const total = (conflict.support ?? 0) + (conflict.opposition ?? 0), tug = this.panel(44, 6, this.column - 104, 12, row);
       tug.thickness = 0; tug.cornerRadius = 3; tug.background = total ? bad : own(spec.dim);
       if (total) { const part = this.panel(Math.round(44 * (conflict.support ?? 0) / total), 6, 0, 0, tug); part.thickness = 0; part.cornerRadius = 0; part.background = good; }
-      this.text(row, String(conflict.opposition ?? "?"), bad, { left: this.column - 34, top: 3, width: 24, bold: true });
+      this.text(row, strengthLabel(conflict.opposition, conflict.resolutionOpposition), bad, { left: this.column - 54, top: 3, width: 50, bold: true });
     });
     return y - 6;
   }
