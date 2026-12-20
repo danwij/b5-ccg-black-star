@@ -38,6 +38,18 @@ function observation(): SeatObservation {
 }
 
 describe("conflict side presentation", () => {
+  it("names each side of a multi-faction tally by a short name, not a dotted full name", () => {
+    const view = observation();
+    view.factions = [
+      { seatId: "seat-1", race: "Minbari", displayName: "danwij · Minbari · Home" },
+      { seatId: "seat-2", race: "Narn", displayName: "Computer · Narn · Home" },
+      { seatId: "seat-3", race: "Human", displayName: "Computer · Human · Babylon 5" },
+      { seatId: "seat-4", race: "Human", displayName: "Computer · Human · Earthforce" },
+    ] as SeatObservation["factions"];
+    view.conflicts[0]!.briefing!.standing = { concealed: false, sides: { "seat-1": 9, "seat-2": 5, "seat-3": 2 } } as never;
+    expect(conflictPlaques(view)[0]!.tally).toBe("Strength: You: 9, Narn: 5, Computer · Human · Babylon 5: 2");
+  });
+
   it("prints support, opposition, and the committed card on each active conflict", () => {
     const [plaque] = conflictPlaques(observation());
     expect(plaque.text).toContain("Diplomacy");

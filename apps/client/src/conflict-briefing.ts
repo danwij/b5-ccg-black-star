@@ -19,6 +19,14 @@ function factionName(observation: SeatObservation, seatId: string | null): strin
   return observation.factions.find(seat => seat.seatId === seatId)?.displayName ?? seatId;
 }
 
+/** A short name for one side of a tally: "You", else the race, else the full name when two seats share a race. */
+function sideName(observation: SeatObservation, seatId: string): string {
+  if (seatId === observation.recipient) return "You";
+  const seat = observation.factions.find(entry => entry.seatId === seatId);
+  if (!seat) return seatId;
+  return seat.race && observation.factions.filter(entry => entry.race === seat.race).length === 1 ? seat.race : seat.displayName;
+}
+
 export function conflictInitiator(observation: SeatObservation, seatId: string): string {
   return seatId === observation.recipient ? "You initiated" : `Started by ${factionName(observation, seatId)}`;
 }
@@ -60,7 +68,8 @@ function conflictPlaque(observation: SeatObservation, conflict: SeatObservation[
   else if (!standing || standing.concealed) lines.push("Strength concealed");
   else if (standing.sides) {
     const entries = Object.entries(standing.sides);
-    lines.push(entries.length ? entries.map(([seat, amount]) => `${factionName(observation, seat)} ${amount}`).join(" · ") : "No strength on any side yet");
+    // Full faction names hold "·" themselves ("Computer · Narn · Home"), so a tally built from them read as one run-on list.
+    lines.push(entries.length ? `Strength: ${entries.map(([seat, amount]) => `${sideName(observation, seat)}: ${amount}`).join(", ")}` : "No strength on any side yet");
   } else {
     lines.push(`Support ${standing.support ?? 0} · Opposition ${standing.opposition ?? 0}${standing.requiredMargin !== undefined ? ` · needs ${standing.requiredMargin}` : ""}`);
   }
