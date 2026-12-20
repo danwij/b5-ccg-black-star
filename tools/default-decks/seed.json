@@ -2145,7 +2145,7 @@
       "faction": "Centauri Home Faction",
       "race": "Centauri",
       "title": "Centauri Home Faction — Refa's Court",
-      "description": "Open with Lord Refa, Centauri Agent, Courtly Intrigue and Disruption. Have five more Intrigue support than the opposition to collect Disruption's automatic influence. Underworld Connections gives Refa at least three extra Intrigue while he has his printed Doom Mark. Lady Ladira and Lady Timov add Diplomacy and count toward Prime Minister Refa's cost reduction; Timov gains more Diplomacy as Refa rises. Ambitious Captain can use Leadership to lead Security Fleet. Sponsor Security Fleet while Courtly Intrigue supplies its two-faction entry permission. Use Successful Manipulation and Thieves' Guild for permanent Intrigue, and Centauri Prime for extra influence after a qualifying gain. Technological Espionage and Attacking Pawns each pay at a ten-point margin. Prey on the Weak rewards leading support, while Opportunism can transfer income from rivals who earned it from conflicts that turn. Win with a supporting participant to use Now He's Ready for a free promotion. Keep Forced Impairment for a key opposing engine. Switch to Knowledge is Power once the court can consistently win by five and afford its seven-influence declaration cost. Minister Malachi draws a card each turn and lowers Prime Minister Refa's cost. Prime Minister Refa can later become Emperor Refa, who needs only 19 power for a Standard Victory. Team Player can discount the declaration at the cost of Refa's readiness and an ability penalty equal to unrest. Fleet pressure and opposing Intrigue can slow the plan.",
+      "description": "Open with Lord Refa, Centauri Agent, Courtly Intrigue and Disruption. Have five more Intrigue support than the opposition to collect Disruption's automatic influence. Underworld Connections gives Refa at least three extra Intrigue while he has his printed Doom Mark. Lady Ladira and Lady Timov add Diplomacy and count toward Prime Minister Refa's cost reduction; Timov gains more Diplomacy as Refa rises. Ambitious Captain can use Leadership to lead Security Fleet. Sponsor Security Fleet while Courtly Intrigue supplies its two-faction entry permission. Use Successful Manipulation and Thieves' Guild for permanent Intrigue, and Centauri Prime for extra influence after a qualifying gain. Technological Espionage and Attacking Pawns each pay at a ten-point margin. Prey on the Weak rewards leading support, while Opportunism can transfer income from rivals who earned it from conflicts that turn. Win with a supporting participant to use Now He's Ready for a free promotion. Keep Forced Impairment for a key opposing engine. Switch to Knowledge is Power once the court can consistently win by five and afford its seven-influence declaration cost. Minister Malachi draws a card each turn and lowers Prime Minister Refa's cost. Prime Minister Refa can later become Emperor Refa, who needs only 19 power for a Standard Victory. Lady Ladira or Lady Morella can sponsor Prophecy on Refa for a Destiny and a Doom Mark, which strengthen Underworld Connections and double when he becomes Prime Minister. Fleet pressure and opposing Intrigue can slow the plan.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -2352,6 +2352,11 @@
           "name": "Prime Minister Refa"
         },
         {
+          "printingId": 1141,
+          "count": 1,
+          "name": "Prophecy"
+        },
+        {
           "printingId": 1211,
           "count": 1,
           "name": "Recalled to Service"
@@ -2375,11 +2380,6 @@
           "printingId": 1421,
           "count": 1,
           "name": "Successful Manipulation"
-        },
-        {
-          "printingId": 1452,
-          "count": 1,
-          "name": "Team Player"
         },
         {
           "printingId": 1455,
