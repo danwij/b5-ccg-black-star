@@ -209,7 +209,18 @@ scope only because no case could run the planner are now cases:
 - Taking out the planner makes 17 of the 20 and all 14 fail. The other 3 expect the pass answer. Counting every complete
   plan as a win makes the three victory-rule cases fail.
 
-Left in this group: the `heuristic-*` tests that are not cases yet.
+**Heuristic player, 2026-12-20.** All 46 `heuristic-*` test files already had case files, which Rust runs. 41 tests
+were left out of them. Three are now covered: the two tests of `planAbilityPayment` are Rust unit tests in
+`crates/b5-player/src/agent/heuristic/helpers.rs`, and the three-fleet Coordinated Fire test is a case. The other 38:
+
+| Why it is still out | Tests | Files |
+|---|---|---|
+| Not needed: JavaScript details (object identity of a preview scope, copy-on-read, `Object.create` probes, catalog mutation) | 15 | `heuristic-agent` 1, `heuristic-ambassador-offers` 6, `heuristic-ready-characters` 8 |
+| Not needed: a spy rebuilds `readyActionMeasures` to compare it with the TypeScript read cache, which Rust doesn't have | 10 | `heuristic-ready-characters` |
+| Not reachable without a stub: an action forecast must refuse an action that uses random numbers or leaves an unknown choice. The test makes `afterAction` do that, because no real card does. Rust has the same checks (`random_state` and `random_log` in `opportunity.rs`) | 8 | `heuristic-lead-control` 2, `heuristic-lennan-sheridan` 2, `heuristic-mary-valo` 4 |
+| The case format can't express them yet | 5 | `heuristic-complex-replacements` 1 (finding a plan by its selection in any order), `heuristic-deck-v4` 1 (a controller answer replaced by a command that was not offered), `heuristic-participant-aftermaths` 3 (deck-list counts and a spy on `beginReady`) |
+
+Left in this group: the 5 tests the case format can't express yet.
 
 ### 5. Self-play setups and old tools
 
