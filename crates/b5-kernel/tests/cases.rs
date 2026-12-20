@@ -4312,6 +4312,22 @@ fn the_planner_declares_conflicts_with_several_sides_and_chaos() -> Fallible<()>
 }
 
 #[test]
+fn the_planner_saves_influence_conflicts_while_it_can_still_build() -> Fallible<()> {
+    // Turn 1, influence rating 4: R1 "Rotate to Build Influence" still raises the rating each turn up to 10.
+    // Euphrates Treaty (owner:462) and Aggressive Action (owner:47) only give influence, so the card is kept.
+    let boards: Value = serde_json::from_str(include_str!("support/planner-opening-boards.json"))?;
+    for (key, held) in [("euphrates", "owner:462"), ("aggressive", "owner:47")] {
+        let board = boards.get(key).cloned().ok_or_else(|| format!("no board {key}"))?;
+        let in_hand = board.pointer("/state/instances").and_then(Value::as_object).is_some_and(|cards| {
+            cards.values().any(|card| card.get("definitionId") == Some(&json!(held)) && card.get("zone") == Some(&json!("hand")))
+        });
+        assert!(in_hand, "{key}: {held} is not in a hand");
+        assert_eq!(planner_choice(AgentInput::new(json!({})), Some(board))?.1, json!(["decline"]), "{key}");
+    }
+    Ok(())
+}
+
+#[test]
 fn a_settings_file_changes_what_the_player_does() -> Fallible<()> {
     // A won conflict counted as a heavy loss: the search declines what the released player declares.
     let boards: Value = serde_json::from_str(include_str!("support/planner-conflict-boards.json"))?;

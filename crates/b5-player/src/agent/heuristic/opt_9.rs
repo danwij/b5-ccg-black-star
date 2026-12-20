@@ -70,8 +70,11 @@ impl<'a> Ctx<'a> {
                 || conflict.at("limitedStrike").truthy()
                 || conflict.at("gunboatDiplomacy").truthy()
                 || conflict.at("verdict").is("saber-rattling")
+                || conflict.at("civicOutcome").is("euphrates")
                 || conflict.at("onWin").arr().iter().any(|op| {
-                    op.at("op").is("councilVote") && op.at("spec").at("pass").arr().iter().any(|effect| effect.at("kind").is("actorInfluence"))
+                    // shortcut: outcome-coded conflicts are listed one by one, replace with the engine's resolved influence change once a declaration preview exists
+                    ["conflictInfluenceChoice", "transferInfluenceFromTarget", "scheduleMarginInfluence"].iter().any(|kind| op.at("op").is(kind))
+                        || op.at("op").is("councilVote") && op.at("spec").at("pass").arr().iter().any(|effect| effect.at("kind").is("actorInfluence"))
                 });
             // Declaration precedes the action-round build menu. Do not infer that
             // building is unavailable just because this decision does not offer it.
@@ -156,7 +159,8 @@ impl<'a> Ctx<'a> {
                         .fold(0.0, |sum, c| sum + self.agent.ability(c, conflict.at("conflictType").s()))
                 })),
             );
-            let early_conservation = if early_income { -js::max(0.0, base + 10.0) } else { 0.0 };
+            // Always below zero: the turn search tries any declaration this factor does not veto.
+            let early_conservation = if early_income { -(js::max(0.0, base) + 10.0) } else { 0.0 };
             let war_preparation = if base > 0.0 && conflict.at("racialFleetSkirmish").truthy() {
                 js::max(0.0, js::max_of(self.rivals.iter().map(|r| self.raid_pressure(r))))
             } else {
