@@ -57,10 +57,27 @@ Paths are relative to the directory the server starts in. Card art is read from 
 
 The [`Dockerfile`](Dockerfile) builds the client, exports the card data and compiles the Rust server. The image keeps its databases in `/data`, listens on port 8787 and has a `/health` check. Mount persistent storage at `/data` (a named volume, or in Coolify a Persistent Storage entry): without it every new container starts with empty databases, losing accounts, decks, saved games and replays.
 
+You only need Docker for this, not Node.js or Rust. From the repository root, build the image (the first build compiles the client and the Rust server and takes several minutes):
+
 ```sh
 docker build -t b5-server .
-docker run -p 8787:8787 -v b5-data:/data b5-server
 ```
+
+Run it with a named volume for the databases. `B5_TRUST_PROXY=0` is needed when the port is published directly rather than behind a reverse proxy, since otherwise login limits trust a forgeable `X-Forwarded-For` header:
+
+```sh
+docker run -d --name b5 -p 8787:8787 -v b5-data:/data -e B5_TRUST_PROXY=0 b5-server
+```
+
+Open http://localhost:8787. The client is served by the same server, so there is no separate dev server. On first start the server writes the sign-up code for the first (admin) account into the volume; read it with:
+
+```sh
+docker exec b5 cat /data/initial-signup-code.txt
+```
+
+Or pass your own with `-e AUTH_INITIAL_SIGNUP_CODE=...`. Any variable from the table above can be overridden with `-e`. The image sets `NODE_ENV=production`, which marks login cookies `Secure`: they work on `http://localhost`, but other machines must reach the server over HTTPS (a reverse proxy) to sign in.
+
+Stop and start it with `docker stop b5` / `docker start b5`. To update, rebuild the image, then `docker rm -f b5` and run it again with the same volume; the data in `b5-data` is kept.
 
 Each push to `master` builds the image with GitHub Actions ([`.github/workflows/server-image.yml`](.github/workflows/server-image.yml)), pushes `ghcr.io/danwij/b5-server:<commit>` and `:latest`, and asks Coolify to redeploy (repository secrets `COOLIFY_WEBHOOK` and `COOLIFY_TOKEN`). Players in a match reconnect on their own after a redeploy. [`tools/deploy/push-server-image.sh`](tools/deploy/push-server-image.sh) does the same by hand from a clean checkout of one commit (default `origin/master`).
 
