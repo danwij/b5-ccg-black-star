@@ -1,0 +1,584 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "hand-written; printed text of Test Their Mettle (owner:1473) and Trade Pact (owner:1553); computer-player declarations from a recorded four-seat game in which the computers lost Test Their Mettle to the strongest seat four times",
+  "tests": [
+    {
+      "name": "heuristic outmatched declaration > holds Test Their Mettle when the only target can match our Diplomacy",
+      "notes": [
+        "R1 \"Conflict Resolution\": a conflict succeeds only if support exceeds opposition. Our ready Diplomacy is 6 and the target shows 8 ready, so a fully opposed Test Their Mettle fails, and the card text then gives the target 1 influence."
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            {
+              "viewRef": "own",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 6
+              }
+            },
+            {
+              "viewRef": "rival",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-narn",
+              "ownerSeat": "seat-narn",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 8
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.hand",
+          "value": [
+            {
+              "viewRef": "ttm",
+              "definitionId": "owner:1473",
+              "primaryType": "conflict"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-human",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "kind": "declare",
+              "options": [
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "declare:ttm"
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "decline"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "decline"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=declare:ttm].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "heuristic outmatched declaration > declares Test Their Mettle against a target it visibly beats",
+      "notes": [
+        "Our 6 ready Diplomacy against the target's 4: full opposition still leaves the conflict won, and success gives the initiator 1 influence."
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            {
+              "viewRef": "own",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-human",
+              "ownerSeat": "seat-human",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 6
+              }
+            },
+            {
+              "viewRef": "rival",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-narn",
+              "ownerSeat": "seat-narn",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 4
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.hand",
+          "value": [
+            {
+              "viewRef": "ttm",
+              "definitionId": "owner:1473",
+              "primaryType": "conflict"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-human",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "kind": "declare",
+              "options": [
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "declare:ttm"
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "decline"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:ttm"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=declare:ttm].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "heuristic outmatched declaration > aims Test Their Mettle at the leading seat it can beat",
+      "notes": [
+        "Seat 2 leads on 15 Power but shows 12 ready Diplomacy against our 10, so the conflict would fail there. Seat 3 (12 Power, 4 Diplomacy) is the strongest seat the conflict can succeed against; seat 4 is beatable but furthest from winning."
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "multiplayer/four-seat-war-2002"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-1",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-2].power",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-3].power",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-4].power",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            {
+              "viewRef": "c",
+              "definitionId": "owner:1473",
+              "controllerSeat": "seat-1",
+              "ownerSeat": "seat-1",
+              "primaryType": "conflict",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {}
+            },
+            {
+              "viewRef": "own",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-1",
+              "ownerSeat": "seat-1",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 10
+              }
+            },
+            {
+              "viewRef": "r2",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-2",
+              "ownerSeat": "seat-2",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 12
+              }
+            },
+            {
+              "viewRef": "r3",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-3",
+              "ownerSeat": "seat-3",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 4
+              }
+            },
+            {
+              "viewRef": "r4",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-4",
+              "ownerSeat": "seat-4",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-1",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-1",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "kind": "faction-conflict-target",
+              "sourceRef": "c",
+              "options": [
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "faction-target:seat-2"
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "faction-target:seat-3"
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "faction-target:seat-4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "faction-target:seat-3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "heuristic outmatched declaration > offers Trade Pact to the seat furthest behind",
+      "notes": [
+        "R1 card text: Trade Pact raises the influence of factions of both races, so its target gains too. The gain goes to seat 4 on 6 Power, not to a seat nearer to victory."
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "multiplayer/four-seat-war-2002"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-1",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-2].power",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-3].power",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-4].power",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            {
+              "viewRef": "c",
+              "definitionId": "owner:1553",
+              "controllerSeat": "seat-1",
+              "ownerSeat": "seat-1",
+              "primaryType": "conflict",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {}
+            },
+            {
+              "viewRef": "own",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-1",
+              "ownerSeat": "seat-1",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 10
+              }
+            },
+            {
+              "viewRef": "r2",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-2",
+              "ownerSeat": "seat-2",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 12
+              }
+            },
+            {
+              "viewRef": "r3",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-3",
+              "ownerSeat": "seat-3",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 4
+              }
+            },
+            {
+              "viewRef": "r4",
+              "definitionId": "owner:840",
+              "controllerSeat": "seat-4",
+              "ownerSeat": "seat-4",
+              "primaryType": "character",
+              "zone": "support",
+              "rotated": false,
+              "neutralized": false,
+              "hidden": false,
+              "abilities": {
+                "diplomacy": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "heuristic-test",
+            "chooserSeat": "seat-1",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "heuristic-test",
+              "chooserSeat": "seat-1",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "kind": "faction-conflict-target",
+              "sourceRef": "c",
+              "options": [
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "faction-target:seat-2"
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "faction-target:seat-3"
+                },
+                {
+                  "label": "Labels are not policy inputs",
+                  "id": "faction-target:seat-4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "faction-target:seat-4"
+          ]
+        }
+      ]
+    }
+  ]
+}

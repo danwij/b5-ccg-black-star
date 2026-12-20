@@ -47,6 +47,21 @@ impl<'a> Ctx<'a> {
             if self.war_event(target).truthy() {
                 return Some(o.result(self.war_pressure(faction), "Declare war against the favorable pressure target"));
             }
+            let conflict = self.agent.behavior(target);
+            let conflict = conflict.at("conflict");
+            if conflict.at("targetFaction").truthy() {
+                let defense = self.visible_strength(faction, conflict.at("conflictType").s());
+                let power = faction.at("power").num();
+                // A treaty pays the target too, so it goes to the seat furthest behind; anything else goes to the leading seat we can beat.
+                let score = if conflict.at("racialTreaty").truthy() {
+                    100.0 - power
+                } else if self.conflict_capacity(conflict) > defense {
+                    100.0 + power
+                } else {
+                    -defense
+                };
+                return Some(o.result(score, "Aim the conflict at the leading faction we can visibly beat"));
+            }
         }
         let card_search = self.decision.at("cardSearch");
         if card_search.at("stage").is("offer") && o.id == "search" {

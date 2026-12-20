@@ -1710,7 +1710,8 @@ pub fn plan_turn(
         o.id != "decline"
             && (o.score > 0.0
                 || o.factors.as_ref().is_some_and(|f| f.get("declarationValue").is_some())
-                    && factor("earlyIncomeConservation").unwrap_or(0.0) >= 0.0)
+                    && factor("earlyIncomeConservation").unwrap_or(0.0) >= 0.0
+                    && factor("outmatched").unwrap_or(0.0) >= 0.0)
             && o.coverage != Some("unmodeled")
             && o.id.starts_with("declare")
     };

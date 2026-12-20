@@ -4,6 +4,30 @@ use super::js::{self, Js};
 use super::{Ctx, Opt, Scored};
 
 impl<'a> Ctx<'a> {
+    /// What our ready characters and fleets add up to in the conflict's best allowed ability.
+    pub(crate) fn conflict_capacity(&self, conflict: &serde_json::Value) -> f64 {
+        let abilities = std::iter::once(conflict.at("conflictType").s()).chain(conflict.at("allowAlternateParticipation").arr().iter().map(|a| a.s()));
+        js::max_of(abilities.map(|ability| {
+            self.ready
+                .iter()
+                .filter(|e| e.at("primaryType").is("character") || e.at("primaryType").is("fleet"))
+                .fold(0.0, |sum, e| sum + self.agent.ability(e, ability))
+        }))
+    }
+
+    /// What a rival's ready, visible characters and fleets add up to in one ability.
+    pub(crate) fn visible_strength(&self, rival: &serde_json::Value, ability: &str) -> f64 {
+        let cards = self.view.at("cards").arr().iter().filter(|c| {
+            !c.at("hidden").truthy()
+                && c.at("controllerSeat") == rival.at("seatId")
+                && !c.at("rotated").truthy()
+                && !c.at("neutralized").truthy()
+                && ["support", "innerCircle"].contains(&c.at("zone").s())
+                && ["character", "fleet"].contains(&c.at("primaryType").s())
+        });
+        cards.fold(0.0, |sum, c| sum + self.agent.ability(c, ability))
+    }
+
     // ts: rank's per-option scorer (heuristic-agent.ts lines 1544-1630)
     pub(crate) fn options_9(&self, o: &Opt<'a>) -> Option<Scored> {
         let kind = self.decision.at("kind");
@@ -46,15 +70,7 @@ impl<'a> Ctx<'a> {
         }
         if kind.is("declare") && action == "declare" && behavior.at("conflict").truthy() {
             let conflict = behavior.at("conflict");
-            let abilities: Vec<&str> = std::iter::once(conflict.at("conflictType").s())
-                .chain(conflict.at("allowAlternateParticipation").arr().iter().map(|a| a.s()))
-                .collect();
-            let capacity = js::max_of(abilities.iter().map(|ability| {
-                self.ready
-                    .iter()
-                    .filter(|e| e.at("primaryType").is("character") || e.at("primaryType").is("fleet"))
-                    .fold(0.0, |sum, e| sum + self.agent.ability(e, ability))
-            }));
+            let capacity = self.conflict_capacity(conflict);
             let benefit = self.agent.conflict_reward(conflict);
             let income = conflict
                 .at("onWin")
@@ -141,24 +157,15 @@ impl<'a> Ctx<'a> {
                         && self.our_military >= 10.0
                         && self.our_military >= self.fleet_strength(r.at("seatId").s()) + 10.0
                 });
-            let opposition = js::max(
-                0.0,
-                js::max_of(self.rivals.iter().map(|r| {
-                    self.view
-                        .at("cards")
-                        .arr()
-                        .iter()
-                        .filter(|c| {
-                            !c.at("hidden").truthy()
-                                && c.at("controllerSeat") == r.at("seatId")
-                                && !c.at("rotated").truthy()
-                                && !c.at("neutralized").truthy()
-                                && ["support", "innerCircle"].contains(&c.at("zone").s())
-                                && ["character", "fleet"].contains(&c.at("primaryType").s())
-                        })
-                        .fold(0.0, |sum, c| sum + self.agent.ability(c, conflict.at("conflictType").s()))
-                })),
-            );
+            let opposition = js::max(0.0, js::max_of(self.rivals.iter().map(|r| self.visible_strength(r, conflict.at("conflictType").s()))));
+            // A conflict aimed at a faction is lost when even its weakest defender can match us; rivals pass in the turn search, so veto it here.
+            // shortcut: every targeted conflict but a treaty is assumed to be opposed in full, replace with the target's own incentive once the search plays rivals
+            let weakest_defense = js::min_of(std::iter::once(f64::INFINITY).chain(self.rivals.iter().map(|r| self.visible_strength(r, conflict.at("conflictType").s()))));
+            let outmatched = if conflict.at("targetFaction").truthy() && !conflict.at("racialTreaty").truthy() && capacity <= weakest_defense {
+                -(js::max(0.0, base) + 10.0)
+            } else {
+                0.0
+            };
             // Always below zero: the turn search tries any declaration this factor does not veto.
             let early_conservation = if early_income { -(js::max(0.0, base) + 10.0) } else { 0.0 };
             let war_preparation = if base > 0.0 && conflict.at("racialFleetSkirmish").truthy() {
@@ -179,16 +186,19 @@ impl<'a> Ctx<'a> {
             let factors = js::factors(&[
                 ("declarationValue", base),
                 ("earlyIncomeConservation", early_conservation),
+                ("outmatched", outmatched),
                 ("warPreparation", war_preparation),
                 ("sustainableIncomeTempo", sustainable_tempo),
             ]);
-            let score = 0.0 + base + early_conservation + war_preparation + sustainable_tempo;
+            let score = 0.0 + base + early_conservation + outmatched + war_preparation + sustainable_tempo;
             let reason = if war_preparation > 0.0 {
                 "Spend a conflict to prepare a favorable war and pressure a rival"
             } else if sustainable_tempo > 0.0 {
                 "Accelerate near ten with a strong contest and income reserves for later"
             } else if early_conservation < 0.0 {
                 "Save the income conflict while building toward ten influence"
+            } else if outmatched < 0.0 {
+                "Hold the conflict while every target can visibly match our strength"
             } else if plausible_finish {
                 "Spend the conflict for a plausible immediate victory"
             } else if agenda_progress {
