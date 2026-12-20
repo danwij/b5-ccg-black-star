@@ -1,7 +1,7 @@
 import { bindTouchTaps } from "./touch-tap";
 import { menuButton2d, menuPanel2d } from "./menu-palette";
 
-export type GameMenuChoice = "leave" | "concede" | "music" | "score" | "rulebook" | null;
+export type GameMenuChoice = "leave" | "concede" | "music" | "score" | "settings" | "rulebook" | null;
 
 /** Canvas menu with an invisible keyboard/screen-reader bridge. */
 export function gameMenu(background: HTMLElement, canConcede = true, signal?: AbortSignal, musicEnabled?: boolean, musicScore?: string): Promise<GameMenuChoice> {
@@ -16,7 +16,7 @@ export function gameMenu(background: HTMLElement, canConcede = true, signal?: Ab
     bridge.setAttribute("role", "dialog"); bridge.setAttribute("aria-modal", "true");
     bridge.setAttribute("aria-label", canConcede ? "Game menu. Leaving saves the game for reconnect. Conceding ends the game and counts as a loss." : "Game menu. Leaving saves the game for reconnect.");
     Object.assign(bridge.style, { position: "fixed", left: "-10000px", width: "1px", height: "1px" });
-    const controls = ([ ...(musicEnabled === undefined ? [] : [["music", `Match music: ${musicEnabled ? "On" : "Off"}`] as const]), ...(musicEnabled && musicScore ? [["score", `Music score: ${musicScore}`] as const] : []), ["rulebook", "Rulebook"], ["leave", "Leave table · resume later"], ["concede", "Concede game · take a loss"], [null, "Keep playing"] ] as const)
+    const controls = ([ ...(musicEnabled === undefined ? [] : [["music", `Match music: ${musicEnabled ? "On" : "Off"}`] as const]), ...(musicEnabled && musicScore ? [["score", `Music score: ${musicScore}`] as const] : []), ["rulebook", "Rulebook"], ["settings", "Settings"], ["leave", "Leave table · resume later"], ["concede", "Concede game · take a loss"], [null, "Keep playing"] ] as const)
       .filter(([value]) => canConcede || value !== "concede")
       .map(([value, label]) => {
         const button = document.createElement("button"); button.textContent = label;

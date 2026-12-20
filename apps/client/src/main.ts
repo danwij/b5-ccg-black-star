@@ -673,6 +673,9 @@ function showRulebook(): void {
 }
 
 let gameMenuAbort: AbortController | null = null;
+/** The settings were opened from a running game: Back returns to its table, and the game goes on meanwhile. */
+let settingsFromMatch = false;
+function leaveSettings(): void { home.page = 0; void setMode(settingsFromMatch && session?.observation ? "table" : "home"); }
 function leaveMatch(): void {
   liveMatchView.clear();
   if (gameMenuAbort) return;
@@ -685,6 +688,7 @@ function leaveMatch(): void {
       if (session !== current) return;
       if (choice === "music") toggleMatchMusic();
       if (choice === "score") matchMusic.nextScore();
+      if (choice === "settings") { settingsFromMatch = true; home.page = 0; void setMode("settings"); }
       if (choice === "rulebook") showRulebook();
       if (choice === "concede") current.finishGame();
       else if (choice === "leave") leaveSavedMatch();
@@ -1137,7 +1141,7 @@ async function setMode(next: AppMode): Promise<void> {
     app.renderer.resize(size.width, size.height);
   }
   mode = next;
-  if (next !== "settings") { lookSection = false; disposeLook(); musicPreview = null; syncMusic(); }
+  if (next !== "settings") { settingsFromMatch = false; lookSection = false; disposeLook(); musicPreview = null; syncMusic(); }
   if(next!=="table"){
     multiplayerHud.hide();
     const size=readViewportSize();app.renderer.resize(size.width,size.height);
@@ -1198,6 +1202,7 @@ function bindSessionListeners(): MatchSession {
           boardTargetChoice.decisionId !== observation.pending?.decisionId)) boardTargetChoice = null;
       // Read-only inspection remains open while public updates arrive.
       resultOverlay.show(matchResult(observation));
+      if (settingsFromMatch && mode === "settings" && observation.status !== "finished") return; // the table is rebuilt from the latest state on Back
       if (observation.status !== "setup") {
         void setMode("table");
         return;
@@ -1220,6 +1225,7 @@ function performHome(action: string): void {
   if (action === "settings") { home.page = 0; void setMode("settings"); return; }
   if (action === "look" && mode === "settings") { home.page = 0; lookSection = true; void refresh(); return; }
   if (action === "back" && lookSection) { home.page = 0; lookSection = false; void refresh(); return; }
+  if (action === "back" && mode === "settings") { leaveSettings(); return; }
   if (action === "back") { home.page = 0; tutorialMenu = false; void setMode("home"); return; }
   if (action === "tutorial") { home.page = 0; tutorialMenu = true; void refresh(); return; }
   if (action.startsWith("part")) { tutorialMenu = false; void startTutorial(Number(action.slice(4))); return; }
@@ -1597,7 +1603,7 @@ window.addEventListener("keydown", (event) => {
     else if (event.key === "Escape") void closePreview();
     return;
   }
-  if (mode === "settings" && event.key === "Escape") { home.page = 0; void setMode("home"); }
+  if (mode === "settings" && event.key === "Escape") leaveSettings();
   if (mode === "catalog") catalogScreen.handleKey(event);
   if (mode === "lab") labScreen.handleKey(event);
 });

@@ -319,15 +319,17 @@ export class TableThemeLayer {
 
   /** The same folding as the arrows, for the keyboard and screen readers. */
   foldActions(): { id: string; label: string; disabled: false }[] {
-    const names: Record<string, string> = { recap: "what changed since your last turn", conflicts: "the conflict list", news: "the news row" };
+    const names: Record<string, string> = { recap: "what changed since your last turn", "recap-all": "every change since your last turn", conflicts: "the conflict list", news: "the news row" };
     return this.shown.map(id => ({ id: `fold:${id}`, label: `${this.closed(id) ? "Expand" : "Collapse"} ${names[id] ?? id}`, disabled: false }));
   }
 
   private closed(id: string): boolean {
+    if (id === "recap-all") return !this.recapAll;
     return this.tight ? !this.phoneOpen.has(id) : this.folded.has(id);
   }
 
   toggleFold(id: string): void {
+    if (id === "recap-all") { this.recapAll = !this.recapAll; this.rebuildPanels(this.conflictOrder()); return; }
     if (this.tight) {
       // One open section at a time: there is room for no more over the table.
       const open = this.phoneOpen.has(id);
@@ -410,16 +412,44 @@ export class TableThemeLayer {
     this.text(row, event.what, this.spec.ink, { size });
   }
 
+  private recapAll = false;
+  private ruler = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+
+  /** How wide a piece of text is drawn; a guess from its letters where there is no canvas to ask. */
+  private wide(value: string, size: number, bold = false): number {
+    if (!this.ruler) return value.length * size * 0.65;
+    this.ruler.font = `${bold ? "bold " : ""}${size}px ${this.spec.font}`;
+    return this.ruler.measureText(this.spec.upper ? value.toUpperCase() : value).width;
+  }
+
   private recapPanel(events: StoryEvent[], top: number): number {
-    const closed = this.fold("recap", top, 30), shown = closed ? [] : events.slice(0, 6), more = closed ? 0 : events.length - shown.length;
-    const height = closed ? 30 : 46 + shown.length * 24 + (more ? 22 : 0), titleTop = closed ? 3 : 8;
+    const closed = this.fold("recap", top, 30), shown = closed ? [] : this.recapAll ? events : events.slice(0, 6), more = closed ? 0 : events.length - shown.length;
+    // A line too long for the panel puts what happened under who did it, wrapped, so nothing is cut off.
+    const size = this.spec.upper ? 12 : 13, room = this.column - 2 * PAD - 21;
+    const lines = shown.map(event => this.wide(event.who, size, true) + 5 + this.wide(event.what, size) <= room ? 0 : Math.ceil(this.wide(event.what, size) * 1.15 / room)); // 15% spare: words break lines early
+    const body = lines.reduce((sum, count) => sum + 24 + count * 18, 0);
+    const height = closed ? 30 : 46 + body + (more ? 22 : 0), titleTop = closed ? 3 : 8;
     const box = this.panel(this.column, height, this.listsX, top);
     box.clipChildren = true;
     if (closed) this.opens(box, "recap");
     this.text(box, this.spec.recapTitle, this.spec.ink, { bold: true, left: PAD, top: titleTop, size: 12 });
     this.text(box, `${events.length} ${events.length === 1 ? "change" : "changes"}`, this.spec.dim, { left: this.column - 86 - PAD, top: titleTop, width: 86, size: 12, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
-    shown.forEach((event, index) => this.eventRow(this.row(box, 24, PAD, 34 + index * 24), event));
-    if (more) this.text(box, `and ${more} more`, this.spec.dim, { left: PAD, top: 34 + shown.length * 24, size: 12 });
+    let y = 34;
+    shown.forEach((event, index) => {
+      const count = lines[index] ?? 0;
+      this.eventRow(this.row(box, 24, PAD, y), count ? { ...event, what: "" } : event);
+      if (count) {
+        const what = this.text(box, event.what, this.spec.ink, { size, width: room, height: count * 18, left: PAD + 16, top: y + 22 });
+        what.textWrapping = TextWrapping.WordWrap; what.textVerticalAlignment = TOP;
+      }
+      y += 24 + count * 18;
+    });
+    if (more) {
+      const rest = this.text(box, `and ${more} more ▾`, this.spec.dim, { left: PAD, top: y, size: 12 });
+      this.shown.push("recap-all");
+      rest.isHitTestVisible = true; rest.isPointerBlocker = true; rest.hoverCursor = "pointer";
+      rest.onPointerClickObservable.add(() => this.toggleFold("recap-all"));
+    }
     return top + height;
   }
 
