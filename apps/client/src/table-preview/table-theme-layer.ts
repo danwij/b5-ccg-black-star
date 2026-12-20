@@ -64,7 +64,7 @@ export class TableThemeLayer {
   private readonly marks: Mesh[] = [];
   private readonly pins: { anchor: TransformNode; ref: string; offset: Vector3 }[] = [];
   /** Everything pinned to a card: number badges, marks and line totals, each drawn `dx`, `dy` pixels from where its anchor shows on screen. */
-  private readonly labels: { control: Control; anchor: TransformNode; dx: number; dy: number }[] = [];
+  private readonly labels: { control: Control; anchor: TransformNode; dx: number; dy: number; ref?: string }[] = [];
   private readonly anchors: TransformNode[] = [];
   private readonly materials = new Map<string, StandardMaterial>();
   private readonly patterns: Texture[] = [];
@@ -144,7 +144,9 @@ export class TableThemeLayer {
     // Labels are drawn over the 3D table, so one that would land on an enlarged card steps aside while the player reads it.
     // In a narrow window the lists reach over the table's edge: a label that would land on them hides too, so nothing is drawn across a list.
     const scale = this.ui.getSize().width / this.width, margin = 14, listsLeft = this.listsX - 6, listsRight = this.listsX + this.column + 6, camera = this.hooks.camera();
-    for (const { control, anchor, dx, dy } of this.labels) {
+    for (const { control, anchor, dx, dy, ref } of this.labels) {
+      // A card that has left the table has nowhere to carry its mark: without this it would sit at the table's centre.
+      if (ref !== undefined && !this.hooks.node(ref)) { control.alpha = 0; continue; }
       const at = camera ? projectToCanvas(anchor.position, camera, this.width, this.height) : null;
       const x = (at?.x ?? 0) + dx, y = (at?.y ?? 0) + dy, half = control.widthInPixels / 2;
       control.leftInPixels = Math.round(x - half); control.topInPixels = Math.round(y - control.heightInPixels / 2);
@@ -567,13 +569,13 @@ export class TableThemeLayer {
   private pinTo(control: Control, ref: string, offset: Vector3, dy = 0): void {
     const anchor = new TransformNode("theme-pin", this.scene), node = this.hooks.node(ref);
     if (node) anchor.position.copyFrom(node.getAbsolutePosition()).addInPlace(offset);
-    this.pins.push({ anchor, ref, offset }); this.place(control, anchor, 0, dy);
+    this.pins.push({ anchor, ref, offset }); this.place(control, anchor, 0, dy, ref);
   }
 
   /** Keeps a label where its anchor shows on screen. Not Babylon's own mesh link: on a phone that would project it through the interface's camera. */
-  private place(control: Control, anchor: TransformNode, dx = 0, dy = 0): void {
+  private place(control: Control, anchor: TransformNode, dx = 0, dy = 0, ref?: string): void {
     control.horizontalAlignment = LEFT; control.verticalAlignment = TOP;
-    this.anchors.push(anchor); this.labels.push({ control, anchor, dx, dy });
+    this.anchors.push(anchor); this.labels.push({ control, anchor, dx, dy, ref });
   }
 
   // ---- Lines between cards ----

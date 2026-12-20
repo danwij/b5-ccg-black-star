@@ -1,4 +1,5 @@
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
+import { inPlay } from "../card-attachments";
 import { tensionTableView, type TensionTableView } from "../politics-model";
 
 /** What a themed table shows about the match, taken only from what this seat may see. */
@@ -25,7 +26,8 @@ const COUNTERS = [["Babylon 5", "babylon5Influence", "#e0c070"], ["Shadow", "sha
 type Conflict = SeatObservation["conflicts"][number];
 const ongoing = (conflict: Conflict) => conflict.status !== "resolved" && conflict.status !== "canceled";
 const factionOf = (o: SeatObservation, seat: string | undefined) => o.factions.find(faction => faction.seatId === seat);
-const visibleCards = (o: SeatObservation) => new Map(o.cards.filter(card => !card.hidden).map(card => [card.viewRef, card]));
+/** Only cards in play: one that has left takes its marks with it, and one in a discard pile was not brought into play. */
+const cardsInPlay = (o: SeatObservation) => new Map(o.cards.filter(inPlay).map(card => [card.viewRef, card]));
 
 function parts(conflict: Conflict, role: "support" | "oppose" | "attack"): StoryPart[] {
   // One entry per card: a card can contribute through more than one record.
@@ -76,8 +78,8 @@ export function storyEvents(before: SeatObservation, now: SeatObservation): Stor
   }
   for (const conflict of now.conflicts) if (earlier.has(conflict.id) && !ongoing(conflict))
     say(conflict.initiatorSeat, `${conflict.name ?? "A conflict"} ${conflict.status === "canceled" ? "was canceled" : conflict.won === true ? "succeeded" : conflict.won === false ? "failed" : "ended"}`);
-  const cardsBefore = visibleCards(before), conflictCards = new Set(now.conflicts.map(conflict => conflict.cardViewRef));
-  for (const card of visibleCards(now).values()) {
+  const cardsBefore = cardsInPlay(before), conflictCards = new Set(now.conflicts.map(conflict => conflict.cardViewRef));
+  for (const card of cardsInPlay(now).values()) {
     const old = cardsBefore.get(card.viewRef);
     if (!old) { if (card.controllerSeat !== you && card.name && !conflictCards.has(card.viewRef)) say(card.controllerSeat, `brought ${card.name} into play`, card.viewRef, "New"); continue; }
     // These are about the card, so it is named first: "Your Bester took 1 damage".

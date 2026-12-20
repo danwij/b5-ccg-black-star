@@ -1,7 +1,7 @@
 import type { PublicCard } from "@b5/rules-api";
 
 export interface AttachmentLink { card: PublicCard; relation: "parent" | "attachment"; label: string }
-const inPlay = (card: PublicCard) => !card.hidden && ["support", "innerCircle", "agenda"].includes(card.zone);
+export const inPlay = (card: PublicCard) => !card.hidden && ["support", "innerCircle", "agenda"].includes(card.zone);
 
 /** Read only the recipient's visible, current attachment links. Never infer hidden cards. */
 export function cardAttachments(cards: Iterable<PublicCard>, ref: string): AttachmentLink[] {

@@ -51,6 +51,15 @@ describe("table story", () => {
       ["card-c1", "New", false], ["bester", "−1", true], ["gkar", "Out", true], ["fleet", "New", false]]);
   });
 
+  it("drops what it said about a card once the card has left play, and does not call a discarded card brought into play", () => {
+    const before = observe(), hurt = card("bester", "you", "Bester", { normalDamage: 4 });
+    expect(storyEvents(before, observe({ cards: [hurt, card("gkar", "narn", "G'Kar")] })).map(event => event.mark)).toEqual(["−4"]);
+    const gone = observe({ cards: [{ ...hurt, zone: "discard" }, card("gkar", "narn", "G'Kar"), card("event", "narn", "Narn Event", { zone: "discard" })] });
+    expect(storyEvents(before, gone)).toEqual([]);
+    // Back from the discard pile, it is new to the table.
+    expect(storyEvents(gone, observe({ cards: [card("gkar", "narn", "G'Kar"), card("event", "narn", "Narn Event")] })).map(event => [event.ref, event.mark])).toEqual([["event", "New"]]);
+  });
+
   it("counts changes from where you left the game turn before, through every action of this one", () => {
     const recap = createTurnRecap(), hurt = { cards: [card("bester", "you", "Bester", { normalDamage: 1 }), card("gkar", "narn", "G'Kar")] };
     expect(recap(observe({ activeSeat: "you" }))).toEqual([]);
