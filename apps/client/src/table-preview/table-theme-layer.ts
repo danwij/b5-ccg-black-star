@@ -470,15 +470,20 @@ export class TableThemeLayer {
       this.opens(row, "conflicts");
       return top + 30;
     }
+    let y = top;
     conflicts.forEach((conflict, index) => {
-      const focused = conflict.id === this.focus, row = this.panel(this.column, 30, this.listsX, top + index * 33);
+      // Who the conflict is aimed at gets a second line, in the attack colour when that is you.
+      const aim = conflict.againstYou ? "Target: you" : conflict.target ? `Target: ${conflict.target}` : "", height = aim ? 46 : 30;
+      const focused = conflict.id === this.focus, row = this.panel(this.column, height, this.listsX, y);
+      y += height + 3;
+      if (aim) this.text(row, aim, conflict.againstYou ? this.lightPanel ? "#9A2A14" : KIND.attack.color : spec.dim, { left: 110, top: 20, width: this.column - 110 - PAD, size: 12, bold: conflict.againstYou });
       if (focused) { row.thickness = 2; row.color = own(this.lightPanel ? spec.ink : spec.accent); }
       // Pointing at a row, or tapping it, brings that conflict's lines forward.
       row.isHitTestVisible = true; row.isPointerBlocker = true;
       row.onPointerEnterObservable.add(() => this.setFocus(conflict.id));
       row.onPointerClickObservable.add(() => this.setFocus(conflict.id));
       const number = this.dot(String(index + 1), focused, row);
-      number.horizontalAlignment = LEFT; number.leftInPixels = 8;
+      number.horizontalAlignment = LEFT; number.leftInPixels = 8; number.verticalAlignment = TOP; number.topInPixels = 4;
       this.text(row, conflict.yours ? "You" : conflict.race || conflict.owner, this.lightPanel ? spec.ink : tone(conflict.race), { left: 40, top: 3, width: 68, bold: conflict.againstYou });
       this.text(row, conflict.name, spec.ink, { left: 110, top: 3, width: this.column - 230, italic: true });
       this.text(row, String(conflict.support ?? "?"), good, { left: this.column - 114, top: 3, width: 24, bold: true, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
@@ -487,7 +492,7 @@ export class TableThemeLayer {
       if (total) { const part = this.panel(Math.round(44 * (conflict.support ?? 0) / total), 6, 0, 0, tug); part.thickness = 0; part.cornerRadius = 0; part.background = good; }
       this.text(row, String(conflict.opposition ?? "?"), bad, { left: this.column - 34, top: 3, width: 24, bold: true });
     });
-    return top + conflicts.length * 33 - 3;
+    return y - 6;
   }
 
   private seatTag(seat: CrystalInfluence, story: TableStory): void {

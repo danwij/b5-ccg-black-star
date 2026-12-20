@@ -42,13 +42,23 @@ describe("conflict side presentation", () => {
     const [plaque] = conflictPlaques(observation());
     expect(plaque.text).toContain("Diplomacy");
     expect(plaque.text.split("\n")[0]).toBe("Diplomacy");
-    expect(plaque.text).toContain("You initiated against Narn");
+    expect(plaque.text).toContain("You initiated\nTarget: Narn");
     expect(plaque.text).toContain("Support 4 · Opposition 1 · needs 1");
     expect(plaque.tally).toBe("Support 4 \u00b7 Opposition 1");
     expect(plaque.text).not.toContain("Current margin");
     expect(plaque.text).toContain("Ambassador supports Human (4)");
     expect(plaque.highlighted).toBe(true);
     expect(plaque.cardViewRef).toBe("war-card");
+  });
+
+  it("says so when the conflict targets you or a card of yours", () => {
+    const view = observation();
+    view.recipient = "seat-2";
+    expect(conflictPlaques(view)[0]).toMatchObject({ target: "Target: you", text: expect.stringContaining("Started by Human\nTarget: you\n") });
+    view.conflicts[0].briefing!.targetLabel = "G'Kar";
+    view.conflicts[0].targetCharacterRef = "gkar";
+    view.cards = [{ viewRef: "gkar", controllerSeat: "seat-2" } as PublicCard];
+    expect(conflictPlaques(view)[0].target).toBe("Target: your G'Kar");
   });
 
   it("names the influence that counts toward support or opposition", () => {
@@ -120,11 +130,11 @@ describe("conflict side presentation", () => {
     conflict.status = "resolved";
     conflict.faceDown = false;
     conflict.won = true;
-    expect(conflictPlaques(view)[0].text).toContain("You initiated against Narn\nWon");
+    expect(conflictPlaques(view)[0].text).toContain("You initiated\nTarget: Narn\nWon");
     view.pending!.decision!.conflictId = undefined;
     view.pending!.decision!.kind = "aftermath";
     view.cards = [{ viewRef: "war-card", primaryType: "conflict", zone: "support" } as PublicCard];
-    expect(conflictPlaques(view)[0].text).toContain("You initiated against Narn\nWon");
+    expect(conflictPlaques(view)[0].text).toContain("You initiated\nTarget: Narn\nWon");
     view.cards[0].zone = "discard";
     expect(conflictPlaques(view)).toEqual([]);
   });

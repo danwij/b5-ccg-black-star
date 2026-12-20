@@ -45,7 +45,7 @@ it("opens a generated conflict token's full rules and standing from replay witho
   const card = inspect.mock.calls[0][0];
   expect(card.viewRef).toBe(token.viewRef);
   expect(card.text).toContain("Place a Pawn token on the target.");
-  expect(card.text).toContain("Started by Player against Enemy character");
+  expect(card.text).toContain("Started by Player\nTarget: Enemy character");
   expect(card.text).toContain("Support 7 · Opposition 4");
   expect(card.text).toContain("Support 7 · Opposition 4 · needs 1");
   expect(card.text).not.toContain("Current margin");

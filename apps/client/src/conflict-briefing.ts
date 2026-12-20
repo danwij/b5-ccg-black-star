@@ -8,6 +8,8 @@ export interface ConflictPlaque {
   text: string;
   tally: string;
   initiator: string;
+  /** "Target: …", when the conflict has a target this seat may see. */
+  target?: string;
   highlighted: boolean;
   cardViewRef?: string;
 }
@@ -40,7 +42,12 @@ function conflictPlaque(observation: SeatObservation, conflict: SeatObservation[
   const type = conflict.tokenCard?.conflictToken?.type ?? (conflict.tokenCard?.conflictToken?.participationAbilities.join(" / ") || conflict.type);
   const title = conflict.faceDown ? "Face-down conflict" : named.toLowerCase() === type.toLowerCase() ? named : `${named} · ${type}`;
   const initiator = conflictInitiator(observation, conflict.initiatorSeat);
-  const lines = [title, `${initiator}${!conflict.faceDown && briefing?.targetLabel ? ` against ${briefing.targetLabel}` : ""}`];
+  // The target gets its own line: after a long faction name it was easy to miss, most of all when it was you.
+  // shortcut: "you" is matched on the faction's name, the only form the target comes in; send the target seat if two seats can ever share a name.
+  const label = conflict.faceDown ? undefined : briefing?.targetLabel;
+  const yourCard = conflict.targetCharacterRef && observation.cards?.find(card => card.viewRef === conflict.targetCharacterRef)?.controllerSeat === observation.recipient;
+  const target = label && `Target: ${label === factionName(observation, observation.recipient) ? "you" : yourCard ? `your ${label}` : label}`;
+  const lines = [title, initiator, ...(target ? [target] : [])];
   const standing = conflict.faceDown ? undefined : briefing?.standing;
   const tallyStart = lines.length;
   if (conflict.status === "canceled") lines.push("Canceled");
@@ -69,7 +76,7 @@ function conflictPlaque(observation: SeatObservation, conflict: SeatObservation[
     const amount = participant.amount !== undefined ? ` (${participant.amount})` : "";
     lines.push(`${participant.name ?? "A hidden card"} ${verb}${participant.role === "oppose" ? "" : ` ${factionName(observation, participant.sideSeat)}`}${amount}`);
   }
-  return { id: conflict.id, text: lines.join("\n"), tally: tally.replace(/ · needs [^\n]+$/, ""), initiator, highlighted: observation.pending?.decision?.conflictId === conflict.id, cardViewRef: conflict.tokenCard?.viewRef ?? conflict.cardViewRef };
+  return { id: conflict.id, text: lines.join("\n"), tally: tally.replace(/ · needs [^\n]+$/, ""), initiator, target: target || undefined, highlighted: observation.pending?.decision?.conflictId === conflict.id, cardViewRef: conflict.tokenCard?.viewRef ?? conflict.cardViewRef };
 }
 
 /** Inspect a marker as readily as a physical card; keep live standing with its rules. */

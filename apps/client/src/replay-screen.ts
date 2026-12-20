@@ -137,7 +137,7 @@ export class ReplayScreen {
         const generation = this.generation;
         const view = liveMatchView(viewObservation, this.catalog, this.status(), this.graphics(),
           null, this.opponent, id => this.perform(id), ref => this.inspectRef(ref));
-        const replaySummary = () => [this.status().split("\n")[0], ...conflictPlaques(observation).map(conflict => conflict.text.split("\n").slice(0, 5).join("\n"))].join("\n\n");
+        const replaySummary = () => [this.status().split("\n")[0], ...conflictPlaques(observation).map(conflict => conflict.text.split("\n").slice(0, 6).join("\n"))].join("\n\n");
         view.actions = this.controls(); view.summary = replaySummary(); view.transport = this.transportState();
         view.onPreview = () => {
           this.pause(); view.actions = this.controls(); view.summary = replaySummary();

@@ -128,7 +128,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const detailIds = offered.filter(a => a.id.startsWith(CONFLICT_DETAILS_PREFIX)).map(a => a.id.slice(CONFLICT_DETAILS_PREFIX.length));
   const conflictId = decision?.conflictId ?? (detailIds.length === 1 ? detailIds[0] : undefined);
   const conflict = conflictId && conflictPlaques(observation).find(p => p.id === conflictId);
-  if (conflict) question = [conflict.text.split("\n")[1], conflict.tally, question].filter(Boolean).join("\n");
+  if (conflict) question = [conflict.initiator, conflict.target, conflict.tally, question].filter(Boolean).join("\n");
 
   let borderRaid: TurnActionPrompt["borderRaid"];
   if (decision?.borderRaidTargets) {
