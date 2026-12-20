@@ -4927,7 +4927,7 @@
         {
           "op": "expect",
           "path": "$ord",
-          "equals": 1
+          "equals": 2
         },
         {
           "op": "action",
@@ -4958,7 +4958,7 @@
           "equals": {
             "$add": [
               "${paid}",
-              5
+              8
             ]
           }
         }
@@ -5101,7 +5101,7 @@
         {
           "op": "expect",
           "path": "$ord",
-          "equals": 1
+          "equals": 2
         },
         {
           "op": "action",
@@ -5132,7 +5132,7 @@
           "equals": {
             "$add": [
               "${paid}",
-              5
+              8
             ]
           }
         }
