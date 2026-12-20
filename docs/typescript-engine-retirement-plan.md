@@ -191,6 +191,26 @@ The counts by group come from file names and the recorded reasons. Sorting each 
 
 **Done when:** every one of the 267 and 119 tests is listed as covered, moved or not needed, with a reason.
 
+**Turn planner, 2026-12-20.** The case runner has a `turn-planning` controller (`agent` in `VOCABULARY.md`). It plans
+from the engine as the server does, can be inspected, and can be seated in a `run`. The planner tests that were out of
+scope only because no case could run the planner are now cases:
+
+| File | Now cases | Still out of scope, and why |
+|---|---|---|
+| `turn-planning-agent` | 20 of 25 | 5: a clock moved in the middle of a search (1), cancelling a TypeScript engine call (1), object aliasing in JavaScript (1), a timer firing during an asynchronous decision (1), the TypeScript player registry (1) |
+| `turn-planning-progression` | 14 of 16 | 2: a clock moved in the middle of a search (1), a spy on a TypeScript engine method; its result is another case (1) |
+| `turn-planning-bound-input` | 0 of 1 | Not needed: the planned declaration is in `turn-planning-agent`, and the board and rule keys in `keys_written_directly_equal_the_json_built_ones` (`planner.rs`) |
+| `planning-deadline` | 0 of 3 | Not needed: TypeScript's deadline scopes and cloning. The Rust planner checks its deadline between steps |
+| `public-action-sandbox` | 45 already | 4 not needed: `NativePlanningAgent` (2), which Rust doesn't have and the server doesn't use, and two tests that only work with a stubbed ranking |
+
+- The progression cases start from the five-seat council board (`council/table-5`) instead of five starter decks.
+- Where the original stubbed the clock to run out, the case gives a budget of 0 ms. Where it stubbed the ranking, the
+  case changes the board so the planner's own ranking makes the same choice. Each such change has a note in the case.
+- Taking out the planner makes 17 of the 20 and all 14 fail. The other 3 expect the pass answer. Counting every complete
+  plan as a win makes the three victory-rule cases fail.
+
+Left in this group: the `heuristic-*` tests that are not cases yet.
+
 ### 5. Self-play setups and old tools
 
 1. Let the Rust self-play program create its own starting positions with the server's setup code. Today a TypeScript

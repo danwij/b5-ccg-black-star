@@ -1,71 +1,3462 @@
 {
   "schema": "b5.engine-case.v1",
   "source": "packages/rules-fixtures/src/turn-planning-progression.test.ts",
-  "tests": [],
-  "outOfScope": [
+  "tests": [
     {
       "name": "five-seat conflict progression > plans native promotion sponsors whose offered options omit influenceCost",
-      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent plan steps, sponsor picks and inspectPlan() diagnostics; its vi.spyOn stubs of HeuristicAgent.prototype.rank and performance.now only score and clock the planner. Out of scope regardless of spies; no agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "defineCard",
+          "id": "promotion-sponsor",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "promotion-sponsor",
+            "personalityKey": "promotion-sponsor"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "promotion-sponsor",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${supporter}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "promote:${target}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$r.path",
+          "equals": "plan"
+        },
+        {
+          "op": "expect",
+          "path": "$r.plan.steps",
+          "some": {
+            "kind": "sponsor-pick"
+          }
+        },
+        {
+          "op": "agent",
+          "apply": "${r.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[*influenceCost>-1]",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "sponsorView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$sponsorView",
+          "as": "sponsor"
+        },
+        {
+          "op": "agent",
+          "apply": "${sponsor.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "innerCircle"
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals.",
+        "The original stubbed the ranking so that promoting scored 100 and everything else -100, because its Inner Circle was full. Here the unused conflict supporter is discarded instead, so the planner's own ranking prefers the promotion; the ambassador is readied so that two sponsors remain to choose from."
+      ]
     },
     {
       "name": "five-seat conflict progression > does not lose a supported conflict to seat-1's unchosen private-deck ability",
-      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent planner supporters and declarations; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:796",
+          "zone": "support",
+          "as": "deckReader"
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:${source0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$r.plan.supporters.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${deckReader}.rotated",
+          "equals": false
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals.",
+        "owner:796 is the first character whose activated ability keeps the top card of a private deck."
+      ]
     },
     {
       "name": "five-seat conflict progression > does not lose a supported conflict to seat-2's unchosen private-deck ability",
-      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent planner supporters and declarations; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
-    },
-    {
-      "name": "five-seat conflict progression > reuses the bound declaration menu instead of repeating unrelated target previews",
-      "reason": "rule 1 (computer-player subject): the test asserts the TurnPlanningAgent declaration. Its Engine.prototype.controlConflictTargetRefs vi.spyOn is a prototype spy that would have to reach the planner's engines (rule 3), and the test is out of scope for the planner subject regardless. No agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:796",
+          "zone": "support",
+          "as": "deckReader"
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:${source0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$r.plan.supporters.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${deckReader}.rotated",
+          "equals": false
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals.",
+        "owner:796 is the first character whose activated ability keeps the top card of a private deck."
+      ]
     },
     {
       "name": "five-seat conflict progression > plans the native multi-ability Drakh declaration without selecting private cards",
-      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent declaration and list-selection decisions and their diagnostics; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source0}.definitionId",
+          "value": "owner:1702"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:${source0}"
+          ]
+        },
+        {
+          "op": "agent",
+          "apply": "${r.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "list"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "abilitiesView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$abilitiesView",
+          "as": "abilities"
+        },
+        {
+          "op": "expect",
+          "path": "$abilities.command.args.optionIds",
+          "length": 5
+        },
+        {
+          "op": "agent",
+          "apply": "${abilities.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${source0}].chosenParticipationAbilities",
+          "length": 5
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals.",
+        "owner:1702 is the first conflict whose participation abilities are chosen at declaration."
+      ]
     },
     {
       "name": "five-seat conflict progression > allocates support before an unrelated hidden draw endpoint",
-      "reason": "computer-player test: asserts TurnPlanningAgent declaration and planner supporters on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:894",
+          "zone": "hand"
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:${source0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$r.plan.supporters.length",
+          "greaterThan": 0
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals."
+      ]
     },
     {
       "name": "five-seat conflict progression > plans the native public target and support for Trade Pact",
-      "reason": "computer-player test: asserts TurnPlanningAgent declaration, target and plan steps on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1553",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:${source0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$r.plan.steps",
+          "some": {
+            "kind": "faction-conflict-target"
+          }
+        },
+        {
+          "op": "agent",
+          "apply": "${r.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "targetView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$targetView",
+          "as": "target"
+        },
+        {
+          "op": "expect",
+          "path": "$targetView.pending.decision.options",
+          "some": {
+            "id": "${target.command.args.optionIds[0]}"
+          }
+        },
+        {
+          "op": "agent",
+          "apply": "${target.command}",
+          "actor": "seat-human"
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals."
+      ]
     },
     {
       "name": "five-seat conflict progression > plans the native public target and support for Blackmail",
-      "reason": "computer-player test: asserts TurnPlanningAgent declaration, target and plan steps on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:143",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "psi": 7
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:${source0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$r.plan.steps",
+          "some": {
+            "kind": "character-conflict-target"
+          }
+        },
+        {
+          "op": "agent",
+          "apply": "${r.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "targetView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$targetView",
+          "as": "target"
+        },
+        {
+          "op": "expect",
+          "path": "$targetView.pending.decision.options",
+          "some": {
+            "id": "${target.command.args.optionIds[0]}"
+          }
+        },
+        {
+          "op": "agent",
+          "apply": "${target.command}",
+          "actor": "seat-human"
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals."
+      ]
     },
     {
       "name": "five-seat conflict progression > plans the native public target and support for Telepathic Scan",
-      "reason": "computer-player test: asserts TurnPlanningAgent declaration, target and plan steps on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1464",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "psi": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:${source0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$r.plan.steps",
+          "some": {
+            "kind": "faction-conflict-target"
+          }
+        },
+        {
+          "op": "agent",
+          "apply": "${r.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "targetView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$targetView",
+          "as": "target"
+        },
+        {
+          "op": "expect",
+          "path": "$targetView.pending.decision.options",
+          "some": {
+            "id": "${target.command.args.optionIds[0]}"
+          }
+        },
+        {
+          "op": "agent",
+          "apply": "${target.command}",
+          "actor": "seat-human"
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals."
+      ]
     },
     {
       "name": "five-seat conflict progression > plans the native public target and support for Test Their Mettle",
-      "reason": "computer-player test: asserts TurnPlanningAgent declaration, target and plan steps on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1473",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:${source0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$r.plan.steps",
+          "some": {
+            "kind": "faction-conflict-target"
+          }
+        },
+        {
+          "op": "agent",
+          "apply": "${r.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "targetView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$targetView",
+          "as": "target"
+        },
+        {
+          "op": "expect",
+          "path": "$targetView.pending.decision.options",
+          "some": {
+            "id": "${target.command.args.optionIds[0]}"
+          }
+        },
+        {
+          "op": "agent",
+          "apply": "${target.command}",
+          "actor": "seat-human"
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals."
+      ]
     },
     {
       "name": "five-seat conflict progression > explores every shortlisted useful conflict before alternate development schedules",
-      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent search attempts, expansion counts and a copy of its diagnostics (JavaScript object identity); its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
-    },
-    {
-      "name": "five-seat conflict progression > reaches native support after a local slice expires while preserving the global deadline",
-      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent deadline diagnostics; its HeuristicAgent.prototype.rank and performance.now vi.spyOn stubs move the planner's deadline clock. Out of scope regardless of spies; no agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source3"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "defineCard",
+          "id": "distinct-income-0",
+          "from": "owner:39",
+          "set": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source0}.definitionId",
+          "value": "distinct-income-0"
+        },
+        {
+          "op": "defineCard",
+          "id": "distinct-income-1",
+          "from": "owner:39",
+          "set": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source1}.definitionId",
+          "value": "distinct-income-1"
+        },
+        {
+          "op": "defineCard",
+          "id": "distinct-income-2",
+          "from": "owner:39",
+          "set": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source2}.definitionId",
+          "value": "distinct-income-2"
+        },
+        {
+          "op": "defineCard",
+          "id": "distinct-income-3",
+          "from": "owner:39",
+          "set": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source3}.definitionId",
+          "value": "distinct-income-3"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds[0]",
+          "matches": "^declare:"
+        },
+        {
+          "op": "bind",
+          "path": "$r.diagnostics.attempts.$slice:0,4.$map:declaration",
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "contains": "declare:${source0}"
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "contains": "declare:${source1}"
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "contains": "declare:${source2}"
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "contains": "declare:${source3}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.diagnostics.attempts.$slice:0,5",
+          "every": {
+            "mode": "support-first"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r.diagnostics.expansions",
+          "atMost": 192
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals.",
+        "The original also checked that inspectDiagnostics() returns a compact copy without expectedBoard that the caller cannot change; that is TypeScript's inspection API. Rust serializes its diagnostics into a new value for each answer."
+      ]
     },
     {
       "name": "five-seat conflict progression > shares a schedule across equivalent copies without merging distinct card state",
-      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent shortlist and skip-reason diagnostics; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source3"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source3}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "bind",
+          "path": "$r.diagnostics.attempts[*declaration^=declare:].$map:declaration",
+          "as": "tried"
+        },
+        {
+          "op": "expect",
+          "path": "$tried",
+          "contains": "declare:${source0}"
+        },
+        {
+          "op": "expect",
+          "path": "$tried",
+          "contains": "declare:${source3}"
+        },
+        {
+          "op": "expect",
+          "path": "$tried",
+          "notContains": "declare:${source1}"
+        },
+        {
+          "op": "expect",
+          "path": "$tried",
+          "notContains": "declare:${source2}"
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals.",
+        "The original counted TypeScript's candidate list: two shortlisted, two skipped as equivalent copies. Rust keeps no candidate list in its diagnostics; it searches only the shortlisted declarations, so the attempts name the first unmarked copy and the marked one, never the other two copies."
+      ]
     },
     {
       "name": "five-seat conflict progression > keeps a proven support prefix when development would consume the declaration budget",
-      "reason": "rule 1 (computer-player subject): the test asserts TurnPlanningAgent search expansion counts; its performance.now vi.spyOn only clocks the planner. Out of scope regardless of spies; no agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-sponsor-0",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-sponsor-0",
+            "identityKey": "progression-sponsor-0",
+            "personalityKey": "progression-sponsor-0",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-sponsor-0",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-sponsor-1",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-sponsor-1",
+            "identityKey": "progression-sponsor-1",
+            "personalityKey": "progression-sponsor-1",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-sponsor-1",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-sponsor-2",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-sponsor-2",
+            "identityKey": "progression-sponsor-2",
+            "personalityKey": "progression-sponsor-2",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-sponsor-2",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-sponsor-3",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-sponsor-3",
+            "identityKey": "progression-sponsor-3",
+            "personalityKey": "progression-sponsor-3",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-sponsor-3",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-recruit-0",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-recruit-0",
+            "identityKey": "progression-recruit-0",
+            "personalityKey": "progression-recruit-0",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-recruit-0",
+          "zone": "hand"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-recruit-1",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-recruit-1",
+            "identityKey": "progression-recruit-1",
+            "personalityKey": "progression-recruit-1",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-recruit-1",
+          "zone": "hand"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-recruit-2",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-recruit-2",
+            "identityKey": "progression-recruit-2",
+            "personalityKey": "progression-recruit-2",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-recruit-2",
+          "zone": "hand"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-recruit-3",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-recruit-3",
+            "identityKey": "progression-recruit-3",
+            "personalityKey": "progression-recruit-3",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-recruit-3",
+          "zone": "hand"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-recruit-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-recruit-4",
+            "identityKey": "progression-recruit-4",
+            "personalityKey": "progression-recruit-4",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-recruit-4",
+          "zone": "hand"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-recruit-5",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-recruit-5",
+            "identityKey": "progression-recruit-5",
+            "personalityKey": "progression-recruit-5",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-recruit-5",
+          "zone": "hand"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-recruit-6",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-recruit-6",
+            "identityKey": "progression-recruit-6",
+            "personalityKey": "progression-recruit-6",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-recruit-6",
+          "zone": "hand"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-recruit-7",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-recruit-7",
+            "identityKey": "progression-recruit-7",
+            "personalityKey": "progression-recruit-7",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-recruit-7",
+          "zone": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r",
+          "maxSteps": 96
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:${source0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$r.plan.supporters.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "$r.diagnostics.expansions",
+          "atMost": 96
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals."
+      ]
     },
     {
       "name": "five-seat conflict progression > earns influence beyond ten through legal declaration, support and native resolution",
-      "reason": "computer-player test: drives seat-1 by TurnPlanningAgent and the other seats by LegalPassAgent, pairing an engine read (influenceRating) with planner decisions. The line is chosen by the computer player, so it is not an engine rule; no agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:${source0}"
+          ]
+        },
+        {
+          "op": "agent",
+          "apply": "${r.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "agent",
+          "run": {
+            "seat-human": "tp",
+            "seat-narn": "lp",
+            "extra-2": "lp",
+            "extra-3": "lp",
+            "extra-4": "lp"
+          },
+          "limit": 100,
+          "until": {
+            "path": "state.turn",
+            "notEquals": "${turn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "greaterThan": 10
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals."
+      ]
     },
     {
       "name": "five-seat conflict progression > explains unavailable search input and never spends an unverified conflict",
-      "reason": "computer-player test: asserts TurnPlanningAgent decline decisions, planner status and lastDecision path diagnostics on a zero-budget and unknown-reference input. No agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "council/table-5"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "held"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$held"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "moveZone",
+              "args": [
+                {
+                  "$ref": "state.instances.${c}"
+                },
+                "discard"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "as": "ready"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "$ready"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:39",
+          "zone": "hand",
+          "as": "source0"
+        },
+        {
+          "op": "defineCard",
+          "id": "progression-supporter",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "progression-supporter",
+            "identityKey": "progression-supporter",
+            "personalityKey": "progression-supporter",
+            "printedCost": 1,
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "progression-supporter",
+          "zone": "innerCircle",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-2].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-3].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=extra-4].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "tp",
+          "kind": "turn-planning"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rView"
+        },
+        {
+          "op": "agent",
+          "decide": "tp",
+          "observation": "$rView",
+          "as": "r",
+          "maxSteps": 0
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "decline"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$r.diagnostics.status",
+          "equals": "no-budget"
+        },
+        {
+          "op": "expect",
+          "path": "$r.path",
+          "equals": "unverified-declaration"
+        }
+      ],
+      "notes": [
+        "The original built a five-seat match from the starter decks (Human, Narn, Centauri, Minbari, Non-Aligned); this starts from the saved five-seat council board (Human, Narn, Minbari, Centauri, Vorlon). Seat 1 plans in both, against four rivals.",
+        "The original also marked its planning packet's references unknown; the case runner builds the planner's start from the engine and cannot mark it. The Rust planner stops with \"unknown-references\" on such a start (`plan_turn` in crates/b5-player/src/planner.rs)."
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "five-seat conflict progression > reuses the bound declaration menu instead of repeating unrelated target previews",
+      "reason": "TypeScript engine performance: the original fails if the planner calls the engine's controlConflictTargetRefs again. Its outcome, declaring the held conflict on this board, is the first test of \"does not lose a supported conflict\"; the Rust planner reads the menu from the bound decision (`plan_decision` in crates/b5-player/src/planner_agent.rs)."
+    },
+    {
+      "name": "five-seat conflict progression > reaches native support after a local slice expires while preserving the global deadline",
+      "reason": "Computer player, timing: the original stubs performance.now to jump 300 ms at each Action ranking, so the first declaration's time slice expires mid-search. Rust reads a real clock and has no hook to move it at that point."
     }
   ]
 }
