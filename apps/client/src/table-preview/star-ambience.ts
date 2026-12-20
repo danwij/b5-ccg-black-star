@@ -81,10 +81,27 @@ vec4 epsilonIII(vec2 pixel) {
   float rim = exp(-pow((craterDistance - 1.0) * 8.0, 2.0)) * 0.11;
   surface *= 1.0 - bowl + rim;
 
+  // Easter egg: Draal's Great Machine glints from a crevice once per revolution
+  // (2π longitude × the 3.5 map scale). It sits behind the planet at time 0, so a
+  // frozen clock never shows it, and first faces the viewer after about 107 seconds.
+  const float revolution = 21.99;
+  vec2 machine = vec2(mod(map.x - 7.7 + revolution * 0.5, revolution) - revolution * 0.5, map.y + 0.9);
+  float along = dot(machine, vec2(0.82, 0.57));
+  float across = dot(machine, vec2(-0.57, 0.82)) + (cloudNoise(vec2(along * 12.0, 3.1)) - 0.5) * 0.05;
+  float crevice = (1.0 - smoothstep(0.02, 0.06, abs(across))) * (1.0 - smoothstep(0.30, 0.45, abs(along)));
+  surface *= 1.0 - crevice * 0.6;
+
   float daylight = pow(max(0.0, dot(normal, sun)), 0.85);
   vec3 color = surface * (0.035 + daylight * 0.62);
   float limb = pow(1.0 - normal.z, 4.0) * max(0.0, dot(normal, sun) + 0.15);
   color += vec3(0.38, 0.32, 0.23) * limb * 0.18;
+  // The light shows only while the crevice faces us, for roughly 15 seconds.
+  // Facing uses longitude alone, so the latitude of the crevice does not dim it.
+  float machineDistance = dot(machine, machine);
+  float facing = normal.z / max(length(normal.xz), 0.001);
+  float glint = (exp(-machineDistance / 0.0015) * 1.8 + exp(-machineDistance / 0.025) * 0.35)
+              * pow(max(facing, 0.0), 40.0) * (0.85 + 0.15 * sin(time * 9.0));
+  color += vec3(0.85, 0.95, 1.0) * glint;
   float atmosphere = exp(-pow((distance - 1.0) * 100.0, 2.0)) * 0.06;
   color += vec3(0.32, 0.28, 0.20) * atmosphere;
   return vec4(color, max(coverage, atmosphere));
