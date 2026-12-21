@@ -1214,6 +1214,10 @@ identity and personality while preserving both printing IDs and images. The seco
 printing cannot bypass Limited/personality entry restrictions. No other printings
 were enabled by this mapping.
 
+Since 2026-12-21 `SHARED_PERSONALITIES` in `owner-pool.ts` gives one personality to the separate cards of Refa,
+Clark, Bester, Dureena Nafeel, Galen, John Matheson, Matthew Gideon, Elizabeth Lochley and Talia Winters, so a
+version in any faction blocks sponsoring another (R1 p. 23; `same-personality-entry.json`).
+
 `enhancementUniversalRace` grants Max eligibility as sponsor and recipient of racial
 enhancements. It does not change his Neutral loyalty or bypass species, caste,
 Ranger, type, mark, readiness or other printed requirements. Sponsor selection and

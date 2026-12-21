@@ -81,6 +81,19 @@ function blockedReason(entry: TriageEntry, rulesText: string): string {
   return `Blocked: ${entry.notes} buckets=[${entry.buckets.join(", ")}] wave=${entry.suggestedWave}`;
 }
 
+/** R1 p. 23 Personalities: separate cards of one person that different players can bring into play. */
+const SHARED_PERSONALITIES: Readonly<Record<number, string>> = {
+  826: "personality.refa", 827: "personality.refa",
+  1692: "personality.clark", 1693: "personality.clark",
+  127: "personality.bester", 128: "personality.bester",
+  419: "personality.dureena-nafeel", 420: "personality.dureena-nafeel",
+  571: "personality.galen", 572: "personality.galen",
+  733: "personality.john-matheson", 734: "personality.john-matheson",
+  882: "personality.matthew-gideon", 883: "personality.matthew-gideon",
+  438: "personality.elizabeth-lochley", 439: "personality.elizabeth-lochley",
+  1447: "personality.talia-winters", 1448: "personality.talia-winters",
+};
+
 function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const primaryType = TYPE_MAP[face.primaryType] ?? "event";
   const nafarPersonality=([959,960].includes(Number(face.printingId)) && face.name==="Na'Far") ||
@@ -255,7 +268,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     species: openingSpecies,
     // R2:p76:e10 (11 Apr 2000): Na'Kal and General Na'Tok share a personality.
     // Na'Toth printings and the explicitly replacing Lady version retain one personality.
-    personalityKey: nafarPersonality ? "personality.nafar" : [584,962].includes(Number(face.printingId)) ? "personality.nakal" : [773,964,965].includes(Number(face.printingId)) ? "personality.natoth" : [885, 886].includes(Number(face.printingId)) ? "personality.max-eilerson" : primaryType === "character" ? `owner-personality-${face.printingId}` : null,
+    personalityKey: nafarPersonality ? "personality.nafar" : [584,962].includes(Number(face.printingId)) ? "personality.nakal" : [773,964,965].includes(Number(face.printingId)) ? "personality.natoth" : [885, 886].includes(Number(face.printingId)) ? "personality.max-eilerson" : primaryType === "character" ? SHARED_PERSONALITIES[Number(face.printingId)] ?? `owner-personality-${face.printingId}` : null,
     identityKey: [885, 886].includes(Number(face.printingId)) ? "identity.max-eilerson" : ([1151,1152].includes(Number(face.printingId)) && face.name==="Psi Corps Intelligence" && primaryType==="group" && face.race==="Human") ? "identity.psi-corps-intelligence" : face.id,
     // R2 Guerillas, 12 August 1999: sponsorship is variable; cost references are undefined.
     printedCost: guerillasVariableCost ? null : face.printedCost,
