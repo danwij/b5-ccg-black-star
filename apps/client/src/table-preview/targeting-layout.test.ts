@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ArcRotateCamera, Matrix, MeshBuilder, NullEngine, Scene, TransformNode, Vector3 } from "@babylonjs/core";
 import { targetingLayout } from "./targeting-layout";
-import { CARD_HEIGHT, CARD_WIDTH, frameCamera, projectNdc, tableDivider } from "./poses";
+import { CARD_HEIGHT, CARD_WIDTH, frameCamera, projectNdc, tableDivider, type CardPose } from "./poses";
 import { createDemoState, type DemoCard } from "./demo-state";
 import { pickCardMesh } from "./card-picking";
 import { TablePreviewScreen } from "./table-preview-screen";
-import { visualCardPose } from "./placement-geometry";
+import { createVisualCardPoseResolver, visualCardPose } from "./placement-geometry";
 
 const card = (index: number): DemoCard => ({ instanceId: `card-${index}`, definitionId: `face-${index}`,
   name: `Card ${index}`, zone: "table", seat: index % 2 ? "opponent" : "player", order: index,
@@ -78,6 +78,20 @@ describe("card targeting layout", () => {
     expect(targetingLayout([card(0), card(1), hand, discard], new Set([hand.instanceId, discard.instanceId]), frame).size).toBe(0);
     const poses = targetingLayout([card(0), hand, discard], new Set(["card-0", hand.instanceId, discard.instanceId]), frame);
     expect([...poses.keys()]).toEqual(["card-0"]);
+  });
+
+  it("spreads targets in the order they lie on the table, whatever order the match lists them in", () => {
+    const frame = frameCamera("medium", 1.6);
+    for (const seat of ["player", "opponent"] as const) {
+      const cards = ["Delenn", "Bester", "Cartagia", "Ako"].map((name, index) => ({ ...card(index), seat, name, rotated: false, attachedTo: undefined,
+        ...(name === "Ako" || name === "Bester" ? {} : { placementArea: "support" }) }));
+      const resting = createVisualCardPoseResolver(cards, frame);
+      const poses = targetingLayout(cards, new Set(cards.map(entry => entry.instanceId)), frame);
+      const reading = (pose: (id: string) => CardPose) => cards.map(entry => ({ name: entry.name, at: projectNdc(pose(entry.instanceId).position, frame) }))
+        .sort((a, b) => Math.abs(a.at.y - b.at.y) > 0.1 ? b.at.y - a.at.y : a.at.x - b.at.x).map(entry => entry.name);
+      expect(reading(id => poses.get(id)!)).toEqual(reading(resting));
+      expect(reading(resting)).not.toEqual(cards.map(entry => entry.name));
+    }
   });
 
   it("uses the field seat for attached and foreign cards", () => {
