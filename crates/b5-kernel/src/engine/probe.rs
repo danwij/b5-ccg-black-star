@@ -7332,7 +7332,7 @@ impl Engine {
                         .filter(|_| discard && step % 2 == 0)
                         .map_or("none", |option| option.id.as_str())
                         .to_owned();
-                    self.finish_discard(&actor, &[option])?;
+                    self.finish_discard(&actor, &[option], &pending)?;
                 }
                 Some("buy") => {
                     let buy = discard && pending.options.iter().any(|option| option.id == "buy");

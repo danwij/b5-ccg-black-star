@@ -180,6 +180,27 @@ describe("discarding from hand", () => {
     session.playback.receive({ ...boards[0]!, version: boards[0]!.version + 2 }); expect(sent).toHaveLength(1);
     session["clearPendingChoice"]();
   });
+  it("Undo reaches a card the table had already discarded, after the cards set aside here", async () => {
+    const { boards } = drawRound(), board = boards[1]!, session = new MatchSession(), sent: ClientMessage[] = [];
+    session.lobby = { matchId: "match-1" } as NonNullable<MatchSession["lobby"]>; session["send"] = message => { sent.push(message); };
+    board.legalActions.push({ id: "undo-discard", label: "Undo discard", explanation: "" });
+    session.playback.receive(board);
+    const actions = () => turnActionPrompt(session.choiceObservation()!)!.actions.map(action => action.id);
+    expect(actions()).toEqual([open, "none"]);
+    await session.chooseLegalAction(open); expect(actions()).toEqual(["undo-discard"]);
+    await session.chooseLegalAction(toggle("discard:inst-7")); expect(actions()).toEqual([undo]);
+    await session.chooseLegalAction(undo); expect(sent).toEqual([]);
+    await session.chooseLegalAction("undo-discard");
+    expect(sent).toMatchObject([{ type: "submitCommand", command: { kind: "undoDiscard", expectedVersion: board.version } }]);
+    session.playback.receive({ ...boards[0]!, version: board.version + 1 });
+    expect(session.choiceObservation()!.hand).toHaveLength(3); expect(actions()).toEqual([]);
+    // With the whole hand discarded there is no card to press, so the dialog itself offers it.
+    const empty = structuredClone(board); empty.version = board.version + 2; empty.hand = [];
+    empty.pending!.decision!.options = empty.pending!.decision!.options.filter(option => option.id === "none");
+    empty.legalActions = empty.legalActions.filter(action => ["none", "undo-discard"].includes(action.id));
+    session.playback.receive(empty);
+    expect(actions()).toEqual(["none", "undo-discard"]);
+  });
   it("a required discard is picked from the hand too, and never exceeds its number", () => {
     const observation = savedValue<SeatObservation[]>("discard-round")[0]!, selection = new ChoiceSelection();
     const options = observation.hand.map(card => ({ id: card.viewRef, label: card.name! }));

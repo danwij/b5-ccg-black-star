@@ -7,6 +7,8 @@ const SUSTAIN_NONE = "sustain:none";
 const DISCARD_OPEN = "local:selection:discard";
 const DISCARD_UNDO = "local:selection:undo";
 const DISCARD_DONE = "none";
+/** The engine's offer to return a card it already discarded in this step. It is sent as its own command. */
+export const UNDO_DISCARD = "undo-discard";
 type Options = NonNullable<NonNullable<SeatObservation["pending"]>["decision"]>["options"];
 /** Hand cards this decision can discard; empty for every other decision. */
 function discardOptions(observation: SeatObservation): Options {
@@ -77,11 +79,11 @@ export class ChoiceSelection {
     const shown = { ...observation, hand: observation.hand.filter(card => !this.staged.some(id => id === card.viewRef || id === `discard:${card.viewRef}`)) };
     if (this.submitted) return shown;
     // Anything else this decision offers (surrendering, Draw services) stays on the first dialog.
-    const other = (option: { id: string }) => this.discarding ? option.id.startsWith("anytime-") : !cards.some(card => card.id === option.id);
+    const other = (option: { id: string }) => this.discarding ? option.id.startsWith("anytime-") : option.id !== UNDO_DISCARD && !cards.some(card => card.id === option.id);
     const local = !this.discarding ? [{ id: DISCARD_OPEN, label: "Select cards to discard" }] : [
       ...(voluntary ? [{ id: CONFIRM, label: "Done discarding" }] : count >= decision.min ? [{ id: CONFIRM, label: `Discard ${count} card${count === 1 ? "" : "s"}` }] : []),
       ...(voluntary || count < decision.max ? cards.filter(card => !this.staged.includes(card.id)).map(option => ({ ...option, id: TOGGLE + option.id })) : []),
-      ...(count ? [{ id: DISCARD_UNDO, label: "Undo" }] : [])];
+      ...(count ? [{ id: DISCARD_UNDO, label: "Undo" }] : observation.legalActions.some(action => action.id === UNDO_DISCARD) ? [{ id: UNDO_DISCARD, label: "Undo" }] : [])];
     const names = this.staged.map(id => cards.find(card => card.id === id)!.label.replace(/^Discard /, "")).join(", ");
     const prompt = [this.discarding && voluntary ? "Press a card in your hand to discard it." : decision.prompt, names && `Discarding: ${names}`].filter(Boolean).join("\n");
     return { ...shown,
