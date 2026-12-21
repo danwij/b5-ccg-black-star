@@ -20,7 +20,7 @@ function factionName(observation: SeatObservation, seatId: string | null): strin
 }
 
 /** A short name for one side of a tally: "You", else the race, else the full name when two seats share a race. */
-function sideName(observation: SeatObservation, seatId: string): string {
+export function sideName(observation: SeatObservation, seatId: string): string {
   if (seatId === observation.recipient) return "You";
   const seat = observation.factions.find(entry => entry.seatId === seatId);
   if (!seat) return seatId;

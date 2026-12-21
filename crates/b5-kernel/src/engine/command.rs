@@ -117,6 +117,10 @@ impl Engine {
                 return Ok(None);
             }
             "submitChoice" => return self.submit_choice(actor, &command.args),
+            "takeBack" => {
+                self.take_back(actor)?;
+                return Ok(None);
+            }
             _ => {}
         }
         let (Some(option), Some(pending)) = (

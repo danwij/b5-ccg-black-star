@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SeatObservation } from "@b5/rules-api";
-import { createTurnRecap, storyEvents, strengthLabel, tableStory } from "./table-story";
+import { createTurnRecap, sidesLabel, storyEvents, strengthLabel, tableStory } from "./table-story";
 
 const faction = (seatId: string, displayName: string, race: string, extra = {}) => ({ seatId, factionId: seatId, displayName, race, unrest: 1,
   influenceRating: 8, availableInfluence: 5, appliedInfluence: 3, temporaryInfluence: 0, power: 10, ...extra });
@@ -22,6 +22,14 @@ describe("table story", () => {
       supportParts: [{ ref: "gkar", amount: 3 }], opposeParts: [{ ref: "bester", amount: 1 }], attackParts: [{ ref: "fleet", amount: 3 }] }]);
     expect(story).toMatchObject({ turn: 4, phase: 2, yourMove: false, move: "Narn Regime acting" });
     expect(story.counters.map(counter => [counter.name, counter.value])).toEqual([["Babylon 5", 5], ["Shadow", 3], ["Vorlon", 2]]);
+  });
+
+  it("gives a many-sided conflict a strength per side, strongest first, in place of unknown support and opposition", () => {
+    const sided = (sides: Record<string, number>) => tableStory(observe({ conflicts: [conflict("c1", "narn", { briefing: { participants: [], standing: { concealed: false, sides } } })] }), [], "").conflicts[0]!;
+    expect(sided({ you: 1, narn: 3 }).sides).toEqual([{ name: "Narn", amount: 3 }, { name: "You", amount: 1 }]);
+    expect(sidesLabel(sided({ you: 1, narn: 3 }))).toBe("Narn 3 · You 1");
+    expect(sidesLabel(sided({}))).toBe("No strength on any side yet");
+    expect(sidesLabel({ sides: null })).toBeUndefined();
   });
 
   it("groups the attacks made in a conflict by the card attacked, with the damage they dealt in all", () => {

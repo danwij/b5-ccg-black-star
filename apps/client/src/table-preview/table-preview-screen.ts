@@ -731,6 +731,7 @@ export class TablePreviewScreen {
       button.left = `${12 + index % columns * (width + 8)}px`;
       button.top = `${page.top + Math.floor(index / columns) * page.rowHeight}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       if (button.textBlock) button.textBlock.textWrapping = true;
+      if (action.own) { button.background = "#4a3d1c"; if (button.textBlock) button.textBlock.color = "#ffe9a8"; }
       if (prompt.sustain && action.selected !== undefined) {
         const checkbox = new Checkbox(`${id}:checkbox`);
         checkbox.widthInPixels = 22; checkbox.heightInPixels = 22;

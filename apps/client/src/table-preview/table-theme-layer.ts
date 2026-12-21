@@ -3,7 +3,7 @@ import { Control, Ellipse, Rectangle, StackPanel, TextBlock, TextWrapping, type 
 import { loadCollapsedSections, saveCollapsedSections, type PanelPlaces, type TableThemeSpec } from "../table-theme";
 import type { CrystalInfluence } from "./influence-crystals";
 import { projectToCanvas } from "./screen-projection";
-import { STORY_PHASES, strengthLabel, type StoryConflict, type StoryEvent, type TableStory } from "./table-story";
+import { STORY_PHASES, sidesLabel, strengthLabel, type StoryConflict, type StoryEvent, type TableStory } from "./table-story";
 
 /** What a themed table adds to the board: lines between cards, the conflict list, what changed since your last turn, seat tags and marks on cards. */
 export interface ThemeHooks {
@@ -267,7 +267,7 @@ export class TableThemeLayer {
         for (const kind of ["support", "oppose", "attack"] as const) this.bundle(conflict, kind);
       } else {
         // No lines on the quiet table: each conflict card carries its own standing.
-        const pill = this.pill(`${strengthLabel(conflict.support, conflict.resolutionSupport)} – ${strengthLabel(conflict.opposition, conflict.resolutionOpposition)}`, spec.ink, "#0B0E14E6", spec.accent);
+        const pill = this.pill(sidesLabel(conflict) ?? `${strengthLabel(conflict.support, conflict.resolutionSupport)} – ${strengthLabel(conflict.opposition, conflict.resolutionOpposition)}`, spec.ink, "#0B0E14E6", spec.accent);
         this.pinTo(pill, conflict.ref, CORNER.top);
       }
       if (spec.ambient === "sweep") this.marks.push(Object.assign(this.glow("theme-pad", spec.accent, 2.6, 3.2), { metadata: { ref: conflict.ref, conflict: conflict.id, pulse: focused ? 0.5 : 0.22 } }));
@@ -474,7 +474,8 @@ export class TableThemeLayer {
     let y = top;
     conflicts.forEach((conflict, index) => {
       // Who the conflict is aimed at gets a second line, in the attack colour when that is you.
-      const aim = conflict.againstYou ? "Target: you" : conflict.target ? `Target: ${conflict.target}` : "", height = aim ? 46 : 30;
+      // A many-sided conflict has no support against opposition: its sides get a line of their own.
+      const aim = conflict.againstYou ? "Target: you" : conflict.target ? `Target: ${conflict.target}` : "", sides = sidesLabel(conflict), height = 30 + (aim ? 16 : 0) + (sides ? 16 : 0);
       const focused = conflict.id === this.focus, row = this.panel(this.column, height, this.listsX, y);
       y += height + 3;
       if (aim) this.text(row, aim, conflict.againstYou ? this.lightPanel ? "#9A2A14" : KIND.attack.color : spec.dim, { left: 110, top: 20, width: this.column - 110 - PAD, size: 12, bold: conflict.againstYou });
@@ -486,7 +487,8 @@ export class TableThemeLayer {
       const number = this.dot(String(index + 1), focused, row);
       number.horizontalAlignment = LEFT; number.leftInPixels = 8; number.verticalAlignment = TOP; number.topInPixels = 4;
       this.text(row, conflict.yours ? "You" : conflict.race || conflict.owner, this.lightPanel ? spec.ink : tone(conflict.race), { left: 40, top: 3, width: 68, bold: conflict.againstYou });
-      this.text(row, conflict.name, spec.ink, { left: 110, top: 3, width: this.column - 290, italic: true });
+      this.text(row, conflict.name, spec.ink, { left: 110, top: 3, width: sides ? this.column - 110 - PAD : this.column - 290, italic: true });
+      if (sides) { this.text(row, sides, good, { left: 110, top: aim ? 36 : 20, width: this.column - 110 - PAD, size: 12, bold: true }); return; }
       this.text(row, strengthLabel(conflict.support, conflict.resolutionSupport), good, { left: this.column - 174, top: 3, width: 64, bold: true, align: Control.HORIZONTAL_ALIGNMENT_RIGHT });
       const total = (conflict.support ?? 0) + (conflict.opposition ?? 0), tug = this.panel(44, 6, this.column - 104, 12, row);
       tug.thickness = 0; tug.cornerRadius = 3; tug.background = total ? bad : own(spec.dim);

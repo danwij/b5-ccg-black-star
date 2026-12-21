@@ -1,0 +1,529 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "hand-written: taking back a support before its side is named",
+ "tests": [
+  {
+   "name": "take back > Seeds of Anarchy (owner:1312): a support can be taken back until its side is named, by its player only, and leaves the table as it was",
+   "steps": [
+    {
+     "op": "base",
+     "base": "fixture/targeted-conflicts-five-fixtures/targetedSetup/06da12694d087b5a"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "cardsBefore",
+     "path": "state.instances"
+    },
+    {
+     "op": "bind",
+     "as": "factionsBefore",
+     "path": "state.factions"
+    },
+    {
+     "op": "bind",
+     "as": "conflictsBefore",
+     "path": "state.conflicts"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflict}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "participation-side"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.legalActions.$map:id",
+     "contains": "take-back"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options.$map:id",
+     "notContains": "take-back"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.legalActions.$map:id",
+     "notContains": "take-back"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "takeBack",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "participation-side"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.legalActions.$map:id",
+     "contains": "take-back"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "takeBack"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "support:${member}:${conflict}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances",
+     "equals": "${cardsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions",
+     "equals": "${factionsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": "${conflictsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.events",
+     "some": {
+      "summary": {
+       "$includes": "took back an action"
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.legalActions.$map:id",
+     "notContains": "take-back"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "takeBack",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflict}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.legalActions.$map:id",
+     "contains": "take-back"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments[instanceId=${member}].sideSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${member}.rotated",
+     "equals": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "takeBack",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments[instanceId=${member}].sideSeat",
+     "equals": "seat-narn"
+    }
+   ],
+   "notes": [
+    "R1 has a player announce a support together with whose side it joins; the engine asks the side as a second question, so until it is answered no support has been announced and nothing may have changed."
+   ]
+  },
+  {
+   "name": "take back > A Call For Help (owner:4): a side question reached through an event and an ability choice offers no take-back",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:4",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.a-call-for-help"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:637",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.hidden-pressures"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1185",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.racial-command"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1514",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.the-upper-hand"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "serial",
+     "as": "ser2"
+    },
+    {
+     "op": "defineCard",
+     "id": "directed-${ser2}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "directed-${ser2}"
+      ],
+      "name": "Human 1",
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 1
+      },
+      "printedMarks": {},
+      "identityKey": "directed-${ser2}",
+      "identityClass": "multiple",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "directed-${ser2}",
+     "zone": "innerCircle",
+     "as": "ic1",
+     "set": {
+      "faceDown": false,
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${narn}.definitionId",
+     "as": "narnDef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${narnDef}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 5
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1520",
+     "zone": "support",
+     "as": "att"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${att}.attachedTo",
+     "value": "${narn}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${narn}.entryGeneration",
+     "as": "narnGen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${att}.aftermathControl",
+     "value": {
+      "hostGeneration": "${narnGen}",
+      "conflictType": "diplomacy",
+      "ability": "intrigue"
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.power-politics-generated",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": true,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [
+       "intrigue"
+      ],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "review-chain-contextual"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:4",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "bind",
+     "path": "state.actionOrdinal.seat-human",
+     "as": "ordinal",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "join:${narn}:review-chain-contextual:support"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "participation-ability"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:intrigue:full"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "participation-side"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.takeBack",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.legalActions.$map:id",
+     "notContains": "take-back"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "takeBack",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "participation-side"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=review-chain-contextual].commitments[instanceId=${narn}&role=support]",
+     "partial": {
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn"
+     }
+    }
+   ],
+   "notes": [
+    "The event is already played and paid when the side is asked, so the table is no longer as it was before the action."
+   ]
+  }
+ ]
+}

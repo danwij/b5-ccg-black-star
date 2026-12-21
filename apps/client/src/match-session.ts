@@ -10,7 +10,7 @@ import type {
 import type { MonitoredDealIntent, SeatObservation } from "@b5/rules-api";
 import { reloadIfClientChanged } from "./client-version";
 import { VoiceSession } from "./voice-session";
-import { ChoiceSelection } from "./choice-selection";
+import { ChoiceSelection, TAKE_BACK } from "./choice-selection";
 import { MovePlayback, type MoveCue } from "./move-playback";
 import { matchResult } from "./match-result";
 
@@ -48,7 +48,9 @@ export class MatchSession {
   readonly playback = new MovePlayback((observation, cue) => {
     this.observation = observation;
     this.listeners.onMoveCue?.(cue);
+    const discard = cue ? undefined : this.choiceSelection.nextDiscard(observation);
     this.listeners.onObservation?.(observation);
+    if (discard) this.submitChoice(observation, discard);
     if (observation.status === "finished" && !cue) {
       this.resetCall();
       this.teardownVoice();
@@ -343,11 +345,20 @@ export class MatchSession {
       const [,sourceId,generation]=optionId.split(":");
       this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"discardPowerRestriction",args:{sourceId,generation:Number(generation)}}});return;
     }
+    if(optionId===TAKE_BACK && this.observation.legalActions.some(action=>action.id===optionId)){
+      this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"takeBack",args:{}}});return;
+    }
     const observation = this.observation;
     const decision = observation.pending?.decision;
     if (!decision) return;
     const optionIds = this.choiceSelection.choose(observation, optionId);
     if (!optionIds) { this.listeners.onObservation?.(this.observation); return; }
+    this.submitChoice(observation, optionIds);
+  }
+
+  private submitChoice(observation: SeatObservation, optionIds: string[]): void {
+    const decisionId = observation.pending?.decision?.decisionId, matchId = this.lobby?.matchId;
+    if (!decisionId || !matchId) return;
     const commandId = crypto.randomUUID();
     this.pendingChoice = {
       commandId,
@@ -357,17 +368,17 @@ export class MatchSession {
       timer: setTimeout(() => void this.recover("The table did not update after your selection."), CHOICE_UPDATE_TIMEOUT_MS),
     };
     // Publish intent locally before waiting for native apply, persistence or bots.
-    if (!this.listeners.onChoiceSubmitted?.(this.choiceSelection.view(this.observation), optionIds))
-      this.listeners.onObservation?.(this.observation);
+    if (!this.listeners.onChoiceSubmitted?.(this.choiceSelection.view(observation), optionIds))
+      this.listeners.onObservation?.(observation);
     try {
       this.send({
         type: "submitCommand",
         command: {
-          matchId: this.lobby.matchId,
+          matchId,
           commandId,
           expectedVersion: observation.version,
           kind: "submitChoice",
-          args: { decisionId: decision.decisionId, optionIds },
+          args: { decisionId, optionIds },
         },
       }, true);
     } catch {
