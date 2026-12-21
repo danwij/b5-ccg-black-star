@@ -32,7 +32,7 @@ it("fits all mark types and a large Chaos count before the cost seal and above c
     const bounds = row.getLocalBounds();
     expect(bounds.minX).toBeGreaterThanOrEqual(MARK_ANCHOR.x * scale);
     expect(bounds.maxX).toBeLessThan((COST_ANCHOR.x - 16) * scale);
-    expect(bounds.maxY).toBeLessThan((CARD_FRAME_HEIGHT - 10) * scale);
+    expect(row.y + bounds.maxY).toBeLessThan((CARD_FRAME_HEIGHT - 10) * scale);
   } finally {
     row.destroy({ children: true });
   }
@@ -43,5 +43,6 @@ it("keeps a single mark as a plain icon", () => {
   const row = cardMarkRow(cardMarks({ conspiracy: 1, doom: 0 }), [icon], undefined, 1);
   expect(row.children).toEqual([icon]);
   expect(icon.label).toBe("Conspiracy mark ×1");
+  expect(row.y).toBe(0); // only a row long enough to reach the copyright line rises
   row.destroy({ children: true });
 });
