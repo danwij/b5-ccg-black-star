@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { conflictDetailsCard, conflictInspectionCard, conflictParticipationChoices, conflictPlaques } from "./conflict-briefing";
+import { cardTargetOption } from "./card-actions";
 import { decisionFocus } from "./table-preview/decision-focus";
-import { turnActionPrompt } from "./turn-action-prompt";
+import { TARGETS_BACK, turnActionPrompt } from "./turn-action-prompt";
 
 function observation(): SeatObservation {
   return {
@@ -102,6 +103,27 @@ describe("conflict side presentation", () => {
     expect(focus?.refs.has("war-card")).toBe(true);
   });
 
+  it("puts your own side first and keeps each side's box to a name and its strength", () => {
+    const view = observation();
+    const title = "Diplomacy (diplomacy), started by Human";
+    view.pending!.decision!.options = [
+      { id: "seat-2", conflictId: "c1", label: `Support the Narn in ${title} — that side is 2` },
+      { id: "seat-1", conflictId: "c1", label: `Support the Human in ${title} — standing concealed` },
+    ] as never;
+    view.legalActions = view.pending!.decision!.options.map(option => ({ ...option, explanation: "" }));
+    expect(turnActionPrompt(view)!.actions).toEqual([
+      { id: "seat-1", label: "Your side\nStanding concealed", own: true },
+      { id: "seat-2", label: "Narn\nStrength 2" },
+    ]);
+    // The engine's take-back is the Back button, not one more side.
+    view.legalActions.push({ id: "take-back", label: "Take back this action", explanation: "" });
+    expect(turnActionPrompt(view)).toMatchObject({ commit: { id: "take-back", label: "‹ Back", disabled: false }, actions: [{ id: "seat-1", own: true }, { id: "seat-2", label: "Narn\nStrength 2" }] });
+    view.legalActions.pop();
+    // A choice among players that is not a side keeps the engine's own wording.
+    view.legalActions[0]!.label = "Narn loses 1 influence";
+    expect(turnActionPrompt(view)!.actions.map(action => action.label)).toContain("Narn loses 1 influence");
+  });
+
   it.each(["support", "oppose"])("skips the target picker for a fully specified %s action", role => {
     const action = { id: `${role}:person:c1`, label: `${role} Diplomacy`, explanation: "" };
     expect(conflictParticipationChoices(observation(), "person", [action])).toEqual([]);
@@ -127,6 +149,18 @@ describe("conflict side presentation", () => {
       { id: support.id }, { id: details.id },
       { id: "support:person:c2" }, { id: "local:conflict-details:c2" },
     ] });
+    // With the conflict cards on the table the list folds away: each card is the answer, and the list keeps the details.
+    view.cards = ["war-card", "psi-card"].map(viewRef => ({ viewRef, zone: "support", hidden: false }) as PublicCard);
+    delete view.pending!.decision!.conflictId; // choosing which conflict to join is asked before any one conflict is in question
+    expect(turnActionPrompt(view)).toMatchObject({ startCollapsed: true, actions: { length: 4 } });
+    expect(cardTargetOption(view, "war-card")).toBe("support:person:c1");
+    expect(cardTargetOption(view, "psi-card")).toBe("support:person:c2");
+    expect(decisionFocus(view)?.refs).toEqual(new Set(["war-card", "psi-card"]));
+    // The way back stays beside the folded list instead of at the end of it.
+    view.legalActions.push({ id: TARGETS_BACK, label: "Back to actions", explanation: "" });
+    const prompt = turnActionPrompt(view)!;
+    expect(prompt.commit).toEqual({ id: TARGETS_BACK, label: "‹ Back", disabled: false });
+    expect(prompt.actions.map(action => action.id)).not.toContain(TARGETS_BACK);
   });
 
   it("keeps ownership visible through face-down declaration and a focused aftermath", () => {

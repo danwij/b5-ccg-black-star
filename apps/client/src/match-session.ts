@@ -10,7 +10,7 @@ import type {
 import type { MonitoredDealIntent, SeatObservation } from "@b5/rules-api";
 import { reloadIfClientChanged } from "./client-version";
 import { VoiceSession } from "./voice-session";
-import { ChoiceSelection } from "./choice-selection";
+import { ChoiceSelection, TAKE_BACK } from "./choice-selection";
 import { MovePlayback, type MoveCue } from "./move-playback";
 import { matchResult } from "./match-result";
 
@@ -344,6 +344,9 @@ export class MatchSession {
     if(optionId.startsWith("anytime-discard:") && this.observation.legalActions.some(action=>action.id===optionId)){
       const [,sourceId,generation]=optionId.split(":");
       this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"discardPowerRestriction",args:{sourceId,generation:Number(generation)}}});return;
+    }
+    if(optionId===TAKE_BACK && this.observation.legalActions.some(action=>action.id===optionId)){
+      this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"takeBack",args:{}}});return;
     }
     const observation = this.observation;
     const decision = observation.pending?.decision;

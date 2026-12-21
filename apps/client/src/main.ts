@@ -4,7 +4,7 @@ import { requestLobbyFaction } from "./lobby-faction-picker";
 import { requireAccount, accountRequest } from "./account-ui";
 import { manageAdministration } from "./admin-ui";
 import { manageDecks } from "./admin-decks";
-import { ACTION_MENU, turnActionPrompt, type ActionObservation } from "./turn-action-prompt";
+import { ACTION_MENU, TARGETS_BACK, turnActionPrompt, type ActionObservation } from "./turn-action-prompt";
 import { choiceIsSelected, choiceSubmission } from "./choice-selection";
 import { bindTouchTaps } from "./touch-tap";
 import { CONFLICT_DETAILS_PREFIX, conflictDetailsCard, conflictInspectionCard, conflictParticipationChoices } from "./conflict-briefing";
@@ -300,7 +300,7 @@ function chooseMatchAction(id: string): void {
     if (card) void openInspector(matchCardFace(card, catalog));
     return;
   }
-  if (id === "local:targets:back") {
+  if (id === TARGETS_BACK) {
     const source = boardTargetChoice?.source;
     boardTargetChoice = null;
     if (source) inspectMatchCard(source);
@@ -317,7 +317,7 @@ function tableObservation(): ActionObservation | undefined {
   const observation = projected && actionMenu?.group ? {...projected, actionMenuGroup:actionMenu.group} : projected;
   if (!observation || !boardTargetChoice || !observation.pending?.decision) return observation;
   if (boardTargetChoice.version !== observation.version) { boardTargetChoice = null; return observation; }
-  const back = {id: "local:targets:back", label: "Back to actions", explanation: "Return without committing"};
+  const back = {id: TARGETS_BACK, label: "Back to actions", explanation: "Return without committing"};
   const legalActions = boardTargetChoice.options.flatMap((option): SeatObservation["legalActions"] => {
     if (option.id.startsWith(CONFLICT_DETAILS_PREFIX)) {
       return [{ id: option.id, label: option.label, explanation: "Inspect without committing" }];
@@ -401,7 +401,7 @@ function handleLobbyConfiguration(id:string):boolean {
 function performLiveAction(id: string): void {
   if (id === "graphics") changeGraphics();
   else if (id === "leave") leaveMatch();
-  else if (id === "cancel-target") chooseMatchAction("local:targets:back");
+  else if (id === "cancel-target") chooseMatchAction(TARGETS_BACK);
   else if (id.startsWith("legal:")) chooseMatchAction(id.slice(6));
   else if (id.startsWith("inspect:")) inspectMatchCard(id.slice(8));
   else if (id.startsWith("lab:")) session?.setLabSeat(id.slice(4));
@@ -1650,7 +1650,7 @@ window.addEventListener("keydown", (event) => {
   }
   if (mode === "replay" && !inspectFace) replayScreen.key(event);
   if (mode === "table" && event.key === "Escape" && boardTargetChoice && !inspectFace) {
-    event.preventDefault(); chooseMatchAction("local:targets:back"); return;
+    event.preventDefault(); chooseMatchAction(TARGETS_BACK); return;
   }
   // Escape closes or cancels what is open first; with nothing open it brings up the game menu, which Escape also closes.
   if (mode === "table" && liveTable && !inspectFace && event.key === "Escape" && !event.isComposing && !liveTable.escapeCancels()

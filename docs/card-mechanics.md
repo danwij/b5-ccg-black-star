@@ -3567,3 +3567,9 @@ See [the twenty-card batch record](remaining-twenty-20261118b.md) and its three 
 ## Race limit on enhancements (16 December 2026)
 
 `raceRestricted` also covers enhancements. Sponsor and host must be of the printed race (R1 "Enhancement Cards", "Sponsoring Cards with a Race Type"; R2:p37:e5/e9, p95:e13); the player's own race does not matter. A faction enhancement needs a faction of that race: `race_allows_faction` in `sponsor_legality.rs`, also used for Valarius. Enhancements already in play in saved games stay where they are. Cases: `race-enhancements.json`.
+
+## Taking back an action before its side is named (21 December 2026)
+
+A support of a conflict with several sides asks whose side it joins as a second question (`participation-side`). R1 has the player announce both together, so until the side is named no support has been announced. While that question is open the player may send the `takeBack` command: the question is dropped, a public log line says so, and `offer_action` asks the player to act again.
+
+It is offered only when the command that raised the question changed nothing else: `only_asked_since_action` in `participation_command.rs` compares the state with the command's checkpoint, apart from the question itself. A side question reached after a cost, an event play, a permission or another answer is therefore not offered it. The offer is the `takeBack` field of the question's `resume`, so it survives a restart. It is listed in `legalActions` as `take-back`, never among the question's options, so answering a question cannot take an action back and computer players, which answer from the options, never do. Other follow-up questions can opt in the same way once checked that asking them shows the player nothing new. Cases: `participation-take-back.json`.

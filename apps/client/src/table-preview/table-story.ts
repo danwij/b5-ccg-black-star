@@ -1,6 +1,7 @@
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { inPlay } from "../card-attachments";
 import { tensionTableView, type TensionTableView } from "../politics-model";
+import { sideName } from "../conflict-briefing";
 
 /** What a themed table shows about the match, taken only from what this seat may see. */
 export interface StoryPart { ref: string; amount: number | null }
@@ -8,6 +9,8 @@ export interface StoryConflict {
   id: string; ref: string | null; name: string; seat: string; owner: string; race: string; yours: boolean; againstYou: boolean; target: string;
   /** Null while the numbers are concealed from this seat. */
   support: number | null; opposition: number | null;
+  /** A many-sided conflict has a strength per side, strongest first, in place of support and opposition; null otherwise or while concealed. */
+  sides: { name: string; amount: number }[] | null;
   /** The numbers the conflict would have at resolution, when they differ; null otherwise. */
   resolutionSupport: number | null; resolutionOpposition: number | null;
   supportParts: StoryPart[]; opposeParts: StoryPart[]; attackParts: StoryPart[];
@@ -58,6 +61,7 @@ function storyConflict(o: SeatObservation, conflict: Conflict): StoryConflict {
   return { id: conflict.id, ref: conflict.cardViewRef ?? conflict.tokenCard?.viewRef ?? null, name: conflict.name ?? "Hidden conflict",
     seat: conflict.initiatorSeat, owner: owner?.displayName ?? conflict.initiatorSeat, race: owner?.race ?? "", yours: conflict.initiatorSeat === o.recipient,
     againstYou: conflict.initiatorSeat !== o.recipient && (targetCard?.controllerSeat === o.recipient || Boolean(you && target.includes(you.displayName))), target,
+    sides: open?.sides ? Object.entries(open.sides).map(([seat, amount]) => ({ name: sideName(o, seat), amount })).sort((a, b) => b.amount - a.amount) : null,
     support: open?.support ?? conflict.currentStrength?.support ?? null, opposition: open?.opposition ?? conflict.currentStrength?.opposition ?? null,
     resolutionSupport: conflict.currentStrength?.resolutionSupport ?? null, resolutionOpposition: conflict.currentStrength?.resolutionOpposition ?? null,
     supportParts: parts(conflict, "support"), opposeParts: parts(conflict, "oppose"), attackParts: parts(conflict, "attack"), attacks: attacksByTarget(conflict) };
@@ -66,6 +70,10 @@ function storyConflict(o: SeatObservation, conflict: Conflict): StoryConflict {
 /** A conflict number, with the number it would have at resolution in brackets when that differs. */
 export const strengthLabel = (now: number | null, atResolution: number | null) =>
   atResolution === null || atResolution === now ? String(now ?? "?") : `${now ?? "?"} (${atResolution})`;
+
+/** The strengths of a many-sided conflict on one line; undefined for a conflict of support against opposition. */
+export const sidesLabel = (conflict: Pick<StoryConflict, "sides">) =>
+  conflict.sides ? conflict.sides.map(side => `${side.name} ${side.amount}`).join(" · ") || "No strength on any side yet" : undefined;
 
 const change = (before: number, now: number) => `${now > before ? "rose" : "fell"} to ${now}`;
 const damage = (card: PublicCard) => card.normalDamage + card.severeDamage;

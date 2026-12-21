@@ -80,6 +80,16 @@ describe("public multi-choice table controls", () => {
     expect(hit).toBeDefined(); expect(hit.x).toBeGreaterThanOrEqual(0); expect(hit.x + hit.w).toBeLessThanOrEqual(width);
     expect(hitTable(layout.hits, hit.x + hit.w / 2, hit.y + hit.h / 2)?.id).toBe(hit.id);
   });
+  it("MatchSession sends the engine's take-back as its own command, and only while the engine lists it", async () => {
+    const s = setup(), session = new MatchSession({});
+    session.observation = s.observation; session.lobby = { matchId: "test" } as NonNullable<MatchSession["lobby"]>;
+    const sent: ClientMessage[] = []; session["send"] = message => { sent.push(message); };
+    await session.chooseLegalAction("take-back");
+    expect(sent.filter(message => message.type === "submitCommand" && message.command.kind === "takeBack")).toEqual([]);
+    session.observation = { ...s.observation, legalActions: [...s.observation.legalActions, { id: "take-back", label: "Take back this action", explanation: "" }] };
+    sent.length = 0; await session.chooseLegalAction("take-back");
+    expect(sent).toMatchObject([{ type: "submitCommand", command: { kind: "takeBack", args: {}, matchId: "test", expectedVersion: s.observation.version } }]);
+  });
   it("MatchSession sends selected ids together only after Confirm", async () => {
     const s = setup(), changed = vi.fn(), session = new MatchSession({ onObservation: changed });
     session.observation = s.observation; session.lobby = { matchId: "test" } as NonNullable<MatchSession["lobby"]>;

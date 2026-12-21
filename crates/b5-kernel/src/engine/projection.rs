@@ -1210,6 +1210,11 @@ impl Engine {
         }
         if parts.decisions && let Some(you) = you {
             legal.extend(self.anytime_actions(you)?);
+            // Beside the answers, never among them: it is sent as the `takeBack` command.
+            if self.can_take_back(you) {
+                legal.push(json!({"id": "take-back", "label": "Take back this action",
+                    "explanation": "Nothing has happened yet: return to choosing an action."}));
+            }
         }
         view.insert("legalActions".into(), Value::Array(legal));
         if parts.log {

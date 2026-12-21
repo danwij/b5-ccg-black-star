@@ -30,6 +30,9 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
+/// The resume field of a question whose action can still be taken back.
+const TAKE_BACK: &str = "takeBack";
+
 /// The option id of a participation permission.
 fn permission_key(permission: Chosen) -> String {
     format!(
@@ -373,17 +376,59 @@ impl Engine {
         if ability.half && let Some(fields) = permission.as_object_mut() {
             fields.insert("half".to_owned(), Value::Bool(true));
         }
+        let mut resume = json!({
+            "flow": "participation-side", "instanceId": card.id, "generation": card.entry_generation,
+            "action": action, "permission": permission,
+        });
+        // Naming the side is part of announcing the support: until it is named, nothing has happened.
+        if self.only_asked_since_action(actor) && let Some(fields) = resume.as_object_mut() {
+            fields.insert(TAKE_BACK.to_owned(), Value::Bool(true));
+        }
         let choice = self.choice(json!({
             "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
             "prompt": format!("Choose which side {name} supports in {title}."),
             "publicPrompt": format!("{} is choosing which side {name} supports in {short}.", self.name(actor)),
             "options": options, "min": 1, "max": 1,
-        }), literal(json!({
-            "flow": "participation-side", "instanceId": card.id, "generation": card.entry_generation,
-            "action": action, "permission": permission,
-        }))?)?;
+        }), literal(resume)?)?;
         self.prompt(choice);
         Ok(())
+    }
+
+    /// Whether the command being run has so far changed nothing but its player's action question:
+    /// no cost paid, no card moved, no other player asked and nothing logged.
+    fn only_asked_since_action(&self, actor: &str) -> bool {
+        let Some(before) = self.context.command_checkpoint.as_deref() else {
+            return false;
+        };
+        if !before.pending.as_ref().is_some_and(|asked| {
+            asked.kind == "action" && asked.flow() == Some("action") && asked.chooser_seat == actor
+        }) {
+            return false;
+        }
+        let mut now = (*self.state).clone();
+        now.pending.clone_from(&before.pending);
+        now.next_serial = before.next_serial;
+        now.current_args.clone_from(&before.current_args);
+        now == *before
+    }
+
+    /// Whether `actor` is being asked something that follows an action it may still take back.
+    pub(crate) fn can_take_back(&self, actor: &str) -> bool {
+        self.state.pending.as_ref().is_some_and(|pending| {
+            pending.chooser_seat == actor && pending.resume.get(TAKE_BACK) == Some(&Value::Bool(true))
+        })
+    }
+
+    /// The `takeBack` command: drop the question and ask `actor` to act again, as if the action
+    /// had not been chosen. A command of its own, so answering a question can never take one back.
+    pub(super) fn take_back(&mut self, actor: &str) -> EngineResult<()> {
+        if !self.can_take_back(actor) {
+            return rejected("That action can no longer be taken back.");
+        }
+        self.state.pending = None;
+        // The other players saw the question; say why it went away.
+        self.log("public", &format!("{} took back an action.", self.name(actor)), None)?;
+        self.offer_action(actor)
     }
 
     pub(super) fn finish_participation_side(

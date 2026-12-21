@@ -569,7 +569,7 @@ export class TableScreen {
       const action = page.actions.find(action => `action:${action.id}` === control.id);
       const selected = action?.selected;
       const confirmRaid = prompt.borderRaid && control.id === `action:${prompt.commit?.id}`;
-      const background = new Graphics().roundRect(control.x, control.y, control.w, control.h, 6).fill(confirmRaid ? 0xe6c986 : selected ? 0x355e44 : appearance.decline ? 0x38251e : 0x1a3348);
+      const background = new Graphics().roundRect(control.x, control.y, control.w, control.h, 6).fill(confirmRaid ? 0xe6c986 : selected ? 0x355e44 : action?.own ? 0x4a3d1c : appearance.decline ? 0x38251e : 0x1a3348);
       if (appearance.decline) background.stroke({width: 2, color: 0xe8ad8a});
       this.overlay.addChild(background);
       if (control.disabled) background.alpha = 0.45;
@@ -599,7 +599,7 @@ export class TableScreen {
       }
       const textInset = hasCheckbox ? SUSTAIN_CHECKBOX_INSET : card ? page.faceWidth + 16 : thumbnail ? 34 : 0;
       const text = new Text({ text: prompt.borderRaid && selected ? `✓ ${appearance.label}` : appearance.label,
-        style: { fill: confirmRaid ? "#182630" : selected ? "#fff0b8" : appearance.decline ? "#ffe1cd" : control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 - textInset } });
+        style: { fill: confirmRaid ? "#182630" : selected ? "#fff0b8" : action?.own ? "#ffe9a8" : appearance.decline ? "#ffe1cd" : control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 - textInset } });
       text.anchor.set(hasCheckbox ? 0 : 0.5, 0.5);
       text.position.set(control.x + (hasCheckbox ? textInset : (control.w + textInset) / 2), control.y + control.h / 2);
       text.eventMode = "none";

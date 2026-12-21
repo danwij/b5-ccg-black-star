@@ -14,6 +14,9 @@ function discardOptions(observation: SeatObservation): Options {
   if (!observation.pending?.youAreChooser || decision?.kind !== "discard" && decision?.kind !== "hand-discard") return [];
   return decision.options.filter(option => observation.hand.some(card => option.id === card.viewRef || option.id === `discard:${card.viewRef}`));
 }
+/** The engine's offer to take back an action whose follow-up question is still open. It is listed beside the answers and sent as its own command. */
+export const TAKE_BACK = "take-back";
+
 export type ChoiceSubmission = { prompt: string; optionIds: readonly string[] };
 type SelectionView = SeatObservation & { localSelectedOptionIds?: readonly string[]; localSubmission?: ChoiceSubmission };
 /** Local intent only. Authority still arrives through the next server projection. */

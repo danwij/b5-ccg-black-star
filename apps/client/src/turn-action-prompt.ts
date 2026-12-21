@@ -1,7 +1,7 @@
 import type { LegalDecisionDescription, SeatObservation } from "@b5/rules-api";
 import { actionReferencesCard, cardTargetOption } from "./card-actions";
 import { sortDecisionCardChoices } from "./decision-card-choices";
-import { choiceIsSelected } from "./choice-selection";
+import { choiceIsSelected, TAKE_BACK } from "./choice-selection";
 import { conflictPlaques, CONFLICT_DETAILS_PREFIX } from "./conflict-briefing";
 
 /** Preserve the authorized label and command; add a visual cue only to refusals. */
@@ -29,11 +29,14 @@ export interface TurnActionPrompt {
   question?: string;
   source?: { viewRef: string; name: string };
   inspectionCards?: Array<{ viewRef: string; name: string }>;
-  actions: Array<{ id: string; label: string; viewRef?: string; showFace?: boolean; selected?: boolean; detail?: string; artRef?: string }>;
+  /** `own` marks the answer that is the player's own side, drawn apart from the others. */
+  actions: Array<{ id: string; label: string; viewRef?: string; showFace?: boolean; selected?: boolean; own?: boolean; detail?: string; artRef?: string }>;
   commit?: { id: string; label: string; disabled: boolean };
 }
 
 export const ACTION_MENU = "local:action-menu:";
+/** Leaves a target choice that has not been sent yet and returns to the card's actions. */
+export const TARGETS_BACK = "local:targets:back";
 const actionGroups = {
   hand: "Play from hand",
   influence: "Build influence",
@@ -102,7 +105,9 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const discard = decision?.kind === "hand-discard" || decision?.kind === "discard";
   const confirm = observation.legalActions.find(action => action.id === "local:selection:confirm");
   const selection = discard && confirm || observation.legalActions.some(action => action.id.startsWith("local:selection:toggle:"));
-  const commit = selection ? { id: "local:selection:confirm", label: decision?.borderRaidTargets ? confirm?.label ?? "Choose target" : sustain ? confirm?.label ?? "Confirm sustain" : discard ? confirm?.label ?? "Discard" : "Commit", disabled: !confirm } : undefined;
+  // The way back takes the dock's second button, so it stays in reach while the list is folded.
+  const commit = selection ? { id: "local:selection:confirm", label: decision?.borderRaidTargets ? confirm?.label ?? "Choose target" : sustain ? confirm?.label ?? "Confirm sustain" : discard ? confirm?.label ?? "Discard" : "Commit", disabled: !confirm }
+    : [TARGETS_BACK, TAKE_BACK].flatMap(id => observation.legalActions.some(action => action.id === id) ? [{ id, label: "‹ Back", disabled: false }] : [])[0];
   const offered = observation.legalActions
     .filter(action => !decision?.borderRaidTargets || action.id.startsWith("local:selection:toggle:"))
     .filter(action => !commit || action.id !== commit.id)
@@ -113,7 +118,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const actions = inspectedChoices?.length ? offered.map(action => {
     const card = inspectedChoices.find(choice => choice.optionId === action.id)?.card;
     return card && !card.hidden ? { ...action, viewRef: card.viewRef, showFace: true } : action;
-  }) : hasConflictDetails ? offered : sortDecisionCardChoices(observation, offered);
+  }) : hasConflictDetails ? offered : sideChoices(observation, offered) ?? sortDecisionCardChoices(observation, offered);
   if (!actions.length && !(discard && commit)) return null;
   const cards = [...(observation.cards ?? []), ...(observation.hand ?? []),
     ...(observation.conflicts ?? []).flatMap(conflict => conflict.tokenCard ? [conflict.tokenCard] : [])];
@@ -123,7 +128,8 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   }) : undefined;
   // A compact pending control keeps all answers available, including prices and declines.
   // Do not auto-answer even when only one legal option exists.
-  const boardFirst = !hasConflictDetails && (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
+  // Conflicts to support or oppose are cards on the table too: an open list lay over the very cards being chosen among.
+  const boardFirst = (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
     cards.some(card => !card.hidden && card.zone !== "deck" && card.zone !== "discard" && cardTargetOption(observation, card.viewRef));
   const compact = !sustain && (boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3));
   const detailIds = offered.filter(a => a.id.startsWith(CONFLICT_DETAILS_PREFIX)).map(a => a.id.slice(CONFLICT_DETAILS_PREFIX.length));
@@ -158,6 +164,18 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
     contentKey: JSON.stringify([source, question, actions, commit, inspectionCards, sponsorSheet]), sponsorSheet, borderRaid, conflict: Boolean(conflict), compact, ...(sustain ? { sustain } : {}),
     startCollapsed: boardFirst,
     label, source, question, actions, ...(inspectionCards?.length ? { inspectionCards } : {}), ...(commit ? { commit } : {}) };
+}
+
+/** Sides of one conflict: the title and question already name it, so a box holds only whose side and its strength, yours first. */
+function sideChoices(o: SeatObservation, offered: TurnActionPrompt["actions"]): TurnActionPrompt["actions"] | undefined {
+  const seats = new Map(o.factions?.map(faction => [faction.seatId, faction.displayName]));
+  // The engine words each side "Support <side> in <conflict> — that side is 2"; other choices among players keep their own labels.
+  if (!o.pending?.decision?.conflictId || offered.length < 2 || !offered.every(action => seats.has(action.id) && /^Support .+ — ./.test(action.label))) return undefined;
+  return offered.map(action => {
+    const own = action.id === o.recipient;
+    const standing = action.label.slice(action.label.lastIndexOf(" — ") + 3).replace(/^that side is /, "Strength ");
+    return { ...action, label: `${own ? "Your side" : seats.get(action.id)}\n${standing[0]?.toUpperCase()}${standing.slice(1)}`, ...(own ? { own } : {}) };
+  }).sort((a, b) => Number(Boolean(b.own)) - Number(Boolean(a.own)));
 }
 
 function borderRaidSummary(o: SeatObservation, target: NonNullable<LegalDecisionDescription["borderRaidTargets"]>[string]) {
