@@ -3,7 +3,9 @@ import { ChoiceSelection, choiceIsSelected } from "./choice-selection";
 import { MatchSession } from "./match-session";
 import { turnActionPrompt, turnPromptPage } from "./turn-action-prompt";
 import { layoutMatchTable, hitTable } from "./table-layout";
-import { savedBoard } from "./recordings/saved-board";
+import { savedBoard, savedValue } from "./recordings/saved-board";
+import { cardTargetOption } from "./card-actions";
+import type { SeatObservation } from "@b5/rules-api";
 import type { ClientMessage } from "@b5/protocol";
 
 const toggle = (id: string) => `local:selection:toggle:${id}`;
@@ -88,5 +90,98 @@ describe("public multi-choice table controls", () => {
     expect(message.type).toBe("submitCommand");
     if (message.type !== "submitCommand") throw new Error("Expected command");
     expect(message.command.args.optionIds).toEqual([s.first.id, s.second.id]); expect(message.command.expectedVersion).toBe(s.observation.version);
+  });
+});
+
+describe("discarding from hand", () => {
+  const open = "local:selection:discard", undo = "local:selection:undo";
+  /** Server states of a match saved in its Draw round: three cards in hand, then two, then one, then the round after it. */
+  function drawRound() {
+    const boards = savedValue<SeatObservation[]>("discard-round"), sent: string[][] = [];
+    const session = new MatchSession(); session.lobby = { matchId: "match-1" } as NonNullable<MatchSession["lobby"]>;
+    session["send"] = message => { if (message.type === "submitCommand") sent.push(message.command.args.optionIds as string[]); };
+    session.playback.receive(boards[0]!);
+    return { boards, sent, session, view: () => session.choiceObservation()!, labels: () => session.choiceObservation()!.legalActions.map(action => action.label) };
+  }
+  it("a card pressed while the dialog is up is not a discard", async () => {
+    const { session, sent, view, labels } = drawRound();
+    expect(labels()).toEqual(["Select cards to discard", "Done discarding"]);
+    expect(turnActionPrompt(view())!.actions.map(action => action.label)).toEqual(labels());
+    expect(cardTargetOption(view(), "inst-3")).toBeUndefined();
+    await session.chooseLegalAction("discard:inst-3"); await session.chooseLegalAction(toggle("discard:inst-3"));
+    expect(sent).toEqual([]); expect(view().hand).toHaveLength(3);
+  });
+  it("in discard mode a hand card is set aside, and the table hears of it only at Done", async () => {
+    const { session, sent, view, boards } = drawRound();
+    await session.chooseLegalAction(open);
+    const prompt = turnActionPrompt(view())!;
+    expect(prompt.actions.map(action => action.label)).toEqual([]);
+    const page = turnPromptPage(prompt, { x: 0, y: 0, w: 390, h: 700 });
+    expect(page.pages).toBe(1); expect(page.height).toBeGreaterThan(page.commitHeight);
+    expect(prompt.commit).toMatchObject({ label: "Done discarding", disabled: false });
+    for (const ref of ["inst-3", "inst-7"]) await session.chooseLegalAction(cardTargetOption(view(), ref)!);
+    expect(sent).toEqual([]);
+    expect(view().hand.map(card => card.viewRef)).toEqual(["inst-37"]);
+    expect(turnActionPrompt(view())!.actions.map(action => action.label)).toEqual(["Undo"]);
+    await session.chooseLegalAction(confirm); expect(sent).toEqual([["discard:inst-3"]]);
+    expect(view().legalActions).toEqual([]);
+    session.playback.receive(boards[1]!); expect(sent.at(-1)).toEqual(["discard:inst-7"]);
+    expect(view().hand.map(card => card.viewRef)).toEqual(["inst-37"]);
+    session.playback.receive(boards[2]!); expect(sent.at(-1)).toEqual(["none"]);
+    session.playback.receive(boards[3]!); session.playback.jumpToLive(); expect(sent).toHaveLength(3);
+    session["clearPendingChoice"]();
+  });
+  it("can discard the whole hand", async () => {
+    const { session, sent, view, boards } = drawRound();
+    await session.chooseLegalAction(open);
+    for (const ref of ["inst-3", "inst-7", "inst-37"]) await session.chooseLegalAction(cardTargetOption(view(), ref)!);
+    expect(view().hand).toEqual([]);
+    await session.chooseLegalAction(confirm);
+    session.playback.receive(boards[1]!); session.playback.receive(boards[2]!);
+    const empty = structuredClone(boards[2]!); empty.version++; empty.hand = []; empty.pending!.decision!.options.length = 1; empty.legalActions.length = 1;
+    session.playback.receive(empty);
+    expect(sent).toEqual([["discard:inst-3"], ["discard:inst-7"], ["discard:inst-37"], ["none"]]);
+    session["clearPendingChoice"]();
+  });
+  it("Undo returns the last card", async () => {
+    const { session, sent, view, labels } = drawRound();
+    for (const id of [open, toggle("discard:inst-3"), toggle("discard:inst-7"), undo]) await session.chooseLegalAction(id);
+    expect(view().hand.map(card => card.viewRef)).toEqual(["inst-7", "inst-37"]);
+    expect(view().pending!.decision!.prompt).toContain("Discarding: Fixture Diplomat");
+    await session.chooseLegalAction(undo); expect(labels()).not.toContain("Undo");
+    await session.chooseLegalAction(confirm); expect(sent).toEqual([["none"]]);
+    session["clearPendingChoice"]();
+  });
+  it("offers other Draw round options on the first dialog only", () => {
+    const observation = savedValue<SeatObservation[]>("discard-round")[0]!, selection = new ChoiceSelection();
+    const surrender = { id: "surrender:seat-narn", label: "Surrender to Narn" };
+    observation.pending!.decision!.options.push(surrender); observation.legalActions.push({ ...surrender, explanation: "" });
+    const labels = () => turnActionPrompt(selection.view(observation))!.actions.map(action => action.label);
+    expect(labels()).toContain(surrender.label);
+    selection.choose(observation, open); expect(labels()).toEqual([]);
+  });
+  it("keeps the cards set aside when an answer is rejected or another player's action updates the table", async () => {
+    const { session, sent, view, boards } = drawRound();
+    for (const id of [open, toggle("discard:inst-3")]) await session.chooseLegalAction(id);
+    session.playback.receive({ ...boards[0]!, version: boards[0]!.version + 1 });
+    expect(view().hand).toHaveLength(2);
+    await session.chooseLegalAction(confirm); session["choiceSelection"].retry();
+    expect(view().legalActions.map(action => action.id)).toContain(undo);
+    session.playback.receive({ ...boards[0]!, version: boards[0]!.version + 2 }); expect(sent).toHaveLength(1);
+    session["clearPendingChoice"]();
+  });
+  it("a required discard is picked from the hand too, and never exceeds its number", () => {
+    const observation = savedValue<SeatObservation[]>("discard-round")[0]!, selection = new ChoiceSelection();
+    const options = observation.hand.map(card => ({ id: card.viewRef, label: card.name! }));
+    Object.assign(observation.pending!.decision!, { kind: "hand-discard", options }); observation.legalActions = options.map(option => ({ ...option, explanation: "" }));
+    expect(selection.view(observation).legalActions.map(action => action.id)).toEqual([open]);
+    expect(selection.choose(observation, "inst-3")).toBeUndefined();
+    selection.choose(observation, open);
+    expect(turnActionPrompt(selection.view(observation))!.commit).toMatchObject({ label: "Discard", disabled: true });
+    expect(selection.choose(observation, confirm)).toBeUndefined();
+    for (const id of [toggle("inst-3"), toggle("inst-7"), undo, toggle("inst-7"), toggle("inst-37")]) selection.choose(observation, id);
+    expect(turnActionPrompt(selection.view(observation))!.commit).toMatchObject({ label: "Discard 1 card", disabled: false });
+    expect(selection.choose(observation, confirm)).toEqual(["inst-7"]);
+    expect(selection.view(observation).legalActions).toEqual([]);
   });
 });

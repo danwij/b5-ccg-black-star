@@ -99,13 +99,14 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const source = sourceCard && sourceName ? { viewRef: sourceCard.viewRef, name: sourceName } : undefined;
   const text = decision?.prompt ?? pending?.publicPrompt;
   let question = !source && sourceName && text ? `${sourceName}: ${text}` : text;
-  const selection = observation.legalActions.some(action => action.id.startsWith("local:selection:toggle:"));
+  const discard = decision?.kind === "hand-discard" || decision?.kind === "discard";
   const confirm = observation.legalActions.find(action => action.id === "local:selection:confirm");
-  const commit = selection ? { id: "local:selection:confirm", label: decision?.borderRaidTargets ? confirm?.label ?? "Choose target" : sustain ? confirm?.label ?? "Confirm sustain" : "Commit", disabled: !confirm } : undefined;
+  const selection = discard && confirm || observation.legalActions.some(action => action.id.startsWith("local:selection:toggle:"));
+  const commit = selection ? { id: "local:selection:confirm", label: decision?.borderRaidTargets ? confirm?.label ?? "Choose target" : sustain ? confirm?.label ?? "Confirm sustain" : discard ? confirm?.label ?? "Discard" : "Commit", disabled: !confirm } : undefined;
   const offered = observation.legalActions
     .filter(action => !decision?.borderRaidTargets || action.id.startsWith("local:selection:toggle:"))
     .filter(action => !commit || action.id !== commit.id)
-    .filter(action => (decision?.kind !== "hand-discard" && decision?.kind !== "discard") || !observation.hand.some(card => action.id === card.viewRef || action.id === `discard:${card.viewRef}`))
+    .filter(action => !discard || !action.id.startsWith("local:selection:toggle:") && !observation.hand.some(card => action.id === card.viewRef || action.id === `discard:${card.viewRef}`))
     .map(({ id, label }) => ({ id, label, ...(id.startsWith("local:selection:toggle:") ? {selected:choiceIsSelected(observation,id)} : {}) }));
   const hasConflictDetails = offered.some(action => action.id.startsWith(CONFLICT_DETAILS_PREFIX));
   const inspectedChoices = pending?.youAreChooser ? decision?.inspectionChoices : undefined;
@@ -113,7 +114,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
     const card = inspectedChoices.find(choice => choice.optionId === action.id)?.card;
     return card && !card.hidden ? { ...action, viewRef: card.viewRef, showFace: true } : action;
   }) : hasConflictDetails ? offered : sortDecisionCardChoices(observation, offered);
-  if (!actions.length) return null;
+  if (!actions.length && !(discard && commit)) return null;
   const cards = [...(observation.cards ?? []), ...(observation.hand ?? []),
     ...(observation.conflicts ?? []).flatMap(conflict => conflict.tokenCard ? [conflict.tokenCard] : [])];
   const inspectionCards = decision?.kind === "hand-inspection" ? decision.inspectionCardRefs?.flatMap(viewRef => {
@@ -206,7 +207,7 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
   // Long answers need the full panel width, with enough height for wrapped text.
   const faceWidth = prompt.actions.some(action => action.showFace) ? 56 : 0;
   const faceHeight = Math.round(faceWidth * 510 / 356);
-  const columns = prompt.conflict || prompt.sustain || faceWidth || prompt.actions.some(action => action.label.length > 48) ? 1 : Math.min(2, prompt.actions.length);
+  const columns = prompt.conflict || prompt.sustain || faceWidth || prompt.actions.some(action => action.label.length > 48) ? 1 : Math.max(1, Math.min(2, prompt.actions.length));
   const buttonWidth = (width - 24 - (columns - 1) * 8) / columns;
   const lines = (label: string, face: boolean | undefined) => {
     const inset = prompt.sustain ? SUSTAIN_CHECKBOX_INSET : face ? faceWidth + 16 : 0;

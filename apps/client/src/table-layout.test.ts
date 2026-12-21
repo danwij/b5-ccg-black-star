@@ -312,11 +312,11 @@ describe("complete private choice paging", () => {
     expect(pageTableActions(actions, phone, 999).page).toBe(pages - 1);
     expect(pageTableActions(actions, phone, -1).page).toBe(0);
   });
-  it("shows the discard cards corresponding to the current mobile choice page", () => {
+  it("keeps the whole hand reachable while discarding, whatever page of choices is shown", () => {
     const observation = baseObservation(); observation.hand = Array.from({ length: 9 }, (_, index) => ({ ...observation.hand[0], viewRef: "hand-" + index }));
     observation.pending = { decisionId: "discard", chooserSeat: "seat-1", youAreChooser: true, publicPrompt: "Choosing discards", decision: { decisionId: "discard", kind: "hand-discard", optional: false, prompt: "Choose a card", chooserSeat: "seat-1", min: 1, max: 1, options: observation.hand.map(card => ({ id: card.viewRef, label: card.name! })) } };
     const layout = layoutMatchTable(390, 844, observation, 0, 3);
-    expect(layout.ownHand.map(entry => entry.card.viewRef)).toEqual(["hand-6", "hand-7"]);
+    expect(layout.ownHand[0]!.card.viewRef).toBe("hand-0");
     expect(layout.hits.filter(hit => hit.kind === "action").map(hit => hit.id)).toContain("action:hand-7");
     expect(layout.hits.filter(hit => hit.kind === "action").map(hit => hit.id)).toContain("action:local:actions:next");
   });
