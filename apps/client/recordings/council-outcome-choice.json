@@ -82,6 +82,8 @@
 {"e":"set","id":2,"prop":"observation","value":{"$":"value","v":23}},
 {"e":"cbret","n":6,"value":{"$":"undefined"}},
 {"e":"ret","n":5,"value":{"$":"undefined"}},
+{"e":"call","id":1,"method":"chooseLegalAction","n":100,"args":["local:selection:discard"],"async":true},
+{"e":"ret","n":100,"value":{"$":"undefined"}},
 {"e":"call","id":1,"method":"chooseLegalAction","n":7,"args":["local:selection:toggle:inst-3"],"async":true},
 {"e":"ret","n":7,"value":{"$":"undefined"}},
 {"e":"call","id":1,"method":"chooseLegalAction","n":8,"args":["local:selection:toggle:inst-7"],"async":true},

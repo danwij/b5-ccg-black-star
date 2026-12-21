@@ -15,6 +15,8 @@
 {"e":"set","id":1,"prop":"lobby","value":{"matchId":"match-1"}},
 {"e":"set","id":1,"prop":"observation","value":{"$":"value","v":2}},
 {"e":"set","id":1,"prop":"send","value":{"$":"fn","v":1}},
+{"e":"call","id":1,"method":"chooseLegalAction","n":100,"args":["local:selection:discard"],"async":true},
+{"e":"ret","n":100,"value":{"$":"undefined"}},
 {"e":"call","id":1,"method":"chooseLegalAction","n":1,"args":["local:selection:toggle:inst-3"],"async":true},
 {"e":"ret","n":1,"value":{"$":"undefined"}},
 {"e":"call","id":1,"method":"chooseLegalAction","n":2,"args":["local:selection:toggle:inst-7"],"async":true},

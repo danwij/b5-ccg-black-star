@@ -50,6 +50,13 @@ function observation():SeatObservation {
       min:1,max:sustain?2:1,prompt,options}};
     input.legalActions=options.map(option=>({...option,explanation:option.label}));
   }
+  if(scenario==="Discard") {
+    const options=[{id:"none",label:"Done discarding"},...hand.map(card=>({id:`discard:${card.viewRef}`,label:`Discard ${card.name}`}))];
+    const prompt="Discard cards from hand, then choose Done discarding to continue to the draw step.";
+    input.pending={decisionId:`review-${version}`,chooserSeat:"you",youAreChooser:true,publicPrompt:prompt,decision:{
+      decisionId:`review-${version}`,kind:"discard",chooserSeat:"you",optional:true,min:1,max:1,prompt,options}};
+    input.legalActions=options.map(option=>({...option,explanation:option.label}));
+  }
   return selection.view(input);
 }
 function view():LiveTableView {
