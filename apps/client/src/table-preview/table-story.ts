@@ -4,7 +4,8 @@ import { tensionTableView, type TensionTableView } from "../politics-model";
 import { sideName } from "../conflict-briefing";
 
 /** What a themed table shows about the match, taken only from what this seat may see. */
-export interface StoryPart { ref: string; amount: number | null }
+/** `seat` is the faction providing the card, when known. */
+export interface StoryPart { ref: string; amount: number | null; seat: string | undefined }
 export interface StoryConflict {
   id: string; ref: string | null; name: string; seat: string; owner: string; race: string; yours: boolean; againstYou: boolean; target: string;
   /** Null while the numbers are concealed from this seat. */
@@ -14,7 +15,7 @@ export interface StoryConflict {
   /** The numbers the conflict would have at resolution, when they differ; null otherwise. */
   resolutionSupport: number | null; resolutionOpposition: number | null;
   supportParts: StoryPart[]; opposeParts: StoryPart[]; attackParts: StoryPart[];
-  /** Attacks made in this conflict: one entry per target, with the cards that attacked it and the damage they dealt in all. */
+  /** Attacks made in this conflict: one entry per target and attacking faction, with the cards that attacked it and the damage they dealt in all. */
   attacks: { to: string; from: string[]; damage: number }[];
 }
 export interface StoryEvent { race: string | null; who: string; what: string; ref: string | null; mark: string | null; hurt?: boolean }
@@ -34,21 +35,27 @@ const factionOf = (o: SeatObservation, seat: string | undefined) => o.factions.f
 /** Only cards in play: one that has left takes its marks with it, and one in a discard pile was not brought into play. */
 const cardsInPlay = (o: SeatObservation) => new Map(o.cards.filter(inPlay).map(card => [card.viewRef, card]));
 
-function parts(conflict: Conflict, role: "support" | "oppose" | "attack"): StoryPart[] {
+const controllerOf = (o: SeatObservation, ref: string) => o.cards.find(card => card.viewRef === ref)?.controllerSeat;
+
+function parts(o: SeatObservation, conflict: Conflict, role: "support" | "oppose" | "attack"): StoryPart[] {
   // One entry per card: a card can contribute through more than one record.
-  const byCard = new Map<string, number | null>();
-  for (const entry of conflict.briefing?.participants ?? []) if (entry.role === role)
-    byCard.set(entry.viewRef, entry.amount === undefined ? byCard.get(entry.viewRef) ?? null : (byCard.get(entry.viewRef) ?? 0) + entry.amount);
-  return [...byCard].map(([ref, amount]) => ({ ref, amount }));
+  const byCard = new Map<string, StoryPart>();
+  for (const entry of conflict.briefing?.participants ?? []) if (entry.role === role) {
+    const part = byCard.get(entry.viewRef) ?? { ref: entry.viewRef, amount: null, seat: entry.providerSeat ?? controllerOf(o, entry.viewRef) };
+    if (entry.amount !== undefined) part.amount = (part.amount ?? 0) + entry.amount;
+    byCard.set(entry.viewRef, part);
+  }
+  return [...byCard.values()];
 }
 
-function attacksByTarget(conflict: Conflict): StoryConflict["attacks"] {
+function attacksByTarget(o: SeatObservation, conflict: Conflict): StoryConflict["attacks"] {
   const byTarget = new Map<string, { to: string; from: string[]; damage: number }>();
   for (const attack of conflict.briefing?.attacks ?? []) {
-    const entry = byTarget.get(attack.targetRef) ?? { to: attack.targetRef, from: [], damage: 0 };
+    const key = JSON.stringify([attack.targetRef, controllerOf(o, attack.attackerRef)]);
+    const entry = byTarget.get(key) ?? { to: attack.targetRef, from: [], damage: 0 };
     if (!entry.from.includes(attack.attackerRef)) entry.from.push(attack.attackerRef);
     entry.damage += attack.damage;
-    byTarget.set(attack.targetRef, entry);
+    byTarget.set(key, entry);
   }
   return [...byTarget.values()];
 }
@@ -64,7 +71,7 @@ function storyConflict(o: SeatObservation, conflict: Conflict): StoryConflict {
     sides: open?.sides ? Object.entries(open.sides).map(([seat, amount]) => ({ name: sideName(o, seat), amount })).sort((a, b) => b.amount - a.amount) : null,
     support: open?.support ?? conflict.currentStrength?.support ?? null, opposition: open?.opposition ?? conflict.currentStrength?.opposition ?? null,
     resolutionSupport: conflict.currentStrength?.resolutionSupport ?? null, resolutionOpposition: conflict.currentStrength?.resolutionOpposition ?? null,
-    supportParts: parts(conflict, "support"), opposeParts: parts(conflict, "oppose"), attackParts: parts(conflict, "attack"), attacks: attacksByTarget(conflict) };
+    supportParts: parts(o, conflict, "support"), opposeParts: parts(o, conflict, "oppose"), attackParts: parts(o, conflict, "attack"), attacks: attacksByTarget(o, conflict) };
 }
 
 /** A conflict number, with the number it would have at resolution in brackets when that differs. */

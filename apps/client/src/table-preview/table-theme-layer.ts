@@ -593,10 +593,13 @@ export class TableThemeLayer {
     if (kind === "attack") for (const attack of conflict.attacks)
       this.line(conflict, kind, attack.from, attack.to, attack.damage ? `−${attack.damage} damage` : KIND.attack.word);
     const parts = (kind === "support" ? conflict.supportParts : kind === "oppose" ? conflict.opposeParts : conflict.attackParts).filter(part => part.ref !== conflict.ref && !attacked.has(part.ref));
-    if (!parts.length || !conflict.ref) return;
-    // Several cards acting on one conflict share a trunk, and the label beside it is their total.
-    const total = parts.every(part => part.amount !== null) ? parts.reduce((sum, part) => sum + (part.amount ?? 0), 0) : null;
-    this.line(conflict, kind, parts.map(part => part.ref), conflict.ref, total === null ? KIND[kind].word : `${KIND[kind].sign}${total} ${KIND[kind].word}`);
+    if (!conflict.ref) return;
+    // One faction's cards acting on a conflict share a trunk, and the label beside it is their total. Factions never share one.
+    for (const seat of new Set(parts.map(part => part.seat))) {
+      const cards = parts.filter(part => part.seat === seat);
+      const total = cards.every(part => part.amount !== null) ? cards.reduce((sum, part) => sum + (part.amount ?? 0), 0) : null;
+      this.line(conflict, kind, cards.map(part => part.ref), conflict.ref, total === null ? KIND[kind].word : `${KIND[kind].sign}${total} ${KIND[kind].word}`);
+    }
   }
 
   private line(conflict: StoryConflict, kind: Kind, refs: string[], to: string, label: string): void {

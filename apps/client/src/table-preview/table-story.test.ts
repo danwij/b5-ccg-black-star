@@ -19,7 +19,7 @@ describe("table story", () => {
       participants: [{ viewRef: "gkar", role: "support", amount: 2, sideSeat: null, kind: "commitment" }, { viewRef: "gkar", role: "support", amount: 1, sideSeat: null, kind: "applied" },
         { viewRef: "bester", role: "oppose", amount: 1, sideSeat: null, kind: "commitment" }, { viewRef: "fleet", role: "attack", amount: 3, sideSeat: null, kind: "commitment" }] } })] }), [], "Narn Regime acting");
     expect(story.conflicts).toMatchObject([{ id: "c1", ref: "card-c1", owner: "Narn Regime", race: "Narn", yours: false, againstYou: true, support: 4, opposition: 1,
-      supportParts: [{ ref: "gkar", amount: 3 }], opposeParts: [{ ref: "bester", amount: 1 }], attackParts: [{ ref: "fleet", amount: 3 }] }]);
+      supportParts: [{ ref: "gkar", amount: 3, seat: "narn" }], opposeParts: [{ ref: "bester", amount: 1, seat: "you" }], attackParts: [{ ref: "fleet", amount: 3 }] }]);
     expect(story).toMatchObject({ turn: 4, phase: 2, yourMove: false, move: "Narn Regime acting" });
     expect(story.counters.map(counter => [counter.name, counter.value])).toEqual([["Babylon 5", 5], ["Shadow", 3], ["Vorlon", 2]]);
   });
@@ -32,11 +32,12 @@ describe("table story", () => {
     expect(sidesLabel({ sides: null })).toBeUndefined();
   });
 
-  it("groups the attacks made in a conflict by the card attacked, with the damage they dealt in all", () => {
-    const story = tableStory(observe({ conflicts: [conflict("c1", "narn", { briefing: { participants: [], attacks: [
+  it("groups the attacks made in a conflict by the card attacked and the attacking faction, with the damage they dealt in all", () => {
+    const cards = [card("bester", "you", "Bester"), card("gkar", "narn", "G'Kar"), card("fleet", "narn", "Narn Fleet"), card("londo", "centauri", "Londo")];
+    const story = tableStory(observe({ cards, conflicts: [conflict("c1", "narn", { briefing: { participants: [], attacks: [
       { attackerRef: "gkar", targetRef: "bester", damage: 2 }, { attackerRef: "fleet", targetRef: "bester", damage: 3 }, { attackerRef: "gkar", targetRef: "bester", damage: 1 },
-      { attackerRef: "bester", targetRef: "gkar", damage: 4 }] } }), conflict("c2", "you")] }), [], "");
-    expect(story.conflicts.map(entry => entry.attacks)).toEqual([[{ to: "bester", from: ["gkar", "fleet"], damage: 6 }, { to: "gkar", from: ["bester"], damage: 4 }], []]);
+      { attackerRef: "londo", targetRef: "bester", damage: 5 }, { attackerRef: "bester", targetRef: "gkar", damage: 4 }] } }), conflict("c2", "you")] }), [], "");
+    expect(story.conflicts.map(entry => entry.attacks)).toEqual([[{ to: "bester", from: ["gkar", "fleet"], damage: 6 }, { to: "bester", from: ["londo"], damage: 5 }, { to: "gkar", from: ["bester"], damage: 4 }], []]);
   });
 
   it("shows no numbers while a conflict's strength is concealed, and leaves out finished conflicts", () => {
