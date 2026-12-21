@@ -155,13 +155,33 @@ async fn route(store: &Arc<AuthStore>, limits: &Limits, request: &Request<'_>) -
     match (path, post) {
         ("/auth/users", false) if request.method == Method::GET => Ok(json(StatusCode::OK, &store.users()?)),
         ("/auth/codes", false) if request.method == Method::GET => Ok(json(StatusCode::OK, &store.codes()?)),
-        ("/auth/codes", true) => Ok(json(StatusCode::OK, &json!({"code": store.invite(None)?}))),
+        ("/auth/codes", true) => {
+            let data = body(request.body)?;
+            let name = data.get("name").and_then(Value::as_str).unwrap_or_default();
+            Ok(json(StatusCode::OK, &json!({"code": store.invite(None, name)?})))
+        }
+        ("/auth/codes/name", true) => {
+            let data = body(request.body)?;
+            if !still(Some("admin"))? {
+                return Ok(forbidden());
+            }
+            store.name_code(&js_string(data.get("id")), data.get("name").and_then(Value::as_str).unwrap_or_default())?;
+            Ok(json(StatusCode::OK, &json!({"ok": true})))
+        }
         ("/auth/codes/revoke", true) => {
             let data = body(request.body)?;
             if !still(Some("admin"))? {
                 return Ok(forbidden());
             }
             store.revoke_code(&js_string(data.get("id")))?;
+            Ok(json(StatusCode::OK, &json!({"ok": true})))
+        }
+        ("/auth/users/name", true) => {
+            let data = body(request.body)?;
+            if !still(Some("admin"))? {
+                return Ok(forbidden());
+            }
+            store.name_user(&js_string(data.get("id")), data.get("name").and_then(Value::as_str).unwrap_or_default())?;
             Ok(json(StatusCode::OK, &json!({"ok": true})))
         }
         ("/auth/users", true) => {

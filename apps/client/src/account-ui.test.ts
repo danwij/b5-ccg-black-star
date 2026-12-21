@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { requireAccount, showSignupCode, manageSignupCodes } from "./account-ui";
+import { requireAccount, showSignupCode, manageSignupCodes, manageUsers } from "./account-ui";
 
 afterEach(() => vi.unstubAllGlobals());
 function fixture() {
@@ -125,4 +125,33 @@ it("reviews an unclaimed code, revokes it, and refreshes the list", async () => 
   expect(fetch.mock.calls[1][0]).toBe("/auth/codes/revoke"); expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ id: "invite-id" });
   expect(ui.form().children.some(el => el.textContent.startsWith("Ending in"))).toBe(false);
   ui.click("Back to user management"); await result;
+});
+
+it("names a new code, renames an unclaimed one, and edits the internal name of an account", async () => {
+  const ui = fixture(), code = { id: "invite-id", hint: "Ending in ABC123", createdAt: 0, name: "Anna" };
+  const user = { id: "u", username: "starfury", role: "user", disabled: false, internalName: "Anna B" };
+  const fetch = vi.fn().mockResolvedValueOnce(response([])).mockResolvedValueOnce(response({ code: "new-code" }))
+    .mockResolvedValueOnce(response([code])).mockResolvedValueOnce(response({ ok: true })).mockResolvedValueOnce(response([]));
+  vi.stubGlobal("fetch", fetch);
+  const entry = (start: string) => ui.form()?.children.find(el => el.tag === "button" && el.textContent.startsWith(start));
+  const codes = manageSignupCodes(); await vi.waitFor(() => expect(entry("Generate")).toBeDefined());
+  ui.click("Generate signup code"); await vi.waitFor(() => expect(ui.field("name")).toBeDefined());
+  ui.field("name").value = "Anna"; ui.submit();
+  await vi.waitFor(() => expect(ui.field("code")?.value).toBe("new-code"));
+  expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ name: "Anna" });
+  ui.click("Done"); await vi.waitFor(() => expect(entry("Anna - Ending in ABC123")).toBeDefined());
+  ui.click(entry("Anna")!.textContent); await vi.waitFor(() => expect(ui.field("name")?.value).toBe("Anna"));
+  ui.field("name").value = "Anna B"; ui.submit();
+  await vi.waitFor(() => expect(ui.note()).toBe("Signup code name saved."));
+  expect(fetch.mock.calls[3][0]).toBe("/auth/codes/name");
+  expect(JSON.parse(fetch.mock.calls[3][1].body)).toEqual({ id: "invite-id", name: "Anna B" });
+  ui.click("Back to user management"); await codes;
+  fetch.mockResolvedValue(response([user]));
+  const users = manageUsers(); await vi.waitFor(() => expect(entry("starfury")).toBeDefined());
+  expect(entry("starfury")!.textContent).toBe("starfury \u00b7 user \u00b7 Anna B");
+  ui.click(entry("starfury")!.textContent); await vi.waitFor(() => expect(ui.field("name")?.value).toBe("Anna B"));
+  ui.field("name").value = "Anna C"; ui.submit();
+  await vi.waitFor(() => expect(ui.note()).toBe("Account updated."));
+  const saved = fetch.mock.calls.find(call => call[0] === "/auth/users/name")!;
+  expect(JSON.parse(saved[1].body)).toEqual({ id: "u", name: "Anna C" }); ui.click("Back to menu"); await users;
 });
