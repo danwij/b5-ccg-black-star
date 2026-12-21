@@ -36,14 +36,18 @@ export class HomeScreen {
     this.root.addChild(title);
     y += shortPhone ? 40 : 48;
 
-    const blurb = new Text({
-      text: settings && look ? "The preview shows a sample match with your choices. Each theme keeps its own panel places." : settings ? "Match music is saved to your account." : tutorialParts ? "Start at the beginning, jump to a part, or read the rules." : role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
-      style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: shortPhone ? 14 : 16, wordWrap: true, wordWrapWidth: panelW },
-    });
-    blurb.x = x;
-    blurb.y = y;
-    this.root.addChild(blurb);
-    y += blurb.height + (shortPhone ? 12 : 20);
+    const subtitle = settings && look ? "The preview shows a sample match with your choices. Each theme keeps its own panel places." : settings ? "Match music is saved to your account." : tutorialParts ? "Start at the beginning, jump to a part, or read the rules." : undefined;
+    if (subtitle) {
+      const blurb = new Text({
+        text: subtitle,
+        style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: shortPhone ? 14 : 16, wordWrap: true, wordWrapWidth: panelW },
+      });
+      blurb.x = x;
+      blurb.y = y;
+      this.root.addChild(blurb);
+      y += blurb.height;
+    }
+    y += shortPhone ? 12 : 20;
 
     const entries = [
       { id: "menu:tutorial", label: "Learn to play" },
