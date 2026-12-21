@@ -168,27 +168,37 @@ export async function showSignupCode(code: string): Promise<void> {
     catch { throw new Error("Clipboard access failed. Select the code and use Copy or Ctrl+C (Command+C on Mac)."); }
   } }, { id: "back", label: "Done" }]);
 }
-interface SignupCode { id: string; hint: string; createdAt: number | null }
+interface SignupCode { id: string; hint: string; createdAt: number | null; name: string | null }
+const internalNameField = (value = ""): Field => ({ name: "name", label: "Internal name (only admins see it)", value, maxLength: 40 });
+async function generateSignupCode(): Promise<void> {
+  const named = await accountPanel("Generate signup code", "Optionally name the person you are sending it to. The name follows the code to the account that uses it.", [internalNameField()], [
+    { id: "generate", label: "Generate signup code" }, { id: "back", label: "Cancel" },
+  ]);
+  if (named.action === "back") return;
+  const { code } = await accountRequest("codes", { name: named.values.name }); await showSignupCode(code);
+}
 export async function manageSignupCodes(): Promise<void> {
   let page = 0, notice = "";
   for (;;) {
     try {
       const codes: SignupCode[] = await accountRequest("codes");
       page = Math.max(0, Math.min(page, Math.ceil(codes.length / 4) - 1));
-      const result = await accountPanel("Unclaimed signup codes", notice || `${codes.length} unclaimed code${codes.length === 1 ? "" : "s"}. Select a code to review or revoke it. Full codes are shown only when generated.`, [], [
-        ...codes.slice(page * 4, page * 4 + 4).map(code => ({ id: code.id, label: `${code.hint} - ${code.createdAt === null ? "date unavailable" : new Date(code.createdAt).toLocaleDateString()}` })),
+      const result = await accountPanel("Unclaimed signup codes", notice || `${codes.length} unclaimed code${codes.length === 1 ? "" : "s"}. Select a code to name, review or revoke it. Full codes are shown only when generated.`, [], [
+        ...codes.slice(page * 4, page * 4 + 4).map(code => ({ id: code.id, label: `${code.name ? `${code.name} - ` : ""}${code.hint} - ${code.createdAt === null ? "date unavailable" : new Date(code.createdAt).toLocaleDateString()}` })),
         { id: "generate", label: "Generate signup code" }, ...(page > 0 ? [{ id: "prev", label: "Previous codes" }] : []),
         ...((page + 1) * 4 < codes.length ? [{ id: "next", label: "More codes" }] : []), { id: "back", label: "Back to user management" },
       ]);
       if (result.action === "back") return;
       if (result.action === "next") { page++; continue; } if (result.action === "prev") { page--; continue; }
       if (result.action === "generate") {
-        const { code } = await accountRequest("codes", {}); await showSignupCode(code); notice = ""; continue;
+        await generateSignupCode(); notice = ""; continue;
       }
       const code = codes.find(code => code.id === result.action)!;
-      const reviewed = await accountPanel("Review unclaimed code", `${code.hint}. Created: ${code.createdAt === null ? "before date tracking was added" : new Date(code.createdAt).toLocaleString()}. Revoking prevents this code from creating an account.`, [], [
+      const reviewed = await accountPanel("Review unclaimed code", `${code.hint}. Created: ${code.createdAt === null ? "before date tracking was added" : new Date(code.createdAt).toLocaleString()}. Revoking prevents this code from creating an account.`, [internalNameField(code.name ?? "")], [
+        { id: "name", label: "Save name" },
         { id: "revoke", label: "Revoke code" }, { id: "back", label: "Keep code" },
       ]);
+      if (reviewed.action === "name") { await accountRequest("codes/name", { id: code.id, name: reviewed.values.name }); notice = "Signup code name saved."; }
       if (reviewed.action === "revoke") { await accountRequest("codes/revoke", { id: code.id }); notice = "Signup code revoked."; }
     } catch (error) {
       notice = error instanceof Error ? error.message : "Unable to manage signup codes.";
@@ -200,26 +210,26 @@ export async function manageUsers(): Promise<void> {
   let page = 0, notice = "Manage roles and account access. Signup codes can be used once.";
   for (;;) {
     try {
-      const users: User[] = await accountRequest("users");
+      const users: (User & { internalName: string | null })[] = await accountRequest("users");
       page = Math.max(0, Math.min(page, Math.ceil(users.length / 4) - 1));
       const result = await accountPanel("User management", notice, [], [
-        ...users.slice(page * 4, page * 4 + 4).map(user => ({ id: user.id, label: `${user.username} \u00b7 ${user.role}${user.disabled ? " \u00b7 disabled" : ""}` })),
+        ...users.slice(page * 4, page * 4 + 4).map(user => ({ id: user.id, label: `${user.username} \u00b7 ${user.role}${user.disabled ? " \u00b7 disabled" : ""}${user.internalName ? ` \u00b7 ${user.internalName}` : ""}` })),
         { id: "code", label: "Generate signup code" }, { id: "codes", label: "Manage unclaimed codes" }, ...(page > 0 ? [{ id: "prev", label: "Previous users" }] : []),
         ...((page + 1) * 4 < users.length ? [{ id: "next", label: "More users" }] : []), { id: "back", label: "Back to menu" },
       ]);
       if (result.action === "back") return;
       if (result.action === "next") { page++; continue; } if (result.action === "prev") { page--; continue; }
       if (result.action === "codes") { await manageSignupCodes(); continue; }
-      if (result.action === "code") {
-        const { code } = await accountRequest("codes", {});
-        await showSignupCode(code); continue;
-      }
+      if (result.action === "code") { await generateSignupCode(); continue; }
       const user = users.find(u => u.id === result.action)!;
-      const edit = await accountPanel(user.username, `Role: ${user.role}. Account is ${user.disabled ? "disabled" : "active"}.`, [], [
+      const edit = await accountPanel(user.username, `Role: ${user.role}. Account is ${user.disabled ? "disabled" : "active"}.`, [internalNameField(user.internalName ?? "")], [
+        { id: "name", label: "Save name" },
         { id: "role", label: user.role === "admin" ? "Make regular user" : "Make admin" },
         { id: "status", label: user.disabled ? "Enable account" : "Disable account" }, { id: "back", label: "Back" },
       ]);
-      if (edit.action !== "back") await accountRequest("users", { id: user.id, role: edit.action === "role" ? (user.role === "admin" ? "user" : "admin") : user.role, disabled: edit.action === "status" ? !user.disabled : user.disabled });
+      if (edit.action === "back") continue;
+      if (edit.action === "name") await accountRequest("users/name", { id: user.id, name: edit.values.name });
+      else await accountRequest("users", { id: user.id, role: edit.action === "role" ? (user.role === "admin" ? "user" : "admin") : user.role, disabled: edit.action === "status" ? !user.disabled : user.disabled });
       notice = "Account updated.";
     } catch (e) { notice = (e as Error).message; if (notice.includes("Admin") || notice.includes("log in")) { await accountPanel("Account access", notice, [], [{ id: "back", label: "Return" }]); location.reload(); return; } }
   }

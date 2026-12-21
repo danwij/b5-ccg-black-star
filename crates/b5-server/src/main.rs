@@ -479,6 +479,8 @@ mod tests {
         assert_eq!(query_value("x=1&id=a+b", "id"), Some("a b".to_owned()));
         assert_eq!(query_value("x=1", "id"), None);
         assert_eq!(permission("/auth/codes/revoke", &Method::POST), "admin");
+        assert_eq!(permission("/auth/codes/name", &Method::POST), "admin");
+        assert_eq!(permission("/auth/users/name", &Method::POST), "admin");
         assert_eq!(permission("/assets/x.js", &Method::GET), "public");
         assert_eq!(permission("/assets/x.js", &Method::POST), "user");
     }

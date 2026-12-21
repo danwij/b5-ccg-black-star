@@ -133,9 +133,9 @@ impl AuthStore {
         let db = Connection::open(path)?;
         db.execute_batch(
             "PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
-      CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, username TEXT UNIQUE COLLATE NOCASE, password TEXT NOT NULL, role TEXT NOT NULL, disabled INTEGER NOT NULL DEFAULT 0, gameToken TEXT UNIQUE NOT NULL);
+      CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, username TEXT UNIQUE COLLATE NOCASE, password TEXT NOT NULL, role TEXT NOT NULL, disabled INTEGER NOT NULL DEFAULT 0, gameToken TEXT UNIQUE NOT NULL, internalName TEXT);
       CREATE TABLE IF NOT EXISTS user_preferences(userId TEXT PRIMARY KEY REFERENCES users(id), musicEnabled INTEGER NOT NULL CHECK(musicEnabled IN (0,1)));
-      CREATE TABLE IF NOT EXISTS invites(hash TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0, id TEXT, createdAt INTEGER, hint TEXT);
+      CREATE TABLE IF NOT EXISTS invites(hash TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0, id TEXT, createdAt INTEGER, hint TEXT, name TEXT);
       CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, userId TEXT NOT NULL, expires INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS login_attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, accountKey TEXT NOT NULL, attemptedAt INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS login_attempt_account ON login_attempts(accountKey, attemptedAt);
@@ -146,10 +146,14 @@ impl AuthStore {
             .prepare("PRAGMA table_info(invites)")?
             .query_map([], |row| row.get::<_, String>("name"))?
             .collect::<Result<_, _>>()?;
-        for (name, kind) in [("id", "TEXT"), ("createdAt", "INTEGER"), ("hint", "TEXT")] {
+        for (name, kind) in [("id", "TEXT"), ("createdAt", "INTEGER"), ("hint", "TEXT"), ("name", "TEXT")] {
             if !columns.iter().any(|column| column == name) {
                 db.execute_batch(&format!("ALTER TABLE invites ADD COLUMN {name} {kind}"))?;
             }
+        }
+        let named = db.prepare("PRAGMA table_info(users)")?.query_map([], |row| row.get::<_, String>("name"))?.collect::<Result<Vec<_>, _>>()?;
+        if !named.iter().any(|column| column == "internalName") {
+            db.execute_batch("ALTER TABLE users ADD COLUMN internalName TEXT")?;
         }
         db.execute_batch("UPDATE invites SET id=lower(hex(randomblob(16))) WHERE id IS NULL; CREATE UNIQUE INDEX IF NOT EXISTS invite_id ON invites(id)")?;
         Ok(Self { db: Mutex::new(db) })
@@ -169,10 +173,20 @@ impl AuthStore {
                 return Ok(None);
             }
         }
-        self.invite(initial).map(Some)
+        self.invite(initial, "").map(Some)
     }
 
-    pub fn invite(&self, initial: Option<&str>) -> AuthResult<String> {
+    /// Who a code or account belongs to, as admins see it; blank is no name.
+    fn internal_name(name: &str) -> AuthResult<Option<&str>> {
+        let name = name.trim();
+        if name.encode_utf16().count() > 40 {
+            return Err(AuthError::player("Use at most 40 characters for an internal name."));
+        }
+        Ok(Some(name).filter(|name| !name.is_empty()))
+    }
+
+    pub fn invite(&self, initial: Option<&str>, name: &str) -> AuthResult<String> {
+        let name = Self::internal_name(name)?;
         let code = initial.map_or_else(|| random_base64url(24), str::to_owned);
         let length = code.encode_utf16().count();
         if !(24..=100).contains(&length) {
@@ -180,24 +194,33 @@ impl AuthStore {
         }
         let ending: String = code.chars().rev().take(6).collect::<Vec<_>>().into_iter().rev().collect();
         self.db()?.execute(
-            "INSERT INTO invites(hash,id,createdAt,hint) VALUES (?,?,?,?)",
-            params![sha256(&code), uuid(), now_ms(), format!("Ending in {ending}")],
+            "INSERT INTO invites(hash,id,createdAt,hint,name) VALUES (?,?,?,?,?)",
+            params![sha256(&code), uuid(), now_ms(), format!("Ending in {ending}"), name],
         )?;
         Ok(code)
     }
 
-    /// Open codes, newest first, as `[{id, hint, createdAt}]`.
+    /// Open codes, newest first, as `[{id, hint, createdAt, name}]`.
     pub fn codes(&self) -> AuthResult<serde_json::Value> {
         let db = self.db()?;
-        let mut statement = db.prepare("SELECT id, hint, createdAt FROM invites WHERE used=0 ORDER BY createdAt DESC, id")?;
+        let mut statement = db.prepare("SELECT id, hint, createdAt, name FROM invites WHERE used=0 ORDER BY createdAt DESC, id")?;
         let rows = statement.query_map([], |row| {
             let id: String = row.get("id")?;
             let hint: Option<String> = row.get("hint")?;
             let created: Option<i64> = row.get("createdAt")?;
+            let name: Option<String> = row.get("name")?;
             let fallback = format!("Code {}", id.chars().take(8).collect::<String>());
-            Ok(serde_json::json!({"id": id, "hint": hint.unwrap_or(fallback), "createdAt": created}))
+            Ok(serde_json::json!({"id": id, "hint": hint.unwrap_or(fallback), "createdAt": created, "name": name}))
         })?;
         Ok(serde_json::Value::Array(rows.collect::<Result<_, _>>()?))
+    }
+
+    pub fn name_code(&self, id: &str, name: &str) -> AuthResult<()> {
+        let changed = self.db()?.execute("UPDATE invites SET name=? WHERE id=? AND used=0", params![Self::internal_name(name)?, id])?;
+        if changed == 0 {
+            return Err(AuthError::player("This code has already been claimed or revoked."));
+        }
+        Ok(())
     }
 
     /// Revoked records stay, but neither redeem nor revoke again.
@@ -245,8 +268,8 @@ impl AuthStore {
             password: format!("{salt}:{}", hex(key)),
         };
         let inserted = transaction.execute(
-            "INSERT INTO users(id,username,password,role,gameToken) VALUES (?,?,?,?,?)",
-            params![user.id, user.username, user.password, user.role, user.game_token],
+            "INSERT INTO users(id,username,password,role,gameToken,internalName) VALUES (?,?,?,?,?,(SELECT name FROM invites WHERE hash=?))",
+            params![user.id, user.username, user.password, user.role, user.game_token, sha256(code)],
         );
         if let Err(error) = inserted {
             return Err(if error.to_string().contains("UNIQUE") {
@@ -366,11 +389,27 @@ impl AuthStore {
         Ok(())
     }
 
+    /// Every account for the admin list, with its internal name, which starts as the name on its
+    /// signup code. Only this list carries `internalName`: `public_user` also answers the player's own requests.
     pub fn users(&self) -> AuthResult<serde_json::Value> {
         let db = self.db()?;
         let mut statement = db.prepare("SELECT * FROM users ORDER BY username")?;
-        let rows = statement.query_map([], account)?;
-        Ok(serde_json::Value::Array(rows.map(|row| row.map(|user| Self::public_user(&user))).collect::<Result<_, _>>()?))
+        let rows = statement.query_map([], |row| {
+            let mut value = Self::public_user(&account(row)?);
+            if let Some(fields) = value.as_object_mut() {
+                fields.insert("internalName".into(), row.get::<_, Option<String>>("internalName")?.into());
+            }
+            Ok(value)
+        })?;
+        Ok(serde_json::Value::Array(rows.collect::<Result<_, _>>()?))
+    }
+
+    pub fn name_user(&self, id: &str, name: &str) -> AuthResult<()> {
+        let changed = self.db()?.execute("UPDATE users SET internalName=? WHERE id=?", params![Self::internal_name(name)?, id])?;
+        if changed == 0 {
+            return Err(AuthError::player("User not found."));
+        }
+        Ok(())
     }
 
     pub fn update(&self, id: &str, role: &str, disabled: Option<bool>) -> AuthResult<()> {
@@ -407,6 +446,52 @@ mod tests {
         assert_eq!(random_base64url(32).len(), 43);
         assert_eq!(random_hex(16).len(), 32);
         assert!(same_bytes(b"ab", b"ab") && !same_bytes(b"ab", b"ac") && !same_bytes(b"ab", b"abc"));
+    }
+
+    #[test]
+    fn a_code_name_becomes_the_users_editable_internal_name() -> AuthResult<()> {
+        let path = std::env::temp_dir().join(format!("b5-auth-names-{}.sqlite", std::process::id()));
+        // A database from before codes had names, with one account and one open code.
+        let old = Connection::open(&path)?;
+        old.execute_batch("CREATE TABLE invites(hash TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0, id TEXT, createdAt INTEGER, hint TEXT);
+            CREATE TABLE users(id TEXT PRIMARY KEY, username TEXT UNIQUE COLLATE NOCASE, password TEXT NOT NULL, role TEXT NOT NULL, disabled INTEGER NOT NULL DEFAULT 0, gameToken TEXT UNIQUE NOT NULL);
+            INSERT INTO users(id,username,password,role,gameToken) VALUES ('early','early','p','admin','t');")?;
+        old.execute("INSERT INTO invites(hash,id,createdAt,hint) VALUES (?,'old',1,'Ending in old')", [sha256("old-code")])?;
+        drop(old);
+        let store = AuthStore::open(&path)?;
+        store.create("unnamed", "salt", b"key", "old-code")?;
+        let code = store.invite(None, "  Anna  ")?;
+        let listed = store.codes()?;
+        assert_eq!(listed.pointer("/0/name"), Some(&"Anna".into()));
+        let id = listed.pointer("/0/id").and_then(serde_json::Value::as_str).unwrap_or_default().to_owned();
+        assert!(store.name_code(&id, &"x".repeat(41)).is_err());
+        assert!(store.invite(None, &"x".repeat(41)).is_err());
+        store.name_code(&id, "")?;
+        assert_eq!(store.codes()?.pointer("/0/name"), Some(&serde_json::Value::Null));
+        store.name_code(&id, "Anna B")?;
+        let anna = store.create("zanna", "salt", b"key", &code)?;
+        let users = store.users()?;
+        assert_eq!(users.pointer("/0/internalName"), Some(&serde_json::Value::Null));
+        assert_eq!(users.pointer("/2/username"), Some(&"zanna".into()));
+        assert_eq!(users.pointer("/2/internalName"), Some(&"Anna B".into()));
+        // A used code is closed; the account's own name can always change, also on an early account.
+        assert!(store.name_code(&id, "Other").is_err());
+        store.name_user(&anna.id, " Anna C ")?;
+        store.name_user("early", "Bo")?;
+        assert!(store.name_user("early", &"x".repeat(41)).is_err());
+        assert!(store.name_user("nobody", "Bo").is_err());
+        let users = store.users()?;
+        assert_eq!(users.pointer("/0/internalName"), Some(&"Bo".into()));
+        assert_eq!(users.pointer("/2/internalName"), Some(&"Anna C".into()));
+        store.name_user("early", "")?;
+        assert_eq!(store.users()?.pointer("/0/internalName"), Some(&serde_json::Value::Null));
+        // The player never sees it.
+        assert!(store.signed_in_user(&anna)?.get("internalName").is_none());
+        drop(store);
+        for suffix in ["", "-wal", "-shm"] {
+            std::fs::remove_file(format!("{}{suffix}", path.display())).ok();
+        }
+        Ok(())
     }
 
     #[test]
