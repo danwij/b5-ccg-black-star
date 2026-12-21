@@ -1210,6 +1210,11 @@ impl Engine {
         }
         if parts.decisions && let Some(you) = you {
             legal.extend(self.anytime_actions(you)?);
+            // Beside the answers, never among them: it is sent as the `undoDiscard` command.
+            if self.undoable_discard(you)?.is_some() {
+                legal.push(json!({"id": "undo-discard", "label": "Undo discard",
+                    "explanation": "Return your last discard to your hand."}));
+            }
             // Beside the answers, never among them: it is sent as the `takeBack` command.
             if self.can_take_back(you) {
                 legal.push(json!({"id": "take-back", "label": "Take back this action",

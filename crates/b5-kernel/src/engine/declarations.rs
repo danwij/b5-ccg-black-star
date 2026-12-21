@@ -2722,7 +2722,7 @@ impl Engine {
             return self.finish_discard_command_order(actor, pending, option);
         }
         if flow == Some("discard") {
-            return self.finish_discard(actor, option_ids);
+            return self.finish_discard(actor, option_ids, pending);
         }
         if matches!(flow, Some("air-partner" | "air-restore")) {
             let option = option_ids.first().map_or("", String::as_str);

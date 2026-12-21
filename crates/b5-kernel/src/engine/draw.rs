@@ -160,6 +160,8 @@ impl Engine {
         });
         let mut resume = Map::new();
         resume.insert("flow".to_owned(), Value::from("discard"));
+        // See `step_discards`: a list, even when empty, says nothing needs inferring.
+        resume.insert("discarded".to_owned(), json!([]));
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(())
@@ -663,11 +665,13 @@ impl Engine {
         &mut self,
         actor: &str,
         option_ids: &[String],
+        pending: &PendingChoice,
     ) -> EngineResult<()> {
         let option = option_ids.first().map_or("none", String::as_str);
         if self.resolve_draw_service(actor, option, true)? {
             return Ok(());
         }
+        let mut made = self.step_discards(actor, pending)?;
         if let Some(treaty_id) = option.strip_prefix("cancel-neutrality:") {
             let race = &faction(&self.state, actor)?.race;
             let named = |relation: &crate::model::Relations| {
@@ -685,7 +689,7 @@ impl Engine {
             }
             self.state.relations.retain(|relation| !named(relation));
             self.log("public", &format!("{} cancels the state of Neutrality.", self.name(actor)), None)?;
-            return self.prompt_discard();
+            return self.prompt_more_discards(actor, &made);
         }
         if let Some(recipient) = option.strip_prefix("surrender:") {
             return self.apply_unconditional_surrender(actor, recipient, true);
@@ -709,10 +713,102 @@ impl Engine {
         })?;
         // R1 Draw Round steps 2-3: finish all voluntary discards before the free draw.
         if option.starts_with("discard:") {
-            self.prompt_discard()
+            made.extend(option_ids.iter().filter_map(|entry| entry.strip_prefix("discard:")).map(str::to_owned));
+            self.prompt_more_discards(actor, &made)
         } else {
             self.next_draw_seat(actor)
         }
+    }
+
+    /// The hand cards `actor` gave up in the discard step still open before it, oldest first. The
+    /// question carries them (`discarded` in its `resume`), so nothing else that empties a hand counts.
+    fn step_discards(&self, actor: &str, pending: &PendingChoice) -> EngineResult<Vec<String>> {
+        match pending.resume.get("discarded").and_then(Value::as_array) {
+            Some(made) => Ok(made.iter().filter_map(Value::as_str).map(str::to_owned).collect()),
+            None => self.inferred_step_discards(actor),
+        }
+    }
+
+    /// The same for a question saved before 21 December 2026, which carries no list: the newest cards of
+    /// the discard pile, as many as the hand lost since the round began. Empty whenever anything
+    /// but these discards could explain them.
+    fn inferred_step_discards(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let turn = self.state.turn;
+        let Some(start) = self.state.draw_round_start.as_ref().filter(|start| start.turn == turn)
+            .and_then(|start| start.hand_sizes.get(actor).copied())
+        else {
+            return Ok(Vec::new());
+        };
+        let lost = usize::try_from(start - length_i64(self.hand(actor)?.len(), "a hand size")?).unwrap_or(0);
+        // Death of Culture takes fifteen hand cards at once.
+        if lost == 0 || lost >= 15 || self.state.draw_history.iter().flatten().any(|draw| {
+            draw.seat_id == actor && draw.turn == turn && draw.phase == PhaseName::Draw
+        }) {
+            return Ok(Vec::new());
+        }
+        for card in self.state.instances.values().filter(|card| {
+            card.controller_seat == actor && !matches!(card.zone, ZoneName::Deck | ZoneName::Hand)
+        }) {
+            // Elizabeth Trent's random discard; free sponsorships by Emperor Mollari II and The Corps is Father.
+            if self.behavior(card)?.is_some_and(|behavior| {
+                behavior.character.as_ref().is_some_and(|c| {
+                    c.random_discard_at_draw_unless_inner_circle == Some(true) || c.free_sponsor_promote_trait.is_some()
+                }) || behavior.enhancement.as_ref().is_some_and(|e| e.free_sponsor_without_rotation == Some(true))
+            }) {
+                return Ok(Vec::new());
+            }
+        }
+        let made: Vec<String> = self.state.discard_order.as_ref().and_then(|order| order.get(actor))
+            .map(|pile| pile.iter().take(lost).rev().cloned().collect())
+            .unwrap_or_default();
+        let from_hand = made.len() == lost && made.iter().all(|id| {
+            self.state.instances.get(id.as_str()).is_some_and(|card| card.discarded_from_play == Some(false))
+                && !self.state.event_plays.iter().any(|play| play.source_instance_id.as_ref() == Some(id))
+        });
+        Ok(if from_hand { made } else { Vec::new() })
+    }
+
+    /// `prompt_discard` for the same seat, keeping the list of what it discarded so far.
+    fn prompt_more_discards(&mut self, actor: &str, made: &[String]) -> EngineResult<()> {
+        self.prompt_discard()?;
+        if let Some(pending) = self.state.pending.as_mut()
+            && pending.flow() == Some("discard")
+            && pending.chooser_seat == actor
+        {
+            pending.resume.insert("discarded".to_owned(), json!(made))?;
+        }
+        Ok(())
+    }
+
+    /// The card `actor` may still take back: the last of `step_discards`, if it is still in the pile.
+    pub(crate) fn undoable_discard(&self, actor: &str) -> EngineResult<Option<String>> {
+        let Some(pending) = self.state.pending.as_ref()
+            .filter(|pending| pending.flow() == Some("discard") && pending.chooser_seat == actor)
+        else {
+            return Ok(None);
+        };
+        Ok(self.step_discards(actor, pending)?.pop().filter(|id| {
+            self.state.instances.get(id.as_str())
+                .is_some_and(|card| card.zone == ZoneName::Discard && card.owner_seat == actor)
+        }))
+    }
+
+    /// The `undoDiscard` command: return that card to the hand and ask again. A command of its own,
+    /// so answering the discard question can never undo one.
+    pub(super) fn undo_discard(&mut self, actor: &str) -> EngineResult<()> {
+        let (Some(id), Some(pending)) = (self.undoable_discard(actor)?, self.state.pending.take()) else {
+            return Err(EngineError::Rejected("There is no discard to undo.".to_owned()));
+        };
+        let mut made = self.step_discards(actor, &pending)?;
+        made.pop();
+        self.move_zone(&id, ZoneName::Hand)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self.instance_mut(&id)?;
+        card.face_down = true;
+        card.secret_key = format!("hand-{id}-{serial}");
+        self.log("public", &format!("{} took back a discard.", self.name(actor)), None)?;
+        self.prompt_more_discards(actor, &made)
     }
 
     // ts: Engine.drawsForbidden

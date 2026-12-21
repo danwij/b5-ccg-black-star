@@ -117,6 +117,10 @@ impl Engine {
                 return Ok(None);
             }
             "submitChoice" => return self.submit_choice(actor, &command.args),
+            "undoDiscard" => {
+                self.undo_discard(actor)?;
+                return Ok(None);
+            }
             "takeBack" => {
                 self.take_back(actor)?;
                 return Ok(None);
