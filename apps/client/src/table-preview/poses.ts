@@ -197,11 +197,14 @@ function opponentHandPose(index: number, count: number, camera: CameraFrame): Ca
   const ndcHeight = (CARD_HEIGHT * Math.sin(elev)) / (sizeDepth * camera.tanY);
   const stride = safeCount <= 1 ? 0 : Math.min(ndcWidth * 0.7, 0.72 / (safeCount - 1));
   const anchor = projectNdc({ x: 0, y: 0, z: 0 }, camera).x;
+  // Larger cards reach past the top of the view rather than down over the row of cards in play; the near edge looks taller in perspective.
+  const nearHalf = ndcHeight / 2 / (1 - (CARD_HEIGHT / 2) * Math.cos(elev) / sizeDepth);
+  const clearY = projectNdc({ x: 0, y: 0, z: -boardEdgeZ() }, camera).y + nearHalf;
   return {
     position: viewPoint(
       camera,
       anchor - offset * stride,
-      0.97 - ndcHeight / 2 + offset * offset * 0.008,
+      Math.max(0.97 - ndcHeight / 2, clearY) + offset * offset * 0.008,
       depth - index * 0.08,
     ),
     rotation: { x: Math.PI, y: 0, z: offset * HAND_FAN_ROLL },

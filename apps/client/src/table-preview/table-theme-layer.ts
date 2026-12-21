@@ -1,5 +1,6 @@
 import { Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, Texture, TransformNode, Vector3, VertexData, type Camera, type Scene } from "@babylonjs/core";
 import { Control, Ellipse, Rectangle, StackPanel, TextBlock, TextWrapping, type AdvancedDynamicTexture, type Container } from "@babylonjs/gui";
+import { cardSizeFactor } from "../card-size";
 import { loadCollapsedSections, saveCollapsedSections, type PanelPlaces, type TableThemeSpec } from "../table-theme";
 import type { CrystalInfluence } from "./influence-crystals";
 import { projectToCanvas } from "./screen-projection";
@@ -515,6 +516,7 @@ export class TableThemeLayer {
     this.text(row, "power", spec.dim); this.gap(row, PAD);
     const anchor = new TransformNode("theme-seat-anchor", this.scene);
     anchor.position.copyFrom(SEAT_ANCHOR[seat.seat]);
+    if (seat.seat === "opponent") anchor.position.z *= cardSizeFactor(); // their rows reach further out with larger cards
     this.tags.push({ tag, anchor });
     tag.linkWithMesh(anchor);
   }
