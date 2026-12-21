@@ -55,7 +55,7 @@ export const TEXT_AREA = { x: 28, y: 296, width: 300, bottom: 460 } as const;
 /** Bottom-right influence seal on the printed frame (inset so it stays inside the border). */
 export const COST_ANCHOR = { x: 328, y: 478 } as const;
 
-export const MARK_ANCHOR = { x: 18, y: 478 } as const;
+export const MARK_ANCHOR = { x: 13, y: 488 } as const;
 
 const TYPE_FRAMES: Record<string, string> = {
   Aftermath: "aftermath.jpg",

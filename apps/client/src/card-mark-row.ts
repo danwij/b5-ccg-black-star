@@ -1,4 +1,4 @@
-import { ColorMatrixFilter, Container, Graphics, Sprite, Text } from "pixi.js";
+import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 import { COST_ANCHOR, MARK_ANCHOR } from "@b5/card-catalog/face";
 import type { cardMarks } from "./card-marks";
 import { chaosSymbol, chaosSymbolLayout } from "./chaos-symbol";
@@ -7,6 +7,9 @@ const MARK_STEP = 30;
 const COUNTED_MARK_STEP = 41;
 const MARK_SIZE = 28;
 const MARK_ROW_END = COST_ANCHOR.x - 22;
+/** The centred copyright line starts here; a row this long rises above it. */
+const COPYRIGHT_LEFT = 160;
+const COPYRIGHT_LIFT = 10;
 
 function markCountBadge(total: number, scale: number): Container {
   const badge = new Container();
@@ -24,17 +27,33 @@ function markCountBadge(total: number, scale: number): Container {
   return badge;
 }
 
+const paleTextures = new WeakMap<Texture, Texture>();
+/** The mark's shape in one pale tone. Painted once here: the table's canvas renderer ignores filters, and a tint cannot lighten black. */
+function paleTexture(texture: Texture): Texture {
+  let pale = paleTextures.get(texture);
+  if (!pale) {
+    const canvas = document.createElement("canvas"), context = canvas.getContext("2d");
+    if (!context) return texture;
+    canvas.width = texture.source.pixelWidth; canvas.height = texture.source.pixelHeight;
+    context.drawImage(texture.source.resource as CanvasImageSource, 0, 0);
+    context.globalCompositeOperation = "source-in";
+    context.fillStyle = "#ede0c7";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    pale = Texture.from(canvas);
+    paleTextures.set(texture, pale);
+  }
+  return pale;
+}
+
 /** The marks are dark prints made for a light card: on a dark card each gets a thin light edge in its own shape. */
 function lightEdge(icon: Sprite, scale: number): Container {
-  const edge = new Container(), paint = new ColorMatrixFilter(), reach = 1.5 * scale;
-  paint.matrix = [0, 0, 0, 0, 0.93, 0, 0, 0, 0, 0.88, 0, 0, 0, 0, 0.78, 0, 0, 0, 1, 0]; // every drawn pixel becomes the same pale tone
+  const edge = new Container(), pale = paleTexture(icon.texture), reach = 1.5 * scale;
   for (let turn = 0; turn < 8; turn++) {
-    const copy = new Sprite(icon.texture);
+    const copy = new Sprite(pale);
     copy.width = icon.width; copy.height = icon.height;
     copy.position.set(icon.x + Math.cos(turn * Math.PI / 4) * reach, icon.y + Math.sin(turn * Math.PI / 4) * reach);
     edge.addChild(copy);
   }
-  edge.filters = [paint];
   return edge;
 }
 
@@ -45,7 +64,7 @@ export function cardMarkRow(marks: ReturnType<typeof cardMarks>, icons: (Sprite 
   let markX = MARK_ANCHOR.x;
   const addMarkBadge = (total: number) => {
     const badge = markCountBadge(total, scale);
-    badge.position.set((markX + COUNTED_MARK_STEP - 2) * scale, (markY + 17) * scale);
+    badge.position.set((markX + COUNTED_MARK_STEP - 2) * scale, (markY + 14) * scale);
     row.addChild(badge);
   };
   for (const [index, icon] of icons.entries()) {
@@ -68,5 +87,6 @@ export function cardMarkRow(marks: ReturnType<typeof cardMarks>, icons: (Sprite 
     if (chaos.total !== undefined) addMarkBadge(chaos.total);
     markX += MARK_STEP;
   }
+  if (markX > COPYRIGHT_LEFT) row.y = -COPYRIGHT_LIFT * scale;
   return row;
 }

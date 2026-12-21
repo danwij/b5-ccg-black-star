@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {strikeLineSegments,struckTextLines} from "./card-text-strike";
+import {fadeFragments,strikeLineSegments,struckTextLines} from "./card-text-strike";
 
 describe("blanked text strikes",()=>{
   it("follows each actual wrapped line's width and alignment",()=>{
@@ -13,6 +13,9 @@ describe("blanked text strikes",()=>{
     const measure=(text:string)=>({lines:text.split("\n")});
     expect([...struckTextLines(text,["Card name\nRule second line"],measure,"Card name\n\nCharacter\n\n".length)]).toEqual([4,5]);
     expect([...struckTextLines("Rule\nPawn tokens: 1",["Rule"],measure)]).toEqual([0]);
+  });
+  it("fades only the blanked rule, not a heading that repeats it or a live note",()=>{
+    expect(fadeFragments("Rule\n\nRule\nPawn tokens: 1",["Rule"],6)).toBe("Rule\n\n<blanked>Rule</blanked>\nPawn tokens: 1");
   });
   it("leaves boldface traits unstruck under the R1 Boldface rule",()=>{
     const text="Card\n\nCharacter\n\nUnique. Ranger.\n\nPrinted effect.\n\nPawn tokens: 1";

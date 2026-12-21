@@ -245,7 +245,7 @@ export async function buildCardInspector(
       });
       viewport.addChild(content);
       const strikes=card.textBlanked && !ruling?cardTextStrikes(content,[card.blankedRulesText??card.rulesText],[card.name,typeLine(card),card.boldText.trim()].filter(Boolean).join("\n\n").length+2):undefined;
-      if(strikes)viewport.addChild(strikes);
+      if(strikes)viewport.addChildAt(strikes,0);
       const scroll = (amount: number) => { content.y = Math.max(Math.min(0, viewHeight - content.height), Math.min(0, content.y + amount));if(strikes)strikes.y=content.y; };
       viewport.eventMode = "static";
       viewport.on("wheel", event => { event.preventDefault(); event.stopPropagation(); scroll(-event.deltaY); onRender?.(); });
