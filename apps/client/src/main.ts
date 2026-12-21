@@ -120,7 +120,7 @@ let musicLevel: MusicLevel | null = null;
 /** The level being listened to in settings; it plays even with match music off. */
 let musicPreview: MusicLevel | null = null;
 function syncMusic(): void { matchMusic.setLevel(musicPreview ?? (musicEnabled ? musicLevel : null)); }
-const musicCue = new MatchMusicCue(level => { musicLevel = level; syncMusic(); });
+const musicCue = new MatchMusicCue(level => { musicLevel = level; syncMusic(); }, started => matchMusic.setShadowWar(started));
 const unlockMusic = () => { if (musicEnabled) matchMusic.unlock(); };
 function toggleMatchMusic(): void {
   const enabled = !musicEnabled, revision = ++musicRevision;

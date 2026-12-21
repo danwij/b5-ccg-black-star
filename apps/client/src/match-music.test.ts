@@ -2,8 +2,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { SeatObservation } from "@b5/rules-api";
 import { MatchMusic, MatchMusicCue } from "./match-music";
 
-function board(contested = false, count = 0, active = false): SeatObservation {
-  return { status: "playing", attacks: { count, active }, conflicts: [
+function board(contested = false, count = 0, active = false, shadowWar = false): SeatObservation {
+  return { status: "playing", globals: { shadowWar }, attacks: { count, active }, conflicts: [
     { status: "initiated", briefing: { standing: { contested, concealed: false } } },
   ] } as SeatObservation;
 }
@@ -116,6 +116,37 @@ it("restarts a playing match on the next score and remembers the choice", async 
   expect(music.score).toBe("Night Transmission");
   music.nextScore();
   expect(music.score).toBe("Long Watch");
+  music.setLevel(null);
+});
+
+it("plays the darker score from the start of the Shadow War and the chosen one again after the match", async () => {
+  const { sources } = mockAudio();
+  vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn() });
+  const music = new MatchMusic();
+  const started = vi.fn((war: boolean) => music.setShadowWar(war));
+  const cue = new MatchMusicCue(level => music.setLevel(level), started);
+  const urls = () => vi.mocked(fetch).mock.calls.map(([url]) => url);
+  music.unlock();
+  cue.update(board(true));
+  await vi.waitFor(() => expect(sources).toHaveBeenCalledTimes(3));
+  expect(urls()).toEqual(["/audio/long-watch.ogg", "/audio/long-watch-contested.ogg", "/audio/long-watch-attack.ogg"]);
+
+  cue.update(board(true, 0, false, true));
+  for (const { value } of sources.mock.results) expect(value.stop).toHaveBeenCalled();
+  await vi.waitFor(() => expect(sources).toHaveBeenCalledTimes(6));
+  expect(urls().slice(3)).toEqual(["/audio/shadowfall.ogg", "/audio/shadowfall-contested.ogg", "/audio/shadowfall-attack.ogg"]);
+
+  // Neither another snapshot of the war nor a new choice of score restarts the war score.
+  cue.update(board(false, 0, false, true));
+  music.nextScore();
+  expect(music.score).toBe("Cold Horizon");
+  expect(fetch).toHaveBeenCalledTimes(6);
+
+  cue.stop();
+  expect(started).toHaveBeenLastCalledWith(false);
+  music.setLevel(0);
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(9));
+  expect(urls()[6]).toBe("/audio/cold-horizon.ogg");
   music.setLevel(null);
 });
 
