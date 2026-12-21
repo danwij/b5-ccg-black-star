@@ -1,5 +1,17 @@
 import type { DemoCard } from "./demo-state";
+import { createVisualCardPoseResolver } from "./placement-geometry";
 import { CARD_HEIGHT, CARD_WIDTH, CARD_THICKNESS, projectNdc, tableDivider, viewPoint, type CameraFrame, type CardPose } from "./poses";
+
+/** As the cards lie on the table: the row furthest from the viewer first, each row from left to right. */
+function tableOrder(cards: readonly DemoCard[], resting: (id: string) => CardPose, camera: CameraFrame): DemoCard[] {
+  const placed = cards.map(card => ({ card, at: resting(card.instanceId).position })).sort((a, b) => a.at.z - b.at.z);
+  // Fanned and attached cards lie slightly off their row, so a new row starts only at a clear gap.
+  let row = 0;
+  return placed.map((entry, index) => {
+    if (index && entry.at.z - placed[index - 1]!.at.z > CARD_HEIGHT * 0.3) row++;
+    return { card: entry.card, row, x: projectNdc(entry.at, camera).x };
+  }).sort((a, b) => a.row - b.row || a.x - b.x).map(entry => entry.card);
+}
 
 /** Spread selectable board cards on their own side; hands and piles stay put. */
 export function targetingLayout(cards: readonly DemoCard[], refs: ReadonlySet<string> | undefined,
@@ -46,11 +58,14 @@ export function targetingLayout(cards: readonly DemoCard[], refs: ReadonlySet<st
     }
     entries.forEach((card, index) => poses.set(card.instanceId, { ...best[index]!, scale: bestSize }));
   };
+  if (!refs?.size) return poses;
+  const resting = createVisualCardPoseResolver(cards, camera);
   for (const seat of ["player", "opponent"] as const) {
-    const own = publicTable.filter(card => (card.placementSeat ?? card.seat) === seat);
-    const targets = own.filter(card => refs?.has(card.instanceId));
-    if (!targets.length) continue;
-    const context = own.filter(card => !refs?.has(card.instanceId));
+    const seated = publicTable.filter(card => (card.placementSeat ?? card.seat) === seat);
+    if (!seated.some(card => refs.has(card.instanceId))) continue;
+    const own = tableOrder(seated, resting, camera);
+    const targets = own.filter(card => refs.has(card.instanceId));
+    const context = own.filter(card => !refs.has(card.instanceId));
     const bottom = seat === "player" ? -0.5 : divider + 0.06;
     const top = seat === "player" ? divider - 0.06 : 0.76;
     const shelf = context.length ? (top - bottom) * 0.22 : 0;
