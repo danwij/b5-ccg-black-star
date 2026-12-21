@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ArcRotateCamera, MeshBuilder, NullEngine, Scene, Vector3, Matrix, TransformNode } from "@babylonjs/core";
 import { TablePreviewScreen } from "./table-preview-screen";
 import { createDemoState } from "./demo-state";
@@ -106,6 +106,41 @@ describe("rendered hand picking", () => {
       Reflect.get(screen, "dismissHover").call(screen);
       expect(front.isVisible).toBe(true);
       expect(root.position.asArray()).toEqual([3, 2, 1]);
+    } finally { scene.dispose(); engine.dispose(); }
+  });
+
+  it("keeps the enlarged card up through a match update until that card leaves its zone", async () => {
+    const engine = new NullEngine();
+    const scene = new Scene(engine);
+    const screen = new TablePreviewScreen({} as HTMLCanvasElement, { onExit() {}, onAccessibility() {}, onContextLost() {} });
+    try {
+      const state = createDemoState(Array.from({ length: 12 }, (_, index) => ({ id: `face-${index}`, name: `Card ${index}` })));
+      const card = state.cards.find(entry => entry.zone === "hand")!;
+      const root = new TransformNode(card.instanceId, scene);
+      const front = MeshBuilder.CreatePlane("source-front", {}, scene);
+      front.parent = root; front.metadata = { cardId: card.instanceId };
+      const outline = MeshBuilder.CreatePlane("source-outline", {}, scene); outline.parent = root;
+      Object.assign(screen, { state, scene, buildCards() {}, applyPose() {}, syncView() {} });
+      Reflect.get(screen, "nodes").set(card.instanceId, { root, front, back: front, edge: front, outline, pickable: [front] });
+      Reflect.get(screen, "hoverFromPointer").call(screen, front);
+      Reflect.get(screen, "advanceHover").call(screen, 1000);
+      const raised = (Reflect.get(screen, "hoverCopy") as TransformNode).position.asArray();
+      const onPreview = vi.fn();
+      const update = (cards: typeof state.cards) => screen.updateLive({
+        presentation: { state: { ...state, cards }, faces: [], publicCards: new Map() },
+        status: "", actions: [], onAction() {}, onCard() {}, onPreview,
+      } as unknown as Parameters<typeof screen.updateLive>[0]);
+
+      await update(state.cards.map(entry => ({ ...entry })));
+      expect(Reflect.get(screen, "hoverId")).toBe(card.instanceId);
+      Reflect.get(screen, "advanceHover").call(screen, 0);
+      expect((Reflect.get(screen, "hoverCopy") as TransformNode).position.asArray()).toEqual(raised); // no second rise
+      expect(front.isVisible).toBe(false);
+      expect(onPreview).not.toHaveBeenCalled(); // would pause a running replay
+
+      await update(state.cards.map(entry => entry.instanceId === card.instanceId ? { ...entry, zone: "table" as const } : entry));
+      expect(Reflect.get(screen, "hoverId")).toBeNull();
+      expect(front.isVisible).toBe(true);
     } finally { scene.dispose(); engine.dispose(); }
   });
 

@@ -347,7 +347,7 @@ export class TablePreviewScreen {
     this.live = live;
     const token = ++this.liveUpdateToken;
     const pilePointer = this.pileHover?.event;
-    this.dismissHover();
+    const resumeHover = this.suspendHover();
     const nextCards = new Map(live.presentation.state.cards.map(card => [card.instanceId, card]));
     const handoff = live.handoff && !this.state.reducedMotion ? live.handoff : undefined;
     // A newer handoff replaces one still running rather than queueing behind it.
@@ -397,6 +397,7 @@ export class TablePreviewScreen {
     // must not recreate unchanged GUI images or reset hand navigation.
     this.syncView();
     if (live.handoff) this.showHandoffBanner(live.handoff);
+    resumeHover();
     if (pilePointer) this.onCanvasMove(pilePointer);
     const paintedFaces = new Map(changedFaces.map(face => [face.id, face]));
     const published = new Set<string>();
@@ -450,7 +451,12 @@ export class TablePreviewScreen {
     }
     // The acknowledged board and controls were already synchronized above.
     // Only newly painted faces can change hand thumbnails after that pass.
-    if (canvases.size) { this.handKey = ""; this.syncView(); }
+    if (canvases.size) {
+      // A preview held through the update still shows its old face until it is resumed.
+      const resumeRepainted = this.suspendHover();
+      this.handKey = ""; this.syncView();
+      resumeRepainted();
+    }
   }
 
   private syncTheme(): void {
@@ -1933,7 +1939,7 @@ export class TablePreviewScreen {
     return this.overControls(this.scene.pointerX, this.scene.pointerY) || this.scene.pointerX > this.canvas.clientWidth - 24;
   }
 
-  private hoverFromPointer(mesh: AbstractMesh | null, event?: PointerEvent): void {
+  private hoverFromPointer(mesh: AbstractMesh | null, event?: PointerEvent, resumed = false): void {
     if (!this.state || this.state.inspectingId || this.state.motion) {
       this.releaseHover();
       return;
@@ -1958,8 +1964,7 @@ export class TablePreviewScreen {
     if (this.hoverId === cardId && (this.previewStyle === "place" || this.sidePreview?.isVisible)) return;
     this.releaseHover();
     this.hoverId = cardId;
-    this.live?.onPreview?.();
-    if (this.live?.onPreview) this.syncLiveControls();
+    if (!resumed && this.live?.onPreview) { this.live.onPreview(); this.syncLiveControls(); }
     if (this.previewStyle === "side") {
       this.showSidePreview(card);
       this.applyPose(cardId, this.poseOf(cardId));
@@ -1996,7 +2001,24 @@ export class TablePreviewScreen {
     if (this.nameText) this.nameText.text = card.name;
   }
 
-  private previewDialogueCard(ref: string): void {
+  /** Puts the preview down for a board update; the returned call picks it up again where it was, if that card is still there to see. */
+  private suspendHover(): () => void {
+    const id = this.hoverId, dialogue = this.dialogueHover, event = this.pileHover?.event;
+    const zone = this.state?.cards.find(card => card.instanceId === id)?.zone;
+    const elapsed = this.hoverCopyTween?.elapsed ?? Infinity;
+    this.dismissHover();
+    return () => {
+      if (dialogue) {
+        if ([...this.promptPreviewRefs.values()].includes(dialogue)) this.previewDialogueCard(dialogue, true);
+        return;
+      }
+      if (!id || this.discardBrowserSeat || this.state?.cards.find(card => card.instanceId === id)?.zone !== zone) return;
+      this.hoverFromPointer(this.nodes.get(id)?.front ?? null, event, true);
+      if (this.hoverCopyTween) this.hoverCopyTween.elapsed = elapsed;
+    };
+  }
+
+  private previewDialogueCard(ref: string, resumed = false): void {
     if (!this.state || this.state.inspectingId || this.state.motion || this.dialogueHover === ref && this.sidePreview?.isVisible) return;
     const boardCard = this.state.cards.find(card => card.instanceId === ref);
     const publicCard = this.live?.presentation.publicCards.get(ref);
@@ -2004,7 +2026,7 @@ export class TablePreviewScreen {
     if (!card || card.definitionId === "hidden" || publicCard?.hidden || boardCard && this.hidesFace(boardCard)) { this.releaseHover(); return; }
     this.releaseHover();
     this.dialogueHover = ref; this.hoverId = ref;
-    this.live?.onPreview?.();
+    if (!resumed) this.live?.onPreview?.();
     this.showSidePreview(card);
     this.requestInspectionFace(card);
   }
