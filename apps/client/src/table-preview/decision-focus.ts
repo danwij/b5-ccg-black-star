@@ -1,6 +1,6 @@
 import type { SeatObservation } from "@b5/rules-api";
 import { choiceIsSelected } from "../choice-selection";
-import { cardTargetOption } from "../card-actions";
+import { answersAreCards, cardTargetOption } from "../card-actions";
 import { conflictPlaques } from "../conflict-briefing";
 
 /** Focus only choices the recipient can currently make, using server-provided options. */
@@ -28,7 +28,7 @@ export function decisionFocus(observation: SeatObservation): { prompt: string; r
     prompt: "Choose a sponsor.",
     refs,
   };
-  if (decision.kind === "target") return {
+  if (decision.kind === "target" || answersAreCards(observation)) return {
     prompt: decision.prompt, refs,
   };
   return undefined;

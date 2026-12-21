@@ -72,6 +72,19 @@ export function cardTargetOption(observation: SeatObservation, ref: string): str
   return options.length === 1 ? options[0]!.id : undefined;
 }
 
+/** Every answer but a refusal is its own card on the table, whatever kind the engine gave the question. */
+export function answersAreCards(observation: SeatObservation): boolean {
+  const decision = observation.pending?.decision;
+  // These have their own dialogs: a side, a raid target, looked-at cards, a sustain list, a discard mode.
+  if (!decision || decision.conflictId || decision.borderRaidTargets || decision.inspectionChoices?.length ||
+    ["sustain", "discard", "hand-discard", "hand-inspection"].includes(decision.kind)) return false;
+  const answers = decision.options.filter(option => option.id !== "decline" && option.id !== "local:selection:confirm");
+  const onTable = new Set([...(observation.cards ?? []), ...(observation.hand ?? [])]
+    .filter(card => ["hand", "innerCircle", "support", "agenda"].includes(card.zone)).map(card => cardTargetOption(observation, card.viewRef)));
+  // A single offer stays an explicit question.
+  return answers.length > 1 && answers.every(option => onTable.has(option.id));
+}
+
 export function targetedCardActions(observation: SeatObservation, source: string, kind: "attack" | "lead") {
   return legalCardActions(observation, source).flatMap(action => {
     const prefix = `${kind}:${source}:`;

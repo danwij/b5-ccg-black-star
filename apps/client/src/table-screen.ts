@@ -4,7 +4,7 @@ import { conflictTextPages } from "./conflict-text-pages";
 import { matchResult } from "./match-result";
 import { actionSheetLayout, actionSheetImage } from "./action-phase-sheet";
 import { DESKTOP_CHAT_WIDTH } from "./table-chat-layout";
-import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, SUSTAIN_CHECKBOX_INSET, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
+import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, foldedPromptSize, layoutTurnActionPrompt, SUSTAIN_CHECKBOX_INSET, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { ambassadorIconUrl } from "./ambassador-icon";
@@ -472,7 +472,7 @@ export class TableScreen {
       });
     };
     if (!this.turnPromptVisible) {
-      const rect = prompt.sponsorSheet ? layoutTurnActionPrompt(board, 1, 124, width < 900, width / 2) : this.decisionDock.place(prompt.key, board, [...this.getCardRects(), ...this.hits.filter(hit => hit.band === "chrome")], prompt.commit ? 320 : 200);
+      const rect = prompt.sponsorSheet ? layoutTurnActionPrompt(board, 1, 124, width < 900, width / 2) : this.decisionDock.place(prompt.key, board, [...this.getCardRects(), ...this.hits.filter(hit => hit.band === "chrome")], foldedPromptSize(prompt).w, foldedPromptSize(prompt).h);
       const showWidth = prompt.commit ? rect.w - 108 : rect.w;
       this.overlay.addChild(new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x1a3348));
       if (prompt.attention) this.drawTurnAttention({ ...rect, w: showWidth });
@@ -485,10 +485,10 @@ export class TableScreen {
         action.anchor.set(0.5); action.position.set(rect.x + rect.w / 2, rect.y + rect.h - 22);
         this.overlay.addChild(action);
       }
-      const label = new Text({text: prompt.sponsorSheet ?? prompt.label ?? "Decision pending", style: {fill: "#f7f3ea", fontSize: 16, align: "center", wordWrap: true, wordWrapWidth: showWidth - inset - 16}});
+      const label = new Text({text: prompt.sponsorSheet ?? prompt.foldedQuestion ?? prompt.label ?? "Decision pending", style: {fill: "#f7f3ea", fontSize: 16, align: "center", wordWrap: true, wordWrapWidth: showWidth - inset - 16}});
       label.anchor.set(0.5); label.position.set(rect.x + (showWidth + inset) / 2, rect.y + (rect.h - (prompt.sponsorSheet ? 37 : 0)) / 2);
       this.overlay.addChild(label);
-      this.hits.push({...rect, w: showWidth, id: "turn-prompt:show", label: prompt.label ?? "Decision pending", kind: "menu", band: "chrome"});
+      this.hits.push({...rect, w: showWidth, id: "turn-prompt:show", label: prompt.foldedQuestion ?? prompt.label ?? "Decision pending", kind: "menu", band: "chrome"});
       if (prompt.commit) {
         const commitRect = {x:rect.x + rect.w - 100,y:rect.y,w:100,h:rect.h};
         const text = new Text({text:prompt.commit.label,style:{fill:prompt.commit.disabled?"#7c8994":"#f7f3ea",fontSize:16}});

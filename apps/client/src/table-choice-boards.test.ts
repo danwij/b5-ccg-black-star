@@ -3,6 +3,7 @@ import type { SeatObservation } from "@b5/rules-api";
 import { cardTargetOption, legalCardActions } from "./card-actions";
 import { optionViewRef } from "./choice-targeting";
 import { decisionChoiceCard } from "./decision-card-choices";
+import { turnActionPrompt } from "./turn-action-prompt";
 import { savedBoard } from "./recordings/saved-board";
 import { hitTable, layoutMatchTable } from "./table-layout";
 import { decisionFocus } from "./table-preview/decision-focus";
@@ -60,6 +61,37 @@ describe("Secret Police", () => {
     view.onCard(second);
     expect(selected).toBe(`legal:${second}`);
     expect(decisionFocus(savedBoard("secret-police-after"))).toBeUndefined();
+  });
+});
+
+describe("an enhancement's host", () => {
+  // The engine asks this as "attach-enhancement", not "target"; every answer is still a card on the table.
+  const hosts = ["inst-1", "matrix-fixture.human.diplomat-266"];
+  const ask = (ids: string[]) => {
+    const observation = savedBoard("secret-police-sponsor"), decision = observation.pending!.decision!;
+    const options = ids.map(id => ({ id, label: id }));
+    observation.pending = { ...observation.pending!, decision: { ...decision, kind: "attach-enhancement", optional: false,
+      prompt: "Choose a host for this enhancement.", sourceCardRef: undefined, sourceRef: undefined, sourceCardName: "Covert Allies", options } };
+    observation.legalActions = options.map(option => ({ ...option, explanation: "" }));
+    return observation;
+  };
+  it("is picked on the table, with the question on the folded button", () => {
+    const observation = ask(hosts);
+    expect(turnActionPrompt(observation)).toMatchObject({ startCollapsed: true, foldedQuestion: "Covert Allies: Choose a host for this enhancement." });
+    expect(decisionFocus(observation)?.refs).toEqual(new Set(hosts));
+    let selected = "";
+    tableView(observation, id => { selected = id; }).onCard(hosts[1]!);
+    expect(selected).toBe(`legal:${hosts[1]}`);
+  });
+  it("keeps the refusal in the folded list", () => {
+    const prompt = turnActionPrompt(ask([...hosts, "decline"]));
+    expect(prompt?.startCollapsed).toBe(true);
+    expect(prompt?.actions.map(action => action.id)).toContain("decline");
+  });
+  it("opens the list when an answer is not a card on the table", () => {
+    const observation = ask([...hosts, "somewhere-else"]);
+    expect(turnActionPrompt(observation)?.startCollapsed).toBe(false);
+    expect(decisionFocus(observation)).toBeUndefined();
   });
 });
 
