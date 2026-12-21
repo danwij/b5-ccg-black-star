@@ -1,5 +1,5 @@
 import type { LegalDecisionDescription, SeatObservation } from "@b5/rules-api";
-import { actionReferencesCard, cardTargetOption } from "./card-actions";
+import { actionReferencesCard, answersAreCards, cardTargetOption } from "./card-actions";
 import { sortDecisionCardChoices } from "./decision-card-choices";
 import { choiceIsSelected, TAKE_BACK } from "./choice-selection";
 import { conflictPlaques, CONFLICT_DETAILS_PREFIX } from "./conflict-briefing";
@@ -23,6 +23,8 @@ export interface TurnActionPrompt {
   borderRaid?: ReturnType<typeof borderRaidSummary>;
   sustain?: boolean;
   startCollapsed?: boolean;
+  /** The whole question, shown on the folded button when its label alone would not say what to pick. */
+  foldedQuestion?: string;
   /** The local player has a routine action opportunity. */
   attention?: boolean;
   label?: string;
@@ -129,7 +131,8 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   // A compact pending control keeps all answers available, including prices and declines.
   // Do not auto-answer even when only one legal option exists.
   // Conflicts to support or oppose are cards on the table too: an open list lay over the very cards being chosen among.
-  const boardFirst = (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
+  const pickCard = decision?.kind !== "target" && decision?.kind !== "sponsor-pick" && answersAreCards(observation);
+  const boardFirst = pickCard || (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
     cards.some(card => !card.hidden && card.zone !== "deck" && card.zone !== "discard" && cardTargetOption(observation, card.viewRef));
   const compact = !sustain && (boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3));
   const detailIds = offered.filter(a => a.id.startsWith(CONFLICT_DETAILS_PREFIX)).map(a => a.id.slice(CONFLICT_DETAILS_PREFIX.length));
@@ -162,7 +165,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
     decision?.kind === "target" ? "Choose target" : "Decision pending";
   return { key: JSON.stringify([observation.recipient, pending?.decisionId ?? observation.version]),
     contentKey: JSON.stringify([source, question, actions, commit, inspectionCards, sponsorSheet]), sponsorSheet, borderRaid, conflict: Boolean(conflict), compact, ...(sustain ? { sustain } : {}),
-    startCollapsed: boardFirst,
+    startCollapsed: boardFirst, ...(pickCard && question ? { foldedQuestion: source ? `${source.name}: ${question}` : question } : {}),
     label, source, question, actions, ...(inspectionCards?.length ? { inspectionCards } : {}), ...(commit ? { commit } : {}) };
 }
 
@@ -273,6 +276,15 @@ export class DecisionDockPlacement {
     if (!rect) {rect = layoutDecisionDock(board, obstacles, width, height); this.positions.set(key, rect);}
     return {...rect};
   }
+}
+
+/** The folded button: a short label, or a question that needs room to wrap. */
+export function foldedPromptSize(prompt: TurnActionPrompt): { w: number; h: number } {
+  if (prompt.sponsorSheet) return { w: 360, h: 124 };
+  if (!prompt.foldedQuestion) return { w: prompt.commit ? 320 : 200, h: 44 };
+  const perLine = prompt.commit ? 24 : 36;
+  const lines = prompt.foldedQuestion.split("\n").reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / perLine)), 0);
+  return { w: 360, h: Math.max(44, lines * 20 + 20) };
 }
 
 /** Prefer a free lower edge; fall back to the least occupied edge on dense tables. */

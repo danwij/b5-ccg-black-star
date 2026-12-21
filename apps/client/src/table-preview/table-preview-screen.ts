@@ -12,7 +12,7 @@ import { tutorialAreaLabels, type TutorialTarget } from "../tutorial-highlight";
 import { bindTouchTaps } from "../touch-tap";
 import { actionSheetLayout, actionSheetImage } from "../action-phase-sheet";
 import { DESKTOP_CHAT_WIDTH } from "../table-chat-layout";
-import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, SUSTAIN_CHECKBOX_INSET, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
+import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, foldedPromptSize, layoutTurnActionPrompt, SUSTAIN_CHECKBOX_INSET, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, SeatObservation, VisualPlacementRequest } from "@b5/rules-api";
@@ -603,17 +603,19 @@ export class TablePreviewScreen {
     this.turnPromptRect = null; this.turnPromptButtons.clear();
     if (!visible) return;
     if (collapsed) {
+      const size = foldedPromptSize(prompt);
       // Folded, a decision waits at the top of the table, under the header, on the side with more room: in the middle it lay over the cards
       // the player is choosing among, and a corner picked by free space moved whenever the hand grew. A phone keeps its free corner.
       const lists = this.themeLayer?.listsRect;
       const rect = prompt.sponsorSheet && layout.compact ? layoutTurnActionPrompt(board, 1, 124, layout.compact, centerX) :
-        this.decisionDock.place(prompt.key, layout.compact ? board : { ...board, h: Math.min(board.h, (prompt.sponsorSheet ? 124 : 44) + 16) }, [...this.getCardScreenRects(), ...(status ? [status] : []), ...(lists ? [lists] : []), ...(this.liveScoreRect ? [this.liveScoreRect] : [])],
-          prompt.sponsorSheet ? 360 : prompt.commit ? 320 : 200, prompt.sponsorSheet ? 124 : 44);
+        this.decisionDock.place(prompt.key, layout.compact ? board : { ...board, h: Math.min(board.h, size.h + 16) }, [...this.getCardScreenRects(), ...(status ? [status] : []), ...(lists ? [lists] : []), ...(this.liveScoreRect ? [this.liveScoreRect] : [])],
+          size.w, size.h);
       const dock = new Rectangle("target-decision-dock");
       dock.thickness = 0; dock.widthInPixels = rect.w; dock.heightInPixels = rect.h;
       dock.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; dock.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       dock.leftInPixels = rect.x; dock.topInPixels = rect.y; dock.zIndex = 30;
-      const button = this.makeButton("turn-prompt:show", prompt.sponsorSheet ?? prompt.label ?? "Decision pending");
+      const button = this.makeButton("turn-prompt:show", prompt.sponsorSheet ?? prompt.foldedQuestion ?? prompt.label ?? "Decision pending");
+      if (prompt.foldedQuestion && button.textBlock) button.textBlock.textWrapping = true;
       if (prompt.sponsorSheet && button.textBlock) {
         button.textBlock.textWrapping = true;
         button.textBlock.paddingBottomInPixels = 36;

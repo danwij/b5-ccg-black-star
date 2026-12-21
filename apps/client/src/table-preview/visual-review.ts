@@ -39,7 +39,7 @@ const base=():SeatObservation=>({recipient:"you",version,turn:4,phase:"action",s
 let input:SeatObservation;
 function observation():SeatObservation {
   input=base();
-  if(scenario==="Targeting"||scenario==="Sustain") {
+  if(scenario==="Targeting"||scenario==="Host"||scenario==="Sustain") {
     const sustain = scenario === "Sustain";
     const options = sustain ? [
       {id:"sustain:none",label:"Sustain nothing",targetRefs:[]},
@@ -47,9 +47,9 @@ function observation():SeatObservation {
       {id:"sustain:review-0",label:"Pilot\nLead Black Omega Squadron",targetRefs:["review-0"]},
     ] : [...cards.slice(0,6).map(card=>({id:card.viewRef,label:card.name!,targetRefs:[card.viewRef]})),
       {id:"decline",label:"Decline",targetRefs:[]}];
-    const prompt = sustain ? "Check the actions you want to continue. Their cards stay rotated." : "Choose a character target.";
+    const prompt = sustain ? "Check the actions you want to continue. Their cards stay rotated." : scenario==="Host" ? "Choose a host for this enhancement." : "Choose a character target.";
     input.pending={decisionId:`review-${version}`,chooserSeat:"you",youAreChooser:true,publicPrompt:prompt,decision:{
-      decisionId:`review-${version}`,kind:sustain?"sustain":"target",chooserSeat:"you",optional:true,
+      decisionId:`review-${version}`,kind:sustain?"sustain":scenario==="Host"?"attach-enhancement":"target",chooserSeat:"you",optional:true,
       min:1,max:sustain?2:1,prompt,options}};
     input.legalActions=options.map(option=>({...option,explanation:option.label}));
   }

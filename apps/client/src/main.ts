@@ -1083,7 +1083,7 @@ async function refresh(): Promise<void> {
       hide.addEventListener("click", () => screen.hideTurnPrompt()); a11y.append(hide);
     } else if (turnActionPrompt(choiceObservation)) {
       const prompt = turnActionPrompt(choiceObservation);
-      const show = document.createElement("button"); show.textContent = prompt?.sponsorSheet ? `${prompt.sponsorSheet}. List eligible sponsors` : prompt?.label ?? "Decision pending";
+      const show = document.createElement("button"); show.textContent = prompt?.sponsorSheet ? `${prompt.sponsorSheet}. List eligible sponsors` : prompt?.foldedQuestion ?? prompt?.label ?? "Decision pending";
       show.dataset.actionId = "turn-prompt:show";
       show.addEventListener("click", () => screen.showTurnPrompt()); a11y.append(show);
     }
