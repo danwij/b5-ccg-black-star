@@ -56,8 +56,7 @@ describe("damage lesson", () => {
       { ability: "psi", beforeDamage: 4, current: 0 }, { ability: "leadership", beforeDamage: 4, current: 0 },
     ] }, 96, 52).text).toBe("Neutralized — severe 2");
     expect(lesson.detail).toContain("no usable abilities");
-    expect(lesson.detail).toContain("Severe damage 2");
-    expect(lesson.detail).toContain("does not lower abilities");
+    expect(lesson.detail).toContain("Severe damage 2 is healed first");
     expect(lesson.lines).toEqual(["Intrigue 4 → 0"]);
   });
 
