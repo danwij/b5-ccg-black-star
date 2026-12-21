@@ -148,7 +148,7 @@ describe("table preview poses", () => {
   });
 
   it("uses two separated character piles when other rotated card types also need space", () => {
-    const types=[...Array(12).fill("Character"),...Array(3).fill("Fleet"),...Array(2).fill("Group"),...Array(2).fill("Location")];
+    const types=[...Array(12).fill("Character"),...Array(5).fill("Fleet"),...Array(3).fill("Group"),...Array(3).fill("Location")];
     const cards:FieldCard[]=types.map((primaryType,index)=>({instanceId:`mixed-${index}`,name:`Card ${String(index).padStart(2,"0")}`,
       primaryType,placementArea:"support",ambassador:false,footprint:{left:index%5===1?CARD_HEIGHT/2:CARD_WIDTH/2,right:index%5===1?CARD_HEIGHT/2:CARD_WIDTH/2}}));
     const poses=cards.map(card=>fieldPosition(card,cards));
@@ -163,6 +163,19 @@ describe("table preview poses", () => {
     piles.slice(1).forEach((pile,index)=>expect(pile.left-piles[index].right).toBeGreaterThan(CARD_WIDTH*0.1));
   });
 
+  it("lays a crowded inner circle side by side in the framed table beside an ambassador with many attachments", () => {
+    const ambassador: FieldCard = { instanceId: "amb", name: "Lord Mollari", primaryType: "Character", ambassador: true, footprint: { left: CARD_WIDTH / 2, right: CARD_WIDTH * 1.6 } };
+    const circle: FieldCard[] = ["Lord Refa", "Morden", "Na'Far", "Vir Cotto"].map(name => ({ instanceId: name, name, primaryType: "Character", ambassador: false }));
+    const cards = [ambassador, ...circle];
+    const xs = circle.map(card => fieldPosition(card, cards).x);
+    xs.slice(1).forEach((x, i) => expect(x - xs[i]!).toBeGreaterThanOrEqual(CARD_WIDTH));
+    for (const aspect of [16 / 9, 4 / 3]) for (const inset of [0, 0.23]) {
+      const camera = frameCamera("medium", aspect, inset);
+      const edge = projectNdc({ x: xs[3]! + CARD_WIDTH / 2, y: 0, z: fieldPosition(circle[3]!, cards).z }, camera).x;
+      expect(Math.abs(edge)).toBeLessThan(1);
+    }
+  });
+
   it("spreads sparse character rows and gradually packs growing rows without shrinking faces", () => {
     const row = (count: number, support: boolean): FieldCard[] => Array.from({ length: count }, (_, i) => ({
       instanceId: `c${i}`, name: `Character ${String(i).padStart(2, "0")}`, primaryType: "Character", ambassador: false,
@@ -175,7 +188,7 @@ describe("table preview poses", () => {
       expect(sparsePitch).toBeGreaterThan(CARD_WIDTH);
       expect(densePitch).toBeGreaterThan(0);
       expect(densePitch).toBeLessThan(CARD_WIDTH);
-      expect(fieldPosition(dense[17]!, dense).x - fieldPosition(dense[0]!, dense).x).toBeLessThanOrEqual(CARD_WIDTH * (support ? 7.9 : 4.01));
+      expect(fieldPosition(dense[17]!, dense).x - fieldPosition(dense[0]!, dense).x).toBeLessThanOrEqual(CARD_WIDTH * (support ? 8.36 : 5.31));
       expect(fieldPosition(dense[2]!, [...dense].reverse())).toEqual(fieldPosition(dense[2]!, dense));
     }
   });

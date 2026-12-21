@@ -1,7 +1,7 @@
 import type { DemoCard } from "./demo-state";
 import { CARD_WIDTH, CARD_HEIGHT } from "./poses";
 
-export const ATTACHMENT_STEP_X = 0.18;
+export const ATTACHMENT_STEP_X = 0.12; // a strip wide enough to pick out and click, no wider: a long stack takes its host row's room
 export const ATTACHMENT_STEP_Z = 0.09;
 export interface CardFootprint { left: number; right: number; layers: number }
 

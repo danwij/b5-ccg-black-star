@@ -1,6 +1,6 @@
 import type { CardPlacementPreview } from "@b5/rules-api";
 import type { DemoCard, DemoState } from "./demo-state";
-import { CARD_WIDTH, CARD_HEIGHT, CARD_THICKNESS, layoutPose, pileExtraHeight, tableDivider, type CameraFrame, type CardPose } from "./poses";
+import { CARD_WIDTH, CARD_HEIGHT, CARD_THICKNESS, rowRight, layoutPose, pileExtraHeight, tableDivider, type CameraFrame, type CardPose } from "./poses";
 import { cardSizeFactor } from "../card-size";
 import { ATTACHMENT_STEP_X, ATTACHMENT_STEP_Z, cardFootprints } from "./card-footprints";
 
@@ -22,7 +22,7 @@ export function placementTargetGeometry(state: DemoState, source: DemoCard, targ
   if (target.kind === "card") return {pose, width: CARD_WIDTH * 1.2, height: CARD_HEIGHT * 1.15};
   // Leave the deck/discard column clear on the supporting row. Other rows may
   // use the agenda side too. Both seats mirror the same local field bounds.
-  const left = CARD_WIDTH * (target.id === "support" ? -2.55 : -3.85), right = CARD_WIDTH * 4.4;
+  const left = CARD_WIDTH * (target.id === "support" ? -2.55 : -3.85), right = rowRight();
   const sign = (target.seat ?? source.seat) === "opponent" ? -1 : 1;
   return {pose: {...pose, position: {...pose.position, x: sign * (left + right) / 2}},
     width: right - left, height: CARD_HEIGHT * 1.15};

@@ -115,6 +115,7 @@ import {
   pileZ,
   pileExtraHeight,
   boardFarLeft,
+  setSideColumnFree,
   discardPosition,
   projectNdc,
   sampleCardMotion,
@@ -1870,6 +1871,7 @@ export class TablePreviewScreen {
     this.buildTable(scene);
     // A themed table shows each seat's influence and power on its own seat tag instead of crystals.
     this.influenceCrystals = this.tableTheme && this.live ? null : new InfluenceCrystals(scene, this.quality === "reduced" ? "reduced" : "full");
+    setSideColumnFree(!this.influenceCrystals); // the crystals and their caption stand beside your rows
     if (this.quality !== "reduced") this.starAmbience = new StarAmbience(scene);
     this.buildCards(scene, canvases, shadows);
     this.buildDivider(scene);
