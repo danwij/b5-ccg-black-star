@@ -29,4 +29,19 @@ describe("table theme layer", () => {
     const labels = Reflect.get(layer, "labels") as { control: Control; ref?: string }[];
     expect(labels.map(label => [label.ref, label.control.alpha])).toEqual([["discarded", 0], ["on-table", 1]]);
   });
+
+  it("joins the lines of one faction's cards, and never those of two factions", () => {
+    vi.stubGlobal("OffscreenCanvas", blankCanvas);
+    const engine = new NullEngine({ renderWidth: 1280, renderHeight: 800, textureSize: 512, deterministicLockstep: false, lockstepMaxSteps: 4 });
+    const scene = new Scene(engine);
+    const ui = { addControl() {}, getSize: () => ({ width: 1280, height: 800 }) } as unknown as AdvancedDynamicTexture;
+    const layer = new TableThemeLayer(scene, ui, tableThemeSpec("Printed")!, { node: () => null, camera: () => null, power() {} });
+    cleanups.push(() => { layer.dispose(); scene.dispose(); engine.dispose(); });
+    const opposeParts = [{ ref: "theirs-1", amount: 3, seat: "them" }, { ref: "mine", amount: 2, seat: "you" }, { ref: "theirs-2", amount: 2, seat: "them" }];
+    const conflict = { id: "c1", ref: "conflict", name: "Border Raid", seat: "you", owner: "You", race: "Minbari", yours: true, againstYou: false, target: "", support: 0, opposition: 7,
+      sides: null, resolutionSupport: null, resolutionOpposition: null, supportParts: [], opposeParts, attackParts: [], attacks: [] };
+    layer.update({ turn: 2, phase: 2, yourMove: true, move: "", factions: [], counters: [], conflicts: [conflict], events: [],
+      tension: { races: [], cells: [] } as unknown as TableStory["tension"] }, [], false);
+    expect((Reflect.get(layer, "bundles") as { refs: string[] }[]).map(bundle => bundle.refs)).toEqual([["theirs-1", "theirs-2"], ["mine"]]);
+  });
 });
