@@ -43,6 +43,13 @@
      "as": "raid4"
     },
     {
+     "op": "inject",
+     "seat": "seat-2",
+     "definition": "owner:38",
+     "zone": "hand",
+     "as": "peace2"
+    },
+    {
      "op": "choose",
      "option": "pass"
     },
@@ -261,6 +268,13 @@
      "definition": "owner:161",
      "zone": "hand",
      "as": "raid4"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-2",
+     "definition": "owner:38",
+     "zone": "hand",
+     "as": "peace2"
     },
     {
      "op": "choose",
@@ -516,6 +530,13 @@
      "definition": "owner:161",
      "zone": "hand",
      "as": "raid4"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-2",
+     "definition": "owner:38",
+     "zone": "hand",
+     "as": "peace2"
     },
     {
      "op": "choose",
@@ -1461,6 +1482,13 @@
      "definition": "owner:161",
      "zone": "hand",
      "as": "raid4"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-2",
+     "definition": "owner:38",
+     "zone": "hand",
+     "as": "peace2"
     },
     {
      "op": "choose",

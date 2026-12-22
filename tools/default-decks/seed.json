@@ -1,5 +1,5 @@
 {
-  "version": 21,
+  "version": 22,
   "retrievedOn": "2026-11-02",
   "sources": [
     {
@@ -291,15 +291,15 @@
       "faction": "Minbari",
       "race": "Minbari",
       "title": "Minbari Federation — Heralds of Order",
-      "description": "Open with the Delenn who searches for Delenn Transformed, Triluminary and Chrysalis, alongside Lennier, Servants of Order and Contact with Vorlons. Delenn can perform that search once per game. Sponsor Triluminary before playing Chrysalis. This Delenn waives the mark requirement and unrest increase, and Delenn Transformed still enters neutralized. Chrysalis transfers the Triluminary and other enhancements and aftermaths. Add fresh marks after transforming if you need two on Delenn Transformed for Vorlon Rescue. Build influence and recruit the Grey Council, using Approval of the Grey for eligible promotions and Lennier to protect Delenn. Establish Vorlon Marks with Contact with Vorlons, Who Are You?, Triluminary and Vorlons Ascendent. Win Shining Beacon in Space to give your ambassador a Vorlon Mark and raise both Vorlon and Babylon 5 influence by one. Servants of Order converts pairs of marks into power; its search spends a mark, so use it deliberately. Disciple of Light is an optional development bridge for buying marks; the second Servants of Order enables the return to the finishing agenda. Win diplomatic income with Test Their Mettle, Trade Pact and Taking Credit, with Minbar increasing qualifying gains. Triluminary supplies the Destiny Mark needed for the single Rally the People. Once three Vorlon Marks are available, You Are Not Ready can remove a dangerous conflict card. At 10 Vorlon influence and three faction Vorlon Marks, sponsor Ambassador Kosh. If you lead outright in Vorlon Marks, rotate him for Diplomacy support or opposition, or to cast the Vorlon vote. Homeworld Fleet, Planet Defense Fleet and one Picket Fleet provide defense. Vorlon Rescue can recover a neutralized participant in your Inner Circle who carries at least two Vorlon Marks. Katz adds another Grey Council diplomat and can protect an undamaged character from damage penalties. Seek a standard victory with Servants of Order. When Vorlon influence leads Shadow influence by enough to pursue a Major Victory, switch to Order Above All and count the difference as power. Accelerating the Shadow War, mark removal, Intrigue pressure and a fleet rush are risks. Use one Triluminary and one Diplomatic Advantage. Silver Tongue boosts Diplomacy for key conflicts. Now He's Ready replaces one Approval of the Grey to promote a participating supporting character outside the Grey Council restriction. One Approval remains for Grey Council members.",
+      "description": "Open with the Delenn who searches for Delenn Transformed, Triluminary and Chrysalis, alongside Lennier, A Rising Power and Meditation. Delenn can perform that search once per game. Sponsor Triluminary before playing Chrysalis. This Delenn waives the mark requirement and unrest increase, and Delenn Transformed still enters neutralized, so transform when you can spare her for a while. Chrysalis transfers the Triluminary and other enhancements and aftermaths. Once she has transformed, Entil'zha Delenn replaces Delenn Transformed; rotate her to search for a card with Ranger in its text, and sponsor Ranger cards at 4 less. Delenn the Legend is the alternative: she replaces any Delenn with a printed Diplomacy of 8 or higher. Anla'Shok makes Ranger cards cheaper and strengthens a Ranger for the turn. Marcus Cole and Ranger Lennier are the Rangers; Ranger Lennier replaces Lennier. We Die for The One goes on a Ranger to take damage in place of Ranger One. Hello, Old Friend finds any character in the deck and halves that character's cost on the next turn. The deck does not depend on the transformation: build influence, recruit diplomats and win Affirmation of Power, Affirmation of Peace, Test Their Mettle and Trade Pact, with Minbar increasing qualifying gains and Trade Windfall adding influence under Free Trade. A Rising Power adds 5 support to a Diplomacy conflict that gives you influence, and counts each 10 Diplomacy on your ready characters as power, so keep diplomats ready at the end of the turn. Popular Support and Silver Tongue raise Diplomacy for key conflicts. Triluminary supplies the Destiny Mark needed for the single Rally the People. Approval of the Grey promotes Grey Council members; Now He's Ready promotes another participating supporting character. Not Meant to Be answers a decisive opposing event. Homeworld Fleet and Planet Defense Fleet provide defense. Seek a standard victory. Intrigue pressure, a fleet rush and attacks on ready diplomats are risks. Use one Triluminary and one Diplomatic Advantage.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
       "ambassador": 345,
       "opening": [
         792,
-        1322,
-        274
+        16,
+        894
       ],
       "sourceIds": [
         "r1",
@@ -308,21 +308,31 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Use Delenn (owner 345) to find the single Chrysalis package. Keep both Servants of Order for the optional Disciple of Light detour, one Level the Playing Field for flexible participation and three defensive fleets. Vorlon Rescue takes the fourth fleet slot.",
+      "construction": "Use Delenn (owner 345) to find the single Chrysalis package, then Entil'zha Delenn or Delenn the Legend. One A Rising Power is the only agenda. Fifteen conflicts keep one available most turns; two defensive fleets.",
       "cards": [
         {
+          "printingId": 16,
+          "count": 1,
+          "name": "A Rising Power"
+        },
+        {
           "printingId": 38,
-          "count": 2,
+          "count": 3,
           "name": "Affirmation of Peace"
         },
         {
-          "printingId": 69,
+          "printingId": 39,
+          "count": 3,
+          "name": "Affirmation of Power"
+        },
+        {
+          "printingId": 77,
           "count": 1,
-          "name": "Ambassador Kosh"
+          "name": "Anla'Shok"
         },
         {
           "printingId": 83,
-          "count": 1,
+          "count": 2,
           "name": "Approval of the Grey"
         },
         {
@@ -332,13 +342,18 @@
         },
         {
           "printingId": 274,
-          "count": 3,
+          "count": 2,
           "name": "Contact with Vorlons"
         },
         {
           "printingId": 345,
           "count": 1,
           "name": "Delenn"
+        },
+        {
+          "printingId": 346,
+          "count": 1,
+          "name": "Delenn the Legend"
         },
         {
           "printingId": 347,
@@ -356,24 +371,24 @@
           "name": "Diplomatic Advantage"
         },
         {
-          "printingId": 378,
-          "count": 1,
-          "name": "Disciple of Light"
-        },
-        {
           "printingId": 421,
           "count": 1,
           "name": "Durlan"
         },
         {
-          "printingId": 603,
+          "printingId": 455,
           "count": 1,
-          "name": "Grey Council Servitor"
+          "name": "Entil'zha Delenn"
         },
         {
           "printingId": 628,
           "count": 1,
           "name": "Hedronn"
+        },
+        {
+          "printingId": 630,
+          "count": 1,
+          "name": "Hello, Old Friend"
         },
         {
           "printingId": 651,
@@ -394,6 +409,11 @@
           "printingId": 797,
           "count": 1,
           "name": "Level the Playing Field"
+        },
+        {
+          "printingId": 866,
+          "count": 1,
+          "name": "Marcus Cole"
         },
         {
           "printingId": 894,
@@ -421,14 +441,9 @@
           "name": "Now He's Ready"
         },
         {
-          "printingId": 1044,
+          "printingId": 1088,
           "count": 1,
-          "name": "Order Above All"
-        },
-        {
-          "printingId": 1095,
-          "count": 1,
-          "name": "Picket Fleet"
+          "name": "Personal Protection"
         },
         {
           "printingId": 1100,
@@ -436,9 +451,19 @@
           "name": "Planet Defense Fleet"
         },
         {
+          "printingId": 1111,
+          "count": 2,
+          "name": "Popular Support"
+        },
+        {
           "printingId": 1193,
           "count": 1,
           "name": "Rally the People"
+        },
+        {
+          "printingId": 1198,
+          "count": 1,
+          "name": "Ranger Lennier"
         },
         {
           "printingId": 1206,
@@ -451,19 +476,9 @@
           "name": "Recalled to Service"
         },
         {
-          "printingId": 1322,
-          "count": 2,
-          "name": "Servants of Order"
-        },
-        {
           "printingId": 1345,
           "count": 1,
           "name": "Shakat"
-        },
-        {
-          "printingId": 1346,
-          "count": 1,
-          "name": "Shal Mayan"
         },
         {
           "printingId": 1354,
@@ -476,19 +491,19 @@
           "name": "Silver Tongue"
         },
         {
-          "printingId": 1445,
-          "count": 2,
-          "name": "Taking Credit"
-        },
-        {
           "printingId": 1473,
           "count": 3,
           "name": "Test Their Mettle"
         },
         {
           "printingId": 1553,
-          "count": 2,
+          "count": 3,
           "name": "Trade Pact"
+        },
+        {
+          "printingId": 1556,
+          "count": 2,
+          "name": "Trade Windfall"
         },
         {
           "printingId": 1562,
@@ -496,24 +511,9 @@
           "name": "Triluminary"
         },
         {
-          "printingId": 1640,
+          "printingId": 1672,
           "count": 1,
-          "name": "Vorlon Rescue"
-        },
-        {
-          "printingId": 1646,
-          "count": 2,
-          "name": "Vorlons Ascendent"
-        },
-        {
-          "printingId": 1686,
-          "count": 3,
-          "name": "Who Are You?"
-        },
-        {
-          "printingId": 1713,
-          "count": 2,
-          "name": "You Are Not Ready"
+          "name": "We Die for The One"
         }
       ],
       "requiredPackages": [
