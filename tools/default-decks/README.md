@@ -297,4 +297,11 @@ Diplomacy, rounded up, into Intrigue, recalculated each determine initiative
 step. La'shan supplies a +4 bonus from his printed eight Diplomacy. The list
 remains 60 cards with the same opening.
 
+The 2026-12-22 Heralds of Order revision (seed version 22) replaces the Servants of
+Order mark plan with one A Rising Power and a wider set of Diplomacy conflicts,
+and adds Entil'zha Delenn, Delenn the Legend, Marcus Cole, Ranger Lennier,
+Anla'Shok and We Die for The One. Delenn now opens Lennier / A Rising Power /
+Meditation. Rust self-play on fresh deals: the earlier list scored 5.5 of 36 games,
+this list 17.5 of 36.
+
 G'Kar (owner 565) and Captain Sheridan (owner 198) require four opening hand cards with distinct primary types. The ambassador is separate. The importer checks these exceptions by exact printing, so the other Captain Sheridan (owner 199) still requires three opening hand cards.
