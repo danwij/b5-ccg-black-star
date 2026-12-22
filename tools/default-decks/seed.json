@@ -741,7 +741,7 @@
       "faction": "Centauri",
       "race": "Centauri",
       "title": "Centauri Republic — Growth in Chaos",
-      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Build influence and recruit two Centauri Agents, Shadow Contact and Wade; Courtier adds spending capacity, and Attache Cotto upgrades Vir. Concentrate early Shadow Marks on Londo. Contact adds marks without rotating him; What Do You Want? uses his action. Equip Concealed Weapon before replacing Londo with Lord Mollari: the weapon and Londo's trigger give two Strife Marks, which transfer alongside the Lord's printed third. Strife improves attack damage, not Intrigue support. Successful Manipulation, Exploit Opportunities and Covert Allies strengthen Londo. Win Prey on the Weak for income. Use Extermination for Shadow-scaled character removal, Seeds of Anarchy to reduce rivals' influence after two marks, and Precision Strike for hand disruption after three. Forced Impairment blanks engines; Attacking Pawns removes supporting characters at sufficient margins. At three faction Shadow Marks, the agenda discounts Morden from eight to five influence. His three printed marks give him six Intrigue and feed agenda power. His optional discount action also helps opponents that turn. The Long Night's three copies need different already-marked characters who supported your own won conflicts: Londo, Morden and a separately marked operative. Meditation draws cards; Chaos Reigns refreshes a depleted hand when your mark total justifies it, but may help other Shadow factions. One Centauri Prime increases qualifying conflict income. Colonial, Deep Space and Homeworld Fleet defend with Leadership from Ambitious Captain, Lord Mollari or the agenda; Homeworld Fleet participates only in conflicts targeting you, and there is no war plan. Intrigues Mature lets all players use Intrigue in a Diplomacy conflict; Level the Playing Field provides single-card flexibility. Retain Not Meant to Be for event reversal, Recalled to Service for discarded recruits. One Shadow Strike remains for neutralization based on Shadow influence. Falsified Orders instead rotates a fleet for no effect by rotating one of your ready characters whose current Intrigue exceeds that fleet's Military. It requires one faction Shadow Mark. Win through influence plus agenda power; mark removal, character damage, contested support-only conflicts and an accelerated Shadow War remain risks. Security Training replaces Hacker as Intrigue-specific guardian protection for Londo or a key operative; keep the guardian ready and non-neutralized. Underworld Connections supplies +2 Intrigue for one influence this turn, plus one more per Doom Mark on its target; Lord Mollari receives +3 from his printed Doom Mark. Use it to win Intrigue conflicts or reach stronger Attacking Pawns and Precision Strike margins. This preserves the weapon, Strife and Shadow-mark plan and its defensive fleets. Shadow Contact requires one Shadow Mark, receives the Growth in Chaos sponsorship discount, and supplies four Intrigue and a printed Shadow Mark. Wade adds five Intrigue; his sponsorship and promotion discount depends on racial tensions and the race with the highest total Psi in play. Learning Experience permanently develops an Intrigue participant with +1 Intrigue. These replace Centauri Aide, Utility Fleet and one Centauri Agent.",
+      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Build influence and recruit two Centauri Agents, Shadow Contact and Wade; Courtier adds spending capacity, and Attache Cotto upgrades Vir. Concentrate early Shadow Marks on Londo. Contact adds marks without rotating him; What Do You Want? uses his action. Equip Concealed Weapon or PPG Rifle before replacing Londo with Lord Mollari: the weapon and Londo's trigger give two Strife Marks, which transfer alongside the Lord's printed third. Strife improves attack damage, not Intrigue support. Successful Manipulation, Exploit Opportunities and Covert Allies strengthen Londo. Win Prey on the Weak for income. Use Extermination for Shadow-scaled character removal, Seeds of Anarchy to reduce rivals' influence after two marks, and Precision Strike for hand disruption after three. Forced Impairment blanks engines; Attacking Pawns removes supporting characters at sufficient margins. At three faction Shadow Marks, the agenda discounts Morden from eight to five influence. His three printed marks give him six Intrigue and feed agenda power. His optional discount action also helps opponents that turn. The Long Night's three copies need different already-marked characters who supported your own won conflicts: Londo, Morden and a separately marked operative. Meditation draws cards; Chaos Reigns refreshes a depleted hand when your mark total justifies it, but may help other Shadow factions. One Centauri Prime increases qualifying conflict income. Colonial, Deep Space and Homeworld Fleet defend with Leadership from Ambitious Captain, Lord Mollari or the agenda; Homeworld Fleet participates only in conflicts targeting you, and there is no war plan. Aggressive Action returns to hand after each win and gives one influence or costs its target one, so there is a conflict to start every turn; rivals may oppose it with Diplomacy. Disruption gains one influence on a win by five or more. Level the Playing Field provides single-card flexibility. Retain Not Meant to Be for event reversal. One Shadow Strike remains for neutralization based on Shadow influence. Win through influence plus agenda power; mark removal, character damage, contested support-only conflicts and an accelerated Shadow War remain risks. Underworld Connections supplies +2 Intrigue for one influence this turn, plus one more per Doom Mark on its target; Lord Mollari receives +3 from his printed Doom Mark. Use it to win Intrigue conflicts or reach stronger Attacking Pawns and Precision Strike margins. This preserves the weapon, Strife and Shadow-mark plan and its defensive fleets. Shadow Contact requires one Shadow Mark, receives the Growth in Chaos sponsorship discount, and supplies four Intrigue and a printed Shadow Mark. Minister Chorlini adds four Diplomacy and four Intrigue, leads fleets with three Leadership (six while opposing a conflict that targets you), and can search for Colonial or Homeworld Fleet for two influence. Wade adds five Intrigue; his sponsorship and promotion discount depends on racial tensions and the race with the highest total Psi in play. Learning Experience permanently develops an Intrigue participant with +1 Intrigue. These replace Centauri Aide, Utility Fleet and one Centauri Agent.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -758,12 +758,17 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Keep the Londo, Vir Cotto, Growth in Chaos and Contact with Shadows opening. Retain the weapon and mark package for Lord Mollari and Morden, three defensive fleets and an all-Intrigue conflict mix. Split the two fleet disruption slots between Shadow Strike and Falsified Orders.",
+      "construction": "Keep the Londo, Vir Cotto, Growth in Chaos and Contact with Shadows opening. Retain the weapon and mark package for Lord Mollari and Morden, three defensive fleets and an all-Intrigue conflict mix.",
       "cards": [
         {
           "printingId": 33,
           "count": 1,
           "name": "Adira Tyree"
+        },
+        {
+          "printingId": 47,
+          "count": 3,
+          "name": "Aggressive Action"
         },
         {
           "printingId": 70,
@@ -826,6 +831,11 @@
           "name": "Deep Space Fleet"
         },
         {
+          "printingId": 384,
+          "count": 1,
+          "name": "Disruption"
+        },
+        {
           "printingId": 478,
           "count": 1,
           "name": "Exploit Opportunities"
@@ -834,11 +844,6 @@
           "printingId": 484,
           "count": 2,
           "name": "Extermination"
-        },
-        {
-          "printingId": 494,
-          "count": 1,
-          "name": "Falsified Orders"
         },
         {
           "printingId": 543,
@@ -854,11 +859,6 @@
           "printingId": 649,
           "count": 1,
           "name": "Homeworld Fleet"
-        },
-        {
-          "printingId": 711,
-          "count": 2,
-          "name": "Intrigues Mature"
         },
         {
           "printingId": 785,
@@ -881,14 +881,14 @@
           "name": "Lord Mollari"
         },
         {
-          "printingId": 827,
-          "count": 1,
-          "name": "Lord Refa"
-        },
-        {
           "printingId": 894,
           "count": 3,
           "name": "Meditation"
+        },
+        {
+          "printingId": 919,
+          "count": 1,
+          "name": "Minister Chorlini"
         },
         {
           "printingId": 920,
@@ -906,6 +906,11 @@
           "name": "Not Meant to Be"
         },
         {
+          "printingId": 1059,
+          "count": 1,
+          "name": "PPG Rifle"
+        },
+        {
           "printingId": 1124,
           "count": 1,
           "name": "Precision Strike"
@@ -914,16 +919,6 @@
           "printingId": 1131,
           "count": 3,
           "name": "Prey on the Weak"
-        },
-        {
-          "printingId": 1211,
-          "count": 1,
-          "name": "Recalled to Service"
-        },
-        {
-          "printingId": 1309,
-          "count": 1,
-          "name": "Security Training"
         },
         {
           "printingId": 1312,

@@ -6899,7 +6899,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-127",
+    "personalityKey": "personality.bester",
     "identityKey": "owner:127",
     "printedCost": 12,
     "printedAbilities": {
@@ -6956,7 +6956,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-128",
+    "personalityKey": "personality.bester",
     "identityKey": "owner:128",
     "printedCost": null,
     "printedAbilities": {
@@ -22753,7 +22753,7 @@
     "subtypes": [],
     "printedRace": "Neutral",
     "species": [],
-    "personalityKey": "owner-personality-419",
+    "personalityKey": "personality.dureena-nafeel",
     "identityKey": "owner:419",
     "printedCost": 8,
     "printedAbilities": {
@@ -22812,7 +22812,7 @@
     "subtypes": [],
     "printedRace": "Neutral",
     "species": [],
-    "personalityKey": "owner-personality-420",
+    "personalityKey": "personality.dureena-nafeel",
     "identityKey": "owner:420",
     "printedCost": 8,
     "printedAbilities": {
@@ -23730,7 +23730,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-438",
+    "personalityKey": "personality.elizabeth-lochley",
     "identityKey": "owner:438",
     "printedCost": 9,
     "printedAbilities": {
@@ -23791,7 +23791,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-439",
+    "personalityKey": "personality.elizabeth-lochley",
     "identityKey": "owner:439",
     "printedCost": 10,
     "printedAbilities": {
@@ -30988,7 +30988,7 @@
     "subtypes": [],
     "printedRace": "Neutral",
     "species": [],
-    "personalityKey": "owner-personality-571",
+    "personalityKey": "personality.galen",
     "identityKey": "owner:571",
     "printedCost": 9,
     "printedAbilities": {
@@ -31047,7 +31047,7 @@
     "subtypes": [],
     "printedRace": "Neutral",
     "species": [],
-    "personalityKey": "owner-personality-572",
+    "personalityKey": "personality.galen",
     "identityKey": "owner:572",
     "printedCost": 9,
     "printedAbilities": {
@@ -39799,7 +39799,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-733",
+    "personalityKey": "personality.john-matheson",
     "identityKey": "owner:733",
     "printedCost": 8,
     "printedAbilities": {
@@ -39858,7 +39858,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-734",
+    "personalityKey": "personality.john-matheson",
     "identityKey": "owner:734",
     "printedCost": 8,
     "printedAbilities": {
@@ -44980,7 +44980,7 @@
     "subtypes": [],
     "printedRace": "Centauri",
     "species": [],
-    "personalityKey": "owner-personality-826",
+    "personalityKey": "personality.refa",
     "identityKey": "owner:826",
     "printedCost": 0,
     "printedAbilities": {
@@ -45039,7 +45039,7 @@
     "subtypes": [],
     "printedRace": "Centauri",
     "species": [],
-    "personalityKey": "owner-personality-827",
+    "personalityKey": "personality.refa",
     "identityKey": "owner:827",
     "printedCost": 8,
     "printedAbilities": {
@@ -47996,7 +47996,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-882",
+    "personalityKey": "personality.matthew-gideon",
     "identityKey": "owner:882",
     "printedCost": 9,
     "printedAbilities": {
@@ -48056,7 +48056,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-883",
+    "personalityKey": "personality.matthew-gideon",
     "identityKey": "owner:883",
     "printedCost": 9,
     "printedAbilities": {
@@ -78750,7 +78750,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-1447",
+    "personalityKey": "personality.talia-winters",
     "identityKey": "owner:1447",
     "printedCost": 6,
     "printedAbilities": {
@@ -78805,7 +78805,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-1448",
+    "personalityKey": "personality.talia-winters",
     "identityKey": "owner:1448",
     "printedCost": 6,
     "printedAbilities": {
@@ -92076,7 +92076,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-1692",
+    "personalityKey": "personality.clark",
     "identityKey": "owner:1692",
     "printedCost": 0,
     "printedAbilities": {
@@ -92137,7 +92137,7 @@
     "subtypes": [],
     "printedRace": "Human",
     "species": [],
-    "personalityKey": "owner-personality-1693",
+    "personalityKey": "personality.clark",
     "identityKey": "owner:1693",
     "printedCost": 9,
     "printedAbilities": {

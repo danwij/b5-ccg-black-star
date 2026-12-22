@@ -1,0 +1,199 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/same-personality-entry.test.ts",
+  "tests": [
+    {
+      "name": "one card per personality > a rival's version in play blocks sponsoring another version",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "pair": [
+              {
+                "inPlay": "owner:826",
+                "held": "owner:827"
+              },
+              {
+                "inPlay": "owner:1692",
+                "held": "owner:1693"
+              },
+              {
+                "inPlay": "owner:128",
+                "held": "owner:127"
+              },
+              {
+                "inPlay": "owner:419",
+                "held": "owner:420"
+              },
+              {
+                "inPlay": "owner:571",
+                "held": "owner:572"
+              },
+              {
+                "inPlay": "owner:733",
+                "held": "owner:734"
+              },
+              {
+                "inPlay": "owner:882",
+                "held": "owner:883"
+              },
+              {
+                "inPlay": "owner:438",
+                "held": "owner:439"
+              },
+              {
+                "inPlay": "owner:1447",
+                "held": "owner:1448"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "base": "action/human-narn"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-human].influenceRating",
+              "value": 40
+            },
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "${pair.held}",
+              "zone": "hand",
+              "as": "held"
+            },
+            {
+              "op": "set",
+              "path": "state.pending",
+              "value": null
+            },
+            {
+              "op": "invoke",
+              "method": "promptAction",
+              "args": [
+                false
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options",
+              "some": {
+                "id": "sponsor:${held}"
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-narn",
+              "definition": "${pair.inPlay}",
+              "zone": "innerCircle",
+              "as": "rival"
+            },
+            {
+              "op": "set",
+              "path": "state.pending",
+              "value": null
+            },
+            {
+              "op": "invoke",
+              "method": "promptAction",
+              "args": [
+                false
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options",
+              "none": {
+                "id": "sponsor:${held}"
+              }
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${held}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${held}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": 0
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "R1 p. 23 Personalities: no more than one card representing the same Limited personality can be in play at the same time. The first check proves the card is otherwise sponsorable."
+      ]
+    },
+    {
+      "name": "one card per personality > Lord Refa stays blocked after his rival upgrade, which still continues to Emperor Refa",
+      "steps": [
+        {
+          "op": "base",
+          "base": "fixture/succession-five-fixtures/successionSetup/93da08d43adc30d6"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:827",
+          "zone": "hand",
+          "as": "held"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:450",
+          "zone": "hand",
+          "as": "emperor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "identityAllows",
+          "args": [
+            {
+              "$card": "owner:827"
+            },
+            "seat-narn"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${subject}:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        }
+      ],
+      "notes": [
+        "R1 p. 23: replacing a version removes it from the game; the upgraded card is still the same personality."
+      ]
+    }
+  ],
+  "outOfScope": []
+}
