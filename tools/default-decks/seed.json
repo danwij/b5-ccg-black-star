@@ -1,5 +1,5 @@
 {
-  "version": 22,
+  "version": 23,
   "retrievedOn": "2026-11-02",
   "sources": [
     {
@@ -291,7 +291,7 @@
       "faction": "Minbari",
       "race": "Minbari",
       "title": "Minbari Federation — Heralds of Order",
-      "description": "Open with the Delenn who searches for Delenn Transformed, Triluminary and Chrysalis, alongside Lennier, A Rising Power and Meditation. Delenn can perform that search once per game. Sponsor Triluminary before playing Chrysalis. This Delenn waives the mark requirement and unrest increase, and Delenn Transformed still enters neutralized, so transform when you can spare her for a while. Chrysalis transfers the Triluminary and other enhancements and aftermaths. Once she has transformed, Entil'zha Delenn replaces Delenn Transformed; rotate her to search for a card with Ranger in its text, and sponsor Ranger cards at 4 less. Delenn the Legend is the alternative: she replaces any Delenn with a printed Diplomacy of 8 or higher. Anla'Shok makes Ranger cards cheaper and strengthens a Ranger for the turn. Marcus Cole and Ranger Lennier are the Rangers; Ranger Lennier replaces Lennier. We Die for The One goes on a Ranger to take damage in place of Ranger One. Hello, Old Friend finds any character in the deck and halves that character's cost on the next turn. The deck does not depend on the transformation: build influence, recruit diplomats and win Affirmation of Power, Affirmation of Peace, Test Their Mettle and Trade Pact, with Minbar increasing qualifying gains and Trade Windfall adding influence under Free Trade. A Rising Power adds 5 support to a Diplomacy conflict that gives you influence, and counts each 10 Diplomacy on your ready characters as power, so keep diplomats ready at the end of the turn. Popular Support and Silver Tongue raise Diplomacy for key conflicts. Triluminary supplies the Destiny Mark needed for the single Rally the People. Approval of the Grey promotes Grey Council members; Now He's Ready promotes another participating supporting character. Not Meant to Be answers a decisive opposing event. Homeworld Fleet and Planet Defense Fleet provide defense. Seek a standard victory. Intrigue pressure, a fleet rush and attacks on ready diplomats are risks. Use one Triluminary and one Diplomatic Advantage.",
+      "description": "Open with the Delenn who searches for Delenn Transformed, Triluminary and Chrysalis, alongside Lennier, A Rising Power and Contact with Vorlons. Play Contact on Lennier: Chrysalis does not carry over marks placed on Delenn, and every character's marks count for the faction. Delenn can perform that search once per game. Sponsor Triluminary before playing Chrysalis. This Delenn waives the mark requirement and unrest increase, and Delenn Transformed still enters neutralized, so transform when you can spare her for a while. Chrysalis transfers the Triluminary and other enhancements and aftermaths. Once she has transformed, Entil'zha Delenn replaces Delenn Transformed; rotate her to search for a card with Ranger in its text, and sponsor Ranger cards at 4 less. Delenn the Legend is the alternative: she replaces any Delenn with a printed Diplomacy of 8 or higher. Anla'Shok makes Ranger cards cheaper and strengthens a Ranger for the turn. Marcus Cole and Ranger Lennier are the Rangers; Ranger Lennier replaces Lennier. Hello, Old Friend finds any character in the deck and halves that character's cost on the next turn. The deck does not depend on the transformation: build influence, recruit diplomats and win Affirmation of Power, Affirmation of Peace, Test Their Mettle and Trade Pact, with Minbar increasing qualifying gains and Trade Windfall adding influence under Free Trade. A Rising Power adds 5 support to a Diplomacy conflict that gives you influence, and counts each 10 Diplomacy on your ready characters as power, so keep diplomats ready at the end of the turn. Popular Support raises Diplomacy for a key conflict. Against intrigue, Solo Flight rotates one character to oppose any conflict with their Diplomacy; Delenn is usually the best choice. Discard a card to take Solo Flight back into your hand. Triluminary supplies the Destiny Mark needed for the single Rally the People. Approval of the Grey promotes Grey Council members; Now He's Ready promotes another participating supporting character. You Are Not Ready discards an opposing conflict once you have 3 Vorlon Marks: Contact, Triluminary and Shining Beacon in Space give 1 each and Delenn Transformed has 2. Not Meant to Be answers a decisive opposing event. Homeworld Fleet and Planet Defense Fleet provide defense. Seek a standard victory. Intrigue pressure, a fleet rush and attacks on ready diplomats are risks. Use one Triluminary and one Diplomatic Advantage.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -299,7 +299,7 @@
       "opening": [
         792,
         16,
-        894
+        274
       ],
       "sourceIds": [
         "r1",
@@ -441,11 +441,6 @@
           "name": "Now He's Ready"
         },
         {
-          "printingId": 1088,
-          "count": 1,
-          "name": "Personal Protection"
-        },
-        {
           "printingId": 1100,
           "count": 1,
           "name": "Planet Defense Fleet"
@@ -486,9 +481,9 @@
           "name": "Shining Beacon in Space"
         },
         {
-          "printingId": 1363,
+          "printingId": 1375,
           "count": 2,
-          "name": "Silver Tongue"
+          "name": "Solo Flight"
         },
         {
           "printingId": 1473,
@@ -511,9 +506,9 @@
           "name": "Triluminary"
         },
         {
-          "printingId": 1672,
-          "count": 1,
-          "name": "We Die for The One"
+          "printingId": 1713,
+          "count": 2,
+          "name": "You Are Not Ready"
         }
       ],
       "requiredPackages": [
