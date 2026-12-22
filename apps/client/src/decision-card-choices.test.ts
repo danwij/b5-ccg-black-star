@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
+import { ChoiceSelection } from "./choice-selection";
+import { turnActionPrompt } from "./turn-action-prompt";
 import { decisionChoiceCard, sortDecisionCardChoices } from "./decision-card-choices";
 
 const card = (viewRef: string, race: string, controllerSeat: string, name: string): PublicCard => ({
@@ -27,4 +29,20 @@ it("uses explicit references, deduplicates source cards and never resolves hidde
   expect(decisionChoiceCard(observation,"sustain:source")?.viewRef).toBe("source");
   expect(decisionChoiceCard(observation,"hidden")).toBeUndefined();
   expect(decisionChoiceCard(observation,"Same name")).toBeUndefined();
+});
+
+it("tells two factions of one race apart by player and ambassador", () => {
+  const options = [{id:"faction-target:b",label:"Human"},{id:"faction-target:c",label:"Human"}];
+  const observation = { recipient:"a", version:1, hand:[], conflicts:[],
+    cards:[card("sinclair","Human","b","Jeffrey Sinclair"),card("bester","Human","c","Alfred Bester")],
+    factions:[{seatId:"a",race:"Minbari",displayName:"Player",ambassadorViewRef:null},
+      {seatId:"b",race:"Human",displayName:"Guest",ambassadorViewRef:"sinclair"},
+      {seatId:"c",race:"Human",displayName:"Computer · Human · Psi Corps",ambassadorViewRef:"bester"}],
+    legalActions:options.map(option=>({...option,explanation:option.label})),
+    pending:{decisionId:"d",chooserSeat:"a",youAreChooser:true,publicPrompt:"",decision:{decisionId:"d",chooserSeat:"a",
+      kind:"faction-conflict-target",optional:false,prompt:"Choose the target faction.",min:1,max:1,options}} } as unknown as SeatObservation;
+  expect(turnActionPrompt(new ChoiceSelection().view(observation))?.actions).toEqual([
+    {id:"faction-target:c",label:"Computer · Human · Psi Corps\nAlfred Bester",viewRef:"bester",showFace:true},
+    {id:"faction-target:b",label:"Human · Guest\nJeffrey Sinclair",viewRef:"sinclair",showFace:true},
+  ]);
 });
