@@ -41,6 +41,9 @@ use std::{
 
 const RULESET: &str = "published-original-v1";
 
+/// The reason given to an option no rule scores.
+pub(crate) const UNSCORED: &str = "Unmodeled choice: deterministic legal fallback";
+
 /// ts: ScoredAgentOption
 #[derive(Debug, Clone, PartialEq)]
 pub struct Scored {
@@ -252,7 +255,7 @@ impl HeuristicAgent {
                 .or_else(|| ctx.options_7(&o))
                 .or_else(|| ctx.options_8(&o))
                 .or_else(|| ctx.options_9(&o))
-                .unwrap_or_else(|| o.result(-20.0, "Unmodeled choice: deterministic legal fallback"));
+                .unwrap_or_else(|| o.result(-20.0, UNSCORED));
             ranked.push(scored);
         }
         // ts: weightOption: a positive score changes by `factor * (weight - 1)` per factor, then by its

@@ -539,7 +539,13 @@ impl TurnPlanningAgent {
                 Some(id) => score(id),
                 None => ranked.iter().filter(|r| r.coverage != Some("unmodeled")).map(|r| r.score).fold(0.0, f64::max),
             };
-            if trial.gain > bar && !trial.answers.is_empty() {
+            // The two scores differ in scale: a plain opposition that does as much on the trial's own saves the card.
+            let spared = |id: &String| {
+                try_offers(request, &self.fallback, std::slice::from_ref(id), search_deadline)
+                    .into_iter()
+                    .any(|(_, plain)| plain.is_some_and(|plain| plain.gain >= trial.gain))
+            };
+            if trial.gain > bar && !trial.answers.is_empty() && !next.filter(|id| id.starts_with("oppose:")).is_some_and(spared) {
                 let (_, first) = trial.answers.remove(0);
                 self.plan = None;
                 self.answers = trial.answers.into();

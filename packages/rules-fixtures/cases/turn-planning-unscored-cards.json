@@ -549,6 +549,1328 @@
    "notes": [
     "Chrysalis cannot be played unless the Triluminary is in play. A deck without it, and without an agenda that pays for Vorlon Marks, has no such use for its high price."
    ]
+  },
+  {
+   "name": "turn planner tries cards the ranking cannot score > stops a harmful intrigue conflict with Solo Flight",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 10
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id",
+     "as": "held"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$held"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-first",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-first",
+      "identityKey": "solo-first",
+      "personalityKey": "solo-first",
+      "printedCost": 2,
+      "printedAbilities": {
+       "diplomacy": 1
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-second",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-second",
+      "identityKey": "solo-second",
+      "personalityKey": "solo-second",
+      "printedCost": 2,
+      "printedAbilities": {
+       "leadership": 2
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-third",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-third",
+      "identityKey": "solo-third",
+      "personalityKey": "solo-third",
+      "printedCost": 2,
+      "printedAbilities": {
+       "intrigue": 1
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-best",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-best",
+      "identityKey": "solo-best",
+      "personalityKey": "solo-best",
+      "printedCost": 2,
+      "printedAbilities": {
+       "diplomacy": 9
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-spy",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-spy",
+      "identityKey": "solo-spy",
+      "personalityKey": "solo-spy",
+      "printedCost": 2,
+      "printedAbilities": {
+       "intrigue": 8
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-first",
+     "zone": "innerCircle",
+     "as": "first"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-second",
+     "zone": "innerCircle",
+     "as": "second"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-third",
+     "zone": "innerCircle",
+     "as": "third"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-best",
+     "zone": "innerCircle",
+     "as": "best"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "solo-spy",
+     "zone": "innerCircle",
+     "as": "spy"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1375",
+     "zone": "hand",
+     "as": "solo"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare0"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare4"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${best}.marks",
+     "value": {
+      "conspiracy": 4
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:695",
+     "zone": "support",
+     "as": "informant"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "c",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${informant}",
+       "behaviorId": "conflict.informant",
+       "type": "intrigue",
+       "initiatorSeat": "seat-narn",
+       "targetFactionSeat": "seat-human",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${spy}",
+       "seatId": "seat-narn",
+       "sideSeat": "seat-narn",
+       "role": "support",
+       "sourceAbility": "intrigue",
+       "asAbility": "intrigue"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${spy}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.actionOrdinal.seat-human",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "tp",
+     "kind": "turn-planning"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "seen"
+    },
+    {
+     "op": "agent",
+     "decide": "tp",
+     "observation": "$seen",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "play:${solo}"
+     ]
+    },
+    {
+     "op": "agent",
+     "run": {
+      "seat-human": "tp"
+     },
+     "limit": 5,
+     "as": "ran"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${best}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${first}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.conflicts[0].currentStrength.opposition",
+     "equals": 9
+    }
+   ],
+   "notes": [
+    "Informant takes 1 influence for each 2 of our 4 Conspiracy Marks. Nobody of ours has the Intrigue to stop its 8 support, but Solo Flight lets one ready character oppose with any ability, and only the 9 Diplomacy is enough. Solo Flight is free."
+   ]
+  },
+  {
+   "name": "turn planner tries cards the ranking cannot score > keeps Solo Flight when nobody is strong enough",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 10
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id",
+     "as": "held"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$held"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-first",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-first",
+      "identityKey": "solo-first",
+      "personalityKey": "solo-first",
+      "printedCost": 2,
+      "printedAbilities": {
+       "diplomacy": 1
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-second",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-second",
+      "identityKey": "solo-second",
+      "personalityKey": "solo-second",
+      "printedCost": 2,
+      "printedAbilities": {
+       "leadership": 2
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-third",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-third",
+      "identityKey": "solo-third",
+      "personalityKey": "solo-third",
+      "printedCost": 2,
+      "printedAbilities": {
+       "intrigue": 1
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-best",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-best",
+      "identityKey": "solo-best",
+      "personalityKey": "solo-best",
+      "printedCost": 2,
+      "printedAbilities": {
+       "diplomacy": 7
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-spy",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-spy",
+      "identityKey": "solo-spy",
+      "personalityKey": "solo-spy",
+      "printedCost": 2,
+      "printedAbilities": {
+       "intrigue": 8
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-first",
+     "zone": "innerCircle",
+     "as": "first"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-second",
+     "zone": "innerCircle",
+     "as": "second"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-third",
+     "zone": "innerCircle",
+     "as": "third"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-best",
+     "zone": "innerCircle",
+     "as": "best"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "solo-spy",
+     "zone": "innerCircle",
+     "as": "spy"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1375",
+     "zone": "hand",
+     "as": "solo"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare0"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare4"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${best}.marks",
+     "value": {
+      "conspiracy": 4
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:695",
+     "zone": "support",
+     "as": "informant"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "c",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${informant}",
+       "behaviorId": "conflict.informant",
+       "type": "intrigue",
+       "initiatorSeat": "seat-narn",
+       "targetFactionSeat": "seat-human",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${spy}",
+       "seatId": "seat-narn",
+       "sideSeat": "seat-narn",
+       "role": "support",
+       "sourceAbility": "intrigue",
+       "asAbility": "intrigue"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${spy}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.actionOrdinal.seat-human",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "tp",
+     "kind": "turn-planning"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "seen"
+    },
+    {
+     "op": "agent",
+     "decide": "tp",
+     "observation": "$seen",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${solo}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "notEquals": [
+      "play:${solo}"
+     ]
+    }
+   ],
+   "notes": [
+    "The conflict still succeeds against 7, so the card and the rotation would buy nothing."
+   ]
+  },
+  {
+   "name": "turn planner tries cards the ranking cannot score > stops the conflict that would win a rival the game with Solo Flight",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id",
+     "as": "held"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$held"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-first",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-first",
+      "identityKey": "solo-first",
+      "personalityKey": "solo-first",
+      "printedCost": 2,
+      "printedAbilities": {
+       "diplomacy": 1
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-second",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-second",
+      "identityKey": "solo-second",
+      "personalityKey": "solo-second",
+      "printedCost": 2,
+      "printedAbilities": {
+       "leadership": 2
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-third",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-third",
+      "identityKey": "solo-third",
+      "personalityKey": "solo-third",
+      "printedCost": 2,
+      "printedAbilities": {
+       "intrigue": 1
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-best",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-best",
+      "identityKey": "solo-best",
+      "personalityKey": "solo-best",
+      "printedCost": 2,
+      "printedAbilities": {
+       "diplomacy": 9
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-spy",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-spy",
+      "identityKey": "solo-spy",
+      "personalityKey": "solo-spy",
+      "printedCost": 2,
+      "printedAbilities": {
+       "military": 8
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-first",
+     "zone": "innerCircle",
+     "as": "first"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-second",
+     "zone": "innerCircle",
+     "as": "second"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-third",
+     "zone": "innerCircle",
+     "as": "third"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-best",
+     "zone": "innerCircle",
+     "as": "best"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "solo-spy",
+     "zone": "innerCircle",
+     "as": "spy"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1375",
+     "zone": "hand",
+     "as": "solo"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare0"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare4"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${best}.marks",
+     "value": {}
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "support",
+     "as": "informant"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "c",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${informant}",
+       "behaviorId": "conflict.annex-neutral-world",
+       "type": "military",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${spy}",
+       "seatId": "seat-narn",
+       "sideSeat": "seat-narn",
+       "role": "support",
+       "sourceAbility": "military",
+       "asAbility": "military"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${spy}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.actionOrdinal.seat-human",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "tp",
+     "kind": "turn-planning"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "seen"
+    },
+    {
+     "op": "agent",
+     "decide": "tp",
+     "observation": "$seen",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "play:${solo}"
+     ]
+    },
+    {
+     "op": "agent",
+     "run": {
+      "seat-human": "tp"
+     },
+     "limit": 5,
+     "as": "ran"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${best}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${first}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.conflicts[0].currentStrength.opposition",
+     "equals": 9
+    }
+   ],
+   "notes": [
+    "R1 Victory: 20 power, more than any other player, wins. The rival has 19 and Annex Neutral World gives 1 more. We have no fleet, so Solo Flight is the only way to oppose a military conflict, and only the 9 Diplomacy beats its 8 support."
+   ]
+  },
+  {
+   "name": "turn planner tries cards the ranking cannot score > opposes with a character instead of spending Solo Flight",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 10
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*controllerSeat=seat-human&zone=hand].$map:id",
+     "as": "held"
+    },
+    {
+     "op": "for",
+     "over": {
+      "c": "$held"
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${c}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-first",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-first",
+      "identityKey": "solo-first",
+      "personalityKey": "solo-first",
+      "printedCost": 2,
+      "printedAbilities": {
+       "diplomacy": 1
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-second",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-second",
+      "identityKey": "solo-second",
+      "personalityKey": "solo-second",
+      "printedCost": 2,
+      "printedAbilities": {
+       "leadership": 2
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-third",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-third",
+      "identityKey": "solo-third",
+      "personalityKey": "solo-third",
+      "printedCost": 2,
+      "printedAbilities": {
+       "intrigue": 1
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-best",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-best",
+      "identityKey": "solo-best",
+      "personalityKey": "solo-best",
+      "printedCost": 2,
+      "printedAbilities": {
+       "intrigue": 9
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "solo-spy",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "solo-spy",
+      "identityKey": "solo-spy",
+      "personalityKey": "solo-spy",
+      "printedCost": 2,
+      "printedAbilities": {
+       "intrigue": 8
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-first",
+     "zone": "innerCircle",
+     "as": "first"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-second",
+     "zone": "innerCircle",
+     "as": "second"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-third",
+     "zone": "innerCircle",
+     "as": "third"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "solo-best",
+     "zone": "innerCircle",
+     "as": "best"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "solo-spy",
+     "zone": "innerCircle",
+     "as": "spy"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1375",
+     "zone": "hand",
+     "as": "solo"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare0"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:797",
+     "zone": "hand",
+     "as": "spare4"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${best}.marks",
+     "value": {
+      "conspiracy": 4
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:695",
+     "zone": "support",
+     "as": "informant"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "c",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${informant}",
+       "behaviorId": "conflict.informant",
+       "type": "intrigue",
+       "initiatorSeat": "seat-narn",
+       "targetFactionSeat": "seat-human",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${spy}",
+       "seatId": "seat-narn",
+       "sideSeat": "seat-narn",
+       "role": "support",
+       "sourceAbility": "intrigue",
+       "asAbility": "intrigue"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${spy}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.actionOrdinal.seat-human",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "tp",
+     "kind": "turn-planning"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "seen"
+    },
+    {
+     "op": "agent",
+     "decide": "tp",
+     "observation": "$seen",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "oppose:${best}:${c.id}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${solo}.zone",
+     "equals": "hand"
+    }
+   ],
+   "notes": [
+    "The 9 Intrigue may oppose this Intrigue conflict as it is. Rotating the same character for Solo Flight does no more and spends the card."
+   ]
   }
  ]
 }

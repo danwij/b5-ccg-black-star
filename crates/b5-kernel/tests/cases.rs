@@ -4356,8 +4356,13 @@ fn planner_choice(input: AgentInput, boards: Option<Value>) -> Fallible<(String,
 }
 
 fn planner_choice_with(input: AgentInput, boards: Option<Value>, settings: PlayerSettings) -> Fallible<(String, Value)> {
+    planner_decision(input, boards, settings).map(|(path, chosen, _)| (path, chosen))
+}
+
+/// The path, the chosen options and the plan that is left.
+fn planner_decision(input: AgentInput, boards: Option<Value>, settings: PlayerSettings) -> Fallible<(String, Value, Value)> {
     let worker = std::thread::Builder::new().stack_size(256 * 1024 * 1024).spawn(move || {
-        let run = || -> Fallible<(String, Value)> {
+        let run = || -> Fallible<(String, Value, Value)> {
             let catalog: Map<String, Value> =
                 serde_json::from_str(&std::fs::read_to_string(cases_dir().join("generated/catalog.json"))?)?;
             let content = Arc::new(Content::from_catalog(&catalog)?);
@@ -4383,7 +4388,7 @@ fn planner_choice_with(input: AgentInput, boards: Option<Value>, settings: Playe
                     untimed: true,
                 })
                 .map_err(|error| format!("{error:?}"))?;
-            Ok((decided.path.to_owned(), decided.command.pointer("/args/optionIds").cloned().unwrap_or_default()))
+            Ok((decided.path.to_owned(), decided.command.pointer("/args/optionIds").cloned().unwrap_or_default(), serde_json::to_value(computer.plan())?))
         };
         run().map_err(|error| error.to_string())
     })?;
@@ -4434,6 +4439,38 @@ fn the_planner_declares_conflicts_with_several_sides_and_chaos() -> Fallible<()>
         let card = chosen.pointer("/0").and_then(Value::as_str).and_then(|id| id.strip_prefix("declare:")).unwrap_or_default();
         let definition = played.pointer(&format!("/state/instances/{card}/definitionId")).map(Value::to_string);
         assert_eq!((path.as_str(), definition.as_deref()), ("plan", Some(wanted)), "{wanted}: {chosen}");
+    }
+    Ok(())
+}
+
+#[test]
+fn the_planner_aims_a_conflict_without_a_target_rule_by_its_outcome() -> Fallible<()> {
+    // Extermination (owner:484) neutralizes "a character", ours too. Whichever seat's cards are offered first,
+    // the target is the rival's ambassador, its most valuable character, and never one of ours.
+    // Slow Poison (owner:1368) harms its target after the turn, which the search cannot price: also the rival's.
+    // Fate Calls (owner:500) gives Destiny Marks to a character of ours.
+    let boards: Value = serde_json::from_str(include_str!("support/planner-conflict-boards.json"))?;
+    let sides = boards.get("sides").ok_or("no board")?.to_string();
+    for (card, ours) in [("\"owner:484\"", false), ("\"owner:1368\"", false), ("\"owner:500\"", true)] {
+        let text = ["\"owner:1131\"", "\"owner:1312\"", "\"owner:1358\""].iter().fold(sides.clone(), |text, from| text.replace(from, card));
+        for first in ["seat-1", "seat-2"] {
+            let mut played: Value = serde_json::from_str(&text)?;
+            for side in ["/state/instances", "/baseline/instances"] {
+                let cards = played.pointer_mut(side).and_then(Value::as_object_mut).ok_or(side)?;
+                let (front, back): (Vec<_>, Vec<_>) = std::mem::take(cards).into_iter().partition(|(_, c)| c.get("controllerSeat") == Some(&json!(first)));
+                cards.extend(front.into_iter().chain(back));
+            }
+            let (path, chosen, plan) = planner_decision(AgentInput::new(json!({})), Some(played.clone()), PlayerSettings::default())?;
+            assert_eq!(path, "plan", "{card}, {first} first: {chosen}");
+            let step = plan.pointer("/steps/0").ok_or("no target step")?;
+            assert_eq!(step.get("kind"), Some(&json!("character-conflict-target")), "{card}, {first} first");
+            let target = step.pointer("/optionIds/0").and_then(Value::as_str).and_then(|id| id.strip_prefix("char-target:")).ok_or("no target")?;
+            let seat = played.pointer(&format!("/state/instances/{target}/controllerSeat")).ok_or("no such card")?;
+            assert_eq!(seat, if ours { "seat-2" } else { "seat-1" }, "{card}, {first} first: {target}");
+            if !ours {
+                assert_eq!(target, "inst-13", "{card}, {first} first");
+            }
+        }
     }
     Ok(())
 }

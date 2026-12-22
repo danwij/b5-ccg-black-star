@@ -12,17 +12,17 @@
 use b5_kernel::engine::{Engine, NativeOffers, SeatStart, error::EngineError, planning::{Sandbox, Sponsorship}};
 use crate::agent::{
     AgentError, AgentInput, read_own_sides,
-    heuristic::{HeuristicAgent, Scored},
+    heuristic::{HeuristicAgent, Scored, UNSCORED},
     settings::PlanValues,
 };
 use b5_kernel::model::{
-    CardType, CommitmentRole, ConflictState, ConflictStateStatus, FactionState, MatchCommand, MatchState, PendingChoice, PhaseName,
+    CardInstance, CardType, CommitmentRole, ConflictState, ConflictStateStatus, FactionState, MatchCommand, MatchState, PendingChoice, PhaseName,
     TurnRuleKind, ZoneName,
     js::{self, canonical_string, locale_compare},
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -333,6 +333,8 @@ const FIRST_CONFLICT: &str = "drakh-first-conflict:";
 
 /// The answers one conflict's forecast may try.
 const OUTCOME_ANSWERS: u32 = 16;
+/// The answers one unscored card's trial may try.
+const TRIAL_ANSWERS: u32 = 96;
 
 /// What `holdings` reads of a view, projected without the planning actor, as `project` does.
 fn outcome_view(engine: &mut Engine, recipient: &str) -> Result<Value, EngineError> {
@@ -612,6 +614,8 @@ struct Search<'a> {
     /// `welcomes`, by conflict.
     /// shortcut: judged once a search, at the strength first seen; judge again if later support changes who gains.
     welcome: BTreeMap<String, bool>,
+    /// `best_target`, by the question asked: both schedules of a declaration ask it.
+    targets: HashMap<String, Option<String>>,
 }
 
 impl Search<'_> {
@@ -1235,8 +1239,16 @@ impl Search<'_> {
                     p.kind, p.min, p.max
                 )));
             }
-            let id = self
-                .ranking(&mut branch.world)?
+            let ranked = self.ranking(&mut branch.world)?;
+            if public_target
+                && ranked.len() > 1
+                && ranked.iter().all(|r| r.reason == UNSCORED)
+                && let Some(id) = self.best_target(&branch.world.engine, &p)?
+            {
+                self.execute(branch, &[id])?;
+                continue;
+            }
+            let id = ranked
                 .iter()
                 .find(|r| r.coverage != Some("unmodeled"))
                 .map(|r| r.id.clone())
@@ -1255,6 +1267,78 @@ impl Search<'_> {
             return failed("Unsettled continuation.");
         }
         self.check()
+    }
+
+    /// The target no rule scores whose conflict, won with every ready card of ours in support, does most
+    /// for us. One we cannot win or whose outcome is unknown counts as nothing gained or lost; ties go to
+    /// a rival's card, because most effects on any card do harm. `None` when no offered card starts a conflict.
+    /// shortcut: only each seat's most valuable card is played through, try more if a cheaper card is the better target.
+    fn best_target(&mut self, engine: &Engine, asked: &PendingChoice) -> Work<Option<String>> {
+        let key = json!([asked.kind, asked.resume]).to_string();
+        if let Some(id) = self.targets.get(&key) {
+            return Ok(id.clone());
+        }
+        let mut leading: Vec<(&str, f64, &str)> = Vec::new();
+        for option in &asked.options {
+            let Some(card) = option.id.rsplit(':').next().and_then(|id| engine.state.instances.get(id)) else { continue };
+            let worth = self.target_worth(engine, card);
+            match leading.iter_mut().find(|(seat, ..)| *seat == card.controller_seat) {
+                Some(entry) if worth > entry.1 => (entry.1, entry.2) = (worth, &option.id),
+                Some(_) => {}
+                None => leading.push((&card.controller_seat, worth, &option.id)),
+            }
+        }
+        leading.sort_by_key(|(seat, ..)| *seat == self.recipient);
+        let mut best: Option<(f64, String)> = None;
+        for (_, _, target) in leading {
+            self.check()?;
+            let mut next = engine.clone();
+            self.phases.applies += 1;
+            if !Self::submit(&mut next, &[target.to_owned()], "target")? {
+                continue;
+            }
+            let ours = |c: &&ConflictState| {
+                c.initiator_seat == self.recipient && !self.initial_conflicts.contains(&c.id)
+            };
+            let Some(mut conflict) = next.state.conflicts.iter().rfind(ours).cloned() else {
+                continue;
+            };
+            conflict.status = ConflictStateStatus::Initiated;
+            conflict.face_down = false;
+            let mut support = 0.0;
+            for card in next.state.instances.values() {
+                if card.controller_seat == self.recipient
+                    && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                    && !card.rotated
+                    && !card.neutralized
+                {
+                    support += next.forecast_support_strength(card, &conflict).unwrap_or(0.0);
+                }
+            }
+            let printed = conflict.initiation_automatic_support.unwrap_or(0);
+            conflict.initiation_automatic_support = Some(printed + format!("{support:.0}").parse::<i64>().unwrap_or(0));
+            let id = conflict.id.clone();
+            if let Some(entry) = next.state.conflicts.iter_mut().find(|c| c.id == id) {
+                *entry = conflict;
+            }
+            let gain = self.own_outcome(&next, &id)?.unwrap_or(0.0);
+            if best.as_ref().is_none_or(|(most, _)| gain > *most) {
+                best = Some((gain, target.to_owned()));
+            }
+        }
+        let id = best.map(|(_, id)| id);
+        self.targets.insert(key, id.clone());
+        Ok(id)
+    }
+
+    /// What a card in play is worth to its seat, from its printed abilities.
+    fn target_worth(&self, engine: &Engine, card: &CardInstance) -> f64 {
+        let printed = engine.content.definition(&card.definition_id)
+            .map(|definition| serde_json::to_value(&definition.printed_abilities).unwrap_or_default());
+        let abilities: f64 = printed.as_ref().and_then(Value::as_object).into_iter().flatten().filter_map(|(_, v)| v.as_f64()).sum();
+        abilities * self.worth.ability
+            + if card.zone == ZoneName::InnerCircle { self.worth.inner_circle } else { 0.0 }
+            - if card.neutralized { self.worth.neutralized } else { 0.0 }
     }
 
     fn reward_value(&mut self, engine: &Engine) -> Work<f64> {
@@ -1318,19 +1402,48 @@ impl Search<'_> {
     /// What a rival's face-up conflict does to us if it resolves as it stands: 0 when it would not win
     /// or its outcome is unknown.
     fn rival_outcome(&mut self, engine: &Engine, id: &str) -> Work<f64> {
-        let Some(conflict) = engine.state.conflicts.iter().find(|c| {
-            c.id == id && c.status == ConflictStateStatus::Initiated && c.initiator_seat != self.recipient && !c.face_down
-        }) else {
-            return Ok(0.0);
-        };
-        let strength = engine.own_conflict_strength(conflict);
-        let Some(strength) = self.engine(strength)? else {
-            return Ok(0.0);
-        };
-        if number(&strength, "support") - number(&strength, "opposition") < number(&strength, "requiredMargin") {
+        if !self.rival_wins(engine, id)? {
             return Ok(0.0);
         }
         Ok(self.resolved_outcome(engine, id, false)?.unwrap_or(0.0))
+    }
+
+    /// Whether a rival's face-up conflict succeeds as it stands.
+    fn rival_wins(&mut self, engine: &Engine, id: &str) -> Work<bool> {
+        let Some(conflict) = engine.state.conflicts.iter().find(|c| {
+            c.id == id && c.status == ConflictStateStatus::Initiated && c.initiator_seat != self.recipient && !c.face_down
+        }) else {
+            return Ok(false);
+        };
+        let strength = engine.own_conflict_strength(conflict);
+        Ok(self.engine(strength)?.is_some_and(|s| number(&s, "support") - number(&s, "opposition") >= number(&s, "requiredMargin")))
+    }
+
+    /// What the rivals' conflicts that succeed as they stand give the rivals, as the ranking prices opposing
+    /// them: one that profits a seat close to victory also costs us `deny_win`.
+    fn rival_gains(&mut self, engine: &Engine, held: &mut Holdings) -> Work<()> {
+        let ids: Vec<String> = engine.state.conflicts.iter().map(|c| c.id.clone()).collect();
+        let ranking = &self.policy.settings.ranking;
+        let (near, deny) = (engine.state.manifest.victory_power as f64 - ranking.rival_threat_margin, ranking.deny_win);
+        for id in ids {
+            if !self.rival_wins(engine, &id)? {
+                continue;
+            }
+            let Some(Resolved { before, after, .. }) = self.resolved_change(engine, &id)? else { continue };
+            let mut threat = false;
+            for seat in &engine.state.factions {
+                if seat.seat_id == self.recipient {
+                    continue;
+                }
+                let change = self.outcome_change(&before, &after, &seat.seat_id);
+                *held.entry(seat.seat_id.clone()).or_default() += change;
+                threat |= change > 0.0 && self.engine(engine.power_of(seat))? >= near;
+            }
+            if threat {
+                *held.entry(self.recipient.clone()).or_default() -= deny;
+            }
+        }
+        Ok(())
     }
 
     /// The offer that opposes a rival's conflict, or adds to our own already won one, whose gain plus the
@@ -1612,12 +1725,36 @@ impl Search<'_> {
             }
         }
         *held.entry(self.recipient.clone()).or_default() += value;
+        self.rival_gains(engine, &mut held)?;
         Ok(held)
     }
 
+    /// The answers a quick look follows: all of a few, the ablest of the cards in play, or else the first.
+    fn likely(engine: &Engine, mut choices: Vec<Vec<String>>) -> Vec<Vec<String>> {
+        let able = |ids: &[String]| -> Option<f64> {
+            let card = engine.state.instances.get(ids.first()?.rsplit(':').next()?)?;
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                return None;
+            }
+            let printed = serde_json::to_value(&engine.content.definition(&card.definition_id)?.printed_abilities).ok()?;
+            Some(printed.as_object()?.values().filter_map(Value::as_f64).fold(0.0, f64::max))
+        };
+        let ablest = choices.iter().enumerate()
+            .filter_map(|(index, ids)| Some((index, able(ids)?)))
+            .reduce(|best, next| if next.1 > best.1 { next } else { best });
+        match ablest {
+            Some((index, _)) => vec![choices.swap_remove(index)],
+            None if choices.len() > 4 => vec![choices.swap_remove(0)],
+            None => choices,
+        }
+    }
+
     /// Gives one answer, then the best of our answers to every question it asks, until the next action.
+    /// Each answer is judged by a `quick` look at where it leads, and only the best is followed with care:
+    /// a card that asks for a conflict, a character, an ability and a discard has too many combinations.
     /// Rivals are assumed to let it happen. `None` when the outcome is unknown.
-    fn try_answers(&mut self, engine: &Engine, from: &Engine, before: &Holdings, ids: Vec<String>, answers: &mut u32) -> Work<Option<Trial>> {
+    /// shortcut: two answers that only pay together are missed when the quick look follows neither, try pairs then.
+    fn try_answers(&mut self, engine: &Engine, from: &Engine, before: &Holdings, ids: Vec<String>, quick: bool, answers: &mut u32) -> Work<Option<Trial>> {
         self.check()?;
         let Some(left) = answers.checked_sub(1) else {
             return Ok(None);
@@ -1658,13 +1795,23 @@ impl Search<'_> {
                 return Ok(Some(Trial { gain, answers: if ours { vec![step] } else { Vec::new() } }));
             }
         };
+        let asks = choices.len() > 1;
         let mut best: Option<Trial> = None;
-        for ids in choices {
-            if let Some(trial) = self.try_answers(&next, from, before, ids, answers)?
+        for ids in if quick { Self::likely(&next, choices) } else { choices } {
+            if let Some(trial) = self.try_answers(&next, from, before, ids, quick || asks, answers)?
                 && best.as_ref().is_none_or(|best| trial.gain > best.gain)
             {
                 best = Some(trial);
             }
+        }
+        // A look that asked us nothing more was already the whole way.
+        if !quick
+            && asks
+            && let Some((_, ids)) = best.as_ref().filter(|best| best.answers.len() > 1).and_then(|best| best.answers.first()).cloned()
+            && let Some(trial) = self.try_answers(&next, from, before, ids, false, answers)?
+            && best.as_ref().is_none_or(|best| trial.gain > best.gain)
+        {
+            best = Some(trial);
         }
         Ok(best.map(|mut trial| {
             if ours {
@@ -2300,6 +2447,7 @@ fn begin<'a>(
         offers: None,
         check_offers: std::env::var_os("B5_CHECK_OFFERS").is_some(),
         welcome: BTreeMap::new(),
+        targets: HashMap::new(),
     };
     Ok((search, initial))
 }
@@ -2322,10 +2470,10 @@ pub(crate) fn try_offers(request: &PlanRequest<'_>, policy: &HeuristicAgent, off
     let Ok(before) = search.trial_value(&world.engine, &world.engine) else {
         return seen;
     };
-    let mut answers = OUTCOME_ANSWERS;
     for id in offers {
+        let mut answers = TRIAL_ANSWERS;
         let trial = match search.supported(&world, id) {
-            Ok(true) => search.try_answers(&world.engine, &world.engine, &before, vec![id.clone()], &mut answers),
+            Ok(true) => search.try_answers(&world.engine, &world.engine, &before, vec![id.clone()], false, &mut answers),
             Ok(false) => Ok(None),
             Err(stop) => Err(stop),
         };
@@ -2333,9 +2481,6 @@ pub(crate) fn try_offers(request: &PlanRequest<'_>, policy: &HeuristicAgent, off
             Ok(trial) => seen.push((id.clone(), trial)),
             Err(Stop::Failed(_)) => seen.push((id.clone(), None)),
             Err(Stop::Deadline) => break,
-        }
-        if answers == 0 {
-            break;
         }
     }
     seen
